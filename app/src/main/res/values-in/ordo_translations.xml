@@ -599,7 +599,7 @@
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">Pemutar dan koleksi</string>
     <string name="launcher_images_label">Ordo Gambar</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke koleksi musik Anda</string>
     <string name="launcher_video_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke semua video Anda</string>
     <string name="launcher_images_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke gambar Anda dan editor</string>
@@ -748,6 +748,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Tawarkan laporan crash</string>
     <string name="settings_offer_crash_reports_summary">Setelah Ordo tertutup secara tidak terduga, tanyakan sekali apakah Anda ingin mengirim laporan lewat email. Tidak ada yang dikirim tanpa ketukan Anda.</string>
@@ -2064,4 +2065,23 @@
     <string name="link_confirm_message_format">Tautan ini menuju ke berkas yang dibuka di aplikasi lain atau di penginstal.\n\nBerkas: %1$s\nLokasi: %2$s</string>
     <string name="file_job_reason_pending_replacement">Ordo tidak dapat menyelesaikan penggantian berkas ini dengan aman. Periksa kedua versi sebelum memindahkannya ke brankas.</string>
     <string name="vault_open_other_app">Izinkan aplikasi lain membaca berkas ini dari brankas?</string>
+    <string name="document_offer_icon">%1$s di layar utama</string>
+    <string name="launcher_pdf_summary">Buka PDF langsung dari daftar aplikasi</string>
+    <string name="pdf_all">Semua PDF</string>
+    <string name="pdf_continue">Lanjutkan membaca</string>
+    <string name="pdf_pinned">Disematkan</string>
+    <string name="pdf_recent">Terbaru</string>
+    <string name="pdf_pin">Sematkan</string>
+    <string name="pdf_unpin">Lepas sematan</string>
+    <string name="pdf_empty">Belum ada PDF</string>
+    <string name="pdf_no_pins">Tekan lama PDF untuk menyematkannya di sini.</string>
+    <string name="pdf_no_recent">PDF yang baru dibuka akan muncul di sini.</string>
+    <string name="pdf_access">Izinkan akses penyimpanan agar Ordo dapat menemukan PDF Anda.</string>
+    <string name="pdf_search">Cari PDF berdasarkan nama</string>
+    <string name="pdf_previews">Pratinjau halaman pertama</string>
+    <string name="pdf_remember">Ingat PDF yang baru dibuka</string>
+    <string name="pdf_remember_summary">Menonaktifkan opsi ini menghapus riwayat dan posisi baca.</string>
+    <string name="document_add_icon">Tambahkan</string>
+    <string name="pdf_empty_message">PDF yang disimpan di perangkat ini akan muncul di sini.</string>
+    <string name="pdf_pages_badge">%1$d hlm.</string>
 </resources>

@@ -8,25 +8,19 @@ package me.zhanghai.android.files.viewer.text.home
 import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Environment
-import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.SearchView
-import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.chip.Chip
 import java.io.File
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.Files
@@ -38,27 +32,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextHomeFragmentBinding
-import me.zhanghai.android.files.design.ViewSortSheet
-import me.zhanghai.android.files.design.dressPage
-import me.zhanghai.android.files.design.pageColumns
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileSortOptions
-import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
 import me.zhanghai.android.files.gallery.GalleryStorageAccess
 import me.zhanghai.android.files.home.HomeNavigationGuard
-import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
-import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.IconLabelButton
-import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.launchSafe
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.viewer.document.bindDocumentSearch
+import me.zhanghai.android.files.viewer.document.setUpDocuments
+import me.zhanghai.android.files.viewer.document.showDocumentSort
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextPalette
@@ -119,35 +110,10 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         super.onViewCreated(view, savedInstanceState)
 
         val activity = requireActivity() as AppCompatActivity
-        activity.setSupportActionBar(binding.toolbar)
-        activity.dressPage(binding.toolbar)
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeOnBack)
         val palette = TextPalette(activity, activity.getColorByAttr(android.R.attr.colorBackground))
         val choices: List<Pair<Any?, Int>> = listOf(null to R.string.text_home_all) + TextKind.entries.map { it to it.labelRes } +
             (TextHomeViewModel.FOLDERS to R.string.text_home_folders)
-        for ((kind, label) in choices) {
-            binding.kinds.addView(Chip(activity, null, com.google.android.material.R.attr.chipStyle).apply {
-                id = View.generateViewId()
-                setText(label)
-                isCheckable = true
-                isCheckedIconVisible = false
-                chipBackgroundColor = palette.fills
-                setTextColor(palette.ink)
-                if (kind == TextKind.CODE) contentDescription = getString(R.string.text_home_code_contents)
-                textStartPadding = 0f
-                textEndPadding = 0f
-                chipStartPadding = activity.dpToDimensionPixelSize(10).toFloat()
-                chipEndPadding = chipStartPadding
-                setEnsureMinTouchTargetSize(true)
-                ensureAccessibleTouchTarget(activity.dpToDimensionPixelSize(48))
-                isChecked = kind == viewModel.filter
-                setOnClickListener {
-                    viewModel.filter = kind
-                    openFolder(null)
-                }
-            })
-        }
-        fitFilters()
         adapter = TextHomeAdapter(
             palette,
             onOpen = { TextEditorActivity.openDocument(requireContext(), it.file, it.draft) }, onShowInFolder = ::showInFolder,
@@ -157,17 +123,9 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
                 show()
             }
         )
-        val columns = pageColumns(activity)
-        binding.recyclerView.adapter = adapter
-        binding.recyclerView.layoutManager = GridLayoutManager(activity, columns).apply {
-            spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                override fun getSpanSize(position: Int): Int = if (adapter.isRow(position)) 1 else columns
-            }
-        }
-        if (Settings.isNewDesign) {
-            binding.recyclerView.addItemDecoration(TextHomeLines(activity, columns, adapter::isRow))
-            binding.listFrame.foreground = null
-            binding.root.findViewById<View>(R.id.pageBottomFade).isVisible = false
+        binding.setUpDocuments(activity, BuiltInApp.TEXT, palette, adapter, adapter::isRow, choices, viewModel.filter) {
+            viewModel.filter = it
+            openFolder(null)
         }
         binding.newButton.backgroundTintList = ColorStateList.valueOf(palette.accent)
         binding.newButton.setTextColor(palette.onAccent)
@@ -183,34 +141,6 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         viewModel.library.observe(viewLifecycleOwner) { show() }
         viewModel.results.observe(viewLifecycleOwner) { show() }
         show()
-    }
-
-    /** Measure all labels at the same size, keeping the 48 dp touch targets even for short words. */
-    private fun fitFilters() = with(binding.kinds) {
-        val chips = children.filterIsInstance<Chip>().toList()
-        val preferred = chips.first().textSize
-        val density = resources.displayMetrics.density
-        addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
-            val room = right - left - chipSpacingHorizontal * (chips.size - 1)
-            chips.forEach { it.maxWidth = room.coerceAtLeast(0) }
-            var size = preferred
-            while (true) {
-                chips.forEach {
-                    it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
-                    it.ensureAccessibleTouchTarget(context.dpToDimensionPixelSize(48))
-                    it.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-                }
-                val needed = chips.sumOf { it.measuredWidth }
-                if (needed <= room) break
-                if (size <= 12 * density) {
-                    val limit = maxOf(context.dpToDimensionPixelSize(48), room / chips.size)
-                    chips.forEach { it.maxWidth = limit }
-                    break
-                }
-                size = maxOf(12 * density, size - 1)
-            }
-        }
     }
 
     // Again on every return: a text may have been written meanwhile.
@@ -264,32 +194,9 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     override fun onShowRequestStoragePermissionRationaleResult(shouldRequest: Boolean) =
         storageAccess.onShowRequestStoragePermissionRationaleResult(shouldRequest)
 
-    private fun showSort(anchor: View) {
-        val popup = PopupMenu(requireContext(), anchor)
-        val menu = popup.menu
-        val choices = SORT_ITEMS.mapValues { (_, item) ->
-            menu.add(R.id.group_sort, item.first, Menu.NONE, item.second)
-        }
-        menu.setGroupCheckable(R.id.group_sort, true, true)
-        val ascending = menu.add(Menu.NONE, R.id.action_sort_order_ascending, Menu.NONE, R.string.file_list_action_sort_order_ascending)
-        ascending.isCheckable = true
-        fun bind() {
-            choices.getValue(viewModel.sort.by).isChecked = true
-            ascending.isChecked = viewModel.sort.order == Order.ASCENDING
-        }
-        fun choose(item: MenuItem) {
-            viewModel.sort = if (item.itemId == ascending.itemId) {
-                viewModel.sort.copy(order = if (ascending.isChecked) Order.DESCENDING else Order.ASCENDING)
-            } else viewModel.sort.copy(by = choices.entries.first { it.value.itemId == item.itemId }.key)
-            bind()
-            show()
-        }
-        bind()
-        if (Settings.isNewDesign) ViewSortSheet.show(requireContext(), menu, ::choose)
-        else {
-            popup.setOnMenuItemClickListener { choose(it); true }
-            popup.show()
-        }
+    private fun showSort(anchor: View) = showDocumentSort(anchor, viewModel.sort) {
+        viewModel.sort = it
+        show()
     }
 
     private fun openFolder(folder: String?) {
@@ -343,43 +250,10 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         menu.findItem(R.id.action_home)?.setTitle(R.string.text_open_ordo)
         val item = menu.findItem(R.id.action_search)
         searchItem = item
-        val searchView = item.actionView as FixQueryChangeSearchView
-        searchView.queryHint = getString(R.string.text_home_search_hint)
-        searchView.maxWidth = Int.MAX_VALUE
-        item.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
-            override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-                closeOnBack.isEnabled = true
-                return true
-            }
-
-            override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-                viewModel.query = ""
-                binding.root.post { if (view != null) show() }
-                return true
-            }
-        })
-        // After a rotation (or a rebuilt menu) the search comes back with its text.
-        if (viewModel.query.isNotEmpty()) {
-            val query = viewModel.query
-            item.expandActionView()
-            searchView.setQuery(query, false)
-            searchView.clearFocus()
+        bindDocumentSearch(item, getString(R.string.text_home_search_hint), { viewModel.query }, { closeOnBack.isEnabled = true }) {
+            viewModel.query = it
+            binding.root.post { if (view != null) show() }
         }
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(text: String): Boolean {
-                searchView.clearFocus()
-                return true
-            }
-
-            override fun onQueryTextChange(text: String): Boolean {
-                // The view clears its text while it expands or collapses; that is not the user typing.
-                if (!searchView.shouldIgnoreQueryChange && text != viewModel.query) {
-                    viewModel.query = text
-                    show()
-                }
-                return true
-            }
-        })
     }
 
     @Deprecated("Deprecated in Java")

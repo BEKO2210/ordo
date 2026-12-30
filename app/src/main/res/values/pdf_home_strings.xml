@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="document_offer_icon">%1$s on your home screen</string>
+    <string name="launcher_pdf_summary">Open your PDFs directly from the app list</string>
+    <string name="pdf_all">All PDFs</string>
+    <string name="pdf_continue">Continue reading</string>
+    <string name="pdf_pinned">Pinned</string>
+    <string name="pdf_recent">Recent</string>
+    <string name="pdf_pin">Pin</string>
+    <string name="pdf_unpin">Unpin</string>
+    <string name="pdf_empty">No PDFs yet</string>
+    <string name="pdf_no_pins">Press and hold a PDF to pin it here.</string>
+    <string name="pdf_no_recent">PDFs you open will appear here.</string>
+    <string name="pdf_access">Allow storage access so Ordo can find your PDFs.</string>
+    <string name="pdf_search">Search PDF names</string>
+    <string name="pdf_previews">Preview the first page</string>
+    <string name="pdf_remember">Remember recently opened PDFs</string>
+    <string name="pdf_remember_summary">Turning this off clears recent PDFs and reading positions.</string>
+    <string name="document_add_icon">Add</string>
+    <string name="pdf_empty_message">PDFs you save on this device will appear here.</string>
+    <string name="pdf_pages_badge">%1$d pp.</string>
+</resources>

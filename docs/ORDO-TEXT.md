@@ -6,6 +6,8 @@ Editor selbst arbeitet, steht in [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.
 **Wege hinein:** das eigene Symbol (Einstellungen › „Eingebaute Apps“, acht Farben, ab Werk aus), das Seitenmenü und die Kachel „Ordo Text“ auf der Startseite
 (ab Werk ausgeblendet). Bauweise wie bei Ordo Bilder: `launcher.TextAlias` und sieben Farben, Ziel `viewer.text.home.TextLauncherActivity`, nicht exportiert.
 
+Beim ersten Start kannst du das eigene Symbol direkt einschalten oder den Hinweis ausblenden. Später findest du den Schalter unter Einstellungen › Eingebaute Apps.
+
 Die Dateiliste erkennt dieselben Textendungen wie Ordo Text, etwa `.kt`, `.csv` und `.log.3`. Deine Wahl unter „Mit anderen Apps öffnen“ hat Vorrang. Bei lokalen `.ts`-Dateien unterscheidet Ordo weiterhin Videos von TypeScript.
 
 Bei einem Tipp auf eine Webseite (`.html`, `.htm`, `.xhtml`) in der Dateiliste öffnet Android den Browser oder fragt nach einer App. Wenn keine andere App die Datei öffnen kann, zeigt Ordo Text den Quelltext. Den siehst du auch, wenn du über „Öffnen mit“ Ordo Text wählst oder die Datei direkt in Ordo Text öffnest.

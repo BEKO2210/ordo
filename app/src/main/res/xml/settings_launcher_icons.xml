@@ -35,6 +35,13 @@
         android:summary="@string/launcher_text_summary"
         android:persistent="false" />
 
+    <SwitchPreferenceCompat
+        android:key="launcher_pdf"
+        android:icon="@drawable/pdf_app_icon_24dp"
+        android:title="@string/launcher_pdf_label"
+        android:summary="@string/launcher_pdf_summary"
+        android:persistent="false" />
+
     <!-- Independent of the launcher icons: an app can sit in the side menu without an icon of its own, and back. -->
     <MultiSelectListPreference
         android:key="@string/pref_key_navigation_apps"

@@ -106,6 +106,7 @@ object HiddenFromView {
 
     private fun publish() {
         snapshot = map.snapshot()
+        if (initialLoad.count == 0L) me.zhanghai.android.files.viewer.pdf.PdfPreviews.clear()
         main.post { changes.value = (changes.value ?: 0) + 1 }
     }
 }

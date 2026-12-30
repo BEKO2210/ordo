@@ -1,8 +1,18 @@
-# Reading PDFs in Ordo
+# Ordo PDF
+
+Open **Ordo PDF** from the side menu. It has its own card in Recents. Use the tile picker to add its tile to Ordo’s home page. On first launch you can enable its icon or dismiss the offer. Later, Settings › Built-in apps lets you turn the icon on or off, pick its colour and choose which apps appear in the side menu. Both the tile and the icon start off.
+
+The Continue reading card shows your page and progress. Tap it to pick up where you left off. Pins mark documents in All PDFs. Switch between grid and list using More or Settings. The initial view is a grid with page counts when previews are on and a list when previews are off. Pinned, Recent and Folders take you straight to those views. Search looks at file names. Press and hold a PDF to select several files. You can move, copy, share or delete them. Under More you can pin, unpin or move them to the vault. You can also hide files and rename several PDFs from the same folder together. You can undo a move to the trash.
+
+Ordo PDF uses Android’s file index. It leaves out hidden files, trash and the vault. Moving a file into the vault removes its preview, reading position, history and pin from Ordo PDF.
+
+A separate isolated service draws first-page previews. Ordo caches them only in memory and clears the cache under memory pressure. Oversized, locked and damaged PDFs keep the PDF icon. Previews start off on devices Android classifies as low on RAM.
+
+In Ordo PDF settings you can control previews and history and choose a colour for the library and reader. Choose the Ordo colour to follow the file manager. Turning history off clears saved reading positions too. In the reader, Home opens Ordo PDF and Open Ordo takes you to the file manager.
+
+## Reading
 
 The title bar shows the file name above the page numbers. Long names are shortened with an ellipsis. All open PDF windows follow the file when you rename or move it in Ordo. Moving it into the vault closes those windows.
-
-The file list shows a PDF icon. Automatic previews are off for now because drawing even a small file can use a lot of memory. Tap the file to read it.
 
 Ordo ships PDFium for this, the PDF engine of Chrome, without JavaScript. Pages look the same on every Android version. Ordo draws pages in a separate process. Ordo measures memory use when this process starts. Pages drawn with more pixels can use more memory above that starting point, up to a fixed limit. If Ordo cannot set up the safeguards on your device, the document stays closed. An interruption may mean the file needed too much memory or time. If only one page fails, you can still turn to another page. Damaged PDFs show a message. If a PDF is password-protected, Ordo asks for the password and does not save it.
 

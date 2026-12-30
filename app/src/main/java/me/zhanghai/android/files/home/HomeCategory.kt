@@ -86,6 +86,7 @@ object HomeTiles {
     const val VAULT = "VAULT"
     const val CLOUD = "CLOUD"
     const val TEXT = "TEXT"
+    const val PDF = "PDF"
     val SIGNS: List<HomeTileSign> =
         HomeCategory.entries.map { HomeTileSign(it.name, it.iconRes, it.titleRes, it.colorRes) } + listOf(
             HomeTileSign(
@@ -102,10 +103,11 @@ object HomeTiles {
             ),
             HomeTileSign(VAULT, R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault),
             HomeTileSign(CLOUD, R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup),
-            HomeTileSign(TEXT, R.drawable.text_file_icon_white_24dp, R.string.ordo_text_title, R.color.home_documents)
+            HomeTileSign(TEXT, R.drawable.text_file_icon_white_24dp, R.string.ordo_text_title, R.color.home_documents),
+            HomeTileSign(PDF, R.drawable.pdf_app_icon_24dp, R.string.launcher_pdf_label, R.color.home_documents)
         )
     val KEYS: List<String> = SIGNS.map { it.key }
-    val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS, TEXT)
+    val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS, TEXT, PDF)
 
     fun sign(key: String): HomeTileSign = SIGNS.first { it.key == key }
 

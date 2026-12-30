@@ -86,6 +86,10 @@ import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.home.goHome
+import me.zhanghai.android.files.theme.custom.AppAccentActivity
+import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
 import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.ui.gestureEdges
@@ -108,7 +112,8 @@ import me.zhanghai.android.files.viewer.Renamed
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
 // Built-in PDF viewer; PDFium draws in a process of its own (PdfService): swipe between pages, pinch to zoom.
-class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener, PdfPasswordDialogFragment.Listener {
+class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPageDialogFragment.Listener, PdfPasswordDialogFragment.Listener {
+    override val appAccent get() = Settings.PDF_ACCENT
     private lateinit var binding: PdfViewerActivityBinding
 
     private var pages: PdfPages? = null
@@ -254,6 +259,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         ViewCompat.requestApplyInsets(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
         setUpDarkPages()
+        Settings.PDF_CONTINUOUS.observe(this) { enabled ->
+            if (pages != null && (isInFlow != enabled || modeJob?.isActive == true)) setContinuous(enabled)
+        }
         binding.searchButton.setOnClickListener { openSearch() }
         // The last one added is asked first.
         for (back in listOf(fullscreenBack, searchBack, selectionBack)) onBackPressedDispatcher.addCallback(this, back)
@@ -284,7 +292,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     }
                 }
                 // Once: after a rotation the pager itself knows its page.
-                val leftAt = rememberedPath?.takeIf { !pagesShown }
+                val leftAt = rememberedPath?.takeIf { !pagesShown && Settings.PDF_REMEMBER.valueCompat }
                     ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
                 // A fast open can finish before onPostCreate reapplies the window label.
                 // AppCompat preserves an explicit action bar title across that callback.
@@ -425,7 +433,6 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private var modeJob: Job? = null
 
     private fun setContinuous(on: Boolean) {
-        Settings.PDF_CONTINUOUS.putValue(on)
         val pages = pages ?: return
         val place = placeNow()
         // The last choice counts, not the one whose pages take longer.
@@ -692,7 +699,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     // Queued on the store thread so several stops keep order and a later read waits; the main thread stays free.
     private fun savePage(position: Int) {
         val path = rememberedPath ?: return
-        PdfPageStore(applicationContext).scheduleSave(path, position)
+        PdfShelf(applicationContext).leave(path, position, pages?.count ?: return)
     }
 
     /** For TalkBack: which page it is, what it says, and what a tap does. */
@@ -740,7 +747,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             file.close()
             throw PdfChanged()
         }
-        return OpenedPdf(title, PdfClient.get(this).open(file, memory.password, ::version, current ?: before))
+        val client = if (isVaultDocument()) PdfClient.vault(this) else PdfClient.get(this)
+        return OpenedPdf(title, client.open(file, memory.password, ::version, current ?: before))
     }
 
     private class PdfChanged : Exception()
@@ -857,6 +865,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        super.onCreateOptionsMenu(menu)
         menuInflater.inflate(R.menu.pdf_viewer, menu)
         return true
     }
@@ -875,6 +884,20 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.action_home -> {
+                startActivitySafe(android.content.Intent(this, PdfLauncherActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
+                true
+            }
+            R.id.action_open_ordo -> {
+                goHome(this)
+                true
+            }
+            R.id.action_settings -> {
+                startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF))
+                true
+            }
             R.id.action_show_in_folder -> {
                 pdfFolderPath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
                 true
@@ -888,7 +911,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 true
             }
             R.id.action_continuous -> {
-                setContinuous(!item.isChecked)
+                Settings.PDF_CONTINUOUS.putValue(!item.isChecked)
                 true
             }
             else -> super.onOptionsItemSelected(item)

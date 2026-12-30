@@ -84,7 +84,7 @@ class SettingsFragmentTest {
     }
 
     @Test
-    fun launcherSectionBuildsSwitchesColorsAndComingSoonRowsFromAvailableApps() {
+    fun launcherSectionBuildsSwitchesAndColorsFromAvailableApps() {
         launch(SettingsActivity.SECTION_LAUNCHER_ICONS)
         val fragment = preferenceFragment() as LauncherIconsPreferenceFragment
         val screen = fragment.preferenceScreen
@@ -107,8 +107,7 @@ class SettingsFragmentTest {
             )
         }
         assertTrue(screen.findPreference<Preference>("launcher_icons_info") is LauncherIconsHeaderPreference)
-        val soon = screen.findPreference<SoonAppsPreference>("launcher_soon")!!
-        assertEquals(activity.getString(R.string.launcher_soon_title), soon.title)
+        assertEquals(null, screen.findPreference<SoonAppsPreference>("launcher_soon"))
     }
 
     @Test
@@ -126,6 +125,19 @@ class SettingsFragmentTest {
             assertEquals(original, stored())
         } finally {
             preference.isChecked = original
+        }
+    }
+
+    @Test
+    fun pdfSettingsHaveTheirOwnAccentAndReadingSwitches() {
+        launch(SettingsActivity.SECTION_PDF)
+        val screen = preferenceFragment().preferenceScreen
+        assertEquals(Settings.PDF_ACCENT, activity.appAccent)
+        assertEquals(Settings.PDF_ACCENT_CUSTOM_COLOR, Settings.customColorOf(Settings.PDF_ACCENT))
+        for (key in listOf(R.string.pref_key_pdf_accent, R.string.pref_key_pdf_accent_custom_color,
+            R.string.pref_key_pdf_view, R.string.pref_key_pdf_remember, R.string.pref_key_pdf_previews, R.string.pref_key_pdf_continuous,
+            R.string.pref_key_pdf_dark_pages)) {
+            assertNotNull(screen.findPreference<Preference>(activity.getString(key)))
         }
     }
 
@@ -149,9 +161,9 @@ class SettingsFragmentTest {
             val fragment = preferenceFragment()
             val tiles = fragment.preferenceScreen
                 .findPreference<Preference>(activity.getString(R.string.pref_key_home_hidden_tiles))!!
-            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 12, 15), tiles.summary.toString())
+            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 12, 16), tiles.summary.toString())
             Settings.HOME_EXTRA_TILES.putValue(emptySet())
-            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 11, 15), tiles.summary.toString())
+            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 11, 16), tiles.summary.toString())
 
             // A double tap opens each dialog once.
             val customize = fragment.preferenceScreen

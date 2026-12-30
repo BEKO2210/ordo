@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
-// The only door to PDFium. Loaded in the isolated :pdf process alone, called from one thread, never trusted by the app.
+// The only door to PDFium. Loaded only in the isolated PDF services, called from one thread, never trusted by the app.
 #define _GNU_SOURCE
 #include <errno.h>
 #include <jni.h>
