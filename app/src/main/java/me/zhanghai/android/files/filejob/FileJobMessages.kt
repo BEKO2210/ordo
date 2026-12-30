@@ -26,6 +26,7 @@ import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.provider.remote.RemoteFileSystemException
+import me.zhanghai.android.files.storage.VolumeAccessRequiredException
 
 /** What went wrong and what helps, in words for everybody. An error without such words keeps its technical text. */
 internal fun Throwable.toUserMessage(context: Context): String =
@@ -53,7 +54,7 @@ internal fun Throwable.userMessageRes(): Int? {
             || errno == OsConstants.ENOTCONN -> R.string.file_job_reason_drive
         // The inside of an archive says it with the second.
         causes.any { it is ReadOnlyFileSystemException || it is UnsupportedOperationException } -> R.string.file_job_reason_read_only
-        causes.any { it is AccessDeniedException } -> R.string.file_job_reason_access
+        causes.any { it is AccessDeniedException || it is VolumeAccessRequiredException } -> R.string.file_job_reason_access
         causes.any { it is NoSuchFileException } -> R.string.file_job_reason_gone
         causes.any {
             it is ConnectException || it is NoRouteToHostException || it is SocketException

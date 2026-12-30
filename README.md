@@ -86,7 +86,7 @@ From a folder’s menu, **Open in terminal** can start Termux or a TermHere-comp
 
 ### USB sticks and SD cards
 
-Ordo shows internal, USB and SD-card storage on Home, including usage. Open each location, copy files to and from it, or choose a USB stick as a backup destination.
+Ordo shows internal, USB and SD-card storage on Home, including usage. Open each location, copy files to and from it, or choose a USB stick as a backup destination. On Android 7 to 10, Android asks once before Ordo may change files on an SD card or USB stick; reading an SD card needs no extra step, and nothing needs root.
 
 <p align="center">
   <img src="docs/screenshots/en/usb.png" width="95%" alt="Internal, USB and SD-card storage with usage">

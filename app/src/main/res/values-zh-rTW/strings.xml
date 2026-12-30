@@ -1015,6 +1015,10 @@
     <string name="home_storage_internal">內部儲存空間</string>
     <string name="storage_volume_usb">USB 隨身碟</string>
     <string name="storage_volume_sd">SD 卡</string>
+    <string name="storage_access_title">允許存取此儲存空間</string>
+    <string name="storage_access_message_format">Android 會保護「%1$s」，因此 Ordo 需要你授權一次。請在下一個畫面選擇「%1$s」，然後輕觸「選取」或「允許」。</string>
+    <string name="storage_access_continue">繼續</string>
+    <string name="storage_access_wrong_format">你選擇的不是「%1$s」。請在選單中選擇「%1$s」本身，而不是其中的資料夾。</string>
     <string name="file_action_copy_to">複製到…</string>
     <string name="file_action_move_to">移動到…</string>
     <plurals name="home_apps_summary">

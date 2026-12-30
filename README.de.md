@@ -86,7 +86,7 @@ Im neuen Design öffnet ein Tipp auf eine installierte App ein Aktionsblatt mit 
 
 ### USB-Sticks und SD-Karten
 
-Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der Startseite. Öffne jeden Speicherort, kopiere Dateien in beide Richtungen oder wähle einen USB-Stick als Sicherungsziel.
+Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der Startseite. Öffne jeden Speicherort, kopiere Dateien in beide Richtungen oder wähle einen USB-Stick als Sicherungsziel. Auf Android 7 bis 10 fragt Android einmal nach, bevor Ordo auf einer SD-Karte oder einem USB-Stick etwas ändern darf; zum Lesen einer SD-Karte ist nichts weiter nötig, und Root braucht es nirgends.
 
 <p align="center">
   <img src="docs/screenshots/de/usb.png" width="95%" alt="Interner Speicher, USB-Speicher und SD-Karte mit Belegung">
