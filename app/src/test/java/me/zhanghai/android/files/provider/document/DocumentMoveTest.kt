@@ -39,6 +39,7 @@ import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
+import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.toByteString
@@ -532,6 +533,44 @@ class DocumentMoveTest {
             provider.afterDelete = {}
             assertEquals(name, "new", (if (isCard) File(root, "b/$name") else File(inner, name)).readText())
             assertEquals(name, "NEW", source.readText())
+        }
+    }
+
+    /** The same on a server that knows a file by its path alone (FTP, SFTP, WebDAV): the same path is not the same file. */
+    @Test
+    fun acceptance1AServerThatOnlyKnowsPathsCostsNoCopyEither() {
+        val directory = folder.newFolder("server")
+        val source = File(directory, "x.txt")
+        val inner = folder.newFolder("inner")
+        val server = NioTestFileSystem()
+        server.wrapAttributes = { attributes ->
+            object : java8.nio.file.attribute.BasicFileAttributes by attributes {
+                override fun fileKey(): Any = server.path(source)
+            }
+        }
+        fun attributes(file: File) = server.path(file)
+            .readAttributes(java8.nio.file.attribute.BasicFileAttributes::class.java)
+        for (isRefused in listOf(false, true)) for (isSameServer in listOf(false, true)) {
+            source.writeText("copied")
+            val target = File(if (isSameServer) directory else inner, "$isRefused.txt")
+            val failure = if (isRefused) java8.nio.file.AccessDeniedException(source.path) else IOException("Connection lost")
+            if (isSameServer) {
+                val first = me.zhanghai.android.files.provider.common.FileSnapshot.read(server.path(source)).verified(6)
+                source.copyTo(target)
+                val rollback = ForeignCopyMove.rollbackFor(server.path(source), server.path(target), first) { attributes(target) }
+                if (!isRefused) source.writeText("another file")
+                rollback(failure)
+            } else {
+                server.beforeDelete = { if (isRefused) throw failure }
+                server.afterDelete = {
+                    source.writeText("another file")
+                    throw failure
+                }
+                assertThrows(IOException::class.java) { server.path(source).moveTo(NioTestFileSystem().path(target)) }
+            }
+            // A clear "no" from the server: the source is still the original, and the copy too many.
+            assertEquals("$isRefused $isSameServer", if (isRefused) null else "copied", target.takeIf { it.exists() }?.readText())
+            assertEquals(if (isRefused) "copied" else "another file", source.readText())
         }
     }
 
