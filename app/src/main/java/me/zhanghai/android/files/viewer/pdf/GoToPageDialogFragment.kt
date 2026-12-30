@@ -19,8 +19,8 @@ import me.zhanghai.android.files.util.putArgs
 /** Asks for a page of the open PDF, counted from 1 as the page line shows it. */
 class GoToPageDialogFragment : NameDialogFragment() {
     private val savedArgs by args<Args>()
-    private val privateArgs get() = (requireActivity() as PdfViewerActivity).memory.pageDialog
-    private val args get() = if (arguments != null) savedArgs else privateArgs ?: Args(1, 1)
+    private val privateArgs: Args? get() = (requireActivity() as PdfViewerActivity).memory.pageDialog
+    private val pages: Args get() = if (arguments != null) savedArgs else privateArgs ?: Args(1, 1)
 
     override fun onStart() {
         super.onStart()
@@ -37,7 +37,7 @@ class GoToPageDialogFragment : NameDialogFragment() {
     override val titleRes: Int = R.string.pdf_viewer_go_to_page
 
     override val initialName: String
-        get() = args.page.toString()
+        get() = pages.page.toString()
 
     override fun onInflateBinding(inflater: LayoutInflater): Binding =
         super.onInflateBinding(inflater).also {
@@ -45,15 +45,15 @@ class GoToPageDialogFragment : NameDialogFragment() {
             if (arguments == null) it.root.isSaveFromParentEnabled = false
             it.nameEdit.inputType = InputType.TYPE_CLASS_NUMBER
             it.nameLayout.hint = getString(R.string.pdf_viewer_page_label)
-            it.nameLayout.suffixText = getString(R.string.pdf_viewer_page_count_format, args.count)
+            it.nameLayout.suffixText = getString(R.string.pdf_viewer_page_count_format, pages.count)
         }
 
     override fun isNameValid(name: String): Boolean {
         if (!super.isNameValid(name)) {
             return false
         }
-        if (name.toIntOrNull() !in 1..args.count) {
-            binding.nameLayout.error = getString(R.string.pdf_viewer_page_range_error_format, args.count)
+        if (name.toIntOrNull() !in 1..pages.count) {
+            binding.nameLayout.error = getString(R.string.pdf_viewer_page_range_error_format, pages.count)
             // The next digit replaces the number, also after the OK button had the focus.
             binding.nameEdit.requestFocus()
             binding.nameEdit.selectAll()
