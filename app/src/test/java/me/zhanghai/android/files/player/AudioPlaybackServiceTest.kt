@@ -265,6 +265,27 @@ class AudioPlaybackServiceTest {
     }
 
     @Test
+    fun clearingTheQueueForgetsTheSavedOneButNotThePlaceInABook() {
+        val book = tempFile().toURI().toString()
+        LongFormPositionStore(context).save(book, 1_500_000L, 3_600_000L, System.currentTimeMillis())
+        val session = startService()
+        val songs = listOf(item("smb://nas/a.mp3"), item(book))
+        session.player.setMediaItems(songs, 0, 0L)
+        idle()
+        assertEquals(2, store.read()!!.paths.size)
+        val args = Bundle().apply { putBoolean(AudioPlayerCommands.EXTRA_CLEAR_QUEUE, true) }
+        assertEquals(SessionResult.RESULT_SUCCESS, command(session, AudioPlayerCommands.ACTION_CLOSE, args).resultCode)
+        idle()
+        assertEquals(0, session.player.mediaItemCount)
+        assertNull(store.read())
+        assertEquals(1_500_000L, LongFormPositionStore(context).read().single { it.pathUri == book }.positionMs)
+        // The same songs again are saved again.
+        session.player.setMediaItems(songs, 0, 0L)
+        idle()
+        assertEquals(2, store.read()!!.paths.size)
+    }
+
+    @Test
     fun seekingBackToAChapterDoesNotEraseItsStoredPlace() {
         val ch1 = tempFile().toURI().toString()
         val ch3 = tempFile().toURI().toString()

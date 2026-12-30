@@ -18,6 +18,7 @@ import com.google.android.material.tabs.TabLayout
 import java.io.File
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -165,6 +166,24 @@ class MusicLauncherPlaylistsTest {
         activity.selectTab(4)
         activity.waitForText("Erstes Lied")
         waitFor("only the favorites") { activity.shown().let { "Drittes Lied" in it && "Zweites Lied" !in it } }
+    }
+
+    /** #632: only the selected songs, in the order they were chosen, whatever list they stand in. */
+    @Test
+    fun playingTheSelectionMakesItTheWholeQueue() {
+        val activity = launch()
+        activity.row("Drittes Lied").performLongClick()
+        activity.row("Erstes Lied").performClick()
+        idle()
+        // Nothing is queued yet: "Play" is offered all the same.
+        assertTrue(activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSelectionPlay).isVisible)
+        activity.toolbarAction(R.id.actionSelectionPlay)
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(AudioPlayerActivity::class.java.name, started.component!!.className)
+        val request = started.extras!!.keySet().firstNotNullOf { AudioQueueRequests.from(started.getStringExtra(it)) }
+        assertEquals(listOf("03.mp3", "01.mp3"), request.paths.map { it.fileName.toString() })
+        assertEquals(0, request.startIndex)
+        assertFalse(activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSelectionPlay).isVisible)
     }
 
     @Test

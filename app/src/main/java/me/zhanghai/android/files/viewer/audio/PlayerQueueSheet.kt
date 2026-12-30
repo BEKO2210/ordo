@@ -6,16 +6,23 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.DialogInterface
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -24,22 +31,28 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.session.MediaController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.shownTitle
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
  * The play queue as a sheet over the player: the playing song is tinted and marked with the bars, a tap plays a
  * song, its handle drags it to another place, and a swipe sideways takes it out. TalkBack gets "move up", "move down"
- * and "remove" as actions of every row. Every change goes straight to the media session.
+ * and "remove" as actions of every row. Every change goes straight to the media session. In the music player "Clear
+ * queue" takes everything out, the playing song too, and offers "Undo" until the sheet closes; then the player closes.
  */
 class PlayerQueueSheet : BottomSheetDialogFragment() {
     private val player: Player?
@@ -122,8 +135,82 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(com.google.android.material.bottomsheet.BottomSheetDragHandleView(context))
             if (Settings.isNewDesign) QueueLook.dress(this)
+            if (activity is AudioPlayerActivity) {
+                addView(clearRow(context), ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
             addView(list, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         }
+    }
+
+    private class Cleared(val items: List<MediaItem>, val index: Int, val positionMs: Long, val isPlaying: Boolean)
+
+    // What "Undo" puts back; not kept over a rotation: the empty player closes then.
+    private var cleared: Cleared? = null
+
+    private fun clearRow(context: Context): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        val side = resources.getDimensionPixelSize(R.dimen.phi_21)
+        setPaddingRelative(side, 0, resources.getDimensionPixelSize(R.dimen.phi_8), 0)
+        val state = TextView(context).apply {
+            id = R.id.queueState
+            TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body1)
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            isVisible = false
+        }
+        val button = MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            id = R.id.queueClear
+            isAllCaps = false
+            minHeight = context.dpToDimensionPixelSize(48)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
+            setText(R.string.music_queue_clear)
+        }
+        button.setOnClickListener {
+            if (cleared == null) clearQueue(state, button) else putQueueBack(state, button)
+        }
+        // Below each other: beside the button a large "Warteschlange" broke in the middle of the word.
+        addView(state)
+        addView(button, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { gravity = Gravity.END })
+    }
+
+    private fun clearQueue(state: TextView, button: MaterialButton) {
+        val player = player as? MediaController ?: return
+        if (player.mediaItemCount == 0) return
+        cleared = Cleared(
+            (0 until player.mediaItemCount).map(player::getMediaItemAt),
+            player.currentMediaItemIndex, player.currentPosition, player.playWhenReady
+        )
+        // The music fades out first: "Undo" before its end would put songs into a queue about to be emptied.
+        button.isEnabled = false
+        player.sendCustomCommand(AudioPlayerCommands.CLOSE, bundleOf(AudioPlayerCommands.EXTRA_CLEAR_QUEUE to true))
+            .addListener({
+                state.isVisible = true
+                state.setText(R.string.music_queue_cleared)
+                button.setText(R.string.trash_undo_action)
+                button.isEnabled = true
+            }, ContextCompat.getMainExecutor(button.context))
+    }
+
+    private fun putQueueBack(state: TextView, button: MaterialButton) {
+        val before = cleared ?: return
+        val player = player ?: return
+        cleared = null
+        player.setMediaItems(
+            before.items.map { AudioPlaybackService.mediaItem(it.mediaId, it.mediaMetadata.displayTitle?.toString()) },
+            // At least 1 ms: from 0 an audiobook would go to its stored place instead.
+            before.index, before.positionMs.coerceAtLeast(1L)
+        )
+        player.prepare()
+        if (before.isPlaying) player.play()
+        state.isVisible = false
+        button.setText(R.string.music_queue_clear)
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        // Nothing left to play: back to the list below, as after the last song was deleted.
+        if (cleared != null) activity?.finish()
     }
 
     private var list: RecyclerView? = null

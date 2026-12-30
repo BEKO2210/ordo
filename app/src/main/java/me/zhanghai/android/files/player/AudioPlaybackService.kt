@@ -1193,7 +1193,8 @@ class AudioPlaybackService : MediaSessionService() {
                     )
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
-                AudioPlayerCommands.ACTION_CLOSE -> closePlayback()
+                AudioPlayerCommands.ACTION_CLOSE ->
+                    closePlayback(args.getBoolean(AudioPlayerCommands.EXTRA_CLEAR_QUEUE))
                 AudioPlayerCommands.ACTION_RESTART_FROM_BEGINNING -> {
                     args.getString(AudioPlayerCommands.EXTRA_MEDIA_ID)?.let(::restartFromBeginning)
                     Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
@@ -1203,13 +1204,19 @@ class AudioPlaybackService : MediaSessionService() {
         }
 
         // After the fade-out the session is emptied and the service ends, so the notification goes with it. The saved
-        // queue stays, as after a stop from the notification.
-        private fun closePlayback(): ListenableFuture<SessionResult> {
+        // queue stays, as after a stop from the notification, unless the user clears it; the places in audiobooks stay.
+        private fun closePlayback(clearQueue: Boolean): ListenableFuture<SessionResult> {
             val result = SettableFuture.create<SessionResult>()
             val close = {
                 persistLongFormPosition()
                 player.stop()
                 player.clearMediaItems()
+                if (clearQueue) {
+                    // While casting, the TV has a queue of its own.
+                    mediaSession.player.clearMediaItems()
+                    lastQueue = null
+                    stateStore.clearQueue()
+                }
                 cancelSleepTimer()
                 result.set(SessionResult(SessionResult.RESULT_SUCCESS))
                 stopSelf()

@@ -1102,6 +1102,11 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             R.id.actionRenamePlaylist -> playlistName?.let { playlistUi.rename(it) }
             R.id.actionReorderPlaylist -> playlistName?.let(playlistUi::reorder)
             R.id.actionDeletePlaylist -> playlistName?.let(playlistUi::delete)
+            // Always a new queue, also when the first of them plays already: these songs and no others (#632).
+            R.id.actionSelectionPlay -> if (paths.isNotEmpty()) {
+                startActivitySafe(playerIntent(paths, 0))
+                clearSelection()
+            }
             R.id.actionSelectionPlayNext, R.id.actionSelectionQueue -> musicActions()?.let { actions ->
                 if (itemId == R.id.actionSelectionPlayNext) {
                     actions.playNext(paths)
@@ -1359,10 +1364,16 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             startActivitySafe(if (lyrics) AudioPlayerActivity.withLyrics(resume) else resume)
             return
         }
-        val window = queueWindow(songs.size, index)
-        val intent = Intent(this, AudioPlayerActivity::class.java)
-        AudioPlayerActivity.putExtras(intent, songs.slice(window).map { Paths.get(it.path) }, index - window.first)
+        val intent = playerIntent(songs.map { it.path }, index)
         startActivitySafe(if (lyrics) AudioPlayerActivity.withLyrics(intent) else intent)
+    }
+
+    /** Opens the player with [paths] as its new queue, playing the one at [index]. */
+    private fun playerIntent(paths: List<String>, index: Int): Intent {
+        val window = queueWindow(paths.size, index)
+        return Intent(this, AudioPlayerActivity::class.java).also { intent ->
+            AudioPlayerActivity.putExtras(intent, paths.slice(window).map { Paths.get(it) }, index - window.first)
+        }
     }
 
     /** Finds out once whether [song] has lyrics and shows the pictogram on its row if it is still on screen. */

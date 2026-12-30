@@ -14,6 +14,8 @@ object AudioPlayerCommands {
     const val ACTION_SLEEP_TIMER = "me.zhanghai.android.files.player.SLEEP_TIMER"
     /** Ends playback: fades out, empties the session and stops the service. */
     const val ACTION_CLOSE = "me.zhanghai.android.files.player.CLOSE"
+    /** With [ACTION_CLOSE]: the saved queue goes too, so nothing is offered to go on with. */
+    const val EXTRA_CLEAR_QUEUE = "clearQueue"
     /** Seeks the track that continued at its stored position back to 0 and drops that position. */
     const val ACTION_RESTART_FROM_BEGINNING = "me.zhanghai.android.files.player.RESTART_FROM_BEGINNING"
     const val EXTRA_MEDIA_ID = "mediaId"

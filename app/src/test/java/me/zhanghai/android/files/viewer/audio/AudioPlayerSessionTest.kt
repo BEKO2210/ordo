@@ -265,6 +265,53 @@ class AudioPlayerSessionTest {
         }
     }
 
+    /** #632: the playing song could not be taken out, so the queue was never empty. */
+    @Test
+    fun clearingTheQueueTakesThePlayingSongTooAndUndoBringsAllBack() {
+        val design = Settings.DESIGN.valueCompat
+        try {
+            for (name in listOf("classic", "golden")) {
+                Settings.DESIGN.putValue(name)
+                val activity = launchShared("Eins")
+                activity.addSongs("Zwei", "Drei")
+                activity.player().seekTo(1, 5_000L)
+                waitFor("the second song") { activity.player().run { currentMediaItemIndex == 1 && isPlaying } }
+                val list = activity.openQueue()
+
+                clickInSheet(context.getString(R.string.music_queue_clear))
+                waitFor("an empty queue") { activity.player().mediaItemCount == 0 }
+                val undo = context.getString(R.string.trash_undo_action)
+                waitFor("the way back") { sheetTexts().containsAll(listOf(context.getString(R.string.music_queue_cleared), undo)) }
+                assertEquals(0, list.adapter!!.itemCount)
+                assertFalse(activity.isFinishing)
+
+                clickInSheet(undo)
+                waitFor("the queue again") { activity.player().run { mediaItemCount == 3 && isPlaying } }
+                assertEquals(1, activity.player().currentMediaItemIndex)
+                assertTrue(activity.player().currentPosition >= 5_000L)
+                assertEquals(listOf("Eins.wav", "Zwei.wav", "Drei.wav"), list.titles())
+
+                clickInSheet(context.getString(R.string.music_queue_clear))
+                waitFor("empty once more") { activity.player().mediaItemCount == 0 && undo in sheetTexts() }
+                (activity.supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as PlayerQueueSheet).dialog!!.cancel()
+                idle()
+                assertTrue("$name: an empty player closes", activity.isFinishing)
+                controllers.removeAt(controllers.lastIndex).pause().stop().destroy()
+            }
+        } finally {
+            Settings.DESIGN.putValue(design)
+        }
+    }
+
+    private fun sheetTexts(): List<String> {
+        fun texts(view: View): List<String> = when (view) {
+            is TextView -> listOf(view.text.toString())
+            is android.view.ViewGroup -> view.children.flatMap { texts(it) }.toList()
+            else -> emptyList()
+        }
+        return texts(ShadowDialog.getLatestDialog()!!.window!!.decorView)
+    }
+
     /** #631: a cross named "Close" read as the end of the music; it only leads back to the list. */
     @Test
     fun theButtonAtTheTopLeadsBackAndTheMusicPlaysOn() {
