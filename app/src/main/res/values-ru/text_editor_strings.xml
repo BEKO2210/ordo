@@ -2,7 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <!-- The text editor's page and its bars (viewer/text). -->
 <resources>
-    <string name="text_editor_page_lost">Редактор перестал отвечать. Проверьте текст и сохраните ещё раз.</string>
+    <string name="text_editor_page_lost">Редактор перестал отвечать. Проверьте текст ниже и сохраните его ещё раз.</string>
     <string name="text_editor_find">Найти и заменить</string>
     <string name="text_editor_find_hint">Найти</string>
     <string name="text_editor_replace_hint">Заменить на</string>
@@ -20,17 +20,17 @@
     <string name="text_editor_text_size">Размер текста</string>
     <string name="text_editor_indent">Увеличить отступ</string>
     <string name="text_editor_outdent">Уменьшить отступ</string>
-    <string name="text_editor_draft_lost">Несохранённого текста этого окна больше нет. Его сохранили или отменили в другом окне, или его не удалось сберечь. Проверьте файл, прежде чем продолжить.</string>
+    <string name="text_editor_draft_lost">Несохранённый текст в этом окне недоступен. Его сохранили или удалили в другом окне либо не удалось сохранить. Проверьте файл, прежде чем продолжить.</string>
     <string name="text_editor_plain">Текст</string>
     <string name="text_editor_formatted">С оформлением</string>
-    <string name="text_editor_beside">Текст и вид с оформлением рядом</string>
+    <string name="text_editor_beside">Текст и форматированный вид рядом</string>
     <string name="text_editor_italic">Курсив</string>
     <string name="text_editor_quote">Цитата</string>
     <string name="text_editor_rule">Линия</string>
     <string name="text_editor_code_block">Блок кода</string>
     <string name="text_editor_brackets">Скобки</string>
-    <string name="text_editor_comment">Заметка</string>
-    <string name="text_editor_signs">Знаки</string>
+    <string name="text_editor_comment">Комментарий</string>
+    <string name="text_editor_signs">Символы</string>
     <string name="text_editor_bigger">Крупнее</string>
     <string name="text_editor_smaller">Мельче</string>
     <string name="text_editor_wrong">Здесь что-то не так</string>
@@ -48,12 +48,12 @@
     <string name="text_editor_open_link">Открыть эту ссылку?</string>
     <string name="text_editor_draft_back">Несохранённые изменения восстановлены</string>
     <string name="text_editor_draft_ask">Для этого файла есть несохранённый текст, и с тех пор файл мог измениться. Что бы вы ни выбрали, ничего не удаляется: текст находится в Ordo Text в разделе «Не сохранено».</string>
-    <string name="text_editor_draft_show">Показать текст</string>
+    <string name="text_editor_draft_show">Показать несохранённый текст</string>
     <string name="text_editor_draft_file">Текущий файл</string>
     <string name="text_editor_draft_more">Для этого файла есть ещё несохранённый текст. Он находится в Ordo Text в разделе «Не сохранено».</string>
-    <string name="text_editor_draft_failed">Не удалось сберечь несохранённый текст. Сохраните файл, прежде чем выйти.</string>
-    <string name="text_editor_draft_older">Последнее, что вы написали, не удалось сберечь: это более старая версия несохранённого текста.</string>
-    <string name="text_editor_size_limit">Ordo Text сохраняет тексты до 1 МБ, а этот почти такой же большой или больше. Ничего не потеряно: сократите его или перенесите часть в другой файл.</string>
+    <string name="text_editor_draft_failed">Ordo не удалось сохранить черновик. Перед выходом сохраните файл.</string>
+    <string name="text_editor_draft_older">Последние изменения не удалось сохранить: перед вами предыдущая версия несохранённого текста.</string>
+    <string name="text_editor_size_limit">Ordo Text сохраняет тексты размером до 1 МБ. Размер этого текста приближается к пределу или уже превышает его. Ничего не потеряно: сократите текст или перенесите его часть в другой файл.</string>
     <string name="text_editor_draft_not_its">Не относится к файлу</string>
     <string name="text_editor_drafts_left">Других текстов для проверки: %1$d</string>
     <string name="text_editor_draft_undeleted">Не удалось удалить несохранённый текст. Он остаётся в разделе «Не сохранено».</string>
@@ -72,7 +72,7 @@
     <string name="text_home_folders">Папки</string>
     <string name="text_home_edited">Недавно изменённые</string>
     <string name="text_home_line">Строка %1$s</string>
-    <string name="text_home_access">Разрешите доступ к хранилищу, чтобы Ordo нашёл ваши тексты.</string>
+    <string name="text_home_access">Разрешите доступ к памяти устройства, чтобы Ordo мог найти ваши тексты.</string>
     <string name="text_home_empty">На этом устройстве пока нет текстов. Нажмите плюс, чтобы написать первый.</string>
     <string name="text_home_search_hint">Искать в названиях и текстах</string>
     <string name="text_home_new">Новый текст</string>
@@ -80,7 +80,7 @@
     <string name="text_home_discard_message">Всё, что вы написали, но не сохранили, будет потеряно. Сам файл останется как есть.</string>
     <string name="navigation_text_subtitle">Заметки и код</string>
     <string name="launcher_text_summary">Отдельный значок в списке приложений — сразу к вашим текстам</string>
-    <string name="settings_text_wrap_summary">Выключено: длинные строки уходят в сторону</string>
+    <string name="settings_text_wrap_summary">Выключено: длинные строки отображаются без переноса</string>
     <string name="settings_text_remember">Запоминать изменённые тексты</string>
     <string name="settings_text_remember_summary">«Недавно изменённые» возвращает к строке, где вы остановились. Скрытые файлы и файлы из сейфа там никогда не появляются.</string>
     <plurals name="text_home_count">
@@ -89,7 +89,7 @@
         <item quantity="many">%d текстов</item>
         <item quantity="other">%d текста</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">В Ordo Text есть несохранённый текст, который относится или может относиться к этому файлу. Сохраните или отмените его и повторите попытку.</string>
-    <string name="text_editor_link_unseen">Эта ссылка не открывается: её адрес скрывает, куда она ведёт.</string>
+    <string name="file_job_reason_unsaved_text">В Ordo Text есть несохранённый текст, который относится или может относиться к этому файлу. Сохраните текст или отбросьте изменения, затем повторите попытку.</string>
+    <string name="text_editor_link_unseen">Ссылка не открыта: по её адресу нельзя определить, куда она ведёт.</string>
     <string name="text_editor_link_host">Ведёт на %1$s</string>
 </resources>

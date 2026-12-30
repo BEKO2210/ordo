@@ -267,6 +267,8 @@ Ordo verschlüsselt gespeicherte FTP-Passwörter mit dem Android Keystore und ke
 
 Schreibe einen Auftrag auf Deutsch oder Englisch, etwa **„Verschiebe alle MP3s aus Download nach Music.“** Ordo kann Dateien **verschieben**, **kopieren**, in Unterordner **aufräumen** oder in den **Papierkorb** legen. Es kann Dateien auch **finden und zeigen** („Zeig mir die PDFs von letzter Woche“) und fragt nach, wenn ein Auftrag unklar ist. Es prüft die vorgeschlagene Aktion und zeigt eine Vorschau, bevor du bestätigst. Du kannst die vollständige Dateiliste ansehen und die Aktion anschließend rückgängig machen.
 
+Auf Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, brasilianischem Portugiesisch, Russisch und Spanisch bleiben die Beispielbefehle auf Englisch. So kannst du sie direkt verwenden.
+
 Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.cpp). Befehle und Dateinamen werden auf dem Gerät verarbeitet. Vorhandene Dateien werden nicht überschrieben; geschützte Ordner werden geprüft, und bei unklaren Ordnernamen fragt Ordo nach. Im Befehl genannte Unterordnerpfade, auch `/Download/…`, `sdcard/…` und `Interner Speicher/…`, werden unterhalb des internen Speichers aufgelöst. Prüfe die Vorschau: Das Modell kann sich irren.
 
 <p align="center">

@@ -13,7 +13,7 @@
     <string name="page_form_more">その他</string>
     <string name="page_form_connect">接続</string>
     <string name="page_form_save_unchecked">確認せずに保存</string>
-    <string name="page_storages_hint">Ordo で開けるものがここに並びます。この端末、SD カード、サーバー(例: 自宅の NAS)。</string>
-    <string name="page_bookmarks_hint">よく使うフォルダーです(例: 請求書)。サイドメニューに表示されます。</string>
+    <string name="page_storages_hint">この端末、SDカード、サーバー（例：自宅のNAS）など、Ordoで開ける場所がすべてここに表示されます。</string>
+    <string name="page_bookmarks_hint">よく使うフォルダです（例：請求書）。サイドメニューに表示されます。</string>
     <string name="text_editor_unsaved">未保存</string>
 </resources>

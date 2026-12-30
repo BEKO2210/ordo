@@ -7,7 +7,7 @@
     <string name="text_editor_find_hint">Buscar</string>
     <string name="text_editor_replace_hint">Reemplazar con</string>
     <string name="text_editor_replace_all">Reemplazar todo</string>
-    <string name="text_editor_match_case">Distinguir mayúsculas</string>
+    <string name="text_editor_match_case">Distinguir mayúsculas y minúsculas</string>
     <string name="text_editor_whole_word">Palabra completa</string>
     <string name="text_editor_next_match">Coincidencia siguiente</string>
     <string name="text_editor_previous_match">Coincidencia anterior</string>
@@ -30,11 +30,11 @@
     <string name="text_editor_code_block">Bloque de código</string>
     <string name="text_editor_brackets">Paréntesis</string>
     <string name="text_editor_comment">Comentar</string>
-    <string name="text_editor_signs">Signos</string>
+    <string name="text_editor_signs">Caracteres</string>
     <string name="text_editor_bigger">Más grande</string>
     <string name="text_editor_smaller">Más pequeño</string>
     <string name="text_editor_wrong">Algo no está bien aquí</string>
-    <string name="text_editor_bracket_open">Falta el paréntesis de cierre de este</string>
+    <string name="text_editor_bracket_open">Falta el paréntesis de cierre correspondiente</string>
     <string name="text_editor_bracket_close">Este paréntesis no encaja aquí</string>
     <string name="text_editor_tag_open">Falta la etiqueta final &lt;/%1$s&gt;</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; no tiene etiqueta inicial</string>
@@ -46,11 +46,11 @@
     <string name="text_editor_link">Enlace</string>
     <string name="text_editor_table">Tabla</string>
     <string name="text_editor_open_link">¿Abrir este enlace?</string>
-    <string name="text_editor_draft_back">Tus cambios sin guardar están de vuelta</string>
-    <string name="text_editor_draft_ask">Hay texto sin guardar de este archivo, y es posible que el archivo haya cambiado desde entonces. Elijas lo que elijas, no se elimina nada: encuentras el texto en Ordo Text, en «Sin guardar».</string>
-    <string name="text_editor_draft_show">Ver el texto</string>
+    <string name="text_editor_draft_back">Se han recuperado tus cambios sin guardar</string>
+    <string name="text_editor_draft_ask">Hay texto sin guardar de este archivo, y es posible que el archivo haya cambiado desde entonces. Elijas lo que elijas, no se elimina nada: encontrarás el texto en Ordo Text, en «Sin guardar».</string>
+    <string name="text_editor_draft_show">Ver texto sin guardar</string>
     <string name="text_editor_draft_file">Archivo actual</string>
-    <string name="text_editor_draft_more">Hay más texto sin guardar de este archivo. Lo encuentras en Ordo Text, en «Sin guardar».</string>
+    <string name="text_editor_draft_more">Hay más texto sin guardar de este archivo. Lo encontrarás en Ordo Text, en «Sin guardar».</string>
     <string name="text_editor_draft_failed">No se pudo conservar tu texto sin guardar. Guarda el archivo antes de salir.</string>
     <string name="text_editor_draft_older">Lo último que escribiste no se pudo conservar: esta es una versión anterior de tu texto sin guardar.</string>
     <string name="text_editor_size_limit">Ordo Text guarda textos de hasta 1 MB, y este es casi igual de grande o mayor. No se pierde nada: acórtalo o pasa una parte a otro archivo.</string>
@@ -80,7 +80,7 @@
     <string name="text_home_discard_message">Se perderá lo que escribiste sin guardar. El archivo queda como está.</string>
     <string name="navigation_text_subtitle">Notas y código</string>
     <string name="launcher_text_summary">Icono propio en tu lista de apps, directo a tus textos</string>
-    <string name="settings_text_wrap_summary">Desactivado: las líneas largas siguen hacia el lado</string>
+    <string name="settings_text_wrap_summary">Desactivado: las líneas largas continúan fuera de la pantalla</string>
     <string name="settings_text_remember">Recordar textos editados</string>
     <string name="settings_text_remember_summary">«Editados recientemente» te lleva a la línea donde estabas. Los archivos ocultos y los de la bóveda nunca aparecen.</string>
     <plurals name="text_home_count">

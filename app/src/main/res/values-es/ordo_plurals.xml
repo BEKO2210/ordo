@@ -17,29 +17,29 @@
         <item quantity="other">Archivos afectados (%1$d)</item>
     </plurals>
     <plurals name="ai_filter_older_days">
-        <item quantity="one">Más antiguos de %d día</item>
-        <item quantity="many">Más antiguos de %d días</item>
-        <item quantity="other">Más antiguos de %d días</item>
+        <item quantity="one">De hace más de %d día</item>
+        <item quantity="many">De hace más de %d días</item>
+        <item quantity="other">De hace más de %d días</item>
     </plurals>
     <plurals name="ai_filter_older_weeks">
-        <item quantity="one">Más antiguos de %d semana</item>
-        <item quantity="many">Más antiguos de %d semanas</item>
-        <item quantity="other">Más antiguos de %d semanas</item>
+        <item quantity="one">De hace más de %d semana</item>
+        <item quantity="many">De hace más de %d semanas</item>
+        <item quantity="other">De hace más de %d semanas</item>
     </plurals>
     <plurals name="ai_filter_older_months">
-        <item quantity="one">Más antiguos de %d mes</item>
-        <item quantity="many">Más antiguos de %d meses</item>
-        <item quantity="other">Más antiguos de %d meses</item>
+        <item quantity="one">De hace más de %d mes</item>
+        <item quantity="many">De hace más de %d meses</item>
+        <item quantity="other">De hace más de %d meses</item>
     </plurals>
     <plurals name="ai_filter_older_years">
-        <item quantity="one">Más antiguos de %d año</item>
-        <item quantity="many">Más antiguos de %d años</item>
-        <item quantity="other">Más antiguos de %d años</item>
+        <item quantity="one">De hace más de %d año</item>
+        <item quantity="many">De hace más de %d años</item>
+        <item quantity="other">De hace más de %d años</item>
     </plurals>
     <plurals name="ai_large_delete_title">
-        <item quantity="one">¿Mover %d archivo a la papelera?</item>
-        <item quantity="many">¿Mover %d archivos a la papelera?</item>
-        <item quantity="other">¿Mover %d archivos a la papelera?</item>
+        <item quantity="one">¿Seguro que quieres mover %d archivo a la papelera?</item>
+        <item quantity="many">¿Seguro que quieres mover %d archivos a la papelera?</item>
+        <item quantity="other">¿Seguro que quieres mover %d archivos a la papelera?</item>
     </plurals>
     <plurals name="ai_done_move">
         <item quantity="one">%d archivo movido</item>
@@ -207,9 +207,9 @@
         <item quantity="other">¿Mover %1$d carpetas vacías a la papelera?</item>
     </plurals>
     <plurals name="analysis_delete_folders_message_format">
-        <item quantity="one">¿Eliminar %1$d carpeta vacía de forma permanente? Esta acción no se puede deshacer.</item>
-        <item quantity="many">¿Eliminar %1$d carpetas vacías de forma permanente? Esta acción no se puede deshacer.</item>
-        <item quantity="other">¿Eliminar %1$d carpetas vacías de forma permanente? Esta acción no se puede deshacer.</item>
+        <item quantity="one">¿Eliminar %1$d carpeta vacía definitivamente? Esta acción no se puede deshacer.</item>
+        <item quantity="many">¿Eliminar %1$d carpetas vacías definitivamente? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar %1$d carpetas vacías definitivamente? Esta acción no se puede deshacer.</item>
     </plurals>
     <plurals name="music_song_count">
         <item quantity="one">%d canción</item>
@@ -238,7 +238,7 @@
     </plurals>
     <plurals name="gallery_years_ago">
         <item quantity="one">Hace %1$d año</item>
-        <item quantity="many">Hace %1$d de años</item>
+        <item quantity="many">Hace %1$d años</item>
         <item quantity="other">Hace %1$d años</item>
     </plurals>
     <plurals name="home_category_summary">
@@ -262,9 +262,9 @@
         <item quantity="other">%1$d archivos guardados en la copia de seguridad (%2$s)</item>
     </plurals>
     <plurals name="backup_done_skipped_format">
-        <item quantity="one">%1$d archivo no se pudo guardar en la copia de seguridad y falta:\n%2$s</item>
-        <item quantity="many">%1$d archivos no se pudieron guardar en la copia de seguridad y faltan:\n%2$s</item>
-        <item quantity="other">%1$d archivos no se pudieron guardar en la copia de seguridad y faltan:\n%2$s</item>
+        <item quantity="one">No se pudo incluir %1$d archivo en la copia de seguridad:\n%2$s</item>
+        <item quantity="many">No se pudieron incluir %1$d archivos en la copia de seguridad:\n%2$s</item>
+        <item quantity="other">No se pudieron incluir %1$d archivos en la copia de seguridad:\n%2$s</item>
     </plurals>
     <plurals name="restore_preview_files_format">
         <item quantity="one">%1$d archivo · %2$s</item>
@@ -292,14 +292,14 @@
         <item quantity="other">¿Mover %1$d elementos a la papelera?</item>
     </plurals>
     <plurals name="trash_delete_message_format">
-        <item quantity="one">¿Eliminar %1$d elemento de forma permanente? Esta acción no se puede deshacer.</item>
-        <item quantity="many">¿Eliminar %1$d elementos de forma permanente? Esta acción no se puede deshacer.</item>
-        <item quantity="other">¿Eliminar %1$d elementos de forma permanente? Esta acción no se puede deshacer.</item>
+        <item quantity="one">¿Eliminar %1$d elemento definitivamente? Esta acción no se puede deshacer.</item>
+        <item quantity="many">¿Eliminar %1$d elementos definitivamente? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar %1$d elementos definitivamente? Esta acción no se puede deshacer.</item>
     </plurals>
     <plurals name="trash_empty_message_format">
-        <item quantity="one">¿Eliminar de forma permanente %1$d elemento de la papelera? Esta acción no se puede deshacer.</item>
-        <item quantity="many">¿Eliminar de forma permanente los %1$d elementos de la papelera? Esta acción no se puede deshacer.</item>
-        <item quantity="other">¿Eliminar de forma permanente los %1$d elementos de la papelera? Esta acción no se puede deshacer.</item>
+        <item quantity="one">¿Eliminar definitivamente %1$d elemento de la papelera? Esta acción no se puede deshacer.</item>
+        <item quantity="many">¿Eliminar definitivamente los %1$d elementos de la papelera? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar definitivamente los %1$d elementos de la papelera? Esta acción no se puede deshacer.</item>
     </plurals>
     <plurals name="file_job_restore_renamed_count">
         <item quantity="one">%1$d archivo se restauró con un nombre nuevo porque su nombre ya estaba en uso.</item>
@@ -317,9 +317,9 @@
         <item quantity="other">¿Mover %1$d archivos (%2$s) a la papelera?</item>
     </plurals>
     <plurals name="analysis_delete_message_format">
-        <item quantity="one">¿Eliminar %1$d archivo (%2$s) de forma permanente? Esta acción no se puede deshacer.</item>
-        <item quantity="many">¿Eliminar %1$d archivos (%2$s) de forma permanente? Esta acción no se puede deshacer.</item>
-        <item quantity="other">¿Eliminar %1$d archivos (%2$s) de forma permanente? Esta acción no se puede deshacer.</item>
+        <item quantity="one">¿Eliminar %1$d archivo (%2$s) definitivamente? Esta acción no se puede deshacer.</item>
+        <item quantity="many">¿Eliminar %1$d archivos (%2$s) definitivamente? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Eliminar %1$d archivos (%2$s) definitivamente? Esta acción no se puede deshacer.</item>
     </plurals>
     <plurals name="home_apps_summary">
         <item quantity="one">%1$d app</item>
@@ -417,9 +417,9 @@
         <item quantity="many">¿Eliminar %1$d copias?</item>
     </plurals>
     <plurals name="duplicate_more">
-        <item quantity="one">y %1$d grupo más</item>
-        <item quantity="other">y %1$d grupos más</item>
-        <item quantity="many">y %1$d grupos más</item>
+        <item quantity="one">y %1$d más</item>
+        <item quantity="other">y %1$d más</item>
+        <item quantity="many">y %1$d más</item>
     </plurals>
     <plurals name="duplicate_deleted_many">
         <item quantity="one">%1$d copia eliminada. Se conserva una por grupo.</item>

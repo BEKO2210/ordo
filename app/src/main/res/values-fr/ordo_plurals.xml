@@ -17,29 +17,29 @@
         <item quantity="other">Fichiers concernés (%1$d)</item>
     </plurals>
     <plurals name="ai_filter_older_days">
-        <item quantity="one">Plus ancien que %d jour</item>
-        <item quantity="many">Plus anciens que %d jours</item>
-        <item quantity="other">Plus anciens que %d jours</item>
+        <item quantity="one">Datant de plus de %d jour</item>
+        <item quantity="many">Datant de plus de %d jours</item>
+        <item quantity="other">Datant de plus de %d jours</item>
     </plurals>
     <plurals name="ai_filter_older_weeks">
-        <item quantity="one">Plus ancien que %d semaine</item>
-        <item quantity="many">Plus anciens que %d semaines</item>
-        <item quantity="other">Plus anciens que %d semaines</item>
+        <item quantity="one">Datant de plus de %d semaine</item>
+        <item quantity="many">Datant de plus de %d semaines</item>
+        <item quantity="other">Datant de plus de %d semaines</item>
     </plurals>
     <plurals name="ai_filter_older_months">
-        <item quantity="one">Plus ancien que %d mois</item>
-        <item quantity="many">Plus anciens que %d mois</item>
-        <item quantity="other">Plus anciens que %d mois</item>
+        <item quantity="one">Datant de plus de %d mois</item>
+        <item quantity="many">Datant de plus de %d mois</item>
+        <item quantity="other">Datant de plus de %d mois</item>
     </plurals>
     <plurals name="ai_filter_older_years">
-        <item quantity="one">Plus ancien que %d an</item>
-        <item quantity="many">Plus anciens que %d ans</item>
-        <item quantity="other">Plus anciens que %d ans</item>
+        <item quantity="one">Datant de plus de %d an</item>
+        <item quantity="many">Datant de plus de %d ans</item>
+        <item quantity="other">Datant de plus de %d ans</item>
     </plurals>
     <plurals name="ai_large_delete_title">
-        <item quantity="one">Vraiment déplacer %d fichier dans la corbeille ?</item>
-        <item quantity="many">Vraiment déplacer %d fichiers dans la corbeille ?</item>
-        <item quantity="other">Vraiment déplacer %d fichiers dans la corbeille ?</item>
+        <item quantity="one">Voulez-vous vraiment mettre %d fichier à la corbeille ?</item>
+        <item quantity="many">Voulez-vous vraiment mettre %d fichiers à la corbeille ?</item>
+        <item quantity="other">Voulez-vous vraiment mettre %d fichiers à la corbeille ?</item>
     </plurals>
     <plurals name="ai_done_move">
         <item quantity="one">%d fichier déplacé</item>
@@ -52,9 +52,9 @@
         <item quantity="other">%d fichiers copiés</item>
     </plurals>
     <plurals name="ai_done_delete">
-        <item quantity="one">%d fichier déplacé dans la corbeille</item>
-        <item quantity="many">%d fichiers déplacés dans la corbeille</item>
-        <item quantity="other">%d fichiers déplacés dans la corbeille</item>
+        <item quantity="one">%d fichier mis à la corbeille</item>
+        <item quantity="many">%d fichiers mis à la corbeille</item>
+        <item quantity="other">%d fichiers mis à la corbeille</item>
     </plurals>
     <plurals name="ai_done_organize">
         <item quantity="one">%d fichier trié</item>
@@ -82,44 +82,44 @@
         <item quantity="other">%d fichiers remis en place</item>
     </plurals>
     <plurals name="ai_show_newer_days">
-        <item quantity="one">depuis %d jour</item>
-        <item quantity="many">depuis %d jours</item>
-        <item quantity="other">depuis %d jours</item>
+        <item quantity="one">depuis hier</item>
+        <item quantity="many">des %d derniers jours</item>
+        <item quantity="other">des %d derniers jours</item>
     </plurals>
     <plurals name="ai_show_newer_weeks">
-        <item quantity="one">depuis %d semaine</item>
-        <item quantity="many">depuis %d semaines</item>
-        <item quantity="other">depuis %d semaines</item>
+        <item quantity="one">de la dernière semaine</item>
+        <item quantity="many">des %d dernières semaines</item>
+        <item quantity="other">des %d dernières semaines</item>
     </plurals>
     <plurals name="ai_show_newer_months">
-        <item quantity="one">depuis %d mois</item>
-        <item quantity="many">depuis %d mois</item>
-        <item quantity="other">depuis %d mois</item>
+        <item quantity="one">du dernier mois</item>
+        <item quantity="many">des %d derniers mois</item>
+        <item quantity="other">des %d derniers mois</item>
     </plurals>
     <plurals name="ai_show_newer_years">
-        <item quantity="one">depuis %d an</item>
-        <item quantity="many">depuis %d ans</item>
-        <item quantity="other">depuis %d ans</item>
+        <item quantity="one">de la dernière année</item>
+        <item quantity="many">des %d dernières années</item>
+        <item quantity="other">des %d dernières années</item>
     </plurals>
     <plurals name="ai_show_older_days">
-        <item quantity="one">plus ancien que %d jour</item>
-        <item quantity="many">plus anciens que %d jours</item>
-        <item quantity="other">plus anciens que %d jours</item>
+        <item quantity="one">de plus de %d jour</item>
+        <item quantity="many">de plus de %d jours</item>
+        <item quantity="other">de plus de %d jours</item>
     </plurals>
     <plurals name="ai_show_older_weeks">
-        <item quantity="one">plus ancien que %d semaine</item>
-        <item quantity="many">plus anciens que %d semaines</item>
-        <item quantity="other">plus anciens que %d semaines</item>
+        <item quantity="one">de plus de %d semaine</item>
+        <item quantity="many">de plus de %d semaines</item>
+        <item quantity="other">de plus de %d semaines</item>
     </plurals>
     <plurals name="ai_show_older_months">
-        <item quantity="one">plus ancien que %d mois</item>
-        <item quantity="many">plus anciens que %d mois</item>
-        <item quantity="other">plus anciens que %d mois</item>
+        <item quantity="one">de plus de %d mois</item>
+        <item quantity="many">de plus de %d mois</item>
+        <item quantity="other">de plus de %d mois</item>
     </plurals>
     <plurals name="ai_show_older_years">
-        <item quantity="one">plus ancien que %d an</item>
-        <item quantity="many">plus anciens que %d ans</item>
-        <item quantity="other">plus anciens que %d ans</item>
+        <item quantity="one">de plus de %d an</item>
+        <item quantity="many">de plus de %d ans</item>
+        <item quantity="other">de plus de %d ans</item>
     </plurals>
     <plurals name="ai_show_top">
         <item quantity="one">le premier seulement</item>
@@ -127,42 +127,42 @@
         <item quantity="other">les %d premiers</item>
     </plurals>
     <plurals name="ai_filter_newer_days">
-        <item quantity="one">Modifié depuis %d jour</item>
-        <item quantity="many">Modifié depuis %d jours</item>
-        <item quantity="other">Modifié depuis %d jours</item>
+        <item quantity="one">Modifié au cours du dernier jour</item>
+        <item quantity="many">Modifié au cours des %d derniers jours</item>
+        <item quantity="other">Modifié au cours des %d derniers jours</item>
     </plurals>
     <plurals name="ai_filter_newer_weeks">
-        <item quantity="one">Modifié depuis %d semaine</item>
-        <item quantity="many">Modifié depuis %d semaines</item>
-        <item quantity="other">Modifié depuis %d semaines</item>
+        <item quantity="one">Modifié au cours de la dernière semaine</item>
+        <item quantity="many">Modifié au cours des %d dernières semaines</item>
+        <item quantity="other">Modifié au cours des %d dernières semaines</item>
     </plurals>
     <plurals name="ai_filter_newer_months">
-        <item quantity="one">Modifié depuis %d mois</item>
-        <item quantity="many">Modifié depuis %d mois</item>
-        <item quantity="other">Modifié depuis %d mois</item>
+        <item quantity="one">Modifié au cours du dernier mois</item>
+        <item quantity="many">Modifié au cours des %d derniers mois</item>
+        <item quantity="other">Modifié au cours des %d derniers mois</item>
     </plurals>
     <plurals name="ai_filter_newer_years">
-        <item quantity="one">Modifié depuis %d an</item>
-        <item quantity="many">Modifié depuis %d ans</item>
-        <item quantity="other">Modifié depuis %d ans</item>
+        <item quantity="one">Modifié au cours de la dernière année</item>
+        <item quantity="many">Modifié au cours des %d dernières années</item>
+        <item quantity="other">Modifié au cours des %d dernières années</item>
     </plurals>
     <plurals name="ai_filter_limit_size">
-        <item quantity="one">Seulement le plus volumineux (%d)</item>
+        <item quantity="one">Seulement le plus volumineux</item>
         <item quantity="many">Seulement les %d plus volumineux</item>
         <item quantity="other">Seulement les %d plus volumineux</item>
     </plurals>
     <plurals name="ai_filter_limit_oldest">
-        <item quantity="one">Seulement le plus ancien (%d)</item>
+        <item quantity="one">Seulement le plus ancien</item>
         <item quantity="many">Seulement les %d plus anciens</item>
         <item quantity="other">Seulement les %d plus anciens</item>
     </plurals>
     <plurals name="ai_filter_limit_smallest">
-        <item quantity="one">Seulement le plus petit (%d)</item>
+        <item quantity="one">Seulement le plus petit</item>
         <item quantity="many">Seulement les %d plus petits</item>
         <item quantity="other">Seulement les %d plus petits</item>
     </plurals>
     <plurals name="ai_filter_limit_newest">
-        <item quantity="one">Seulement le plus récent (%d)</item>
+        <item quantity="one">Seulement le plus récent</item>
         <item quantity="many">Seulement les %d plus récents</item>
         <item quantity="other">Seulement les %d plus récents</item>
     </plurals>
@@ -197,14 +197,14 @@
         <item quantity="other">fichiers</item>
     </plurals>
     <plurals name="analysis_chart_small_types">
-        <item quantity="one">%d type plus petit</item>
-        <item quantity="many">%d types plus petits</item>
-        <item quantity="other">%d types plus petits</item>
+        <item quantity="one">%d type moins volumineux</item>
+        <item quantity="many">%d types moins volumineux</item>
+        <item quantity="other">%d types moins volumineux</item>
     </plurals>
     <plurals name="analysis_trash_folders_message_format">
-        <item quantity="one">Déplacer %1$d dossier vide dans la corbeille ?</item>
-        <item quantity="many">Déplacer %1$d dossiers vides dans la corbeille ?</item>
-        <item quantity="other">Déplacer %1$d dossiers vides dans la corbeille ?</item>
+        <item quantity="one">Mettre %1$d dossier vide à la corbeille ?</item>
+        <item quantity="many">Mettre %1$d dossiers vides à la corbeille ?</item>
+        <item quantity="other">Mettre %1$d dossiers vides à la corbeille ?</item>
     </plurals>
     <plurals name="analysis_delete_folders_message_format">
         <item quantity="one">Supprimer définitivement %1$d dossier vide ? Cette action est irréversible.</item>
@@ -222,9 +222,9 @@
         <item quantity="other">%d sélectionnés</item>
     </plurals>
     <plurals name="settings_search_results">
-        <item quantity="one">%d réglage trouvé</item>
-        <item quantity="many">%d réglages trouvés</item>
-        <item quantity="other">%d réglages trouvés</item>
+        <item quantity="one">%d paramètre trouvé</item>
+        <item quantity="many">%d paramètres trouvés</item>
+        <item quantity="other">%d paramètres trouvés</item>
     </plurals>
     <plurals name="file_list_item_count">
         <item quantity="one">%1$,d élément</item>
@@ -262,9 +262,9 @@
         <item quantity="other">%1$d fichiers sauvegardés (%2$s)</item>
     </plurals>
     <plurals name="backup_done_skipped_format">
-        <item quantity="one">%1$d fichier n\'a pas pu être sauvegardé et est manquant :\n%2$s</item>
-        <item quantity="many">%1$d fichiers n\'ont pas pu être sauvegardés et sont manquants :\n%2$s</item>
-        <item quantity="other">%1$d fichiers n\'ont pas pu être sauvegardés et sont manquants :\n%2$s</item>
+        <item quantity="one">Impossible d’inclure %1$d fichier dans la sauvegarde :\n%2$s</item>
+        <item quantity="many">Impossible d’inclure %1$d fichiers dans la sauvegarde :\n%2$s</item>
+        <item quantity="other">Impossible d’inclure %1$d fichiers dans la sauvegarde :\n%2$s</item>
     </plurals>
     <plurals name="restore_preview_files_format">
         <item quantity="one">%1$d fichier · %2$s</item>
@@ -287,9 +287,9 @@
         <item quantity="other">%1$d fichiers sont de retour dans le coffre-fort.</item>
     </plurals>
     <plurals name="trash_move_message_multiple_format">
-        <item quantity="one">Déplacer %1$d élément dans la corbeille ?</item>
-        <item quantity="many">Déplacer %1$d éléments dans la corbeille ?</item>
-        <item quantity="other">Déplacer %1$d éléments dans la corbeille ?</item>
+        <item quantity="one">Mettre %1$d élément à la corbeille ?</item>
+        <item quantity="many">Mettre %1$d éléments à la corbeille ?</item>
+        <item quantity="other">Mettre %1$d éléments à la corbeille ?</item>
     </plurals>
     <plurals name="trash_delete_message_format">
         <item quantity="one">Supprimer définitivement %1$d élément ? Cette action est irréversible.</item>
@@ -312,9 +312,9 @@
         <item quantity="other">%1$d copies · %2$s à libérer</item>
     </plurals>
     <plurals name="analysis_trash_message_format">
-        <item quantity="one">Déplacer %1$d fichier (%2$s) dans la corbeille ?</item>
-        <item quantity="many">Déplacer %1$d fichiers (%2$s) dans la corbeille ?</item>
-        <item quantity="other">Déplacer %1$d fichiers (%2$s) dans la corbeille ?</item>
+        <item quantity="one">Mettre %1$d fichier (%2$s) à la corbeille ?</item>
+        <item quantity="many">Mettre %1$d fichiers (%2$s) à la corbeille ?</item>
+        <item quantity="other">Mettre %1$d fichiers (%2$s) à la corbeille ?</item>
     </plurals>
     <plurals name="analysis_delete_message_format">
         <item quantity="one">Supprimer définitivement %1$d fichier (%2$s) ? Cette action est irréversible.</item>
@@ -357,9 +357,9 @@
         <item quantity="other">%1$,d noms adaptés, car certains caractères n\'y sont pas autorisés.</item>
     </plurals>
     <plurals name="trash_undo_message">
-        <item quantity="one">%1$d élément déplacé dans la corbeille</item>
-        <item quantity="many">%1$d éléments déplacés dans la corbeille</item>
-        <item quantity="other">%1$d éléments déplacés dans la corbeille</item>
+        <item quantity="one">%1$d élément mis à la corbeille</item>
+        <item quantity="many">%1$d éléments mis à la corbeille</item>
+        <item quantity="other">%1$d éléments mis à la corbeille</item>
     </plurals>
     <plurals name="video_library_seasons_format">
         <item quantity="one">%1$d saison</item>
@@ -377,9 +377,9 @@
         <item quantity="other">%1$d sélectionnés</item>
     </plurals>
     <plurals name="video_library_trash_title_format">
-        <item quantity="one">Déplacer %1$d vidéo dans la corbeille ?</item>
-        <item quantity="many">Déplacer %1$d vidéos dans la corbeille ?</item>
-        <item quantity="other">Déplacer %1$d vidéos dans la corbeille ?</item>
+        <item quantity="one">Mettre %1$d vidéo à la corbeille ?</item>
+        <item quantity="many">Mettre %1$d vidéos à la corbeille ?</item>
+        <item quantity="other">Mettre %1$d vidéos à la corbeille ?</item>
     </plurals>
     <plurals name="video_library_delete_title_format">
         <item quantity="one">Supprimer %1$d vidéo ?</item>
@@ -422,13 +422,13 @@
         <item quantity="many">et %1$d autres groupes</item>
     </plurals>
     <plurals name="duplicate_deleted_many">
-        <item quantity="one">%1$d copie supprimée. Une reste par groupe.</item>
-        <item quantity="other">%1$d copies supprimées. Une reste par groupe.</item>
-        <item quantity="many">%1$d copies supprimées. Une reste par groupe.</item>
+        <item quantity="one">%1$d copie supprimée. Il en reste une par groupe.</item>
+        <item quantity="other">%1$d copies supprimées. Il en reste une par groupe.</item>
+        <item quantity="many">%1$d copies supprimées. Il en reste une par groupe.</item>
     </plurals>
     <plurals name="duplicate_deleted_mixed">
-        <item quantity="one">%1$d copie supprimée, dont %2$d définitivement. Une reste par groupe.</item>
-        <item quantity="other">%1$d copies supprimées, dont %2$d définitivement. Une reste par groupe.</item>
-        <item quantity="many">%1$d copies supprimées, dont %2$d définitivement. Une reste par groupe.</item>
+        <item quantity="one">%1$d copie supprimée, dont %2$d définitivement. Il en reste une par groupe.</item>
+        <item quantity="other">%1$d copies supprimées, dont %2$d définitivement. Il en reste une par groupe.</item>
+        <item quantity="many">%1$d copies supprimées, dont %2$d définitivement. Il en reste une par groupe.</item>
     </plurals>
 </resources>
