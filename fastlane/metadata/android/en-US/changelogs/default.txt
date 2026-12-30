@@ -1,7 +1,4 @@
-Ordo 1.6.0:
-• PDFs: copy text, search, full screen, contents, links and passwords
-• Ordo Text: a tidier home, “Text | Formatted”, code in colour with mistakes marked, a colour of its own
-• Music: play only the songs you selected, clear the queue
-• Several videos in a row, with repeat
-• On Android 8 and later, new shortcuts open the app you chose
-• After an interruption on SD cards (Android 7–10) or servers, Ordo keeps both files when in doubt
+Ordo 1.6.1:
+• Moving files to the vault closes open pictures and removes videos and music from playback queues, even after a rename.
+• Ordo Video sorts folders by name like the file list. “Episode 2” comes before “Episode 10”.
+• Under Folder colour, the Theme colour circle matches the folder preview.

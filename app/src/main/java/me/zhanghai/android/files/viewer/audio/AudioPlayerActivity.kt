@@ -149,7 +149,6 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }
     }
     private var queueStarted = false
-    private var launchQueue: LaunchQueue? = null
     private var progressDescription: String? = null
     private var userSeeking = false
     private val handler = Handler(Looper.getMainLooper())
@@ -412,13 +411,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         setUpPills()
         castChip = createCastChip()
         queueStarted = savedInstanceState?.getBoolean(STATE_QUEUE_STARTED) == true
-        if (!queueStarted) {
-            launchQueue = resolveLaunchQueue()
-            if (launchQueue == null && hasLaunchContent()) {
-                Toast.makeText(this, R.string.audio_player_external_refused, Toast.LENGTH_LONG).show()
-                finish()
-                return
-            }
+        if (!queueStarted && hasLaunchContent() && AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) == null &&
+            intent.data?.let(::isAllowedExternalUri) != true) {
+            Toast.makeText(this, R.string.audio_player_external_refused, Toast.LENGTH_LONG).show()
+            finish()
+            return
         }
         deleteModel.results.observe(this) { results -> results.forEach(::showDeleteResult) }
         showPlaceholder()
@@ -590,7 +587,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             ?.refreshStatus()
     }
 
-        private class LaunchQueue(val items: List<MediaItem>, val startIndex: Int)
+    private class LaunchQueue(val items: List<MediaItem>, val startIndex: Int)
 
     private fun hasLaunchContent(): Boolean =
         intent.getStringExtra(EXTRA_QUEUE_TOKEN) != null || intent.data != null
@@ -635,8 +632,9 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             || authority.startsWith(packageName)
 
     private fun startLaunchQueue(player: MediaController) {
-        val queue = launchQueue ?: return
-        launchQueue = null
+        if (queueStarted || !hasLaunchContent()) return
+        // A file may have gone into the vault while Media3 was connecting.
+        val queue = resolveLaunchQueue() ?: return finish()
         queueStarted = true
         AudioQueueRequests.release(intent.getStringExtra(EXTRA_QUEUE_TOKEN))
         player.setMediaItems(queue.items, queue.startIndex, 0L)

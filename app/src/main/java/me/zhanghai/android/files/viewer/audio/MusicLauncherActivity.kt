@@ -12,6 +12,7 @@ import me.zhanghai.android.files.settings.SettingLiveData
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.os.Bundle
@@ -192,6 +193,26 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
     private var playingPath: String? = null
     private var currentPlaying = false
     private var saved: PlaybackStateStore.State? = null
+    private var savedJob: Job? = null
+    private val playback by lazy { getSharedPreferences(PlaybackStateStore.PREFERENCES_NAME, MODE_PRIVATE) }
+    private val queueListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == PlaybackStateStore.KEY_QUEUE) loadSavedQueue()
+    }
+
+    // The paused mini player must not keep showing the previous queue until MediaStore catches up.
+    private fun loadSavedQueue() {
+        savedJob?.cancel()
+        saved = null
+        miniPlayer.update()
+        if (!hasStorageAccess()) return
+        savedJob = lifecycleScope.launch {
+            saved = withContext(Dispatchers.IO) {
+                PlaybackStateStore(applicationContext).read()?.let { restorableState(it, ::pathUriExists) }
+            }
+            miniPlayer.update()
+        }
+    }
+
     private val miniPlayer by lazy {
         MiniPlayer(this, lifecycleScope, binding.content.miniPlayer, lookup = ::songAt, savedState = { saved },
             onChanged = ::onMiniPlayerChanged, onAccent = ::takeAccent)
@@ -379,12 +400,16 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         (searchItem.actionView as SearchView).clearFocus()
         load()
         contentResolver.registerContentObserver(MediaStore.Audio.Media.getContentUri("external"), true, mediaObserver)
+        playback.registerOnSharedPreferenceChangeListener(queueListener)
+        loadSavedQueue()
         miniPlayer.start()
     }
 
     override fun onStop() {
         contentResolver.unregisterContentObserver(mediaObserver)
         handler.removeCallbacks(reload)
+        playback.unregisterOnSharedPreferenceChangeListener(queueListener)
+        savedJob?.cancel()
         miniPlayer.stop()
         super.onStop()
     }
@@ -467,12 +492,11 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             history = withContext(Dispatchers.IO) { PlayHistoryStore(context).read() }
             positions = withContext(Dispatchers.IO) { readPositions() }
             playlistData = withContext(Dispatchers.IO) { readPlaylists() }
-            val (loaded, savedState) = withContext(Dispatchers.IO) {
+            val loaded = withContext(Dispatchers.IO) {
                 MusicLibrary(
                     queryMusic(context), showHiddenFiles, Collator.getInstance(),
                     getString(R.string.home_storage_internal), getString(R.string.backup_target_sd)
-                ) to
-                    PlaybackStateStore(context).read()?.let { restorableState(it, ::pathUriExists) }
+                )
             }
             library = loaded
             val playlistVideos = withContext(Dispatchers.IO) { readPlaylistVideos(playlistData.values.flatten()) }
@@ -482,7 +506,6 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             val hadSelection = selection.isNotEmpty()
             selection.retainAll(songsByPath.keys)
             hasLyrics.clear()
-            saved = savedState
             render()
             openRequestedArtist()
             if (hadSelection && selection.isEmpty()) binding.root.post { restoreSearch() }

@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.annotation.MainThread
 import androidx.core.content.edit
 import androidx.media3.common.Player
+import me.zhanghai.android.files.viewer.Renamed
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -30,6 +31,16 @@ class PlaybackStateStore(context: Context) {
 
     fun writeQueue(paths: List<String>) {
         preferences.edit { putString(KEY_QUEUE, encodeQueue(paths)) }
+    }
+
+    /** Like queue saves, serialized on the main thread. Most moves in a file job do not concern the queue. */
+    @MainThread
+    internal fun follow(from: String, to: String) {
+        val raw = preferences.getString(KEY_QUEUE, null) ?: return
+        if (from.substringAfterLast('/') !in raw) return
+        val paths = decodeQueue(raw) ?: return
+        val renamed = paths.map { (Renamed.of(it, from, to) as? Renamed.To)?.name ?: it }
+        if (paths != renamed) writeQueue(renamed)
     }
 
     fun writePosition(index: Int, positionMs: Long) {
@@ -81,7 +92,7 @@ class PlaybackStateStore(context: Context) {
 
     companion object {
         internal const val PREFERENCES_NAME = "audio_playback_state"
-        private const val KEY_QUEUE = "queue"
+        internal const val KEY_QUEUE = "queue"
         private const val KEY_POSITION = "position"
         private const val KEY_MODES = "modes"
 

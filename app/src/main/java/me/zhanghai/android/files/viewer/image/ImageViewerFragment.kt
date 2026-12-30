@@ -110,6 +110,8 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     private val argsPaths by lazy { args.intent.extraPathList }
     private val pathsModel by viewModels<ImageViewerPathsViewModel>()
 
+    internal val openPictures get() = pathsModel.paths.value.orEmpty().asSequence().map { it.toUri().toString() }
+
     private lateinit var paths: MutableList<Path>
 
     /** Elapsed realtime when a vault image left the screen, or 0 while it is visible. */

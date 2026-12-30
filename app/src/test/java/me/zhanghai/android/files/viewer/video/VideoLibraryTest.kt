@@ -44,7 +44,12 @@ class VideoLibraryTest {
     }
 
     @Test
-    fun foldersFollowTheirNewestVideo() {
+    fun foldersFollowTheirNamesIndependentlyOfVideoOrder() {
+        val videos = listOf(video("/Disc 10/a.mp4", 9), video("/Disc 2/b.mp4", 1), video("/Art/c.mp4", 2))
+        for (sort in VideoPrefs.Sort.entries) {
+            val library = VideoLibrary(videos, false, Collator.getInstance(Locale.GERMAN), sort)
+            assertEquals(listOf("Art", "Disc 2", "Disc 10"), library.folders.map { it.name })
+        }
         assertEquals(listOf("Camera", "Serie"), library.folders.map { it.name })
         assertEquals(listOf(a, b), library.folders[1].videos)
     }
@@ -56,6 +61,11 @@ class VideoLibraryTest {
             Collator.getInstance(), internalStorageName = "Interner Speicher", sdCardName = "SD-Karte"
         ).folders.map { it.name }
         assertEquals(listOf("Camera", "Interner Speicher", "SD-Karte"), names)
+        val localized = VideoLibrary(
+            listOf(video("/DCIM/a.mp4", 3), video("/Film/b.mp4", 1)), false,
+            Collator.getInstance(Locale.GERMAN), cameraName = "Kamera"
+        )
+        assertEquals(listOf("Film", "Kamera"), localized.folders.map { it.name })
         assertEquals("0", VideoLibrary.folderName("/Movies/0", "I", "S"))
         assertEquals("Download", VideoLibrary.folderName("/storage/emulated/0/Download", "I", "S"))
     }

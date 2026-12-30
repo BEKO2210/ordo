@@ -740,6 +740,26 @@ class VaultTracesJobTest : FileJobTestBase() {
     }
 
     @Test
+    fun onlyASuccessfulVaultMoveDropsTheRenamedFolderTrackFromTheSavedQueue() {
+        val song = file("Album/Secret.mp3")
+        val other = file("Album 2/Secret.mp3")
+        val store = PlaybackStateStore(context)
+        store.writeQueue(listOf(song.path().toUri().toString(), other.path().toUri().toString()))
+        RenameFileJob(song.parentFile!!.path(), "New").runJobOk()
+        val renamed = File(folder.root, "New/Secret.mp3")
+        assertTrue(renamed.exists())
+        fs.beforeDelete = { if (it == renamed.path()) throw IOException("Read-only") }
+        moveToVault(renamed, prompts = skipErrors())
+        assertTrue(renamed.exists())
+        assertEquals(2, store.read()!!.paths.size)
+        fs.beforeDelete = {}
+        ShadowToast.reset()
+        moveToVault(renamed)
+        assertFalse(renamed.exists())
+        assertEquals(listOf(other.path().toUri().toString()), store.read()!!.paths)
+    }
+
+    @Test
     fun vaultMoveClosesBothPdfWindowsAfterRename() {
         me.zhanghai.android.files.viewer.pdf.useFakePdfService()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())

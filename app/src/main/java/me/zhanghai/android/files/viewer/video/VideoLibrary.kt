@@ -47,7 +47,8 @@ class VideoLibrary(
     hiddenFolders: Set<String> = emptySet(),
     /** Chip names of a storage root, which would otherwise show as "0" or "1A2B-3C4D". */
     private val internalStorageName: String = "Internal storage",
-    private val sdCardName: String = "SD card"
+    private val sdCardName: String = "SD card",
+    private val cameraName: String = "DCIM"
 ) {
     /** In the chosen order (newest first by default); hidden files only when the user shows them, as in the list. */
     val videos: List<VideoItem> = videos
@@ -62,16 +63,20 @@ class VideoLibrary(
             }.thenBy { it.path }
         )
 
-    /** Folders in the order of the list (by their newest video in the default order). */
+    /** The chips keep their order by displayed name when the videos are sorted differently. */
     val folders: List<VideoFolder> = this.videos.groupBy { it.folder }
         .map { (folder, list) -> VideoFolder(folder, folderName(folder), list) }
+        .sortedWith(byName<VideoFolder> { it.name }.thenBy { it.path })
 
     fun folderName(folder: String): String = folderName(folder, internalStorageName, sdCardName)
+        .let { if (it == "DCIM") cameraName else it }
 
     /** As the file list sorts names, with "Episode 2" before "Episode 10"; a key is made once per title. */
-    private fun byTitle(): Comparator<VideoItem> {
+    private fun byTitle(): Comparator<VideoItem> = byName { it.title }
+
+    private fun <T> byName(name: (T) -> String): Comparator<T> {
         val keys = HashMap<String, CollationKey>()
-        return compareBy { video -> keys.getOrPut(video.title) { collator.getCollationKeyForFileName(video.title) } }
+        return compareBy { item -> keys.getOrPut(name(item)) { collator.getCollationKeyForFileName(name(item)) } }
     }
 
     /**

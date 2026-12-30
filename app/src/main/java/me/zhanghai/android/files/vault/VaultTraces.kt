@@ -26,6 +26,8 @@ import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.isLink
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.viewer.image.EditedShareViewModel
+import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.MediaWindow
 import android.util.Log
 import android.util.Base64
 import androidx.annotation.OptIn
@@ -43,6 +45,7 @@ import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.readRecipeBytes
 import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.PlayHistoryStore
@@ -100,7 +103,7 @@ internal class VaultTraces(
 
     fun remove(batch: DeletedFiles) {
         removals.forEach { attempt(it) }
-        batch.deleted(path, video)
+        batch.vaulted(path, video)
     }
 
     fun collectEdit() {
@@ -224,6 +227,19 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
     private val trashed = mutableListOf<TrashEntry>()
 
     private var videoRemoved = false
+
+    /** Do not wait for the rest of the batch while a picture is visible or a decoder still has the file open. */
+    @OptIn(UnstableApi::class)
+    fun vaulted(path: Path, video: Boolean) {
+        deleted(path, video)
+        val paths = setOf(path.toUri().toString(), VolumeAccess.directPath(path).toUri().toString())
+        MediaWindow.dispatch {
+            AudioQueueRequests.forget(paths)
+            ImageViewerActivity.forget(paths)
+            VideoPlayerActivity.forget(paths)
+            AudioPlaybackService.forgetOpen(paths)
+        }
+    }
 
     fun deleted(path: Path, video: Boolean) {
         gone.add(path)

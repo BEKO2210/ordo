@@ -54,6 +54,8 @@ import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.viewer.text.TextMemory
+import me.zhanghai.android.files.vault.VaultTraces
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -143,6 +145,22 @@ open class ImageViewerScreenTest {
             .findViewHolderForAdapterPosition(position))?.itemView
 
     private fun latestDialog(): AlertDialog = ShadowDialog.getLatestDialog() as AlertDialog
+
+    @Test
+    fun vaultMoveClosesEveryViewerOfARenamedPicture() {
+        val secret = picture("secret.png")
+        val other = picture("other.png")
+        val first = launchPictures(secret)
+        val second = launchPictures(other, secret, position = 1)
+        val unrelated = launchPictures(other)
+        val renamed = nio(secret).resolveSibling("new.png")
+        TextMemory.moved(nio(secret), renamed)
+        VaultTraces(renamed).remove()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(first.isFinishing)
+        assertTrue(second.isFinishing)
+        assertFalse(unrelated.isFinishing)
+    }
 
     @Test
     fun vaultDetailsProtectTheWindowAndShowCoordinatesWithoutAMapAction() {

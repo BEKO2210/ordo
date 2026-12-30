@@ -138,8 +138,8 @@ Namen und andere klar maschinelle Titel (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, Samsu
 `lv_<Ziffern>_<yyyyMMddHHmmss>`, `grok_video_…`, Screenrecorder, WhatsApp Video / `VID-…-WA…`) heißen nach ihrem
 Zeitpunkt, z. B. „18. Nov. · 14:19“ in der Gerätesprache — aus dem Namen, wenn er einen Stempel trägt, sonst aus der
 Datei; ein Titel, den ein Mensch tippen könnte, bleibt. TalkBack nennt zusätzlich den echten Namen. Die Liste blendet
-oben und unten über 55 dp weich aus wie die Musiksammlung. Eine Chip-Reihe filtert nach Ordner (Reihenfolge nach
-neuestem Video; ab zwei Ordnern sichtbar). Spalten: etwa 180 dp je Spalte, mindestens zwei; ab 600 dp so breit wie der
+oben und unten über 55 dp weich aus wie die Musiksammlung. Eine Chip-Reihe filtert nach Ordner (natürlich nach Namen sortiert wie in der Dateiliste,
+unabhängig von der Reihenfolge der Filme; ab zwei Ordnern sichtbar). Spalten: etwa 180 dp je Spalte, mindestens zwei; ab 600 dp so breit wie der
 Inhalt der Musiksammlung (`musicContentWidthDp`). Vorschauen kommen von der Plattform (`ContentResolver.loadThumbnail` ab
 Android 10, darunter `ThumbnailUtils.createVideoThumbnail`) in einen Speicher-Cache. Ohne Speicherzugriff dieselbe
 Bitte mit Knopf wie in der Musik, ohne Videos ein ruhiger Hinweis. Ein Tipp spielt das Video mit seinem Ordner (nach
@@ -211,6 +211,8 @@ Sperrbildschirm, Benachrichtigungs-Listener und Bluetooth sehen nur das (Test `V
 Was Ordo sich vor dem Verschieben zu einem Film gemerkt hat (Stelle, Gesehen-Marke, Untertitel- und Bildwahl), geht verschlüsselt mit
 in den Tresor und kommt mit dem Film an seinen alten Platz zurück. Läuft der Film gerade, etwa als Ton im Hintergrund,
 spielt der nächste; nach dem letzten schließt sich der Player.
+
+Beim Verschieben in den Tresor entfernt Ordo den Film auch nach einer Umbenennung aus offenen Warteschlangen. Das gilt auch für Bild-in-Bild und die Wiedergabe auf dem Fernseher.
 
 ## Gerätetest
 

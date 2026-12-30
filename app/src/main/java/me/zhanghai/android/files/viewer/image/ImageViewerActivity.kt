@@ -13,7 +13,9 @@ import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.viewModels
 import androidx.fragment.app.commitNow
+import me.zhanghai.android.files.viewer.MediaWindow
 import androidx.lifecycle.lifecycleScope
 import java8.nio.file.Path
 import java.util.UUID
@@ -30,6 +32,10 @@ import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 
 class ImageViewerActivity : AppActivity() {
+    private val mediaWindow by viewModels<MediaWindow>()
+    private val pictures get() = supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>()
+        .firstOrNull()?.openPictures ?: intent.extraPathUriStrings.asSequence()
+
     private var externalValidationPending = false
     private var externalValidationAccepted = false
     private var displayedImageHasGainmap = false
@@ -68,6 +74,7 @@ class ImageViewerActivity : AppActivity() {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
         if (vaultUris().any { isVaultContentUri(it, packageName) }) closeOnVaultLock()
+        viewers += this
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
         if (savedInstanceState == null) {
@@ -163,6 +170,7 @@ class ImageViewerActivity : AppActivity() {
     }
 
     override fun onDestroy() {
+        viewers -= this
         super.onDestroy()
 
         if (isFinishing) ImageViewerLaunches.release(intent)
@@ -184,6 +192,21 @@ class ImageViewerActivity : AppActivity() {
     private fun vaultUris(): List<String?> = intent.extraPathUriStrings
 
     companion object {
+        private val viewers = mutableSetOf<ImageViewerActivity>()
+
+        internal fun follow(from: String, to: String) {
+            for (viewer in viewers) viewer.mediaWindow.names.follow(viewer.pictures, from, to)
+        }
+
+        internal fun forget(paths: Set<String>) {
+            for (viewer in viewers.toList()) {
+                if (viewer.pictures.none { viewer.mediaWindow.names.current(it) in paths }) continue
+                viewer.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                viewer.window.decorView.visibility = View.INVISIBLE
+                viewer.finish()
+            }
+        }
+
         private val EXTRA_POSITION = "${ImageViewerActivity::class.java.name}.extra.POSITION"
         private const val STATE_EXTERNAL_VALIDATION_PENDING = "externalValidationPending"
 

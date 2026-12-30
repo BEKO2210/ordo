@@ -141,7 +141,9 @@ class ImageViewerPathsViewModel : ViewModel() {
                     writable.moveTo(
                         writable.resolveSibling(newName), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE
                     )
-                    path.resolveSibling(newName)
+                    path.resolveSibling(newName).also {
+                        me.zhanghai.android.files.viewer.text.TextMemory.moved(path, it)
+                    }
                 }
             } catch (e: CancellationException) {
                 throw e

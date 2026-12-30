@@ -136,7 +136,7 @@ names and other clearly machine-made titles (`VID_`, `PXL_`, `IMG_`, `MVIMG_`, S
 `lv_<digits>_<yyyyMMddHHmmss>`, `grok_video_…`, Screenrecorder, WhatsApp Video / `VID-…-WA…`) are titled by their
 timestamp, e.g. “18 Nov · 14:19” in the device language — from the name when it holds a stamp, otherwise from the
 file; a title a person could have typed stays. TalkBack also names the real file. The list fades softly over 55 dp top
-and bottom like the music library. A chip row filters by folder (order by newest video; visible from two
+and bottom like the music library. A chip row filters by folder (natural name order as in the file list, independent of video order; visible from two
 folders). Columns: about 180 dp per column, at least two; from 600 dp as wide as the music library content
 (`musicContentWidthDp`). Previews come from the platform (`ContentResolver.loadThumbnail` from
 Android 10, below that `ThumbnailUtils.createVideoThumbnail`) into a memory cache. Without storage access the same
@@ -208,6 +208,8 @@ lock screen, notification listener, and Bluetooth see only that (test `VaultVide
 What Ordo remembered about a film before the move (position, watched mark, subtitle and picture choice) goes into the vault
 encrypted and comes back with the film to its old place. If the film is playing, for example as
 sound in the background, the next one follows; after the last one the player closes.
+
+Moving a film to the vault removes it from open queues even after a rename in Ordo. This also applies to picture-in-picture and casting to a TV.
 
 ## Device test
 

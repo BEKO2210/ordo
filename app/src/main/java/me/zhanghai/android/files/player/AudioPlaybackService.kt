@@ -60,6 +60,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.viewer.MediaNames
 import me.zhanghai.android.files.player.cast.CastPlayback
 import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
@@ -636,7 +637,10 @@ class AudioPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        if (running === this) running = null
+        if (running === this) {
+            running = null
+            queueNames.retain(clearedQueue?.state?.mediaItems.orEmpty())
+        }
         hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
         CastManager.removeListener(castPhaseListener)
@@ -857,6 +861,8 @@ class AudioPlaybackService : MediaSessionService() {
         hasItemData.value = state.items.isNotEmpty()
         if (state.items.isEmpty()) return
         if (clearedQueue != null) clearedQueue = null
+        // The paused phone queue can still contain a song already removed on the TV.
+        if (activePlayer !is CastPlayer) queueNames.retain(state.items)
         val count = state.items.size
         val indices = IntArray(count)
         val paths = ArrayList<String>(count)
@@ -864,7 +870,7 @@ class AudioPlaybackService : MediaSessionService() {
             val item = state.items[index]
             if (isPersistable(item)) {
                 indices[index] = paths.size
-                paths += item.mediaId
+                paths += queueNames.current(item.mediaId)
             } else {
                 indices[index] = -1
             }
@@ -1038,6 +1044,10 @@ class AudioPlaybackService : MediaSessionService() {
         var isRemoved = false
         // While casting, the TV has a queue of its own.
         for (queue in setOf(player, mediaSession.player)) {
+            if (queue is CastPlayer && queue.currentMediaItem?.mediaId in mediaIds) {
+                queue.stop()
+                CastManager.revokeStream()
+            }
             for (index in queue.mediaItemCount - 1 downTo 0) {
                 if (queue.getMediaItemAt(index).mediaId !in mediaIds) continue
                 queue.removeMediaItem(index)
@@ -1420,13 +1430,35 @@ class AudioPlaybackService : MediaSessionService() {
         @Volatile
         private var running: AudioPlaybackService? = null
 
+        private val queueNames = MediaNames()
+
+        /** Keep the persisted paths usable across a restart. Leave the live decoder and its position alone. */
+        internal fun follow(context: Context, from: String, to: String) {
+            val ids = sequence {
+                running?.let { service ->
+                    for (queue in setOf(service.player, service.mediaSession.player)) {
+                        for (i in 0 until queue.mediaItemCount) yield(queue.getMediaItemAt(i).mediaId)
+                    }
+                }
+                clearedQueue?.state?.mediaItems?.forEach { yield(it.mediaId) }
+            }
+            queueNames.follow(ids, from, to)
+            PlaybackStateStore(context).follow(from, to)
+        }
+
+        internal fun forgetOpen(paths: Set<String>, fromPlayer: Boolean = false) {
+            val ids = queueNames.matching(paths)
+            clearedQueue?.let { clearedQueue = it.without(ids) }
+            if (!fromPlayer) running?.takeOut(ids)
+            queueNames.forget(ids)
+        }
+
         /** Takes the file with this path URI, which went into the vault, out of the running queue and the saved one. */
         @WorkerThread
         fun forget(context: Context, pathUris: Set<String>, fromPlayer: Boolean, waitForQueue: Boolean = false) {
             // Read after any save triggered by taking the current item out, on the same thread.
             val remove = Runnable {
-                clearedQueue?.let { clearedQueue = it.without(pathUris) }
-                if (!fromPlayer) running?.takeOut(pathUris)
+                forgetOpen(pathUris, fromPlayer)
                 PlaybackStateStore(context).forget(pathUris)
             }
             val main = Looper.getMainLooper()

@@ -40,6 +40,7 @@ import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.player.output.MixerOption
 import me.zhanghai.android.files.player.output.OutputPlan
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.text.TextMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -462,6 +463,70 @@ class AudioPlaybackServiceTest {
     }
 
     private fun File.mediaId() = Paths.get(path).toUri().toString()
+
+    @Test
+    fun vaultMoveAlsoRemovesARenamedTrackFromUndo() {
+        val session = startService()
+        val song = tempFile()
+        val renamed = tempFile()
+        val other = tempFile().mediaId()
+        session.player.setMediaItems(listOf(item(song.mediaId()), item(other)))
+        clearQueue(session)
+        TextMemory.moved(Paths.get(song.path), Paths.get(renamed.path))
+        goIntoTheVault(renamed)
+        command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
+        idle()
+        assertEquals(listOf(other), store.read()!!.paths)
+    }
+
+    @Test
+    fun vaultMoveAlsoPrunesTheQueueWaitingForItsPlayer() {
+        val song = tempFile()
+        val renamed = tempFile()
+        val other = Paths.get(tempFile().path)
+        val token = AudioQueueRequests.register(AudioQueueRequests.Request(listOf(Paths.get(song.path), other), 1))
+        try {
+            TextMemory.moved(Paths.get(song.path), Paths.get(renamed.path))
+            goIntoTheVault(renamed)
+            val pending = AudioQueueRequests.from(token)!!
+            assertEquals(listOf(other), pending.paths)
+            assertEquals(0, pending.startIndex)
+        } finally {
+            AudioQueueRequests.release(token)
+        }
+    }
+
+    @Test
+    fun vaultMoveFindsARenamedSongInTheSavedQueueWithoutAService() {
+        val song = tempFile()
+        val renamed = tempFile()
+        store.writeQueue(listOf(song.mediaId(), "smb://nas/other.mp3"))
+        store.writePosition(1, 9000L)
+        TextMemory.moved(Paths.get(song.path), Paths.get(renamed.path))
+        goIntoTheVault(renamed)
+        assertEquals(listOf("smb://nas/other.mp3"), store.read()!!.paths)
+        assertEquals(9000L, store.read()!!.positionMs)
+    }
+
+    @Test
+    fun vaultMoveRemovesARenamedSongFromPhoneAndTv() {
+        val song = tempFile()
+        val renamed = tempFile()
+        val session = startService()
+        val phone = session.player
+        val next = "smb://nas/other.mp3"
+        phone.setMediaItems(listOf(item(song.mediaId()), item(next)))
+        idle()
+        onTv(session, PlayerTransferState.fromPlayer(phone), null) { tv ->
+            TextMemory.moved(Paths.get(song.path), Paths.get(renamed.path))
+            goIntoTheVault(renamed)
+            for (queue in listOf(phone, tv)) {
+                assertEquals(1, queue.mediaItemCount)
+                assertEquals(next, queue.currentMediaItem!!.mediaId)
+            }
+            assertEquals(listOf(next), store.read()!!.paths)
+        }
+    }
 
     @Test
     fun aSongInTheVaultLeavesTheSavedQueueAndThePlaceStays() {

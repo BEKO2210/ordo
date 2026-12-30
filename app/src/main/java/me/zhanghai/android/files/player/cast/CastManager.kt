@@ -189,6 +189,11 @@ object CastManager {
     /** Back to the phone: the TV's app is closed and the queue continues here, paused, where the TV was. */
     fun disconnect() = end(stopReceiver = true)
 
+    /** Stop serving a vaulted song even if the next one is slow to load or fails. */
+    internal fun revokeStream() {
+        server?.serveAll(emptyList())
+    }
+
     private fun startCasting(newServer: CastFileServer, receiver: CastProtocol.ReceiverStatus) {
         val session = session
         val local = localPlayer

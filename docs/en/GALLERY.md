@@ -4,6 +4,8 @@
 
 The **Images** tile on the home screen opens a dedicated gallery with **Timeline** and **Albums** sections. It reads images from the shared MediaStore view for all mounted storage, shows the newest first, and loads thumbnails using Ordo's existing Coil configuration. Saved image-editing recipes are applied to thumbnails; edited images carry the accessible **Edited** icon in the timeline. Without a local file resolution (for example, a content URI without a MediaStore file path), the thumbnail remains unchanged. While a thumbnail loads, the tile remains a quiet surface; if loading fails (missing, unreadable, or damaged file), the same rounded tile shows a centered `broken_image` icon in `onSurfaceVariant`, with the TalkBack hint **Preview unavailable**, and no file-name text in the tile.
 
+Moving a picture to the vault closes any open image viewer that contains it, even if you renamed it in Ordo first.
+
 ## Timeline
 
 - `DATE_TAKEN` is authoritative. If the value is absent or `0`, the gallery uses `DATE_MODIFIED * 1000`.

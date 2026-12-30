@@ -4,6 +4,8 @@
 
 Stand: 16.11.2026. Dieser Stand beschreibt den Code, nicht einen Gerätetest.
 
+Beim Verschieben in den Tresor entfernt Ordo den Titel aus der laufenden und der gespeicherten Warteschlange sowie aus der Kopie für „Rückgängig“. Das gilt auch nach einer Umbenennung in Ordo, im kleinen Player und beim Streamen zum Fernseher.
+
 Ordo öffnet Audio aus der normalen Dateiliste im eigenen Player, sofern ExoPlayer das Format abspielt (MP3, AAC/M4A, Ogg/Opus/Vorbis, FLAC, WAV, Matroska/WebM-Audio, 3GP/AMR). Wiedergabelisten (`.m3u`), MIDI und WMA gehen weiter an andere Apps. Die Warteschlange enthält die Audiodateien desselben Ordners in der gerade sichtbaren Reihenfolge und beginnt beim angetippten Titel; bei mehr als 1000 Dateien im Ordner ist es ein Fenster von 1000 um den angetippten Titel. Titel in Archiven gehen wie früher über `FileJobService.open`: Sie werden in den Cache entpackt und als einzelner Titel gespielt. Verknüpfungen öffnen eine Warteschlange mit diesem einen Titel, oder die andere App, wenn die Dateiart unter „Mit anderen Apps öffnen“ angehakt ist (#629). Dateien im Tresor bleiben absichtlich beim bisherigen Öffnen durch eine andere App: eine Hintergrundwiedergabe dürfte die Sperre des Tresors nicht überleben.
 
 Ab Android 8 öffnet eine Verknüpfung die gewählte App mit Leserecht. Bis Android alte Verknüpfungen aktualisiert, öffnen sie wie auf Android 7 weiter in Ordo.

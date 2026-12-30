@@ -136,7 +136,8 @@ class CastFileServer(bindAddress: InetAddress, private val allowedClient: InetAd
             }
             val parts = requestLine.split(' ')
             val method = parts.getOrNull(0)
-            val source = parts.getOrNull(1)?.let { files[it] }
+            val offered = files
+            val source = parts.getOrNull(1)?.let { offered[it] }
             val out = socket.getOutputStream().buffered()
             when {
                 method != "GET" && method != "HEAD" -> respond(out, "405 Method Not Allowed", emptyMap())
@@ -157,7 +158,7 @@ class CastFileServer(bindAddress: InetAddress, private val allowedClient: InetAd
                         if (range != null) put("Content-Range", "bytes $start-$end/${source.size}")
                     }
                     respond(out, if (range != null) "206 Partial Content" else "200 OK", responseHeaders)
-                    if (method == "GET" && length > 0) source.open(start).use { copy(it, out, length) }
+                    if (method == "GET" && length > 0) source.open(start).use { copy(it, out, length, offered) }
                 }
             }
             out.flush()
@@ -176,12 +177,13 @@ class CastFileServer(bindAddress: InetAddress, private val allowedClient: InetAd
         out.write(text.toByteArray(Charsets.ISO_8859_1))
     }
 
-    private fun copy(input: InputStream, out: java.io.OutputStream, length: Long) {
+    private fun copy(input: InputStream, out: java.io.OutputStream, length: Long, offered: Map<String, Source>) {
         val buffer = ByteArray(64 * 1024)
         var left = length
         while (left > 0) {
             val read = input.read(buffer, 0, minOf(buffer.size.toLong(), left).toInt())
-            if (read < 0) break
+            // The token may have been withdrawn while a read was blocked.
+            if (read < 0 || files !== offered) break
             out.write(buffer, 0, read)
             left -= read
         }
