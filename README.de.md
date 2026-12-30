@@ -28,10 +28,13 @@
 
 <!-- AUTO:new -->
 > **Neu in 1.5.0**
-> - Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Suche in deinen Texten, Markdown mit Vorschau, Zeilennummern und Farben für Code
-> - Nicht gespeicherter Text geht nicht verloren: Ordo sichert ihn beim Tippen, auch bei einem Absturz, und zeigt ihn unter „Nicht gespeichert“
-> - Vor dem Verschieben in den Tresor fragt Ordo nach solchem Text
-> - Verweise: eine kleine Datei, die einen anderen Ordner oder eine Datei öffnet, über das +
+> - Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Nicht gespeicherter Text bleibt erhalten, auch nach einem Absturz
+> - Verweise: kleine Dateien, die einen anderen Ordner oder eine Datei öffnen
+> - KI-Befehle wählen genauer aus und fragen bei unklaren Ordnern nach
+> - Einmal zurückwischen führt aus jeder Kategorie zur Startseite
+> - Server und Speicher direkt in der Liste entfernen
+> - SD-Karten auf Android 7 bis 10 ohne Root
+> - Neues Bild für das Tempo
 >
 > [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
 <!-- /AUTO:new -->

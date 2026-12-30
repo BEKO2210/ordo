@@ -288,6 +288,7 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#626 Ordo 1\.5\.0](https://github.com/BEKO2210/ordo/pull/626)
 - [\#624 Ordo 1\.4\.2](https://github.com/BEKO2210/ordo/pull/624)
 - [\#625 CI: device tests from e2e/ on GitHub's emulators, started by hand](https://github.com/BEKO2210/ordo/pull/625)
 - [\#623 CI: run the unit tests in parallel, and check a branch without a pull request](https://github.com/BEKO2210/ordo/pull/623)
