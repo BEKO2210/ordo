@@ -62,7 +62,9 @@ import me.zhanghai.android.files.editor.image.ai.ImageAiModels
 import me.zhanghai.android.files.editor.image.ai.ModelDownloadStudio
 import me.zhanghai.android.files.editor.image.ai.ModelDownloadView
 import me.zhanghai.android.files.editor.image.sidePanelHasRoom
+import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -171,6 +173,7 @@ internal class EditorStudio(
         save.setTextColor(ON_LIGHT)
         save.accessibilityDelegate = ButtonRole
         save.springOnTouch()
+        save.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> save.centreBarLabel() }
         for ((view, item) in listOf(undo to R.id.action_undo, redo to R.id.action_redo, save to R.id.action_save)) {
             view.setOnClickListener { binding.toolbar.menu.performIdentifierAction(item, 0) }
         }
@@ -313,6 +316,7 @@ internal class EditorStudio(
     // The bar of a tool
 
     private val toolBar = ToolBarView(context).apply { isVisible = false }
+    private val toolBarPadding = BarPadding(toolBar)
 
     /** Replaces the dock by the bar of a tool; [onDone] is null while there is nothing to keep yet. */
     fun toolBar(title: Int, onCancel: () -> Unit, onDone: (() -> Unit)?, onMore: ((View) -> Unit)? = null) {
@@ -508,7 +512,7 @@ internal class EditorStudio(
      * Undo/Redo over it with top padding, the top-padding layout wins.
      */
     private var floatStack: LinearLayout? = null
-    /** Index of [history] in [bar] before a low-window float moves it; close, space, history, space, more, save. */
+    /** Index of [history] in [bar] before a low-window float moves it; close, space, history, space, save, more. */
     private var historyIndex = 2
 
     private fun floatRuler(on: Boolean) {
@@ -1211,7 +1215,7 @@ internal class EditorStudio(
         val right = if (rail != null && !rtl) insets.right else 0
         binding.appBar.setPadding(insets.left - left, insets.top, insets.right - right, 0)
         dock.setPadding(insets.left + dp(8), 0, insets.right + dp(8), insets.bottom)
-        toolBar.setPadding(dp(8) + insets.left, dp(6), dp(8) + insets.right, maxOf(dp(6), insets.bottom))
+        toolBarPadding.apply(insets, above = dp(6), below = maxOf(dp(6), insets.bottom))
         // Over the bar of a tool the column ends well above the edge of the screen.
         val foot = if (toolBar.visibility == View.GONE) insets.bottom else 0
         rail?.setPadding(left, insets.top + dp(4), right, foot + dp(4))

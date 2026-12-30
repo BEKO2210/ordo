@@ -66,6 +66,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPathUri
@@ -143,15 +144,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
         val toolbarHeight = binding.toolbar.minimumHeight
-        val toolbarPaddingTop = binding.toolbar.paddingTop
+        val toolbarPadding = BarPadding(binding.toolbar)
         val errorPadding = binding.errorText.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            binding.toolbar.updatePadding(
-                left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
-            )
+            toolbarPadding.apply(bars)
             binding.toolbar.minimumHeight = toolbarHeight + bars.top
             // Pages and the error line end above the navigation bar; the pager's gray still runs behind it.
             val navigation = windowInsets.getInsets(

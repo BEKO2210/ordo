@@ -106,7 +106,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         header.addView(toolbar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
         (list.parent as FrameLayout).addView(header, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         (list.parent as FrameLayout).addView(edge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(21f)))
-        bar = GlassBar(toolbar, if (wide) 32f else 28f) { side - px(4f) }
+        bar = GlassBar(toolbar, if (wide) 32f else 28f)
         bar.overFilm = false
         val onBarSize = { _: View, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int ->
             list.post { list.invalidateItemDecorations() }
@@ -186,7 +186,7 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         return maxOf(px(if (wide) 34f else 21f), if (beside == 0) 0 else beside + px(8f))
     }
 
-    /** The title and the buttons stand over the edges of the cards, [side] px from the screen's. */
+    /** The title stands over the edges of the cards, [side] px from the screen's. */
     fun align(side: Int) {
         this.side = side
         toolbar.setContentInsetsRelative(side, 0)

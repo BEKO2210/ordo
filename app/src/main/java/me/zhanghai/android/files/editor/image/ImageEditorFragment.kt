@@ -92,7 +92,9 @@ import me.zhanghai.android.files.editor.image.studio.strip
 import me.zhanghai.android.files.editor.image.studio.widerWithFont
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.BarActionButton
 import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
@@ -645,6 +647,7 @@ class ImageEditorFragment : Fragment() {
     private fun fitToolbarActions() {
         val toolbar = binding.toolbar
         val save = toolbar.findViewById<TextView>(R.id.action_save) ?: return
+        save.centreBarLabel()
         val width = toolbar.width - toolbar.paddingLeft - toolbar.paddingRight
         if (width <= 0) return
         if (width != toolbarWidth) {
@@ -734,7 +737,7 @@ class ImageEditorFragment : Fragment() {
         studio?.let { return it.buildDock(::showTool) }
         val foreground = AppCompatResources.getColorStateList(requireContext(), R.color.image_editor_tool_foreground)
         Tool.entries.forEach { item ->
-            val button = MaterialButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            val button = BarActionButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
                 tag = item
                 text = getString(item.label)
                 isAllCaps = false

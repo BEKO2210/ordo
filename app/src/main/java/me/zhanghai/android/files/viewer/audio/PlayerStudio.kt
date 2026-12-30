@@ -72,8 +72,6 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
             setBackgroundResource(R.drawable.music_row_press)
             asButton()
         }
-        val side = context.resources.getDimensionPixelSize(if (isSplit) R.dimen.phi_21 else R.dimen.music_player_side)
-        binding.toolbar.alignButtons(side, startAirDp = 16, endAirDp = 12)
         if (context.resources.configuration.fontScale > LARGE_FONT) stackDock()
     }
 

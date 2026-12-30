@@ -26,6 +26,7 @@ import androidx.core.widget.TextViewCompat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.ui.BarLabel
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -114,7 +115,7 @@ internal class HintPill(context: Context) : LinearLayout(context) {
 
 /** The bar at the foot of a tool: X gives the tool's change back, the tick keeps it; between them the tool says its name. */
 @SuppressLint("ViewConstructor")
-internal class ToolBarView(context: Context) : LinearLayout(context) {
+internal class ToolBarView(context: Context) : LinearLayout(context, null, 0, R.style.Widget_Ordo_CompactBar) {
     private val name = TextView(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio)
         textSize = 16f
@@ -127,7 +128,7 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
     }
     private val cancel = button(R.drawable.studio_close_icon_24dp, R.string.image_editor_cancel)
     private val more = button(R.drawable.image_editor_more_vert_icon_24dp, androidx.appcompat.R.string.abc_action_menu_overflow_description)
-    private val done = TextView(context).apply {
+    private val done = BarLabel(context).apply {
         TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Studio_Label)
         setTextColor(0xFFFFFFFF.toInt())
         setText(R.string.backup_done_action)
@@ -149,15 +150,13 @@ internal class ToolBarView(context: Context) : LinearLayout(context) {
     init {
         gravity = Gravity.CENTER_VERTICAL
         setBackgroundColor(BAR)
-        val edge = context.dpToDimensionPixelSize(8)
-        setPadding(edge, edge, edge, edge)
         val size = context.dpToDimensionPixelSize(48)
         addView(cancel, LayoutParams(size, size))
         // As much on the left as the overflow takes on the right, so the name stands in the middle.
         addView(balance, LayoutParams(size, 1))
         addView(name, LayoutParams(0, size, 1f))
-        addView(more, LayoutParams(size, size))
         addView(done, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        addView(more, LayoutParams(size, size))
         isClickable = true
     }
 
