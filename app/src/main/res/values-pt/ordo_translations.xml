@@ -2065,4 +2065,6 @@
     <string name="link_choose_target">Escolher novo destino</string>
     <string name="link_confirm_title">Abrir este arquivo?</string>
     <string name="link_confirm_message_format">Este link leva a um arquivo que é aberto em outro app ou no instalador.\n\nArquivo: %1$s\nLocal: %2$s</string>
+    <string name="file_job_reason_pending_replacement">O Ordo não pode concluir a substituição deste arquivo com segurança. Verifique as duas versões antes de movê-lo para o cofre.</string>
+    <string name="vault_open_other_app">Permitir que outro aplicativo leia este arquivo do cofre?</string>
 </resources>

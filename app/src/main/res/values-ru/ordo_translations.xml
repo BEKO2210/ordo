@@ -2068,4 +2068,6 @@
     <string name="link_choose_target">Выбрать новую цель</string>
     <string name="link_confirm_title">Открыть этот файл?</string>
     <string name="link_confirm_message_format">Эта ссылка ведёт к файлу, который откроется в другом приложении или в установщике.\n\nФайл: %1$s\nРасположение: %2$s</string>
+    <string name="file_job_reason_pending_replacement">Ordo не может безопасно завершить замену этого файла. Проверьте обе версии, прежде чем перемещать файл в сейф.</string>
+    <string name="vault_open_other_app">Разрешить другому приложению прочитать этот файл из сейфа?</string>
 </resources>

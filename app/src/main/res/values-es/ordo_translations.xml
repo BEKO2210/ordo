@@ -2065,4 +2065,6 @@
     <string name="link_choose_target">Elegir nuevo destino</string>
     <string name="link_confirm_title">¿Abrir este archivo?</string>
     <string name="link_confirm_message_format">Este enlace lleva a un archivo que se abre en otra aplicación o en el instalador.\n\nArchivo: %1$s\nUbicación: %2$s</string>
+    <string name="file_job_reason_pending_replacement">Ordo no puede terminar de reemplazar este archivo de forma segura. Revisa ambas versiones antes de moverlo a la bóveda.</string>
+    <string name="vault_open_other_app">¿Permitir que otra aplicación lea este archivo de la bóveda?</string>
 </resources>

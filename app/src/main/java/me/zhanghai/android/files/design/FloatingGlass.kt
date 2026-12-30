@@ -177,7 +177,9 @@ fun Toolbar.roundButtons() {
                 dressWord(it)
                 it.centreBarLabel()
             } else if (it is ActionMenuItemView || it is ImageView) {
-                if (it is ActionMenuItemView) it.scrollTo(it.scrollX, 0)
+                if (it is ActionMenuItemView && (it.paddingTop != 0 || it.paddingBottom != 0)) {
+                    it.setPaddingRelative(it.paddingStart, 0, it.paddingEnd, 0)
+                }
                 dress(it)
             }
         }

@@ -2065,4 +2065,6 @@
     <string name="link_choose_target">Choisir une nouvelle cible</string>
     <string name="link_confirm_title">Ouvrir ce fichier ?</string>
     <string name="link_confirm_message_format">Ce lien mène à un fichier qui s’ouvre dans une autre application ou dans le programme d’installation.\n\nFichier : %1$s\nEmplacement : %2$s</string>
+    <string name="file_job_reason_pending_replacement">Ordo ne peut pas terminer le remplacement de ce fichier en toute sécurité. Vérifiez les deux versions avant de le déplacer dans le coffre-fort.</string>
+    <string name="vault_open_other_app">Autoriser une autre application à lire ce fichier du coffre-fort ?</string>
 </resources>

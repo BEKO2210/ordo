@@ -2062,4 +2062,6 @@
     <string name="link_choose_target">Pilih tujuan baru</string>
     <string name="link_confirm_title">Buka berkas ini?</string>
     <string name="link_confirm_message_format">Tautan ini menuju ke berkas yang dibuka di aplikasi lain atau di penginstal.\n\nBerkas: %1$s\nLokasi: %2$s</string>
+    <string name="file_job_reason_pending_replacement">Ordo tidak dapat menyelesaikan penggantian berkas ini dengan aman. Periksa kedua versi sebelum memindahkannya ke brankas.</string>
+    <string name="vault_open_other_app">Izinkan aplikasi lain membaca berkas ini dari brankas?</string>
 </resources>
