@@ -27,6 +27,7 @@ import me.zhanghai.android.files.trash.isLink
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
 import me.zhanghai.android.files.viewer.MediaWindow
 import android.util.Log
 import android.util.Base64
@@ -237,6 +238,7 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
         PdfPreviews.clear()
         PdfShelf.changed()
         val paths = setOf(path.toUri().toString(), VolumeAccess.directPath(path).toUri().toString())
+        ImageViewerPathsViewModel.markVaulted(paths)
         MediaWindow.dispatch {
             AudioQueueRequests.forget(paths)
             ImageViewerActivity.forget(paths)

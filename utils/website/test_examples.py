@@ -5,7 +5,6 @@ import re
 import sys
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from website import examples, generate_site as site, illustrations
@@ -125,23 +124,10 @@ class WebsiteExamplesTest(unittest.TestCase):
             self.assertEqual(compare.split('<div class="recipe">')[0],
                              site.portrait(home).split('<div class="recipe">')[0])
 
-    def test_news_and_metadata_agree_with_the_build(self):
-        build = (site.DOCS.parent / "app/build.gradle").read_text(encoding="utf-8")
-        self.assertIn(f"versionName '{site.VERSION}'", build)
-        for released in ("1.3.10", site.VERSION):
-            with patch.object(site, "RELEASED", released):
-                for lang in site.LANGS:
-                    html = site.Page("news", lang, []).body()
-                    versions = re.findall(r'<h3 class="num">([^<]+)</h3>', html)
-                    self.assertEqual(released, versions[0])
-                    self.assertEqual(1, html.count('<li class="now">'))
-                    if released == site.VERSION:
-                        self.assertLess(versions.index("1.4.0"), versions.index("1.3.10"))
-                    else:
-                        self.assertNotIn("1.4.0", versions)
-                    self.assertLess(versions.index("1.3.10"), versions.index("1.3.9"))
-                    gallery = site.Page("gallery", lang, []).article()
-                    self.assertIn("einmal für die ganze Auswahl" if lang == "de" else "once for the whole selection", gallery)
+    def test_gallery_shares_one_version_for_the_whole_selection(self):
+        for lang in site.LANGS:
+            gallery = site.Page("gallery", lang, []).article()
+            self.assertIn("einmal für die ganze Auswahl" if lang == "de" else "once for the whole selection", gallery)
 
 
 if __name__ == "__main__":

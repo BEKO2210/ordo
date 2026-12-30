@@ -15,7 +15,7 @@ import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.trash.Trash
-import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.provider.common.inPlaceWrites
@@ -50,12 +50,13 @@ internal object TextMemory {
         val to = target?.let(::nameOf)
         // Windows first: what they keep from now on is kept under the new name.
         if (to != null) {
+            val mediaMove = "/${Trash.DIRECTORY_NAME}/" !in to
+            if (mediaMove) ImageViewerPathsViewModel.follow(from, to)
             TextEditorViewModel.windows.forEach { it.follow(from, to) }
             TextEditorActivity.followPdfs(from, to)
             // Trash is reversible. Never replace a saved song by the trash payload.
-            if ("/${Trash.DIRECTORY_NAME}/" !in to) MediaWindow.dispatch {
+            if (mediaMove) MediaWindow.dispatch {
                 AudioQueueRequests.follow(from, to)
-                ImageViewerActivity.follow(from, to)
                 VideoPlayerActivity.follow(from, to)
                 AudioPlaybackService.follow(application, from, to)
             }

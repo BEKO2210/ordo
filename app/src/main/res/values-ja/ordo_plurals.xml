@@ -8,7 +8,7 @@
         <item quantity="other">ファイル %1$d 件をすべて表示</item>
     </plurals>
     <plurals name="ai_preview_files_title">
-        <item quantity="other">対象のファイル (%1$d 件)</item>
+        <item quantity="other">対象のファイル（%1$d 件）</item>
     </plurals>
     <plurals name="ai_filter_older_days">
         <item quantity="other">%d 日より前</item>
@@ -152,13 +152,13 @@
         <item quantity="other">ファイル %1$d 件を暗号化し、元のフォルダから削除します。その後はこの端末の保管庫にのみ保存されます。Ordo をアンインストールする前に復元してください。</item>
     </plurals>
     <plurals name="backup_vault_summary_format">
-        <item quantity="other">ファイル %1$d 件 (パスワードが必要)</item>
+        <item quantity="other">ファイル %1$d 件（パスワードが必要）</item>
     </plurals>
     <plurals name="backup_done_message_format">
-        <item quantity="other">ファイル %1$d 件をバックアップしました (%2$s)</item>
+        <item quantity="other">ファイル %1$d 件をバックアップしました（%2$s）</item>
     </plurals>
     <plurals name="backup_done_skipped_format">
-        <item quantity="other">ファイル %1$d 件をバックアップできず、含まれていません:\n%2$s</item>
+        <item quantity="other">ファイル %1$d 件をバックアップに含められませんでした：\n%2$s</item>
     </plurals>
     <plurals name="restore_preview_files_format">
         <item quantity="other">ファイル %1$d 件 · %2$s</item>
@@ -188,10 +188,10 @@
         <item quantity="other">コピー %1$d 件 · %2$s を解放できます</item>
     </plurals>
     <plurals name="analysis_trash_message_format">
-        <item quantity="other">ファイル %1$d 件 (%2$s) をゴミ箱に移動しますか？</item>
+        <item quantity="other">ファイル %1$d 件（%2$s）をゴミ箱に移動しますか？</item>
     </plurals>
     <plurals name="analysis_delete_message_format">
-        <item quantity="other">ファイル %1$d 件 (%2$s) を完全に削除しますか？この操作は元に戻せません。</item>
+        <item quantity="other">ファイル %1$d 件（%2$s）を完全に削除しますか？この操作は元に戻せません。</item>
     </plurals>
     <plurals name="home_apps_summary">
         <item quantity="other">アプリ %1$d 件</item>

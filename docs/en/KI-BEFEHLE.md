@@ -6,6 +6,8 @@ Goal: A small on-device model turns a typed or dictated sentence into a plan
 (`move`, `copy`, `delete`, `organize`, or `none`). The model never touches files. The app checks the plan,
 shows a preview, and executes it only after confirmation.
 
+Ordo understands commands in German and English. In the Bengali, French, Hindi, Indonesian, Japanese, Brazilian Portuguese, Russian and Spanish interfaces, examples in the introduction and follow-up questions stay in English.
+
 The preview shows up to five file names. “Show all N files” opens a scrollable Material dialog before
 confirmation with the name, size from the preview, and full parent folder of each file. The button is also
 available for shorter lists. The list uses reusable rows; “Close” returns to the preview and does not execute

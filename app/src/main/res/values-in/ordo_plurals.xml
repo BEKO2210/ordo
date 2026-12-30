@@ -125,7 +125,7 @@
         <item quantity="other">Pindahkan %1$d folder kosong ke Sampah?</item>
     </plurals>
     <plurals name="analysis_delete_folders_message_format">
-        <item quantity="other">Hapus permanen %1$d folder kosong? Tindakan ini tidak dapat dibatalkan.</item>
+        <item quantity="other">Hapus permanen %1$d folder kosong? Tindakan ini tidak dapat diurungkan.</item>
     </plurals>
     <plurals name="music_song_count">
         <item quantity="other">%d lagu</item>
@@ -134,7 +134,7 @@
         <item quantity="other">%d dipilih</item>
     </plurals>
     <plurals name="settings_search_results">
-        <item quantity="other">%d pengaturan ditemukan</item>
+        <item quantity="other">%d setelan ditemukan</item>
     </plurals>
     <plurals name="file_list_item_count">
         <item quantity="other">%1$,d item</item>
@@ -158,7 +158,7 @@
         <item quantity="other">%1$d berkas dicadangkan (%2$s)</item>
     </plurals>
     <plurals name="backup_done_skipped_format">
-        <item quantity="other">%1$d berkas tidak dapat dicadangkan dan hilang:\n%2$s</item>
+        <item quantity="other">%1$d berkas berikut tidak berhasil dimasukkan ke dalam cadangan:\n%2$s</item>
     </plurals>
     <plurals name="restore_preview_files_format">
         <item quantity="other">%1$d berkas · %2$s</item>
@@ -176,10 +176,10 @@
         <item quantity="other">Pindahkan %1$d item ke Sampah?</item>
     </plurals>
     <plurals name="trash_delete_message_format">
-        <item quantity="other">Hapus permanen %1$d item? Tindakan ini tidak dapat dibatalkan.</item>
+        <item quantity="other">Hapus permanen %1$d item? Tindakan ini tidak dapat diurungkan.</item>
     </plurals>
     <plurals name="trash_empty_message_format">
-        <item quantity="other">Hapus permanen semua %1$d item di Sampah? Tindakan ini tidak dapat dibatalkan.</item>
+        <item quantity="other">Hapus permanen semua %1$d item di Sampah? Tindakan ini tidak dapat diurungkan.</item>
     </plurals>
     <plurals name="file_job_restore_renamed_count">
         <item quantity="other">%1$d berkas dipulihkan dengan nama baru karena namanya sudah dipakai.</item>
@@ -191,7 +191,7 @@
         <item quantity="other">Pindahkan %1$d berkas (%2$s) ke Sampah?</item>
     </plurals>
     <plurals name="analysis_delete_message_format">
-        <item quantity="other">Hapus permanen %1$d berkas (%2$s)? Tindakan ini tidak dapat dibatalkan.</item>
+        <item quantity="other">Hapus permanen %1$d berkas (%2$s)? Tindakan ini tidak dapat diurungkan.</item>
     </plurals>
     <plurals name="home_apps_summary">
         <item quantity="other">%1$d aplikasi</item>
@@ -245,13 +245,13 @@
         <item quantity="other">Hapus %1$d salinan secara permanen?</item>
     </plurals>
     <plurals name="duplicate_trash_many">
-        <item quantity="other">Pindahkan %1$d salinan ke sampah?</item>
+        <item quantity="other">Pindahkan %1$d salinan ke Sampah?</item>
     </plurals>
     <plurals name="duplicate_mixed">
         <item quantity="other">Hapus %1$d salinan?</item>
     </plurals>
     <plurals name="duplicate_more">
-        <item quantity="other">dan %1$d grup lainnya</item>
+        <item quantity="other">dan %1$d lainnya</item>
     </plurals>
     <plurals name="duplicate_deleted_many">
         <item quantity="other">%1$d salinan dihapus. Satu tersisa di tiap grup.</item>

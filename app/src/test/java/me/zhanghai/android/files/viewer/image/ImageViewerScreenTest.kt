@@ -33,7 +33,6 @@ import java8.nio.file.spi.FileSystemProvider
 import com.github.chrisbanes.photoview.PhotoView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.rateHintSuccesses
-import me.zhanghai.android.files.app.mainExecutor
 import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -56,6 +55,7 @@ import me.zhanghai.android.files.testing.runStartedFileJobs
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.vault.VaultTraces
 import org.junit.After
@@ -646,9 +646,26 @@ open class ImageViewerScreenTest {
         assertFalse(replacement.isFinishing)
     }
 
+    // Hold the actual hand-off, whichever handler or dispatcher backs it.
+    private fun holdMedia(move: () -> Unit): () -> Unit {
+        val pending = java.util.concurrent.ConcurrentLinkedQueue<() -> Unit>()
+        mockkObject(MediaWindow.Companion) {
+            every { MediaWindow.dispatch(any()) } answers { pending += firstArg<() -> Unit>() }
+            move()
+        }
+        assertTrue("no media callback intercepted", pending.isNotEmpty())
+        return { pending.forEach { it() } }
+    }
+
     @Test
     fun vaultRenameBehindLayoutBarrierKeepsTheReplacementOpen() {
-        val (first, second, replacement) = renameBehindLayoutBarrier()
+        val a = picture("a.png")
+        val second = launchPictures(a)
+        val first = launchPictures(a)
+        val deliver = holdMedia { first.renamePicture("b") }
+        val replacement = launchPictures(picture("a.png"))
+        deliver()
+        assertFalse(replacement.isFinishing)
         vault(File(temp.root, "b.png").renameInList("c.png"))
         assertTrue(first.isFinishing)
         assertTrue(second.isFinishing)
@@ -657,29 +674,54 @@ open class ImageViewerScreenTest {
 
     @Test
     fun vaultRenameBehindLayoutBarrierClosesTheRenamedReplacement() {
-        val (_, _, replacement) = renameBehindLayoutBarrier()
-        vault(File(temp.root, "a.png").renameInList("d.png"))
-        assertTrue("the replacement must close when D is vaulted", replacement.isFinishing)
+        val a = picture("a.png")
+        val original = launchPictures(a)
+        val first = launchPictures(a)
+        val deliver = holdMedia { first.renamePicture("b") }
+        val replacement = launchPictures(picture("a.png"))
+        deliver()
+        assertFalse(replacement.isFinishing)
+        vault(a.renameInList("d.png"))
+        assertTrue(replacement.isFinishing)
+        assertTrue(original.isFinishing) // It can still reload A.
+        assertFalse(first.isFinishing)
     }
 
-    private fun renameBehindLayoutBarrier(): List<ImageViewerActivity> {
+    @Test
+    fun vaultBeforeRenameDeliveryAlsoClosesTheRecreatedViewer() {
         val a = picture("a.png")
-        val second = launchPictures(a)
+        launchPictures(a)
+        val second = controllers.last()
         val first = launchPictures(a)
-        // Model a layout barrier: hold normal main messages but let Dispatchers.Main resume
-        // the rename. As soon as B is shown, open a different picture at A before releasing it.
-        val queued = java.util.concurrent.ConcurrentLinkedQueue<Runnable>()
-        mockkStatic(::mainExecutor)
-        try {
-            every { mainExecutor } returns java.util.concurrent.Executor { queued.add(it) }
-            first.renamePicture("b")
-        } finally {
-            unmockkStatic(::mainExecutor)
+        val deliver = holdMedia { first.renamePicture("b") }
+        val close = holdMedia { vault(File(temp.root, "b.png")) }
+        picture("b.png").renameInList("c.png")
+        second.recreate()
+        close()
+        assertTrue(second.get().isFinishing)
+        assertTrue(first.isFinishing)
+        deliver()
+    }
+
+    @Test
+    fun vaultFollowsTheSecondMoveBeforeDetailsPublishTheFirst() {
+        val a = picture("a.png")
+        val b = File(temp.root, "b.png")
+        val c = File(temp.root, "c.png")
+        val first = launchPictures(a)
+        val from = nio(a)
+        val to = nio(b)
+        mockkObject(TextMemory) {
+            every { TextMemory.moved(from, to) } answers {
+                callOriginal()
+                check(b.renameTo(c))
+                TextMemory.moved(to, nio(c))
+            }
+            first.openDetails().renameTo("b")
+            waitFor("B published after C") { first.title == "b.png" && c.exists() }
         }
-        val replacement = launchPictures(picture("a.png"))
-        queued.forEach { it.run() }
-        assertFalse(replacement.isFinishing)
-        return listOf(first, second, replacement)
+        vault(c)
+        assertTrue(first.isFinishing)
     }
 
     @Test
