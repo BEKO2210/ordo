@@ -14,10 +14,18 @@ internal class PdfPages(
     private val client: PdfClient, val file: ParcelFileDescriptor, val key: String?, val password: ByteArray?
 ) : Closeable {
     var count = 0
+    /** The file has other contents now, told on a worker. */
+    @Volatile var onReplaced: (() -> Unit)? = null
+    /** How often reading text ended the isolated process, and how often in a row. */
+    @Volatile var stops = 0
+        private set
+    @Volatile var stopsInARow = 0
+        private set
     private var closed = false
     private val failed = mutableSetOf<Int>()
-    private val failedParts = mutableSetOf<Int>()
-    private val failedText = mutableSetOf<Int>()
+    // By page, how often it went wrong. The process may have ended for another reason than this page.
+    private val failedParts = mutableMapOf<Int, Int>()
+    private val failedText = mutableMapOf<Int, Int>()
     // The page on the screen, its neighbours and one the search stands at.
     private val texts = LruCache<Int, PdfText>(4)
     private val links = LruCache<Int, List<PdfPageLink>>(32)
@@ -29,7 +37,7 @@ internal class PdfPages(
     /** The whole page as large as it fits the screen, or as wide as the screen if it [fillsWidth]. */
     fun render(
         index: Int, screenWidth: Int, screenHeight: Int, fillsWidth: Boolean = false, isActive: () -> Boolean = { true }
-    ): Bitmap? = draw(index, failed, isActive) { w, h ->
+    ): Bitmap? = draw(index, { index in failed }, { failed += index }, isActive) { w, h ->
         // What is finer than the screen is drawn as a part. As wide as a tablet on its side, a page would take 50 MB.
         val most = minOf(PDF_MAX_PIXELS, screenWidth.toLong() * screenHeight).coerceAtLeast(1)
         PdfPart.whole(pdfRenderSize(w, h, if (fillsWidth) screenWidth else pdfFitWidth(w, h, screenWidth, screenHeight), most))
@@ -37,24 +45,29 @@ internal class PdfPages(
 
     /** A part of an enlarged page. */
     fun render(index: Int, part: PdfPart, isActive: () -> Boolean = { true }): Bitmap? =
-        draw(index, failedParts, isActive) { _, _ -> part }
+        draw(index, { failedParts.isUsedUp(index) }, { failedParts.add(index) }, isActive) { _, _ -> part }
+
+    private fun Map<Int, Int>.isUsedUp(index: Int) = getOrElse(index) { 0 } >= MAX_TRIES
+    private fun MutableMap<Int, Int>.add(index: Int) = set(index, getOrElse(index) { 0 } + 1)
 
     fun links(index: Int): List<PdfPageLink> = synchronized(links) { links[index] }.orEmpty()
 
-    private fun draw(index: Int, failed: MutableSet<Int>, isActive: () -> Boolean, part: (Int, Int) -> PdfPart): Bitmap? {
+    private fun draw(
+        index: Int, isGivenUp: () -> Boolean, onFailure: () -> Unit, isActive: () -> Boolean, part: (Int, Int) -> PdfPart
+    ): Bitmap? {
         if (!isActive()) return null
         waiting.incrementAndGet()
         try {
             synchronized(this) {
-                if (closed || index in failed || !isActive()) return null
+                if (closed || isGivenUp() || !isActive()) return null
                 val bitmap = try {
                     client.render(this, index, false, Color.WHITE, { synchronized(links) { links.put(index, it) } }, part)
                 } catch (e: Exception) {
                     if (BuildConfig.DEBUG && e is PdfStopped) Log.i("PdfGuard", "failure=PdfStopped")
-                    failed += index
+                    onFailure()
                     return null
                 } catch (_: OutOfMemoryError) {
-                    failed += index
+                    onFailure()
                     return null
                 }
                 if (isActive()) return bitmap
@@ -80,17 +93,29 @@ internal class PdfPages(
         } catch (e: Exception) {
             if (BuildConfig.DEBUG && e is PdfStopped) Log.i("PdfGuard", "failure=PdfStopped")
             null
+        } catch (_: OutOfMemoryError) {
+            null
         }
     }
 
     /** Null when the page or the document cannot be read. */
     fun text(index: Int): PdfText? = synchronized(this) {
-        if (closed || index in failedText) return null
+        if (closed || failedText.isUsedUp(index)) return null
         texts[index] ?: try {
-            client.text(this, index).also { texts.put(index, it) }
+            client.text(this, index).also {
+                texts.put(index, it)
+                stopsInARow = 0
+            }
         } catch (e: Exception) {
             if (BuildConfig.DEBUG && e is PdfStopped) Log.i("PdfGuard", "failure=PdfStopped")
-            failedText += index
+            if (e is PdfStopped) {
+                stops++
+                stopsInARow++
+            }
+            failedText.add(index)
+            null
+        } catch (_: OutOfMemoryError) {
+            failedText.add(index)
             null
         }
     }
@@ -99,5 +124,9 @@ internal class PdfPages(
         if (closed) return
         closed = true
         try { client.close(this) } finally { file.close() }
+    }
+
+    private companion object {
+        const val MAX_TRIES = 3
     }
 }

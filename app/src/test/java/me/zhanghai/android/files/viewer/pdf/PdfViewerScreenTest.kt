@@ -54,7 +54,7 @@ class PdfViewerScreenTest {
         Robolectric.setupContentProvider(DocumentProvider::class.java, AUTHORITY)
         Robolectric.setupContentProvider(DocumentProvider::class.java, ownAuthority())
         opens = 0
-        link.onOpen = { it.send(PDF_INVALID, null) }
+        link.onOpen = { it.done(PDF_INVALID, 0) }
         val client = PdfClient(PdfMarks(RuntimeEnvironment.getApplication())) { link }
         io.mockk.mockkObject(PdfClient.Companion)
         io.mockk.every { PdfClient.get(any()) } returns client
@@ -94,7 +94,7 @@ class PdfViewerScreenTest {
             PDF_UNAVAILABLE to R.string.pdf_viewer_unavailable,
             PDF_STOPPED to R.string.pdf_viewer_stopped
         )) {
-            link.onOpen = { it.send(code, null) }
+            link.onOpen = { it.done(code, 0) }
             val screen = launch(Uri.parse("content://$AUTHORITY/${document.name}"))
             waitFor("the PDF error") { screen.showsError() }
             assertEquals(screen.getString(text), screen.findViewById<android.widget.TextView>(R.id.errorText).text)
@@ -168,6 +168,7 @@ class PdfViewerScreenTest {
 
         override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
             opens++
+            if (isTakenBack) throw SecurityException("Permission Denial")
             if (uri.lastPathSegment != document.name) throw FileNotFoundException(uri.toString())
             return ParcelFileDescriptor.open(document, ParcelFileDescriptor.MODE_READ_ONLY)
         }
@@ -181,6 +182,7 @@ class PdfViewerScreenTest {
     companion object {
         private const val AUTHORITY = "test.documents"
         lateinit var document: File
+        @Volatile var isTakenBack = false
         @Volatile var opens = 0
 
         /** Starts with Ordo's package name, as Ordo's own providers do. */

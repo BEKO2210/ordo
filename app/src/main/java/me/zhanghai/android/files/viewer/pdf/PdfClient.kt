@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
-import android.os.ResultReceiver
 import android.util.Base64
 import java.io.Closeable
 import java.io.IOException
@@ -46,8 +45,16 @@ internal class PdfMarks(context: Context) {
     fun <T> run(key: String?, action: () -> T): T {
         if (key == null || blocked(key)) return action()
         if (!prefs.edit().putBoolean(key, true).commit()) throw PdfUnavailable()
-        return action().also { prefs.edit().remove(key).apply() }
+        return try {
+            action().also { clear(key) }
+        } catch (e: PdfPasswordNeeded) {
+            // Locked is not broken.
+            clear(key)
+            throw e
+        }
     }
+
+    fun clear(key: String) = prefs.edit().remove(key).apply()
 }
 
 internal interface PdfLink : Closeable {
@@ -138,16 +145,16 @@ internal class PdfClient(
         runCatching { old?.close() }
     }
 
-    private fun request(preview: Boolean, send: IPdfService.(ResultReceiver) -> Unit): Pair<Int, Int> {
+    private fun request(preview: Boolean, send: IPdfService.(IPdfReply) -> Unit): Pair<Int, Int> {
         val service = link ?: try {
             connect().also { link = it }
         } catch (_: Exception) {
             throw PdfUnavailable()
         }
         val result = ArrayBlockingQueue<Pair<Int, Int>>(1)
-        val reply = object : ResultReceiver(null) {
-            override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
-                result.offer(resultCode to (resultData?.getInt("height") ?: 0))
+        val reply = object : IPdfReply.Stub() {
+            override fun done(code: Int, height: Int) {
+                result.offer(code to height)
             }
         }
         service.died = { result.offer(PDF_STOPPED to 0) }
@@ -164,7 +171,8 @@ internal class PdfClient(
             PDF_PASSWORD -> throw PdfPasswordNeeded()
             PDF_UNAVAILABLE -> { disconnect(false); throw PdfUnavailable() }
             PDF_STOPPED, null -> { disconnect(true); throw PdfStopped() }
-            else -> answer.also { if (it.first <= 0) throw PdfInvalid() }
+            // Whatever it is meant to be, a page count, a length or a number of characters: nothing real is larger.
+            else -> answer.also { if (it.first !in 1..PDF_MAX_REPLY || it.second !in 0..PDF_MAX_REPLY) throw PdfInvalid() }
         }
     }
 
@@ -181,7 +189,12 @@ internal class PdfClient(
         if (link?.remote?.asBinder()?.isBinderAlive == false) disconnect(false)
         if (current === pages) return pages.count
         current = null
-        val count = request(preview) { open(pages.file, pages.password, preview, it) }.first
+        val count = request(preview) { open(pages.file, pages.password, preview, it) }.first.coerceAtMost(PDF_MAX_PAGES)
+        // After the process was started again: somebody has written another document into the file.
+        if (pages.count != 0 && pages.count != count) {
+            pages.onReplaced?.invoke()
+            throw PdfInvalid()
+        }
         current = pages
         return count
     }
@@ -190,7 +203,9 @@ internal class PdfClient(
     fun open(file: ParcelFileDescriptor, key: String?, password: String? = null): PdfPages {
         val pages = PdfPages(this, file, key, password?.toByteArray())
         try {
-            pages.count = marks.run(key) { select(pages, false) }.coerceAtMost(PDF_MAX_PAGES)
+            pages.count = marks.run(key) { select(pages, false) }
+            // From an attempt without the password, or from before Ordo asked for one.
+            if (password != null) key?.let(marks::clear)
             viewers += pages
             return pages
         } catch (e: Throwable) {
@@ -241,7 +256,7 @@ internal class PdfClient(
         return readShared(pages.count * 4, { memory -> request(false) { sizes(memory, it) } }) { pdfShapes(it) }
     }
 
-    private fun <T> readList(bytes: Int, send: IPdfService.(Bundle, ResultReceiver) -> Unit, read: (Int, ByteBuffer) -> T): T {
+    private fun <T> readList(bytes: Int, send: IPdfService.(Bundle, IPdfReply) -> Unit, read: (Int, ByteBuffer) -> T): T {
         var count = 0
         return readShared(bytes, { memory -> count = request(false) { send(memory, it) }.first - 1 }) { read(count, it) }
     }

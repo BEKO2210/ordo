@@ -164,6 +164,9 @@ JNIEXPORT jint JNICALL PDF(text)(JNIEnv *env, jobject self, jlong handle, jint i
     return used;
 }
 
+// 0 for what is no length: infinite by infinite, or less than nothing.
+static uint16_t part(float value) { return value > 0 && value <= 1 ? (uint16_t) (value * UINT16_MAX) : 0; }
+
 // Width and height of every page as shown, in parts of the longer side; 0 for one that cannot be read.
 JNIEXPORT jboolean JNICALL PDF(sizes)(JNIEnv *env, jobject self, jlong handle, jobject out, jint count) {
     uint16_t *side = (*env)->GetDirectBufferAddress(env, out);
@@ -172,8 +175,8 @@ JNIEXPORT jboolean JNICALL PDF(sizes)(JNIEnv *env, jobject self, jlong handle, j
         FS_SIZEF size = {0, 0};
         FPDF_GetPageSizeByIndexF(doc(handle)->document, i, &size);
         const float longer = fmaxf(size.width, size.height);
-        side[2 * i] = longer > 0 ? clamp((int) (size.width / longer * UINT16_MAX)) : 0;
-        side[2 * i + 1] = longer > 0 ? clamp((int) (size.height / longer * UINT16_MAX)) : 0;
+        side[2 * i] = part(size.width / longer);
+        side[2 * i + 1] = part(size.height / longer);
     }
     return JNI_TRUE;
 }
@@ -226,7 +229,7 @@ JNIEXPORT jint JNICALL PDF(links)(JNIEnv *env, jobject self, jlong handle, jobje
     return out.count;
 }
 
-// Damaged files can link bookmarks in a circle: depth and room end that.
+// Damaged files can link bookmarks in a circle: depth, room and number end that.
 static void addBookmarks(Out *out, FPDF_DOCUMENT document, FPDF_BOOKMARK parent, int level) {
     for (FPDF_BOOKMARK b = FPDFBookmark_GetFirstChild(document, parent); b; b = FPDFBookmark_GetNextSibling(document, b)) {
         FPDF_DEST dest = FPDFBookmark_GetDest(document, b);
@@ -235,7 +238,7 @@ static void addBookmarks(Out *out, FPDF_DOCUMENT document, FPDF_BOOKMARK parent,
         uint16_t title[512];
         const unsigned long bytes = FPDFBookmark_GetTitle(b, title, sizeof title);
         const int length = bytes >= 2 && bytes <= sizeof title ? (int) (bytes / 2 - 1) : 0;
-        if (out->used + 3 + length > out->room) {
+        if (out->used + 3 + length > out->room || out->count >= 10000) {
             out->room = 0;
             return;
         }

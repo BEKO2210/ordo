@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.Process
-import android.os.ResultReceiver
 import android.util.Log
 import java.io.Closeable
 import java.nio.ByteBuffer
@@ -19,6 +18,8 @@ internal const val PDF_INVALID = -1
 internal const val PDF_UNAVAILABLE = -2
 internal const val PDF_STOPPED = -3
 internal const val PDF_PASSWORD = -4
+/** Lengths of a page end at this many points, everything else sooner. */
+internal const val PDF_MAX_REPLY = 1_000_000
 internal fun pdfTimeout(preview: Boolean) = if (preview) 2_000L else 5_000L
 
 internal interface PdfEngine : Closeable {
@@ -90,13 +91,13 @@ class PdfService : Service() {
     private fun stopProcess() = Process.killProcess(Process.myPid())
 
     private fun runJob(
-        phase: String, preview: Boolean, reply: ResultReceiver,
-        file: ParcelFileDescriptor? = null, bytes: Int = 0, action: (Bundle) -> Int
+        phase: String, preview: Boolean, reply: IPdfReply,
+        file: ParcelFileDescriptor? = null, bytes: Int = 0, action: (setHeight: (Int) -> Unit) -> Int
     ) {
         queue.execute {
             val deadline = timers.schedule({ stopProcess() }, pdfTimeout(preview), MILLISECONDS)
             try {
-                val data = Bundle()
+                var height = 0
                 val result = worker.run(bytes, file) { limits ->
                     if (BuildConfig.DEBUG && phase == "draw") {
                         Log.i("PdfGuard", "draw bytes=$bytes rssKiB=${limits.rssGrowthKiB} " +
@@ -116,7 +117,7 @@ class PdfService : Service() {
                         synchronized(limits) { if (active) checkMemory(phase) }
                     }, 50, 50, MILLISECONDS)
                     try {
-                        action(data)
+                        action { height = it }
                     } finally {
                         monitor.cancel(false)
                         synchronized(limits) { active = false }
@@ -124,13 +125,13 @@ class PdfService : Service() {
                         checkMemory("${phase}End")
                     }
                 }
-                reply.send(result, data)
+                reply.done(result, height)
             } catch (_: LinkageError) {
-                reply.send(PDF_UNAVAILABLE, null)
+                reply.done(PDF_UNAVAILABLE, 0)
             } catch (_: OutOfMemoryError) {
                 stopProcess()
             } catch (_: Exception) {
-                reply.send(PDF_INVALID, null)
+                reply.done(PDF_INVALID, 0)
             } finally {
                 deadline.cancel(false)
             }
@@ -138,43 +139,43 @@ class PdfService : Service() {
     }
 
     private val binder = object : IPdfService.Stub() {
-        override fun open(file: ParcelFileDescriptor, password: ByteArray?, preview: Boolean, reply: ResultReceiver) =
+        override fun open(file: ParcelFileDescriptor, password: ByteArray?, preview: Boolean, reply: IPdfReply) =
             runJob("open", preview, reply, file) { worker.open(file, password) }
 
-        override fun pageSize(index: Int, preview: Boolean, reply: ResultReceiver) =
-            runJob("size", preview, reply) { data ->
+        override fun pageSize(index: Int, preview: Boolean, reply: IPdfReply) =
+            runJob("size", preview, reply) { setHeight ->
                 val (width, height) = worker.engine.pageSize(index)
-                data.putInt("height", height)
+                setHeight(height)
                 width
             }
 
-        override fun links(memory: Bundle, reply: ResultReceiver) = runJob("links", false, reply) {
+        override fun links(memory: Bundle, reply: IPdfReply) = runJob("links", false, reply) {
             writeShared(memory, PDF_LINK_BYTES) { worker.engine.links(it) } + 1
         }
 
         override fun draw(
             pixels: Bundle, width: Int, height: Int, x: Int, y: Int, fullWidth: Int, fullHeight: Int, color: Int,
-            preview: Boolean, reply: ResultReceiver
+            preview: Boolean, reply: IPdfReply
         ) =
             runJob("draw", preview, reply, bytes = pixelBytes(width, height)) {
                 writeShared(pixels, pixelBytes(width, height)) { worker.engine.draw(it, PdfPart(width, height, x, y, fullWidth, fullHeight), color) }
                 1
             }
 
-        override fun sizes(memory: Bundle, reply: ResultReceiver) = runJob("sizes", false, reply) {
+        override fun sizes(memory: Bundle, reply: IPdfReply) = runJob("sizes", false, reply) {
             writeShared(memory, worker.engine.count * 4) { worker.engine.sizes(it) }
             1
         }
 
-        override fun outline(memory: Bundle, reply: ResultReceiver) = runJob("outline", false, reply) {
+        override fun outline(memory: Bundle, reply: IPdfReply) = runJob("outline", false, reply) {
             writeShared(memory, PDF_TEXT_BYTES) { worker.engine.outline(it) } + 1
         }
 
-        override fun text(index: Int, memory: Bundle, reply: ResultReceiver) = runJob("text", false, reply) {
+        override fun text(index: Int, memory: Bundle, reply: IPdfReply) = runJob("text", false, reply) {
             writeShared(memory, PDF_TEXT_BYTES) { worker.engine.text(index, it) } + 1
         }
 
-        override fun release(reply: ResultReceiver) = runJob("release", false, reply) {
+        override fun release(reply: IPdfReply) = runJob("release", false, reply) {
             worker.engine.close()
             1
         }
