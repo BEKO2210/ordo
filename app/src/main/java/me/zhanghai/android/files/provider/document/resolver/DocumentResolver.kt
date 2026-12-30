@@ -19,6 +19,7 @@ import androidx.annotation.RequiresApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
+import me.zhanghai.android.files.provider.document.DocumentFileSystemProvider
 import me.zhanghai.android.files.app.contentResolver
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.file.MimeType
@@ -518,7 +519,7 @@ object DocumentResolver {
         val sourceUri = before.key as Uri
         try {
             if (!unchanged) throw FileInUseException(source.toString())
-            remove(sourceUri, sourceParentUri)
+            if (before.directory) DocumentFileSystemProvider.deleteDirectory(source) else remove(sourceUri, sourceParentUri)
         } catch (e: Exception) {
             if (e !is ResolverException && e !is IOException) throw e
             // A failed delete may already have freed the name for a new document.

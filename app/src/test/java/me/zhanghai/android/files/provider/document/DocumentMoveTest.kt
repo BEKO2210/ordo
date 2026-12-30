@@ -234,7 +234,8 @@ class DocumentMoveTest {
         assertEquals(count, children.size)
         // The cache of document IDs is weak: a garbage collection costs one more look at the parents, but never one per file.
         assertTrue("listings: ${provider.listings}", provider.listings < count)
-        assertEquals(2 * count, provider.rows)
+        // The third look is the delete's: a folder goes another way than a file.
+        assertEquals(3 * count, provider.rows)
         // Target and part existence, the closed part's size and the published file: the source goes next.
         assertTrue("target stats: $targetStats", targetStats <= 4 * count)
         assertEquals(3 * count, targetWrites)

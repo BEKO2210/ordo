@@ -170,7 +170,7 @@ object StorageAnalysis {
         val writable = VolumeAccess.writablePath(Paths.get(path))
         if (!isStillEmpty(path)) return false
         if (!writable.isDocumentPath) return File(path).delete()
-        // The system would delete a folder with its content: nothing may come between the look and this.
+        // Refuses a folder that filled up meanwhile, see DocumentFileSystemProvider.
         writable.delete()
         return true
     }

@@ -46,6 +46,7 @@ import java.time.Instant
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
 import java8.nio.channels.FileChannel
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.CopyOption
 import java8.nio.file.DirectoryIteratorException
@@ -1694,7 +1695,8 @@ private fun FileJob.delete(
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
-            if (actionAllInfo.skipDeleteError) {
+            // Filled up since the look above: the same as not empty there.
+            if (actionAllInfo.skipDeleteError || checkEmpty && e is DirectoryNotEmptyException) {
                 if (transferInfo != null) {
                     transferInfo.skipFileIgnoringSize()
                     postDeleteNotification(transferInfo, path)

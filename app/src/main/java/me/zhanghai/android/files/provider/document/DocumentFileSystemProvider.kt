@@ -14,6 +14,7 @@ import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.AccessMode
 import java8.nio.file.CopyOption
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.DirectoryStream
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileStore
@@ -29,6 +30,11 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.common.toJournalString
+import me.zhanghai.android.files.provider.common.replaceJournal
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.file.MimeType
@@ -303,11 +309,68 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
     override fun delete(path: Path) {
         path as? DocumentPath ?: throw ProviderMismatchException(path.toString())
         try {
-            DocumentResolver.remove(path)
+            if (DocumentResolver.getMimeType(path) == MimeType.DIRECTORY.value) deleteDirectory(path)
+            else DocumentResolver.remove(path)
         } catch (e: ResolverException) {
             throw e.toFileSystemException(path.toString())
         }
         scanVolume(path, true)
+    }
+
+    /**
+     * Deletes a folder only while it is empty, as every other provider does. The system deletes one with all it holds,
+     * also what another app put there a moment ago: so the folder takes a name nobody else knows first, and goes only when
+     * it is still empty then. The name is visible and recorded: after a kill the next start gives the old one back.
+     */
+    @Throws(IOException::class, ResolverException::class)
+    internal fun deleteDirectory(path: Path) {
+        path as DocumentPath
+        if (DocumentResolver.queryChildren(path).isNotEmpty()) throw DirectoryNotEmptyException(path.toString())
+        val aside = ForeignCopyMove.duplicateBackup(path) as DocumentPath
+        val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
+        replaceJournal?.record(record)
+        try {
+            DocumentResolver.rename(path, aside.displayName!!)
+        } catch (e: ResolverException) {
+            if (e.cause is UnsupportedOperationException && !DocumentResolver.isLocal(path)) {
+                // shortcut: a cloud app without rename could else delete no folder at all; it keeps the check alone.
+                replaceJournal?.forget(record)
+                DocumentResolver.remove(path)
+                return
+            }
+            // Whether it stepped aside may be unknown.
+            if (DocumentResolver.exists(path)) replaceJournal?.forget(record) else putBack(aside, path, record, e)
+            throw e
+        }
+        var failure: Exception = DirectoryNotEmptyException(path.toString())
+        try {
+            if (DocumentResolver.queryChildren(aside).isEmpty()) {
+                DocumentResolver.remove(aside)
+                replaceJournal?.forget(record)
+                return
+            }
+        } catch (e: ResolverException) {
+            failure = e
+        }
+        putBack(aside, path, record, failure)
+        throw failure
+    }
+
+    /** Gives the folder [aside] its name back, or a similar one when another app made a folder of that name meanwhile. */
+    private fun putBack(aside: DocumentPath, path: DocumentPath, record: String, failure: Exception) {
+        try {
+            LinuxCopyMove.duringCleanup {
+                if (!DocumentResolver.exists(aside)) return@duringCleanup
+                val name = path.displayName!!
+                val free = (sequenceOf(name) + generateSequence(2) { it + 1 }.map { "$name ($it)" })
+                    .first { !DocumentResolver.exists(path.resolveSibling(it) as DocumentPath) }
+                DocumentResolver.rename(aside, free)
+            }
+            replaceJournal?.forget(record)
+        } catch (e: ResolverException) {
+            replaceJournal?.release(record)
+            failure.addSuppressed(e)
+        }
     }
 
     override fun readSymbolicLink(link: Path): Path {
