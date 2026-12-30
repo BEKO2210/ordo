@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Розробник: %1$s</string>
+    <string name="about_developer_role">Розробник · GitHub</string>
+    <string name="ai_open">Дати Ordo команду</string>
+    <string name="ai_title">Що має зробити Ordo?</string>
+    <string name="ai_subtitle">Введіть або продиктуйте команду. Ordo покаже всі дії, перш ніж щось змінити.</string>
+    <string name="ai_hint">Напр. MP3s from Download to Music</string>
+    <string name="ai_send">Надіслати</string>
+    <string-array name="ai_thinking">
+        <item>Читаємо вашу команду…</item>
+        <item>Плануємо дії…</item>
+        <item>Майже готово…</item>
+    </string-array>
+    <string name="ai_finding_files">Шукаємо файли…</string>
+    <string name="ai_action_move">Перемістити</string>
+    <string name="ai_action_copy">Копіювати</string>
+    <string name="ai_action_delete">Перемістити до кошика</string>
+    <string name="ai_action_organize">Упорядкувати</string>
+    <string name="ai_route_from_to">З %1$s до %2$s</string>
+    <string name="ai_route_from">З %1$s</string>
+    <string name="ai_route_by_type">Розподілити вміст %1$s по теках за типом</string>
+    <string name="ai_route_by_month">Розподілити вміст %1$s по теках за місяцем</string>
+    <string name="ai_internal_storage">Внутрішнє сховище</string>
+    <string name="ai_note_trash">Файли потраплять у кошик. Їх можна відновити протягом %d дн.</string>
+    <string name="ai_note_trash_never">Файли потраплять у кошик і залишатимуться там, доки ви його не очистите.</string>
+    <string name="ai_note_new_folder">Буде створено теку «%s».</string>
+    <string name="ai_edit">Змінити</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Назва містить «%s»</string>
+    <string name="ai_filter_larger">Більші за %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Лише зайві копії (оригінал залишиться)</string>
+    <string name="ai_large_delete_text">З %1$s, загалом %2$s. Ви збираєтеся видалити багато даних. Переконайтеся, що саме цього ви хотіли.</string>
+    <string name="ai_kind_audio">Аудіо</string>
+    <string name="ai_kind_video">Відео</string>
+    <string name="ai_kind_image">Зображення</string>
+    <string name="ai_kind_document">Документи</string>
+    <string name="ai_kind_archive">Архіви</string>
+    <string name="ai_kind_other">Інше</string>
+    <string name="ai_ask_source">Яку теку ви маєте на увазі?</string>
+    <string name="ai_ask_destination">Куди помістити файли?</string>
+    <string name="ai_ask_text">Виберіть теку або вкажіть її в команді.</string>
+    <string name="ai_refused_unsupported_title">Ordo ще цього не вміє</string>
+    <string name="ai_refused_unsupported_text">Ordo може переміщувати, копіювати й упорядковувати файли, а також відправляти їх до кошика.</string>
+    <string name="ai_refused_delete_title">Краще спочатку уточнити</string>
+    <string name="ai_refused_delete_text">Хочете видалити файли? Вкажіть це прямо, наприклад «Delete …».</string>
+    <string name="ai_refused_protected_title">Ця тека захищена</string>
+    <string name="ai_refused_protected_text">Системні та приховані теки й фото з камери залишаться без змін. Якщо маєте на увазі фото з камери, зазначте це в команді.</string>
+    <string name="ai_refused_trash_off_title">Кошик вимкнено</string>
+    <string name="ai_refused_trash_off_text">Ordo видаляє файли лише до кошика. Спочатку ввімкніть його в налаштуваннях.</string>
+    <string name="ai_no_files_title">Відповідних файлів немає</string>
+    <string name="ai_no_files_text">У %s немає файлів, що відповідають вашій команді.</string>
+    <string name="ai_undo">Скасувати</string>
+    <string name="ai_setup_title">Налаштувати Ordo AI</string>
+    <string name="ai_setup_subtitle">Давайте команди своїми словами. Ordo складе план дій, який ви підтвердите.</string>
+    <string name="ai_setup_privacy">Працює повністю на вашому телефоні. Файли й команди ніколи не залишають пристрій.</string>
+    <string name="ai_check_ram">Оперативна пам’ять: %1$s (потрібно %2$s)</string>
+    <string name="ai_check_space">Вільне місце: %1$s (потрібно %2$s)</string>
+    <string name="ai_needs_more_memory">На вашому пристрої %1$s оперативної пам’яті (RAM), а потрібно щонайменше %2$s.</string>
+    <string name="ai_needs_instead">Шукати, сортувати й упорядковувати файли в Ordo можна й без ШІ.</string>
+    <string name="ai_needs_free_memory">Зараз вільно лише %1$s оперативної пам’яті, а ШІ потрібно близько %2$s. Закрийте інші застосунки та спробуйте ще раз.</string>
+    <string name="ai_check_device_ok">64-бітний процесор</string>
+    <string name="ai_check_device_bad">Потрібен 64-бітний процесор</string>
+    <string name="ai_check_device_old">Потрібен новіший процесор</string>
+    <string name="ai_setup_download">Завантажити ШІ через Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Цей телефон не підтримує Ordo AI</string>
+    <string name="ai_setup_retry">Повторити завантаження</string>
+    <string name="ai_download_progress">%1$s із %2$s · %3$d %% · триває у фоновому режимі</string>
+    <string name="ai_download_paused">Призупинено — очікуємо на з’єднання</string>
+    <string name="ai_download_failed">Завантаження перервано. Перевірте з’єднання та спробуйте ще раз.</string>
+    <string name="ai_verifying">Перевіряємо завантаження…</string>
+    <string name="ai_verify_failed">Завантажені дані пошкоджено й видалено. Спробуйте ще раз.</string>
+    <string name="ai_ready">Готово. Дайте першу команду.</string>
+    <string name="ai_starting">Запускаємо ШІ…</string>
+    <string name="ai_start_failed_title">Не вдалося запустити ШІ</string>
+    <string name="ai_start_failed_text">Закрийте інші застосунки, щоб звільнити пам’ять, і спробуйте ще раз.</string>
+    <string name="ai_retry">Спробувати ще раз</string>
+    <string name="ai_phase_download">Крок 2 із 3 · Завантаження</string>
+    <string name="ai_phase_verify">Крок 3 із 3 · Перевірка безпеки</string>
+    <string name="ai_phase_ready">Готово</string>
+    <string name="ai_download_progress_rate">%1$s з %2$s · %3$s/с · залишилося %4$s</string>
+    <string name="ai_download_starting">Підключення…</string>
+    <string name="ai_running">Ordo виконує план…</string>
+    <string name="ai_interrupted_title">Останню команду перервано</string>
+    <string name="ai_interrupted_text">Деякі файли вже могли бути переміщені або скопійовані. Перевірте теки, перш ніж знову виконати команду.</string>
+    <string name="ai_ask_which">Є кілька тек із такою назвою. Яку саме?</string>
+    <string name="ai_check_passed">виконано</string>
+    <string name="ai_check_failed">не виконано</string>
+    <string name="ai_download_no_space">Недостатньо вільного місця. Звільніть місце й повторіть спробу.</string>
+    <string name="ai_download_waiting_wifi">Очікування Wi-Fi</string>
+    <string name="ai_mobile_data">Завантажити через мобільний інтернет</string>
+    <string name="ai_remove_title">Видалити модель ШІ</string>
+    <string name="ai_remove_text">Це звільнить %s. Ви зможете завантажити її знову будь-коли.</string>
+    <string name="ai_remove_confirm">Видалити</string>
+    <string name="ai_removed">Модель ШІ видалено</string>
+    <string name="ai_show_files">Файли</string>
+    <string name="ai_show_extension">Файли %s</string>
+    <string name="ai_show_larger">понад %1$d %2$s</string>
+    <string name="ai_show_today">за сьогодні</string>
+    <string name="ai_show_named">з назвою «%s»</string>
+    <string name="ai_show_word">із «%s»</string>
+    <string name="ai_show_in">у %s</string>
+    <string name="ai_show_largest_first">спочатку найбільші</string>
+    <string name="ai_show_newest_first">спочатку найновіші</string>
+    <string name="ai_show_text_note">Поки що файли PDF і Office можна шукати лише за назвою.</string>
+    <string name="ai_show_capped">Забагато файлів. Ordo зупинив пошук достроково й показує лише частину результатів.</string>
+    <string name="ai_hint_title">Ordo поки що цього не знає</string>
+    <string name="ai_hint_opened">Я не бачу, коли ви востаннє відкривали файл. Можу показати файли, які не змінювалися протягом місяця.</string>
+    <string name="ai_hint_opened_action">Показати незмінені файли</string>
+    <string name="ai_hint_work">Я не знаю, які файли потрібні вам для роботи. Вкажіть слово з назви або тексту, наприклад назву компанії.</string>
+    <string name="ai_hint_conversation">Я поки що не пам’ятаю попередніх команд. Уточніть, які саме файли маєте на увазі.</string>
+    <string name="ai_hint_searched">Я не зберігаю історію пошуку. Вкажіть слово з назви файла.</string>
+    <string name="ai_hint_habit">Я поки що не вивчаю ваші звички. Вкажіть, як сортувати файли, наприклад за типом або місяцем.</string>
+    <string name="ai_hint_dismiss">Торкніться, щоб ввести нову команду</string>
+    <string name="ai_filter_word">Містить «%s»</string>
+    <string name="ai_filter_today">Змінено сьогодні</string>
+    <string name="ai_net_ask_title">Уточнення</string>
+    <string name="ai_net_ask_refine">Змініть команду вище й надішліть її знову.</string>
+    <string name="ai_net_ask_model">Які файли маєте на увазі? Вкажіть, наприклад, теку або період.</string>
+    <string name="ai_net_ask_no_source">Яку теку використати? Вкажіть її, наприклад «from Download».</string>
+    <string name="ai_net_ask_no_dest">Куди помістити файли? Вкажіть теку, наприклад «to Documents».</string>
+    <string name="ai_net_ask_ambiguous_folder">Підходять кілька тек: %1$s. Яку саме маєте на увазі?</string>
+    <string name="ai_net_ask_unknown_folder">Не можу знайти теку «%1$s». Яка її точна назва?</string>
+    <string name="ai_net_ask_uncovered">Що ви маєте на увазі під «%1$s»? Якщо це частина назви файла, напишіть «with %1$s in the name».</string>
+    <string name="ai_net_ask_no_reading">Не можу знайти жодного файла за «%1$s». Це частина назви файла? Інакше вкажіть теку або період.</string>
+    <string name="ai_net_ask_without">Продовжити без %1$s</string>
+    <string name="ai_net_left_out">Я пропустив %1$s. Перевірте файли.</string>
+    <string name="ai_net_ask_exception">Деякі файли потрібно залишити без змін? Я розумію такі винятки лише зі словом «except», наприклад «Delete all PDFs in Download except Invoice».</string>
+    <string name="ai_net_ask_vague_time">Що для вас означає «%1$s»? Уточніть, наприклад «older than a year».</string>
+    <string name="ai_net_ask_vague_size">Який розмір ви маєте на увазі під «%1$s»? Наприклад, «larger than 100 MB».</string>
+    <string name="ai_net_refuse_memory">Я не пам’ятаю попередніх команд і пошуків. Уточніть, які саме файли маєте на увазі.</string>
+    <string name="ai_net_refuse_archive">Я поки що не можу створювати або розпаковувати ZIP-архіви.</string>
+    <string name="ai_net_refuse_convert">Я не можу конвертувати або об’єднувати файли.</string>
+    <string name="ai_net_refuse_rename">Я поки що не можу перейменовувати файли за командою. Натисніть і утримуйте файл та виберіть «Перейменувати».</string>
+    <string name="ai_net_refuse_share">Я не можу поширювати або надсилати файли за командою. Натисніть і утримуйте файл та виберіть «Поширити».</string>
+    <string name="ai_net_refuse_open">Я не можу відкривати, відтворювати чи друкувати файли за командою. Можу показати файл, а ви просто торкніться його.</string>
+    <string name="ai_net_refuse_restore">Я не можу відновлювати файли за командою. Усі видалені вами файли є в кошику, звідки їх можна відновити.</string>
+    <string name="ai_net_refuse_edit">Я не можу редагувати файли.</string>
+    <string name="ai_show_between">від %1$s до %2$s</string>
+    <string name="ai_show_since">з %1$s</string>
+    <string name="ai_show_until">до %1$s</string>
+    <string name="ai_show_min_size">від %1$s</string>
+    <string name="ai_show_max_size">до %1$s</string>
+    <string name="ai_show_terms">з «%1$s»</string>
+    <string name="ai_show_without">без %1$s</string>
+    <string name="ai_show_oldest_first">спочатку найстаріші</string>
+    <string name="ai_show_smallest_first">спочатку найменші</string>
+    <string name="ai_download_not_published">Модуль ШІ-команд ще недоступний. Він з’явиться в одному з наступних оновлень.</string>
+    <string name="ai_net_none">Ordo може знаходити, показувати, переміщувати, копіювати й упорядковувати файли, а також відправляти їх до кошика.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">За поєднанням %1$s нічого не знайдено, тому пошук виконано лише за %2$s.</string>
+    <string name="ai_net_dropped_all">За запитом %1$s нічого не знайдено, тому показано всі інші збіги.</string>
+    <string name="ai_net_count_warning">Ви вказали %1$d, але знайдено %2$d. Уважно перевірте список.</string>
+    <string name="ai_net_and">" і "</string>
+    <string name="analysis_usage_title">Сховище</string>
+    <string name="analysis_usage_subtitle">%1$s із %2$s</string>
+    <string name="analysis_usage_center_label">зайнято</string>
+    <string name="analysis_kind_image">Зображення</string>
+    <string name="analysis_kind_audio">Аудіо</string>
+    <string name="analysis_kind_document">Документи</string>
+    <string name="analysis_kind_video">Відео</string>
+    <string name="analysis_kind_apps">Файли APK</string>
+    <string name="analysis_kind_other">Інші файли</string>
+    <string name="analysis_kind_system">Система й дані застосунків</string>
+    <string name="analysis_kind_free">Вільно</string>
+    <string name="analysis_cleanup_title">Можна звільнити</string>
+    <string name="analysis_cleanup_headline">%s можна безпечно звільнити</string>
+    <string name="analysis_cleanup_none">Очищення не потрібне – усе в порядку.</string>
+    <string name="analysis_cleanup_duplicates">Дублікати</string>
+    <string name="analysis_cleanup_large">Великі файли</string>
+    <string name="analysis_cleanup_old">Без змін протягом 6 місяців</string>
+    <string name="analysis_cleanup_apks">Файли APK</string>
+    <string name="analysis_cleanup_trash">Кошик</string>
+    <string name="analysis_cleanup_thumbnails">Кеш мініатюр</string>
+    <string name="analysis_cleanup_thumbnails_hint">Галерея створить їх знову за потреби</string>
+    <string name="analysis_cleanup_system_trash">Кошик Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Видалено в інших застосунках. Android очищає його через 30 днів</string>
+    <string name="analysis_cleanup_empty_folders">Порожні теки</string>
+    <string name="analysis_view">Переглянути</string>
+    <string name="analysis_suggestions_title">Рекомендації</string>
+    <string name="analysis_suggestion_old_downloads">Завантаження давністю понад 6 місяців</string>
+    <string name="analysis_suggestion_download_apks">Файли APK у теці «Download»</string>
+    <string name="analysis_preview">Попередній перегляд</string>
+    <string name="analysis_treemap_title">Що займає місце</string>
+    <string name="analysis_treemap_subtitle">Найбільші теки – торкніться, щоб відкрити</string>
+    <string name="analysis_growth_title">Нові файли за місяць</string>
+    <string name="analysis_growth_subtitle">У середньому %1$s на місяць · %2$s цього місяця</string>
+    <string name="analysis_kind_mine">Ваші файли</string>
+    <string name="analysis_cleanup_safe_none">Перегляньте ці файли перед видаленням.</string>
+    <string name="analysis_cleanup_review">Варто переглянути</string>
+    <string name="analysis_folder_apps">Файли застосунків (%s)</string>
+    <string name="analysis_folder_hidden">%s (приховано)</string>
+    <string name="analysis_usage_mine_hint">Фото, відео, музика, завантаження – усе, що ви зберігаєте</string>
+    <string name="analysis_usage_system_hint">Система Android, ваші застосунки та їхні дані</string>
+    <string name="analysis_usage_free_hint">Місце для нових фото, застосунків та оновлень</string>
+    <string name="analysis_open_folder">Відкрити в списку файлів</string>
+    <string name="analysis_share_of_files">%s від усіх ваших файлів</string>
+    <string name="analysis_share_of_folder">%1$s із %2$s</string>
+    <string name="analysis_files_subtitle">Торкніться кільця для деталей, а рядка – для перегляду файлів</string>
+    <string name="analysis_scan_walking">Сканування сховища</string>
+    <string name="analysis_scan_comparing">Пошук дублікатів</string>
+    <string name="analysis_chart_show_each">Показати окремо</string>
+    <string name="analysis_chart_all_types">Усі типи</string>
+    <string name="analysis_tile_loose">Окремі файли</string>
+    <string name="analysis_tile_direct">Файли в %s</string>
+    <string name="analysis_map_hint">Торкніться плитки для деталей</string>
+    <string name="cast_title">Відтворити на телевізорі</string>
+    <string name="cast_searching">Пошук телевізорів і колонок у цій мережі Wi-Fi…</string>
+    <string name="cast_none_found">Телевізорів поки не знайдено. Телефон і телевізор мають бути підключені до однієї мережі Wi-Fi.</string>
+    <string name="cast_this_phone">Цей телефон</string>
+    <string name="cast_this_phone_summary">Відтворення тут</string>
+    <string name="cast_connecting">Підключення…</string>
+    <string name="cast_playing_here">Зараз відтворюється</string>
+    <string name="cast_stop">Зупинити трансляцію</string>
+    <string name="cast_chip">Відтворення на %1$s</string>
+    <string name="cast_chip_connecting">Підключення до %1$s…</string>
+    <string name="cast_privacy">Ordo передає телевізору поточну композицію, її обкладинку за наявності й назву (або ім’я файла, якщо назви немає), а також виконавця, альбом і номер доріжки, якщо ці дані є у файлі. Лише цьому телевізору й лише під час відтворення.</string>
+    <string name="cast_effects_note">Звукові ефекти працюють лише на цьому телефоні.</string>
+    <string name="cast_error_connect">Не вдалося підключитися до %1$s.</string>
+    <string name="cast_error_identity">Не вдалося підтвердити, що %1$s є справжнім пристроєм Cast, тому Ordo не підключився.</string>
+    <string name="cast_changed_title">Це справді %1$s?</string>
+    <string name="cast_changed_message">%1$s відображається як інший пристрій, ніж минулого разу. Підключайтеся, лише якщо ви замінили його або скинули налаштування.</string>
+    <string name="cast_changed_connect">Усе одно підключитися</string>
+    <string name="cast_unfamiliar">Інший пристрій, ніж раніше</string>
+    <string name="cast_error_lost">Зв’язок із %1$s втрачено. Відтворення музики тут призупинено.</string>
+    <string name="music_recently_added">Нещодавно додані</string>
+    <string name="music_playing_from">З «%1$s»</string>
+    <string name="music_play_on">Відтворити на</string>
+    <string name="music_output_system">Навушники, Bluetooth, динамік</string>
+    <string name="music_curve_hint">Торкніться точки, трохи потримайте й перетягніть її</string>
+    <string name="music_tone_voices">Голоси</string>
+    <string name="page_settings_appearance">Кольори, темний режим, мова</string>
+    <string name="page_settings_launcher_icons">Піктограми застосунку та їхні кольори</string>
+    <string name="page_settings_storage">Розташування й закладки</string>
+    <string name="page_settings_trash">Термін зберігання видалених файлів</string>
+    <string name="page_form_address">Адреса</string>
+    <string name="page_form_host">Адреса сервера</string>
+    <string name="page_form_sign_in_with">Увійти за допомогою</string>
+    <string name="page_form_login">Вхід</string>
+    <string name="page_form_more">Більше</string>
+    <string name="page_form_connect">Підключитися</string>
+    <string name="page_form_save_unchecked">Зберегти без перевірки</string>
+    <string name="page_storages_hint">Усе, що може відкрити Ordo: ваш пристрій, SD-карти й сервери, наприклад домашній NAS.</string>
+    <string name="page_bookmarks_hint">Теки, якими ви часто користуєтеся, наприклад «Рахунки». Вони відображаються в бічному меню.</string>
+    <string name="text_editor_unsaved">Не збережено</string>
+    <string name="settings_pictures_start">Починати з</string>
+    <string name="settings_pictures_start_last">Останній відкритий вигляд</string>
+    <string name="settings_pictures_size">Розмір зображень</string>
+    <string name="settings_pictures_size_small">Малий</string>
+    <string name="settings_pictures_size_normal">Звичайний</string>
+    <string name="settings_pictures_size_large">Великий</string>
+    <string name="settings_pictures_hidden">Приховані альбоми</string>
+    <string name="settings_pictures_hide">Приховати альбоми</string>
+    <string name="settings_pictures_hidden_none">Усі альбоми відображаються</string>
+    <string name="settings_pictures_hidden_count">Приховано: %1$d</string>
+    <string name="settings_pictures_show_again">Торкніться, щоб знову показати</string>
+    <string name="settings_pictures_hide_hint">Позначені альбоми не відображаються у стрічці та списку альбомів. Нічого не видаляється: пошук, файловий менеджер та інші застосунки й надалі знаходять зображення.</string>
+    <string name="gallery_all_hidden">Усі альбоми приховано. Ви можете знову показати їх у налаштуваннях.</string>
+    <string name="settings_pictures_export">Експортовані копії</string>
+    <string name="settings_pictures_strip_on">Копія не містить даних про місце знімання та камеру</string>
+    <string name="settings_pictures_strip_off">Копія зберігає дані про місце знімання та камеру</string>
+    <string name="headphones_title">Навушники</string>
+    <string name="headphones_entry_summary">Вимкнено · віртуальний об’ємний звук, повноцінний звук за низької гучності, корекція навушників</string>
+    <string name="headphones_open">Відкрити налаштування навушників</string>
+    <string name="headphones_virtual_surround">Віртуальний об’ємний звук</string>
+    <string name="headphones_virtual_surround_summary">Звук 5.1 і 7.1 лунає ніби з динаміків навколо вас, а не всередині голови. Працює лише в навушниках, якщо просторовий звук Android не активний. Для музики — з наступної композиції.</string>
+    <string name="headphones_virtual_surround_format">Віртуальний об’ємний звук: %1$s лунає ніби з динаміків навколо вас</string>
+    <string name="headphones_calibration_title">Наскільки гучні ваші навушники?</string>
+    <string name="headphones_calibration_summary">Адаптує функцію «Повноцінний звук за низької гучності» до ваших навушників. Виберіть «Гучніше», якщо навіть за низького рівня гучності вони звучать гучно.</string>
+    <string name="headphones_calibration_quieter">Тихіше</string>
+    <string name="headphones_calibration_normal">Нормально</string>
+    <string name="headphones_calibration_louder">Гучніше</string>
+    <string name="headphones_correction_title">Корекція навушників</string>
+    <string name="headphones_correction_summary">Вирівнює звучання вашої моделі за вимірюваннями AutoEq. Працює лише з підключеними навушниками.</string>
+    <string name="headphones_correction_search">Пошук моделі, напр. HD 650</string>
+    <string name="headphones_correction_off">Вимкнути корекцію</string>
+    <string name="headphones_correction_state">Корекція: %1$s</string>
+    <string name="headphones_correction_source">Вимірювання: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, вибрано</string>
+    <string name="headphones_correction_none">Моделей не знайдено</string>
+    <string name="headphones_correction_more">Показано %1$d із %2$d. Уточніть пошуковий запит.</string>
+    <string name="headphones_correction_count">Кількість моделей: %1$d</string>
+    <string name="home_storage_open">Відкрити</string>
+    <string name="home_storage_analyze">Аналізувати</string>
+    <string name="image_editor_title">Редагувати зображення</string>
+    <string name="image_editor_crop">Обрізання й поворот</string>
+    <string name="image_editor_crop_tool">Обрізати</string>
+    <string name="image_editor_light">Світло</string>
+    <string name="image_editor_color">Колір</string>
+    <string name="image_editor_heal">Ретуш</string>
+    <string name="image_editor_heal_description">Зафарбуйте ділянку, щоб усунути дефект</string>
+    <string name="image_editor_heal_limit_reached">Можна відретушувати до 64 ділянок.</string>
+    <string name="image_editor_curves">Криві</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Стилі</string>
+    <string name="image_editor_strength">Інтенсивність</string>
+    <string name="image_editor_import_lut">Імпортувати</string>
+    <string name="image_editor_lut_import_error">Не вдалося імпортувати стиль .cube.</string>
+    <string name="image_editor_brush_point_budget_reached">Досягнуто ліміту мазків пензля.</string>
+    <string name="image_editor_look_warm">Теплий</string>
+    <string name="image_editor_look_cool">Холодний</string>
+    <string name="image_editor_look_faded">Вицвілий</string>
+    <string name="image_editor_look_contrast">Контраст+</string>
+    <string name="image_editor_look_mono">Чорно-білий</string>
+    <string name="image_editor_look_film">Плівка</string>
+    <string name="image_editor_look_none">Без стилю</string>
+    <string name="image_editor_save_look">Зберегти стиль</string>
+    <string name="image_editor_look_name">Назва</string>
+    <string name="image_editor_look_saved">Стиль збережено</string>
+    <string name="image_editor_look_save_error">Не вдалося зберегти стиль.</string>
+    <string name="image_editor_look_options">Перейменувати або видалити</string>
+    <string name="image_editor_look_delete_confirm">Видалити стиль «%1$s»?</string>
+    <string name="image_editor_exposure">Експозиція</string>
+    <string name="image_editor_contrast">Контраст</string>
+    <string name="image_editor_levels">Рівні</string>
+    <string name="image_editor_temperature">Температура</string>
+    <string name="image_editor_tint">Відтінок</string>
+    <string name="image_editor_saturation">Насиченість</string>
+    <string name="image_editor_vibrance">Соковитість</string>
+    <string name="image_editor_hue">Колірний тон</string>
+    <string name="image_editor_lightness">Світлість</string>
+    <string name="image_editor_straighten">Вирівняти</string>
+    <string name="image_editor_rotate">Повернути на 90°</string>
+    <string name="image_editor_flip">Віддзеркалити</string>
+    <string name="image_editor_free">Довільний</string>
+    <string name="image_editor_original">Оригінал</string>
+    <string name="image_editor_compare">Порівняти зображення до й після редагування</string>
+    <string name="image_editor_edited">Відредаговане</string>
+    <string name="image_editor_undo">Скасувати дію</string>
+    <string name="image_editor_redo">Повторити дію</string>
+    <string name="image_editor_reset_all">Скинути все</string>
+    <string name="image_editor_panel_bottom">Панель унизу</string>
+    <string name="image_editor_tools">Інструменти</string>
+    <string name="image_editor_export_copy">Експортувати копію</string>
+    <string name="image_editor_leave_title">Зберегти зміни?</string>
+    <string name="image_editor_cancel">Скасувати</string>
+    <string name="image_editor_open">Відкрити</string>
+    <string name="image_editor_exporting">Експортування зображення</string>
+    <string name="image_export_format">Формат</string>
+    <string name="image_export_auto">Автоматично (PNG для PNG і зображень із прозорістю, інакше JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Розмір</string>
+    <string name="image_export_original_size">Початковий розмір</string>
+    <string name="image_export_long_edge_4096">Довша сторона 4096 px</string>
+    <string name="image_export_long_edge_2048">Довша сторона 2048 px</string>
+    <string name="image_export_long_edge_1080">Довша сторона 1080 px</string>
+    <string name="image_export_strip_metadata">Вилучити дані про місце зйомки й камеру</string>
+    <string name="image_editor_exported">Копію експортовано</string>
+    <string name="image_editor_error">Не вдалося відредагувати зображення.</string>
+    <string name="image_editor_source_missing">Зображення більше не існує. Ваші зміни залишаються в редакторі, але зберегти їх неможливо.</string>
+    <string name="image_editor_decrease">Зменшити – %1$s</string>
+    <string name="image_editor_increase">Збільшити – %1$s</string>
+    <string name="image_editor_hsl_range">Діапазон колірного тону для %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Деякі збережені зміни неможливо відобразити.</string>
+    <string name="image_recipe_copy">Копіювати налаштування</string>
+    <string name="image_recipe_paste">Вставити налаштування</string>
+    <string name="image_recipe_include_crop_rotation">Застосувати обрізання й поворот</string>
+    <string name="image_recipe_export_copies">Також експортувати копії</string>
+    <string name="image_recipe_paste_dialog_title">Вставити налаштування</string>
+    <string name="image_recipe_copied">Налаштування скопійовано</string>
+    <string name="image_recipe_copy_error">Не вдалося скопіювати налаштування</string>
+    <string name="image_recipe_batch_progress_title">Застосування налаштувань зображень</string>
+    <string name="image_recipe_batch_progress_format">%1$d із %2$d зображень</string>
+    <string name="image_recipe_batch_result_title">Налаштування зображень застосовано</string>
+    <string name="image_recipe_batch_result_summary">Готово: %1$d, пропущено: %2$d, помилок: %3$d</string>
+    <string name="image_recipe_read_error">Не вдалося прочитати зображення</string>
+    <string name="image_recipe_decode_error">Не вдалося відкрити зображення</string>
+    <string name="image_recipe_saved_unreadable">Не вдалося прочитати збережені зміни</string>
+    <string name="image_editor_draft_unreadable">Не вдалося відновити деякі незбережені зміни.</string>
+    <string name="image_recipe_export_failed">Налаштування застосовано, але копію не експортовано: %1$s</string>
+    <string name="image_editor_highlights">Світлі ділянки</string>
+    <string name="image_editor_shadows">Тіні</string>
+    <string name="image_editor_whites">Білі тони</string>
+    <string name="image_editor_blacks">Чорні тони</string>
+    <string name="image_editor_effects">Ефекти</string>
+    <string name="image_editor_vignette">Віньєтування</string>
+    <string name="image_editor_grain">Зернистість</string>
+    <string name="image_editor_sharpen">Різкість</string>
+    <string name="image_editor_vignette_midpoint">Середня точка</string>
+    <string name="image_editor_vignette_feather">Розтушовування</string>
+    <string name="image_editor_grain_size">Розмір зерна</string>
+    <string name="image_editor_sharpen_radius">Радіус</string>
+    <string name="image_editor_sharpen_masking">Маскування</string>
+    <string name="image_editor_detail">Деталізація</string>
+    <string name="image_editor_noise_luminance">Зменшення шуму</string>
+    <string name="image_editor_noise_color">Зменшення колірного шуму</string>
+    <string name="image_editor_grading">Кольорокорекція</string>
+    <string name="image_editor_midtones">Середні тони</string>
+    <string name="image_editor_grading_balance">Баланс</string>
+    <string name="image_editor_grading_blend">Змішування</string>
+    <string name="image_editor_clarity">Чіткість</string>
+    <string name="image_editor_texture">Текстура</string>
+    <string name="image_editor_dehaze">Усунення серпанку</string>
+    <string name="image_editor_whole_picture">Усе зображення</string>
+    <string name="image_editor_layer_opacity">Непрозорість</string>
+    <string name="image_editor_layer_hide">Приховати</string>
+    <string name="image_editor_layer_show">Показати</string>
+    <string name="image_editor_layer_hidden">Приховано</string>
+    <string name="image_editor_layer_up">Перемістити вгору</string>
+    <string name="image_editor_layer_down">Перемістити вниз</string>
+    <string name="image_editor_auto">Авто</string>
+    <string name="image_editor_histogram">Гістограма</string>
+    <string name="image_editor_highlights_clipped">Світлі ділянки без деталей: %1$s</string>
+    <string name="image_editor_shadows_clipped">Темні ділянки без деталей: %1$s</string>
+    <string name="image_viewer_share_which">Яку версію поширити?</string>
+    <string name="image_viewer_share_preparing">Підготовка відредагованого зображення</string>
+    <string name="image_viewer_share_edited_error">Не вдалося поширити відредаговане зображення.</string>
+    <string name="image_editor_ai">ШІ</string>
+    <string name="image_editor_ai_tap">Вибір дотиком</string>
+    <string name="image_editor_ai_subject">Знайти головний об’єкт</string>
+    <string name="image_editor_ai_erase">Видалити об’єкт</string>
+    <string name="image_editor_ai_upscale">Збільшити ×4</string>
+    <string name="image_editor_ai_tap_hint">Торкніться того, що хочете залишити. Кожен дотик доповнює виділення.</string>
+    <string name="image_editor_ai_subject_hint">Знаходить головний об’єкт на зображенні.</string>
+    <string name="image_editor_ai_quick_instead">Натомість тут використовується швидка версія.</string>
+    <string name="image_editor_ai_erase_hint">Зафарбуйте те, що потрібно видалити.</string>
+    <string name="image_editor_ai_quality">Найкраща якість</string>
+    <string name="image_editor_ai_upscale_hint">Збільшує зображення у 4 рази, до 32 мегапікселів.</string>
+    <string name="image_editor_ai_save_cutout">Вирізати</string>
+    <string name="image_editor_ai_clear">Очистити</string>
+    <string name="image_editor_ai_erase_run">Видалити</string>
+    <string name="image_editor_ai_upscale_run">Збільшити</string>
+    <string name="image_editor_ai_saving_cutout">Вирізання</string>
+    <string name="image_editor_ai_failed">Інструмент ШІ не зміг завершити обробку. Ваше зображення не змінилося.</string>
+    <string name="image_editor_object_removed">Об’єкт видалено</string>
+    <string name="image_editor_background_removed">Тло видалено</string>
+    <string name="image_editor_cut_out">Об’єкт вирізано</string>
+    <string name="image_editor_enlarged">Зображення збільшено</string>
+    <string name="image_editor_save_new_picture">Зберігає нове зображення. Оригінал залишається без змін.</string>
+    <string name="image_editor_picture_saved">Збережено як нове зображення. Оригінал залишився без змін.</string>
+    <string name="image_editor_selection_empty">Ще нічого не вибрано</string>
+    <string name="image_editor_selection_ready">Область виділено</string>
+    <string name="image_editor_ai_erasing">Видалення об’єкта</string>
+    <string name="image_editor_ai_upscaling">Збільшення</string>
+    <string name="image_editor_ai_unsupported">Для обробки зображень за допомогою ШІ потрібен 64-бітний пристрій.</string>
+    <string name="image_editor_ai_download">Завантажити (%1$s)</string>
+    <string name="image_editor_ai_download_text">Модель (%1$s) завантажується один раз, а потім працює на цьому пристрої. Ваше зображення завжди залишається на пристрої.</string>
+    <string name="image_editor_ai_download_progress">%1$s із %2$s</string>
+    <string name="image_editor_ai_download_not_found">Модель зараз недоступна. Спробуйте пізніше.</string>
+    <string name="image_editor_ai_remove_models">Видалити моделі ШІ (%1$s)</string>
+    <string name="image_viewer_details">Відомості</string>
+    <string name="image_viewer_details_lens">Об’єктив</string>
+    <string name="image_viewer_details_exposure">Експозиція</string>
+    <string name="image_viewer_details_show_on_map">Показати на карті</string>
+    <string name="image_export_too_large">Зображення завелике для експорту в початковому розмірі. Виберіть менший розмір.</string>
+    <string name="image_editor_ai_studio">Інструменти ШІ</string>
+    <string name="image_editor_ai_studio_text">Уся обробка відбувається на вашому пристрої</string>
+    <string name="image_editor_ai_card_cutout">Видалити тло</string>
+    <string name="image_editor_ai_card_cutout_text">Залишається лише головний об’єкт</string>
+    <string name="image_editor_ai_card_erase_text">Зафарбуйте об’єкт</string>
+    <string name="image_editor_ai_card_upscale_text">Більше пікселів, більше деталей</string>
+    <string name="image_editor_ai_card_auto">Покращити автоматично</string>
+    <string name="image_editor_ai_card_auto_text">Освітлення та контраст</string>
+    <string name="image_editor_ai_card_heal_text">Достатньо одного дотику</string>
+    <string name="image_editor_ai_card_download">Одноразове завантаження %1$s</string>
+    <string name="image_editor_reset_value">Скинути значення</string>
+    <string name="image_editor_ai_card_tap">Вирізати</string>
+    <string name="image_editor_ai_mobile_data">Завантажити через мобільну мережу</string>
+    <string name="image_editor_ai_card_tap_text">Торкніться того, що хочете залишити</string>
+    <string name="image_editor_show_clipping">Показати втрату деталей у тонах</string>
+    <string name="image_editor_crop_corner_top_left">Верхній лівий кут рамки кадрування</string>
+    <string name="image_editor_crop_corner_top_right">Верхній правий кут рамки кадрування</string>
+    <string name="image_editor_crop_corner_bottom_right">Нижній правий кут рамки кадрування</string>
+    <string name="image_editor_crop_corner_bottom_left">Нижній лівий кут рамки кадрування</string>
+    <string name="image_editor_crop_edge_top">Верхній край рамки кадрування</string>
+    <string name="image_editor_crop_edge_right">Правий край рамки кадрування</string>
+    <string name="image_editor_crop_edge_bottom">Нижній край рамки кадрування</string>
+    <string name="image_editor_crop_edge_left">Лівий край рамки кадрування</string>
+    <string name="image_editor_crop_move">Перемістити рамку кадрування</string>
+    <string name="image_editor_before">До</string>
+    <string name="image_editor_after">Після</string>
+    <string name="image_editor_hue_red">Червоний</string>
+    <string name="image_editor_hue_orange">Помаранчевий</string>
+    <string name="image_editor_hue_lime">Салатовий</string>
+    <string name="image_editor_hue_green">Зелений</string>
+    <string name="image_editor_hue_cyan">Бірюзовий</string>
+    <string name="image_editor_hue_blue">Синій</string>
+    <string name="image_editor_hue_violet">Фіолетовий</string>
+    <string name="image_editor_hue_pink">Рожевий</string>
+    <string name="image_editor_tool_filter">Фільтри</string>
+    <string name="image_editor_tool_spots">Видалення плям</string>
+    <string name="image_editor_tool_part">Лише частина</string>
+    <string name="image_editor_tool_colors">Кольори</string>
+    <string name="image_editor_tool_tint">Відтінок</string>
+    <string name="image_editor_hint_erase">Зафарбуйте те, що треба видалити</string>
+    <string name="image_editor_hint_tap">Торкніться того, що треба залишити</string>
+    <string name="image_editor_hint_heal">Торкніться плями</string>
+    <string name="image_editor_hint_curves">Потягніть лінію: вгору — світліше, вниз — темніше</string>
+    <string name="image_editor_hint_area">Перетягніть, щоб перемістити, або потягніть за точку, щоб змінити розмір</string>
+    <string name="image_editor_hint_area_brush">Зафарбуйте частину, яку хочете змінити</string>
+    <string name="image_editor_ai_quality_slow">Найкраща якість (довша обробка)</string>
+    <string name="image_editor_ai_finding">Пошук об’єкта …</string>
+    <string name="image_editor_area_title">Яку частину ви хочете змінити?</string>
+    <string name="image_editor_area_gradient">Градієнт</string>
+    <string name="image_editor_area_gradient_example">напр. небо</string>
+    <string name="image_editor_area_circle">Коло</string>
+    <string name="image_editor_area_circle_example">напр. обличчя</string>
+    <string name="image_editor_area_brush_example">зафарбуйте самостійно</string>
+    <string name="image_editor_area_more">Інша ділянка</string>
+    <string name="image_editor_area_show">Показати ділянку</string>
+    <string name="image_editor_channel_all">Усі</string>
+    <string name="image_editor_turn">Повернути</string>
+    <string name="image_editor_save_copy">Зберегти копію</string>
+    <string name="legal_title">Правова інформація та конфіденційність</string>
+    <string name="legal_imprint_title">Правова інформація</string>
+    <string name="legal_privacy_title">Політика конфіденційності</string>
+    <string-array name="legal_imprint_titles">
+        <item>Надавач послуг (§ 5 DDG, Німеччина)</item>
+        <item>Контакти</item>
+        <item>Відповідальний за вміст</item>
+        <item>Відкритий код і відповідальність</item>
+        <item>Врегулювання спорів</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nНімеччина</item>
+        <item>Ел. пошта: belkis.aslani@gmail.com\nТелефон: +49 176 81462526</item>
+        <item>Belkis Aslani, адреса вказана вище.</item>
+        <item>Ordo — безкоштовний застосунок із відкритим вихідним кодом. Застосунок поширюється за ліцензією GNU General Public License версії 3 або новішої. Він надається без гарантій у межах, дозволених законом.\n\nВихідний код: https://github.com/BEKO2210/ordo\n\nOrdo створено на основі «Material Files» автора Hai Zhang.</item>
+        <item>Я не беру участі в процедурах врегулювання спорів в органах споживчого арбітражу та не маю такого обов’язку.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Коротко</item>
+        <item>Контролер даних</item>
+        <item>Дозволи</item>
+        <item>Дані на вашому пристрої</item>
+        <item>Сейф</item>
+        <item>Резервна копія</item>
+        <item>Ваші сервери</item>
+        <item>Команди ШІ</item>
+        <item>Google Play</item>
+        <item>Вебсайт</item>
+        <item>Зв’язок ел. поштою</item>
+        <item>Ваші права</item>
+        <item>Останнє оновлення</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>В Ordo немає реклами, відстеження й аналітики. Застосунок не надсилає мені ваші файли. Ваші файли залишаються на пристрої, окрім випадків, коли ви відтворюєте файл на телевізорі, надсилаєте його на налаштований вами сервер або залишаєте ввімкненим вбудований FTP-сервер. Ordo самостійно не встановлює мережевих з’єднань. Він підключається лише за вашою вказівкою: до налаштованого вами сервера; через вбудований FTP-сервер, поки він увімкнений, щоб інший пристрій у вашій мережі міг отримувати файли; під час пошуку комп’ютерів у вашій мережі Wi-Fi, перевіряючи кожну адресу домашньої мережі на наявність спільної теки; коли ви відкриваєте «Відтворити на телевізорі», шукаючи телевізор у мережі Wi-Fi, і лише після вашого вибору надсилаючи телевізору пісню або відео, обкладинку або субтитри та назву (для пісні також виконавця, альбом і номер доріжки, якщо ці дані є у файлі. Якщо назви немає, використовується ім’я файла. Інші файли не надсилаються). Передавання файлів не шифрується й відбувається лише в домашній мережі. Під час налаштування команд ШІ одноразово завантажується мовна модель, а після натискання «Завантажити» в розділі «Ізоляція діалогів плюс» у відеопрогравачі — невелика мовленнєва модель. Під час завантаження мовленнєвої моделі також передаються дані з’єднання, які додає Android, зокрема версія Android і модель телефона, а сервер бачить вашу IP-адресу. Якщо ви вирішите оцінити застосунок, поширити його або надіслати відгук, Ordo відкриє магазин, меню поширення або сторінку GitHub. У відгуку вже вказано версію застосунку, виробника й модель телефона та версію Android. Імен файлів у ньому немає. Якщо ви натиснете «Показати адресу» для фото чи відео з геоданими, Ordo звернеться до служби визначення адреси вашого пристрою.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nНімеччина\nЕл. пошта: belkis.aslani@gmail.com</item>
+        <item>Ordo запитує лише дозволи, потрібні файловому менеджеру:\n\n• Доступ до всіх файлів: показ, копіювання, переміщення, перейменування та видалення файлів.\n• Перегляд установлених застосунків: показ списку застосунків і відкривання файлів у відповідному застосунку.\n• Встановлення й видалення застосунків: лише за вашою вказівкою в Ordo.\n• Інтернет і стан Wi-Fi: для налаштованих вами серверів, вбудованого FTP-сервера, пошуку комп’ютерів у мережі Wi-Fi, відтворення на телевізорі, одноразового завантаження моделі ШІ та необов’язкової мовленнєвої моделі у відеопрогравачі.\n• Сповіщення та фонова служба: для продовження тривалих завдань і показу їх перебігу. Така сама служба забезпечує відтворення музики, звуку відео після виходу з нього та роботу FTP-сервера.\n• Налаштування звуку: для передавання музики на USB-аудіопристрій без змін.\n• Відбиток пальця або блокування екрана: перевірку виконує Android. Ordo дізнається лише про те, чи пройшла перевірка успішно.\n• Ярлики: лише коли ви додаєте ярлик на головний екран.</item>
+        <item>Ordo зберігає дані лише на вашому пристрої: налаштування, закладки та дані входу до налаштованих вами серверів. Видалені файли залишаються в теці «.OrdoTrash» у тому самому сховищі зазвичай протягом 30 днів.\n\nOrdo не надсилає ці дані ні мені, ні будь-кому іншому. Ordo виключено з резервного копіювання Android. Налаштування, дані входу та сейф ніколи не передаються до вашого облікового запису Google чи на новий телефон під час перенесення даних.\n\nКоли ви видаляєте Ordo, Android видаляє дані застосунку з пристрою.\n\nУ властивостях фото чи відео з геоданими Ordo спочатку показує лише координати. Пошук адреси відбувається лише після натискання «Показати адресу». Тоді Ordo звертається до служби визначення адреси вашого пристрою, яка зазвичай надсилає координати до Google. Сам Ordo їх не зберігає й не надсилає.</item>
+        <item>Ordo шифрує файли в сейфі за допомогою AES-256 і зберігає їх у захищеному сховищі застосунку. Ключ залишається в сховищі ключів вашого пристрою й ніколи його не покидає.\n\nКоли ви переміщуєте файл у сейф, Ordo зберігає його попереднє розташування в зашифрованому вигляді, доки не видалить сліди поза сейфом: історію відтворення, записи в списках відтворення та кешовані попередні перегляди. Якщо застосунок тим часом закриється, він продовжить роботу під час наступного запуску.\n\nВажливо: якщо ви видалите Ordo або очистите дані застосунку, файли в сейфі буде втрачено. Спочатку перемістіть їх із сейфа або створіть резервну копію.</item>
+        <item>Резервна копія — це ZIP-файл у вибраному вами місці, наприклад на USB-накопичувачі. За вашим бажанням Ordo шифрує його вашим паролем (AES-256). Ordo не зберігає пароль.\n\nЯкщо ви виберете хмарне сховище, наприклад Google Drive, файл передаватиме застосунок цього постачальника. Застосовується політика конфіденційності постачальника.</item>
+        <item>Коли ви налаштовуєте сервер (FTP, SFTP, SMB або WebDAV), Ordo підключається до нього безпосередньо. Оператор сервера бачить вашу IP-адресу та файли, які ви передаєте. FTP, сервер WebDAV, указаний звичайною вебадресою, та SMB можуть працювати без шифрування. Інші сторони не залучаються.\n\nВбудований FTP-сервер працює лише тоді, коли ви залишаєте його ввімкненим. Поки він увімкнений, інший пристрій у вашій мережі може отримувати файли. Це передавання не шифрується.\n\nПід час пошуку комп’ютерів у мережі Wi-Fi Ordo перевіряє кожну адресу вашої домашньої мережі на наявність спільної теки. Під час пошуку файли не передаються. Жодні дані пошуку мені не надсилаються.\n\nКоли ви відкриваєте «Відтворити на телевізорі», Ordo шукає телевізор у вашій мережі Wi-Fi, але ще не підключається до нього. Після вибору телевізор отримує пісню або відео, що відтворюється, обкладинку або субтитри та назву. Для пісні також передаються виконавець, альбом і номер доріжки, якщо ці дані є у файлі. Якщо назви немає, використовується ім’я файла. Інші файли не передаються. Дані надходять лише на вибраний телевізор і лише під час відтворення. Коли ви змінюєте гучність, телевізор також отримує цю команду. Передавання файлів відбувається в домашній мережі без шифрування. Жодні з цих даних мені не надсилаються.</item>
+        <item>Команди ШІ вимкнені, доки ви їх не налаштуєте. Тоді Ordo через службу завантаження Android одноразово завантажує з Hugging Face (Hugging Face, Inc., США) мовну модель Qwen3.5-4B (близько 2,6 GB) або, на телефонах із меншим обсягом пам’яті, меншу модель Qwen3.5-2B, додатково навчену для Ordo (близько 1,2 GB). Hugging Face бачить вашу IP-адресу для передавання файла (ст. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo вказує лише цей конкретний файл, назву завантаження «Ordo KI», чи дозволено використовувати мобільні дані і теку на вашому пристрої. Він не додає імен ваших файлів, ваших команд чи облікового запису. Служба завантаження Android додає власні дані з’єднання. Ordo їх не визначає. Після цього ШІ працює лише на вашому пристрої. Ваші команди та імена файлів ніколи його не покидають. Ви можете будь-коли видалити модель на панелі ШІ.\n\nІнструмент ШІ в редакторі зображень працює так само й залишається вимкненим до використання. Кожна його модель одноразово завантажується з власного репозиторію моделей Ordo на Hugging Face, коли ви вперше використовуєте відповідну функцію та підтверджуєте завантаження. Ваші зображення ніколи не завантажуються на сервер. Моделі працюють лише на вашому пристрої. Ви можете будь-коли видалити їх в інструменті ШІ.\n\nФункцію «Ізоляція діалогів плюс» у відеопрогравачі вимкнено, доки ви не натиснете «Завантажити» й не підтвердите дію. Тоді Ordo одноразово завантажує невелику мовленнєву модель (близько 8 MB) з GitHub (GitHub, Inc., США). GitHub бачить вашу IP-адресу для передавання файла (ст. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo запитує цей конкретний файл. Він не додає імен ваших файлів, ваших команд чи облікового запису. Android додає звичайні дані з’єднання, зокрема версію Android і модель телефона. GitHub може перенаправити запит, а Ordo переходить за перенаправленням. Який сервер відповідає в такому разі, не перевірялося. Після цього модель працює лише на вашому пристрої.</item>
+        <item>Коли ви завантажуєте Ordo з Google Play, Google обробляє дані за власними правилами: https://policies.google.com/privacy\n\nGoogle надає мені лише зведені дані, наприклад кількість установлень і звіти про збої, якщо ви дозволили їх в Android. За ними я не можу ідентифікувати жодну особу.</item>
+        <item>Вебсайт Ordo розміщено на GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, США). Коли ви відкриваєте його, GitHub обробляє технічні дані, зокрема вашу IP-адресу, для забезпечення роботи й захисту сайту. Правова підстава — ст. 6(1)(f) GDPR. GitHub також обробляє дані в США на підставі Рамкової угоди ЄС і США про конфіденційність даних та стандартних договірних положень.\n\nСайт не встановлює файлів cookie й нічого не завантажує від інших постачальників.\n\nДокладніше: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Коли ви пишете мені електронною поштою, я обробляю вашу адресу та повідомлення, щоб відповісти (ст. 6(1)(f) GDPR). Я видаляю їх після вирішення вашого запиту. Мій постачальник електронної пошти — Proton AG у Швейцарії.\n\nЯкщо Ordo несподівано завершив роботу, під час наступного запуску він одноразово запитає, чи надіслати звіт про збій. Лише після натискання «Надіслати» відкриється ваш поштовий застосунок зі звітом, який містить версію застосунку, модель телефона, версію Android, час і технічні відомості про помилку. Файлів у ньому немає. Ви можете спочатку прочитати звіт. Повідомлення про помилки, які можуть містити імена файлів, до звіту не включаються. Ordo видаляє звіт після вашого рішення. Якщо ви вимкнете цей запит у налаштуваннях, Ordo видалить звіти, що очікують вашого рішення, і не зберігатиме нових.</item>
+        <item>Ви маєте право на доступ до даних (ст. 15 GDPR), виправлення (ст. 16), видалення (ст. 17), обмеження обробки (ст. 18), перенесення даних (ст. 20) та заперечення (ст. 21). Щоб скористатися цими правами, напишіть мені електронною поштою.\n\nВи також можете подати скаргу до наглядового органу (ст. 77 GDPR). Компетентним у моєму випадку є уповноважений землі Баден-Вюртемберг із захисту даних та свободи інформації: https://www.baden-wuerttemberg.datenschutz.de\n\nОскільки Ordo не надсилає мені даних, я не маю жодних отриманих із застосунку даних про вас.</item>
+        <item>6 грудня 2026 року. Я оновлюю цей текст у разі змін у застосунку. Юридичну силу має версія німецькою мовою.</item>
+    </string-array>
+    <string name="onboarding_skip">Пропустити</string>
+    <string name="onboarding_next">Далі</string>
+    <string name="onboarding_start">Почнімо</string>
+    <string name="onboarding_allow">Дозволити доступ</string>
+    <string name="onboarding_page">Сторінка %1$d з %2$d</string>
+    <string name="onboarding_welcome_title">Вітаємо в Ordo</string>
+    <string name="onboarding_access_title">Доступ до ваших файлів</string>
+    <string name="onboarding_access_done">Доступ надано. Усе готово.</string>
+    <string name="tour_welcome_text">Ваші файли в ідеальному порядку.</string>
+    <string name="tour_look_title">Виберіть стиль оформлення</string>
+    <string name="tour_look_text">Ви можете будь-коли змінити його в налаштуваннях.</string>
+    <string name="tour_pictures_title">Яскраві фото</string>
+    <string name="tour_pictures_text">Світло, колір і стилі одним дотиком. Оригінал залишається без змін.</string>
+    <string name="tour_before">До</string>
+    <string name="tour_after">Після</string>
+    <string name="tour_music_title">Ваша музика, ваше звучання</string>
+    <string name="tour_music_text">Слухайте музику з еквалайзером і текстами пісень.</string>
+    <string name="tour_command_title">Просто скажіть, чого хочете</string>
+    <string name="tour_command_text">Ordo спочатку покаже план дій і почне виконання після вашої згоди.</string>
+    <string name="tour_command_note">Потрібен телефон із 12 ГБ оперативної пам’яті та одноразове завантаження 2,6 ГБ.</string>
+    <string name="tour_vault_title">Особисте залишається особистим</string>
+    <string name="tour_vault_text">Сейф шифрує ваші файли. Відкрити його можна лише способом, яким ви розблоковуєте екран.</string>
+    <string name="tour_access_why">Ordo потрібен доступ, щоб показувати, упорядковувати й захищати ваші файли.</string>
+    <string name="tour_access_private">Усе залишається на вашому телефоні — без облікового запису, реклами й відстеження.</string>
+    <string name="tour_access_row">Дозволити керування всіма файлами</string>
+    <string name="tour_access_switch">Android відкриє сторінку. Увімкніть перемикач і поверніться назад.</string>
+    <string name="tour_access_dialog">Android попросить дозвіл лише раз.</string>
+    <string name="tour_access_denied">Без доступу Ordo не зможе показати файли. Ви можете надати доступ будь-коли.</string>
+    <string name="tour_ready_title">Усе готово</string>
+    <string name="tour_ready_text">Приємного користування Ordo!</string>
+    <string name="settings_tour_title">Переглянути огляд</string>
+    <string name="settings_tour_summary">Знайомство з Ordo за пів хвилини</string>
+    <string name="settings_group_general">Загальні</string>
+    <string name="settings_group_files">Файли</string>
+    <string name="settings_group_more">Інше</string>
+    <string name="settings_section_appearance">Зовнішній вигляд</string>
+    <string name="settings_section_appearance_summary">Акцентний колір, темна тема, панель пошуку, анімація, мова</string>
+    <string name="settings_section_ai">ШІ-помічник</string>
+    <string name="settings_section_ai_summary">Швидкість і локальна мовна модель</string>
+    <string name="settings_section_files">Файли та відображення</string>
+    <string name="settings_section_files_summary">Початковий екран, назви файлів, архіви, APK</string>
+    <string name="settings_section_storage">Сховище й теки</string>
+    <string name="settings_section_storage_summary">Список сховищ, стандартні теки, закладки</string>
+    <string name="settings_section_trash_summary">Тимчасово зберігати видалені файли</string>
+    <string name="settings_link_ftp_server_summary">Поширювати файли через вашу мережу Wi-Fi</string>
+    <string name="settings_link_legal_summary">Політика конфіденційності та ліцензії</string>
+    <string name="settings_about_summary">Версія %1$s</string>
+    <string name="settings_wallpaper_colors_title">Кольори шпалер</string>
+    <string name="settings_wallpaper_colors_summary">Використовувати кольори шпалер замість кольорів Ordo</string>
+    <string name="settings_accent_title">Акцентний колір</string>
+    <string-array name="settings_accent_entries">
+        <item>Аврора</item>
+        <item>Блакитний</item>
+        <item>Синій</item>
+        <item>Фіолетовий</item>
+        <item>Фуксія</item>
+        <item>Рожевий</item>
+        <item>Рубіновий</item>
+        <item>Помаранчевий</item>
+        <item>Бурштиновий</item>
+        <item>Лаймовий</item>
+        <item>М’ятний</item>
+        <item>Бірюзовий</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Власний колір</string>
+    <string name="settings_accent_custom_summary">Виберіть будь-який акцентний\u00A0колір</string>
+    <string name="settings_accent_custom_note">Ordo регулює яскравість, щоб текст залишався\u00A0читабельним.</string>
+    <string name="settings_accent_custom_hex">HEX-код</string>
+    <string name="settings_accent_custom_hex_helper">Шість символів, наприклад\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Введіть шість символів (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Застосувати колір</string>
+    <string name="settings_accent_custom_swatch">%1$s, пара %2$d з %3$d</string>
+    <string name="settings_accent_custom_source">Пари кольорів від Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Червоний</item>
+        <item>Помаранчевий</item>
+        <item>Жовтий</item>
+        <item>Лаймовий</item>
+        <item>Зелений</item>
+        <item>Бірюзовий</item>
+        <item>Блакитний</item>
+        <item>Синій</item>
+        <item>Індиго</item>
+        <item>Фіолетовий</item>
+        <item>Пурпуровий</item>
+        <item>Рожевий</item>
+    </string-array>
+    <string name="settings_design_title">Оформлення</string>
+    <string-array name="settings_design_entries">
+        <item>Нове — барвисте й чітке</item>
+        <item>Класичне — стримане й просте</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Панель пошуку на головному екрані</string>
+    <string name="settings_home_customize_summary">Змінюйте порядок, показуйте або приховуйте розділи</string>
+    <string name="settings_home_tiles_title">Плитки на головному екрані</string>
+    <string name="settings_home_tiles_summary">Показано %1$d з %2$d</string>
+    <string name="settings_home_tiles_keep_one">На головному екрані має залишитися хоча б одна плитка</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Угорі</item>
+        <item>Унизу — легко дістати великим пальцем</item>
+    </string-array>
+    <string name="settings_motion_title">Анімація</string>
+    <string-array name="settings_motion_entries">
+        <item>Повна — усі ефекти</item>
+        <item>Мінімальна — лише переходи</item>
+        <item>Вимкнено</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Швидкість</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Турбо — найшвидший режим, довше залишається напоготові</item>
+        <item>Збалансований</item>
+        <item>Щадний — повільніший, телефон менше нагрівається</item>
+    </string-array>
+    <string name="settings_ai_model_title">Локальна мовна модель</string>
+    <string name="settings_ai_model_ready">Готово · %1$s на цьому пристрої</string>
+    <string name="settings_ai_model_missing">Ще не налаштовано. Торкніться, щоб налаштувати</string>
+    <string name="settings_ai_model_downloading">Завантаження … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Перевірка завантаження …</string>
+    <string name="settings_ai_model_failed">Налаштування перервано. Торкніться, щоб повторити</string>
+    <string name="settings_ai_privacy_summary">Ordo розпізнає ваші команди на цьому пристрої. Вони нікуди не надсилаються.</string>
+    <string name="settings_section_launcher_icons">Вбудовані застосунки</string>
+    <string name="settings_section_launcher_icons_summary">Окремі піктограми вбудованих застосунків та їхні кольори</string>
+    <string name="launcher_icons_info">Ordo ніколи не вмикає піктограми самостійно.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Програвач і музична бібліотека</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Окрема піктограма в списку застосунків для швидкого доступу до музичної бібліотеки</string>
+    <string name="launcher_video_summary">Окрема піктограма в списку застосунків для швидкого доступу до всіх відео</string>
+    <string name="launcher_images_summary">Окрема піктограма в списку застосунків для швидкого доступу до зображень і редактора</string>
+    <string name="launcher_coming_soon">З’явиться, щойно застосунок буде готовий</string>
+    <string name="launcher_soon_title">Незабаром</string>
+    <string name="launcher_icon_enabled_message">«%1$s» увімкнено. Піктограма може з’явитися із затримкою.</string>
+    <string name="launcher_icon_disabled_message">«%1$s» вимкнено. Піктограма зникне після оновлення списку застосунків.</string>
+    <string name="launcher_icon_failed">Не вдалося змінити піктограму.</string>
+    <string name="launcher_colors_title">Кольори піктограм</string>
+    <string name="launcher_color_description">Колір піктограми %1$s</string>
+    <string name="launcher_color_off_summary">Застосується після ввімкнення піктограми</string>
+    <string name="launcher_color_pending_summary">Зміниться після виходу з Ordo</string>
+    <string name="launcher_color_changed_message">Піктограма «%1$s» тепер має колір «%2$s». Оновлення головного екрана може зайняти деякий час. Іноді потрібно додати піктограму повторно.</string>
+    <string name="launcher_color_saved_message">Збережено. Піктограма «%1$s» матиме колір «%2$s» після ввімкнення.</string>
+    <string name="launcher_color_blue">Синій</string>
+    <string name="launcher_color_teal">Бірюзовий</string>
+    <string name="launcher_color_green">Зелений</string>
+    <string name="launcher_color_amber">Бурштиновий</string>
+    <string name="launcher_color_red">Червоний</string>
+    <string name="launcher_color_pink">Рожевий</string>
+    <string name="launcher_color_violet">Фіолетовий</string>
+    <string name="launcher_color_graphite">Графітовий</string>
+    <string name="launcher_music_start_title">Музика</string>
+    <string name="music_tab_songs">Пісні</string>
+    <string name="music_tab_albums">Альбоми</string>
+    <string name="music_tab_artists">Виконавці</string>
+    <string name="music_tab_folders">Теки</string>
+    <string name="music_shuffle_all">Перемішати всі (%1$d)</string>
+    <string name="music_shuffle">Перемішати</string>
+    <string name="music_unknown_album">Невідомий альбом</string>
+    <string name="music_search_hint">Пошук музики</string>
+    <string name="music_empty">Музику поки не знайдено. Додайте пісні до теки Music або Download, і вони з’являться тут.</string>
+    <string name="music_no_results">За запитом «%1$s» нічого не знайдено</string>
+    <string name="music_access_message">Дозвольте доступ до сховища, щоб Ordo міг знайти вашу музику.</string>
+    <string name="music_play_next">Відтворити наступною</string>
+    <string name="music_add_to_queue">Додати до черги</string>
+    <string name="music_show_file">Показати в теці</string>
+    <string name="music_more_options">Інші дії для %1$s</string>
+    <string name="music_has_lyrics">Є текст пісні</string>
+    <string name="music_added_next">Відтвориться наступною</string>
+    <string name="music_added_to_queue">Додано до черги</string>
+    <string name="music_nav_library">Бібліотека</string>
+    <string name="music_nav_recent">Нещодавно прослухані</string>
+    <string name="music_nav_most">Найчастіше прослухані</string>
+    <string name="music_nav_files">Перейти до файлового менеджера</string>
+    <string name="music_history_empty">Ви ще нічого не слухали. Прослухана музика з’явиться тут.</string>
+    <string name="music_edit_tags">Редагувати відомості</string>
+    <string name="music_edit_tags_all">Редагувати всі</string>
+    <string name="music_tag_change_cover">Змінити обкладинку</string>
+    <string name="music_tag_remove_cover">Прибрати</string>
+    <string name="music_tag_edit_copy">Редагувати копію</string>
+    <string name="music_tag_save">Зберегти</string>
+    <string name="music_tag_title">Назва</string>
+    <string name="music_tag_artist">Виконавець</string>
+    <string name="music_tag_album">Альбом</string>
+    <string name="music_tag_album_artist">Виконавець альбому</string>
+    <string name="music_tag_track">Доріжка</string>
+    <string name="music_tag_track_total">з</string>
+    <string name="music_tag_disc">Диск</string>
+    <string name="music_tag_year">Рік</string>
+    <string name="music_tag_genre">Жанр</string>
+    <string name="music_tag_lyrics">Текст пісні</string>
+    <string name="music_tag_several">Кілька значень</string>
+    <string name="music_tag_error_year">Чотири цифри, напр. 2026</string>
+    <string name="music_tag_error_number">Число від 1 до 999</string>
+    <string name="music_tag_error_track">Більше за кількість доріжок</string>
+    <string name="music_tag_readonly_format">Ordo поки не може змінювати відомості про файли %1$s, тому тут їх можна лише переглядати. Редагування доступне для MP3, FLAC, Ogg Vorbis і M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo не має дозволу змінювати цей файл у поточному розташуванні (наприклад, на SD-карті без доступу або в захищеній теці). Ви можете редагувати копію в теці Music.</string>
+    <string name="music_tag_readonly_android">Для редагування відомостей про музику потрібен Android 8 або новіший.</string>
+    <string name="music_tag_preview_title">Зберегти ці зміни?</string>
+    <string name="music_tag_preview_files">Файлів зі змінами: %1$d</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">порожньо</string>
+    <string name="music_tag_preview_cover_new">Обкладинка: нове зображення</string>
+    <string name="music_tag_preview_cover_removed">Обкладинка: прибрано</string>
+    <string name="music_tag_nothing_changed">Змін немає.</string>
+    <string name="music_tag_saving">Збереження…</string>
+    <string name="music_tag_saved">Відомості збережено</string>
+    <string name="music_tag_undo">Скасувати</string>
+    <string name="music_tag_undone">Попередні відомості відновлено</string>
+    <string name="music_tag_failed">Не збережено, файл не змінено: %1$s</string>
+    <string name="music_tag_restore_error">Не вдалося відновити резервну копію</string>
+    <string name="music_tag_cover_too_large">Розмір зображення перевищує 10 MB. Виберіть зображення меншого розміру.</string>
+    <string name="music_tag_read_failed">Ordo не вдалося прочитати відомості про файл.</string>
+    <string name="music_nav_favorites">Обране</string>
+    <string name="music_nav_playlists">Списки відтворення</string>
+    <string name="music_favorite_add">Додати до обраного</string>
+    <string name="music_favorite_remove">Вилучити з обраного</string>
+    <string name="music_favorite_added">Додано до обраного</string>
+    <string name="music_favorite_removed">Вилучено з обраного</string>
+    <string name="music_playlist_add">Додати до списку відтворення…</string>
+    <string name="music_playlist_new">Новий список відтворення</string>
+    <string name="music_playlist_name">Назва</string>
+    <string name="music_playlist_added">Додано до «%1$s»</string>
+    <string name="music_playlist_remove">Вилучити зі списку відтворення</string>
+    <string name="music_playlist_delete">Видалити список відтворення</string>
+    <string name="music_playlist_delete_confirm">Видалити «%1$s»? Самі пісні залишаться.</string>
+    <string name="music_playlist_failed">Не вдалося зберегти список відтворення.</string>
+    <string name="music_playlists_empty">Списків відтворення ще немає. Щоб створити список, натисніть ⋮ біля пісні або натисніть і утримуйте пісню, щоб вибрати кілька.</string>
+    <string name="music_favorites_empty">Обраних пісень ще немає. Натисніть сердечко в програвачі або ⋮ біля пісні.</string>
+    <string name="music_selection_close">Завершити вибір</string>
+    <string name="music_now_playing">Зараз відтворюється: %1$s, %2$s. Відкриває програвач</string>
+    <string name="music_mini_player_close">Зупинити відтворення</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Медіатека</string>
+    <string name="settings_music_extra_folders_title">Додаткові теки з музикою</string>
+    <string name="settings_music_extra_folders_none">Немає додаткових тек</string>
+    <string name="settings_music_extra_folders_add">Додати теку</string>
+    <string name="settings_music_extra_folders_remove">Вилучити</string>
+    <string name="settings_music_extra_folders_remove_named">Вилучити %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Виберіть теку на цьому пристрої або підключеному носії</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Як в Ordo</string>
+    <string name="settings_app_accent_title">Колір</string>
+    <string name="settings_music_cover_colors_title">Кольори обкладинки</string>
+    <string name="settings_music_cover_colors_on">Кольори програвача й мініпрогравача залежать від обкладинки поточної композиції</string>
+    <string name="settings_music_cover_colors_off">Програвач використовує вибраний нижче акцентний колір</string>
+    <string name="settings_music_preview_cover">Мініпрогравач у кольорах поточної обкладинки</string>
+    <string name="settings_music_preview_accent">Мініпрогравач у вибраному акцентному кольорі</string>
+    <string name="settings_music_icon_colors_title">Колір піктограми Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Колір окремої піктограми Ordo Music на головному екрані</string>
+    <string name="settings_music_effects_title">Візуальні ефекти</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Максимальні (трохи більша витрата заряду)</item>
+        <item>Збалансовані</item>
+        <item>Економні (менша витрата заряду)</item>
+    </string-array>
+    <string name="settings_rate_title">Оцінити Ordo</string>
+    <string name="settings_rate_summary">У Google Play — це допоможе іншим знайти Ordo</string>
+    <string name="settings_share_title">Поширити Ordo</string>
+    <string name="settings_share_summary">Надіслати посилання друзям</string>
+    <string name="settings_share_text">Я користуюся Ordo — безкоштовним файловим менеджером без реклами й відстеження: %1$s</string>
+    <string name="settings_feedback_title">Залишити відгук або повідомити про помилку</string>
+    <string name="settings_feedback_summary">Публічно на GitHub, лише з версією застосунку й типом пристрою</string>
+    <string name="settings_feedback_body">Що сталося або чого вам бракує?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Подобається Ordo? Ваша оцінка допоможе іншим знайти його.</string>
+    <string name="rate_hint_action">Оцінити</string>
+    <string name="settings_search_hint">Пошук у налаштуваннях</string>
+    <string name="settings_search_empty">Налаштувань не\u00A0знайдено</string>
+    <string name="launcher_navigation_title">У бічному меню</string>
+    <string name="launcher_navigation_summary">Які вбудовані застосунки показувати в бічному меню</string>
+    <string name="launcher_navigation_none">Жодного</string>
+    <string name="navigation_images_subtitle">Галерея та редактор</string>
+    <string name="settings_offer_crash_reports_title">Пропонувати надіслати звіти про збої</string>
+    <string name="settings_offer_crash_reports_summary">Після несподіваного закриття Ordo один раз запитає, чи надіслати звіт електронною поштою. Нічого не надсилається, доки ви не натиснете «Надіслати».</string>
+    <string name="crash_report_title">Ordo несподівано закрився</string>
+    <string name="crash_report_message">Надіслати звіт? Він містить версію застосунку, модель телефона, версію Android і відомості про помилку. Файли не додаються. Ви можете переглянути звіт перед надсиланням електронною поштою.</string>
+    <string name="crash_report_show">Показати звіт</string>
+    <string name="crash_report_send">Надіслати</string>
+    <string name="crash_report_not_now">Не зараз</string>
+    <string name="crash_report_never">Більше не запитувати</string>
+    <string name="crash_report_subject">Звіт про збій Ordo</string>
+    <string name="settings_open_in_other_apps_title">Відкривати в інших застосунках</string>
+    <string name="settings_open_in_other_apps_hint">Файли позначених типів відкриваються в застосунку, який ви виберете в Android. Решту Ordo відкриває самостійно. Пункт «Відкрити за допомогою» в меню файла завжди пропонує обидва варіанти.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Зображення</item>
+        <item>Музика</item>
+        <item>Відео</item>
+        <item>PDF</item>
+        <item>Текстові файли</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo відкриває все самостійно</string>
+    <string name="settings_open_in_other_apps_some">В інших застосунках: %1$s</string>
+    <string name="playlist_reorder">Змінити порядок у списку відтворення</string>
+    <string name="playlist_saved">Список відтворення збережено</string>
+    <string name="playlist_deleted">Список відтворення видалено</string>
+    <string name="playlist_removed">Вилучено зі списку відтворення</string>
+    <string name="playlist_delete_confirm">Видалити «%1$s»? Самі файли залишаться.</string>
+    <string name="playlist_empty">Списків відтворення ще немає.</string>
+    <string name="video_play_as_music">Відтворити як музику</string>
+    <string name="video_add_to_music_playlist">Додати до музичного списку відтворення…</string>
+    <string name="video_no_audio">У «%1$s» немає звукової доріжки.</string>
+    <string name="too_many_files">Забагато файлів одночасно. Виберіть менше.</string>
+    <string name="file_open_unavailable">Цей файл більше недоступний</string>
+    <string name="file_list_pick_private">Приватними файлами Ordo не можна ділитися з іншими застосунками</string>
+    <string name="file_list_folder_gone">Ця тека більше не існує</string>
+    <string name="file_job_write_notification_title">Запис</string>
+    <string name="file_job_cannot_replace_type_message">Файл не може замінити теку, а тека — файл.</string>
+    <string name="file_job_read_error_message_format">Не вдалося прочитати «%1$s».\n%2$s</string>
+    <string name="file_job_write_changed_title">Файл змінено</string>
+    <string name="file_job_write_changed_message_format">Інший застосунок змінив або видалив «%1$s» після відкриття. Замінити файл відредагованою версією?</string>
+    <string name="file_share_from_background_title_format">«%1$s» готовий до поширення</string>
+    <string name="file_share_from_background_text">Торкніться, щоб поширити</string>
+    <string name="file_list_action_create_link">Посилання</string>
+    <string name="file_create_link_title">Нове посилання</string>
+    <string name="file_list_title_link_target">Ціль посилання</string>
+    <string name="link_target_not_allowed">Посилання на це розташування створити неможливо.</string>
+    <string name="link_missing_title">Ціль не знайдено</string>
+    <string name="link_missing_message">Теку або файл, на які веде це посилання, не знайдено. Можливо, їх переміщено, перейменовано або видалено.</string>
+    <string name="link_unreachable_title">Сервер недоступний</string>
+    <string name="link_unreachable_message">Сервер, на який веде це посилання, зараз не відповідає. Спробуйте пізніше або виберіть нову ціль.</string>
+    <string name="link_broken_title">Не вдалося відкрити посилання</string>
+    <string name="link_broken_message">Це посилання пошкоджено або воно веде до розташування, яке Ordo не відкриває за посиланнями.</string>
+    <string name="link_choose_target">Вибрати нову ціль</string>
+    <string name="link_confirm_title">Відкрити цей файл?</string>
+    <string name="link_confirm_message_format">Це посилання веде до файла, який відкривається в іншому застосунку або засобі встановлення.\n\nФайл: %1$s\nРозташування: %2$s</string>
+    <string name="file_list_empty_hidden_only">Лише приховані елементи</string>
+    <string name="file_list_action_size_small">Малий</string>
+    <string name="file_list_action_size_medium">Середній</string>
+    <string name="file_list_action_size_large">Великий</string>
+    <string name="file_list_action_hide_from_view">Приховати в списку</string>
+    <string name="file_list_action_unhide_from_view">Знову показати в списку</string>
+    <string name="file_list_hide_from_view_limit_message">Список прихованих елементів заповнено (5000 записів). Нічого не приховано.</string>
+    <string name="colour_world_title">Світ кольорів</string>
+    <string name="colour_world_ordo">Кольори Ordo</string>
+    <string name="colour_world_number">№ %1$s</string>
+    <string name="colour_world_text">Один із мільйона варіантів. Білий текст добре читається на кожному.</string>
+    <string name="colour_world_shuffle">Випадковий варіант</string>
+    <string name="colour_world_back">До попереднього</string>
+    <string name="colour_world_apply">Застосувати</string>
+    <string name="colour_world_enter">Ввести номер</string>
+    <string name="colour_world_enter_hint">Від 1 до 1 000 000, як у Combo Studio</string>
+    <string name="colour_world_number_description">Світ кольорів %1$s, торкніться, щоб ввести номер</string>
+    <string name="file_list_view_title">Вигляд</string>
+    <string name="file_list_sort_title">Сортувати за</string>
+    <string name="file_list_sort_chip_format">Сортування: %1$s</string>
+    <string name="file_list_view_chip_format">Вигляд: %1$s</string>
+    <string name="file_list_error_title">Не вдалося показати цю теку</string>
+    <string name="file_list_empty_title">Місце для чогось нового</string>
+    <string name="file_list_empty_text">Створіть тут щось або перемістіть файли до цієї теки.</string>
+    <string name="file_list_empty_create">Створити файл або теку</string>
+    <string name="file_properties_media_address_show">Показати адресу</string>
+    <string name="file_properties_media_address_hint">Використовується служба пошуку адрес на вашому пристрої, зазвичай від Google. Координати надсилаються лише після натискання.</string>
+    <string name="file_properties_media_address_loading">Пошук адреси…</string>
+    <string name="file_properties_media_address_failed">Зараз не вдалося знайти адресу. Перевірте з’єднання та спробуйте ще раз.</string>
+    <string name="file_properties_media_address_unavailable">На цьому пристрої немає служби пошуку адрес.</string>
+    <string name="storage_remove_title_format">Прибрати «%1$s»?</string>
+    <string name="storage_remove_server_message">Ordo забуде адресу й дані для входу. На сервері нічого не буде видалено.</string>
+    <string name="storage_remove_folder_message">Ordo забуде цю теку. Тека та її файли залишаться на місці.</string>
+    <string name="storage_removed_format">«%1$s» прибрано</string>
+    <string name="storage_add_document_tree_permission_failed">Не вдалося зберегти доступ до цієї теки.</string>
+    <string name="extract_open_with_title">Розпакувати</string>
+    <string name="extract_open_with_error">Не вдалося прочитати цей архів</string>
+    <string name="extract_open_with_copying">Копіювання архіву</string>
+    <string name="extract_open_with_no_space">Недостатньо вільного місця для розпакування цього архіву</string>
+    <string name="text_editor_external_refused">Ordo відкриває лише файли зі спільного сховища або вміст, яким поділився інший застосунок.</string>
+    <string name="music_tag_discard">Відкинути незбережені зміни відомостей про пісню?</string>
+    <string name="music_tag_changed">Пісню змінено. Скопіюйте свої зміни, відкрийте пісню знову та повторіть спробу.</string>
+    <string name="text_editor_lossy_save_message">Деякі символи цього файла неможливо зберегти у вибраному кодуванні. Під час збереження їх буде замінено, що може пошкодити файл.</string>
+    <string name="text_editor_encode_failed">Неможливо зберегти текст у цьому кодуванні. Виберіть інше кодування та збережіть знову.</string>
+    <string name="text_editor_save_anyway">Усе одно зберегти</string>
+    <string name="settings_show_home_on_start_title">Показувати головний екран під час запуску</string>
+    <string name="home_title">Головна</string>
+    <string name="home_recent">Нещодавні файли</string>
+    <string name="documents_root_summary">Ваші закладки</string>
+    <string name="documents_recent_summary">Нещодавно використані в Ordo</string>
+    <string name="home_recent_empty">Немає нещодавніх файлів</string>
+    <string name="home_recent_file_actions">Дії з файлом %1$s</string>
+    <string name="file_action_show_in_folder">Показати в теці</string>
+    <string name="home_recent_move">Перемістити</string>
+    <string name="home_categories">Категорії</string>
+    <string name="home_storage">Сховище</string>
+    <string name="home_quick_access">Швидкий доступ</string>
+    <string name="home_quick_access_actions">Дії швидкого доступу для %1$s</string>
+    <string name="home_quick_access_remove">Прибрати зі швидкого доступу</string>
+    <string name="home_quick_access_removed">%1$s прибрано зі швидкого доступу. Тека та її файли не змінилися.</string>
+    <string name="home_permission_message">Дозвольте доступ до сховища, щоб переглядати файли, категорії та використання сховища.</string>
+    <string name="home_permission_action">Дозволити доступ</string>
+    <string name="home_category_images">Зображення</string>
+    <string name="home_screenshots">Знімки екрана</string>
+    <string name="gallery_today">Сьогодні</string>
+    <string name="gallery_yesterday">Учора</string>
+    <string name="gallery_timeline">Хронологія</string>
+    <string name="gallery_albums">Альбоми</string>
+    <string name="gallery_memories">Спогади</string>
+    <string name="gallery_search_hint">Назва або дата</string>
+    <string name="gallery_no_results">Зображень не знайдено</string>
+    <string name="gallery_show_as_list">Показати списком</string>
+    <string name="gallery_empty">Зображень ще немає</string>
+    <string name="gallery_permission_message">Дозвольте доступ до сховища, щоб переглядати зображення.</string>
+    <string name="gallery_load_error">Не вдалося завантажити зображення.</string>
+    <string name="gallery_selected">Вибрано</string>
+    <string name="gallery_thumbnail_unavailable">Попередній перегляд недоступний</string>
+    <string name="home_category_videos">Відео</string>
+    <string name="home_category_audio">Аудіо</string>
+    <string name="home_category_documents">Документи</string>
+    <string name="home_category_downloads">Завантаження</string>
+    <string name="home_category_apks">APK-файли</string>
+    <string name="home_category_archives">Архіви</string>
+    <string name="home_storage_free">%1$s вільно</string>
+    <string name="home_storage_other">Інше</string>
+    <string name="home_storage_used">%1$s зайнято</string>
+    <string name="home_storage_of">з %1$s · %2$s</string>
+    <string name="home_storage_summary">Зайнято %1$s з %2$s</string>
+    <string name="navigation_vault">Сейф</string>
+    <string name="vault_title">Сейф</string>
+    <string name="vault_locked_title">Сейф заблоковано</string>
+    <string name="vault_locked_message">Розблокуйте сейф відбитком пальця або способом розблокування екрана, щоб переглянути файли.</string>
+    <string name="vault_unlock_action">Розблокувати сейф</string>
+    <string name="vault_lock_action">Заблокувати сейф</string>
+    <string name="vault_prompt_title">Розблокувати сейф</string>
+    <string name="vault_no_screen_lock_title">Спочатку налаштуйте блокування екрана</string>
+    <string name="vault_no_screen_lock_message">Сейф захищає файли за допомогою блокування екрана. Щоб користуватися сейфом, налаштуйте PIN-код, графічний ключ або відбиток пальця.</string>
+    <string name="vault_open_settings_action">Відкрити налаштування безпеки</string>
+    <string name="vault_empty">У сейфі ще немає файлів.\nВиберіть файли й натисніть «Перемістити до сейфа», щоб захистити їх.</string>
+    <string name="vault_notice">Файли в сейфі зберігаються лише на цьому пристрої. Відновіть їх, перш ніж видаляти Ordo або очищати дані застосунку, інакше їх буде втрачено.</string>
+    <string name="vault_item_description_format">Додано %1$s · %2$s\nЗ %3$s</string>
+    <string name="vault_recovered_file_name">Відновлений файл</string>
+    <string name="vault_item_recovered_description_format">Додано %1$s · %2$s\nНазва й тека невідомі. Файл буде відновлено в теці Download.</string>
+    <string name="vault_damaged_file_name">Пошкоджений файл</string>
+    <string name="vault_item_damaged_description_format">Додано %1$s · %2$s\nВідновити неможливо. Цей файл можна лише видалити.</string>
+    <string name="vault_restore_damaged_skipped">Решта файлів відновлюється. Пошкоджені файли залишаться в сейфі.</string>
+    <string name="vault_pdf_android7_unsupported">На цій версії Android неможливо відкрити PDF-файли в сейфі.</string>
+    <string name="vault_move_action">Перемістити до сейфа</string>
+    <string name="vault_move_title">Перемістити до сейфа?</string>
+    <string name="vault_move_confirm_action">Перемістити</string>
+    <string name="vault_error_message">Не вдалося відкрити сейф. Перезавантажте пристрій і спробуйте ще раз.</string>
+    <string name="vault_key_lost_message">Ключ цього сейфа втрачено, наприклад після повторного встановлення застосунку або скидання захищеного сховища пристрою. Відкрити файли сейфа більше неможливо. Файли, збережені в резервній копії, можна відновити з неї.</string>
+    <string name="file_job_vault_move_notification_title">Переміщення до сейфа</string>
+    <string name="file_job_vault_restore_notification_title">Відновлення із сейфа</string>
+    <string name="file_job_vault_error_title">Помилка переміщення до сейфа</string>
+    <string name="file_job_vault_error_message_format">Сталася помилка з «%1$s».\n%2$s</string>
+    <string name="home_vault_summary_short">Зашифровано</string>
+    <string name="home_cloud">Хмара</string>
+    <string name="home_cloud_summary_short">Відкрити застосунки</string>
+    <string name="home_cloud_title">Хмарні застосунки</string>
+    <string name="home_cloud_note">Ordo лише відкриває застосунок. Він не бачить ваших файлів у\u00A0хмарі.</string>
+    <string name="home_cloud_empty">Ordo не знайшов хмарних застосунків на цьому пристрої. Він розпізнає Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive та Box. Після встановлення будь-який із них з’явиться\u00A0тут.</string>
+    <string name="home_vault_summary">Захищено блокуванням екрана</string>
+    <string name="navigation_backup">Резервна копія</string>
+    <string name="backup_title">Резервна копія</string>
+    <string name="home_backup_summary">Створити резервну копію на USB-накопичувачі або в хмарі</string>
+    <string name="backup_target_title">Куди зберегти?</string>
+    <string name="backup_target_usb">USB-накопичувач</string>
+    <string name="backup_target_usb_waiting">Під’єднайте USB-накопичувач. Він з’явиться тут автоматично.</string>
+    <string name="backup_target_usb_connected_format">Під’єднано · %1$s вільно</string>
+    <string name="backup_target_usb_connected">Під’єднано. Виберіть його на наступному кроці.</string>
+    <string name="backup_target_sd">SD-карта</string>
+    <string name="backup_target_sd_summary_format">У цьому пристрої · %1$s вільно. USB-накопичувач надійніший, бо зберігається окремо від телефона.</string>
+    <string name="backup_target_other">Google Drive або інше місце</string>
+    <string name="backup_target_other_summary">Виберіть місце на наступному кроці</string>
+    <string name="backup_target_usb_missing_error">USB-накопичувач ще не знайдено. Під’єднайте його або виберіть інше місце.</string>
+    <string name="backup_content_title">Що зберегти в резервній копії?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Додати теку</string>
+    <string name="backup_remove_folder_format">Прибрати %1$s зі списку</string>
+    <string name="backup_folder_removed">Теку вилучено зі списку. Її файли залишаються без змін.</string>
+    <string name="backup_folder_unavailable">Недоступна</string>
+    <string name="backup_folder_unavailable_error">Вибрана тека недоступна. Підключіть її сховище знову або зніміть позначку.</string>
+    <string name="backup_folder_removed_undo">Скасувати</string>
+    <string name="backup_add_folder_error">Не можна створити резервну копію цієї теки. Виберіть теку на пристрої.</string>
+    <string name="backup_content_empty_error">Виберіть принаймні одну теку.</string>
+    <string name="backup_protection_title">Захист</string>
+    <string name="backup_encrypt">Зашифрувати паролем</string>
+    <string name="backup_encrypt_summary">Лише ви зможете відкрити резервну копію</string>
+    <string name="backup_encrypt_vault_summary">Потрібно для сейфа: його власне шифрування діє лише на цьому пристрої. У резервній копії сейф захищає лише цей пароль.</string>
+    <string name="backup_password_hint">Пароль</string>
+    <string name="backup_password_repeat_hint">Повторіть пароль</string>
+    <string name="backup_password_short_error">Пароль має містити щонайменше 8 символів.</string>
+    <string name="backup_password_short_vault_error">Для копіювання сейфа пароль має містити щонайменше 12 символів. Так його значно складніше підібрати.</string>
+    <string name="backup_password_mismatch_error">Паролі не збігаються.</string>
+    <string name="backup_password_notice">Добре запам’ятайте пароль. Без нього ніхто не зможе відкрити резервну копію, навіть ви. Назви файлів залишаться видимими.</string>
+    <string name="backup_start_action">Створити копію зараз</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Розблокуйте сейф для резервного копіювання</string>
+    <string name="backup_notification_title">Триває резервне копіювання</string>
+    <string name="backup_running_title">Створення резервної копії …</string>
+    <string name="backup_counting">Підрахунок файлів …</string>
+    <string name="backup_running_notice">Резервне копіювання триватиме, навіть якщо ви вийдете з Ordo. Від’єднуйте USB-накопичувач лише після завершення.</string>
+    <string name="backup_cancel_action">Скасувати копіювання</string>
+    <string name="backup_done_toast">Резервне копіювання завершено</string>
+    <string name="backup_done_restore_hint">За потреби ви можете відновити файли з цієї резервної копії на цьому екрані.</string>
+    <string name="backup_done_action">Готово</string>
+    <string name="backup_failed_title">Резервне копіювання не завершено</string>
+    <string name="backup_failed_empty">У вибраних теках немає файлів.</string>
+    <string name="backup_failed_large">Резервна копія більша за 4 GB. Багато USB-накопичувачів не підтримують файли такого розміру. Виберіть менше тек або інше місце.</string>
+    <string name="backup_failed_name_taken">Резервна копія або інший файл із такою назвою вже існує. Виберіть іншу назву файла.</string>
+    <string name="backup_failed_message">Перевірте, чи підключений USB-накопичувач і чи достатньо на ньому місця. Потім спробуйте ще раз.</string>
+    <string name="backup_failed_space_format">Недостатньо місця. Для резервної копії потрібно %1$s, а вільно лише %2$s. Виберіть менше тек або інше місце.</string>
+    <string name="backup_failed_read_format">Не вдалося повністю прочитати «%1$s», тому резервне копіювання зупинено. Перевірте файл або вилучіть його теку зі списку й спробуйте ще раз.</string>
+    <string name="backup_failed_target_gone">Файл резервної копії відсутній, порожній або змінений. Перевірте місце збереження та спробуйте ще раз.</string>
+    <string name="backup_retry_action">Спробувати ще раз</string>
+    <string name="file_job_timeout_title">Завдання зупинено</string>
+    <string name="file_job_timeout_message">Android зупинив завдання після 6 годин роботи у фоновому режимі. Запустіть його знову та залиште Ordo відкритим до завершення.</string>
+    <string name="restore_section_title">Відновлення з резервної копії</string>
+    <string name="restore_choose_title">Вибрати ZIP-файл резервної копії</string>
+    <string name="restore_choose_summary">Ordo перевірить копію та покаже, що станеться, перш ніж записувати файли</string>
+    <string name="restore_checking_title">Перевірка резервної копії …</string>
+    <string name="restore_checking_message">Перед записом перевіряється кожен файл.</string>
+    <string name="restore_password_title">Потрібен пароль</string>
+    <string name="restore_password_message">Цю резервну копію зашифровано. Введіть її пароль, щоб Ordo міг її перевірити.</string>
+    <string name="restore_password_action">Перевірити копію</string>
+    <string name="restore_password_empty_error">Введіть пароль резервної копії.</string>
+    <string name="restore_preview_title">Готово до відновлення</string>
+    <string name="restore_preview_destination_format">Файли повернуться до початкових тек у %1$s.</string>
+    <string name="restore_conflict_rule">Наявні файли ніколи не замінюються. Файл із тим самим шляхом і вмістом пропускається. Якщо вміст відрізняється, перед розширенням відновленого файла додається «(restored)».</string>
+    <string name="restore_without_vault_message">Відновити інші файли без файлів сейфа?</string>
+    <string name="restore_without_vault_action">Відновити без файлів сейфа</string>
+    <string name="restore_vault_prompt_title">Розблокуйте сейф для відновлення</string>
+    <string name="restore_confirm_action">Відновити зараз</string>
+    <string name="restore_choose_another_action">Вибрати іншу копію</string>
+    <string name="restore_cancel_action">Скасувати відновлення</string>
+    <string name="restore_running_title">Відновлення …</string>
+    <string name="restore_running_notice">Відновлення триватиме, навіть якщо ви вийдете з Ordo. Наявні файли не замінюються.</string>
+    <string name="restore_notification_title">Триває відновлення</string>
+    <string name="restore_done_title">Відновлення завершено</string>
+    <string name="restore_done_with_problems_title">Відновлення завершено з помилками</string>
+    <string name="restore_counts_format">Відновлено: %1$d · Пропущено: %2$d · Не вдалося відновити: %3$d</string>
+    <string name="restore_done_detail">Пропущені файли вже існували за тими самими шляхами й мали той самий вміст.</string>
+    <string name="restore_done_failed_detail">Не вдалося записати деякі файли. Перевірте наявність вільного місця та повторіть відновлення.</string>
+    <string name="restore_failed_title">Відновлення зупинено</string>
+    <string name="restore_retry_password_action">Ввести пароль повторно</string>
+    <string name="restore_error_wrong_password">Цей пароль не відкриває резервну копію. Відновлення зупинено, подальший запис файлів припинено.</string>
+    <string name="restore_error_corrupt_archive">Резервну копію пошкоджено або вона неповна. Відновлення зупинено, подальший запис файлів припинено.</string>
+    <string name="restore_error_unsafe_archive">Ця резервна копія містить потенційно небезпечний файл, тому Ordo не виконав відновлення.</string>
+    <string name="restore_error_read_archive">Ordo не вдалося прочитати резервну копію. Переконайтеся, що вона досі доступна, і спробуйте ще раз.</string>
+    <string name="restore_error_write">Не вдалося відновити файл. Відновлення зупинено. Уже відновлені файли залишаються на місці, наявні файли не замінено. Перевірте наявність вільного місця та спробуйте ще раз.</string>
+    <string name="restore_error_changed_archive">Резервна копія змінилася після перевірки в Ordo. Відновлення зупинено, подальший запис файлів припинено.</string>
+    <string name="restore_error_empty">У цій резервній копії немає файлів для відновлення.</string>
+    <string name="restore_error_vault_only">Ця резервна копія містить лише файли сейфа. Їх неможливо безпечно відновити, оскільки в резервній копії недостатньо даних для відтворення сейфа.</string>
+    <string name="restore_error_cancelled">Відновлення скасовано. Уже записані файли залишаються на місці.</string>
+    <string name="navigation_trash">Кошик</string>
+    <string name="trash_title">Кошик</string>
+    <string name="trash_empty">Кошик порожній</string>
+    <string name="trash_empty_retention_days">Видалені файли зберігаються тут протягом %1$d дн., після чого видаляються назавжди.</string>
+    <string name="trash_empty_retention_never">Видалені файли зберігаються тут, доки ви не очистите кошик.</string>
+    <string name="trash_selected_format">Вибрано: %1$d</string>
+    <string name="trash_item_description_format">Видалено %1$s · %2$s\nЗ %3$s</string>
+    <string name="trash_restore_action">Відновити</string>
+    <string name="trash_move_action">Перемістити до кошика</string>
+    <string name="trash_delete_permanently_action">Видалити назавжди</string>
+    <string name="trash_empty_action">Очистити кошик</string>
+    <string name="trash_move_message_one_format">Перемістити «%1$s» до кошика?</string>
+    <string name="trash_move_message_directory_format">Перемістити теку «%1$s» разом із її вмістом до кошика?</string>
+    <string name="trash_move_message_directory_hidden_format">Перемістити теку «%1$s» до кошика разом із прихованими файлами?</string>
+    <string name="trash_move_hidden_contents">Приховані файли в теках також буде переміщено.</string>
+    <string name="trash_not_supported_message">Ці файли неможливо перемістити до кошика, тому їх буде видалено назавжди.</string>
+    <string name="file_job_trash_error_title">Помилка переміщення до кошика</string>
+    <string name="file_job_restore_trash_error_title">Помилка відновлення</string>
+    <string name="file_job_restore_error_message_format">Не вдалося відновити «%1$s».\n%2$s</string>
+    <string name="file_job_restore_renamed_format">«%1$s» уже існує тут. Відновлено як «%2$s».</string>
+    <string name="settings_trash_title">Кошик</string>
+    <string name="settings_trash_enabled_title">Переміщати видалені файли до кошика</string>
+    <string name="settings_trash_enabled_summary">Файли з внутрішнього сховища та SD-карт можна відновити</string>
+    <string name="settings_trash_offer_permanent_title">Пропонувати «Видалити назавжди»</string>
+    <string name="settings_trash_offer_permanent_summary">Показувати кнопку видалення в обхід кошика</string>
+    <string name="settings_trash_retention_title">Автоматично очищати кошик</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Через 7 днів</item>
+        <item>Через 30 днів</item>
+        <item>Через 90 днів</item>
+        <item>Ніколи</item>
+    </string-array>
+    <string name="navigation_analysis">Аналіз сховища</string>
+    <string name="analysis_title">Аналіз сховища</string>
+    <string name="analysis_tab_folders">Теки</string>
+    <string name="analysis_empty">Тут нічого не знайдено</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Вибрано: %1$d · %2$s</string>
+    <string name="analysis_delete">Видалити</string>
+    <string name="analysis_select_all_but_newest">Вибрати зайві копії</string>
+    <string name="duplicate_rule">Одна копія завжди залишається.</string>
+    <string name="analysis_interrupted_deletion">Ordo закрився, перш ніж вдалося показати результат очищення. Деякі файли могли бути видалені назавжди. Перевірте теки й кошик. Скасування дії більше недоступне.</string>
+    <string name="duplicate_only">Єдину копію залишено</string>
+    <string name="duplicate_kept">Залишити</string>
+    <string name="analysis_installed_apks">APK, для яких установлено таку саму або новішу версію застосунку</string>
+    <string name="analysis_permanent">назавжди</string>
+    <string name="analysis_removed">Видалено назавжди: %1$d</string>
+    <string name="analysis_skipped">Пропущено. Елемент змінився або його не вдалося перевірити. Скануйте знову.</string>
+    <string name="analysis_trash_space">Місце звільниться лише після очищення кошика. Відкрийте «Можна звільнити › Кошик».</string>
+    <string name="duplicate_in">%1$s у %2$s</string>
+    <string name="duplicate_away">Видалити: %1$s</string>
+    <string name="duplicate_stays">Залишити: %1$s</string>
+    <string name="duplicate_unsafe">Групу пропущено. Файл відсутній, змінився або не вдалося підтвердити, що він є окремою ідентичною копією. Скануйте знову.</string>
+    <string name="duplicate_failed">Не вдалося видалити деякі файли.</string>
+    <string name="duplicate_which">Позначка «Залишити» вказує, яка саме копія залишиться.</string>
+    <string name="duplicate_remove">Видалити</string>
+    <string name="duplicate_permanent">Видалити цю копію назавжди?</string>
+    <string name="duplicate_trash">Перемістити цю копію до кошика?</string>
+    <string name="duplicate_undo_brief">Кнопка «Скасувати» доступна лише короткий час.</string>
+    <string name="duplicate_space">Місце звільниться лише після очищення кошика.</string>
+    <string name="duplicate_deleted">Копію видалено. %1$s залишається в %2$s.</string>
+    <string name="analysis_trash_undo">Щоб відновити файли з кошика, натисніть «Скасувати». Кнопка доступна лише короткий час.</string>
+    <string name="duplicate_last_warning">Ви вибрали всі відомі копії, включно з останньою. %1$s</string>
+    <string name="duplicate_checking">Перевірка дублікатів…</string>
+    <string name="analysis_cancelled">Дію скасовано.</string>
+    <string name="analysis_deleting">Видалення файлів…</string>
+    <string name="duplicate_undo_failed">Не вдалося відновити деякі копії. Перевірте теки.</string>
+    <string name="analysis_scan_failed">Аналіз зупинено: сховище більше недоступне для читання.</string>
+    <string name="analysis_choose_storage">Вибрати сховище</string>
+    <string name="analysis_rescan">Сканувати знову</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/с · залишилося %3$s</string>
+    <string name="file_list_action_search_content">Пошук у вмісті файлів</string>
+    <string name="file_list_action_search_regex">Регулярний вираз</string>
+    <string name="navigation_apps">Застосунки</string>
+    <string name="apps_title">Застосунки</string>
+    <string name="apps_empty">Застосунків не знайдено</string>
+    <string name="apps_search_hint">Пошук застосунків</string>
+    <string name="apps_show_system">Показувати системні застосунки</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Відкрити</string>
+    <string name="apps_info">Відомості про застосунок</string>
+    <string name="apps_backup">Зберегти APK</string>
+    <string name="apps_uninstall">Видалити застосунок</string>
+    <string name="apps_backup_done">APK збережено</string>
+    <string name="apps_backup_failed">Не вдалося зберегти APK</string>
+    <string name="file_list_paste_action_move_here">Перемістити сюди</string>
+    <string name="file_list_paste_action_copy_here">Копіювати сюди</string>
+    <string name="home_storage_internal">Внутрішнє сховище</string>
+    <string name="storage_volume_usb">USB-накопичувач</string>
+    <string name="storage_volume_sd">SD-карта</string>
+    <string name="storage_access_title">Дозволити доступ до цього сховища</string>
+    <string name="storage_access_message_format">Android захищає «%1$s», тому Ordo потрібно лише раз отримати ваш дозвіл. На наступному екрані виберіть «%1$s» і натисніть «Вибрати» або «Дозволити».</string>
+    <string name="storage_access_continue">Продовжити</string>
+    <string name="file_action_copy_to">Копіювати до…</string>
+    <string name="file_action_move_to">Перемістити до…</string>
+    <string name="file_list_selection_more">Ще</string>
+    <string name="batch_rename_title_format">Перейменувати елементи (%1$d)</string>
+    <string name="batch_rename_pattern_hint">Нова назва ({n} = номер)</string>
+    <string name="batch_rename_default_pattern">Файл_{n}</string>
+    <string name="pdf_viewer_title">Перегляд PDF</string>
+    <string name="pdf_viewer_page_format">Сторінка %1$d із %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo не може безпечно відкривати PDF на цьому пристрої. Файл залишився закритим.</string>
+    <string name="pdf_viewer_stopped">Ordo припинив відкриття PDF. Для цього може знадобитися забагато пам’яті або часу.</string>
+    <string name="pdf_viewer_error">Не вдалося відкрити PDF. Можливо, файл пошкоджено або захищено паролем.</string>
+    <string name="pdf_viewer_page_error_format">Не вдалося показати сторінку %1$d. Можливо, вона пошкоджена або завелика.</string>
+    <string name="pdf_viewer_go_to_page">Перейти до сторінки</string>
+    <string name="pdf_viewer_page_label">Сторінка</string>
+    <string name="pdf_viewer_page_count_format">із %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Введіть номер сторінки від 1 до %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Продовження зі сторінки %1$d</string>
+    <string name="pdf_viewer_dark">Темний режим</string>
+    <string name="pdf_viewer_dark_pages">Темні сторінки</string>
+    <string name="pdf_viewer_no_text">На цій сторінці немає тексту для виділення. Можливо, це скан.</string>
+    <string name="pdf_viewer_text_error">Не вдалося прочитати текст сторінки.</string>
+    <string name="pdf_viewer_find_no_text">У цьому PDF немає тексту. Можливо, це скан.</string>
+    <string name="pdf_viewer_find_gaps">Нічого не знайдено. На деяких сторінках пошук недоступний.</string>
+    <string name="pdf_viewer_match_format">Збіг %1$d із %2$d</string>
+    <string name="pdf_viewer_toggle_bars">показати або приховати панель</string>
+    <string name="pdf_viewer_continuous">Безперервне прокручування</string>
+    <string name="pdf_viewer_outline">Зміст</string>
+    <string name="pdf_viewer_back_to_page_format">Повернутися на сторінку %1$d</string>
+    <string name="pdf_viewer_link_title">Відкрити посилання?</string>
+    <string name="pdf_viewer_link_message_format">Посилання веде на %1$s.\n\nПовна адреса: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Відкриється поштовий застосунок із листом на адресу %1$s.</string>
+    <string name="pdf_viewer_password_message">Цей PDF захищено паролем. Ordo не зберігає пароль.</string>
+    <string name="pdf_viewer_password_wrong">Неправильний пароль. Спробуйте ще раз.</string>
+    <string name="pdf_viewer_find_gave_up">Пошук зупинено. Ordo не зміг прочитати кілька сторінок.</string>
+    <string name="pdf_viewer_replaced">PDF змінився. Повторне завантаження.</string>
+    <string name="pdf_viewer_limit">Доступні лише сторінки 1–%1$,d.</string>
+    <string name="pdf_viewer_no_access">Ordo більше не має дозволу на читання цього файла. Відкрийте його знову із застосунку, з якого він надійшов.</string>
+    <string name="home_customize_recent">Нещодавні файли</string>
+    <string name="home_recent_view_grid">Сітка</string>
+    <string name="home_recent_view_row">Горизонтально</string>
+    <string name="home_recent_view_hidden">Приховати</string>
+    <string name="home_customize_title">Налаштувати головний екран</string>
+    <string name="home_customize_hint">Перемикачі показують або приховують розділи, а стрілки змінюють їхній порядок. Зміни застосовуються одразу.</string>
+    <string name="home_customize_tiles_button">Вибрати плитки категорій</string>
+    <string name="home_customize_reset_done">Налаштування головного екрана скинуто</string>
+    <string name="home_customize_tiles">Плитки категорій</string>
+    <string name="home_customize_move_up">Перемістити «%1$s» вгору</string>
+    <string name="home_customize_move_down">Перемістити «%1$s» вниз</string>
+    <string name="home_customize_move">Перемістити «%1$s»</string>
+    <string name="home_customize_moved">«%1$s» тепер на позиції %2$d із %3$d</string>
+    <string name="home_customize_shown">показано</string>
+    <string name="home_customize_hidden">приховано</string>
+    <string name="home_tiles_hint">Позначені плитки відображаються на головному екрані.</string>
+    <string name="home_tile_analysis">Аналіз сховища</string>
+    <string name="home_tile_analysis_short">Аналіз</string>
+    <string name="home_search_hint">Пошук файлів</string>
+    <string name="home_show_quick_access">Показати швидкий доступ</string>
+    <string name="drag_handle_description">Перетягніть, щоб змінити порядок</string>
+    <string name="audio_player_title">Музичний програвач</string>
+    <string name="audio_player_unknown_title">Невідома назва</string>
+    <string name="audio_player_unknown_artist">Невідомий виконавець</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Відтворити</string>
+    <string name="audio_player_pause">Пауза</string>
+    <string name="audio_player_previous">Попередній трек</string>
+    <string name="audio_player_next">Наступний трек</string>
+    <string name="audio_player_shuffle">Перемішати</string>
+    <string name="audio_player_shuffle_on">Перемішування ввімкнено</string>
+    <string name="audio_player_shuffle_off">Перемішування вимкнено</string>
+    <string name="audio_player_repeat">Повтор</string>
+    <string name="audio_player_repeat_off">Повтор вимкнено</string>
+    <string name="audio_player_repeat_all">Повторювати все</string>
+    <string name="audio_player_repeat_one">Повторювати цей трек</string>
+    <string name="audio_player_position">Позиція відтворення</string>
+    <string name="music_queue">Черга</string>
+    <string name="music_queue_next">Далі · %1$d</string>
+    <string name="storage_access_wrong_format">Вибрано не «%1$s». Виберіть у меню саме «%1$s», а не теку в ньому.</string>
+    <string name="music_queue_move_up">Перемістити вгору</string>
+    <string name="music_queue_move_down">Перемістити вниз</string>
+    <string name="music_queue_remove">Вилучити з черги</string>
+    <string name="music_queue_limit">Відтворяться лише перші %1$d вибраних композицій.</string>
+    <string name="music_queue_clear">Очистити чергу</string>
+    <string name="music_queue_cleared">Чергу очищено</string>
+    <string name="music_lyrics">Текст пісні</string>
+    <string name="music_lyrics_close">Закрити текст пісні</string>
+    <string name="music_lyrics_jump">Перейти сюди</string>
+    <string name="audio_player_seek_back">−10 с</string>
+    <string name="audio_player_seek_forward">+10 с</string>
+    <string name="audio_player_progress_format">%1$s із %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Зміна темпу недоступна в режимі Bit-perfect</string>
+    <string name="audio_player_external_refused">Ordo відтворює лише аудіо, яким поділилися з інших застосунків.</string>
+    <string name="audio_player_error">Не вдалося відтворити композицію.</string>
+    <string name="audio_player_connection_error">Не вдалося відкрити програвач.</string>
+    <string name="music_resume_notice">Продовження відтворення з %1$s</string>
+    <string name="music_resume_from_start">З початку</string>
+    <string name="audio_sound_title">Звук</string>
+    <string name="audio_sound_checking">Перевірка звукових ефектів…</string>
+    <string name="audio_sound_equalizer">Еквалайзер</string>
+    <string name="audio_sound_curve_hint">Утримуйте точку 150 мс, а потім перетягніть.</string>
+    <string name="audio_sound_fine_tune">Точне налаштування</string>
+    <string name="audio_sound_collapsed">Згорнуто</string>
+    <string name="audio_sound_expanded">Розгорнуто</string>
+    <string name="audio_sound_fine_tune_collapsed">Точне налаштування згорнуто</string>
+    <string name="audio_sound_fine_tune_expanded">Точне налаштування розгорнуто</string>
+    <string name="audio_sound_off">Вимкнено</string>
+    <string name="audio_sound_pre_gain">Вхідне підсилення</string>
+    <string name="audio_sound_bass_boost">Підсилення басів</string>
+    <string name="audio_sound_effects_heading">Ефекти</string>
+    <string name="audio_sound_bass_summary">Підсилює низькі частоти</string>
+    <string name="audio_sound_strength">Інтенсивність</string>
+    <string name="audio_sound_normalization_heading">Гучність</string>
+    <string name="audio_sound_normalization">Вирівнювання гучності</string>
+    <string name="audio_sound_normalization_summary">За тегами ReplayGain / R128 або одноразовим вимірюванням для файлів без них</string>
+    <string name="audio_sound_normalization_preamp">Попереднє підсилення</string>
+    <string name="audio_sound_playback_heading">Відтворення</string>
+    <string name="audio_output_title">Відтворити на…</string>
+    <string name="audio_sound_speed">Темп</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Пропускати тишу</string>
+    <string name="audio_sound_skip_silence_summary">Пропускає тихі фрагменти</string>
+    <string name="audio_sound_mono">Монозвук</string>
+    <string name="audio_sound_mono_summary">Об’єднує обидва канали</string>
+    <string name="audio_sound_balance">Баланс</string>
+    <string name="audio_sound_balance_recenter">Вирівняти баланс</string>
+    <string name="audio_sound_balance_center">Центр</string>
+    <string name="audio_sound_balance_left">Л %1$d %%</string>
+    <string name="audio_sound_balance_right">П %1$d %%</string>
+    <string name="audio_sound_focus_title">Коли інші застосунки відтворюють звук</string>
+    <string name="audio_sound_focus_summary">Виберіть, що робитиме Ordo, коли інший застосунок відтворює звук</string>
+    <string name="audio_sound_focus_duck">Зменшити гучність Ordo</string>
+    <string name="audio_sound_focus_pause">Призупинити Ordo</string>
+    <string name="audio_sound_resume_headphones">Продовжити відтворення при підключенні навушників</string>
+    <string name="audio_sound_headphones_summary">Відновлює призупинене відтворення після підключення</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect через USB-ЦАП</string>
+    <string name="audio_sound_bit_perfect_summary">Передає кожну композицію без змін на сумісний USB-ЦАП. У цьому режимі звукові ефекти, вирівнювання гучності й лімітер&#160;вимкнено.</string>
+    <string name="audio_sound_bypassed">Bit-perfect через USB-ЦАП – обробку звуку для цієї композиції вимкнено</string>
+    <string name="audio_sound_bit_perfect_song_not">ЦАП не підтримує відтворення цієї композиції без змін, тому вона відтворюється з усіма налаштуваннями звуку.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Апаратне декодування</string>
+    <string name="audio_sound_sleep_heading">Таймер сну</string>
+    <string name="audio_sound_sleep_summary">Призупиняє відтворення через заданий час або в кінці композиції</string>
+    <string name="audio_sleep_off">Вимкнено</string>
+    <string name="audio_sleep_minutes">%1$d хв</string>
+    <string name="audio_sleep_end_track">Кінець композиції</string>
+    <string name="audio_sound_decrease">Зменшити %1$s</string>
+    <string name="audio_sound_increase">Збільшити %1$s</string>
+    <string name="audio_sound_db">%1$+.1f дБ</string>
+    <string name="audio_frequency_hz">%1$d Гц</string>
+    <string name="audio_frequency_khz">%1$d кГц</string>
+    <string name="audio_sound_effect_unavailable">Еквалайзер недоступний на цьому пристрої</string>
+    <string name="audio_preset_flat">Нейтральний</string>
+    <string name="audio_preset_bass">Баси</string>
+    <string name="audio_preset_treble">Високі частоти</string>
+    <string name="audio_preset_vocal">Вокал</string>
+    <string name="audio_preset_rock">Рок</string>
+    <string name="audio_preset_pop">Поп</string>
+    <string name="audio_preset_jazz">Джаз</string>
+    <string name="audio_preset_classical">Класика</string>
+    <string name="audio_preset_night">Нічний</string>
+    <string name="audio_preset_custom">Власний</string>
+    <string name="audio_sound_presets">Готові профілі</string>
+    <string name="audio_sound_status_custom">Власне налаштування</string>
+    <string name="audio_sound_curve_off">Еквалайзер вимкнено</string>
+    <string name="audio_sound_reset">Скинути</string>
+    <string name="audio_sound_bubble">%1$+.1f дБ · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f децибела</string>
+    <string name="audio_frequency_hz_spoken">%1$d герц</string>
+    <string name="audio_frequency_khz_spoken">%1$d кілогерц</string>
+    <string name="audio_sound_unavailable_row">%1$s: недоступно на цьому пристрої</string>
+    <string name="audio_sound_speed_hint">Висота звуку не змінюється</string>
+    <string name="audio_sound_speed_fine">Точне регулювання (0,05×)</string>
+    <string name="audio_sleep_remaining">Залишилося %1$d хв</string>
+    <string name="audio_sleep_until_end">До кінця композиції</string>
+    <string name="audio_sleep_cancel">Скасувати таймер сну</string>
+    <string name="audio_sound_focus_pause_short">Пауза</string>
+    <string name="audio_sound_focus_duck_short">Тихіше</string>
+    <string name="audio_sound_balance_picture">Баланс: від лівого динаміка до правого</string>
+    <string name="audio_sound_crossfeed">Просторове звучання в навушниках</string>
+    <string name="audio_sound_crossfeed_summary">Створює відчуття, ніби музика звучить перед вами. Лише для навушників.</string>
+    <string name="audio_sound_width">Ширина стереобази</string>
+    <string name="audio_sound_width_summary">0 % — моно, 100 % — оригінал, 150 % — широка стереобаза</string>
+    <string name="audio_sound_reverb">Реверберація</string>
+    <string name="audio_sound_reverb_summary">Створює ефект звучання в приміщенні</string>
+    <string name="audio_sound_reverb_mix">Рівень реверберації</string>
+    <string name="audio_reverb_room">Кімната</string>
+    <string name="audio_reverb_studio">Студія</string>
+    <string name="audio_reverb_club">Клуб</string>
+    <string name="audio_reverb_hall">Концертна зала</string>
+    <string name="audio_sound_warmth">Аналогова теплота</string>
+    <string name="audio_sound_warmth_summary">М’яко згладжує піки, як магнітна стрічка чи лампи</string>
+    <string name="audio_sound_clarity">Чіткість</string>
+    <string name="audio_sound_clarity_summary">Підкреслює тихі деталі без перевантаження</string>
+    <string name="audio_sound_level">Інтенсивність</string>
+    <string name="audio_sound_level_light">Низька</string>
+    <string name="audio_sound_level_medium">Середня</string>
+    <string name="audio_sound_level_strong">Висока</string>
+    <string name="audio_sound_on">Увімкнено</string>
+    <string name="audio_sound_mono_greyed">Вимкнено, поки ввімкнено монозвук</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Кінець композиції</string>
+    <string name="audio_sound_highs">Відновлення високих частот</string>
+    <string name="audio_sound_highs_summary">Делікатно відновлює високі частоти в сильно стиснених файлах лише вище частоти зрізу</string>
+    <string name="audio_sound_highs_found">Виявлено зріз на %1$.1f кГц, вищі частоти відновлено</string>
+    <string name="audio_sound_highs_none">Втрачених високих частот не виявлено, нічого не додано</string>
+    <string name="audio_sound_quiet">Повноцінний звук за низької гучності</string>
+    <string name="audio_sound_quiet_summary">М’яко підсилює низькі й високі частоти на малій гучності</string>
+    <string name="audio_sound_quiet_value">підсилення басів до +%1$d дБ за цієї гучності</string>
+    <string name="settings_folder_color_title">Колір теки</string>
+    <string name="folder_color_theme">Колір теми</string>
+    <string name="folder_color_yellow">Жовтий</string>
+    <string name="folder_color_orange">Помаранчевий</string>
+    <string name="folder_color_red">Червоний</string>
+    <string name="folder_color_pink">Рожевий</string>
+    <string name="folder_color_purple">Фіолетовий</string>
+    <string name="folder_color_blue">Синій</string>
+    <string name="folder_color_teal">Бірюзовий</string>
+    <string name="folder_color_green">Зелений</string>
+    <string name="folder_color_lime">Салатовий</string>
+    <string name="folder_color_description">Колір теки: %1$s</string>
+    <string name="folder_color_default">Типовий</string>
+    <string name="image_editor_local">Локальна корекція</string>
+    <string name="image_editor_local_number">Локальна корекція %1$d</string>
+    <string name="image_editor_linear_gradient">Лінійний градієнт</string>
+    <string name="image_editor_radial_gradient">Радіальний градієнт</string>
+    <string name="image_editor_brush">Пензель</string>
+    <string name="image_editor_brush_size">Розмір пензля</string>
+    <string name="image_editor_softness">М’якість</string>
+    <string name="image_editor_eraser">Гумка</string>
+    <string name="image_editor_show_mask">Показати маску</string>
+    <string name="image_editor_invert">Інвертувати</string>
+    <string name="image_editor_delete_local">Видалити локальну корекцію</string>
+    <string name="image_editor_add_local">Додати локальну корекцію</string>
+    <string name="image_editor_add_local_hint">Додайте локальну корекцію, щоб редагувати окремі ділянки зображення</string>
+    <string name="image_editor_local_deleted">Локальну корекцію видалено</string>
+    <string name="image_editor_more_local_options">Інші параметри локальної корекції</string>
+    <string name="image_editor_paint">Малювати</string>
+    <string name="image_editor_erase">Стирати</string>
+    <string name="image_editor_state_on">Увімкнено</string>
+    <string name="image_editor_state_off">Вимкнено</string>
+    <string name="image_editor_local_pin">Локальна корекція %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Локальна корекція %1$d, %2$s, вибрано</string>
+    <string name="settings_terminal_app_title">Застосунок термінала</string>
+    <string name="terminal_app_ask">Запитувати щоразу</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Завжди використовувати цей застосунок</string>
+    <string name="terminal_chooser_open">Відкрити</string>
+    <string name="termux_permission_title">Дозволити виконання команд Termux</string>
+    <string name="termux_permission_message">Ordo потрібен дозвіл на запуск сеансу Termux у цій теці.</string>
+    <string name="termux_permission_settings_message">Дозвольте Ordo виконувати команди Termux у налаштуваннях застосунку, а потім поверніться сюди.</string>
+    <string name="termux_permission_required">Без дозволу на виконання команд відкрити Termux неможливо.</string>
+    <string name="termux_error_external_apps_title">Termux блокує Ordo</string>
+    <string name="termux_error_external_apps_message">Termux поки не приймає команди від інших застосунків. Вставте цей рядок у Termux один раз і спробуйте знову.</string>
+    <string name="termux_error_storage_title">Termux не може відкрити цю теку</string>
+    <string name="termux_error_storage_message">Termux ще не має доступу до ваших файлів. Вставте цю команду в Termux, дозвольте доступ і спробуйте знову.</string>
+    <string name="termux_error_not_installed_title">Termux не знайдено</string>
+    <string name="termux_error_not_installed_message">Установіть Termux з F-Droid або GitHub. Версія з Play Store застаріла й не підтримує роботу з Ordo.</string>
+    <string name="termux_error_other_title">Не вдалося відкрити цю теку в Termux</string>
+    <string name="termux_error_copy_and_open">Скопіювати й відкрити Termux</string>
+    <string name="termux_error_get_termux">Завантажити Termux</string>
+    <string name="termux_error_copied">Команду скопійовано</string>
+    <string name="file_job_space_title">Недостатньо місця</string>
+    <string name="file_job_space_message_format">Потрібно %1$s, а вільно лише %2$s. Спочатку видаліть щось або виберіть інше місце.</string>
+    <string name="file_job_space_try">Усе одно спробувати</string>
+    <string name="file_job_interrupted_title_format">Копіювання в «%1$s» перервано</string>
+    <string name="file_job_interrupted_message">Там бракує деяких файлів. Збережіть оригінали й почніть знову.</string>
+    <string name="file_job_older_version_title_format">Є старіша версія «%1$s»</string>
+    <string name="file_job_older_version_message_format">Через переривання операції старіша версія залишилася в тій самій теці під назвою «%1$s». Файли, назви яких починаються з крапки, видно лише за ввімкненого показу прихованих файлів. Порівняйте обидві версії та видаліть непотрібну.</string>
+    <string name="file_job_reason_root">Ця тека належить системі Android. Відкрити її можна лише на пристрої з root-доступом.</string>
+    <string name="file_job_reason_pending_replacement">Ordo не може безпечно завершити заміну цього файла. Перевірте обидві версії, перш ніж перемістити його в сейф.</string>
+    <string name="vault_open_other_app">Дозволити іншому застосунку прочитати цей файл із сейфа?</string>
+    <string name="file_job_reason_in_use">Інший застосунок ще записує дані в цей файл. Дочекайтеся завершення й спробуйте знову.</string>
+    <string name="file_job_reason_name">Така назва в місці призначення не дозволена. Перейменуйте файл і спробуйте знову.</string>
+    <string name="file_job_reason_full">Сховище заповнене. Звільніть місце й спробуйте знову.</string>
+    <string name="file_job_reason_too_big">Розмір файла перевищує 4 GB. Цей накопичувач відформатовано у FAT32, тому він не підтримує такі великі файли.</string>
+    <string name="file_job_reason_drive">Накопичувач не відповідає. Перевірте, чи він підключений, і спробуйте знову.</string>
+    <string name="file_job_reason_read_only">Це місце доступне лише для читання. Тут нічого не можна зберегти. Виберіть інше місце.</string>
+    <string name="file_job_reason_access">Доступ сюди заборонено. Виберіть інше місце або перевірте дозволи застосунку чи сервера.</string>
+    <string name="file_job_reason_gone">Цього об’єкта більше немає. Файл або теку вже переміщено чи видалено.</string>
+    <string name="file_job_reason_server_removed">Цього сервера більше немає в Ordo. Додайте його знову, щоб відкрити.</string>
+    <string name="file_job_reason_connection">З’єднання перервано. Перевірте Wi-Fi і сервер та спробуйте знову.</string>
+    <string name="file_job_reason_unknown">Не вдалося виконати дію. Спробуйте знову.</string>
+    <string name="archive_open_text">Переглянути вміст без розпакування</string>
+    <string name="archive_extract">Розпакувати</string>
+    <string name="archive_extract_text">Розпакувати файли в теку</string>
+    <string name="file_job_write_recovery_kept_format">Початковий файл збережено за шляхом %1$s. Ordo не вдалося завершити його відновлення. Відкрийте цю теку, щоб відновити копію.</string>
+    <string name="image_unit_incomplete">Не вдалося перенести або видалити деякі зміни зображень. Початкові файли могли залишитися. Перш ніж щось видаляти, перевірте файли в обох місцях.</string>
+    <string name="image_unit_replace_failed">Не вдалося безпечно зберегти наявне зображення та його змінену версію. Заміну зупинено.</string>
+    <string name="navigation_home">Головна</string>
+    <string name="file_list_show_in_folder_hidden">Цей файл прихований. Увімкніть «Показати приховані файли», щоб побачити його.</string>
+    <string name="ftp_password_copied">Пароль скопійовано</string>
+    <string name="ftp_password_unavailable">Не вдалося прочитати пароль FTP. Спробуйте пізніше або встановіть новий пароль.</string>
+    <string name="server_credentials_not_saved">Не вдалося безпечно зберегти налаштування сервера. Зміни можуть бути втрачені після перезапуску застосунку.</string>
+    <string name="text_editor_page_lost">Редактор перестав відповідати. Перевірте текст нижче та збережіть його знову.</string>
+    <string name="text_editor_find">Знайти й замінити</string>
+    <string name="text_editor_find_hint">Знайти</string>
+    <string name="text_editor_replace_hint">Замінити на</string>
+    <string name="text_editor_replace_all">Замінити все</string>
+    <string name="text_editor_match_case">Враховувати регістр</string>
+    <string name="text_editor_whole_word">Ціле слово</string>
+    <string name="text_editor_next_match">Наступний збіг</string>
+    <string name="text_editor_previous_match">Попередній збіг</string>
+    <string name="text_editor_no_match">Збігів немає</string>
+    <string name="text_editor_bad_expression">Недійсний вираз</string>
+    <string name="text_editor_go_to_line">Перейти до рядка</string>
+    <string name="text_editor_line">Рядок</string>
+    <string name="text_editor_line_numbers">Номери рядків</string>
+    <string name="text_editor_wrap">Перенесення рядків</string>
+    <string name="text_editor_text_size">Розмір тексту</string>
+    <string name="text_editor_indent">Збільшити відступ</string>
+    <string name="text_editor_outdent">Зменшити відступ</string>
+    <string name="text_editor_draft_lost">Незбережений текст цього вікна зник. Його збережено чи відкинуто в іншому вікні або не вдалося зберегти. Перевірте файл, перш ніж продовжити.</string>
+    <string name="text_editor_plain">Текст</string>
+    <string name="text_editor_formatted">Форматований текст</string>
+    <string name="text_editor_beside">Текст і його форматована версія поруч</string>
+    <string name="text_editor_italic">Курсив</string>
+    <string name="text_editor_quote">Цитата</string>
+    <string name="text_editor_rule">Роздільник</string>
+    <string name="text_editor_code_block">Блок коду</string>
+    <string name="text_editor_brackets">Дужки</string>
+    <string name="text_editor_comment">Коментар</string>
+    <string name="text_editor_signs">Символи</string>
+    <string name="text_editor_bigger">Більше</string>
+    <string name="text_editor_smaller">Менше</string>
+    <string name="text_editor_wrong">Тут щось не так</string>
+    <string name="text_editor_bracket_open">Для цієї дужки бракує закривальної</string>
+    <string name="text_editor_bracket_close">Ця дужка тут не на своєму місці</string>
+    <string name="text_editor_tag_open">Бракує закривального тегу &lt;/%1$s&gt;</string>
+    <string name="text_editor_tag_close">Для &lt;/%1$s&gt; немає початкового тегу</string>
+    <string name="text_editor_rows_more">Тут показано лише перші 2 000 рядків. Усі рядки доступні в розділі «Текст».</string>
+    <string name="text_editor_bold">Напівжирний</string>
+    <string name="text_editor_heading">Заголовок</string>
+    <string name="text_editor_list">Список</string>
+    <string name="text_editor_task">Завдання</string>
+    <string name="text_editor_link">Посилання</string>
+    <string name="text_editor_table">Таблиця</string>
+    <string name="text_editor_open_link">Відкрити це посилання?</string>
+    <string name="text_editor_draft_back">Ваші незбережені зміни відновлено</string>
+    <string name="text_editor_draft_ask">Для цього файла є незбережений текст, а сам файл міг відтоді змінитися. Незалежно від вашого вибору нічого не буде видалено. Текст доступний в Ordo Text у розділі «Не збережено».</string>
+    <string name="text_editor_draft_show">Показати незбережений текст</string>
+    <string name="text_editor_draft_file">Поточний файл</string>
+    <string name="text_editor_draft_more">Для цього файла є ще незбережені тексти. Вони доступні в Ordo Text у розділі «Не збережено».</string>
+    <string name="text_editor_draft_failed">Не вдалося надійно зберегти чернетку. Збережіть файл перед виходом.</string>
+    <string name="text_editor_draft_older">Не вдалося зберегти останні зміни. Це попередня версія вашого незбереженого тексту.</string>
+    <string name="text_editor_size_limit">Ordo Text зберігає тексти розміром до 1 МБ. Цей текст наближається до межі або перевищує її. Нічого не втрачено. Скоротіть текст або перенесіть його частину в інший файл.</string>
+    <string name="text_editor_draft_not_its">Належить іншому файлу</string>
+    <string name="text_editor_drafts_left">Інші тексти, щодо яких потрібне рішення: %1$d</string>
+    <string name="text_editor_draft_undeleted">Не вдалося видалити незбережений текст. Він залишається в розділі «Не збережено».</string>
+    <string name="text_home_notes">Нотатки</string>
+    <string name="text_home_code">Код</string>
+    <string name="text_home_code_contents">Код, дані та журнали</string>
+    <string name="text_open_ordo">Відкрити Ordo</string>
+    <string name="text_home_no_notes">Нотаток ще немає</string>
+    <string name="text_home_no_code">Немає коду, файлів даних чи журналів</string>
+    <string name="text_home_no_folders">Немає тек із текстами</string>
+    <string name="text_home_all">Усі</string>
+    <string name="text_home_all_texts">Усі тексти</string>
+    <string name="text_home_show_all">Показати все</string>
+    <string name="text_home_less">Показати менше</string>
+    <string name="text_home_descending">За спаданням</string>
+    <string name="text_home_folders">Теки</string>
+    <string name="text_home_edited">Нещодавно змінені</string>
+    <string name="text_home_line">Рядок %1$s</string>
+    <string name="text_home_access">Дозвольте доступ до сховища, щоб Ordo міг знайти ваші тексти.</string>
+    <string name="text_home_empty">На цьому пристрої ще немає текстів. Натисніть плюс, щоб написати текст.</string>
+    <string name="text_home_search_hint">Пошук за назвами й текстами</string>
+    <string name="text_home_new">Новий текст</string>
+    <string name="text_home_new_name">Нова нотатка</string>
+    <string name="text_home_discard_message">Незбережений текст буде втрачено. Сам файл залишиться без змін.</string>
+    <string name="navigation_text_subtitle">Нотатки й код</string>
+    <string name="launcher_text_summary">Окрема піктограма в списку застосунків для швидкого доступу до текстів</string>
+    <string name="settings_text_wrap_summary">Вимкнено: довгі рядки виходять за межі екрана</string>
+    <string name="settings_text_remember">Запам’ятовувати змінені тексти</string>
+    <string name="settings_text_remember_summary">Розділ «Нещодавно змінені» повертає вас до рядка, на якому ви зупинилися. Приховані файли та файли в сейфі тут не відображаються.</string>
+    <string name="file_job_reason_unsaved_text">В Ordo Text є незбережений текст, який належить або може належати цьому файлу. Збережіть або відкиньте його й повторіть спробу.</string>
+    <string name="text_editor_link_unseen">Посилання не відкрито: його адреса приховує, куди воно веде.</string>
+    <string name="text_editor_link_host">Веде на %1$s</string>
+    <string name="trash_undo_action">Скасувати</string>
+    <string name="video_settings_background">Фонове відтворення</string>
+    <string-array name="video_settings_background_entries">
+        <item>Вимкнено</item>
+        <item>Лише звук</item>
+    </string-array>
+    <string name="video_settings_pip">Картинка в картинці</string>
+    <string name="video_settings_pip_summary">Після переходу на головний екран відео продовжує відтворюватися в маленькому вікні</string>
+    <string name="video_settings_back_pip">Відтворення в маленькому вікні після натискання «Назад»</string>
+    <string name="video_settings_back_pip_summary">Після натискання «Назад» відео продовжує відтворюватися в маленькому вікні</string>
+    <string name="video_settings_back_pip_unsupported">Недоступно: пристрій не підтримує режим «Картинка в картинці»</string>
+    <string name="video_settings_back_pip_denied">Недоступно: режим «Картинка в картинці» для Ordo вимкнено в системних налаштуваннях</string>
+    <string name="video_background_channel">Відтворення відео</string>
+    <string name="video_player_pip">Картинка в картинці</string>
+    <string name="video_player_sleep_timer">Таймер сну</string>
+    <string name="video_sleep_off">Вимкнено</string>
+    <string name="video_sleep_minutes_format">%1$d хв</string>
+    <string name="video_sleep_end_of_video">Кінець відео</string>
+    <string name="video_sleep_remaining_format">Зупинка через %1$d хв</string>
+    <string name="video_sleep_remaining_end">Зупинка після завершення цього відео</string>
+    <string name="video_sleep_set_format">Відео зупиниться через %1$d хв.</string>
+    <string name="video_sleep_set_end">Відтворення зупиниться в кінці відео.</string>
+    <string name="video_sleep_cancelled">Таймер сну вимкнено.</string>
+    <string name="video_library_series">Серіали</string>
+    <string name="video_library_films">Фільми</string>
+    <string name="video_library_recent">Нещодавно додані</string>
+    <string name="video_library_season_format">Сезон %1$d</string>
+    <string name="video_library_episode_format">Епізод %1$d</string>
+    <string name="video_library_next_episode_format">Далі · С%1$d Е%2$d</string>
+    <string name="video_library_next_episode_description_format">Наступний епізод: сезон %1$d, епізод %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Переглянуті</string>
+    <string name="video_library_unwatched">Непереглянуті</string>
+    <string name="video_library_unwatched_only">Лише непереглянуті</string>
+    <string name="video_library_search">Пошук</string>
+    <string name="video_library_search_hint">Відео, теки, серіали</string>
+    <string name="video_library_results">Результати</string>
+    <string name="video_library_no_results">За вашим запитом відео не знайдено.</string>
+    <string name="video_library_no_unwatched">Ви вже все тут переглянули.</string>
+    <string name="video_library_select">Вибрати</string>
+    <string name="video_library_vault_title">Відео із сейфа</string>
+    <string name="video_library_deselect">Зняти виділення</string>
+    <string name="video_library_selected">Вибрані</string>
+    <string name="video_library_close_selection">Закрити режим вибору</string>
+    <string name="video_library_play_selection">Відтворити</string>
+    <string name="video_library_mark_watched">Позначити як переглянуті</string>
+    <string name="video_library_mark_unwatched">Позначити як непереглянуті</string>
+    <string name="video_library_share">Поширити</string>
+    <string name="video_library_trash">Перемістити до кошика</string>
+    <string name="video_library_delete">Видалити</string>
+    <string name="video_library_trash_message">Їх можна відновити з кошика Ordo.</string>
+    <string name="video_library_delete_message">Кошик вимкнено, тому скасувати видалення неможливо.</string>
+    <string name="video_look_also_started">Інші розпочаті відео</string>
+    <string name="video_look_lock">Заблокувати</string>
+    <string name="video_look_rotate">Повернути</string>
+    <string name="video_look_voices_summary">Підсилює голоси на тлі музики й шуму</string>
+    <string name="video_look_voices_state">Тепер голоси краще чути</string>
+    <string name="video_look_understand_summary">Підсилює голоси й приглушує гучні сцени. Субтитри теж допомагають.</string>
+    <string name="video_look_level_measured">Гучність фільму проаналізовано й вирівняно</string>
+    <string name="video_look_curve_hint">Натисніть і утримуйте точку, а потім перетягніть її вгору або вниз</string>
+    <string name="video_look_isolate_summary">Відокремлює голоси від музики й шуму на телефоні та приглушує інші звуки. Для фільмів, а не музики.</string>
+    <string name="video_network_buffering_format">Завантаження… %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">З’єднання перервано. Повторне підключення…</string>
+    <string name="video_network_error_unreachable">Сервер недоступний. Ordo повторить спробу, щойно відновиться з’єднання з мережею.</string>
+    <string name="video_network_error_missing">Цього відео більше немає на сервері.</string>
+    <string name="video_library_network">Мережа</string>
+    <string name="video_library_network_empty">У теках сервера, доданих до закладок, немає відео.</string>
+    <string name="video_cast_privacy">Ordo передає цьому телевізору відео, субтитри (за наявності) і назву. Лише цьому телевізору й лише під час відтворення.</string>
+    <string name="video_cast_no_screen">%1$s не має екрана. Виберіть телевізор.</string>
+    <string name="video_cast_format_unsupported">Телевізори не відтворюють відео у форматі %1$s. Підтримуються MP4, WebM і MKV.</string>
+    <string name="video_cast_error_format">Телевізор не може відтворити це відео. Спробуйте інший формат або перегляньте його тут.</string>
+    <string name="video_cast_error_lost">Втрачено з’єднання з %1$s. Відтворення відео тут призупинено.</string>
+    <string name="video_cast_watch_here">Дивитися на цьому телефоні</string>
+    <string name="video_cast_loading">Завантаження на телевізорі…</string>
+    <string name="video_cast_paused">Призупинено</string>
+    <string name="video_cast_subtitles">Субтитри</string>
+    <string name="video_cast_volume_format">Гучність %1$d %%</string>
+    <string name="video_cast_volume_down">Тихіше</string>
+    <string name="video_cast_volume_up">Гучніше</string>
+    <string name="video_cast_continues_here">%1$s Відтворення відео продовжується тут.</string>
+    <string name="video_settings_cat_picture">Зображення</string>
+    <string name="video_settings_frame_rate">Узгоджувати частоту оновлення з відео</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Вимкнено</item>
+        <item>Лише без видимих переривань</item>
+        <item>Завжди (екран може на мить потемніти)</item>
+    </string-array>
+    <string name="video_settings_picture">Покращення зображення</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Вимкнено</item>
+        <item>Збалансовано</item>
+        <item>Максимум</item>
+    </string-array>
+    <string name="video_settings_hdr">Відображення HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Автоматично</item>
+        <item>Вимкнено (Android перетворює HDR)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR для цього екрана (Ordo): виміряна пікова яскравість %2$s nits, цільова — %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR для цього екрана (Ordo): вимірювання пікової яскравості, цільова — %2$s nits</string>
+    <string name="video_signal_stages_hdr">Лише HDR → SDR (крива BT.2408, додаток 5, вимірювання пікової яскравості кожної сцени)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android перетворює на SDR: Ordo не встигав виконувати перетворення (%2$s ms на кадр, межа — %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Перетворення HDR на цьому пристрої надто повільне. Відео перетворює Android.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Покращення зображення</string>
+    <string name="video_picture_on">Покращення зображення ввімкнено</string>
+    <string name="video_picture_off">Покращення зображення вимкнено</string>
+    <string name="video_picture_on_idle_format">Покращення зображення ввімкнено, але не застосовується: %1$s</string>
+    <string name="video_picture_too_slow_notice">Покращення зображення призупинено: пристрій не встигає обробляти це відео.</string>
+    <string name="video_software_slow_notice">Це відео декодується програмно й може відтворюватися з ривками на цьому пристрої.</string>
+    <string name="video_picture_off_no_video">зображення ще немає</string>
+    <string name="video_picture_off_hdr">HDR-відео</string>
+    <string name="video_picture_off_drm">захищене відео</string>
+    <string name="video_picture_off_software">програмне декодування потребує всієї обчислювальної потужності</string>
+    <string name="video_picture_off_setting">вимкнено в налаштуваннях</string>
+    <string name="video_picture_off_switched">вимкнено</string>
+    <string name="video_picture_off_too_slow">пристрій не встигав обробляти відео</string>
+    <string name="video_picture_off_not_smaller">роздільна здатність відео не менша за роздільну здатність екрана</string>
+    <string name="video_picture_off_failed">графічний процесор не впорався з обробкою</string>
+    <string name="video_signal_title">Шлях сигналу</string>
+    <string name="video_signal_picture">Зображення</string>
+    <string name="video_signal_sound">Звук</string>
+    <string name="video_signal_decoder">Декодер</string>
+    <string name="video_signal_codec">Формат</string>
+    <string name="video_signal_resolution">Роздільна здатність</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Частота кадрів</string>
+    <string name="video_signal_enhancement">Покращення</string>
+    <string name="video_signal_dropped">Пропущені кадри</string>
+    <string name="video_signal_result">Результат</string>
+    <string name="video_signal_sound_stages">Етапи обробки звуку</string>
+    <string name="video_signal_output">Виведення</string>
+    <string name="video_signal_sample_rate">Частота дискретизації</string>
+    <string name="video_signal_channels">Канали</string>
+    <string name="video_signal_hardware_format">Апаратне · %1$s</string>
+    <string name="video_signal_software_format">Програмне, швидше розряджає батарею · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Програмне декодування (FFmpeg), бо чип не підтримує цей формат · %1$s</string>
+    <string name="video_signal_passthrough">Немає: потік передається на пристрій без змін</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, масштабування екраном</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s за допомогою Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, піксель у піксель</string>
+    <string name="video_signal_sdr">Ні (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, відображається безпосередньо на екрані</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android перетворює на SDR для цього екрана (тональне відображення)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · екран %2$s Hz · узгодження: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">невідомо · екран %1$s Hz · узгодження: %2$s</string>
+    <string name="video_signal_stages_balanced">Збільшення роздільної здатності (Lanczos 3), підвищення різкості (CAS), усунення смуг, дизеринг · збалансовано</string>
+    <string name="video_signal_stages_max">Збільшення роздільної здатності (Lanczos 3), підвищення різкості (CAS), усунення смуг, дизеринг · максимум</string>
+    <string name="video_signal_off_format">Вимкнено: %1$s</string>
+    <string name="video_signal_untouched">Без змін</string>
+    <string name="video_signal_changed_format">Змінено: %1$s</string>
+    <string name="video_signal_change_enhanced">покращення зображення</string>
+    <string name="video_signal_change_tone_mapped">HDR перетворено на SDR</string>
+    <string name="video_signal_change_stages">обробка звуку</string>
+    <string name="video_signal_change_speed">швидкість</string>
+    <string name="video_signal_change_resampled">змінено частоту дискретизації</string>
+    <string name="video_signal_change_downmixed">зменшено кількість каналів</string>
+    <string name="video_signal_change_spatialized">просторовий звук</string>
+    <string name="video_signal_none">Немає</string>
+    <string name="video_signal_speed_format">Швидкість %1$s, висоту тону збережено</string>
+    <string name="video_signal_rate_same_format">%1$s, без змін</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (перетворено)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → системний просторовий звук</string>
+    <string name="video_signal_device_speaker">Динамік телефона</string>
+    <string name="video_signal_device_wired">Дротові навушники</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-аудіо</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Інший пристрій</string>
+    <string name="video_signal_bit_perfect">побітова точність</string>
+    <string name="video_signal_offload">апаратне розвантаження (декодування в аудіочипі)</string>
+    <string name="video_signal_waiting">Очікування відтворення</string>
+    <string name="video_info_signal_path">Шлях сигналу</string>
+    <string name="video_settings_ambient_gamma">Адаптація гами до освітлення (експериментально)</string>
+    <string name="video_settings_ambient_gamma_summary">Підвищує яскравість середніх тонів у яскраво освітлених приміщеннях (ITU-R BT.2390). Діє лише під час покращення зображення</string>
+    <string name="video_signal_pacing">Рівномірність показу кадрів</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s на %2$s Hz: чергування %3$d:%4$d у %5$s кадрів, довгих — %6$s (очікується %7$s, кадрів: %8$d)</string>
+    <string name="video_signal_pacing_measuring">Вимірювання …</string>
+    <string name="video_signal_ambient">Освітлення приміщення</string>
+    <string name="video_signal_ambient_format">%1$s lx → гама %2$s (еталонна %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, діє лише під час покращення зображення</string>
+    <string name="video_picture_adjust_menu">Налаштувати зображення</string>
+    <string name="video_picture_adjust_title">Зображення</string>
+    <string name="video_picture_adjust_brightness">Яскравість</string>
+    <string name="video_picture_adjust_contrast">Контрастність</string>
+    <string name="video_picture_adjust_saturation">Насиченість</string>
+    <string name="video_picture_adjust_temperature">Колірна температура</string>
+    <string name="video_picture_adjust_sharpness">Різкість</string>
+    <string name="video_picture_adjust_less_format">Зменшити: %1$s</string>
+    <string name="video_picture_adjust_more_format">Збільшити: %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Скинути</string>
+    <string name="video_picture_adjust_unavailable">Недоступно для HDR або захищених відео.</string>
+    <string name="video_picture_adjust_not_remembered">Зміни діють зараз, але для цього відео не зберігаються.</string>
+    <string name="video_picture_deinterlace">Усунення черезрядкової розгортки</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Автоматично</item>
+        <item>Увімкнено</item>
+        <item>Вимкнено</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Це відео має черезрядкову розгортку. Автоматичний режим усуває її.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Це відео має повні кадри. Автоматичний режим залишає їх без змін.</string>
+    <string name="video_picture_deinterlace_detected_unknown">У файлі не вказано тип розгортки. Увімкніть цю функцію, якщо під час руху бачите смуги у вигляді гребінця.</string>
+    <string name="video_settings_upscaler">Збільшення роздільної здатності</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Стандартне (Lanczos)</item>
+        <item>Деталізація плюс: фільми</item>
+        <item>Деталізація плюс: мультфільми</item>
+        <item>Автоматично</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Деталізація плюс працює лише на пристрої при збільшенні від 1,5×. Якщо обробка надто повільна, вмикається Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 забезпечує чітке й швидке збільшення на будь-якому пристрої.</item>
+        <item>Невелика нейромережа відновлює дрібні деталі у фільмах і серіалах. Швидше розряджає акумулятор.</item>
+        <item>Нейромережа для чітких контурів і однорідних кольорів. Швидше розряджає акумулятор.</item>
+        <item>Автоматично вибирає режим для кожного відео: Деталізація плюс, якщо пристрій достатньо швидкий, режим для мультфільмів — для аніме, інакше Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Деталізацію плюс призупинено: пристрій не встигає обробляти це відео. Збільшення виконує Lanczos.</string>
+    <string name="video_signal_upscaler">Збільшення роздільної здатності</string>
+    <string name="video_signal_upscaler_detail_format">Деталізація плюс %1$s, потім Lanczos 3</string>
+    <string name="video_signal_upscaler_film">фільми (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">мультфільми (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Деталізація плюс від 1,5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Деталізація плюс працювала надто повільно на цьому пристрої)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Деталізація плюс потребує OpenGL ES 3 з текстурами з рухомою комою)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms у запасі</string>
+    <string name="video_signal_upscaler_auto_measuring">триває вимірювання часу</string>
+    <string name="video_signal_upscaler_auto_film_format">Автоматично: Деталізація плюс для фільмів, оскільки %1$s → %2$s і %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Автоматично: Деталізація плюс для мультфільмів, оскільки виявлено аніме, %1$s → %2$s і %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Автоматично: Деталізація плюс для фільмів, оскільки виявлено аніме, але нейромережа для мультфільмів надто повільна, %1$s → %2$s і %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Автоматично: Lanczos 3, поки у фоновому режимі вимірюється швидкість Деталізації плюс</string>
+    <string name="video_signal_upscaler_auto_slow_format">Автоматично: Lanczos 3, оскільки Деталізація плюс потребувала б %1$s ms (цільовий час %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Автоматично: Lanczos 3, оскільки Деталізація плюс працювала надто повільно</string>
+    <string name="video_signal_upscaler_auto_small_format">Автоматично: Lanczos 3, оскільки збільшення лише %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Автоматично: Lanczos 3 через HDR, захист від копіювання або вимкнене покращення зображення</string>
+    <string name="video_signal_upscaler_auto_unsupported">Автоматично: Lanczos 3, оскільки пристрій не підтримує OpenGL ES 3 з текстурами з рухомою комою</string>
+    <string name="video_meter_title">Вимірювання</string>
+    <string name="video_meter_off">Вимкнено. Торкніться, щоб почати вимірювання.</string>
+    <string name="video_meter_on">Триває вимірювання. Торкніться, щоб зупинити.</string>
+    <string name="video_meter_expanded">розгорнуто</string>
+    <string name="video_meter_collapsed">згорнуто</string>
+    <string name="video_meter_timer">Вимірювання часу</string>
+    <string name="video_meter_timer_gpu">Таймер GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Таймер CPU з glFinish (пристрій не має таймера GPU)</string>
+    <string name="video_meter_timer_none">Обробка зображення не виконується</string>
+    <string name="video_meter_gpu">Час GPU на кадр (середній · максимальний)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Деталізація плюс</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Покращення</string>
+    <string name="video_meter_no_gpu">Поки немає даних</string>
+    <string name="video_meter_dropped">Пропущені кадри від початку</string>
+    <string name="video_meter_headroom">Тепловий запас</string>
+    <string name="video_meter_headroom_format">%1$s (при 1.00 пристрій знижує продуктивність)</string>
+    <string name="video_meter_headroom_unknown">Потрібен Android 11</string>
+    <string name="video_meter_audio">Час обробки звуку на буфер (середній · максимальний)</string>
+    <string name="video_meter_audio_idle">За останню секунду буферів не було</string>
+    <string name="video_meter_underruns">Вичерпання звукового буфера</string>
+    <string name="video_meter_duration">Тривалість вимірювання</string>
+    <string name="video_meter_share">Поширити як CSV</string>
+    <string name="video_player_title">Відеопрогравач</string>
+    <string name="video_player_back">Назад</string>
+    <string name="video_player_play">Відтворити</string>
+    <string name="video_player_pause">Пауза</string>
+    <string name="video_player_rewind">На 10 секунд назад</string>
+    <string name="video_player_forward">На 10 секунд уперед</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Позиція</string>
+    <string name="video_player_progress_format">%1$s із %2$s</string>
+    <string name="video_player_show_remaining">Показати час до кінця</string>
+    <string name="video_player_show_elapsed">Показати час від початку</string>
+    <string name="video_player_show_controls">Показати елементи керування</string>
+    <string name="video_player_previous">Попереднє відео</string>
+    <string name="video_player_next">Наступне відео</string>
+    <string name="video_player_speed">Швидкість</string>
+    <string name="video_player_speed_title">Швидкість відтворення</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Формат зображення</string>
+    <string name="video_player_resize_fit">Умістити</string>
+    <string name="video_player_resize_fill">Заповнити</string>
+    <string name="video_player_resize_stretch">Розтягнути</string>
+    <string name="video_player_rotate">Повернути екран</string>
+    <string name="video_player_lock">Заблокувати керування</string>
+    <string name="video_player_locked">Заблоковано</string>
+    <string name="video_player_unlock">Розблокувати</string>
+    <string name="video_player_unlock_hint">Натисніть і утримуйте для розблокування</string>
+    <string name="video_player_resume_format">Продовжити з %1$s</string>
+    <string name="video_player_open_with">Відкрити в іншому застосунку</string>
+    <string name="video_player_file_info">Відомості про відео</string>
+    <string name="video_player_external_refused">Ordo відтворює лише відео, поширені з інших застосунків.</string>
+    <string name="video_player_error_format">Ordo не підтримує відтворення цього формату відео.</string>
+    <string name="video_player_error_damaged">Схоже, цей файл пошкоджений або неповний.</string>
+    <string name="video_player_error_read">Ordo не може прочитати цей файл.</string>
+    <string name="video_player_error">Не вдалося відтворити це відео.</string>
+    <string name="video_player_brightness_format">Яскравість %1$d %%</string>
+    <string name="video_player_volume_format">Гучність %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Повтор</string>
+    <string name="video_player_repeat_stop">Зупинити в кінці</string>
+    <string name="video_player_repeat_one">Повторювати це відео</string>
+    <string name="video_player_repeat_next">Автоматично відтворювати наступне</string>
+    <string name="video_player_watch_again">Переглянути ще раз</string>
+    <string name="video_player_error_device_format">Цей пристрій не підтримує відтворення відео у форматі %1$s.</string>
+    <string name="video_player_ten_bit_format">%1$s 10 біт</string>
+    <string name="video_player_audio_unsupported_format">Звукова доріжка %1$s не підтримується на цьому пристрої.</string>
+    <string name="video_player_audio_switched_format">Звукова доріжка %1$s не підтримується на цьому пристрої. Відтворюється інша доріжка.</string>
+    <string name="video_settings_cat_playback">Відтворення</string>
+    <string name="video_settings_cat_gestures">Жести</string>
+    <string name="video_settings_cat_sound">Звук</string>
+    <string name="video_settings_cat_library">Медіатека</string>
+    <string name="video_settings_cat_privacy">Конфіденційність</string>
+    <string name="video_settings_end">Наприкінці відео</string>
+    <string name="video_settings_resume">Продовження перегляду</string>
+    <string name="video_settings_speed">Типова швидкість</string>
+    <string name="video_settings_jump">Перемотування подвійним дотиком</string>
+    <string name="video_settings_resize">Формат зображення на початку відтворення</string>
+    <string name="video_settings_orientation">Орієнтація</string>
+    <string name="video_settings_keep_screen_on">Не вимикати екран</string>
+    <string name="video_settings_keep_screen_on_summary">Під час відтворення відео</string>
+    <string name="video_settings_g_brightness">Змінювати яскравість жестом</string>
+    <string name="video_settings_g_brightness_summary">Вгору та вниз у лівій половині екрана</string>
+    <string name="video_settings_g_volume">Змінювати гучність жестом</string>
+    <string name="video_settings_g_volume_summary">Вгору та вниз у правій половині екрана</string>
+    <string name="video_settings_g_seek">Перемотувати жестом</string>
+    <string name="video_settings_g_seek_summary">Проведіть пальцем убік. Перемотування — після відпускання.</string>
+    <string name="video_settings_g_double_tap">Перемотувати подвійним дотиком</string>
+    <string name="video_settings_g_double_tap_summary">Ліворуч — назад, праворуч — уперед</string>
+    <string name="video_settings_g_hold">Прискорювати відтворення утриманням</string>
+    <string name="video_settings_g_hold_summary">Швидше, поки ви тримаєте палець на зображенні</string>
+    <string name="video_settings_hold_speed">Швидкість під час утримання</string>
+    <string name="video_settings_remember_brightness">Запам’ятовувати яскравість</string>
+    <string name="video_settings_remember_brightness_summary">Наступне відео починається з яскравістю, яку ви востаннє встановили жестом</string>
+    <string name="video_settings_audio_language">Бажана мова звукової доріжки</string>
+    <string name="video_settings_sort">Сортувати за</string>
+    <string name="video_settings_view">Вигляд</string>
+    <string name="video_settings_show_continue">Показувати «Продовжити перегляд»</string>
+    <string name="video_settings_show_continue_summary">Угорі медіатеки</string>
+    <string name="video_settings_camera_names">Зрозумілі назви відео з камери</string>
+    <string name="video_settings_camera_names_summary">«VID_20261118_141941» відображається як дата й час</string>
+    <string name="video_settings_hidden_folders">Приховані теки</string>
+    <string name="video_settings_hidden_folders_none">Немає</string>
+    <string name="video_settings_clear_history">Очистити «Продовжити перегляд»</string>
+    <string name="video_settings_clear_history_summary">Видалити збережені позиції відтворення всіх відео</string>
+    <string name="video_settings_clear_history_confirm">Видалити збережені позиції відтворення всіх відео?</string>
+    <string name="video_settings_clear_history_action">Очистити</string>
+    <string name="video_settings_clear_history_done">Список «Продовжити перегляд» порожній.</string>
+    <string name="video_settings_no_history">Не запам’ятовувати позиції відтворення</string>
+    <string name="video_settings_no_history_summary">Відео завжди відтворюються з початку</string>
+    <string-array name="video_settings_end_entries">
+        <item>Зупинити в кінці</item>
+        <item>Повторювати це відео</item>
+        <item>Автоматично відтворювати наступне</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Запитувати</item>
+        <item>Завжди автоматично</item>
+        <item>Ніколи</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (звичайна)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 с</item>
+        <item>10 с</item>
+        <item>15 с</item>
+        <item>30 с</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Вмістити</item>
+        <item>Заповнити</item>
+        <item>Розтягнути</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>За відео</item>
+        <item>За системою</item>
+        <item>Завжди горизонтальна</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Мова пристрою</item>
+        <item>Оригінал</item>
+        <item>Німецька</item>
+        <item>Англійська</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Найновіші</item>
+        <item>Назва</item>
+        <item>Розмір</item>
+        <item>Тривалість</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Сітка</item>
+        <item>Список</item>
+    </string-array>
+    <string name="video_player_seek_back_n">На %1$d с назад</string>
+    <string name="video_player_seek_ahead_n">На %1$d с уперед</string>
+    <string name="video_info_title">Відомості про відео</string>
+    <string name="video_info_name">Назва</string>
+    <string name="video_info_file_name">Назва файла</string>
+    <string name="video_info_duration">Тривалість</string>
+    <string name="video_info_resolution">Роздільна здатність</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Відеокодек</string>
+    <string name="video_info_bitrate">Бітрейт</string>
+    <string name="video_info_audio">Звукові доріжки</string>
+    <string name="video_info_subtitles">Субтитри</string>
+    <string name="video_info_size">Розмір</string>
+    <string name="video_info_folder">Тека</string>
+    <string name="video_info_recorded">Дата запису</string>
+    <string name="video_info_yes">Так</string>
+    <string name="video_info_no">Ні</string>
+    <string name="video_info_none">Немає</string>
+    <string name="video_info_copied">Скопійовано</string>
+    <string name="video_info_not_playable">не відтворюється на цьому пристрої</string>
+    <string name="video_info_all_details">Усі відомості про файл</string>
+    <string name="video_library_continue">Продовжити перегляд</string>
+    <string name="video_library_all">Усі</string>
+    <string name="video_library_all_videos">Усі відео</string>
+    <string name="video_library_folders">Теки</string>
+    <string name="video_library_left_format">Залишилося %1$s</string>
+    <string name="video_library_empty">Відео поки не знайдено. Додайте їх до теки Movies, DCIM або Download, щоб вони з’явилися тут.</string>
+    <string name="video_library_access_message">Дозвольте доступ до сховища, щоб Ordo міг знайти ваші відео.</string>
+    <string name="video_more_button">Додаткові параметри</string>
+    <string name="video_more_title">Більше</string>
+    <string name="video_more_picture_sound">Зображення та звук</string>
+    <string name="video_more_playback">Відтворення</string>
+    <string name="video_more_file">Файл</string>
+    <string name="video_seek_chapters">Розділи</string>
+    <string name="video_seek_chapter_untitled">Розділ %1$d</string>
+    <string name="video_seek_chapter_current">Зараз відтворюється</string>
+    <string name="video_seek_frame_mode">Покадровий режим</string>
+    <string name="video_seek_frame_back">Попередній кадр</string>
+    <string name="video_seek_frame_ahead">Наступний кадр</string>
+    <string name="video_seek_frame_close">Вийти з покадрового режиму</string>
+    <string name="video_seek_frame_format">Кадр %1$d</string>
+    <string name="video_seek_ab_set_a">Задати початок повтору (A)</string>
+    <string name="video_seek_ab_set_b">Задати кінець повтору (B)</string>
+    <string name="video_seek_ab_clear">Завершити повтор A-B</string>
+    <string name="video_seek_ab_a_format">Точка A — %1$s. Тепер задайте B.</string>
+    <string name="video_seek_ab_looping_format">Повтор %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Повтор A-B завершено</string>
+    <string name="video_seek_ab_too_short">Задайте B трохи далі від A</string>
+    <string name="video_seek_snapshot">Зберегти кадр</string>
+    <string name="video_seek_snapshot_saved">Кадр збережено в Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Відкрити</string>
+    <string name="video_seek_snapshot_failed">Не вдалося зберегти кадр</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Масштаб %1$s. Торкніться, щоб скинути.</string>
+    <string name="video_sound_menu">Звук</string>
+    <string name="video_sound_own_settings">Лише для відео – звучання музики не зміниться</string>
+    <string name="video_sound_dialog">Чіткі діалоги</string>
+    <string name="video_sound_dialog_summary">Підсилює голоси відносно музики та шумів на 10 LU (Помірно) або 15 LU (Сильно)</string>
+    <string name="video_sound_dialog_light">Помірно · 10 LU</string>
+    <string name="video_sound_dialog_strong">Сильно · 15 LU</string>
+    <string name="video_sound_dialog_state">Голоси тепер на %1$s LU гучніші за решту звуків (раніше: %2$s LU)</string>
+    <string name="video_sound_understand">Краще чути діалоги</string>
+    <string name="video_sound_understand_summary">Одним дотиком підсилюйте голоси на 15 LU відносно решти звуків і вмикайте нічний режим. Також допоможуть субтитри.</string>
+    <string name="loudness_target_original">Оригінал · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">У дорозі · −16 LUFS</string>
+    <string name="video_sound_level_measured">Цільова гучність %1$s LUFS · гучність фільму %2$s LUFS</string>
+    <string name="video_sound_night">Нічний режим</string>
+    <string name="video_sound_night_summary">Приглушує гучні сцени та підсилює тихі голоси</string>
+    <string name="video_sound_bass_summary">Більше низьких частот для малих динаміків</string>
+    <string name="video_sound_surround_format">Мікшування Ordo: звук %1$s адаптується для двох динаміків зі збереженням чіткості голосів</string>
+    <string name="video_sound_spatial_held_back_format">Мікшування Ordo: коли ввімкнено чіткі діалоги, нічний режим або моно, звук %1$s обробляє Ordo замість системного просторового аудіо</string>
+    <string name="video_sound_spatial_format">Системне просторове аудіо: звук %1$s передається до Android без змін</string>
+    <string name="video_sound_level">Вирівнювання гучності</string>
+    <string name="video_sound_level_summary">Один раз вимірює гучність кожного фільму у фоновому режимі, щоб усі фільми відтворювалися з однаковою гучністю.</string>
+    <string name="video_audio_track_menu">Звукова доріжка</string>
+    <string name="video_audio_track_title">Звукова доріжка</string>
+    <string name="video_audio_track_unknown_language">Доріжка %1$d</string>
+    <string name="video_audio_track_channels">Каналів: %1$d</string>
+    <string name="video_audio_track_unplayable">не відтворюється на цьому пристрої</string>
+    <string name="video_audio_track_none">У цьому відео немає звукової доріжки.</string>
+    <string name="video_audio_sync">Синхронізація звуку</string>
+    <string name="video_audio_sync_summary">Якщо рух губ і голос не збігаються, зміщуйте звук із кроком 50 мс. Ordo запам’ятовує зміщення для кожного пристрою виведення звуку, наприклад Bluetooth-навушників.</string>
+    <string name="video_audio_sync_zero">Синхронно (0 мс)</string>
+    <string name="video_audio_sync_later">Звук на %1$d мс пізніше</string>
+    <string name="video_audio_sync_earlier">Звук на %1$d мс раніше</string>
+    <string name="video_audio_sync_earlier_button">Звук раніше</string>
+    <string name="video_audio_sync_later_button">Звук пізніше</string>
+    <string name="video_audio_sync_device">Застосовується до: %1$s</string>
+    <string name="video_audio_sync_speaker">динамік пристрою</string>
+    <string name="video_audio_sync_unknown_device">цей пристрій виведення звуку</string>
+    <string name="video_audio_sync_reset">Скинути</string>
+    <string name="video_sound_balance_left_button">Гучніше зліва</string>
+    <string name="video_sound_balance_right_button">Гучніше справа</string>
+    <string name="video_signal_stage_downmix">Мікшування Ordo у стерео</string>
+    <string name="video_sound_isolate">Ізоляція діалогів плюс</string>
+    <string name="video_sound_isolate_summary">Модель обробки мовлення на пристрої відокремлює голоси від музики й ефектів і приглушує решту звуків на 9\u00A0дБ. Для фільмів, а не музики.</string>
+    <string name="video_sound_isolate_downloading">Завантаження моделі … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Не вдалося завантажити модель. Перевірте з’єднання та спробуйте ще раз.</string>
+    <string name="video_sound_isolate_idle">Працює лише зі звуком 48 кГц. Цей фільм відтворюється без змін.</string>
+    <string name="video_sound_isolate_note">Типово вимкнено. Під час першого ввімкнення Ordo запитає дозвіл на одноразове завантаження моделі з GitHub (8\u00A0МБ, DeepFilterNet3, MIT або Apache 2.0). Далі модель працює без інтернету.</string>
+    <string name="video_sound_isolate_confirm_title">Завантажити модель обробки мовлення?</string>
+    <string name="video_sound_isolate_confirm_message">Для функції «Ізоляція діалогів плюс» потрібна модель DeepFilterNet3 (8\u00A0МБ, MIT або Apache 2.0). Ordo завантажує її з GitHub один раз, після чого вона працює на цьому пристрої без інтернету. Сумісна з функцією «Чіткі діалоги».</string>
+    <string name="video_sound_isolate_confirm_load">Завантажити</string>
+    <string name="video_subtitles_title">Субтитри</string>
+    <string name="video_subtitles_off">Вимкнено</string>
+    <string name="video_subtitles_load">Завантажити субтитри…</string>
+    <string name="video_subtitles_forced">примусові</string>
+    <string name="video_subtitles_track_format">Доріжка %1$d</string>
+    <string name="video_subtitles_delay">Затримка</string>
+    <string name="video_subtitles_earlier_format">Показувати на %1$s раніше</string>
+    <string name="video_subtitles_later_format">Показувати на %1$s пізніше</string>
+    <string name="video_subtitles_delay_text_only">Зсув доступний лише для текстових субтитрів.</string>
+    <string name="video_subtitles_charset">Кодування символів</string>
+    <string name="video_subtitles_charset_auto_format">Автоматично (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Західноєвропейське (Windows-1252)</item>
+        <item>Західноєвропейське (ISO-8859-15)</item>
+        <item>Центральноєвропейське (Windows-1250)</item>
+        <item>Кирилиця (Windows-1251)</item>
+        <item>Грецьке (Windows-1253)</item>
+        <item>Турецьке (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Розмір</string>
+    <string name="video_subtitles_size_smaller">Менші</string>
+    <string name="video_subtitles_size_larger">Більші</string>
+    <string name="video_subtitles_style">Стиль субтитрів</string>
+    <string name="video_subtitles_style_system">Як у системі</string>
+    <string name="video_subtitles_style_system_summary">Налаштування субтитрів Android (Спеціальні можливості › Субтитри)</string>
+    <string name="video_subtitles_style_file">Стилі з файла</string>
+    <string name="video_subtitles_style_file_summary">Файли ASS і SSA зберігають власні кольори, шрифти й розміри</string>
+    <string name="video_subtitles_style_reset">Скинути стиль</string>
+    <string name="video_subtitles_preview_text">Вітання з Кельна –\nось так виглядають субтитри.</string>
+    <string name="video_subtitles_preview_description">Перегляд субтитрів на світлому й темному зображеннях</string>
+    <string name="video_subtitles_font">Шрифт</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Стандартний</item>
+        <item>Середньої насиченості</item>
+        <item>Вузький</item>
+        <item>Із засічками</item>
+    </string-array>
+    <string name="video_subtitles_position">Висота</string>
+    <string name="video_subtitles_position_summary">Відстань від нижнього краю зображення</string>
+    <string name="video_subtitles_position_lower">Нижче</string>
+    <string name="video_subtitles_position_higher">Вище</string>
+    <string name="video_subtitles_background">Оформлення країв</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Контур</item>
+        <item>Тінь</item>
+        <item>Прямокутне тло</item>
+    </string-array>
+    <string name="video_subtitles_color">Колір</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Білий</item>
+        <item>Жовтий</item>
+        <item>Блакитний</item>
+        <item>Зелений</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Ця доріжка складається із зображень, тому зміна розміру й кольору на неї не впливає.</string>
+    <string name="video_subtitles_not_subtitle">Це не файл субтитрів (SRT, VTT, ASS, SSA або TTML).</string>
+    <string name="video_subtitles_read_error">Не вдалося прочитати субтитри.</string>
+    <string name="video_subtitles_too_large">Файл субтитрів завеликий.</string>
+    <string name="video_settings_cat_subtitles">Субтитри</string>
+    <string name="video_settings_subtitle_language">Бажана мова субтитрів</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Мова пристрою</item>
+        <item>Німецька</item>
+        <item>Англійська</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Автоматично вмикати субтитри</string>
+    <string name="video_settings_subtitles_auto_summary">Якщо звукова доріжка іншою мовою, Ordo вмикає субтитри вашою мовою з файла поруч із відео, а за його відсутності — із вбудованої доріжки.</string>
+    <string name="video_settings_subtitle_reading">Допомога з читанням</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Вимкнено</item>
+        <item>Звичайна (17 символів за секунду)</item>
+        <item>Повільна (13 символів за секунду)</item>
+        <item>Швидка (20 символів за секунду)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Ненадовго сповільнювати відео, якщо субтитри надто швидкі</string>
+    <string name="video_settings_subtitle_slow_down_summary">Поки рядок субтитрів потребує більшої швидкості читання, ніж задано, відео відтворюється зі швидкістю 0,9×. Висота тону не змінюється.</string>
+    <string name="video_settings_subtitle_sounds">Показувати описи звуків</string>
+    <string name="video_settings_subtitle_sounds_summary">Позначки на кшталт [МУЗИКА] або (ГРЮКАЮТЬ ДВЕРІ) у файлах субтитрів</string>
+    <string name="video_settings_subtitle_speaker_colors">Виділяти імена мовців кольором</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Кожне ім’я мовця, наприклад АННА:, має свій колір — жовтий, блакитний або зелений</string>
+</resources>

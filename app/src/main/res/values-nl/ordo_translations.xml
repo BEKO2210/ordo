@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">door %1$s</string>
+    <string name="about_developer_role">Ontwikkelaar · GitHub</string>
+    <string name="ai_open">Geef Ordo een opdracht</string>
+    <string name="ai_title">Wat moet Ordo doen?</string>
+    <string name="ai_subtitle">Typ of spreek een opdracht in. Ordo laat je alles zien voordat er iets verandert.</string>
+    <string name="ai_hint">Bijv. MP3s from Download to Music</string>
+    <string name="ai_send">Versturen</string>
+    <string-array name="ai_thinking">
+        <item>Je opdracht lezen…</item>
+        <item>Stappen plannen…</item>
+        <item>Bijna klaar…</item>
+    </string-array>
+    <string name="ai_finding_files">Bestanden zoeken…</string>
+    <string name="ai_action_move">Verplaatsen</string>
+    <string name="ai_action_copy">Kopiëren</string>
+    <string name="ai_action_delete">Naar prullenbak</string>
+    <string name="ai_action_organize">Ordenen</string>
+    <string name="ai_route_from_to">Van %1$s naar %2$s</string>
+    <string name="ai_route_from">Uit %1$s</string>
+    <string name="ai_route_by_type">%1$s op type in mappen sorteren</string>
+    <string name="ai_route_by_month">%1$s per maand in mappen sorteren</string>
+    <string name="ai_internal_storage">Interne opslag</string>
+    <string name="ai_note_trash">Gaat naar de prullenbak en kan binnen %d dagen worden hersteld.</string>
+    <string name="ai_note_trash_never">Gaat naar de prullenbak en blijft daar tot je die leegt.</string>
+    <string name="ai_note_new_folder">De map “%s” wordt aangemaakt.</string>
+    <string name="ai_edit">Wijzigen</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Naam bevat “%s”</string>
+    <string name="ai_filter_larger">Groter dan %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Alleen extra kopieën (het origineel blijft behouden)</string>
+    <string name="ai_large_delete_text">Uit %1$s, in totaal %2$s. Je gaat veel verwijderen. Controleer of dit de bedoeling is.</string>
+    <string name="ai_kind_audio">Audio</string>
+    <string name="ai_kind_video">Video’s</string>
+    <string name="ai_kind_image">Afbeeldingen</string>
+    <string name="ai_kind_document">Documenten</string>
+    <string name="ai_kind_archive">Archieven</string>
+    <string name="ai_kind_other">Overig</string>
+    <string name="ai_ask_source">Welke map bedoel je?</string>
+    <string name="ai_ask_destination">Waar moeten de bestanden naartoe?</string>
+    <string name="ai_ask_text">Kies een map of voeg die toe aan je opdracht.</string>
+    <string name="ai_refused_unsupported_title">Dat kan Ordo nog niet</string>
+    <string name="ai_refused_unsupported_text">Ordo kan bestanden verplaatsen, kopiëren, ordenen en in de prullenbak zetten.</string>
+    <string name="ai_refused_delete_title">Even voor de zekerheid</string>
+    <string name="ai_refused_delete_text">Wil je bestanden verwijderen? Geef dat dan expliciet aan, bijv. “Delete …”.</string>
+    <string name="ai_refused_protected_title">Deze map is beveiligd</string>
+    <string name="ai_refused_protected_text">Systeemmappen, verborgen mappen en je camerafoto’s blijven onaangeroerd. Noem de camera expliciet als je die bedoelt.</string>
+    <string name="ai_refused_trash_off_title">De prullenbak staat uit</string>
+    <string name="ai_refused_trash_off_text">Ordo verwijdert bestanden alleen via de prullenbak. Zet die eerst aan in de instellingen.</string>
+    <string name="ai_no_files_title">Geen overeenkomende bestanden</string>
+    <string name="ai_no_files_text">Geen enkel bestand in %s komt overeen met je opdracht.</string>
+    <string name="ai_undo">Ongedaan maken</string>
+    <string name="ai_setup_title">Ordo AI instellen</string>
+    <string name="ai_setup_subtitle">Geef opdrachten in je eigen woorden. Ordo maakt er een plan van dat je eerst bevestigt.</string>
+    <string name="ai_setup_privacy">Werkt volledig op je telefoon. Je bestanden en opdrachten verlaten je apparaat nooit.</string>
+    <string name="ai_check_ram">Geheugen: %1$s (%2$s nodig)</string>
+    <string name="ai_check_space">Vrije opslagruimte: %1$s (%2$s nodig)</string>
+    <string name="ai_needs_more_memory">Je apparaat heeft %1$s werkgeheugen (RAM), maar er is minstens %2$s nodig.</string>
+    <string name="ai_needs_instead">Ook zonder AI kun je in Ordo bestanden zoeken, sorteren en opruimen.</string>
+    <string name="ai_needs_free_memory">Er is nu maar %1$s werkgeheugen vrij. De AI heeft ongeveer %2$s nodig. Sluit andere apps en probeer het opnieuw.</string>
+    <string name="ai_check_device_ok">64-bits processor</string>
+    <string name="ai_check_device_bad">64-bits processor nodig</string>
+    <string name="ai_check_device_old">Nieuwere processor nodig</string>
+    <string name="ai_setup_download">AI downloaden via wifi (%s)</string>
+    <string name="ai_setup_not_enough">Ordo AI werkt niet op deze telefoon</string>
+    <string name="ai_setup_retry">Opnieuw downloaden</string>
+    <string name="ai_download_progress">%1$s van %2$s · %3$d %% · gaat door op de achtergrond</string>
+    <string name="ai_download_paused">Gepauzeerd – wachten op verbinding</string>
+    <string name="ai_download_failed">De download is gestopt. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="ai_verifying">Download controleren…</string>
+    <string name="ai_verify_failed">De download was beschadigd en is verwijderd. Probeer het opnieuw.</string>
+    <string name="ai_ready">Klaar. Geef je eerste opdracht.</string>
+    <string name="ai_starting">AI opstarten…</string>
+    <string name="ai_start_failed_title">De AI kon niet starten</string>
+    <string name="ai_start_failed_text">Sluit andere apps om geheugen vrij te maken en probeer het opnieuw.</string>
+    <string name="ai_retry">Opnieuw proberen</string>
+    <string name="ai_phase_download">Stap 2 van 3 · Downloaden</string>
+    <string name="ai_phase_verify">Stap 3 van 3 · Veiligheidscontrole</string>
+    <string name="ai_phase_ready">Klaar</string>
+    <string name="ai_download_progress_rate">%1$s van %2$s · %3$s/s · nog %4$s</string>
+    <string name="ai_download_starting">Verbinden…</string>
+    <string name="ai_running">Ordo voert het plan uit…</string>
+    <string name="ai_interrupted_title">Laatste opdracht onderbroken</string>
+    <string name="ai_interrupted_text">Sommige bestanden zijn mogelijk al verplaatst of gekopieerd. Controleer de mappen voordat je opnieuw een opdracht uitvoert.</string>
+    <string name="ai_ask_which">Meerdere mappen hebben deze naam. Welke bedoel je?</string>
+    <string name="ai_check_passed">voldaan</string>
+    <string name="ai_check_failed">niet voldaan</string>
+    <string name="ai_download_no_space">Onvoldoende vrije ruimte. Maak ruimte vrij en probeer het opnieuw.</string>
+    <string name="ai_download_waiting_wifi">Wachten op wifi</string>
+    <string name="ai_mobile_data">Downloaden via mobiele data</string>
+    <string name="ai_remove_title">AI-model verwijderen</string>
+    <string name="ai_remove_text">Hiermee maak je %s vrij. Je kunt het altijd opnieuw downloaden.</string>
+    <string name="ai_remove_confirm">Verwijderen</string>
+    <string name="ai_removed">AI-model verwijderd</string>
+    <string name="ai_show_files">Bestanden</string>
+    <string name="ai_show_extension">%s-bestanden</string>
+    <string name="ai_show_larger">groter dan %1$d %2$s</string>
+    <string name="ai_show_today">van vandaag</string>
+    <string name="ai_show_named">met de naam ‘%s’</string>
+    <string name="ai_show_word">met ‘%s’</string>
+    <string name="ai_show_in">in %s</string>
+    <string name="ai_show_largest_first">grootste eerst</string>
+    <string name="ai_show_newest_first">nieuwste eerst</string>
+    <string name="ai_show_text_note">Ordo doorzoekt PDF- en Office-bestanden voorlopig alleen op naam.</string>
+    <string name="ai_show_capped">Er zijn veel bestanden. Ordo is voortijdig gestopt en toont slechts een deel van de resultaten.</string>
+    <string name="ai_hint_title">Dat kan Ordo nog niet weten</string>
+    <string name="ai_hint_opened">Ik kan niet zien wanneer je een bestand voor het laatst hebt geopend. Ik kan wel bestanden tonen die al een maand niet zijn gewijzigd.</string>
+    <string name="ai_hint_opened_action">Ongewijzigde bestanden tonen</string>
+    <string name="ai_hint_work">Ik weet niet welke bestanden voor je werk zijn. Noem een woord uit de naam of tekst, zoals de bedrijfsnaam.</string>
+    <string name="ai_hint_conversation">Ik onthoud eerdere opdrachten nog niet. Geef precies aan welke bestanden je bedoelt.</string>
+    <string name="ai_hint_searched">Ik houd geen zoekgeschiedenis bij. Noem een woord uit de bestandsnaam.</string>
+    <string name="ai_hint_habit">Ik leer je gewoontes nog niet kennen. Geef aan hoe ik moet sorteren, bijvoorbeeld op type of maand.</string>
+    <string name="ai_hint_dismiss">Tik om een nieuwe opdracht te schrijven</string>
+    <string name="ai_filter_word">Bevat ‘%s’</string>
+    <string name="ai_filter_today">Vandaag gewijzigd</string>
+    <string name="ai_net_ask_title">Even een vraag</string>
+    <string name="ai_net_ask_refine">Pas je opdracht hierboven aan en verstuur die opnieuw.</string>
+    <string name="ai_net_ask_model">Welke bestanden bedoel je? Geef bijvoorbeeld de map of een periode aan.</string>
+    <string name="ai_net_ask_no_source">Welke map moet ik gebruiken? Geef die aan, bijvoorbeeld ‘from Download’.</string>
+    <string name="ai_net_ask_no_dest">Waar moeten de bestanden naartoe? Geef de map aan, bijvoorbeeld ‘to Documents’.</string>
+    <string name="ai_net_ask_ambiguous_folder">Meerdere mappen komen overeen: %1$s. Welke bedoel je?</string>
+    <string name="ai_net_ask_unknown_folder">Ik kan geen map vinden met de naam ‘%1$s’. Hoe heet die precies?</string>
+    <string name="ai_net_ask_uncovered">Wat bedoel je met ‘%1$s’? Staat het in de bestandsnaam, zeg dan ‘with %1$s in the name’.</string>
+    <string name="ai_net_ask_no_reading">Ik vind geen bestanden die overeenkomen met ‘%1$s’. Staat het in de bestandsnaam? Geef anders de map of een periode aan.</string>
+    <string name="ai_net_ask_without">Doorgaan zonder %1$s</string>
+    <string name="ai_net_left_out">Ik heb %1$s weggelaten. Controleer de bestanden.</string>
+    <string name="ai_net_ask_exception">Moeten sommige bestanden blijven zoals ze zijn? Ik begrijp dat alleen met ‘except’, bijvoorbeeld ‘Delete all PDFs in Download except Invoice’.</string>
+    <string name="ai_net_ask_vague_time">Wat bedoel je precies met ‘%1$s’? Wees specifieker, bijvoorbeeld ‘older than a year’.</string>
+    <string name="ai_net_ask_vague_size">Hoe groot is ‘%1$s’ voor jou? Bijvoorbeeld ‘larger than 100 MB’.</string>
+    <string name="ai_net_refuse_memory">Ik onthoud eerdere opdrachten of zoekopdrachten niet. Geef precies aan welke bestanden je bedoelt.</string>
+    <string name="ai_net_refuse_archive">Ik kan bestanden nog niet in- of uitpakken.</string>
+    <string name="ai_net_refuse_convert">Ik kan bestanden niet omzetten of samenvoegen.</string>
+    <string name="ai_net_refuse_rename">Ik kan de naam nog niet via een opdracht wijzigen. Houd het bestand ingedrukt en kies ‘Naam wijzigen’.</string>
+    <string name="ai_net_refuse_share">Ik kan bestanden niet via een opdracht delen of versturen. Houd het bestand ingedrukt en kies ‘Delen’.</string>
+    <string name="ai_net_refuse_open">Ik kan bestanden niet via een opdracht openen, afspelen of afdrukken. Ik kan je het bestand wel tonen. Tik er dan op.</string>
+    <string name="ai_net_refuse_restore">Ik kan bestanden niet via een opdracht terugzetten. Alles wat je hebt verwijderd staat in de prullenbak. Daar kun je het terugzetten.</string>
+    <string name="ai_net_refuse_edit">Ik kan bestanden niet bewerken.</string>
+    <string name="ai_show_between">%1$s t/m %2$s</string>
+    <string name="ai_show_since">sinds %1$s</string>
+    <string name="ai_show_until">tot %1$s</string>
+    <string name="ai_show_min_size">vanaf %1$s</string>
+    <string name="ai_show_max_size">tot %1$s</string>
+    <string name="ai_show_terms">met “%1$s”</string>
+    <string name="ai_show_without">zonder %1$s</string>
+    <string name="ai_show_oldest_first">oudste eerst</string>
+    <string name="ai_show_smallest_first">kleinste eerst</string>
+    <string name="ai_download_not_published">De uitbreiding voor AI-opdrachten is nog niet beschikbaar. Die komt met een latere update.</string>
+    <string name="ai_net_none">Ordo kan bestanden zoeken, tonen, verplaatsen, kopiëren, ordenen en in de prullenbak zetten.</string>
+    <string name="ai_net_quoted">“%1$s”</string>
+    <string name="ai_net_dropped">Ik vond niets waarin %1$s samen voorkomen, dus ik heb alleen gezocht naar %2$s.</string>
+    <string name="ai_net_dropped_all">Ik vond niets voor %1$s, dus ik toon alle overige resultaten die overeenkomen.</string>
+    <string name="ai_net_count_warning">Je zei %1$d, maar ik vond er %2$d. Controleer de lijst goed.</string>
+    <string name="ai_net_and">" en "</string>
+    <string name="analysis_usage_title">Opslag</string>
+    <string name="analysis_usage_subtitle">%1$s van %2$s</string>
+    <string name="analysis_usage_center_label">in gebruik</string>
+    <string name="analysis_kind_image">Afbeeldingen</string>
+    <string name="analysis_kind_audio">Audio</string>
+    <string name="analysis_kind_document">Documenten</string>
+    <string name="analysis_kind_video">Video’s</string>
+    <string name="analysis_kind_apps">APK-bestanden</string>
+    <string name="analysis_kind_other">Overige bestanden</string>
+    <string name="analysis_kind_system">Systeem- en appgegevens</string>
+    <string name="analysis_kind_free">Vrij</string>
+    <string name="analysis_cleanup_title">Ruimte vrijmaken</string>
+    <string name="analysis_cleanup_headline">%s veilig vrij te maken</string>
+    <string name="analysis_cleanup_none">Niets om op te ruimen. Alles netjes!</string>
+    <string name="analysis_cleanup_duplicates">Dubbele bestanden</string>
+    <string name="analysis_cleanup_large">Grote bestanden</string>
+    <string name="analysis_cleanup_old">Al 6 maanden ongewijzigd</string>
+    <string name="analysis_cleanup_apks">APK-bestanden</string>
+    <string name="analysis_cleanup_trash">Prullenbak</string>
+    <string name="analysis_cleanup_thumbnails">Miniaturencache</string>
+    <string name="analysis_cleanup_thumbnails_hint">Je galerij maakt ze zo nodig opnieuw aan</string>
+    <string name="analysis_cleanup_system_trash">Android-prullenbak</string>
+    <string name="analysis_cleanup_system_trash_hint">Verwijderd in andere apps. Android leegt deze na 30 dagen</string>
+    <string name="analysis_cleanup_empty_folders">Lege mappen</string>
+    <string name="analysis_view">Bekijken</string>
+    <string name="analysis_suggestions_title">Suggesties</string>
+    <string name="analysis_suggestion_old_downloads">Downloads ouder dan 6 maanden</string>
+    <string name="analysis_suggestion_download_apks">APK-bestanden in “Download”</string>
+    <string name="analysis_preview">Voorbeeld</string>
+    <string name="analysis_treemap_title">Gebruik van je opslagruimte</string>
+    <string name="analysis_treemap_subtitle">Grootste mappen – tik op een map om deze te openen</string>
+    <string name="analysis_growth_title">Nieuw per maand</string>
+    <string name="analysis_growth_subtitle">Gemiddeld %1$s per maand · %2$s deze maand</string>
+    <string name="analysis_kind_mine">Je bestanden</string>
+    <string name="analysis_cleanup_safe_none">Controleer deze bestanden voordat je ze verwijdert.</string>
+    <string name="analysis_cleanup_review">Het bekijken waard</string>
+    <string name="analysis_folder_apps">Appbestanden (%s)</string>
+    <string name="analysis_folder_hidden">%s (verborgen)</string>
+    <string name="analysis_usage_mine_hint">Foto’s, video’s, muziek, downloads: alles wat je zelf bewaart</string>
+    <string name="analysis_usage_system_hint">Android zelf, je apps en hun gegevens</string>
+    <string name="analysis_usage_free_hint">Ruimte voor nieuwe foto’s, apps en updates</string>
+    <string name="analysis_open_folder">Openen in bestandslijst</string>
+    <string name="analysis_share_of_files">%s van je bestanden</string>
+    <string name="analysis_share_of_folder">%1$s van %2$s</string>
+    <string name="analysis_files_subtitle">Tik op de ring voor details of op een rij voor de bestanden</string>
+    <string name="analysis_scan_walking">Opslag scannen</string>
+    <string name="analysis_scan_comparing">Dubbele bestanden zoeken</string>
+    <string name="analysis_chart_show_each">Apart tonen</string>
+    <string name="analysis_chart_all_types">Alle typen</string>
+    <string name="analysis_tile_loose">Losse bestanden</string>
+    <string name="analysis_tile_direct">Bestanden in %s</string>
+    <string name="analysis_map_hint">Tik op een tegel voor details</string>
+    <string name="cast_title">Afspelen op tv</string>
+    <string name="cast_searching">Tv’s en speakers zoeken op dit wifi-netwerk…</string>
+    <string name="cast_none_found">Nog geen tv gevonden. Je telefoon en tv moeten met hetzelfde wifi-netwerk verbonden zijn.</string>
+    <string name="cast_this_phone">Deze telefoon</string>
+    <string name="cast_this_phone_summary">Speelt hier af</string>
+    <string name="cast_connecting">Verbinden…</string>
+    <string name="cast_playing_here">Speelt nu af</string>
+    <string name="cast_stop">Casten stoppen</string>
+    <string name="cast_chip">Speelt af op %1$s</string>
+    <string name="cast_chip_connecting">Verbinden met %1$s…</string>
+    <string name="cast_privacy">Ordo stuurt het nummer dat je afspeelt naar deze tv, samen met de hoesafbeelding (indien beschikbaar) en de titel (of de bestandsnaam als er geen titel is). Ook de artiest, het album en het tracknummer worden meegestuurd als die in het bestand staan. Alleen naar deze tv en alleen tijdens het afspelen.</string>
+    <string name="cast_effects_note">Geluidseffecten werken alleen op deze telefoon.</string>
+    <string name="cast_error_connect">Kan %1$s niet bereiken.</string>
+    <string name="cast_error_identity">%1$s kon niet aantonen dat het een echt Cast-apparaat is. Ordo heeft daarom geen verbinding gemaakt.</string>
+    <string name="cast_changed_title">Is dit echt %1$s?</string>
+    <string name="cast_changed_message">%1$s wordt herkend als een ander apparaat dan de vorige keer. Maak alleen verbinding als je het hebt vervangen of gereset.</string>
+    <string name="cast_changed_connect">Toch verbinden</string>
+    <string name="cast_unfamiliar">Ander apparaat dan voorheen</string>
+    <string name="cast_error_lost">De verbinding met %1$s is verbroken. Je muziek is hier gepauzeerd.</string>
+    <string name="music_recently_added">Recent toegevoegd</string>
+    <string name="music_playing_from">Uit “%1$s”</string>
+    <string name="music_play_on">Afspelen op</string>
+    <string name="music_output_system">Hoofdtelefoon, Bluetooth, luidspreker</string>
+    <string name="music_curve_hint">Houd een punt even ingedrukt en versleep het</string>
+    <string name="music_tone_voices">Stemmen</string>
+    <string name="page_settings_appearance">Kleuren, donkere modus, taal</string>
+    <string name="page_settings_launcher_icons">App-pictogrammen en hun kleuren</string>
+    <string name="page_settings_storage">Locaties en bladwijzers</string>
+    <string name="page_settings_trash">Hoelang verwijderde bestanden bewaard blijven</string>
+    <string name="page_form_address">Adres</string>
+    <string name="page_form_host">Serveradres</string>
+    <string name="page_form_sign_in_with">Inloggen met</string>
+    <string name="page_form_login">Inloggen</string>
+    <string name="page_form_more">Meer</string>
+    <string name="page_form_connect">Verbinden</string>
+    <string name="page_form_save_unchecked">Opslaan zonder controle</string>
+    <string name="page_storages_hint">Alles wat Ordo kan openen: je apparaat, SD-kaarten en servers, zoals je NAS thuis.</string>
+    <string name="page_bookmarks_hint">Mappen die je vaak nodig hebt, zoals Facturen. Ze verschijnen in het zijmenu.</string>
+    <string name="text_editor_unsaved">Niet opgeslagen</string>
+    <string name="settings_pictures_start">Beginnen met</string>
+    <string name="settings_pictures_start_last">Zoals je het achterliet</string>
+    <string name="settings_pictures_size">Afbeeldingsgrootte</string>
+    <string name="settings_pictures_size_small">Klein</string>
+    <string name="settings_pictures_size_normal">Normaal</string>
+    <string name="settings_pictures_size_large">Groot</string>
+    <string name="settings_pictures_hidden">Verborgen albums</string>
+    <string name="settings_pictures_hide">Albums verbergen</string>
+    <string name="settings_pictures_hidden_none">Alle albums zijn zichtbaar</string>
+    <string name="settings_pictures_hidden_count">Verborgen: %1$d</string>
+    <string name="settings_pictures_show_again">Tik om het album weer te tonen</string>
+    <string name="settings_pictures_hide_hint">Aangevinkte albums verdwijnen uit de tijdlijn en albumlijst. Er wordt niets verwijderd: via de zoekfunctie, bestandsbeheer en andere apps kun je de afbeeldingen nog steeds vinden.</string>
+    <string name="gallery_all_hidden">Alle albums zijn verborgen. Je kunt ze weer zichtbaar maken in de instellingen.</string>
+    <string name="settings_pictures_export">Geëxporteerde kopieën</string>
+    <string name="settings_pictures_strip_on">De kopie bevat geen locatie- of cameragegevens</string>
+    <string name="settings_pictures_strip_off">De kopie behoudt locatie- en cameragegevens</string>
+    <string name="headphones_title">Hoofdtelefoon</string>
+    <string name="headphones_entry_summary">Uit · virtueel surroundgeluid, vol geluid op laag volume, hoofdtelefooncorrectie</string>
+    <string name="headphones_open">Hoofdtelefooninstellingen openen</string>
+    <string name="headphones_virtual_surround">Virtueel surroundgeluid</string>
+    <string name="headphones_virtual_surround_summary">5.1- en 7.1-geluid klinkt alsof er luidsprekers om je heen staan in plaats van in je hoofd. Alleen met een hoofdtelefoon en als Android nog geen ruimtelijke audio toepast. Bij muziek vanaf het volgende nummer.</string>
+    <string name="headphones_virtual_surround_format">Virtueel surroundgeluid: %1$s-geluid klinkt alsof er luidsprekers om je heen staan</string>
+    <string name="headphones_calibration_title">Hoe hard klinkt je hoofdtelefoon?</string>
+    <string name="headphones_calibration_summary">Stemt “Vol geluid op laag volume” af op je hoofdtelefoon. Kies “Harder” als je hoofdtelefoon al bij een laag volume hard klinkt.</string>
+    <string name="headphones_calibration_quieter">Zachter</string>
+    <string name="headphones_calibration_normal">Normaal</string>
+    <string name="headphones_calibration_louder">Harder</string>
+    <string name="headphones_correction_title">Hoofdtelefooncorrectie</string>
+    <string name="headphones_correction_summary">Brengt het geluid van je model in balans op basis van AutoEq-metingen. Werkt alleen met een aangesloten hoofdtelefoon.</string>
+    <string name="headphones_correction_search">Zoek een model, bijv. HD 650</string>
+    <string name="headphones_correction_off">Correctie uitschakelen</string>
+    <string name="headphones_correction_state">Correctie: %1$s</string>
+    <string name="headphones_correction_source">Gemeten door %1$s</string>
+    <string name="headphones_correction_selected">%1$s, geselecteerd</string>
+    <string name="headphones_correction_none">Geen model gevonden</string>
+    <string name="headphones_correction_more">%1$d van %2$d zichtbaar. Typ verder om gerichter te zoeken.</string>
+    <string name="headphones_correction_count">%1$d modellen</string>
+    <string name="home_storage_open">Openen</string>
+    <string name="home_storage_analyze">Analyseren</string>
+    <string name="image_editor_title">Afbeelding bewerken</string>
+    <string name="image_editor_crop">Bijsnijden en draaien</string>
+    <string name="image_editor_crop_tool">Bijsnijden</string>
+    <string name="image_editor_light">Licht</string>
+    <string name="image_editor_color">Kleur</string>
+    <string name="image_editor_heal">Retoucheren</string>
+    <string name="image_editor_heal_description">Veeg over een plekje om het te verwijderen</string>
+    <string name="image_editor_heal_limit_reached">Je kunt maximaal 64 plekjes retoucheren.</string>
+    <string name="image_editor_curves">Curven</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Filters</string>
+    <string name="image_editor_strength">Sterkte</string>
+    <string name="image_editor_import_lut">Importeren</string>
+    <string name="image_editor_lut_import_error">Dit .cube-filter kon niet worden geïmporteerd.</string>
+    <string name="image_editor_brush_point_budget_reached">Je kunt hier geen penseelstreken meer toevoegen.</string>
+    <string name="image_editor_look_warm">Warm</string>
+    <string name="image_editor_look_cool">Koel</string>
+    <string name="image_editor_look_faded">Verbleekt</string>
+    <string name="image_editor_look_contrast">Contrast+</string>
+    <string name="image_editor_look_mono">Zwart-wit</string>
+    <string name="image_editor_look_film">Film</string>
+    <string name="image_editor_look_none">Geen</string>
+    <string name="image_editor_save_look">Filter opslaan</string>
+    <string name="image_editor_look_name">Naam</string>
+    <string name="image_editor_look_saved">Filter opgeslagen</string>
+    <string name="image_editor_look_save_error">Het filter kon niet worden opgeslagen.</string>
+    <string name="image_editor_look_options">Naam wijzigen of verwijderen</string>
+    <string name="image_editor_look_delete_confirm">Filter ‘%1$s’ verwijderen?</string>
+    <string name="image_editor_exposure">Belichting</string>
+    <string name="image_editor_contrast">Contrast</string>
+    <string name="image_editor_levels">Niveaus</string>
+    <string name="image_editor_temperature">Temperatuur</string>
+    <string name="image_editor_tint">Tint</string>
+    <string name="image_editor_saturation">Verzadiging</string>
+    <string name="image_editor_vibrance">Levendigheid</string>
+    <string name="image_editor_hue">Kleurtoon</string>
+    <string name="image_editor_lightness">Lichtheid</string>
+    <string name="image_editor_straighten">Rechtzetten</string>
+    <string name="image_editor_rotate">90° draaien</string>
+    <string name="image_editor_flip">Spiegelen</string>
+    <string name="image_editor_free">Vrij</string>
+    <string name="image_editor_original">Origineel</string>
+    <string name="image_editor_compare">Voor en na vergelijken</string>
+    <string name="image_editor_edited">Bewerkt</string>
+    <string name="image_editor_undo">Ongedaan maken</string>
+    <string name="image_editor_redo">Opnieuw uitvoeren</string>
+    <string name="image_editor_reset_all">Alles resetten</string>
+    <string name="image_editor_panel_bottom">Paneel onderaan</string>
+    <string name="image_editor_tools">Gereedschappen</string>
+    <string name="image_editor_export_copy">Kopie exporteren</string>
+    <string name="image_editor_leave_title">Wijzigingen opslaan?</string>
+    <string name="image_editor_cancel">Annuleren</string>
+    <string name="image_editor_open">Openen</string>
+    <string name="image_editor_exporting">Afbeelding exporteren</string>
+    <string name="image_export_format">Bestandsformaat</string>
+    <string name="image_export_auto">Automatisch (PNG voor PNG-bestanden en transparante afbeeldingen, anders JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Afmetingen</string>
+    <string name="image_export_original_size">Originele afmetingen</string>
+    <string name="image_export_long_edge_4096">Lange zijde 4096 px</string>
+    <string name="image_export_long_edge_2048">Lange zijde 2048 px</string>
+    <string name="image_export_long_edge_1080">Lange zijde 1080 px</string>
+    <string name="image_export_strip_metadata">Locatie- en cameragegevens verwijderen</string>
+    <string name="image_editor_exported">Kopie geëxporteerd</string>
+    <string name="image_editor_error">De afbeelding kon niet worden bewerkt.</string>
+    <string name="image_editor_source_missing">De afbeelding bestaat niet meer. Je wijzigingen blijven zichtbaar in de editor, maar kunnen niet worden opgeslagen.</string>
+    <string name="image_editor_decrease">%1$s verlagen</string>
+    <string name="image_editor_increase">%1$s verhogen</string>
+    <string name="image_editor_hsl_range">Kleurtoonbereik bij %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Sommige opgeslagen bewerkingen kunnen niet worden weergegeven.</string>
+    <string name="image_recipe_copy">Instellingen kopiëren</string>
+    <string name="image_recipe_paste">Instellingen plakken</string>
+    <string name="image_recipe_include_crop_rotation">Uitsnede en rotatie toepassen</string>
+    <string name="image_recipe_export_copies">Ook als kopieën exporteren</string>
+    <string name="image_recipe_paste_dialog_title">Instellingen plakken</string>
+    <string name="image_recipe_copied">Instellingen gekopieerd</string>
+    <string name="image_recipe_copy_error">Instellingen kopiëren mislukt</string>
+    <string name="image_recipe_batch_progress_title">Afbeeldingsinstellingen toepassen</string>
+    <string name="image_recipe_batch_progress_format">%1$d van %2$d afbeeldingen</string>
+    <string name="image_recipe_batch_result_title">Afbeeldingsinstellingen toegepast</string>
+    <string name="image_recipe_batch_result_summary">%1$d voltooid, %2$d overgeslagen, %3$d mislukt</string>
+    <string name="image_recipe_read_error">Afbeelding kan niet worden gelezen</string>
+    <string name="image_recipe_decode_error">Afbeelding kan niet worden geopend</string>
+    <string name="image_recipe_saved_unreadable">De opgeslagen bewerking kan niet worden gelezen</string>
+    <string name="image_editor_draft_unreadable">Sommige niet-opgeslagen wijzigingen konden niet worden hersteld.</string>
+    <string name="image_recipe_export_failed">Instellingen toegepast, kopie niet geëxporteerd: %1$s</string>
+    <string name="image_editor_highlights">Hooglichten</string>
+    <string name="image_editor_shadows">Schaduwen</string>
+    <string name="image_editor_whites">Witte tinten</string>
+    <string name="image_editor_blacks">Zwarte tinten</string>
+    <string name="image_editor_effects">Effecten</string>
+    <string name="image_editor_vignette">Vignet</string>
+    <string name="image_editor_grain">Korrel</string>
+    <string name="image_editor_sharpen">Verscherpen</string>
+    <string name="image_editor_vignette_midpoint">Middelpunt</string>
+    <string name="image_editor_vignette_feather">Zachte overgang</string>
+    <string name="image_editor_grain_size">Korrelgrootte</string>
+    <string name="image_editor_sharpen_radius">Straal</string>
+    <string name="image_editor_sharpen_masking">Maskeren</string>
+    <string name="image_editor_detail">Detail</string>
+    <string name="image_editor_noise_luminance">Ruis verminderen</string>
+    <string name="image_editor_noise_color">Kleurruis verminderen</string>
+    <string name="image_editor_grading">Kleurcorrectie</string>
+    <string name="image_editor_midtones">Middentonen</string>
+    <string name="image_editor_grading_balance">Balans</string>
+    <string name="image_editor_grading_blend">Overvloeiing</string>
+    <string name="image_editor_clarity">Lokaal contrast</string>
+    <string name="image_editor_texture">Textuur</string>
+    <string name="image_editor_dehaze">Nevel verwijderen</string>
+    <string name="image_editor_whole_picture">Hele afbeelding</string>
+    <string name="image_editor_layer_opacity">Dekking</string>
+    <string name="image_editor_layer_hide">Verbergen</string>
+    <string name="image_editor_layer_show">Tonen</string>
+    <string name="image_editor_layer_hidden">Verborgen</string>
+    <string name="image_editor_layer_up">Omhoog</string>
+    <string name="image_editor_layer_down">Omlaag</string>
+    <string name="image_editor_auto">Auto</string>
+    <string name="image_editor_histogram">Histogram</string>
+    <string name="image_editor_highlights_clipped">Uitgebeten hooglichten: %1$s</string>
+    <string name="image_editor_shadows_clipped">Dichtgelopen schaduwen: %1$s</string>
+    <string name="image_viewer_share_which">Welke versie wil je delen?</string>
+    <string name="image_viewer_share_preparing">Bewerkte afbeelding voorbereiden</string>
+    <string name="image_viewer_share_edited_error">De bewerkte afbeelding kon niet worden gedeeld.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">Tik om te selecteren</string>
+    <string name="image_editor_ai_subject">Onderwerp zoeken</string>
+    <string name="image_editor_ai_erase">Object verwijderen</string>
+    <string name="image_editor_ai_upscale">Vergroten ×4</string>
+    <string name="image_editor_ai_tap_hint">Tik op wat je wilt behouden. Elke tik breidt de selectie uit.</string>
+    <string name="image_editor_ai_subject_hint">Herkent het belangrijkste onderwerp van de afbeelding.</string>
+    <string name="image_editor_ai_quick_instead">Hier wordt de snelle versie gebruikt.</string>
+    <string name="image_editor_ai_erase_hint">Teken over wat je wilt verwijderen.</string>
+    <string name="image_editor_ai_quality">Beste kwaliteit</string>
+    <string name="image_editor_ai_upscale_hint">Vergroot de afbeelding 4×, tot 32 megapixels.</string>
+    <string name="image_editor_ai_save_cutout">Uitsnijden</string>
+    <string name="image_editor_ai_clear">Wissen</string>
+    <string name="image_editor_ai_erase_run">Verwijderen</string>
+    <string name="image_editor_ai_upscale_run">Vergroten</string>
+    <string name="image_editor_ai_saving_cutout">Uitsnijden</string>
+    <string name="image_editor_ai_failed">De AI-bewerking is mislukt. Je afbeelding is ongewijzigd.</string>
+    <string name="image_editor_object_removed">Object verwijderd</string>
+    <string name="image_editor_background_removed">Achtergrond verwijderd</string>
+    <string name="image_editor_cut_out">Onderwerp uitgesneden</string>
+    <string name="image_editor_enlarged">Afbeelding vergroot</string>
+    <string name="image_editor_save_new_picture">Slaat een nieuwe afbeelding op. Het origineel blijft ongewijzigd.</string>
+    <string name="image_editor_picture_saved">Opgeslagen als nieuwe afbeelding. Je origineel blijft ongewijzigd.</string>
+    <string name="image_editor_selection_empty">Nog niets geselecteerd</string>
+    <string name="image_editor_selection_ready">Gebied geselecteerd</string>
+    <string name="image_editor_ai_erasing">Object verwijderen</string>
+    <string name="image_editor_ai_upscaling">Vergroten</string>
+    <string name="image_editor_ai_unsupported">Voor deze AI-functies heb je een 64-bits apparaat nodig.</string>
+    <string name="image_editor_ai_download">Downloaden (%1$s)</string>
+    <string name="image_editor_ai_download_text">Het model (%1$s) wordt eenmalig gedownload en werkt daarna op dit apparaat. Je afbeelding verlaat je apparaat nooit.</string>
+    <string name="image_editor_ai_download_progress">%1$s van %2$s</string>
+    <string name="image_editor_ai_download_not_found">Het model is momenteel niet beschikbaar. Probeer het later opnieuw.</string>
+    <string name="image_editor_ai_remove_models">AI-modellen verwijderen (%1$s)</string>
+    <string name="image_viewer_details">Details</string>
+    <string name="image_viewer_details_lens">Lens</string>
+    <string name="image_viewer_details_exposure">Belichting</string>
+    <string name="image_viewer_details_show_on_map">Tonen op kaart</string>
+    <string name="image_export_too_large">De afbeelding is te groot om op het oorspronkelijke formaat te exporteren. Kies een kleiner formaat.</string>
+    <string name="image_editor_ai_studio">AI-tools</string>
+    <string name="image_editor_ai_studio_text">Alles gebeurt op je apparaat</string>
+    <string name="image_editor_ai_card_cutout">Achtergrond verwijderen</string>
+    <string name="image_editor_ai_card_cutout_text">Alleen het onderwerp blijft over</string>
+    <string name="image_editor_ai_card_erase_text">Teken eroverheen</string>
+    <string name="image_editor_ai_card_upscale_text">Meer pixels, meer detail</string>
+    <string name="image_editor_ai_card_auto">Automatisch verbeteren</string>
+    <string name="image_editor_ai_card_auto_text">Licht en contrast</string>
+    <string name="image_editor_ai_card_heal_text">Eén tik is genoeg</string>
+    <string name="image_editor_ai_card_download">Downloadt eenmalig %1$s</string>
+    <string name="image_editor_reset_value">Waarde resetten</string>
+    <string name="image_editor_ai_card_tap">Uitsnijden</string>
+    <string name="image_editor_ai_mobile_data">Downloaden via mobiele data</string>
+    <string name="image_editor_ai_card_tap_text">Tik op wat je wilt behouden</string>
+    <string name="image_editor_show_clipping">Detailverlies tonen</string>
+    <string name="image_editor_crop_corner_top_left">Linkerbovenhoek van het uitsnijkader</string>
+    <string name="image_editor_crop_corner_top_right">Rechterbovenhoek van het uitsnijkader</string>
+    <string name="image_editor_crop_corner_bottom_right">Rechteronderhoek van het uitsnijkader</string>
+    <string name="image_editor_crop_corner_bottom_left">Linkeronderhoek van het uitsnijkader</string>
+    <string name="image_editor_crop_edge_top">Bovenrand van het uitsnijkader</string>
+    <string name="image_editor_crop_edge_right">Rechterrand van het uitsnijkader</string>
+    <string name="image_editor_crop_edge_bottom">Onderrand van het uitsnijkader</string>
+    <string name="image_editor_crop_edge_left">Linkerrand van het uitsnijkader</string>
+    <string name="image_editor_crop_move">Uitsnijkader verplaatsen</string>
+    <string name="image_editor_before">Voor</string>
+    <string name="image_editor_after">Na</string>
+    <string name="image_editor_hue_red">Rood</string>
+    <string name="image_editor_hue_orange">Oranje</string>
+    <string name="image_editor_hue_lime">Limoengroen</string>
+    <string name="image_editor_hue_green">Groen</string>
+    <string name="image_editor_hue_cyan">Cyaan</string>
+    <string name="image_editor_hue_blue">Blauw</string>
+    <string name="image_editor_hue_violet">Violet</string>
+    <string name="image_editor_hue_pink">Roze</string>
+    <string name="image_editor_tool_filter">Filters</string>
+    <string name="image_editor_tool_spots">Vlekjes verwijderen</string>
+    <string name="image_editor_tool_part">Een deel bewerken</string>
+    <string name="image_editor_tool_colors">Kleuren</string>
+    <string name="image_editor_tool_tint">Kleurtint</string>
+    <string name="image_editor_hint_erase">Teken over wat weg moet</string>
+    <string name="image_editor_hint_tap">Tik op wat moet blijven</string>
+    <string name="image_editor_hint_heal">Tik op een vlekje</string>
+    <string name="image_editor_hint_curves">Sleep de lijn omhoog voor lichter en omlaag voor donkerder</string>
+    <string name="image_editor_hint_area">Sleep om te verplaatsen of versleep een punt om de grootte aan te passen</string>
+    <string name="image_editor_hint_area_brush">Teken over het deel dat je wilt aanpassen</string>
+    <string name="image_editor_ai_quality_slow">Beste kwaliteit (duurt langer)</string>
+    <string name="image_editor_ai_finding">Onderwerp zoeken …</string>
+    <string name="image_editor_area_title">Welk deel wil je aanpassen?</string>
+    <string name="image_editor_area_gradient">Verloop</string>
+    <string name="image_editor_area_gradient_example">bijv. de lucht</string>
+    <string name="image_editor_area_circle">Cirkel</string>
+    <string name="image_editor_area_circle_example">bijv. een gezicht</string>
+    <string name="image_editor_area_brush_example">zelf inkleuren</string>
+    <string name="image_editor_area_more">Een ander gebied</string>
+    <string name="image_editor_area_show">Gebied tonen</string>
+    <string name="image_editor_channel_all">Alle</string>
+    <string name="image_editor_turn">Draaien</string>
+    <string name="image_editor_save_copy">Kopie opslaan</string>
+    <string name="legal_title">Juridische informatie &amp; privacy</string>
+    <string name="legal_imprint_title">Juridische informatie</string>
+    <string name="legal_privacy_title">Privacybeleid</string>
+    <string-array name="legal_imprint_titles">
+        <item>Aanbieder (§ 5 DDG, Duitsland)</item>
+        <item>Contact</item>
+        <item>Verantwoordelijke voor de inhoud</item>
+        <item>Open source en aansprakelijkheid</item>
+        <item>Geschillenbeslechting</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nDuitsland</item>
+        <item>E-mail: belkis.aslani@gmail.com\nTelefoon: +49 176 81462526</item>
+        <item>Belkis Aslani, op bovenstaand adres.</item>
+        <item>Ordo is gratis en open source. De app valt onder de GNU General Public License, versie 3 of hoger. Voor zover wettelijk toegestaan wordt de app zonder garantie aangeboden.\n\nBroncode: https://github.com/BEKO2210/ordo\n\nOrdo is gebaseerd op ‘Material Files’ van Hai Zhang.</item>
+        <item>Ik neem niet deel aan geschillenbeslechtingsprocedures bij een geschillencommissie voor consumenten en ben daartoe ook niet verplicht.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>In het kort</item>
+        <item>Verwerkingsverantwoordelijke</item>
+        <item>Machtigingen</item>
+        <item>Gegevens op je apparaat</item>
+        <item>Kluis</item>
+        <item>Back-up</item>
+        <item>Je eigen servers</item>
+        <item>AI-opdrachten</item>
+        <item>Google Play</item>
+        <item>Website</item>
+        <item>Contact via e-mail</item>
+        <item>Je rechten</item>
+        <item>Laatst bijgewerkt</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo bevat geen advertenties, tracking of gebruiksanalyses en stuurt je bestanden niet naar mij. Je bestanden blijven op je apparaat, tenzij je een bestand op een tv afspeelt, het naar een door jou ingestelde server stuurt of de ingebouwde FTP-server ingeschakeld laat. Ordo maakt niet uit zichzelf verbinding met een netwerk. De app doet dat alleen op jouw verzoek: met een door jou ingestelde server; via de ingebouwde FTP-server zolang je die aan laat staan, zodat een ander apparaat op je netwerk bestanden kan ophalen; wanneer je computers op je wifi zoekt, door elk adres op je thuisnetwerk te vragen of er een gedeelde map beschikbaar is; wanneer je ‘Afspelen op tv’ opent, door een tv op je wifi te zoeken en pas nadat je er een hebt gekozen, het nummer of de video, de hoes of ondertitels en de titel naar die tv te sturen (bij een nummer ook de artiest, het album en het tracknummer als die in het bestand staan; als het bestand geen titel heeft, wordt de bestandsnaam als titel gebruikt; geen andere bestanden). De bestandsoverdracht is niet versleuteld en blijft binnen je thuisnetwerk. Als je AI-opdrachten instelt, wordt het taalmodel eenmalig gedownload. Als je in de videospeler bij ‘Spraakisolatie plus’ op ‘Laden’ tikt, wordt ook eenmalig een klein spraakmodel gedownload. Bij die download worden ook de verbindingsgegevens meegestuurd die Android toevoegt, waaronder de Android-versie en het telefoonmodel. De server ziet je IP-adres. Als je tikt om de app te beoordelen, te delen of feedback te sturen, opent Ordo de appwinkel, het deelmenu of een GitHub-pagina. De feedback bevat alvast de appversie, het merk en model van je telefoon en de Android-versie, maar geen bestandsnamen. Als je bij een foto of video met locatiegegevens op ‘Adres tonen’ tikt, vraagt Ordo dit op bij de adresservice van je apparaat.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nDuitsland\nE-mail: belkis.aslani@gmail.com</item>
+        <item>Ordo vraagt alleen om machtigingen die een bestandsbeheerder nodig heeft:\n\n• Toegang tot alle bestanden: bestanden tonen, kopiëren, verplaatsen, hernoemen en verwijderen.\n• Geïnstalleerde apps bekijken: het appoverzicht tonen en bestanden openen met de juiste app.\n• Apps installeren en verwijderen: alleen als je dit vanuit Ordo start.\n• Internet en wifi-status: voor door jou ingestelde servers, de ingebouwde FTP-server, het zoeken naar computers op je wifi, afspelen op tv, de eenmalige download van het AI-model en het optionele spraakmodel in de videospeler.\n• Meldingen en achtergrondservice: langdurige taken blijven actief en tonen hun voortgang. Dezelfde soort service laat muziek doorspelen, laat het geluid van een video doorgaan als je de video verlaat en houdt de FTP-server actief.\n• Audio-instellingen: om muziek ongewijzigd naar een USB-audioapparaat te sturen.\n• Vingerafdruk of schermvergrendeling: Android voert de controle uit. Ordo krijgt alleen te horen of die is geslaagd.\n• Snelkoppelingen: alleen als je er een aan je startscherm toevoegt.</item>
+        <item>Ordo bewaart gegevens alleen op je apparaat: je instellingen, bladwijzers en de inloggegevens van servers die je hebt ingesteld. Verwijderde bestanden blijven meestal 30 dagen in de map ‘.OrdoTrash’ op dezelfde opslag staan.\n\nOrdo stuurt deze gegevens niet naar mij of iemand anders. Ordo is uitgesloten van de Android-back-up: instellingen, inloggegevens en de kluis worden nooit naar je Google-account of bij een overdracht naar een nieuwe telefoon overgezet.\n\nAls je Ordo verwijdert, wist Android de appgegevens op je apparaat.\n\nBij de eigenschappen van een foto of video met locatiegegevens toont Ordo eerst alleen de coördinaten. Pas als je op ‘Adres tonen’ tikt, zoekt Ordo het adres op. Ordo vraagt dit dan aan de adresservice van je apparaat, die de coördinaten meestal naar Google stuurt. Ordo zelf bewaart of verstuurt ze niet.</item>
+        <item>Ordo versleutelt bestanden in de kluis met AES-256 en bewaart ze in de beveiligde opslag van de app. De sleutel blijft in de keystore van je apparaat en verlaat die nooit.\n\nAls je een bestand naar de kluis verplaatst, onthoudt Ordo de oorspronkelijke locatie in versleutelde vorm totdat alle sporen buiten de kluis zijn verwijderd: afspeelgeschiedenis, vermeldingen in afspeellijsten en voorvertoningen in de cache. Als de app ondertussen wordt gesloten, gaat deze bij de volgende start verder.\n\nBelangrijk: als je Ordo verwijdert of de appgegevens wist, gaan de bestanden in de kluis verloren. Haal ze er eerst uit of maak een back-up.</item>
+        <item>Een back-up is een ZIP-bestand op de locatie die je kiest, bijvoorbeeld op een USB-stick. Als je wilt, versleutelt Ordo de back-up met je wachtwoord (AES-256). Ordo bewaart het wachtwoord niet.\n\nAls je cloudopslag zoals Google Drive kiest, draagt de app van die aanbieder het bestand over. Het privacybeleid van die aanbieder is van toepassing.</item>
+        <item>Als je een server instelt (FTP, SFTP, SMB of WebDAV), maakt Ordo rechtstreeks verbinding. De beheerder van de server ziet je IP-adres en de bestanden die je overdraagt. FTP, een WebDAV-server die je als onversleuteld webadres invoert en SMB kunnen zonder versleuteling werken. Er zijn geen andere partijen bij betrokken.\n\nDe ingebouwde FTP-server is alleen actief zolang je die ingeschakeld laat. Zolang de server actief is, kan een ander apparaat op je netwerk bestanden ophalen. Die overdracht is niet versleuteld.\n\nAls je computers op je wifi zoekt, vraagt Ordo elk adres op je thuisnetwerk of er een gedeelde map beschikbaar is. Bij die zoekactie worden geen bestanden verstuurd. Er wordt niets naar mij gestuurd.\n\nAls je ‘Afspelen op tv’ opent, zoekt Ordo naar een tv op je wifi zonder meteen verbinding te maken. Nadat je een tv hebt gekozen, ontvangt die tv het nummer of de video die je afspeelt, de hoes of ondertitels en de titel. Bij een nummer ontvangt de tv ook de artiest, het album en het tracknummer als die in het bestand staan. Als het bestand geen titel heeft, wordt de bestandsnaam als titel gebruikt. Ordo verstuurt geen andere bestanden en stuurt deze gegevens alleen naar die tv, zolang je iets afspeelt. Als je het volume aanpast, ontvangt de tv die wijziging ook. De bestandsoverdracht blijft binnen je thuisnetwerk en is niet versleuteld. Hiervan wordt niets naar mij gestuurd.</item>
+        <item>AI-opdrachten staan uit totdat je ze instelt. Ordo vraagt de downloadservice van Android dan eenmalig om het taalmodel Qwen3.5-4B (ongeveer 2,6 GB) of, op telefoons met minder geheugen, het kleinere Qwen3.5-2B met Ordo’s eigen training (ongeveer 1,2 GB) te downloaden van Hugging Face (Hugging Face, Inc., VS). Hugging Face ziet je IP-adres om het bestand te leveren (art. 6 lid 1 onder f AVG): https://huggingface.co/privacy\n\nOrdo geeft zelf aan welk bestand moet worden gedownload, de downloadtitel ‘Ordo KI’, of mobiele data zijn toegestaan en in welke map op je apparaat het bestand moet komen. Ordo voegt geen bestandsnamen, opdrachten of accountgegevens van jou toe. De downloadservice van Android voegt eigen verbindingsgegevens toe. Ordo bepaalt die niet. Daarna werkt de AI alleen op je apparaat. Je opdrachten en bestandsnamen verlaten je apparaat nooit. Je kunt het model op elk moment via het AI-paneel verwijderen.\n\nDe AI-tool in de afbeeldingseditor werkt op dezelfde manier en staat ook uit totdat je die gebruikt: elk model wordt eenmalig gedownload uit Ordo’s eigen modelrepository op Hugging Face, wanneer je dat onderdeel van de tool voor het eerst gebruikt en de download bevestigt. Je afbeeldingen worden nooit geüpload. De modellen werken alleen op je apparaat. Je kunt ze op elk moment via de AI-tool verwijderen.\n\n‘Spraakisolatie plus’ in de videospeler staat uit totdat je op ‘Laden’ tikt en bevestigt. Ordo downloadt dan eenmalig een klein spraakmodel (ongeveer 8 MB) van GitHub (GitHub, Inc., VS). GitHub ziet je IP-adres om het bestand te leveren (art. 6 lid 1 onder f AVG): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo vraagt dat specifieke bestand op. De app voegt geen bestandsnamen, opdrachten of accountgegevens van jou toe. Android voegt de gebruikelijke verbindingsgegevens toe, waaronder de Android-versie en het telefoonmodel. GitHub kan het verzoek doorsturen en Ordo volgt die doorverwijzing. Welke server vervolgens antwoordt, is niet gemeten. Daarna werkt het model alleen op je apparaat.</item>
+        <item>Als je Ordo via Google Play downloadt, verwerkt Google gegevens volgens zijn eigen regels: https://policies.google.com/privacy\n\nGoogle verstrekt mij alleen samengevatte cijfers, zoals installatieaantallen en crashrapporten als je die in Android hebt toegestaan. Daarmee kan ik niemand identificeren.</item>
+        <item>De website van Ordo wordt gehost op GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, VS). Als je de website opent, verwerkt GitHub technische gegevens zoals je IP-adres om de website beschikbaar te stellen en te beveiligen. De rechtsgrondslag is art. 6 lid 1 onder f AVG. GitHub verwerkt ook gegevens in de VS en baseert zich op het EU-US Data Privacy Framework en standaardcontractbepalingen.\n\nDe website plaatst geen cookies en laadt niets van andere aanbieders.\n\nMeer informatie: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Als je mij een e-mail stuurt, verwerk ik je e-mailadres en bericht om je te kunnen antwoorden (art. 6 lid 1 onder f AVG). Ik verwijder deze gegevens zodra je verzoek is afgehandeld. Mijn e-mailprovider is Proton AG in Zwitserland.\n\nAls Ordo onverwacht is afgesloten, vraagt de app bij de volgende start eenmalig of je een crashrapport wilt versturen. Pas als je op ‘Versturen’ tikt, opent je e-mailapp met het rapport: de appversie, het telefoonmodel, de Android-versie, het tijdstip en de technische foutgegevens, maar geen bestanden. Je kunt het rapport eerst lezen. Foutmeldingen, die bestandsnamen kunnen bevatten, worden weggelaten. Ordo verwijdert het rapport zodra je een keuze hebt gemaakt. Als je deze vraag in de instellingen uitschakelt, verwijdert Ordo de openstaande rapporten en slaat de app geen nieuwe rapporten op.</item>
+        <item>Je hebt recht op inzage (art. 15 AVG), rectificatie (art. 16), verwijdering (art. 17), beperking van de verwerking (art. 18), overdraagbaarheid van gegevens (art. 20) en bezwaar (art. 21). Stuur mij een e-mail om deze rechten uit te oefenen.\n\nJe kunt ook een klacht indienen bij een toezichthoudende autoriteit (art. 77 AVG). Mijn bevoegde toezichthouder is de commissaris voor gegevensbescherming en informatievrijheid van Baden-Württemberg: https://www.baden-wuerttemberg.datenschutz.de\n\nOmdat Ordo geen gegevens naar mij stuurt, beschik ik niet over gegevens over jou die uit de app afkomstig zijn.</item>
+        <item>6 december 2026. Ik werk deze tekst bij als de app verandert. De Duitse versie is bindend.</item>
+    </string-array>
+    <string name="onboarding_skip">Overslaan</string>
+    <string name="onboarding_next">Volgende</string>
+    <string name="onboarding_start">Aan de slag</string>
+    <string name="onboarding_allow">Toegang toestaan</string>
+    <string name="onboarding_page">Pagina %1$d van %2$d</string>
+    <string name="onboarding_welcome_title">Welkom bij Ordo</string>
+    <string name="onboarding_access_title">Toegang tot je bestanden</string>
+    <string name="onboarding_access_done">Toegang verleend. Je bent klaar om te beginnen.</string>
+    <string name="tour_welcome_text">Je bestanden, mooi op orde.</string>
+    <string name="tour_look_title">Kies je stijl</string>
+    <string name="tour_look_text">Je kunt dit altijd wijzigen in Instellingen.</string>
+    <string name="tour_pictures_title">Laat je foto’s stralen</string>
+    <string name="tour_pictures_text">Pas licht, kleur en filters aan met één tik. Je origineel blijft intact.</string>
+    <string name="tour_before">Voor</string>
+    <string name="tour_after">Na</string>
+    <string name="tour_music_title">Jouw muziek, jouw geluid</string>
+    <string name="tour_music_text">Speel je muziek af met equalizer en songteksten.</string>
+    <string name="tour_command_title">Zeg gewoon wat je wilt</string>
+    <string name="tour_command_text">Ordo toont eerst het plan en gaat aan de slag zodra je akkoord gaat.</string>
+    <string name="tour_command_note">Vereist een telefoon met 12 GB werkgeheugen en een eenmalige download van 2,6 GB.</string>
+    <string name="tour_vault_title">Privé blijft privé</string>
+    <string name="tour_vault_text">De kluis versleutelt je bestanden en opent alleen met je schermvergrendeling.</string>
+    <string name="tour_access_why">Ordo heeft toegang nodig om je bestanden te tonen, te sorteren en te beschermen.</string>
+    <string name="tour_access_private">Alles blijft op je telefoon: geen account, geen advertenties, geen tracking.</string>
+    <string name="tour_access_row">Toegang toestaan om alle bestanden te beheren</string>
+    <string name="tour_access_switch">Android opent een pagina: zet de schakelaar aan en ga terug.</string>
+    <string name="tour_access_dialog">Android vraagt hier één keer om.</string>
+    <string name="tour_access_denied">Zonder toegang kan Ordo geen bestanden tonen. Je kunt later altijd toegang toestaan.</string>
+    <string name="tour_ready_title">Helemaal klaar</string>
+    <string name="tour_ready_text">Veel plezier met Ordo.</string>
+    <string name="settings_tour_title">Bekijk de rondleiding</string>
+    <string name="settings_tour_summary">Leer Ordo kennen in een halve minuut</string>
+    <string name="settings_group_general">Algemeen</string>
+    <string name="settings_group_files">Bestanden</string>
+    <string name="settings_group_more">Meer</string>
+    <string name="settings_section_appearance">Weergave</string>
+    <string name="settings_section_appearance_summary">Accentkleur, donkere modus, zoekbalk, animaties, taal</string>
+    <string name="settings_section_ai">AI-assistent</string>
+    <string name="settings_section_ai_summary">Snelheid en het lokale taalmodel</string>
+    <string name="settings_section_files">Bestanden &amp; weergave</string>
+    <string name="settings_section_files_summary">Startscherm, bestandsnamen, archieven, APK’s</string>
+    <string name="settings_section_storage">Opslag &amp; mappen</string>
+    <string name="settings_section_storage_summary">Opslagoverzicht, standaardmappen, bladwijzers</string>
+    <string name="settings_section_trash_summary">Bewaar verwijderde bestanden tijdelijk</string>
+    <string name="settings_link_ftp_server_summary">Deel bestanden via je wifi</string>
+    <string name="settings_link_legal_summary">Privacybeleid en licenties</string>
+    <string name="settings_about_summary">Versie %1$s</string>
+    <string name="settings_wallpaper_colors_title">Kleuren van je achtergrond</string>
+    <string name="settings_wallpaper_colors_summary">Gebruik de kleuren van je achtergrond in plaats van die van Ordo</string>
+    <string name="settings_accent_title">Accentkleur</string>
+    <string-array name="settings_accent_entries">
+        <item>Aurora</item>
+        <item>Azuurblauw</item>
+        <item>Blauw</item>
+        <item>Violet</item>
+        <item>Fuchsia</item>
+        <item>Roze</item>
+        <item>Robijnrood</item>
+        <item>Oranje</item>
+        <item>Amber</item>
+        <item>Limoengroen</item>
+        <item>Mintgroen</item>
+        <item>Turkoois</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Aangepaste kleur</string>
+    <string name="settings_accent_custom_summary">Kies zelf een\u00A0accentkleur</string>
+    <string name="settings_accent_custom_note">Ordo past de helderheid aan zodat tekst leesbaar\u00A0blijft.</string>
+    <string name="settings_accent_custom_hex">Hexcode</string>
+    <string name="settings_accent_custom_hex_helper">Zes tekens, bijvoorbeeld\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Voer zes tekens in (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Kleur gebruiken</string>
+    <string name="settings_accent_custom_swatch">%1$s, paar %2$d van %3$d</string>
+    <string name="settings_accent_custom_source">Kleurcombinaties van Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Rood</item>
+        <item>Oranje</item>
+        <item>Geel</item>
+        <item>Limoengroen</item>
+        <item>Groen</item>
+        <item>Blauwgroen</item>
+        <item>Cyaan</item>
+        <item>Blauw</item>
+        <item>Indigo</item>
+        <item>Violet</item>
+        <item>Magenta</item>
+        <item>Roze</item>
+    </string-array>
+    <string name="settings_design_title">Ontwerp</string>
+    <string-array name="settings_design_entries">
+        <item>Nieuw: kleurrijk en helder</item>
+        <item>Klassiek: rustig en eenvoudig</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Zoekbalk op het startscherm</string>
+    <string name="settings_home_customize_summary">Volgorde aanpassen, onderdelen tonen of verbergen</string>
+    <string name="settings_home_tiles_title">Tegels op het startscherm</string>
+    <string name="settings_home_tiles_summary">%1$d van %2$d zichtbaar</string>
+    <string name="settings_home_tiles_keep_one">Er moet minstens één tegel op het startscherm blijven</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Bovenaan</item>
+        <item>Onderaan – binnen duimbereik</item>
+    </string-array>
+    <string name="settings_motion_title">Animaties</string>
+    <string-array name="settings_motion_entries">
+        <item>Volledig – alle effecten</item>
+        <item>Subtiel – alleen overgangen</item>
+        <item>Uit</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Snelheid</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – snelst, blijft langer paraat</item>
+        <item>Gebalanceerd</item>
+        <item>Rustig – trager, houdt je telefoon koeler</item>
+    </string-array>
+    <string name="settings_ai_model_title">Lokaal taalmodel</string>
+    <string name="settings_ai_model_ready">Klaar · %1$s op dit apparaat</string>
+    <string name="settings_ai_model_missing">Nog niet ingesteld. Tik om in te stellen</string>
+    <string name="settings_ai_model_downloading">Downloaden … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Download controleren …</string>
+    <string name="settings_ai_model_failed">Instellen afgebroken. Tik om opnieuw te proberen</string>
+    <string name="settings_ai_privacy_summary">Ordo verwerkt je opdrachten op dit apparaat. Ze worden nooit verstuurd.</string>
+    <string name="settings_section_launcher_icons">Ingebouwde apps</string>
+    <string name="settings_section_launcher_icons_summary">Eigen pictogrammen voor ingebouwde apps en pictogramkleuren</string>
+    <string name="launcher_icons_info">Ordo schakelt nooit zelf een pictogram in.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Speler en bibliotheek</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Een eigen pictogram in je app-lijst, direct naar je muziekbibliotheek</string>
+    <string name="launcher_video_summary">Een eigen pictogram in je app-lijst, direct naar al je video’s</string>
+    <string name="launcher_images_summary">Een eigen pictogram in je app-lijst, direct naar je afbeeldingen en de editor</string>
+    <string name="launcher_coming_soon">Beschikbaar zodra de app klaar is</string>
+    <string name="launcher_soon_title">Binnenkort beschikbaar</string>
+    <string name="launcher_icon_enabled_message">‘%1$s’ staat aan. Het kan even duren voordat het pictogram verschijnt.</string>
+    <string name="launcher_icon_disabled_message">‘%1$s’ staat uit. Het pictogram verdwijnt zodra je launcher de applijst heeft bijgewerkt.</string>
+    <string name="launcher_icon_failed">Kan het pictogram niet wijzigen.</string>
+    <string name="launcher_colors_title">Pictogramkleuren</string>
+    <string name="launcher_color_description">Pictogramkleur %1$s</string>
+    <string name="launcher_color_off_summary">Wordt toegepast zodra je het pictogram inschakelt</string>
+    <string name="launcher_color_pending_summary">Verandert zodra je Ordo verlaat</string>
+    <string name="launcher_color_changed_message">‘%1$s’ heeft nu de pictogramkleur %2$s. Het kan even duren voordat je startscherm dit weergeeft. Soms moet je het pictogram opnieuw plaatsen.</string>
+    <string name="launcher_color_saved_message">Opgeslagen. ‘%1$s’ krijgt de pictogramkleur %2$s zodra je het inschakelt.</string>
+    <string name="launcher_color_blue">Blauw</string>
+    <string name="launcher_color_teal">Blauwgroen</string>
+    <string name="launcher_color_green">Groen</string>
+    <string name="launcher_color_amber">Amber</string>
+    <string name="launcher_color_red">Rood</string>
+    <string name="launcher_color_pink">Roze</string>
+    <string name="launcher_color_violet">Violet</string>
+    <string name="launcher_color_graphite">Grafiet</string>
+    <string name="launcher_music_start_title">Muziek</string>
+    <string name="music_tab_songs">Nummers</string>
+    <string name="music_tab_albums">Albums</string>
+    <string name="music_tab_artists">Artiesten</string>
+    <string name="music_tab_folders">Mappen</string>
+    <string name="music_shuffle_all">Alles shufflen (%1$d)</string>
+    <string name="music_shuffle">Shuffle</string>
+    <string name="music_unknown_album">Onbekend album</string>
+    <string name="music_search_hint">Muziek zoeken</string>
+    <string name="music_empty">Nog geen muziek gevonden. Zet nummers in een map zoals Music of Download en ze verschijnen hier.</string>
+    <string name="music_no_results">Niets gevonden voor ‘%1$s’</string>
+    <string name="music_access_message">Geef Ordo toegang tot je opslag om je muziek te vinden.</string>
+    <string name="music_play_next">Hierna afspelen</string>
+    <string name="music_add_to_queue">Toevoegen aan wachtrij</string>
+    <string name="music_show_file">Tonen in map</string>
+    <string name="music_more_options">Meer opties voor %1$s</string>
+    <string name="music_has_lyrics">Songtekst beschikbaar</string>
+    <string name="music_added_next">Wordt hierna afgespeeld</string>
+    <string name="music_added_to_queue">Toegevoegd aan wachtrij</string>
+    <string name="music_nav_library">Bibliotheek</string>
+    <string name="music_nav_recent">Recent afgespeeld</string>
+    <string name="music_nav_most">Meest afgespeeld</string>
+    <string name="music_nav_files">Naar bestandsbeheer</string>
+    <string name="music_history_empty">Nog niets afgespeeld. Waar je naar luistert, verschijnt hier.</string>
+    <string name="music_edit_tags">Info bewerken</string>
+    <string name="music_edit_tags_all">Alles bewerken</string>
+    <string name="music_tag_change_cover">Hoesafbeelding wijzigen</string>
+    <string name="music_tag_remove_cover">Verwijderen</string>
+    <string name="music_tag_edit_copy">Kopie bewerken</string>
+    <string name="music_tag_save">Opslaan</string>
+    <string name="music_tag_title">Titel</string>
+    <string name="music_tag_artist">Artiest</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Albumartiest</string>
+    <string name="music_tag_track">Nummer</string>
+    <string name="music_tag_track_total">van</string>
+    <string name="music_tag_disc">Disc</string>
+    <string name="music_tag_year">Jaar</string>
+    <string name="music_tag_genre">Genre</string>
+    <string name="music_tag_lyrics">Songtekst</string>
+    <string name="music_tag_several">Meerdere waarden</string>
+    <string name="music_tag_error_year">Vier cijfers, bijv. 2026</string>
+    <string name="music_tag_error_number">Een getal van 1 tot 999</string>
+    <string name="music_tag_error_track">Hoger dan het aantal nummers</string>
+    <string name="music_tag_readonly_format">Ordo kan de info van %1$s-bestanden nog niet wijzigen. Je kunt die hier alleen bekijken. Bewerken werkt voor MP3, FLAC, Ogg Vorbis en M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo mag dit bestand op de huidige locatie niet wijzigen (bijvoorbeeld op een SD-kaart zonder toegang of in een beveiligde map). Je kunt een kopie in je Music-map bewerken.</string>
+    <string name="music_tag_readonly_android">Voor het bewerken van muziekinformatie heb je Android 8 of hoger nodig.</string>
+    <string name="music_tag_preview_title">Deze wijzigingen opslaan?</string>
+    <string name="music_tag_preview_files">In %1$d bestanden</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">leeg</string>
+    <string name="music_tag_preview_cover_new">Hoes: nieuwe afbeelding</string>
+    <string name="music_tag_preview_cover_removed">Hoes: verwijderd</string>
+    <string name="music_tag_nothing_changed">Er is niets gewijzigd.</string>
+    <string name="music_tag_saving">Opslaan…</string>
+    <string name="music_tag_saved">Info opgeslagen</string>
+    <string name="music_tag_undo">Ongedaan maken</string>
+    <string name="music_tag_undone">De vorige info is hersteld</string>
+    <string name="music_tag_failed">Niet opgeslagen, het bestand is ongewijzigd: %1$s</string>
+    <string name="music_tag_restore_error">De back-up kon niet worden teruggezet</string>
+    <string name="music_tag_cover_too_large">Deze afbeelding is groter dan 10 MB. Kies een kleinere.</string>
+    <string name="music_tag_read_failed">Ordo kon de informatie van dit bestand niet lezen.</string>
+    <string name="music_nav_favorites">Favorieten</string>
+    <string name="music_nav_playlists">Afspeellijsten</string>
+    <string name="music_favorite_add">Toevoegen aan favorieten</string>
+    <string name="music_favorite_remove">Verwijderen uit favorieten</string>
+    <string name="music_favorite_added">Toegevoegd aan favorieten</string>
+    <string name="music_favorite_removed">Verwijderd uit favorieten</string>
+    <string name="music_playlist_add">Toevoegen aan afspeellijst…</string>
+    <string name="music_playlist_new">Nieuwe afspeellijst</string>
+    <string name="music_playlist_name">Naam</string>
+    <string name="music_playlist_added">Toegevoegd aan ‘%1$s’</string>
+    <string name="music_playlist_remove">Verwijderen uit afspeellijst</string>
+    <string name="music_playlist_delete">Afspeellijst verwijderen</string>
+    <string name="music_playlist_delete_confirm">‘%1$s’ verwijderen? De nummers zelf blijven behouden.</string>
+    <string name="music_playlist_failed">De afspeellijst kon niet worden opgeslagen.</string>
+    <string name="music_playlists_empty">Nog geen afspeellijsten. Tik op ⋮ bij een nummer of houd een nummer ingedrukt om er meerdere te selecteren en een afspeellijst te maken.</string>
+    <string name="music_favorites_empty">Nog geen favorieten. Tik op het hartje in de speler of op ⋮ bij een nummer.</string>
+    <string name="music_selection_close">Selectie beëindigen</string>
+    <string name="music_now_playing">Speelt nu: %1$s, %2$s. Opent de speler</string>
+    <string name="music_mini_player_close">Afspelen stoppen</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Bibliotheek</string>
+    <string name="settings_music_extra_folders_title">Extra muziekmappen</string>
+    <string name="settings_music_extra_folders_none">Geen extra mappen</string>
+    <string name="settings_music_extra_folders_add">Map toevoegen</string>
+    <string name="settings_music_extra_folders_remove">Verwijderen</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s verwijderen</string>
+    <string name="settings_music_extra_folders_local_only">Kies een map op dit apparaat of op een aangesloten opslagapparaat</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Zelfde als Ordo</string>
+    <string name="settings_app_accent_title">Kleur</string>
+    <string name="settings_music_cover_colors_title">Kleuren van de hoes</string>
+    <string name="settings_music_cover_colors_on">De speler en minispeler nemen de kleuren van de huidige hoes over</string>
+    <string name="settings_music_cover_colors_off">De speler gebruikt de hieronder gekozen accentkleur</string>
+    <string name="settings_music_preview_cover">De minispeler in de kleuren van de huidige hoes</string>
+    <string name="settings_music_preview_accent">De minispeler in de gekozen accentkleur</string>
+    <string name="settings_music_icon_colors_title">Pictogramkleur van Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">De kleur van het eigen pictogram op het startscherm</string>
+    <string name="settings_music_effects_title">Visuele effecten</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maximaal (iets meer batterijverbruik)</item>
+        <item>Gebalanceerd</item>
+        <item>Zuinig (spaart de batterij)</item>
+    </string-array>
+    <string name="settings_rate_title">Ordo beoordelen</string>
+    <string name="settings_rate_summary">Op Google Play – zo kunnen anderen Ordo makkelijker vinden</string>
+    <string name="settings_share_title">Ordo delen</string>
+    <string name="settings_share_summary">Stuur de link naar vrienden</string>
+    <string name="settings_share_text">Ik gebruik Ordo, een gratis bestandsbeheerder zonder advertenties of tracking: %1$s</string>
+    <string name="settings_feedback_title">Feedback geven of een fout melden</string>
+    <string name="settings_feedback_summary">Openbaar op GitHub, met alleen de appversie en het apparaattype</string>
+    <string name="settings_feedback_body">Wat is er gebeurd of wat zou je willen?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Tevreden met Ordo? Je beoordeling helpt anderen de app te vinden.</string>
+    <string name="rate_hint_action">Beoordelen</string>
+    <string name="settings_search_hint">Instellingen zoeken</string>
+    <string name="settings_search_empty">Geen instellingen\u00A0gevonden</string>
+    <string name="launcher_navigation_title">In het zijmenu</string>
+    <string name="launcher_navigation_summary">Welke ingebouwde apps in het zijmenu staan</string>
+    <string name="launcher_navigation_none">Geen</string>
+    <string name="navigation_images_subtitle">Galerij en fotobewerking</string>
+    <string name="settings_offer_crash_reports_title">Verzending crashrapport aanbieden</string>
+    <string name="settings_offer_crash_reports_summary">Als Ordo onverwacht sluit, vraagt de app één keer of je een rapport wilt mailen. Er wordt alleen iets verstuurd als je daarop tikt.</string>
+    <string name="crash_report_title">Ordo is onverwacht gesloten</string>
+    <string name="crash_report_message">Een rapport versturen? Het bevat de appversie, het telefoonmodel, de Android-versie en foutdetails, maar geen bestanden. Je kunt het eerst lezen. Het wordt per e-mail verstuurd.</string>
+    <string name="crash_report_show">Rapport tonen</string>
+    <string name="crash_report_send">Versturen</string>
+    <string name="crash_report_not_now">Niet nu</string>
+    <string name="crash_report_never">Niet meer vragen</string>
+    <string name="crash_report_subject">Ordo-crashrapport</string>
+    <string name="settings_open_in_other_apps_title">Openen met andere apps</string>
+    <string name="settings_open_in_other_apps_hint">Als je op een bestand van een aangevinkt type tikt, opent Android de app die je kiest. Ordo opent alle andere bestanden zelf. ‘Openen met’ in het bestandsmenu biedt altijd beide opties.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Afbeeldingen</item>
+        <item>Muziek</item>
+        <item>Video’s</item>
+        <item>Pdf-bestanden</item>
+        <item>Tekstbestanden</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo opent alles zelf</string>
+    <string name="settings_open_in_other_apps_some">Openen met andere apps: %1$s</string>
+    <string name="playlist_reorder">Volgorde wijzigen</string>
+    <string name="playlist_saved">Afspeellijst opgeslagen</string>
+    <string name="playlist_deleted">Afspeellijst verwijderd</string>
+    <string name="playlist_removed">Verwijderd uit afspeellijst</string>
+    <string name="playlist_delete_confirm">‘%1$s’ verwijderen? De bestanden zelf blijven behouden.</string>
+    <string name="playlist_empty">Nog geen afspeellijsten.</string>
+    <string name="video_play_as_music">Afspelen als muziek</string>
+    <string name="video_add_to_music_playlist">Toevoegen aan muziekafspeellijst…</string>
+    <string name="video_no_audio">‘%1$s’ heeft geen audiospoor.</string>
+    <string name="too_many_files">Te veel bestanden tegelijk. Selecteer er minder.</string>
+    <string name="file_open_unavailable">Dit bestand is niet meer beschikbaar</string>
+    <string name="file_list_pick_private">Je kunt privébestanden van Ordo niet delen met andere apps</string>
+    <string name="file_list_folder_gone">Deze map bestaat niet meer</string>
+    <string name="file_job_write_notification_title">Schrijven</string>
+    <string name="file_job_cannot_replace_type_message">Een bestand kan geen map vervangen en een map kan geen bestand vervangen.</string>
+    <string name="file_job_read_error_message_format">Kan ‘%1$s’ niet lezen.\n%2$s</string>
+    <string name="file_job_write_changed_title">Bestand gewijzigd</string>
+    <string name="file_job_write_changed_message_format">Een andere app heeft ‘%1$s’ gewijzigd of verwijderd nadat het bestand is geopend. Vervangen door de bewerkte versie?</string>
+    <string name="file_share_from_background_title_format">‘%1$s’ is klaar om te delen</string>
+    <string name="file_share_from_background_text">Tik om te delen</string>
+    <string name="file_list_action_create_link">Koppeling</string>
+    <string name="file_create_link_title">Nieuwe koppeling</string>
+    <string name="file_list_title_link_target">Doel van koppeling</string>
+    <string name="link_target_not_allowed">Een koppeling kan hier niet naar verwijzen.</string>
+    <string name="link_missing_title">Doel niet gevonden</string>
+    <string name="link_missing_message">De map of het bestand waarnaar deze koppeling verwijst, is niet gevonden. Mogelijk is het verplaatst, hernoemd of verwijderd.</string>
+    <string name="link_unreachable_title">Server niet bereikbaar</string>
+    <string name="link_unreachable_message">De server waarnaar deze koppeling verwijst, reageert momenteel niet. Probeer het later opnieuw of kies een nieuw doel.</string>
+    <string name="link_broken_title">Kan koppeling niet openen</string>
+    <string name="link_broken_message">Deze koppeling is beschadigd of verwijst naar een locatie die Ordo niet via koppelingen kan openen.</string>
+    <string name="link_choose_target">Nieuw doel kiezen</string>
+    <string name="link_confirm_title">Dit bestand openen?</string>
+    <string name="link_confirm_message_format">Deze koppeling verwijst naar een bestand dat in een andere app of het installatieprogramma wordt geopend.\n\nBestand: %1$s\nLocatie: %2$s</string>
+    <string name="file_list_empty_hidden_only">Alleen verborgen items</string>
+    <string name="file_list_action_size_small">Klein</string>
+    <string name="file_list_action_size_medium">Middelgroot</string>
+    <string name="file_list_action_size_large">Groot</string>
+    <string name="file_list_action_hide_from_view">Verbergen in lijst</string>
+    <string name="file_list_action_unhide_from_view">Weer tonen in lijst</string>
+    <string name="file_list_hide_from_view_limit_message">De lijst met verborgen items is vol (5.000 items). Er is niets verborgen.</string>
+    <string name="colour_world_title">Kleurenwereld</string>
+    <string name="colour_world_ordo">Ordo-kleuren</string>
+    <string name="colour_world_number">Nr. %1$s</string>
+    <string name="colour_world_text">Een van de 1.000.000. Witte tekst is op elke kleur leesbaar.</string>
+    <string name="colour_world_shuffle">Willekeurige kleur</string>
+    <string name="colour_world_back">Vorige kleur</string>
+    <string name="colour_world_apply">Deze gebruiken</string>
+    <string name="colour_world_enter">Voer een nummer in</string>
+    <string name="colour_world_enter_hint">1 tot 1.000.000, net als in Combo Studio</string>
+    <string name="colour_world_number_description">Kleurenwereld %1$s, tik om een nummer in te voeren</string>
+    <string name="file_list_view_title">Weergave</string>
+    <string name="file_list_sort_title">Sorteren op</string>
+    <string name="file_list_sort_chip_format">Sorteren: %1$s</string>
+    <string name="file_list_view_chip_format">Weergave: %1$s</string>
+    <string name="file_list_error_title">Kan deze map niet weergeven</string>
+    <string name="file_list_empty_title">Ruimte voor iets nieuws</string>
+    <string name="file_list_empty_text">Maak hier iets aan of verplaats bestanden naar deze map.</string>
+    <string name="file_list_empty_create">Bestand of map maken</string>
+    <string name="file_properties_media_address_show">Adres tonen</string>
+    <string name="file_properties_media_address_hint">Gebruikt de adresservice van je apparaat, meestal die van Google. Coördinaten worden alleen verstuurd als je tikt.</string>
+    <string name="file_properties_media_address_loading">Adres opzoeken…</string>
+    <string name="file_properties_media_address_failed">Momenteel geen adres gevonden. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="file_properties_media_address_unavailable">Dit apparaat heeft geen adresservice.</string>
+    <string name="storage_remove_title_format">‘%1$s’ verwijderen?</string>
+    <string name="storage_remove_server_message">Ordo vergeet het adres en de inloggegevens. Er wordt niets op de server verwijderd.</string>
+    <string name="storage_remove_folder_message">Ordo vergeet deze map. De map en de bestanden blijven op hun huidige locatie.</string>
+    <string name="storage_removed_format">‘%1$s’ verwijderd</string>
+    <string name="storage_add_document_tree_permission_failed">Toegang tot deze map kon niet worden opgeslagen.</string>
+    <string name="extract_open_with_title">Uitpakken</string>
+    <string name="extract_open_with_error">Kan dit archief niet lezen</string>
+    <string name="extract_open_with_copying">Archief kopiëren</string>
+    <string name="extract_open_with_no_space">Onvoldoende vrije ruimte om dit archief uit te pakken</string>
+    <string name="text_editor_external_refused">Ordo opent alleen bestanden in gedeelde opslag of inhoud die een andere app deelt.</string>
+    <string name="music_tag_discard">Niet-opgeslagen wijzigingen aan de nummergegevens weggooien?</string>
+    <string name="music_tag_changed">Een muzieknummer is gewijzigd. Kopieer je wijzigingen, open het nummer opnieuw en probeer het nog eens.</string>
+    <string name="text_editor_lossy_save_message">Sommige tekens in dit bestand kunnen niet in de gekozen tekencodering worden opgeslagen. Bij het opslaan worden ze vervangen. Dit kan het bestand beschadigen.</string>
+    <string name="text_editor_encode_failed">Kan de tekst niet met deze tekencodering opslaan. Kies een andere tekencodering en sla opnieuw op.</string>
+    <string name="text_editor_save_anyway">Toch opslaan</string>
+    <string name="settings_show_home_on_start_title">Startscherm tonen bij opstarten</string>
+    <string name="home_title">Startscherm</string>
+    <string name="home_recent">Recente bestanden</string>
+    <string name="documents_root_summary">Je bladwijzers</string>
+    <string name="documents_recent_summary">Recent gebruikt in Ordo</string>
+    <string name="home_recent_empty">Geen recente bestanden</string>
+    <string name="home_recent_file_actions">Bestandsacties voor %1$s</string>
+    <string name="file_action_show_in_folder">Tonen in map</string>
+    <string name="home_recent_move">Verplaatsen</string>
+    <string name="home_categories">Categorieën</string>
+    <string name="home_storage">Opslag</string>
+    <string name="home_quick_access">Snelle toegang</string>
+    <string name="home_quick_access_actions">Acties voor snelle toegang tot %1$s</string>
+    <string name="home_quick_access_remove">Uit snelle toegang verwijderen</string>
+    <string name="home_quick_access_removed">%1$s verwijderd uit snelle toegang. De map en de bestanden zijn ongewijzigd.</string>
+    <string name="home_permission_message">Sta toegang tot opslag toe om je bestanden, categorieën en opslaggebruik te bekijken.</string>
+    <string name="home_permission_action">Toegang toestaan</string>
+    <string name="home_category_images">Afbeeldingen</string>
+    <string name="home_screenshots">Screenshots</string>
+    <string name="gallery_today">Vandaag</string>
+    <string name="gallery_yesterday">Gisteren</string>
+    <string name="gallery_timeline">Tijdlijn</string>
+    <string name="gallery_albums">Albums</string>
+    <string name="gallery_memories">Herinneringen</string>
+    <string name="gallery_search_hint">Naam of datum</string>
+    <string name="gallery_no_results">Geen overeenkomende afbeeldingen</string>
+    <string name="gallery_show_as_list">Als lijst weergeven</string>
+    <string name="gallery_empty">Nog geen afbeeldingen</string>
+    <string name="gallery_permission_message">Geef Ordo toegang tot je opslag om je afbeeldingen te bekijken.</string>
+    <string name="gallery_load_error">Afbeeldingen konden niet worden geladen.</string>
+    <string name="gallery_selected">Geselecteerd</string>
+    <string name="gallery_thumbnail_unavailable">Geen voorbeeld beschikbaar</string>
+    <string name="home_category_videos">Video’s</string>
+    <string name="home_category_audio">Audio</string>
+    <string name="home_category_documents">Documenten</string>
+    <string name="home_category_downloads">Downloads</string>
+    <string name="home_category_apks">APK’s</string>
+    <string name="home_category_archives">Archieven</string>
+    <string name="home_storage_free">%1$s vrij</string>
+    <string name="home_storage_other">Overig</string>
+    <string name="home_storage_used">%1$s gebruikt</string>
+    <string name="home_storage_of">van %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s van %2$s gebruikt</string>
+    <string name="navigation_vault">Kluis</string>
+    <string name="vault_title">Kluis</string>
+    <string name="vault_locked_title">Kluis is vergrendeld</string>
+    <string name="vault_locked_message">Ontgrendel de kluis met je vingerafdruk of schermvergrendeling om je bestanden te bekijken.</string>
+    <string name="vault_unlock_action">Kluis ontgrendelen</string>
+    <string name="vault_lock_action">Kluis vergrendelen</string>
+    <string name="vault_prompt_title">Kluis ontgrendelen</string>
+    <string name="vault_no_screen_lock_title">Stel eerst een schermvergrendeling in</string>
+    <string name="vault_no_screen_lock_message">De kluis beschermt je bestanden met je schermvergrendeling. Stel een pincode, patroon of vingerafdruk in om de kluis te gebruiken.</string>
+    <string name="vault_open_settings_action">Beveiligingsinstellingen openen</string>
+    <string name="vault_empty">Nog geen bestanden in de kluis.\nSelecteer bestanden en tik op ‘Naar kluis verplaatsen’ om ze te beschermen.</string>
+    <string name="vault_notice">Bestanden in de kluis staan alleen op dit apparaat. Zet ze terug voordat je Ordo verwijdert of de appgegevens wist, anders gaan ze verloren.</string>
+    <string name="vault_item_description_format">Toegevoegd op %1$s · %2$s\nUit %3$s</string>
+    <string name="vault_recovered_file_name">Hersteld bestand</string>
+    <string name="vault_item_recovered_description_format">Toegevoegd op %1$s · %2$s\nNaam en map ontbreken. Bij het terugzetten komt het bestand in Download terecht.</string>
+    <string name="vault_damaged_file_name">Beschadigd bestand</string>
+    <string name="vault_item_damaged_description_format">Toegevoegd op %1$s · %2$s\nKan niet worden teruggezet. Je kunt dit bestand alleen verwijderen.</string>
+    <string name="vault_restore_damaged_skipped">De overige bestanden worden teruggezet. Beschadigde bestanden blijven in de kluis.</string>
+    <string name="vault_pdf_android7_unsupported">Pdf-bestanden in de kluis kunnen op deze Android-versie niet worden geopend.</string>
+    <string name="vault_move_action">Naar kluis verplaatsen</string>
+    <string name="vault_move_title">Naar kluis verplaatsen?</string>
+    <string name="vault_move_confirm_action">Verplaatsen</string>
+    <string name="vault_error_message">De kluis kon niet worden geopend. Start je apparaat opnieuw op en probeer het nog eens.</string>
+    <string name="vault_key_lost_message">De sleutel van deze kluis is verloren gegaan, bijvoorbeeld na een herinstallatie of het resetten van de beveiligde opslag van je apparaat. De bestanden kunnen niet meer worden geopend. Bestanden in een back-up kun je daaruit terugzetten.</string>
+    <string name="file_job_vault_move_notification_title">Verplaatsen naar kluis</string>
+    <string name="file_job_vault_restore_notification_title">Terugzetten uit kluis</string>
+    <string name="file_job_vault_error_title">Fout bij verplaatsen naar kluis</string>
+    <string name="file_job_vault_error_message_format">Er is een fout opgetreden bij ‘%1$s’.\n%2$s</string>
+    <string name="home_vault_summary_short">Versleuteld</string>
+    <string name="home_cloud">Cloud</string>
+    <string name="home_cloud_summary_short">Apps openen</string>
+    <string name="home_cloud_title">Cloudapps</string>
+    <string name="home_cloud_note">Ordo opent alleen de app. Je bestanden in de\u00A0cloud zijn niet zichtbaar voor Ordo.</string>
+    <string name="home_cloud_empty">Ordo heeft geen cloudapp op dit apparaat gevonden. Ordo herkent Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive en Box. Zodra je een van deze apps installeert, verschijnt die\u00A0hier.</string>
+    <string name="home_vault_summary">Beveiligd met je schermvergrendeling</string>
+    <string name="navigation_backup">Back-up</string>
+    <string name="backup_title">Back-up</string>
+    <string name="home_backup_summary">Back-up maken op een USB-station of in de cloud</string>
+    <string name="backup_target_title">Waar opslaan?</string>
+    <string name="backup_target_usb">USB-station</string>
+    <string name="backup_target_usb_waiting">Sluit een USB-station aan. Het verschijnt hier automatisch.</string>
+    <string name="backup_target_usb_connected_format">Aangesloten · %1$s vrij</string>
+    <string name="backup_target_usb_connected">Aangesloten. Selecteer het in de volgende stap.</string>
+    <string name="backup_target_sd">SD-kaart</string>
+    <string name="backup_target_sd_summary_format">In dit apparaat · %1$s vrij. Een USB-station is veiliger omdat je het apart van je telefoon bewaart.</string>
+    <string name="backup_target_other">Google Drive of een andere locatie</string>
+    <string name="backup_target_other_summary">Kies de locatie in de volgende stap</string>
+    <string name="backup_target_usb_missing_error">Nog geen USB-station gevonden. Sluit er een aan of kies een andere locatie.</string>
+    <string name="backup_content_title">Waarvan een back-up maken?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Map toevoegen</string>
+    <string name="backup_remove_folder_format">%1$s uit de lijst verwijderen</string>
+    <string name="backup_folder_removed">Map verwijderd uit de selectie. De bestanden blijven ongewijzigd.</string>
+    <string name="backup_folder_unavailable">Niet beschikbaar</string>
+    <string name="backup_folder_unavailable_error">Een gekozen map is niet beschikbaar. Sluit de bijbehorende opslag opnieuw aan of vink de map uit.</string>
+    <string name="backup_folder_removed_undo">Ongedaan maken</string>
+    <string name="backup_add_folder_error">Van deze map kan geen back-up worden gemaakt. Kies een map op je apparaat.</string>
+    <string name="backup_content_empty_error">Kies minstens één map.</string>
+    <string name="backup_protection_title">Beveiliging</string>
+    <string name="backup_encrypt">Versleutelen met een wachtwoord</string>
+    <string name="backup_encrypt_summary">Alleen jij kunt de back-up openen</string>
+    <string name="backup_encrypt_vault_summary">Nodig voor de kluis: de eigen versleuteling blijft op dit apparaat. In de back-up biedt alleen dit wachtwoord bescherming.</string>
+    <string name="backup_password_hint">Wachtwoord</string>
+    <string name="backup_password_repeat_hint">Herhaal wachtwoord</string>
+    <string name="backup_password_short_error">Het wachtwoord moet minstens 8 tekens bevatten.</string>
+    <string name="backup_password_short_vault_error">Als je een back-up van de kluis maakt, moet het wachtwoord minstens 12 tekens bevatten. Zo is het veel moeilijker te raden.</string>
+    <string name="backup_password_mismatch_error">De wachtwoorden komen niet overeen.</string>
+    <string name="backup_password_notice">Onthoud het wachtwoord goed. Zonder dit wachtwoord kan niemand de back-up openen, ook jij niet. Bestandsnamen blijven leesbaar.</string>
+    <string name="backup_start_action">Nu back-up maken</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Ontgrendel de kluis voor de back-up</string>
+    <string name="backup_notification_title">Back-up wordt gemaakt</string>
+    <string name="backup_running_title">Back-up maken …</string>
+    <string name="backup_counting">Bestanden tellen …</string>
+    <string name="backup_running_notice">De back-up gaat door als je Ordo verlaat. Koppel het USB-station pas los als de back-up klaar is.</string>
+    <string name="backup_cancel_action">Back-up annuleren</string>
+    <string name="backup_done_toast">Back-up voltooid</string>
+    <string name="backup_done_restore_hint">Je kunt deze back-up via dit scherm herstellen wanneer je hem nodig hebt.</string>
+    <string name="backup_done_action">Gereed</string>
+    <string name="backup_failed_title">Back-up niet voltooid</string>
+    <string name="backup_failed_empty">De gekozen mappen bevatten geen bestanden.</string>
+    <string name="backup_failed_large">De back-up is groter dan 4 GB. Veel USB-stations kunnen zulke grote bestanden niet opslaan. Kies minder mappen of een andere locatie.</string>
+    <string name="backup_failed_name_taken">Er bestaat al een back-up of ander bestand met deze naam. Kies een nieuwe bestandsnaam.</string>
+    <string name="backup_failed_message">Controleer of het USB-station nog is aangesloten en voldoende vrije ruimte heeft. Probeer het daarna opnieuw.</string>
+    <string name="backup_failed_space_format">Er is onvoldoende ruimte. De back-up heeft %1$s nodig, maar er is slechts %2$s vrij. Kies minder mappen of een andere locatie.</string>
+    <string name="backup_failed_read_format">‘%1$s’ kon niet volledig worden gelezen. De back-up is gestopt. Controleer het bestand of laat de bijbehorende map weg en probeer het opnieuw.</string>
+    <string name="backup_failed_target_gone">Het back-upbestand ontbreekt, is leeg of is gewijzigd. Controleer de bestemming en probeer het opnieuw.</string>
+    <string name="backup_retry_action">Opnieuw proberen</string>
+    <string name="file_job_timeout_title">Taak gestopt</string>
+    <string name="file_job_timeout_message">Android heeft de taak na 6 uur op de achtergrond gestopt. Start de taak opnieuw en houd Ordo ondertussen open.</string>
+    <string name="restore_section_title">Back-up herstellen</string>
+    <string name="restore_choose_title">ZIP-back-up kiezen</string>
+    <string name="restore_choose_summary">Ordo controleert de back-up en laat zien wat er gaat gebeuren voordat er bestanden worden opgeslagen</string>
+    <string name="restore_checking_title">Back-up controleren …</string>
+    <string name="restore_checking_message">Alle bestanden worden gecontroleerd voordat er iets wordt opgeslagen.</string>
+    <string name="restore_password_title">Wachtwoord vereist</string>
+    <string name="restore_password_message">Deze back-up is versleuteld. Voer het wachtwoord in zodat Ordo de back-up kan controleren.</string>
+    <string name="restore_password_action">Back-up controleren</string>
+    <string name="restore_password_empty_error">Voer het wachtwoord van de back-up in.</string>
+    <string name="restore_preview_title">Klaar om te herstellen</string>
+    <string name="restore_preview_destination_format">Bestanden gaan terug naar hun oorspronkelijke mappen in %1$s.</string>
+    <string name="restore_conflict_rule">Bestaande bestanden worden nooit vervangen. Een bestand op hetzelfde pad met dezelfde inhoud wordt overgeslagen. Als de inhoud verschilt, krijgt het herstelde bestand ‘(restored)’ vóór de bestandsextensie.</string>
+    <string name="restore_without_vault_message">De overige bestanden herstellen zonder de kluisbestanden?</string>
+    <string name="restore_without_vault_action">Herstellen zonder kluisbestanden</string>
+    <string name="restore_vault_prompt_title">Ontgrendel de kluis om te herstellen</string>
+    <string name="restore_confirm_action">Nu herstellen</string>
+    <string name="restore_choose_another_action">Andere kiezen</string>
+    <string name="restore_cancel_action">Herstellen annuleren</string>
+    <string name="restore_running_title">Herstellen …</string>
+    <string name="restore_running_notice">Het herstellen gaat door als je Ordo verlaat. Bestaande bestanden worden niet vervangen.</string>
+    <string name="restore_notification_title">Bezig met herstellen</string>
+    <string name="restore_done_title">Herstel voltooid</string>
+    <string name="restore_done_with_problems_title">Herstel voltooid met problemen</string>
+    <string name="restore_counts_format">%1$d hersteld · %2$d overgeslagen · %3$d mislukt</string>
+    <string name="restore_done_detail">Overgeslagen bestanden bestonden al op hetzelfde pad met dezelfde inhoud.</string>
+    <string name="restore_done_failed_detail">Sommige bestanden konden niet worden opgeslagen. Controleer de vrije ruimte en probeer opnieuw te herstellen.</string>
+    <string name="restore_failed_title">Herstel gestopt</string>
+    <string name="restore_retry_password_action">Wachtwoord opnieuw invoeren</string>
+    <string name="restore_error_wrong_password">De back-up kon niet worden geopend met dit wachtwoord. Het herstellen is gestopt en er zijn geen verdere bestanden opgeslagen.</string>
+    <string name="restore_error_corrupt_archive">De back-up is beschadigd of onvolledig. Het herstellen is gestopt en er zijn geen verdere bestanden opgeslagen.</string>
+    <string name="restore_error_unsafe_archive">Deze back-up bevat een mogelijk onveilig bestand. Daarom heeft Ordo de back-up niet hersteld.</string>
+    <string name="restore_error_read_archive">Ordo kon deze back-up niet lezen. Controleer of de back-up nog beschikbaar is en probeer het opnieuw.</string>
+    <string name="restore_error_write">Een bestand kon niet worden hersteld. Het herstellen is gestopt. Al herstelde bestanden blijven staan en bestaande bestanden zijn niet vervangen. Controleer de vrije ruimte en probeer het opnieuw.</string>
+    <string name="restore_error_changed_archive">De back-up is gewijzigd nadat Ordo deze heeft gecontroleerd. Het herstellen is gestopt en er zijn geen verdere bestanden opgeslagen.</string>
+    <string name="restore_error_empty">Deze back-up bevat geen bestanden om te herstellen.</string>
+    <string name="restore_error_vault_only">Deze back-up bevat alleen kluisbestanden. Ze kunnen niet veilig worden hersteld omdat de back-up onvoldoende informatie bevat om de kluis opnieuw op te bouwen.</string>
+    <string name="restore_error_cancelled">Het herstellen is geannuleerd. Al opgeslagen bestanden blijven staan.</string>
+    <string name="navigation_trash">Prullenbak</string>
+    <string name="trash_title">Prullenbak</string>
+    <string name="trash_empty">De prullenbak is leeg</string>
+    <string name="trash_empty_retention_days">Verwijderde bestanden blijven hier %1$d dagen en worden daarna definitief verwijderd.</string>
+    <string name="trash_empty_retention_never">Verwijderde bestanden blijven hier totdat je de prullenbak leegt.</string>
+    <string name="trash_selected_format">%1$d geselecteerd</string>
+    <string name="trash_item_description_format">Verwijderd op %1$s · %2$s\nUit %3$s</string>
+    <string name="trash_restore_action">Herstellen</string>
+    <string name="trash_move_action">Naar prullenbak</string>
+    <string name="trash_delete_permanently_action">Definitief verwijderen</string>
+    <string name="trash_empty_action">Prullenbak legen</string>
+    <string name="trash_move_message_one_format">‘%1$s’ naar de prullenbak verplaatsen?</string>
+    <string name="trash_move_message_directory_format">Map ‘%1$s’ en de inhoud ervan naar de prullenbak verplaatsen?</string>
+    <string name="trash_move_message_directory_hidden_format">Map ‘%1$s’ inclusief eventuele verborgen bestanden naar de prullenbak verplaatsen?</string>
+    <string name="trash_move_hidden_contents">Verborgen bestanden in de mappen worden ook verplaatst.</string>
+    <string name="trash_not_supported_message">Deze bestanden kunnen niet naar de prullenbak worden verplaatst en worden definitief verwijderd.</string>
+    <string name="file_job_trash_error_title">Fout bij verplaatsen naar de prullenbak</string>
+    <string name="file_job_restore_trash_error_title">Fout bij herstellen</string>
+    <string name="file_job_restore_error_message_format">Er is een fout opgetreden bij het herstellen van ‘%1$s’.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">‘%1$s’ bestaat hier al. Hersteld als ‘%2$s’.</string>
+    <string name="settings_trash_title">Prullenbak</string>
+    <string name="settings_trash_enabled_title">Verwijderde bestanden naar de prullenbak verplaatsen</string>
+    <string name="settings_trash_enabled_summary">Bestanden op de interne opslag en SD-kaarten kunnen worden hersteld</string>
+    <string name="settings_trash_offer_permanent_title">‘Definitief verwijderen’ aanbieden</string>
+    <string name="settings_trash_offer_permanent_summary">Toon een knop om bestanden te verwijderen zonder de prullenbak te gebruiken</string>
+    <string name="settings_trash_retention_title">Prullenbak automatisch legen</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Na 7 dagen</item>
+        <item>Na 30 dagen</item>
+        <item>Na 90 dagen</item>
+        <item>Nooit</item>
+    </string-array>
+    <string name="navigation_analysis">Opslag analyseren</string>
+    <string name="analysis_title">Opslag analyseren</string>
+    <string name="analysis_tab_folders">Mappen</string>
+    <string name="analysis_empty">Hier is niets gevonden</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d geselecteerd · %2$s</string>
+    <string name="analysis_delete">Verwijderen</string>
+    <string name="analysis_select_all_but_newest">Extra kopieën selecteren</string>
+    <string name="duplicate_rule">Er blijft altijd één kopie behouden.</string>
+    <string name="analysis_interrupted_deletion">Ordo is afgesloten voordat het resultaat van de opruimactie kon worden getoond. Mogelijk zijn sommige bestanden definitief verwijderd. Controleer de mappen en de prullenbak. Ongedaan maken is niet meer beschikbaar.</string>
+    <string name="duplicate_only">Enige kopie, blijft behouden</string>
+    <string name="duplicate_kept">Behouden</string>
+    <string name="analysis_installed_apks">APK’s waarvan dezelfde of een nieuwere versie is geïnstalleerd</string>
+    <string name="analysis_permanent">definitief</string>
+    <string name="analysis_removed">Definitief verwijderd: %1$d</string>
+    <string name="analysis_skipped">Overgeslagen. Het item is gewijzigd of kon niet worden gecontroleerd. Scan opnieuw.</string>
+    <string name="analysis_trash_space">Er komt pas ruimte vrij als je de prullenbak leegt. Open Ruimte vrijmaken › Prullenbak.</string>
+    <string name="duplicate_in">%1$s in %2$s</string>
+    <string name="duplicate_away">Verwijderen: %1$s</string>
+    <string name="duplicate_stays">Behouden: %1$s</string>
+    <string name="duplicate_unsafe">Groep overgeslagen. Een bestand ontbreekt, is gewijzigd of Ordo kan niet vaststellen of het een afzonderlijke, identieke kopie is. Scan opnieuw.</string>
+    <string name="duplicate_failed">Sommige bestanden konden niet worden verwijderd.</string>
+    <string name="duplicate_which">Bij ‘Behouden’ zie je welke kopie blijft.</string>
+    <string name="duplicate_remove">Verwijderen</string>
+    <string name="duplicate_permanent">Deze kopie definitief verwijderen?</string>
+    <string name="duplicate_trash">Deze kopie naar de prullenbak verplaatsen?</string>
+    <string name="duplicate_undo_brief">Ongedaan maken is maar kort beschikbaar.</string>
+    <string name="duplicate_space">Er komt pas ruimte vrij als je de prullenbak leegt.</string>
+    <string name="duplicate_deleted">Kopie verwijderd. %1$s blijft in %2$s.</string>
+    <string name="analysis_trash_undo">Via ‘Ongedaan maken’ kun je kort na het verwijderen bestanden uit de prullenbak herstellen.</string>
+    <string name="duplicate_last_warning">Je hebt alle bekende kopieën geselecteerd, ook de laatste. %1$s</string>
+    <string name="duplicate_checking">Dubbele bestanden controleren…</string>
+    <string name="analysis_cancelled">Bewerking geannuleerd.</string>
+    <string name="analysis_deleting">Bestanden verwijderen…</string>
+    <string name="duplicate_undo_failed">Sommige kopieën konden niet worden hersteld. Controleer de mappen.</string>
+    <string name="analysis_scan_failed">Analyse gestopt: de opslag is niet meer leesbaar.</string>
+    <string name="analysis_choose_storage">Opslag kiezen</string>
+    <string name="analysis_rescan">Opnieuw scannen</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · nog %3$s</string>
+    <string name="file_list_action_search_content">Zoeken in bestandsinhoud</string>
+    <string name="file_list_action_search_regex">Reguliere expressie</string>
+    <string name="navigation_apps">Apps</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_empty">Geen apps gevonden</string>
+    <string name="apps_search_hint">Apps zoeken</string>
+    <string name="apps_show_system">Systeemapps tonen</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Openen</string>
+    <string name="apps_info">App-info</string>
+    <string name="apps_backup">APK opslaan</string>
+    <string name="apps_uninstall">Verwijderen</string>
+    <string name="apps_backup_done">APK opgeslagen</string>
+    <string name="apps_backup_failed">APK kon niet worden opgeslagen</string>
+    <string name="file_list_paste_action_move_here">Hierheen verplaatsen</string>
+    <string name="file_list_paste_action_copy_here">Hierheen kopiëren</string>
+    <string name="home_storage_internal">Interne opslag</string>
+    <string name="storage_volume_usb">USB-station</string>
+    <string name="storage_volume_sd">SD-kaart</string>
+    <string name="storage_access_title">Toegang tot deze opslag toestaan</string>
+    <string name="storage_access_message_format">Android beveiligt “%1$s”. Ordo heeft daarom eenmalig je toestemming nodig. Kies op het volgende scherm “%1$s” en tik op “Selecteren” of “Toestaan”.</string>
+    <string name="storage_access_continue">Doorgaan</string>
+    <string name="storage_access_wrong_format">Dat was niet “%1$s”. Kies in het menu “%1$s” zelf, geen map daarop.</string>
+    <string name="file_action_copy_to">Kopiëren naar…</string>
+    <string name="file_action_move_to">Verplaatsen naar…</string>
+    <string name="file_list_selection_more">Meer</string>
+    <string name="batch_rename_title_format">Namen van %1$d items wijzigen</string>
+    <string name="batch_rename_pattern_hint">Nieuwe naam ({n} = nummer)</string>
+    <string name="batch_rename_default_pattern">Bestand_{n}</string>
+    <string name="pdf_viewer_title">PDF-lezer</string>
+    <string name="pdf_viewer_page_format">Pagina %1$d van %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo kan op dit apparaat geen pdf-bestanden veilig openen. Het bestand is gesloten gebleven.</string>
+    <string name="pdf_viewer_stopped">Ordo is gestopt met het openen van deze pdf. Dit kost mogelijk te veel geheugen of tijd.</string>
+    <string name="pdf_viewer_error">Deze pdf kan niet worden geopend. Het bestand is mogelijk beschadigd of beveiligd met een wachtwoord.</string>
+    <string name="pdf_viewer_page_error_format">Pagina %1$d kan niet worden weergegeven. De pagina is mogelijk beschadigd of te groot.</string>
+    <string name="pdf_viewer_go_to_page">Ga naar pagina</string>
+    <string name="pdf_viewer_page_label">Pagina</string>
+    <string name="pdf_viewer_page_count_format">van %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Voer een paginanummer van 1 t/m %1$d in.</string>
+    <string name="pdf_viewer_resume_notice_format">Verder op pagina %1$d</string>
+    <string name="pdf_viewer_dark">Donker</string>
+    <string name="pdf_viewer_dark_pages">Donkere pagina’s</string>
+    <string name="pdf_viewer_no_text">Deze pagina bevat geen selecteerbare tekst. Mogelijk is het een scan.</string>
+    <string name="pdf_viewer_text_error">De tekst op deze pagina kan niet worden gelezen.</string>
+    <string name="pdf_viewer_find_no_text">Geen tekst in deze pdf. Mogelijk is het een scan.</string>
+    <string name="pdf_viewer_find_gaps">Niet gevonden. Sommige pagina’s zijn niet doorzoekbaar.</string>
+    <string name="pdf_viewer_match_format">Resultaat %1$d van %2$d</string>
+    <string name="pdf_viewer_toggle_bars">werkbalk tonen of verbergen</string>
+    <string name="pdf_viewer_continuous">Doorlopend scrollen</string>
+    <string name="pdf_viewer_outline">Inhoudsopgave</string>
+    <string name="pdf_viewer_back_to_page_format">Terug naar pagina %1$d</string>
+    <string name="pdf_viewer_link_title">Deze link openen?</string>
+    <string name="pdf_viewer_link_message_format">De link verwijst naar %1$s.\n\nVolledig adres: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Je e-mailapp wordt geopend met een bericht aan %1$s.</string>
+    <string name="pdf_viewer_password_message">Deze pdf is beveiligd met een wachtwoord. Ordo slaat het wachtwoord niet op.</string>
+    <string name="pdf_viewer_password_wrong">Onjuist wachtwoord. Probeer het opnieuw.</string>
+    <string name="pdf_viewer_find_gave_up">Zoeken gestopt. Ordo kon meerdere pagina’s niet lezen.</string>
+    <string name="pdf_viewer_replaced">De pdf is gewijzigd en wordt opnieuw geladen.</string>
+    <string name="pdf_viewer_limit">Alleen de eerste %1$,d pagina’s zijn beschikbaar.</string>
+    <string name="pdf_viewer_no_access">Ordo heeft geen leestoegang meer tot dit bestand. Open het opnieuw vanuit de oorspronkelijke app.</string>
+    <string name="home_customize_recent">Recente bestanden</string>
+    <string name="home_recent_view_grid">Raster</string>
+    <string name="home_recent_view_row">Horizontaal</string>
+    <string name="home_recent_view_hidden">Verbergen</string>
+    <string name="home_customize_title">Startscherm aanpassen</string>
+    <string name="home_customize_hint">Met de schakelaars toon of verberg je onderdelen. Met de pijlen wijzig je de volgorde. Wijzigingen gelden direct.</string>
+    <string name="home_customize_tiles_button">Categorietegels kiezen</string>
+    <string name="home_customize_reset_done">Startscherm gereset</string>
+    <string name="home_customize_tiles">Categorietegels</string>
+    <string name="home_customize_move_up">“%1$s” omhoog</string>
+    <string name="home_customize_move_down">“%1$s” omlaag</string>
+    <string name="home_customize_move">“%1$s” verplaatsen</string>
+    <string name="home_customize_moved">“%1$s” staat nu op plek %2$d van %3$d</string>
+    <string name="home_customize_shown">zichtbaar</string>
+    <string name="home_customize_hidden">verborgen</string>
+    <string name="home_tiles_hint">Aangevinkte tegels staan op het startscherm.</string>
+    <string name="home_tile_analysis">Opslaganalyse</string>
+    <string name="home_tile_analysis_short">Analyse</string>
+    <string name="home_search_hint">Bestanden zoeken</string>
+    <string name="home_show_quick_access">Snelle toegang tonen</string>
+    <string name="drag_handle_description">Sleep om de volgorde te wijzigen</string>
+    <string name="audio_player_title">Muziekspeler</string>
+    <string name="audio_player_unknown_title">Onbekende titel</string>
+    <string name="audio_player_unknown_artist">Onbekende artiest</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Afspelen</string>
+    <string name="audio_player_pause">Pauzeren</string>
+    <string name="audio_player_previous">Vorige</string>
+    <string name="audio_player_next">Volgende</string>
+    <string name="audio_player_shuffle">Willekeurige volgorde</string>
+    <string name="audio_player_shuffle_on">Willekeurige volgorde aan</string>
+    <string name="audio_player_shuffle_off">Willekeurige volgorde uit</string>
+    <string name="audio_player_repeat">Herhalen</string>
+    <string name="audio_player_repeat_off">Herhalen uit</string>
+    <string name="audio_player_repeat_all">Alles herhalen</string>
+    <string name="audio_player_repeat_one">Dit nummer herhalen</string>
+    <string name="audio_player_position">Afspeelpositie</string>
+    <string name="music_queue">Wachtrij</string>
+    <string name="music_queue_next">Hierna · %1$d</string>
+    <string name="music_queue_move_up">Omhoog</string>
+    <string name="music_queue_move_down">Omlaag</string>
+    <string name="music_queue_remove">Uit wachtrij verwijderen</string>
+    <string name="music_queue_limit">Alleen de eerste %1$d geselecteerde nummers worden afgespeeld.</string>
+    <string name="music_queue_clear">Wachtrij wissen</string>
+    <string name="music_queue_cleared">Wachtrij gewist</string>
+    <string name="music_lyrics">Songtekst</string>
+    <string name="music_lyrics_close">Songtekst sluiten</string>
+    <string name="music_lyrics_jump">Hierheen springen</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s van %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Tempo aanpassen is uitgeschakeld bij bit-perfect afspelen</string>
+    <string name="audio_player_external_refused">Ordo speelt alleen audio af die vanuit andere apps wordt gedeeld.</string>
+    <string name="audio_player_error">Dit nummer kon niet worden afgespeeld.</string>
+    <string name="audio_player_connection_error">De speler kon niet worden geopend.</string>
+    <string name="music_resume_notice">Gaat verder bij %1$s</string>
+    <string name="music_resume_from_start">Vanaf het begin</string>
+    <string name="audio_sound_title">Geluid</string>
+    <string name="audio_sound_checking">Geluidseffecten controleren…</string>
+    <string name="audio_sound_equalizer">Equalizer</string>
+    <string name="audio_sound_curve_hint">Houd een regelpunt 150 ms ingedrukt en versleep het.</string>
+    <string name="audio_sound_fine_tune">Fijnafstelling</string>
+    <string name="audio_sound_collapsed">Ingeklapt</string>
+    <string name="audio_sound_expanded">Uitgeklapt</string>
+    <string name="audio_sound_fine_tune_collapsed">Fijnafstelling ingeklapt</string>
+    <string name="audio_sound_fine_tune_expanded">Fijnafstelling uitgeklapt</string>
+    <string name="audio_sound_off">Uit</string>
+    <string name="audio_sound_pre_gain">Voorversterking</string>
+    <string name="audio_sound_bass_boost">Basversterking</string>
+    <string name="audio_sound_effects_heading">Effecten</string>
+    <string name="audio_sound_bass_summary">Versterkt lage frequenties</string>
+    <string name="audio_sound_strength">Sterkte</string>
+    <string name="audio_sound_normalization_heading">Volume</string>
+    <string name="audio_sound_normalization">Volume normaliseren</string>
+    <string name="audio_sound_normalization_summary">Gebruikt ReplayGain- of R128-tags of meet eenmalig het volume van bestanden zonder deze tags</string>
+    <string name="audio_sound_normalization_preamp">Voorversterking</string>
+    <string name="audio_sound_playback_heading">Afspelen</string>
+    <string name="audio_output_title">Afspelen op…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Stilte overslaan</string>
+    <string name="audio_sound_skip_silence_summary">Slaat stille passages over</string>
+    <string name="audio_sound_mono">Monogeluid</string>
+    <string name="audio_sound_mono_summary">Voegt beide kanalen samen</string>
+    <string name="audio_sound_balance">Balans</string>
+    <string name="audio_sound_balance_recenter">Centreren</string>
+    <string name="audio_sound_balance_center">Midden</string>
+    <string name="audio_sound_balance_left">L %1$d %%</string>
+    <string name="audio_sound_balance_right">R %1$d %%</string>
+    <string name="audio_sound_focus_title">Als andere apps audio afspelen</string>
+    <string name="audio_sound_focus_summary">Kies wat er gebeurt als een andere app audio afspeelt</string>
+    <string name="audio_sound_focus_duck">Volume van Ordo verlagen</string>
+    <string name="audio_sound_focus_pause">Ordo pauzeren</string>
+    <string name="audio_sound_resume_headphones">Hervatten bij aansluiten van hoofdtelefoon</string>
+    <string name="audio_sound_headphones_summary">Hervat gepauzeerde muziek na het aansluiten</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect via USB-DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Stuurt elk nummer ongewijzigd naar een USB-DAC die dit ondersteunt. Tijdens het afspelen staan geluidseffecten, volumenormalisatie en de limiter&#160;uit.</string>
+    <string name="audio_sound_bypassed">Bit-perfect via USB-DAC – geluidsinstellingen worden voor dit nummer overgeslagen</string>
+    <string name="audio_sound_bit_perfect_song_not">De DAC kan dit nummer niet ongewijzigd afspelen. Het wordt normaal afgespeeld met alle geluidsinstellingen.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Offload</string>
+    <string name="audio_sound_sleep_heading">Slaaptimer</string>
+    <string name="audio_sound_sleep_summary">Pauzeer na een ingestelde tijd of aan het einde van het nummer</string>
+    <string name="audio_sleep_off">Uit</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Einde van het nummer</string>
+    <string name="audio_sound_decrease">%1$s verlagen</string>
+    <string name="audio_sound_increase">%1$s verhogen</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">De equalizer is niet beschikbaar op dit apparaat</string>
+    <string name="audio_preset_flat">Neutraal</string>
+    <string name="audio_preset_bass">Lage tonen</string>
+    <string name="audio_preset_treble">Hoge tonen</string>
+    <string name="audio_preset_vocal">Zang</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Klassiek</string>
+    <string name="audio_preset_night">Nacht</string>
+    <string name="audio_preset_custom">Aangepast</string>
+    <string name="audio_sound_presets">Voorinstellingen</string>
+    <string name="audio_sound_status_custom">Aangepaste instelling</string>
+    <string name="audio_sound_curve_off">Equalizer staat uit</string>
+    <string name="audio_sound_reset">Resetten</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f decibel</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertz</string>
+    <string name="audio_frequency_khz_spoken">%1$d kilohertz</string>
+    <string name="audio_sound_unavailable_row">%1$s: niet beschikbaar op dit apparaat</string>
+    <string name="audio_sound_speed_hint">Toonhoogte blijft gelijk</string>
+    <string name="audio_sound_speed_fine">Fijnafstelling (0,05×)</string>
+    <string name="audio_sleep_remaining">Nog %1$d min</string>
+    <string name="audio_sleep_until_end">Tot het einde van het nummer</string>
+    <string name="audio_sleep_cancel">Slaaptimer annuleren</string>
+    <string name="audio_sound_focus_pause_short">Pauzeren</string>
+    <string name="audio_sound_focus_duck_short">Zachter</string>
+    <string name="audio_sound_balance_picture">Balans: van linker- naar rechterluidspreker</string>
+    <string name="audio_sound_crossfeed">Ruimtelijk geluid voor hoofdtelefoons</string>
+    <string name="audio_sound_crossfeed_summary">Laat de muziek vóór je klinken in plaats van in je hoofd. Alleen voor hoofdtelefoons.</string>
+    <string name="audio_sound_width">Stereobreedte</string>
+    <string name="audio_sound_width_summary">0 % is mono, 100 % origineel, 150 % breed</string>
+    <string name="audio_sound_reverb">Galm</string>
+    <string name="audio_sound_reverb_summary">Laat de muziek klinken alsof je in een ruimte bent</string>
+    <string name="audio_sound_reverb_mix">Galmsterkte</string>
+    <string name="audio_reverb_room">Kamer</string>
+    <string name="audio_reverb_studio">Studio</string>
+    <string name="audio_reverb_club">Club</string>
+    <string name="audio_reverb_hall">Concertzaal</string>
+    <string name="audio_sound_warmth">Analoge warmte</string>
+    <string name="audio_sound_warmth_summary">Rondt pieken subtiel af, zoals bij tape of buizen</string>
+    <string name="audio_sound_clarity">Helderheid</string>
+    <string name="audio_sound_clarity_summary">Maakt zachte details beter hoorbaar zonder oversturing</string>
+    <string name="audio_sound_level">Sterkte</string>
+    <string name="audio_sound_level_light">Licht</string>
+    <string name="audio_sound_level_medium">Gemiddeld</string>
+    <string name="audio_sound_level_strong">Sterk</string>
+    <string name="audio_sound_on">Aan</string>
+    <string name="audio_sound_mono_greyed">Uit zolang monogeluid aanstaat</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Einde nummer</string>
+    <string name="audio_sound_highs">Ontbrekende hoge tonen aanvullen</string>
+    <string name="audio_sound_highs_summary">Vult hoge tonen in sterk gecomprimeerde bestanden subtiel aan, alleen boven de afsnijfrequentie</string>
+    <string name="audio_sound_highs_found">Afsnijfrequentie van %1$.1f kHz gevonden, hoge tonen daarboven aangevuld</string>
+    <string name="audio_sound_highs_none">Geen ontbrekende hoge tonen gevonden, niets toegevoegd</string>
+    <string name="audio_sound_quiet">Vol geluid op laag volume</string>
+    <string name="audio_sound_quiet_summary">Versterkt lage en hoge tonen subtiel bij laag volume</string>
+    <string name="audio_sound_quiet_value">tot +%1$d dB extra bas bij dit volume</string>
+    <string name="settings_folder_color_title">Mapkleur</string>
+    <string name="folder_color_theme">Themakleur</string>
+    <string name="folder_color_yellow">Geel</string>
+    <string name="folder_color_orange">Oranje</string>
+    <string name="folder_color_red">Rood</string>
+    <string name="folder_color_pink">Roze</string>
+    <string name="folder_color_purple">Paars</string>
+    <string name="folder_color_blue">Blauw</string>
+    <string name="folder_color_teal">Blauwgroen</string>
+    <string name="folder_color_green">Groen</string>
+    <string name="folder_color_lime">Limoengroen</string>
+    <string name="folder_color_description">Mapkleur: %1$s</string>
+    <string name="folder_color_default">Standaard</string>
+    <string name="image_editor_local">Lokaal</string>
+    <string name="image_editor_local_number">Lokaal %1$d</string>
+    <string name="image_editor_linear_gradient">Lineair verloop</string>
+    <string name="image_editor_radial_gradient">Radiaal verloop</string>
+    <string name="image_editor_brush">Penseel</string>
+    <string name="image_editor_brush_size">Penseelgrootte</string>
+    <string name="image_editor_softness">Zachtheid</string>
+    <string name="image_editor_eraser">Gum</string>
+    <string name="image_editor_show_mask">Masker tonen</string>
+    <string name="image_editor_invert">Omkeren</string>
+    <string name="image_editor_delete_local">Lokale aanpassing verwijderen</string>
+    <string name="image_editor_add_local">Lokale aanpassing toevoegen</string>
+    <string name="image_editor_add_local_hint">Voeg een lokale aanpassing toe om delen van de foto te bewerken</string>
+    <string name="image_editor_local_deleted">Lokale aanpassing verwijderd</string>
+    <string name="image_editor_more_local_options">Meer opties voor lokale aanpassingen</string>
+    <string name="image_editor_paint">Schilderen</string>
+    <string name="image_editor_erase">Gummen</string>
+    <string name="image_editor_state_on">Aan</string>
+    <string name="image_editor_state_off">Uit</string>
+    <string name="image_editor_local_pin">Lokaal %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Lokaal %1$d, %2$s, geselecteerd</string>
+    <string name="settings_terminal_app_title">Terminal-app</string>
+    <string name="terminal_app_ask">Elke keer vragen</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Deze app altijd gebruiken</string>
+    <string name="terminal_chooser_open">Openen</string>
+    <string name="termux_permission_title">Termux-opdrachten toestaan</string>
+    <string name="termux_permission_message">Ordo heeft toestemming nodig om een Termux-sessie in deze map te starten.</string>
+    <string name="termux_permission_settings_message">Geef Ordo in de app-instellingen toestemming om Termux-opdrachten uit te voeren en keer terug.</string>
+    <string name="termux_permission_required">Zonder toestemming om opdrachten uit te voeren kan Termux niet worden geopend.</string>
+    <string name="termux_error_external_apps_title">Termux blokkeert Ordo</string>
+    <string name="termux_error_external_apps_message">Termux accepteert nog geen opdrachten van andere apps. Plak deze regel eenmalig in Termux en probeer het opnieuw.</string>
+    <string name="termux_error_storage_title">Termux kan deze map niet openen</string>
+    <string name="termux_error_storage_message">Termux heeft nog geen toegang tot je bestanden. Plak deze opdracht in Termux, geef toegang en probeer het opnieuw.</string>
+    <string name="termux_error_not_installed_title">Termux niet gevonden</string>
+    <string name="termux_error_not_installed_message">Installeer Termux via F-Droid of GitHub. De versie in de Play Store is te oud om met Ordo te werken.</string>
+    <string name="termux_error_other_title">Termux kon deze map niet openen</string>
+    <string name="termux_error_copy_and_open">Kopiëren en Termux openen</string>
+    <string name="termux_error_get_termux">Termux downloaden</string>
+    <string name="termux_error_copied">Opdracht gekopieerd</string>
+    <string name="file_job_space_title">Onvoldoende ruimte</string>
+    <string name="file_job_space_message_format">Er is %1$s nodig, maar er is slechts %2$s vrij. Verwijder eerst iets of kies een andere locatie.</string>
+    <string name="file_job_space_try">Toch proberen</string>
+    <string name="file_job_interrupted_title_format">Kopiëren naar ‘%1$s’ onderbroken</string>
+    <string name="file_job_interrupted_message">Daar ontbreken enkele bestanden. Bewaar de originele bestanden en begin opnieuw.</string>
+    <string name="file_job_older_version_title_format">Er is een oudere versie van ‘%1$s’</string>
+    <string name="file_job_older_version_message_format">Door een onderbreking is de oudere versie onder de naam ‘%1$s’ in dezelfde map achtergebleven. Bestanden waarvan de naam met een punt begint, zijn alleen zichtbaar als verborgen bestanden worden getoond. Vergelijk beide versies en verwijder de versie die je niet nodig hebt.</string>
+    <string name="file_job_reason_root">Deze map is onderdeel van Android zelf. Je kunt deze alleen openen op een apparaat met roottoegang.</string>
+    <string name="file_job_reason_pending_replacement">Ordo kan het vervangen van dit bestand niet veilig afronden. Controleer beide versies voordat je het naar de kluis verplaatst.</string>
+    <string name="vault_open_other_app">Een andere app toestaan dit bestand uit de kluis te lezen?</string>
+    <string name="file_job_reason_in_use">Een andere app schrijft nog naar dit bestand. Wacht tot die klaar is en probeer het opnieuw.</string>
+    <string name="file_job_reason_name">Deze naam is daar niet toegestaan. Wijzig de naam van het bestand en probeer het opnieuw.</string>
+    <string name="file_job_reason_full">De opslag is vol. Maak ruimte vrij en probeer het opnieuw.</string>
+    <string name="file_job_reason_too_big">Het bestand is groter dan 4 GB. Deze schijf ondersteunt zulke grote bestanden niet omdat deze is geformatteerd als FAT32.</string>
+    <string name="file_job_reason_drive">De schijf reageert niet. Controleer of deze nog is aangesloten en probeer het opnieuw.</string>
+    <string name="file_job_reason_read_only">Je kunt hier niets opslaan omdat deze locatie alleen-lezen is. Kies een andere locatie.</string>
+    <string name="file_job_reason_access">Je hebt hier geen toegang. Kies een andere locatie of controleer de machtigingen van de app of server.</string>
+    <string name="file_job_reason_gone">Dit is niet meer beschikbaar. Het bestand of de map is ondertussen verplaatst of verwijderd.</string>
+    <string name="file_job_reason_server_removed">Deze server staat niet meer in Ordo. Voeg de server opnieuw toe om deze te openen.</string>
+    <string name="file_job_reason_connection">De verbinding is verbroken. Controleer de wifi en de server en probeer het opnieuw.</string>
+    <string name="file_job_reason_unknown">Dit is niet gelukt. Probeer het opnieuw.</string>
+    <string name="archive_open_text">Bekijk de inhoud zonder uit te pakken</string>
+    <string name="archive_extract">Uitpakken</string>
+    <string name="archive_extract_text">Plaats de bestanden in een map</string>
+    <string name="file_job_write_recovery_kept_format">Het originele bestand is bewaard op %1$s. Ordo kon het herstel niet voltooien. Open deze map om de kopie terug te halen.</string>
+    <string name="image_unit_incomplete">Sommige afbeeldingsbewerkingen konden niet worden overgezet of verwijderd. Mogelijk zijn bronbestanden blijven staan. Controleer de bron en bestemming voordat je iets verwijdert.</string>
+    <string name="image_unit_replace_failed">De bestaande afbeelding en de bijbehorende bewerking konden niet veilig worden bewaard. De vervanging is afgebroken.</string>
+    <string name="navigation_home">Start</string>
+    <string name="file_list_show_in_folder_hidden">Dit bestand is verborgen. Zet ‘Verborgen bestanden tonen’ aan om het te zien.</string>
+    <string name="ftp_password_copied">Wachtwoord gekopieerd</string>
+    <string name="ftp_password_unavailable">Het FTP-wachtwoord kan niet worden gelezen. Probeer het later opnieuw of stel een nieuw wachtwoord in.</string>
+    <string name="server_credentials_not_saved">De serverinstellingen konden niet veilig worden opgeslagen. Wijzigingen kunnen verloren gaan als je de app opnieuw start.</string>
+    <string name="text_editor_page_lost">De teksteditor reageerde niet meer. Controleer je tekst hieronder en sla deze opnieuw op.</string>
+    <string name="text_editor_find">Zoeken en vervangen</string>
+    <string name="text_editor_find_hint">Zoeken</string>
+    <string name="text_editor_replace_hint">Vervangen door</string>
+    <string name="text_editor_replace_all">Alles vervangen</string>
+    <string name="text_editor_match_case">Hoofdlettergevoelig</string>
+    <string name="text_editor_whole_word">Hele woorden</string>
+    <string name="text_editor_next_match">Volgend resultaat</string>
+    <string name="text_editor_previous_match">Vorig resultaat</string>
+    <string name="text_editor_no_match">Geen resultaat</string>
+    <string name="text_editor_bad_expression">Deze expressie is ongeldig</string>
+    <string name="text_editor_go_to_line">Naar regel gaan</string>
+    <string name="text_editor_line">Regel</string>
+    <string name="text_editor_line_numbers">Regelnummers</string>
+    <string name="text_editor_wrap">Automatische regelafbreking</string>
+    <string name="text_editor_text_size">Tekstgrootte</string>
+    <string name="text_editor_indent">Inspringen</string>
+    <string name="text_editor_outdent">Inspringing verkleinen</string>
+    <string name="text_editor_draft_lost">De niet-opgeslagen tekst van dit venster is weg. Deze is in een ander venster opgeslagen of weggegooid, of kon niet worden bewaard. Controleer het bestand voordat je verdergaat.</string>
+    <string name="text_editor_plain">Tekst</string>
+    <string name="text_editor_formatted">Opgemaakt</string>
+    <string name="text_editor_beside">Tekst en opgemaakte weergave naast elkaar</string>
+    <string name="text_editor_italic">Cursief</string>
+    <string name="text_editor_quote">Citaat</string>
+    <string name="text_editor_rule">Scheidingslijn</string>
+    <string name="text_editor_code_block">Codeblok</string>
+    <string name="text_editor_brackets">Haakjes</string>
+    <string name="text_editor_comment">Commentaar</string>
+    <string name="text_editor_signs">Tekens</string>
+    <string name="text_editor_bigger">Groter</string>
+    <string name="text_editor_smaller">Kleiner</string>
+    <string name="text_editor_wrong">Hier klopt iets niet</string>
+    <string name="text_editor_bracket_open">Het bijbehorende sluithaakje ontbreekt</string>
+    <string name="text_editor_bracket_close">Dit haakje hoort hier niet</string>
+    <string name="text_editor_tag_open">De eindtag &lt;/%1$s&gt; ontbreekt</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt; heeft geen begintag</string>
+    <string name="text_editor_rows_more">Hier zie je alleen de eerste 2.000 regels. Onder ‘Tekst’ vind je ze allemaal.</string>
+    <string name="text_editor_bold">Vet</string>
+    <string name="text_editor_heading">Kop</string>
+    <string name="text_editor_list">Lijst</string>
+    <string name="text_editor_task">Taak</string>
+    <string name="text_editor_link">Link</string>
+    <string name="text_editor_table">Tabel</string>
+    <string name="text_editor_open_link">Deze link openen?</string>
+    <string name="text_editor_draft_back">Je niet-opgeslagen wijzigingen zijn hersteld</string>
+    <string name="text_editor_draft_ask">Er is niet-opgeslagen tekst voor dit bestand. Het bestand is mogelijk intussen gewijzigd. Wat je ook kiest, er wordt niets verwijderd. Je vindt de tekst in Ordo Text onder ‘Niet opgeslagen’.</string>
+    <string name="text_editor_draft_show">Niet-opgeslagen tekst tonen</string>
+    <string name="text_editor_draft_file">Huidig bestand</string>
+    <string name="text_editor_draft_more">Er is meer niet-opgeslagen tekst voor dit bestand. Je vindt die in Ordo Text onder ‘Niet opgeslagen’.</string>
+    <string name="text_editor_draft_failed">Je niet-opgeslagen tekst kon niet veilig worden bewaard. Sla het bestand op voordat je weggaat.</string>
+    <string name="text_editor_draft_older">Wat je als laatste hebt getypt, kon niet worden bewaard. Dit is een oudere versie van je niet-opgeslagen tekst.</string>
+    <string name="text_editor_size_limit">Ordo Text slaat teksten tot 1 MB op. Deze tekst is bijna zo groot of groter. Er gaat niets verloren. Kort de tekst in of verplaats een deel naar een ander bestand.</string>
+    <string name="text_editor_draft_not_its">Hoort ergens anders bij</string>
+    <string name="text_editor_drafts_left">Nog te beoordelen teksten: %1$d</string>
+    <string name="text_editor_draft_undeleted">De niet-opgeslagen tekst kon niet worden verwijderd. Deze blijft onder ‘Niet opgeslagen’.</string>
+    <string name="text_home_notes">Notities</string>
+    <string name="text_home_code">Code</string>
+    <string name="text_home_code_contents">Code, gegevens en logs</string>
+    <string name="text_open_ordo">Ordo openen</string>
+    <string name="text_home_no_notes">Nog geen notities</string>
+    <string name="text_home_no_code">Geen code, gegevensbestanden of logs</string>
+    <string name="text_home_no_folders">Geen mappen met teksten</string>
+    <string name="text_home_all">Alles</string>
+    <string name="text_home_all_texts">Alle teksten</string>
+    <string name="text_home_show_all">Alles tonen</string>
+    <string name="text_home_less">Minder tonen</string>
+    <string name="text_home_descending">Aflopend</string>
+    <string name="text_home_folders">Mappen</string>
+    <string name="text_home_edited">Laatst bewerkt</string>
+    <string name="text_home_line">Regel %1$s</string>
+    <string name="text_home_access">Geef Ordo toegang tot de opslag om je teksten te vinden.</string>
+    <string name="text_home_empty">Nog geen teksten op dit apparaat. Tik op het plusteken om er een te schrijven.</string>
+    <string name="text_home_search_hint">Zoeken in namen en teksten</string>
+    <string name="text_home_new">Nieuwe tekst</string>
+    <string name="text_home_new_name">Nieuwe notitie</string>
+    <string name="text_home_discard_message">Wat je hebt geschreven maar niet hebt opgeslagen, gaat verloren. Het bestand zelf blijft ongewijzigd.</string>
+    <string name="navigation_text_subtitle">Notities en code</string>
+    <string name="launcher_text_summary">Een eigen pictogram in je app-lijst voor directe toegang tot je teksten</string>
+    <string name="settings_text_wrap_summary">Uit: lange regels lopen horizontaal door</string>
+    <string name="settings_text_remember">Bewerkte teksten onthouden</string>
+    <string name="settings_text_remember_summary">Via ‘Laatst bewerkt’ ga je terug naar de regel waar je was gebleven. Verborgen bestanden en bestanden in de kluis worden nooit getoond.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text bevat niet-opgeslagen tekst die bij dit bestand hoort of kan horen. Sla de tekst op of gooi deze weg en probeer het opnieuw.</string>
+    <string name="text_editor_link_unseen">Deze link wordt niet geopend omdat het adres de bestemming verbergt.</string>
+    <string name="text_editor_link_host">Leidt naar %1$s</string>
+    <string name="trash_undo_action">Ongedaan maken</string>
+    <string name="video_settings_background">Blijven afspelen op de achtergrond</string>
+    <string-array name="video_settings_background_entries">
+        <item>Uit</item>
+        <item>Alleen geluid</item>
+    </string-array>
+    <string name="video_settings_pip">Beeld-in-beeld</string>
+    <string name="video_settings_pip_summary">Als je naar het startscherm gaat, speelt de video verder in een klein venster</string>
+    <string name="video_settings_back_pip">Bij teruggaan verder afspelen in een klein venster</string>
+    <string name="video_settings_back_pip_summary">Als je teruggaat, speelt de video verder in een klein venster</string>
+    <string name="video_settings_back_pip_unsupported">Niet beschikbaar: dit apparaat ondersteunt geen beeld-in-beeld</string>
+    <string name="video_settings_back_pip_denied">Niet beschikbaar: beeld-in-beeld staat voor Ordo uit in de systeeminstellingen</string>
+    <string name="video_background_channel">Video afspelen</string>
+    <string name="video_player_pip">Beeld-in-beeld</string>
+    <string name="video_player_sleep_timer">Slaaptimer</string>
+    <string name="video_sleep_off">Uit</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Einde van de video</string>
+    <string name="video_sleep_remaining_format">Stopt over %1$d min</string>
+    <string name="video_sleep_remaining_end">Stopt aan het einde van deze video</string>
+    <string name="video_sleep_set_format">De video stopt over %1$d min.</string>
+    <string name="video_sleep_set_end">De video stopt aan het einde.</string>
+    <string name="video_sleep_cancelled">Slaaptimer uit.</string>
+    <string name="video_library_series">Series</string>
+    <string name="video_library_films">Films</string>
+    <string name="video_library_recent">Recent toegevoegd</string>
+    <string name="video_library_season_format">Seizoen %1$d</string>
+    <string name="video_library_episode_format">Aflevering %1$d</string>
+    <string name="video_library_next_episode_format">Hierna · S%1$d A%2$d</string>
+    <string name="video_library_next_episode_description_format">Volgende aflevering: seizoen %1$d, aflevering %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Bekeken</string>
+    <string name="video_library_unwatched">Niet bekeken</string>
+    <string name="video_library_unwatched_only">Alleen onbekeken video’s</string>
+    <string name="video_library_search">Zoeken</string>
+    <string name="video_library_search_hint">Video’s, mappen, series</string>
+    <string name="video_library_results">Resultaten</string>
+    <string name="video_library_no_results">Geen video’s gevonden.</string>
+    <string name="video_library_no_unwatched">Je hebt hier alles bekeken.</string>
+    <string name="video_library_select">Selecteren</string>
+    <string name="video_library_vault_title">Video in kluis</string>
+    <string name="video_library_deselect">Selectie opheffen</string>
+    <string name="video_library_selected">Geselecteerd</string>
+    <string name="video_library_close_selection">Selectiemodus sluiten</string>
+    <string name="video_library_play_selection">Afspelen</string>
+    <string name="video_library_mark_watched">Markeren als bekeken</string>
+    <string name="video_library_mark_unwatched">Markeren als niet bekeken</string>
+    <string name="video_library_share">Delen</string>
+    <string name="video_library_trash">Naar prullenbak</string>
+    <string name="video_library_delete">Verwijderen</string>
+    <string name="video_library_trash_message">Je kunt ze terugzetten vanuit de prullenbak van Ordo.</string>
+    <string name="video_library_delete_message">De prullenbak staat uit, dus je kunt dit niet ongedaan maken.</string>
+    <string name="video_look_also_started">Ook begonnen</string>
+    <string name="video_look_lock">Vergrendelen</string>
+    <string name="video_look_rotate">Draaien</string>
+    <string name="video_look_voices_summary">Maakt stemmen luider dan muziek en omgevingsgeluid</string>
+    <string name="video_look_voices_state">Stemmen zijn nu beter verstaanbaar</string>
+    <string name="video_look_understand_summary">Versterkt stemmen en dempt luide scènes. Ondertitels helpen ook.</string>
+    <string name="video_look_level_measured">Het volume van deze film is gemeten en gelijkgetrokken</string>
+    <string name="video_look_curve_hint">Houd een punt ingedrukt en sleep het omhoog of omlaag</string>
+    <string name="video_look_isolate_summary">Scheidt stemmen van muziek en omgevingsgeluid op je telefoon en dempt de overige geluiden. Voor films, niet voor muziek.</string>
+    <string name="video_network_buffering_format">Laden … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Verbinding verbroken. Opnieuw verbinden …</string>
+    <string name="video_network_error_unreachable">Server onbereikbaar. Ordo probeert het opnieuw zodra het netwerk weer beschikbaar is.</string>
+    <string name="video_network_error_missing">Deze video staat niet meer op de server.</string>
+    <string name="video_library_network">Netwerk</string>
+    <string name="video_library_network_empty">Geen video’s in de servermappen die je als bladwijzer hebt opgeslagen.</string>
+    <string name="video_cast_privacy">Ordo stuurt deze video, eventuele ondertitels en de titel naar deze tv. Alleen naar deze tv en alleen tijdens het afspelen.</string>
+    <string name="video_cast_no_screen">%1$s heeft geen scherm. Kies een tv.</string>
+    <string name="video_cast_format_unsupported">Tv’s kunnen geen %1$s-video’s afspelen. MP4, WebM en MKV werken wel.</string>
+    <string name="video_cast_error_format">De tv kan deze video niet afspelen. Probeer een ander formaat of kijk hier.</string>
+    <string name="video_cast_error_lost">Verbinding met %1$s verbroken. De video is hier gepauzeerd.</string>
+    <string name="video_cast_watch_here">Kijken op deze telefoon</string>
+    <string name="video_cast_loading">Laden op de tv …</string>
+    <string name="video_cast_paused">Gepauzeerd</string>
+    <string name="video_cast_subtitles">Ondertitels</string>
+    <string name="video_cast_volume_format">Volume %1$d %%</string>
+    <string name="video_cast_volume_down">Zachter</string>
+    <string name="video_cast_volume_up">Harder</string>
+    <string name="video_cast_continues_here">%1$s De video speelt hier verder.</string>
+    <string name="video_settings_cat_picture">Beeld</string>
+    <string name="video_settings_frame_rate">Verversingssnelheid afstemmen</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Uit</item>
+        <item>Alleen bij een naadloze overgang</item>
+        <item>Altijd (het scherm kan even zwart worden)</item>
+    </string-array>
+    <string name="video_settings_picture">Beeldverbetering</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Uit</item>
+        <item>Gebalanceerd</item>
+        <item>Maximaal</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR-weergave</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automatisch</item>
+        <item>Uit (Android converteert)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR door Ordo voor dit scherm: gemeten piek %2$s nits, doel %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR door Ordo voor dit scherm: piekmeting bezig, doel %2$s nits</string>
+    <string name="video_signal_stages_hdr">Alleen HDR naar SDR (BT.2408 Annex 5-curve, piek per scène gemeten)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android zet dit om naar SDR: de omzetting door Ordo was hier te traag (%2$s ms per frame, limiet %3$s ms)</string>
+    <string name="video_hdr_slow_notice">HDR-conversie is te traag op dit apparaat. Android zet de video daarom om.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Beeldverbetering</string>
+    <string name="video_picture_on">Beeldverbetering aan</string>
+    <string name="video_picture_off">Beeldverbetering uit</string>
+    <string name="video_picture_on_idle_format">Beeldverbetering aan, hier niet toegepast: %1$s</string>
+    <string name="video_picture_too_slow_notice">Beeldverbetering gepauzeerd: dit apparaat is te traag om deze video met beeldverbetering af te spelen.</string>
+    <string name="video_software_slow_notice">Deze video wordt via software gedecodeerd en kan haperen op dit apparaat.</string>
+    <string name="video_picture_off_no_video">nog geen beeld</string>
+    <string name="video_picture_off_hdr">HDR-video</string>
+    <string name="video_picture_off_drm">beveiligde video</string>
+    <string name="video_picture_off_software">softwaredecodering gebruikt alle rekenkracht</string>
+    <string name="video_picture_off_setting">uitgeschakeld in de instellingen</string>
+    <string name="video_picture_off_switched">uitgeschakeld</string>
+    <string name="video_picture_off_too_slow">het apparaat kon het niet bijhouden</string>
+    <string name="video_picture_off_not_smaller">de video is niet kleiner dan het scherm</string>
+    <string name="video_picture_off_failed">de grafische chip kon dit niet uitvoeren</string>
+    <string name="video_signal_title">Signaalpad</string>
+    <string name="video_signal_picture">Beeld</string>
+    <string name="video_signal_sound">Geluid</string>
+    <string name="video_signal_decoder">Decoder</string>
+    <string name="video_signal_codec">Formaat</string>
+    <string name="video_signal_resolution">Resolutie</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Beeldsnelheid</string>
+    <string name="video_signal_enhancement">Verbetering</string>
+    <string name="video_signal_dropped">Overgeslagen frames</string>
+    <string name="video_signal_result">Resultaat</string>
+    <string name="video_signal_sound_stages">Geluidsbewerking</string>
+    <string name="video_signal_output">Uitvoer</string>
+    <string name="video_signal_sample_rate">Samplefrequentie</string>
+    <string name="video_signal_channels">Kanalen</string>
+    <string name="video_signal_hardware_format">Hardware · %1$s</string>
+    <string name="video_signal_software_format">Software, verbruikt meer stroom · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Softwaredecodering (FFmpeg), omdat de chip dit formaat niet kan afspelen · %1$s</string>
+    <string name="video_signal_passthrough">Geen: de stream gaat ongewijzigd naar het apparaat</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, geschaald door het scherm</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s met Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, pixel voor pixel</string>
+    <string name="video_signal_sdr">Nee (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, rechtstreeks weergegeven door het scherm</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android zet dit voor dit scherm om naar SDR (tone mapping)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · scherm %2$s Hz · afstemming: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">onbekend · scherm %1$s Hz · afstemming: %2$s</string>
+    <string name="video_signal_stages_balanced">Opschalen (Lanczos 3), verscherpen (CAS), kleurbanden verminderen, dithering · gebalanceerd</string>
+    <string name="video_signal_stages_max">Opschalen (Lanczos 3), verscherpen (CAS), kleurbanden verminderen, dithering · maximaal</string>
+    <string name="video_signal_off_format">Uit: %1$s</string>
+    <string name="video_signal_untouched">Ongewijzigd</string>
+    <string name="video_signal_changed_format">Gewijzigd: %1$s</string>
+    <string name="video_signal_change_enhanced">beeldverbetering</string>
+    <string name="video_signal_change_tone_mapped">HDR omgezet naar SDR</string>
+    <string name="video_signal_change_stages">geluidsbewerking</string>
+    <string name="video_signal_change_speed">snelheid</string>
+    <string name="video_signal_change_resampled">samplefrequentie aangepast</string>
+    <string name="video_signal_change_downmixed">kanalen samengevoegd</string>
+    <string name="video_signal_change_spatialized">ruimtelijk geluid</string>
+    <string name="video_signal_none">Geen</string>
+    <string name="video_signal_speed_format">Snelheid %1$s, toonhoogte behouden</string>
+    <string name="video_signal_rate_same_format">%1$s, ongewijzigd</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (omgezet)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → ruimtelijk geluid van het systeem</string>
+    <string name="video_signal_device_speaker">Telefoonluidspreker</string>
+    <string name="video_signal_device_wired">Bedrade hoofdtelefoon</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-audio</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Ander apparaat</string>
+    <string name="video_signal_bit_perfect">bit-perfect</string>
+    <string name="video_signal_offload">offload (decodering door de audiochip)</string>
+    <string name="video_signal_waiting">Wachten op afspelen</string>
+    <string name="video_info_signal_path">Signaalpad</string>
+    <string name="video_settings_ambient_gamma">Gamma aanpassen aan omgevingslicht (experimenteel)</string>
+    <string name="video_settings_ambient_gamma_summary">Maakt middentonen lichter in goed verlichte ruimtes (ITU-R BT.2390), alleen bij actieve beeldverbetering</string>
+    <string name="video_signal_pacing">Frametiming</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s op %2$s Hz: %3$d:%4$d pulldown bij %5$s van de frames, aandeel lange frames %6$s (verwacht %7$s, %8$d frames)</string>
+    <string name="video_signal_pacing_measuring">Meten …</string>
+    <string name="video_signal_ambient">Omgevingslicht</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (referentie %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, werkt alleen bij actieve beeldverbetering</string>
+    <string name="video_picture_adjust_menu">Beeld aanpassen</string>
+    <string name="video_picture_adjust_title">Beeld</string>
+    <string name="video_picture_adjust_brightness">Helderheid</string>
+    <string name="video_picture_adjust_contrast">Contrast</string>
+    <string name="video_picture_adjust_saturation">Verzadiging</string>
+    <string name="video_picture_adjust_temperature">Kleurtemperatuur</string>
+    <string name="video_picture_adjust_sharpness">Scherpte</string>
+    <string name="video_picture_adjust_less_format">%1$s verlagen</string>
+    <string name="video_picture_adjust_more_format">%1$s verhogen</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Resetten</string>
+    <string name="video_picture_adjust_unavailable">Niet mogelijk bij HDR of beveiligde video’s.</string>
+    <string name="video_picture_adjust_not_remembered">Wijzigingen gaan direct in, maar worden niet onthouden voor deze video.</string>
+    <string name="video_picture_deinterlace">Interlacing verwijderen</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automatisch</item>
+        <item>Aan</item>
+        <item>Uit</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Deze video is geïnterlacet: de automatische stand verwijdert interlacing.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Deze video heeft volledige frames: de automatische stand laat ze ongewijzigd.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Het bestand geeft niet aan of de video geïnterlacet is. Zet deze optie aan als je bij beweging kamvormige lijnen ziet.</string>
+    <string name="video_settings_upscaler">Opschalen</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standaard (Lanczos)</item>
+        <item>Detail plus: film</item>
+        <item>Detail plus: tekenfilm</item>
+        <item>Automatisch</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Detail plus werkt alleen op het apparaat zelf, vanaf een vergroting van 1,5×. Als het te traag wordt, neemt Lanczos het over.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 vergroot het beeld scherp en snel op elk apparaat.</item>
+        <item>Een klein neuraal netwerk herstelt fijne details in films en series. Verbruikt meer stroom.</item>
+        <item>Een neuraal netwerk voor strakke lijnen en egale kleuren. Verbruikt meer stroom.</item>
+        <item>Kiest per video: Detail plus als het apparaat snel genoeg is, de tekenfilmstand bij anime, anders Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Detail plus gepauzeerd: dit apparaat kan deze video niet bijhouden. Lanczos schaalt het beeld op.</string>
+    <string name="video_signal_upscaler">Opschalen</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, daarna Lanczos 3</string>
+    <string name="video_signal_upscaler_film">film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">tekenfilm (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus vanaf 1,5× vergroting)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Detail plus was te traag op dit apparaat)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detail plus vereist OpenGL ES 3 met floattexturen)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms beschikbaar</string>
+    <string name="video_signal_upscaler_auto_measuring">tijd wordt gemeten</string>
+    <string name="video_signal_upscaler_auto_film_format">Automatisch: Detail plus film, vanwege %1$s → %2$s en %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automatisch: Detail plus tekenfilm, omdat anime is herkend, %1$s → %2$s en %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automatisch: Detail plus film, omdat anime is herkend maar het netwerk voor tekenfilms hier te traag is, %1$s → %2$s en %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automatisch: Lanczos 3 terwijl de snelheid van Detail plus op de achtergrond wordt gemeten</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automatisch: Lanczos 3, omdat Detail plus hier %1$s ms nodig zou hebben (streefwaarde %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automatisch: Lanczos 3, omdat Detail plus hier te traag was</string>
+    <string name="video_signal_upscaler_auto_small_format">Automatisch: Lanczos 3, omdat het beeld slechts %1$s× wordt vergroot</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automatisch: Lanczos 3 vanwege HDR, kopieerbeveiliging of uitgeschakelde beeldverbetering</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automatisch: Lanczos 3, omdat het apparaat geen OpenGL ES 3 met floattexturen ondersteunt</string>
+    <string name="video_meter_title">Metingen</string>
+    <string name="video_meter_off">Uit. Tik om te meten.</string>
+    <string name="video_meter_on">Bezig met meten. Tik om te stoppen.</string>
+    <string name="video_meter_expanded">uitgeklapt</string>
+    <string name="video_meter_collapsed">ingeklapt</string>
+    <string name="video_meter_timer">Tijdmeting</string>
+    <string name="video_meter_timer_gpu">GPU-timer (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU-klok met glFinish (geen GPU-timer op dit apparaat)</string>
+    <string name="video_meter_timer_none">Geen beeldverwerkingsstap actief</string>
+    <string name="video_meter_gpu">GPU-tijd per frame (gemiddeld · maximaal)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Beeldverbetering</string>
+    <string name="video_meter_no_gpu">Nog geen waarden</string>
+    <string name="video_meter_dropped">Overgeslagen frames sinds het begin</string>
+    <string name="video_meter_headroom">Thermische marge</string>
+    <string name="video_meter_headroom_format">%1$s (het apparaat vertraagt bij 1,00)</string>
+    <string name="video_meter_headroom_unknown">Vereist Android 11</string>
+    <string name="video_meter_audio">Audioverwerking per buffer (gemiddeld · maximaal)</string>
+    <string name="video_meter_audio_idle">Geen buffers in de afgelopen seconde</string>
+    <string name="video_meter_underruns">Audiobuffertekorten</string>
+    <string name="video_meter_duration">Meetduur</string>
+    <string name="video_meter_share">Delen als CSV</string>
+    <string name="video_player_title">Videospeler</string>
+    <string name="video_player_back">Terug</string>
+    <string name="video_player_play">Afspelen</string>
+    <string name="video_player_pause">Pauzeren</string>
+    <string name="video_player_rewind">10 seconden terug</string>
+    <string name="video_player_forward">10 seconden vooruit</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Positie</string>
+    <string name="video_player_progress_format">%1$s van %2$s</string>
+    <string name="video_player_show_remaining">Resterende tijd tonen</string>
+    <string name="video_player_show_elapsed">Verstreken tijd tonen</string>
+    <string name="video_player_show_controls">Bediening tonen</string>
+    <string name="video_player_previous">Vorige video</string>
+    <string name="video_player_next">Volgende video</string>
+    <string name="video_player_speed">Snelheid</string>
+    <string name="video_player_speed_title">Afspeelsnelheid</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Beeldformaat</string>
+    <string name="video_player_resize_fit">Passend maken</string>
+    <string name="video_player_resize_fill">Vullen</string>
+    <string name="video_player_resize_stretch">Uitrekken</string>
+    <string name="video_player_rotate">Scherm draaien</string>
+    <string name="video_player_lock">Bediening vergrendelen</string>
+    <string name="video_player_locked">Vergrendeld</string>
+    <string name="video_player_unlock">Ontgrendelen</string>
+    <string name="video_player_unlock_hint">Houd ingedrukt om te ontgrendelen</string>
+    <string name="video_player_resume_format">Hervatten bij %1$s</string>
+    <string name="video_player_open_with">Openen met een andere app</string>
+    <string name="video_player_file_info">Video-info</string>
+    <string name="video_player_external_refused">Ordo speelt vanuit andere apps alleen gedeelde video’s af.</string>
+    <string name="video_player_error_format">Ordo kan dit videoformaat niet afspelen.</string>
+    <string name="video_player_error_damaged">Dit bestand lijkt beschadigd of onvolledig.</string>
+    <string name="video_player_error_read">Ordo kan dit bestand niet lezen.</string>
+    <string name="video_player_error">Deze video kon niet worden afgespeeld.</string>
+    <string name="video_player_brightness_format">Helderheid %1$d %%</string>
+    <string name="video_player_volume_format">Volume %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Herhalen</string>
+    <string name="video_player_repeat_stop">Stoppen aan het einde</string>
+    <string name="video_player_repeat_one">Deze video herhalen</string>
+    <string name="video_player_repeat_next">Volgende automatisch afspelen</string>
+    <string name="video_player_watch_again">Opnieuw bekijken</string>
+    <string name="video_player_error_device_format">Dit apparaat kan dit videoformaat (%1$s) niet afspelen.</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">Dit apparaat ondersteunt het %1$s-audiospoor niet.</string>
+    <string name="video_player_audio_switched_format">Dit apparaat ondersteunt het %1$s-audiospoor niet. Er wordt een ander audiospoor afgespeeld.</string>
+    <string name="video_settings_cat_playback">Afspelen</string>
+    <string name="video_settings_cat_gestures">Gebaren</string>
+    <string name="video_settings_cat_sound">Geluid</string>
+    <string name="video_settings_cat_library">Bibliotheek</string>
+    <string name="video_settings_cat_privacy">Privacy</string>
+    <string name="video_settings_end">Aan het einde</string>
+    <string name="video_settings_resume">Afspelen hervatten</string>
+    <string name="video_settings_speed">Standaardsnelheid</string>
+    <string name="video_settings_jump">Sprong bij dubbeltikken</string>
+    <string name="video_settings_resize">Beeldformaat bij starten</string>
+    <string name="video_settings_orientation">Schermstand</string>
+    <string name="video_settings_keep_screen_on">Scherm aan laten</string>
+    <string name="video_settings_keep_screen_on_summary">Tijdens het afspelen van een video</string>
+    <string name="video_settings_g_brightness">Vegen voor helderheid</string>
+    <string name="video_settings_g_brightness_summary">Omhoog en omlaag op de linkerhelft</string>
+    <string name="video_settings_g_volume">Vegen voor volume</string>
+    <string name="video_settings_g_volume_summary">Omhoog en omlaag op de rechterhelft</string>
+    <string name="video_settings_g_seek">Vegen om te spoelen</string>
+    <string name="video_settings_g_seek_summary">Veeg opzij en laat los om te springen</string>
+    <string name="video_settings_g_double_tap">Dubbeltikken om te springen</string>
+    <string name="video_settings_g_double_tap_summary">Links achteruit, rechts vooruit</string>
+    <string name="video_settings_g_hold">Ingedrukt houden voor sneller afspelen</string>
+    <string name="video_settings_g_hold_summary">Sneller afspelen zolang je het beeld aanraakt</string>
+    <string name="video_settings_hold_speed">Snelheid bij ingedrukt houden</string>
+    <string name="video_settings_remember_brightness">Helderheid onthouden</string>
+    <string name="video_settings_remember_brightness_summary">De volgende video gebruikt de helderheid die je het laatst met vegen hebt ingesteld</string>
+    <string name="video_settings_audio_language">Voorkeurstaal voor audio</string>
+    <string name="video_settings_sort">Sorteren op</string>
+    <string name="video_settings_view">Weergave</string>
+    <string name="video_settings_show_continue">‘Verder kijken’ tonen</string>
+    <string name="video_settings_show_continue_summary">Bovenaan de bibliotheek</string>
+    <string name="video_settings_camera_names">Leesbare namen voor cameraopnamen</string>
+    <string name="video_settings_camera_names_summary">‘VID_20261118_141941’ wordt weergegeven als datum en tijd</string>
+    <string name="video_settings_hidden_folders">Verborgen mappen</string>
+    <string name="video_settings_hidden_folders_none">Geen</string>
+    <string name="video_settings_clear_history">‘Verder kijken’ wissen</string>
+    <string name="video_settings_clear_history_summary">De afspeelpositie van alle video’s vergeten</string>
+    <string name="video_settings_clear_history_confirm">De afspeelpositie van alle video’s vergeten?</string>
+    <string name="video_settings_clear_history_action">Wissen</string>
+    <string name="video_settings_clear_history_done">‘Verder kijken’ is leeg.</string>
+    <string name="video_settings_no_history">Afspeelpositie niet onthouden</string>
+    <string name="video_settings_no_history_summary">Video’s starten altijd bij het begin</string>
+    <string-array name="video_settings_end_entries">
+        <item>Stoppen aan het einde</item>
+        <item>Deze video herhalen</item>
+        <item>Volgende automatisch afspelen</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Vragen</item>
+        <item>Altijd automatisch</item>
+        <item>Nooit</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normaal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Passend</item>
+        <item>Vullen</item>
+        <item>Uitrekken</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Video volgen</item>
+        <item>Systeem volgen</item>
+        <item>Altijd liggend</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Apparaattaal</item>
+        <item>Origineel</item>
+        <item>Duits</item>
+        <item>Engels</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Nieuwste</item>
+        <item>Naam</item>
+        <item>Grootte</item>
+        <item>Duur</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Raster</item>
+        <item>Lijst</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d seconden terug</string>
+    <string name="video_player_seek_ahead_n">%1$d seconden vooruit</string>
+    <string name="video_info_title">Video-info</string>
+    <string name="video_info_name">Titel</string>
+    <string name="video_info_file_name">Bestandsnaam</string>
+    <string name="video_info_duration">Duur</string>
+    <string name="video_info_resolution">Resolutie</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Videocodec</string>
+    <string name="video_info_bitrate">Bitrate</string>
+    <string name="video_info_audio">Audiosporen</string>
+    <string name="video_info_subtitles">Ondertiteling</string>
+    <string name="video_info_size">Grootte</string>
+    <string name="video_info_folder">Map</string>
+    <string name="video_info_recorded">Opgenomen</string>
+    <string name="video_info_yes">Ja</string>
+    <string name="video_info_no">Nee</string>
+    <string name="video_info_none">Geen</string>
+    <string name="video_info_copied">Gekopieerd</string>
+    <string name="video_info_not_playable">niet afspeelbaar op dit apparaat</string>
+    <string name="video_info_all_details">Alle bestandsdetails</string>
+    <string name="video_library_continue">Verder kijken</string>
+    <string name="video_library_all">Alles</string>
+    <string name="video_library_all_videos">Alle video’s</string>
+    <string name="video_library_folders">Mappen</string>
+    <string name="video_library_left_format">Nog %1$s</string>
+    <string name="video_library_empty">Nog geen video’s gevonden. Zet video’s in een map zoals Movies, DCIM of Download. Ze verschijnen dan hier.</string>
+    <string name="video_library_access_message">Geef Ordo toegang tot de opslag om je video’s te vinden.</string>
+    <string name="video_more_button">Meer opties</string>
+    <string name="video_more_title">Meer</string>
+    <string name="video_more_picture_sound">Beeld en geluid</string>
+    <string name="video_more_playback">Afspelen</string>
+    <string name="video_more_file">Bestand</string>
+    <string name="video_seek_chapters">Hoofdstukken</string>
+    <string name="video_seek_chapter_untitled">Hoofdstuk %1$d</string>
+    <string name="video_seek_chapter_current">Wordt nu afgespeeld</string>
+    <string name="video_seek_frame_mode">Beeld voor beeld</string>
+    <string name="video_seek_frame_back">Vorig beeld</string>
+    <string name="video_seek_frame_ahead">Volgend beeld</string>
+    <string name="video_seek_frame_close">Beeld voor beeld afsluiten</string>
+    <string name="video_seek_frame_format">Beeld %1$d</string>
+    <string name="video_seek_ab_set_a">Beginpunt instellen (A)</string>
+    <string name="video_seek_ab_set_b">Eindpunt instellen (B)</string>
+    <string name="video_seek_ab_clear">A-B-herhaling stoppen</string>
+    <string name="video_seek_ab_a_format">A op %1$s. Stel nu B in.</string>
+    <string name="video_seek_ab_looping_format">Herhaling %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">A-B-herhaling gestopt</string>
+    <string name="video_seek_ab_too_short">Zet B iets verder van A</string>
+    <string name="video_seek_snapshot">Beeld opslaan</string>
+    <string name="video_seek_snapshot_saved">Beeld opgeslagen in Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Openen</string>
+    <string name="video_seek_snapshot_failed">Beeld opslaan mislukt</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Zoom %1$s. Tik om te resetten.</string>
+    <string name="video_sound_menu">Geluid</string>
+    <string name="video_sound_own_settings">Alleen voor video’s – het geluid van je muziek blijft hetzelfde</string>
+    <string name="video_sound_dialog">Heldere dialogen</string>
+    <string name="video_sound_dialog_summary">Maakt stemmen 10 LU (Licht) of 15 LU (Sterk) luider dan muziek en omgevingsgeluid</string>
+    <string name="video_sound_dialog_light">Licht · 10 LU</string>
+    <string name="video_sound_dialog_strong">Sterk · 15 LU</string>
+    <string name="video_sound_dialog_state">Stemmen nu %1$s LU luider dan de rest (voorheen: %2$s LU)</string>
+    <string name="video_sound_understand">Dialogen beter verstaan</string>
+    <string name="video_sound_understand_summary">Met één tik zet je de nachtmodus aan en klinken stemmen 15 LU luider dan de rest. Ondertiteling helpt ook.</string>
+    <string name="loudness_target_original">Origineel · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Onderweg · −16 LUFS</string>
+    <string name="video_sound_level_measured">Doel %1$s LUFS · deze film %2$s LUFS</string>
+    <string name="video_sound_night">Nachtmodus</string>
+    <string name="video_sound_night_summary">Dempt luide scènes en versterkt zachte spraak</string>
+    <string name="video_sound_bass_summary">Meer lage tonen voor kleine luidsprekers</string>
+    <string name="video_sound_surround_format">Ordo-mix: %1$s-geluid wordt gemixt voor twee luidsprekers, met behoud van heldere stemmen</string>
+    <string name="video_sound_spatial_held_back_format">Ordo-mix: bij heldere dialogen, nachtmodus of mono mixt Ordo het %1$s-geluid zelf in plaats van ruimtelijke audio van het systeem te gebruiken</string>
+    <string name="video_sound_spatial_format">Ruimtelijke audio via het systeem: %1$s-geluid gaat ongewijzigd naar Android</string>
+    <string name="video_sound_level">Volume gelijkmaken</string>
+    <string name="video_sound_level_summary">Meet elke film één keer op de achtergrond, zodat zachte en luide films even hard klinken</string>
+    <string name="video_audio_track_menu">Audiospoor</string>
+    <string name="video_audio_track_title">Audiospoor</string>
+    <string name="video_audio_track_unknown_language">Spoor %1$d</string>
+    <string name="video_audio_track_channels">%1$d kanalen</string>
+    <string name="video_audio_track_unplayable">niet afspeelbaar op dit apparaat</string>
+    <string name="video_audio_track_none">Deze video heeft geen audiospoor.</string>
+    <string name="video_audio_sync">Audiosynchronisatie</string>
+    <string name="video_audio_sync_summary">Loopt het geluid niet synchroon met de lipbewegingen? Verschuif het geluid in stappen van 50 ms. Ordo onthoudt dit per audio-uitgang, zoals je Bluetooth-hoofdtelefoon.</string>
+    <string name="video_audio_sync_zero">Synchroon (0 ms)</string>
+    <string name="video_audio_sync_later">Geluid %1$d ms later</string>
+    <string name="video_audio_sync_earlier">Geluid %1$d ms eerder</string>
+    <string name="video_audio_sync_earlier_button">Geluid eerder</string>
+    <string name="video_audio_sync_later_button">Geluid later</string>
+    <string name="video_audio_sync_device">Geldt voor: %1$s</string>
+    <string name="video_audio_sync_speaker">luidspreker van het apparaat</string>
+    <string name="video_audio_sync_unknown_device">deze audio-uitgang</string>
+    <string name="video_audio_sync_reset">Resetten</string>
+    <string name="video_sound_balance_left_button">Meer naar links</string>
+    <string name="video_sound_balance_right_button">Meer naar rechts</string>
+    <string name="video_signal_stage_downmix">Ordo-mix naar stereo</string>
+    <string name="video_sound_isolate">Spraakisolatie plus</string>
+    <string name="video_sound_isolate_summary">Een spraakmodel op dit apparaat scheidt stemmen van muziek en effecten en dempt de rest met 9 dB. Alleen voor films.</string>
+    <string name="video_sound_isolate_downloading">Model laden … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Het model kon niet worden geladen. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="video_sound_isolate_idle">Werkt alleen met geluid van 48 kHz. Deze film wordt ongewijzigd afgespeeld.</string>
+    <string name="video_sound_isolate_note">Standaard uit. Als je dit voor het eerst inschakelt, vraagt Ordo toestemming om het model eenmalig te downloaden van GitHub (8 MB, DeepFilterNet3, MIT of Apache 2.0). Daarna werkt het offline.</string>
+    <string name="video_sound_isolate_confirm_title">Spraakmodel laden?</string>
+    <string name="video_sound_isolate_confirm_message">Spraakisolatie plus heeft het DeepFilterNet3-model nodig (8 MB, MIT of Apache 2.0). Ordo downloadt het één keer van GitHub. Daarna werkt het offline op dit apparaat. Werkt samen met Heldere dialogen.</string>
+    <string name="video_sound_isolate_confirm_load">Laden</string>
+    <string name="video_subtitles_title">Ondertiteling</string>
+    <string name="video_subtitles_off">Uit</string>
+    <string name="video_subtitles_load">Ondertiteling laden…</string>
+    <string name="video_subtitles_forced">geforceerd</string>
+    <string name="video_subtitles_track_format">Spoor %1$d</string>
+    <string name="video_subtitles_delay">Vertraging</string>
+    <string name="video_subtitles_earlier_format">%1$s eerder tonen</string>
+    <string name="video_subtitles_later_format">%1$s later tonen</string>
+    <string name="video_subtitles_delay_text_only">Timing aanpassen werkt alleen bij tekstondertitels.</string>
+    <string name="video_subtitles_charset">Tekencodering</string>
+    <string name="video_subtitles_charset_auto_format">Automatisch (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>West-Europees (Windows-1252)</item>
+        <item>West-Europees (ISO-8859-15)</item>
+        <item>Centraal-Europees (Windows-1250)</item>
+        <item>Cyrillisch (Windows-1251)</item>
+        <item>Grieks (Windows-1253)</item>
+        <item>Turks (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Grootte</string>
+    <string name="video_subtitles_size_smaller">Kleiner</string>
+    <string name="video_subtitles_size_larger">Groter</string>
+    <string name="video_subtitles_style">Ondertitelstijl</string>
+    <string name="video_subtitles_style_system">Systeemstijl</string>
+    <string name="video_subtitles_style_system_summary">Ondertitelinstellingen van Android (Toegankelijkheid › Ondertiteling)</string>
+    <string name="video_subtitles_style_file">Stijl van het bestand</string>
+    <string name="video_subtitles_style_file_summary">ASS- en SSA-bestanden behouden hun eigen kleuren, lettertypen en groottes</string>
+    <string name="video_subtitles_style_reset">Stijl resetten</string>
+    <string name="video_subtitles_preview_text">Groeten uit Keulen –\nzo zien ondertitels eruit.</string>
+    <string name="video_subtitles_preview_description">Voorbeeld van ondertitels op een licht en een donker beeld</string>
+    <string name="video_subtitles_font">Lettertype</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Standaard</item>
+        <item>Medium</item>
+        <item>Smal</item>
+        <item>Met schreef</item>
+    </string-array>
+    <string name="video_subtitles_position">Hoogte</string>
+    <string name="video_subtitles_position_summary">Afstand tot de onderkant van het beeld</string>
+    <string name="video_subtitles_position_lower">Lager</string>
+    <string name="video_subtitles_position_higher">Hoger</string>
+    <string name="video_subtitles_background">Rand</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Omlijning</item>
+        <item>Schaduw</item>
+        <item>Achtergrondvlak</item>
+    </string-array>
+    <string name="video_subtitles_color">Kleur</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Wit</item>
+        <item>Geel</item>
+        <item>Cyaan</item>
+        <item>Groen</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Dit ondertitelspoor bestaat uit afbeeldingen. De instellingen voor grootte en kleur hebben er geen effect op.</string>
+    <string name="video_subtitles_not_subtitle">Dit is geen ondertitelbestand (SRT, VTT, ASS, SSA of TTML).</string>
+    <string name="video_subtitles_read_error">Kan ondertitels niet lezen.</string>
+    <string name="video_subtitles_too_large">Het ondertitelbestand is te groot.</string>
+    <string name="video_settings_cat_subtitles">Ondertiteling</string>
+    <string name="video_settings_subtitle_language">Voorkeurstaal voor ondertitels</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Taal van je apparaat</item>
+        <item>Duits</item>
+        <item>Engels</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Automatische ondertiteling</string>
+    <string name="video_settings_subtitles_auto_summary">Bij audio in een andere taal schakelt Ordo ondertitels in je taal in. Ordo gebruikt eerst een bestand in de videomap en anders een ondertitelspoor in de video.</string>
+    <string name="video_settings_subtitle_reading">Leeshulp</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Uit</item>
+        <item>Normaal (17 tekens per seconde)</item>
+        <item>Langzaam (13 tekens per seconde)</item>
+        <item>Snel (20 tekens per seconde)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Kort vertragen bij snelle tekst</string>
+    <string name="video_settings_subtitle_slow_down_summary">Zolang een ondertitelregel sneller gelezen moet worden dan de leeshulp toestaat, wordt de video op 0,9× afgespeeld. De toonhoogte blijft gelijk.</string>
+    <string name="video_settings_subtitle_sounds">Geluidsbeschrijvingen tonen</string>
+    <string name="video_settings_subtitle_sounds_summary">Aanduidingen zoals [MUZIEK] of (DEUR SLAAT DICHT) in ondertitelbestanden</string>
+    <string name="video_settings_subtitle_speaker_colors">Namen van sprekers kleuren</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Elke sprekersnaam, zoals ANNA:, krijgt een eigen kleur: geel, cyaan of groen</string>
+</resources>

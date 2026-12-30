@@ -32,8 +32,8 @@
     <string name="file_type_name_excel">Bảng tính Excel</string>
     <string name="file_type_name_posix_character_device">Thiết bị ký tự</string>
     <string name="file_type_name_posix_block_device">Thiết bị khối</string>
-    <string name="file_type_name_posix_fifo">Pipe</string>
-    <string name="file_type_name_posix_symbolic_link">Liên kết</string>
+    <string name="file_type_name_posix_fifo">Đường ống</string>
+    <string name="file_type_name_posix_symbolic_link">Liên kết tượng trưng</string>
     <string name="file_type_name_posix_socket">Socket</string>
-    <string name="file_type_name_posix_symbolic_link_broken">Liên kết (bị hỏng)</string>
+    <string name="file_type_name_posix_symbolic_link_broken">Liên kết tượng trưng (bị hỏng)</string>
 </resources>

@@ -1,0 +1,2272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">của %1$s</string>
+    <string name="about_developer_role">Nhà phát triển · GitHub</string>
+    <string name="ai_open">Ra lệnh cho Ordo</string>
+    <string name="ai_title">Bạn muốn Ordo làm gì?</string>
+    <string name="ai_subtitle">Nhập hoặc đọc lệnh. Ordo sẽ cho bạn xem trước mọi thay đổi.</string>
+    <string name="ai_hint">VD: MP3s from Download to Music</string>
+    <string name="ai_send">Gửi</string>
+    <string-array name="ai_thinking">
+        <item>Đang đọc lệnh của bạn…</item>
+        <item>Đang lập kế hoạch…</item>
+        <item>Sắp xong…</item>
+    </string-array>
+    <string name="ai_finding_files">Đang tìm tệp…</string>
+    <string name="ai_action_move">Di chuyển</string>
+    <string name="ai_action_copy">Sao chép</string>
+    <string name="ai_action_delete">Chuyển vào thùng rác</string>
+    <string name="ai_action_organize">Sắp xếp</string>
+    <string name="ai_route_from_to">Từ %1$s đến %2$s</string>
+    <string name="ai_route_from">Từ %1$s</string>
+    <string name="ai_route_by_type">Xếp %1$s vào các thư mục theo loại</string>
+    <string name="ai_route_by_month">Xếp %1$s vào các thư mục theo tháng</string>
+    <string name="ai_internal_storage">Kho lưu trữ nội bộ</string>
+    <string name="ai_note_trash">Tệp sẽ được chuyển vào thùng rác và có thể khôi phục trong %d ngày.</string>
+    <string name="ai_note_trash_never">Tệp sẽ nằm trong thùng rác cho đến khi bạn dọn sạch.</string>
+    <string name="ai_note_new_folder">Thư mục “%s” sẽ được tạo.</string>
+    <string name="ai_edit">Thay đổi</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Tên chứa “%s”</string>
+    <string name="ai_filter_larger">Lớn hơn %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Chỉ các bản trùng lặp (giữ lại bản gốc)</string>
+    <string name="ai_large_delete_text">Từ %1$s, tổng dung lượng %2$s. Bạn sắp xoá một lượng lớn dữ liệu, hãy kiểm tra kỹ.</string>
+    <string name="ai_kind_audio">Âm thanh</string>
+    <string name="ai_kind_video">Video</string>
+    <string name="ai_kind_image">Hình ảnh</string>
+    <string name="ai_kind_document">Tài liệu</string>
+    <string name="ai_kind_archive">Tệp nén</string>
+    <string name="ai_kind_other">Khác</string>
+    <string name="ai_ask_source">Bạn muốn chọn thư mục nào?</string>
+    <string name="ai_ask_destination">Bạn muốn đưa tệp đến đâu?</string>
+    <string name="ai_ask_text">Chọn thư mục hoặc thêm vào lệnh.</string>
+    <string name="ai_refused_unsupported_title">Ordo chưa làm được việc này</string>
+    <string name="ai_refused_unsupported_text">Ordo có thể di chuyển, sao chép, sắp xếp và chuyển tệp vào thùng rác.</string>
+    <string name="ai_refused_delete_title">Cần xác nhận ý định</string>
+    <string name="ai_refused_delete_text">Bạn muốn xoá tệp? Hãy nêu rõ trong lệnh, ví dụ “Delete …”.</string>
+    <string name="ai_refused_protected_title">Thư mục này được bảo vệ</string>
+    <string name="ai_refused_protected_text">Ordo giữ nguyên các thư mục hệ thống, thư mục ẩn và ảnh bạn chụp bằng camera. Nếu muốn xử lý những ảnh này, hãy nêu rõ camera trong lệnh.</string>
+    <string name="ai_refused_trash_off_title">Thùng rác đang tắt</string>
+    <string name="ai_refused_trash_off_text">Ordo chỉ xoá bằng cách chuyển tệp vào thùng rác. Hãy bật thùng rác trong Cài đặt trước.</string>
+    <string name="ai_no_files_title">Không có tệp phù hợp</string>
+    <string name="ai_no_files_text">Không có tệp nào trong %s phù hợp với lệnh của bạn.</string>
+    <string name="ai_undo">Hoàn tác</string>
+    <string name="ai_setup_title">Thiết lập Ordo AI</string>
+    <string name="ai_setup_subtitle">Ra lệnh theo cách của bạn. Ordo sẽ lập kế hoạch để bạn xác nhận.</string>
+    <string name="ai_setup_privacy">Chạy hoàn toàn trên điện thoại của bạn. Tệp và lệnh của bạn luôn nằm trên thiết bị.</string>
+    <string name="ai_check_ram">RAM: %1$s (cần %2$s)</string>
+    <string name="ai_check_space">Dung lượng trống: %1$s (cần %2$s)</string>
+    <string name="ai_needs_more_memory">Thiết bị của bạn có %1$s RAM, nhưng cần ít nhất %2$s.</string>
+    <string name="ai_needs_instead">Bạn vẫn có thể tìm, sắp xếp và dọn dẹp tệp trong Ordo mà không cần AI.</string>
+    <string name="ai_needs_free_memory">Hiện chỉ còn %1$s RAM trống, trong khi AI cần khoảng %2$s. Đóng các ứng dụng khác rồi thử lại.</string>
+    <string name="ai_check_device_ok">Bộ xử lý 64 bit</string>
+    <string name="ai_check_device_bad">Cần bộ xử lý 64 bit</string>
+    <string name="ai_check_device_old">Cần bộ xử lý mới hơn</string>
+    <string name="ai_setup_download">Tải AI qua Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Điện thoại này không chạy được Ordo AI</string>
+    <string name="ai_setup_retry">Tải lại</string>
+    <string name="ai_download_progress">%1$s / %2$s · %3$d %% · tiếp tục tải trong nền</string>
+    <string name="ai_download_paused">Đã tạm dừng – đang chờ kết nối</string>
+    <string name="ai_download_failed">Quá trình tải đã dừng. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="ai_verifying">Đang kiểm tra dữ liệu đã tải…</string>
+    <string name="ai_verify_failed">Dữ liệu tải xuống bị lỗi và đã bị xoá. Hãy thử lại.</string>
+    <string name="ai_ready">Đã sẵn sàng. Hãy ra lệnh đầu tiên.</string>
+    <string name="ai_starting">Đang khởi động AI…</string>
+    <string name="ai_start_failed_title">Không thể khởi động AI</string>
+    <string name="ai_start_failed_text">Đóng các ứng dụng khác để giải phóng RAM rồi thử lại.</string>
+    <string name="ai_retry">Thử lại</string>
+    <string name="ai_phase_download">Bước 2/3 · Tải xuống</string>
+    <string name="ai_phase_verify">Bước 3/3 · Kiểm tra an toàn</string>
+    <string name="ai_phase_ready">Sẵn sàng</string>
+    <string name="ai_download_progress_rate">%1$s / %2$s · %3$s/s · còn %4$s</string>
+    <string name="ai_download_starting">Đang kết nối…</string>
+    <string name="ai_running">Ordo đang thực hiện kế hoạch…</string>
+    <string name="ai_interrupted_title">Lệnh trước đã bị gián đoạn</string>
+    <string name="ai_interrupted_text">Một số tệp có thể đã được di chuyển hoặc sao chép. Hãy kiểm tra các thư mục trước khi chạy lại lệnh.</string>
+    <string name="ai_ask_which">Có nhiều thư mục trùng tên. Bạn muốn chọn thư mục nào?</string>
+    <string name="ai_check_passed">đạt</string>
+    <string name="ai_check_failed">không đạt</string>
+    <string name="ai_download_no_space">Không đủ dung lượng trống. Hãy giải phóng dung lượng và thử lại.</string>
+    <string name="ai_download_waiting_wifi">Đang chờ Wi-Fi</string>
+    <string name="ai_mobile_data">Tải bằng dữ liệu di động</string>
+    <string name="ai_remove_title">Gỡ mô hình AI</string>
+    <string name="ai_remove_text">Thao tác này giải phóng %s. Bạn có thể tải lại bất cứ lúc nào.</string>
+    <string name="ai_remove_confirm">Gỡ</string>
+    <string name="ai_removed">Đã gỡ mô hình AI</string>
+    <string name="ai_show_files">Tệp</string>
+    <string name="ai_show_extension">Tệp %s</string>
+    <string name="ai_show_larger">trên %1$d %2$s</string>
+    <string name="ai_show_today">hôm nay</string>
+    <string name="ai_show_named">có tên “%s”</string>
+    <string name="ai_show_word">chứa “%s”</string>
+    <string name="ai_show_in">trong %s</string>
+    <string name="ai_show_largest_first">lớn nhất trước</string>
+    <string name="ai_show_newest_first">mới nhất trước</string>
+    <string name="ai_show_text_note">Hiện chỉ có thể tìm tệp PDF và Office theo tên.</string>
+    <string name="ai_show_capped">Có quá nhiều tệp. Ordo đã dừng sớm và chỉ hiển thị một phần kết quả.</string>
+    <string name="ai_hint_title">Ordo chưa thể biết điều đó</string>
+    <string name="ai_hint_opened">Ordo không biết lần cuối bạn mở tệp là khi nào. Bạn có thể xem các tệp không thay đổi trong một tháng qua.</string>
+    <string name="ai_hint_opened_action">Hiện tệp không thay đổi</string>
+    <string name="ai_hint_work">Ordo không biết tệp nào dùng cho công việc. Hãy nêu một từ trong tên hoặc nội dung tệp, chẳng hạn tên công ty.</string>
+    <string name="ai_hint_conversation">Ordo chưa thể nhớ các lệnh trước đó. Hãy nêu rõ những tệp bạn muốn.</string>
+    <string name="ai_hint_searched">Ordo không lưu lịch sử tìm kiếm. Hãy nêu một từ trong tên tệp.</string>
+    <string name="ai_hint_habit">Ordo chưa học được thói quen của bạn. Hãy nêu cách sắp xếp, ví dụ theo loại hoặc theo tháng.</string>
+    <string name="ai_hint_dismiss">Chạm để nhập lệnh mới</string>
+    <string name="ai_filter_word">Chứa “%s”</string>
+    <string name="ai_filter_today">Thay đổi hôm nay</string>
+    <string name="ai_net_ask_title">Cần làm rõ</string>
+    <string name="ai_net_ask_refine">Sửa lệnh ở trên rồi gửi lại.</string>
+    <string name="ai_net_ask_model">Bạn muốn xử lý những tệp nào? Hãy nêu thư mục hoặc khoảng thời gian chẳng hạn.</string>
+    <string name="ai_net_ask_no_source">Bạn muốn dùng thư mục nào? Hãy nêu tên, ví dụ “from Download”.</string>
+    <string name="ai_net_ask_no_dest">Bạn muốn đưa các tệp đến đâu? Hãy nêu thư mục, ví dụ “to Documents”.</string>
+    <string name="ai_net_ask_ambiguous_folder">Có nhiều thư mục phù hợp: %1$s. Bạn muốn chọn thư mục nào?</string>
+    <string name="ai_net_ask_unknown_folder">Ordo không tìm thấy thư mục “%1$s”. Tên chính xác là gì?</string>
+    <string name="ai_net_ask_uncovered">Ý bạn là gì khi dùng “%1$s”? Nếu đó là một phần tên tệp, hãy nhập “with %1$s in the name”.</string>
+    <string name="ai_net_ask_no_reading">Ordo không tìm thấy tệp nào phù hợp với “%1$s”. Đó có phải là một phần tên tệp không? Nếu không, hãy nêu thư mục hoặc khoảng thời gian.</string>
+    <string name="ai_net_ask_without">Tiếp tục và bỏ qua %1$s</string>
+    <string name="ai_net_left_out">Ordo đã bỏ qua %1$s. Hãy kiểm tra các tệp.</string>
+    <string name="ai_net_ask_exception">Bạn muốn giữ nguyên một số tệp? Ordo chỉ hiểu ngoại lệ khi dùng “except”, ví dụ “Delete all PDFs in Download except Invoice”.</string>
+    <string name="ai_net_ask_vague_time">Bạn hiểu “%1$s” là khoảng thời gian nào? Hãy nêu cụ thể hơn, ví dụ “older than a year”.</string>
+    <string name="ai_net_ask_vague_size">Theo bạn, “%1$s” là dung lượng bao nhiêu? Ví dụ “larger than 100 MB”.</string>
+    <string name="ai_net_refuse_memory">Ordo không nhớ các lệnh hoặc lượt tìm kiếm trước đó. Hãy nêu rõ những tệp bạn muốn.</string>
+    <string name="ai_net_refuse_archive">Ordo chưa thể nén hoặc giải nén tệp.</string>
+    <string name="ai_net_refuse_convert">Ordo không thể chuyển đổi hoặc gộp tệp.</string>
+    <string name="ai_net_refuse_rename">Ordo chưa thể đổi tên bằng lệnh. Nhấn giữ tệp và chọn “Đổi tên”.</string>
+    <string name="ai_net_refuse_share">Ordo không thể chia sẻ hoặc gửi tệp bằng lệnh. Nhấn giữ tệp và chọn “Chia sẻ”.</string>
+    <string name="ai_net_refuse_open">Ordo không thể mở, phát hoặc in tệp bằng lệnh. Ordo có thể hiển thị tệp để bạn chạm mở.</string>
+    <string name="ai_net_refuse_restore">Ordo không thể khôi phục tệp bằng lệnh. Các tệp bạn đã xoá nằm trong Thùng rác và có thể được khôi phục tại đó.</string>
+    <string name="ai_net_refuse_edit">Ordo không thể chỉnh sửa tệp.</string>
+    <string name="ai_show_between">%1$s đến %2$s</string>
+    <string name="ai_show_since">kể từ %1$s</string>
+    <string name="ai_show_until">đến %1$s</string>
+    <string name="ai_show_min_size">từ %1$s</string>
+    <string name="ai_show_max_size">tối đa %1$s</string>
+    <string name="ai_show_terms">chứa “%1$s”</string>
+    <string name="ai_show_without">không có %1$s</string>
+    <string name="ai_show_oldest_first">cũ nhất trước</string>
+    <string name="ai_show_smallest_first">nhỏ nhất trước</string>
+    <string name="ai_download_not_published">Tiện ích lệnh AI chưa có sẵn. Tiện ích sẽ có trong bản cập nhật sau.</string>
+    <string name="ai_net_none">Ordo có thể tìm, hiển thị, di chuyển, sao chép, sắp xếp và chuyển tệp vào thùng rác.</string>
+    <string name="ai_net_quoted">“%1$s”</string>
+    <string name="ai_net_dropped">Không tìm thấy tệp chứa đồng thời %1$s, nên Ordo chỉ tìm theo %2$s.</string>
+    <string name="ai_net_dropped_all">Không tìm thấy tệp nào theo %1$s, nên Ordo hiển thị các kết quả khớp còn lại.</string>
+    <string name="ai_net_count_warning">Bạn yêu cầu %1$d, nhưng Ordo tìm thấy %2$d. Hãy kiểm tra kỹ danh sách.</string>
+    <string name="ai_net_and">" và "</string>
+    <string name="analysis_usage_title">Kho lưu trữ</string>
+    <string name="analysis_usage_subtitle">%1$s trên %2$s</string>
+    <string name="analysis_usage_center_label">đã dùng</string>
+    <string name="analysis_kind_image">Hình ảnh</string>
+    <string name="analysis_kind_audio">Âm thanh</string>
+    <string name="analysis_kind_document">Tài liệu</string>
+    <string name="analysis_kind_video">Video</string>
+    <string name="analysis_kind_apps">Tệp APK</string>
+    <string name="analysis_kind_other">Tệp khác</string>
+    <string name="analysis_kind_system">Hệ thống &amp; dữ liệu ứng dụng</string>
+    <string name="analysis_kind_free">Còn trống</string>
+    <string name="analysis_cleanup_title">Dung lượng có thể giải phóng</string>
+    <string name="analysis_cleanup_headline">Có thể giải phóng an toàn %s</string>
+    <string name="analysis_cleanup_none">Không có gì cần dọn dẹp. Rất gọn gàng!</string>
+    <string name="analysis_cleanup_duplicates">Tệp trùng lặp</string>
+    <string name="analysis_cleanup_large">Tệp lớn</string>
+    <string name="analysis_cleanup_old">Không thay đổi trong 6 tháng</string>
+    <string name="analysis_cleanup_apks">Tệp APK</string>
+    <string name="analysis_cleanup_trash">Thùng rác</string>
+    <string name="analysis_cleanup_thumbnails">Bộ nhớ đệm ảnh thu nhỏ</string>
+    <string name="analysis_cleanup_thumbnails_hint">Thư viện ảnh sẽ tạo lại khi cần</string>
+    <string name="analysis_cleanup_system_trash">Thùng rác Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Đã xoá trong ứng dụng khác. Android sẽ dọn sạch sau 30 ngày</string>
+    <string name="analysis_cleanup_empty_folders">Thư mục trống</string>
+    <string name="analysis_view">Xem</string>
+    <string name="analysis_suggestions_title">Gợi ý</string>
+    <string name="analysis_suggestion_old_downloads">Tệp tải xuống từ hơn 6 tháng trước</string>
+    <string name="analysis_suggestion_download_apks">Tệp APK trong “Download”</string>
+    <string name="analysis_preview">Xem trước</string>
+    <string name="analysis_treemap_title">Phân bổ dung lượng</string>
+    <string name="analysis_treemap_subtitle">Các thư mục lớn nhất – chạm để mở</string>
+    <string name="analysis_growth_title">Dung lượng mới mỗi tháng</string>
+    <string name="analysis_growth_subtitle">Trung bình %1$s/tháng · %2$s tháng này</string>
+    <string name="analysis_kind_mine">Tệp của bạn</string>
+    <string name="analysis_cleanup_safe_none">Hãy kiểm tra các tệp này trước khi xoá.</string>
+    <string name="analysis_cleanup_review">Nên kiểm tra</string>
+    <string name="analysis_folder_apps">Tệp ứng dụng (%s)</string>
+    <string name="analysis_folder_hidden">%s (ẩn)</string>
+    <string name="analysis_usage_mine_hint">Ảnh, video, nhạc, tệp tải xuống và mọi tệp bạn lưu giữ</string>
+    <string name="analysis_usage_system_hint">Hệ thống Android, ứng dụng và dữ liệu ứng dụng</string>
+    <string name="analysis_usage_free_hint">Dung lượng dành cho ảnh, ứng dụng và bản cập nhật mới</string>
+    <string name="analysis_open_folder">Mở trong danh sách tệp</string>
+    <string name="analysis_share_of_files">%s dung lượng tệp của bạn</string>
+    <string name="analysis_share_of_folder">%1$s trên %2$s</string>
+    <string name="analysis_files_subtitle">Chạm vào vòng tròn để xem chi tiết, chạm vào từng hàng để xem tệp</string>
+    <string name="analysis_scan_walking">Đang đọc kho lưu trữ</string>
+    <string name="analysis_scan_comparing">Đang tìm tệp trùng lặp</string>
+    <string name="analysis_chart_show_each">Hiện từng loại</string>
+    <string name="analysis_chart_all_types">Tất cả loại tệp</string>
+    <string name="analysis_tile_loose">Tệp lẻ</string>
+    <string name="analysis_tile_direct">Tệp trong %s</string>
+    <string name="analysis_map_hint">Chạm vào ô để xem chi tiết</string>
+    <string name="cast_title">Phát trên TV</string>
+    <string name="cast_searching">Đang tìm TV và loa trên mạng Wi-Fi này…</string>
+    <string name="cast_none_found">Chưa tìm thấy TV. Điện thoại và TV cần kết nối cùng mạng Wi-Fi.</string>
+    <string name="cast_this_phone">Điện thoại này</string>
+    <string name="cast_this_phone_summary">Phát tại đây</string>
+    <string name="cast_connecting">Đang kết nối…</string>
+    <string name="cast_playing_here">Đang phát</string>
+    <string name="cast_stop">Dừng truyền phát</string>
+    <string name="cast_chip">Đang phát trên %1$s</string>
+    <string name="cast_chip_connecting">Đang kết nối với %1$s…</string>
+    <string name="cast_privacy">Ordo gửi đến TV bài hát đang phát, ảnh bìa nếu có, tiêu đề (tên tệp nếu không có tiêu đề), cùng tên nghệ sĩ, album và số thứ tự bài hát nếu có trong tệp. Chỉ gửi đến TV này trong lúc phát.</string>
+    <string name="cast_effects_note">Hiệu ứng âm thanh chỉ hoạt động trên điện thoại này.</string>
+    <string name="cast_error_connect">Không thể kết nối với %1$s.</string>
+    <string name="cast_error_identity">%1$s không xác minh được là thiết bị Cast chính hãng nên Ordo không kết nối.</string>
+    <string name="cast_changed_title">Đây có đúng là %1$s không?</string>
+    <string name="cast_changed_message">%1$s được nhận diện là thiết bị khác so với lần trước. Chỉ kết nối nếu bạn đã thay thế hoặc đặt lại thiết bị.</string>
+    <string name="cast_changed_connect">Vẫn kết nối</string>
+    <string name="cast_unfamiliar">Thiết bị khác với lần trước</string>
+    <string name="cast_error_lost">Đã mất kết nối với %1$s. Nhạc đã tạm dừng trên máy này.</string>
+    <string name="music_recently_added">Mới thêm</string>
+    <string name="music_playing_from">Từ “%1$s”</string>
+    <string name="music_play_on">Phát trên</string>
+    <string name="music_output_system">Tai nghe, Bluetooth, loa</string>
+    <string name="music_curve_hint">Nhấn giữ một điểm trong giây lát rồi kéo</string>
+    <string name="music_tone_voices">Giọng hát</string>
+    <string name="page_settings_appearance">Màu sắc, chế độ tối, ngôn ngữ</string>
+    <string name="page_settings_launcher_icons">Biểu tượng ứng dụng và màu sắc</string>
+    <string name="page_settings_storage">Vị trí và dấu trang</string>
+    <string name="page_settings_trash">Thời gian giữ tệp đã xoá</string>
+    <string name="page_form_address">Địa chỉ</string>
+    <string name="page_form_host">Địa chỉ máy chủ</string>
+    <string name="page_form_sign_in_with">Đăng nhập bằng</string>
+    <string name="page_form_login">Đăng nhập</string>
+    <string name="page_form_more">Thêm</string>
+    <string name="page_form_connect">Kết nối</string>
+    <string name="page_form_save_unchecked">Lưu mà không kiểm tra</string>
+    <string name="page_storages_hint">Mọi vị trí Ordo có thể mở, gồm thiết bị của bạn, thẻ SD và máy chủ, chẳng hạn như NAS tại nhà.</string>
+    <string name="page_bookmarks_hint">Các thư mục bạn thường dùng, chẳng hạn như Hóa đơn, sẽ xuất hiện trong menu bên.</string>
+    <string name="text_editor_unsaved">Chưa lưu</string>
+    <string name="settings_pictures_start">Chế độ xem khi mở</string>
+    <string name="settings_pictures_start_last">Chế độ xem lần trước</string>
+    <string name="settings_pictures_size">Kích thước ảnh</string>
+    <string name="settings_pictures_size_small">Nhỏ</string>
+    <string name="settings_pictures_size_normal">Vừa</string>
+    <string name="settings_pictures_size_large">Lớn</string>
+    <string name="settings_pictures_hidden">Album đã ẩn</string>
+    <string name="settings_pictures_hide">Ẩn album</string>
+    <string name="settings_pictures_hidden_none">Tất cả album đều hiển thị</string>
+    <string name="settings_pictures_hidden_count">Đã ẩn: %1$d</string>
+    <string name="settings_pictures_show_again">Chạm để hiện lại</string>
+    <string name="settings_pictures_hide_hint">Album được đánh dấu sẽ bị ẩn khỏi dòng thời gian và danh sách album. Ảnh không bị xoá và vẫn có thể tìm thấy qua tìm kiếm, trình quản lý tệp và các ứng dụng khác.</string>
+    <string name="gallery_all_hidden">Tất cả album đều bị ẩn. Bạn có thể hiện lại trong Cài đặt.</string>
+    <string name="settings_pictures_export">Bản sao đã xuất</string>
+    <string name="settings_pictures_strip_on">Bản sao không chứa thông tin vị trí và máy ảnh dùng để chụp</string>
+    <string name="settings_pictures_strip_off">Bản sao giữ thông tin vị trí và máy ảnh</string>
+    <string name="headphones_title">Tai nghe</string>
+    <string name="headphones_entry_summary">Tắt · Có âm thanh vòm ảo, âm thanh đầy đặn ở âm lượng thấp và hiệu chỉnh tai nghe</string>
+    <string name="headphones_open">Mở cài đặt tai nghe</string>
+    <string name="headphones_virtual_surround">Âm thanh vòm ảo</string>
+    <string name="headphones_virtual_surround_summary">Âm thanh 5.1 và 7.1 nghe như phát từ các loa xung quanh bạn, thay vì trong đầu. Chỉ hoạt động với tai nghe và khi Android chưa xử lý âm thanh không gian. Áp dụng cho nhạc từ bài tiếp theo.</string>
+    <string name="headphones_virtual_surround_format">Âm thanh vòm ảo: âm thanh %1$s nghe như phát từ các loa xung quanh bạn</string>
+    <string name="headphones_calibration_title">Tai nghe của bạn phát to đến mức nào?</string>
+    <string name="headphones_calibration_summary">Điều chỉnh tính năng “Âm thanh đầy đặn ở âm lượng thấp” cho phù hợp với tai nghe của bạn. Chọn “To hơn” nếu tai nghe phát to ngay cả ở mức âm lượng thấp.</string>
+    <string name="headphones_calibration_quieter">Nhỏ hơn</string>
+    <string name="headphones_calibration_normal">Bình thường</string>
+    <string name="headphones_calibration_louder">To hơn</string>
+    <string name="headphones_correction_title">Hiệu chỉnh tai nghe</string>
+    <string name="headphones_correction_summary">Cân bằng âm thanh theo mẫu tai nghe của bạn dựa trên số liệu đo của AutoEq. Chỉ hoạt động khi đã kết nối tai nghe.</string>
+    <string name="headphones_correction_search">Tìm mẫu tai nghe, VD: HD 650</string>
+    <string name="headphones_correction_off">Tắt hiệu chỉnh</string>
+    <string name="headphones_correction_state">Hiệu chỉnh: %1$s</string>
+    <string name="headphones_correction_source">Số liệu đo từ %1$s</string>
+    <string name="headphones_correction_selected">%1$s, đã chọn</string>
+    <string name="headphones_correction_none">Không tìm thấy mẫu tai nghe</string>
+    <string name="headphones_correction_more">Hiển thị %1$d trên %2$d. Nhập thêm để thu hẹp kết quả.</string>
+    <string name="headphones_correction_count">%1$d mẫu tai nghe</string>
+    <string name="home_storage_open">Mở</string>
+    <string name="home_storage_analyze">Phân tích</string>
+    <string name="image_editor_title">Chỉnh sửa ảnh</string>
+    <string name="image_editor_crop">Cắt &amp; xoay</string>
+    <string name="image_editor_crop_tool">Cắt</string>
+    <string name="image_editor_light">Ánh sáng</string>
+    <string name="image_editor_color">Màu sắc</string>
+    <string name="image_editor_heal">Xoá khuyết điểm</string>
+    <string name="image_editor_heal_description">Tô lên vùng khuyết điểm để xoá</string>
+    <string name="image_editor_heal_limit_reached">Có thể xoá tối đa 64 khuyết điểm.</string>
+    <string name="image_editor_curves">Đường cong</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Bộ lọc</string>
+    <string name="image_editor_strength">Cường độ</string>
+    <string name="image_editor_import_lut">Nhập</string>
+    <string name="image_editor_lut_import_error">Không thể nhập bộ lọc .cube này.</string>
+    <string name="image_editor_brush_point_budget_reached">Đã đạt giới hạn nét cọ.</string>
+    <string name="image_editor_look_warm">Ấm</string>
+    <string name="image_editor_look_cool">Lạnh</string>
+    <string name="image_editor_look_faded">Phai màu</string>
+    <string name="image_editor_look_contrast">Tương phản+</string>
+    <string name="image_editor_look_mono">Đen trắng</string>
+    <string name="image_editor_look_film">Màu phim</string>
+    <string name="image_editor_look_none">Không</string>
+    <string name="image_editor_save_look">Lưu bộ lọc</string>
+    <string name="image_editor_look_name">Tên</string>
+    <string name="image_editor_look_saved">Đã lưu bộ lọc</string>
+    <string name="image_editor_look_save_error">Không thể lưu bộ lọc.</string>
+    <string name="image_editor_look_options">Đổi tên hoặc xoá</string>
+    <string name="image_editor_look_delete_confirm">Xoá bộ lọc “%1$s”?</string>
+    <string name="image_editor_exposure">Phơi sáng</string>
+    <string name="image_editor_contrast">Độ tương phản</string>
+    <string name="image_editor_levels">Mức tông màu</string>
+    <string name="image_editor_temperature">Nhiệt độ màu</string>
+    <string name="image_editor_tint">Ám màu</string>
+    <string name="image_editor_saturation">Độ bão hoà</string>
+    <string name="image_editor_vibrance">Độ rực màu</string>
+    <string name="image_editor_hue">Sắc độ</string>
+    <string name="image_editor_lightness">Độ sáng</string>
+    <string name="image_editor_straighten">Chỉnh thẳng</string>
+    <string name="image_editor_rotate">Xoay 90°</string>
+    <string name="image_editor_flip">Lật</string>
+    <string name="image_editor_free">Tự do</string>
+    <string name="image_editor_original">Gốc</string>
+    <string name="image_editor_compare">So sánh trước và sau</string>
+    <string name="image_editor_edited">Đã chỉnh sửa</string>
+    <string name="image_editor_undo">Hoàn tác</string>
+    <string name="image_editor_redo">Làm lại</string>
+    <string name="image_editor_reset_all">Đặt lại tất cả</string>
+    <string name="image_editor_panel_bottom">Bảng điều khiển ở dưới</string>
+    <string name="image_editor_tools">Công cụ</string>
+    <string name="image_editor_export_copy">Xuất bản sao</string>
+    <string name="image_editor_leave_title">Lưu thay đổi?</string>
+    <string name="image_editor_cancel">Huỷ</string>
+    <string name="image_editor_open">Mở</string>
+    <string name="image_editor_exporting">Đang xuất ảnh</string>
+    <string name="image_export_format">Định dạng</string>
+    <string name="image_export_auto">Tự động (PNG cho ảnh PNG và ảnh trong suốt, JPEG cho các ảnh khác)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Kích thước</string>
+    <string name="image_export_original_size">Kích thước gốc</string>
+    <string name="image_export_long_edge_4096">Cạnh dài 4096 px</string>
+    <string name="image_export_long_edge_2048">Cạnh dài 2048 px</string>
+    <string name="image_export_long_edge_1080">Cạnh dài 1080 px</string>
+    <string name="image_export_strip_metadata">Xoá thông tin vị trí và máy ảnh</string>
+    <string name="image_editor_exported">Đã xuất bản sao</string>
+    <string name="image_editor_error">Không thể chỉnh sửa ảnh.</string>
+    <string name="image_editor_source_missing">Ảnh không còn tồn tại. Các chỉnh sửa của bạn vẫn được giữ trong trình chỉnh sửa nhưng không thể lưu.</string>
+    <string name="image_editor_decrease">Giảm %1$s</string>
+    <string name="image_editor_increase">Tăng %1$s</string>
+    <string name="image_editor_hsl_range">Dải sắc độ tại %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Không thể hiển thị một số chỉnh sửa đã lưu.</string>
+    <string name="image_recipe_copy">Sao chép cài đặt</string>
+    <string name="image_recipe_paste">Dán cài đặt</string>
+    <string name="image_recipe_include_crop_rotation">Áp dụng cả cắt và xoay ảnh</string>
+    <string name="image_recipe_export_copies">Xuất thêm bản sao</string>
+    <string name="image_recipe_paste_dialog_title">Dán cài đặt</string>
+    <string name="image_recipe_copied">Đã sao chép cài đặt</string>
+    <string name="image_recipe_copy_error">Không thể sao chép cài đặt</string>
+    <string name="image_recipe_batch_progress_title">Đang áp dụng cài đặt ảnh</string>
+    <string name="image_recipe_batch_progress_format">%1$d/%2$d ảnh</string>
+    <string name="image_recipe_batch_result_title">Đã áp dụng cài đặt ảnh</string>
+    <string name="image_recipe_batch_result_summary">%1$d hoàn tất, %2$d bỏ qua, %3$d thất bại</string>
+    <string name="image_recipe_read_error">Không thể đọc ảnh</string>
+    <string name="image_recipe_decode_error">Không thể mở ảnh</string>
+    <string name="image_recipe_saved_unreadable">Không thể đọc chỉnh sửa đã lưu</string>
+    <string name="image_editor_draft_unreadable">Không thể khôi phục một số thay đổi chưa lưu.</string>
+    <string name="image_recipe_export_failed">Đã áp dụng cài đặt, chưa xuất được bản sao: %1$s</string>
+    <string name="image_editor_highlights">Vùng sáng</string>
+    <string name="image_editor_shadows">Vùng tối</string>
+    <string name="image_editor_whites">Điểm trắng</string>
+    <string name="image_editor_blacks">Điểm đen</string>
+    <string name="image_editor_effects">Hiệu ứng</string>
+    <string name="image_editor_vignette">Tối góc</string>
+    <string name="image_editor_grain">Hạt phim</string>
+    <string name="image_editor_sharpen">Độ sắc nét</string>
+    <string name="image_editor_vignette_midpoint">Điểm giữa</string>
+    <string name="image_editor_vignette_feather">Độ mềm viền</string>
+    <string name="image_editor_grain_size">Kích thước hạt</string>
+    <string name="image_editor_sharpen_radius">Bán kính</string>
+    <string name="image_editor_sharpen_masking">Mặt nạ</string>
+    <string name="image_editor_detail">Chi tiết</string>
+    <string name="image_editor_noise_luminance">Giảm nhiễu</string>
+    <string name="image_editor_noise_color">Giảm nhiễu màu</string>
+    <string name="image_editor_grading">Chỉnh màu</string>
+    <string name="image_editor_midtones">Vùng trung gian</string>
+    <string name="image_editor_grading_balance">Cân bằng</string>
+    <string name="image_editor_grading_blend">Pha trộn</string>
+    <string name="image_editor_clarity">Độ rõ nét</string>
+    <string name="image_editor_texture">Kết cấu</string>
+    <string name="image_editor_dehaze">Khử sương mù</string>
+    <string name="image_editor_whole_picture">Toàn bộ ảnh</string>
+    <string name="image_editor_layer_opacity">Độ mờ đục</string>
+    <string name="image_editor_layer_hide">Ẩn</string>
+    <string name="image_editor_layer_show">Hiện</string>
+    <string name="image_editor_layer_hidden">Đã ẩn</string>
+    <string name="image_editor_layer_up">Di chuyển lên</string>
+    <string name="image_editor_layer_down">Di chuyển xuống</string>
+    <string name="image_editor_auto">Tự động</string>
+    <string name="image_editor_histogram">Biểu đồ phân bố sắc độ</string>
+    <string name="image_editor_highlights_clipped">Vùng sáng bị cháy: %1$s</string>
+    <string name="image_editor_shadows_clipped">Vùng tối mất chi tiết: %1$s</string>
+    <string name="image_viewer_share_which">Chia sẻ phiên bản nào?</string>
+    <string name="image_viewer_share_preparing">Đang chuẩn bị ảnh đã chỉnh sửa</string>
+    <string name="image_viewer_share_edited_error">Không thể chia sẻ ảnh đã chỉnh sửa.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">Chạm để chọn</string>
+    <string name="image_editor_ai_subject">Tìm chủ thể</string>
+    <string name="image_editor_ai_erase">Xoá đối tượng</string>
+    <string name="image_editor_ai_upscale">Tăng độ phân giải ×4</string>
+    <string name="image_editor_ai_tap_hint">Chạm vào phần bạn muốn giữ. Mỗi lần chạm sẽ thêm vào vùng chọn.</string>
+    <string name="image_editor_ai_subject_hint">Tìm chủ thể chính của ảnh.</string>
+    <string name="image_editor_ai_quick_instead">Phiên bản nhanh được sử dụng thay thế.</string>
+    <string name="image_editor_ai_erase_hint">Tô lên phần cần xoá.</string>
+    <string name="image_editor_ai_quality">Chất lượng tốt nhất</string>
+    <string name="image_editor_ai_upscale_hint">Phóng to ảnh 4×, tối đa 32 megapixel.</string>
+    <string name="image_editor_ai_save_cutout">Tách chủ thể</string>
+    <string name="image_editor_ai_clear">Bỏ chọn</string>
+    <string name="image_editor_ai_erase_run">Xoá</string>
+    <string name="image_editor_ai_upscale_run">Tăng độ phân giải</string>
+    <string name="image_editor_ai_saving_cutout">Đang tách chủ thể</string>
+    <string name="image_editor_ai_failed">Công cụ AI không thể hoàn tất. Ảnh của bạn vẫn nguyên vẹn.</string>
+    <string name="image_editor_object_removed">Đã xoá đối tượng</string>
+    <string name="image_editor_background_removed">Đã xoá nền</string>
+    <string name="image_editor_cut_out">Đã tách chủ thể</string>
+    <string name="image_editor_enlarged">Đã phóng to ảnh</string>
+    <string name="image_editor_save_new_picture">Lưu thành ảnh mới. Ảnh gốc vẫn giữ nguyên.</string>
+    <string name="image_editor_picture_saved">Đã lưu thành ảnh mới. Ảnh gốc vẫn giữ nguyên.</string>
+    <string name="image_editor_selection_empty">Chưa chọn vùng nào</string>
+    <string name="image_editor_selection_ready">Đã chọn vùng</string>
+    <string name="image_editor_ai_erasing">Đang xoá đối tượng</string>
+    <string name="image_editor_ai_upscaling">Đang tăng độ phân giải</string>
+    <string name="image_editor_ai_unsupported">AI xử lý ảnh cần thiết bị 64 bit.</string>
+    <string name="image_editor_ai_download">Tải xuống (%1$s)</string>
+    <string name="image_editor_ai_download_text">Mô hình (%1$s) chỉ tải xuống một lần và chạy trên thiết bị này. Ảnh của bạn luôn nằm trên thiết bị.</string>
+    <string name="image_editor_ai_download_progress">%1$s trên %2$s</string>
+    <string name="image_editor_ai_download_not_found">Mô hình hiện chưa khả dụng. Hãy thử lại sau.</string>
+    <string name="image_editor_ai_remove_models">Gỡ các mô hình AI (%1$s)</string>
+    <string name="image_viewer_details">Chi tiết</string>
+    <string name="image_viewer_details_lens">Ống kính</string>
+    <string name="image_viewer_details_exposure">Phơi sáng</string>
+    <string name="image_viewer_details_show_on_map">Hiện trên bản đồ</string>
+    <string name="image_export_too_large">Ảnh quá lớn để xuất với kích thước gốc. Hãy chọn kích thước nhỏ hơn.</string>
+    <string name="image_editor_ai_studio">Công cụ AI</string>
+    <string name="image_editor_ai_studio_text">Mọi thao tác đều thực hiện trên thiết bị của bạn</string>
+    <string name="image_editor_ai_card_cutout">Xoá nền</string>
+    <string name="image_editor_ai_card_cutout_text">Chỉ giữ lại chủ thể</string>
+    <string name="image_editor_ai_card_erase_text">Tô lên phần cần xoá</string>
+    <string name="image_editor_ai_card_upscale_text">Nhiều điểm ảnh, thêm chi tiết</string>
+    <string name="image_editor_ai_card_auto">Tự động cải thiện</string>
+    <string name="image_editor_ai_card_auto_text">Ánh sáng và độ tương phản</string>
+    <string name="image_editor_ai_card_heal_text">Chỉ cần chạm một lần</string>
+    <string name="image_editor_ai_card_download">Tải xuống %1$s một lần</string>
+    <string name="image_editor_reset_value">Đặt lại giá trị</string>
+    <string name="image_editor_ai_card_tap">Tách chủ thể</string>
+    <string name="image_editor_ai_mobile_data">Tải xuống bằng dữ liệu di động</string>
+    <string name="image_editor_ai_card_tap_text">Chạm vào phần cần giữ</string>
+    <string name="image_editor_show_clipping">Hiện vùng mất chi tiết</string>
+    <string name="image_editor_crop_corner_top_left">Góc trên bên trái khung cắt</string>
+    <string name="image_editor_crop_corner_top_right">Góc trên bên phải khung cắt</string>
+    <string name="image_editor_crop_corner_bottom_right">Góc dưới bên phải khung cắt</string>
+    <string name="image_editor_crop_corner_bottom_left">Góc dưới bên trái khung cắt</string>
+    <string name="image_editor_crop_edge_top">Cạnh trên khung cắt</string>
+    <string name="image_editor_crop_edge_right">Cạnh phải khung cắt</string>
+    <string name="image_editor_crop_edge_bottom">Cạnh dưới khung cắt</string>
+    <string name="image_editor_crop_edge_left">Cạnh trái khung cắt</string>
+    <string name="image_editor_crop_move">Di chuyển khung cắt</string>
+    <string name="image_editor_before">Trước</string>
+    <string name="image_editor_after">Sau</string>
+    <string name="image_editor_hue_red">Đỏ</string>
+    <string name="image_editor_hue_orange">Cam</string>
+    <string name="image_editor_hue_lime">Xanh chanh</string>
+    <string name="image_editor_hue_green">Xanh lá</string>
+    <string name="image_editor_hue_cyan">Xanh lơ</string>
+    <string name="image_editor_hue_blue">Xanh dương</string>
+    <string name="image_editor_hue_violet">Tím</string>
+    <string name="image_editor_hue_pink">Hồng</string>
+    <string name="image_editor_tool_filter">Bộ lọc</string>
+    <string name="image_editor_tool_spots">Xoá khuyết điểm</string>
+    <string name="image_editor_tool_part">Chỉnh một phần</string>
+    <string name="image_editor_tool_colors">Màu sắc</string>
+    <string name="image_editor_tool_tint">Tông màu</string>
+    <string name="image_editor_hint_erase">Tô lên phần muốn xoá</string>
+    <string name="image_editor_hint_tap">Chạm vào phần muốn giữ</string>
+    <string name="image_editor_hint_heal">Chạm vào khuyết điểm</string>
+    <string name="image_editor_hint_curves">Kéo đường cong lên để sáng hơn, xuống để tối hơn</string>
+    <string name="image_editor_hint_area">Kéo để di chuyển, kéo điểm để đổi kích thước</string>
+    <string name="image_editor_hint_area_brush">Tô lên phần bạn muốn chỉnh sửa</string>
+    <string name="image_editor_ai_quality_slow">Chất lượng tốt nhất (lâu hơn)</string>
+    <string name="image_editor_ai_finding">Đang tìm chủ thể …</string>
+    <string name="image_editor_area_title">Bạn muốn chỉnh sửa phần nào?</string>
+    <string name="image_editor_area_gradient">Chuyển sắc</string>
+    <string name="image_editor_area_gradient_example">VD: bầu trời</string>
+    <string name="image_editor_area_circle">Hình tròn</string>
+    <string name="image_editor_area_circle_example">VD: khuôn mặt</string>
+    <string name="image_editor_area_brush_example">tự tô vùng chọn</string>
+    <string name="image_editor_area_more">Vùng khác</string>
+    <string name="image_editor_area_show">Hiện vùng chọn</string>
+    <string name="image_editor_channel_all">Tất cả</string>
+    <string name="image_editor_turn">Xoay</string>
+    <string name="image_editor_save_copy">Lưu bản sao</string>
+    <string name="legal_title">Thông tin pháp lý và quyền riêng tư</string>
+    <string name="legal_imprint_title">Thông tin pháp lý</string>
+    <string name="legal_privacy_title">Chính sách quyền riêng tư</string>
+    <string-array name="legal_imprint_titles">
+        <item>Nhà cung cấp (§ 5 DDG, Đức)</item>
+        <item>Liên hệ</item>
+        <item>Người chịu trách nhiệm về nội dung</item>
+        <item>Mã nguồn mở và trách nhiệm pháp lý</item>
+        <item>Giải quyết tranh chấp</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nĐức</item>
+        <item>Email: belkis.aslani@gmail.com\nĐiện thoại: +49 176 81462526</item>
+        <item>Belkis Aslani, địa chỉ như trên.</item>
+        <item>Ordo là ứng dụng miễn phí và có mã nguồn mở, được cấp phép theo GNU General Public License phiên bản 3 trở lên. Ứng dụng không có bảo đảm trong phạm vi pháp luật cho phép.\n\nMã nguồn: https://github.com/BEKO2210/ordo\n\nOrdo được phát triển dựa trên “Material Files” của Hai Zhang.</item>
+        <item>Tôi không tham gia và không có nghĩa vụ tham gia thủ tục giải quyết tranh chấp trước hội đồng trọng tài người tiêu dùng.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Tóm tắt</item>
+        <item>Bên kiểm soát dữ liệu</item>
+        <item>Quyền truy cập</item>
+        <item>Dữ liệu trên thiết bị</item>
+        <item>Két bảo mật</item>
+        <item>Bản sao lưu</item>
+        <item>Máy chủ của bạn</item>
+        <item>Lệnh AI</item>
+        <item>Google Play</item>
+        <item>Trang web</item>
+        <item>Liên hệ qua email</item>
+        <item>Quyền của bạn</item>
+        <item>Cập nhật lần cuối</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo không có quảng cáo, không theo dõi, không phân tích dữ liệu sử dụng và không gửi tệp của bạn cho tôi. Tệp luôn nằm trên thiết bị của bạn, trừ khi bạn phát tệp trên TV, gửi tệp đến máy chủ đã thiết lập hoặc để máy chủ FTP tích hợp hoạt động. Ordo không tự mở kết nối mạng. Ứng dụng chỉ kết nối khi bạn yêu cầu: kết nối với máy chủ bạn đã thiết lập; qua máy chủ FTP tích hợp khi bạn để máy chủ hoạt động để thiết bị khác trong mạng có thể lấy tệp; khi bạn tìm máy tính trên mạng Wi-Fi bằng cách hỏi từng địa chỉ trong mạng gia đình xem có thư mục được chia sẻ hay không; khi bạn mở tính năng Phát trên TV để tìm TV trên mạng Wi-Fi. Chỉ sau khi bạn chọn TV, Ordo mới gửi bài hát hoặc video, ảnh bìa hoặc phụ đề và tiêu đề đến TV đó (với bài hát, còn có nghệ sĩ, album và số thứ tự bài hát nếu tệp có các thông tin này; nếu tệp không có tiêu đề thì dùng tên tệp; không gửi tệp nào khác). Quá trình truyền tệp không được mã hoá và chỉ diễn ra trong mạng gia đình. Nếu bạn thiết lập lệnh AI, Ordo tải mô hình ngôn ngữ một lần. Nếu bạn chạm vào Tải trong mục Tách lời thoại nâng cao của trình phát video, Ordo cũng tải một mô hình giọng nói nhỏ một lần. Khi tải mô hình giọng nói, thông tin kết nối do Android thêm vào cũng được gửi đi, bao gồm phiên bản Android và mẫu điện thoại. Máy chủ cũng thấy địa chỉ IP của bạn. Nếu bạn chạm để đánh giá, chia sẻ ứng dụng hoặc gửi phản hồi, Ordo sẽ mở cửa hàng ứng dụng, bảng chia sẻ hoặc một trang GitHub. Phản hồi có sẵn phiên bản ứng dụng, hãng sản xuất và mẫu điện thoại, phiên bản Android và không có tên tệp. Nếu bạn chạm vào “Hiện địa chỉ” trên ảnh hoặc video có thông tin vị trí, Ordo sẽ truy vấn dịch vụ tra cứu địa chỉ của thiết bị.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nĐức\nEmail: belkis.aslani@gmail.com</item>
+        <item>Ordo chỉ yêu cầu những quyền cần thiết cho trình quản lý tệp:\n\n• Truy cập tất cả tệp: hiển thị, sao chép, di chuyển, đổi tên và xoá tệp.\n• Xem ứng dụng đã cài đặt: hiển thị danh sách ứng dụng và mở tệp bằng ứng dụng phù hợp.\n• Cài đặt và gỡ cài đặt ứng dụng: chỉ khi bạn thực hiện thao tác trong Ordo.\n• Internet và trạng thái Wi-Fi: dùng cho máy chủ bạn thiết lập, máy chủ FTP tích hợp, tìm máy tính trên mạng Wi-Fi, Phát trên TV, tải mô hình AI một lần và tải mô hình giọng nói tuỳ chọn trong trình phát video.\n• Thông báo và dịch vụ nền: tiếp tục các tác vụ kéo dài và hiển thị tiến độ. Dịch vụ tương tự giúp tiếp tục phát nhạc, phát âm thanh khi bạn rời khỏi video và duy trì hoạt động của máy chủ FTP.\n• Cài đặt âm thanh: giúp truyền nhạc nguyên trạng đến thiết bị âm thanh USB.\n• Vân tay hoặc khoá màn hình: Android thực hiện xác thực. Ordo chỉ biết xác thực có thành công hay không.\n• Lối tắt: chỉ khi bạn thêm lối tắt vào màn hình chính.</item>
+        <item>Ordo chỉ lưu dữ liệu trên thiết bị của bạn, gồm cài đặt, dấu trang và thông tin đăng nhập vào các máy chủ bạn đã thiết lập. Các tệp đã xoá được giữ trong thư mục “.OrdoTrash” trên cùng kho lưu trữ, thường trong 30 ngày.\n\nOrdo không gửi những dữ liệu này cho tôi hay bất kỳ ai khác. Ordo được loại trừ khỏi tính năng sao lưu của Android: cài đặt, thông tin đăng nhập và két bảo mật không được chuyển vào tài khoản Google hoặc sang điện thoại mới khi chuyển dữ liệu.\n\nKhi bạn gỡ cài đặt Ordo, Android sẽ xoá dữ liệu ứng dụng trên thiết bị.\n\nTrong phần thuộc tính của ảnh hoặc video có thông tin vị trí, Ordo ban đầu chỉ hiển thị toạ độ. Ứng dụng chỉ tra cứu địa chỉ khi bạn chạm vào “Hiện địa chỉ”. Khi đó, Ordo truy vấn dịch vụ tra cứu địa chỉ của thiết bị. Dịch vụ này thường gửi toạ độ đến Google. Bản thân Ordo không lưu hoặc gửi các toạ độ này.</item>
+        <item>Ordo mã hoá các tệp trong két bảo mật bằng AES-256 và giữ chúng trong kho lưu trữ được bảo vệ của ứng dụng. Khoá mã hoá luôn nằm trong kho lưu trữ khoá của thiết bị.\n\nKhi bạn di chuyển tệp vào két bảo mật, Ordo lưu vị trí cũ dưới dạng mã hoá cho đến khi xoá hết dấu vết bên ngoài, gồm lịch sử phát, mục trong danh sách phát và bản xem trước trong bộ nhớ đệm. Nếu ứng dụng bị đóng giữa chừng, quá trình sẽ tiếp tục khi mở lại.\n\nQuan trọng: Nếu bạn gỡ cài đặt Ordo hoặc xoá dữ liệu ứng dụng, các tệp trong két bảo mật sẽ bị mất. Hãy chuyển chúng ra ngoài hoặc sao lưu trước.</item>
+        <item>Bản sao lưu là một tệp ZIP được lưu ở vị trí bạn chọn, ví dụ như ổ USB. Nếu muốn, bạn có thể dùng mật khẩu để Ordo mã hoá bản sao lưu bằng AES-256. Ordo không lưu mật khẩu.\n\nNếu bạn chọn kho lưu trữ đám mây như Google Drive, ứng dụng của nhà cung cấp đó sẽ truyền tệp. Chính sách quyền riêng tư của nhà cung cấp đó được áp dụng.</item>
+        <item>Khi bạn thiết lập máy chủ (FTP, SFTP, SMB hoặc WebDAV), Ordo kết nối trực tiếp với máy chủ đó. Đơn vị vận hành máy chủ thấy địa chỉ IP của bạn và các tệp bạn truyền. FTP, máy chủ WebDAV được nhập bằng địa chỉ web không mã hoá và SMB có thể hoạt động mà không cần mã hoá. Không có bên nào khác tham gia.\n\nMáy chủ FTP tích hợp chỉ hoạt động khi bạn bật. Trong thời gian đó, thiết bị khác trong mạng của bạn có thể lấy tệp và quá trình truyền tệp không được mã hoá.\n\nNếu bạn tìm máy tính trên mạng Wi-Fi, Ordo sẽ hỏi từng địa chỉ trong mạng gia đình xem có thư mục được chia sẻ hay không. Quá trình tìm kiếm không gửi tệp nào. Tôi không nhận bất kỳ dữ liệu nào từ quá trình này.\n\nKhi bạn mở tính năng Phát trên TV, Ordo sẽ tìm TV trên mạng Wi-Fi và chưa kết nối với TV nào. Sau khi bạn chọn TV, TV đó sẽ nhận bài hát hoặc video đang phát, ảnh bìa hoặc phụ đề và tiêu đề. Với bài hát, TV còn nhận tên nghệ sĩ, album và số thứ tự bài hát nếu tệp có các thông tin này. Nếu tệp không có tiêu đề thì dùng tên tệp. Chỉ truyền các tệp nêu trên đến TV đã chọn và chỉ trong thời gian phát. Khi bạn chỉnh âm lượng, TV cũng nhận thông tin đó. Quá trình truyền tệp chỉ diễn ra trong mạng gia đình và không được mã hoá. Tôi không nhận bất kỳ dữ liệu nào từ quá trình này.</item>
+        <item>Lệnh AI được tắt cho đến khi bạn thiết lập. Khi đó, Ordo yêu cầu dịch vụ tải xuống của Android tải một lần mô hình ngôn ngữ Qwen3.5-4B (khoảng 2.6 GB) hoặc mô hình Qwen3.5-2B nhỏ hơn, được Ordo huấn luyện riêng (khoảng 1.2 GB), trên điện thoại có ít bộ nhớ hơn. Mô hình được tải từ Hugging Face (Hugging Face, Inc., Hoa Kỳ). Hugging Face thấy địa chỉ IP của bạn để cung cấp tệp (Điều 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo chỉ nêu tệp cố định đó, tiêu đề tải xuống “Ordo KI”, việc có cho phép dùng dữ liệu di động hay không và thư mục trên thiết bị. Ordo không thêm tên tệp của bạn, lệnh của bạn hay thông tin tài khoản. Dịch vụ tải xuống của Android tự thêm thông tin kết nối, Ordo không thiết lập các thông tin này. Sau đó, AI chỉ chạy trên thiết bị của bạn. Lệnh và tên tệp của bạn không bao giờ rời khỏi thiết bị. Bạn có thể gỡ mô hình trong bảng AI bất cứ lúc nào.\n\nCông cụ AI trong trình chỉnh sửa ảnh hoạt động tương tự và cũng được tắt cho đến khi bạn sử dụng. Mỗi mô hình được tải một lần từ kho mô hình riêng của Ordo trên Hugging Face, khi bạn sử dụng phần tương ứng của công cụ lần đầu và xác nhận. Ảnh của bạn không bao giờ được tải lên. Các mô hình chỉ chạy trên thiết bị của bạn. Bạn có thể xoá chúng trong công cụ AI bất cứ lúc nào.\n\nTính năng Tách lời thoại nâng cao trong trình phát video được tắt cho đến khi bạn chạm vào Tải và xác nhận. Khi đó, Ordo tải một mô hình giọng nói nhỏ (khoảng 8 MB) một lần từ GitHub (GitHub, Inc., Hoa Kỳ). GitHub thấy địa chỉ IP của bạn để cung cấp tệp (Điều 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo yêu cầu tải tệp cố định đó. Ứng dụng không thêm tên tệp của bạn, lệnh của bạn hay thông tin tài khoản. Android thêm thông tin kết nối thông thường, bao gồm phiên bản Android và mẫu điện thoại. GitHub có thể chuyển hướng yêu cầu và Ordo sẽ tiếp tục tải theo địa chỉ được chuyển hướng đến. Chưa kiểm tra máy chủ nào phản hồi sau khi chuyển hướng. Sau đó, mô hình chỉ chạy trên thiết bị của bạn.</item>
+        <item>Khi bạn tải Ordo từ Google Play, Google xử lý dữ liệu theo chính sách riêng: https://policies.google.com/privacy\n\nGoogle chỉ cung cấp cho tôi số liệu tổng hợp như lượt cài đặt và báo cáo sự cố nếu bạn đã cho phép trong Android. Tôi không thể xác định danh tính của bất kỳ ai từ những dữ liệu này.</item>
+        <item>Trang web Ordo được lưu trữ trên GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Hoa Kỳ). Khi bạn mở trang web, GitHub xử lý dữ liệu kỹ thuật như địa chỉ IP để cung cấp và bảo vệ trang web. Cơ sở pháp lý là Điều 6(1)(f) GDPR. GitHub cũng xử lý dữ liệu tại Hoa Kỳ dựa trên Khung quyền riêng tư dữ liệu EU-Hoa Kỳ và các điều khoản hợp đồng tiêu chuẩn.\n\nTrang web không đặt cookie và không tải nội dung từ nhà cung cấp khác.\n\nXem thêm: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Khi bạn gửi email cho tôi, tôi xử lý địa chỉ email và nội dung thư để trả lời bạn (Điều 6(1)(f) GDPR). Tôi xoá chúng sau khi yêu cầu của bạn được giải quyết. Nhà cung cấp email của tôi là Proton AG tại Thuỵ Sĩ.\n\nNếu Ordo bị đóng đột ngột, ứng dụng sẽ hỏi một lần khi mở lại xem bạn có muốn gửi báo cáo sự cố hay không. Chỉ khi bạn chạm vào Gửi, ứng dụng email mới mở kèm báo cáo gồm phiên bản ứng dụng, mẫu điện thoại, phiên bản Android, thời gian và chi tiết kỹ thuật của lỗi, không kèm tệp nào. Bạn có thể đọc báo cáo trước. Các thông báo lỗi có thể chứa tên tệp nên được loại khỏi báo cáo. Ordo xoá báo cáo sau khi bạn quyết định. Nếu bạn tắt câu hỏi này trong Cài đặt, Ordo sẽ xoá các báo cáo đang chờ và không lưu báo cáo mới.</item>
+        <item>Bạn có quyền truy cập (Điều 15 GDPR), chỉnh sửa (Điều 16), xoá (Điều 17), hạn chế xử lý (Điều 18), chuyển dữ liệu (Điều 20) và phản đối (Điều 21). Hãy gửi email cho tôi để thực hiện các quyền này.\n\nBạn cũng có thể khiếu nại với cơ quan giám sát (Điều 77 GDPR). Cơ quan giám sát có thẩm quyền đối với tôi là Uỷ viên bang Baden-Württemberg về bảo vệ dữ liệu và tự do thông tin: https://www.baden-wuerttemberg.datenschutz.de\n\nVì Ordo không gửi dữ liệu cho tôi nên tôi không lưu giữ bất kỳ dữ liệu nào về bạn từ ứng dụng.</item>
+        <item>Ngày 6 tháng 12 năm 2026. Tôi cập nhật văn bản này khi ứng dụng thay đổi. Bản tiếng Đức có giá trị pháp lý.</item>
+    </string-array>
+    <string name="onboarding_skip">Bỏ qua</string>
+    <string name="onboarding_next">Tiếp</string>
+    <string name="onboarding_start">Bắt đầu</string>
+    <string name="onboarding_allow">Cho phép truy cập</string>
+    <string name="onboarding_page">Trang %1$d/%2$d</string>
+    <string name="onboarding_welcome_title">Chào mừng đến với Ordo</string>
+    <string name="onboarding_access_title">Truy cập tệp của bạn</string>
+    <string name="onboarding_access_done">Đã cấp quyền truy cập. Mọi thứ đã sẵn sàng.</string>
+    <string name="tour_welcome_text">Tệp của bạn luôn gọn gàng, đẹp mắt.</string>
+    <string name="tour_look_title">Chọn giao diện bạn thích</string>
+    <string name="tour_look_text">Bạn có thể thay đổi bất cứ lúc nào trong Cài đặt.</string>
+    <string name="tour_pictures_title">Ảnh đẹp lung linh</string>
+    <string name="tour_pictures_text">Chỉnh ánh sáng, màu sắc và bộ lọc chỉ với một lần chạm. Ảnh gốc được giữ nguyên.</string>
+    <string name="tour_before">Trước</string>
+    <string name="tour_after">Sau</string>
+    <string name="tour_music_title">Âm nhạc theo cách của bạn</string>
+    <string name="tour_music_text">Phát nhạc với bộ cân bằng âm thanh và lời bài hát.</string>
+    <string name="tour_command_title">Chỉ cần nói điều bạn muốn</string>
+    <string name="tour_command_text">Ordo hiển thị kế hoạch trước và thực hiện khi bạn đồng ý.</string>
+    <string name="tour_command_note">Cần điện thoại có RAM 12 GB và tải xuống 2.6 GB một lần.</string>
+    <string name="tour_vault_title">Giữ kín thông tin riêng tư</string>
+    <string name="tour_vault_text">Két bảo mật mã hoá tệp và chỉ mở bằng phương thức khoá màn hình của bạn.</string>
+    <string name="tour_access_why">Ordo cần quyền truy cập để hiển thị, sắp xếp và bảo vệ tệp của bạn.</string>
+    <string name="tour_access_private">Mọi thứ đều nằm trên điện thoại của bạn, không cần tài khoản, không quảng cáo, không theo dõi.</string>
+    <string name="tour_access_row">Cho phép quản lý tất cả tệp</string>
+    <string name="tour_access_switch">Android sẽ mở một trang. Hãy bật công tắc rồi quay lại.</string>
+    <string name="tour_access_dialog">Android chỉ hỏi bạn một lần.</string>
+    <string name="tour_access_denied">Ordo không thể hiển thị tệp khi chưa có quyền truy cập. Bạn có thể cấp quyền bất cứ lúc nào.</string>
+    <string name="tour_ready_title">Đã sẵn sàng</string>
+    <string name="tour_ready_text">Chúc bạn có trải nghiệm thú vị với Ordo.</string>
+    <string name="settings_tour_title">Xem giới thiệu</string>
+    <string name="settings_tour_summary">Khám phá Ordo trong 30 giây</string>
+    <string name="settings_group_general">Chung</string>
+    <string name="settings_group_files">Tệp</string>
+    <string name="settings_group_more">Khác</string>
+    <string name="settings_section_appearance">Giao diện</string>
+    <string name="settings_section_appearance_summary">Màu nhấn, chế độ tối, thanh tìm kiếm, hiệu ứng, ngôn ngữ</string>
+    <string name="settings_section_ai">Trợ lý AI</string>
+    <string name="settings_section_ai_summary">Tốc độ và mô hình ngôn ngữ trên thiết bị</string>
+    <string name="settings_section_files">Tệp và chế độ xem</string>
+    <string name="settings_section_files_summary">Màn hình khởi động, tên tệp, tệp nén, APK</string>
+    <string name="settings_section_storage">Kho lưu trữ và thư mục</string>
+    <string name="settings_section_storage_summary">Danh sách kho lưu trữ, thư mục tiêu chuẩn, dấu trang</string>
+    <string name="settings_section_trash_summary">Giữ tệp đã xoá trong một thời gian</string>
+    <string name="settings_link_ftp_server_summary">Chia sẻ tệp qua Wi-Fi của bạn</string>
+    <string name="settings_link_legal_summary">Chính sách quyền riêng tư và giấy phép</string>
+    <string name="settings_about_summary">Phiên bản %1$s</string>
+    <string name="settings_wallpaper_colors_title">Màu hình nền</string>
+    <string name="settings_wallpaper_colors_summary">Dùng màu từ hình nền thay cho màu của Ordo</string>
+    <string name="settings_accent_title">Màu nhấn</string>
+    <string-array name="settings_accent_entries">
+        <item>Cực quang</item>
+        <item>Xanh thiên thanh</item>
+        <item>Xanh dương</item>
+        <item>Tím</item>
+        <item>Hồng tím</item>
+        <item>Hồng</item>
+        <item>Đỏ ruby</item>
+        <item>Cam</item>
+        <item>Hổ phách</item>
+        <item>Xanh chanh</item>
+        <item>Xanh bạc hà</item>
+        <item>Xanh ngọc</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Màu tuỳ chỉnh</string>
+    <string name="settings_accent_custom_summary">Chọn màu nhấn bất kỳ</string>
+    <string name="settings_accent_custom_note">Ordo điều chỉnh độ sáng để chữ luôn dễ\u00A0đọc.</string>
+    <string name="settings_accent_custom_hex">Mã hex</string>
+    <string name="settings_accent_custom_hex_helper">Sáu ký tự, ví dụ\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Nhập sáu ký tự (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Dùng màu này</string>
+    <string name="settings_accent_custom_swatch">%1$s, cặp %2$d/%3$d</string>
+    <string name="settings_accent_custom_source">Cặp màu từ Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Đỏ</item>
+        <item>Cam</item>
+        <item>Vàng</item>
+        <item>Xanh chanh</item>
+        <item>Xanh lá</item>
+        <item>Xanh ngọc</item>
+        <item>Xanh lơ</item>
+        <item>Xanh dương</item>
+        <item>Chàm</item>
+        <item>Tím</item>
+        <item>Hồng cánh sen</item>
+        <item>Hồng</item>
+    </string-array>
+    <string name="settings_design_title">Thiết kế</string>
+    <string-array name="settings_design_entries">
+        <item>Mới – rực rỡ và rõ ràng</item>
+        <item>Cổ điển – nhẹ nhàng và giản dị</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Thanh tìm kiếm ở màn hình chính</string>
+    <string name="settings_home_customize_summary">Sắp xếp, hiện hoặc ẩn các mục</string>
+    <string name="settings_home_tiles_title">Ô trên màn hình chính</string>
+    <string name="settings_home_tiles_summary">Đang hiện %1$d/%2$d ô</string>
+    <string name="settings_home_tiles_keep_one">Màn hình chính phải có ít nhất một ô</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Trên cùng</item>
+        <item>Dưới cùng – dễ chạm bằng ngón cái</item>
+    </string-array>
+    <string name="settings_motion_title">Hiệu ứng chuyển động</string>
+    <string-array name="settings_motion_entries">
+        <item>Đầy đủ – mọi hiệu ứng</item>
+        <item>Nhẹ – chỉ hiệu ứng chuyển tiếp</item>
+        <item>Tắt</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Tốc độ</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Tăng tốc – nhanh nhất, sẵn sàng lâu hơn</item>
+        <item>Cân bằng</item>
+        <item>Nhẹ nhàng – chậm hơn, máy ít nóng hơn</item>
+    </string-array>
+    <string name="settings_ai_model_title">Mô hình ngôn ngữ trên thiết bị</string>
+    <string name="settings_ai_model_ready">Sẵn sàng · %1$s trên thiết bị này</string>
+    <string name="settings_ai_model_missing">Chưa thiết lập. Chạm để thiết lập</string>
+    <string name="settings_ai_model_downloading">Đang tải xuống … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Đang kiểm tra dữ liệu tải xuống …</string>
+    <string name="settings_ai_model_failed">Đã dừng thiết lập. Chạm để thử lại</string>
+    <string name="settings_ai_privacy_summary">Ordo hiểu lệnh của bạn ngay trên thiết bị này. Các lệnh không bao giờ được gửi ra ngoài.</string>
+    <string name="settings_section_launcher_icons">Ứng dụng tích hợp</string>
+    <string name="settings_section_launcher_icons_summary">Biểu tượng riêng cho ứng dụng tích hợp và màu biểu tượng</string>
+    <string name="launcher_icons_info">Ordo không bao giờ tự bật biểu tượng.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Trình phát và thư viện</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Biểu tượng riêng trong danh sách ứng dụng, mở thẳng thư viện nhạc</string>
+    <string name="launcher_video_summary">Biểu tượng riêng trong danh sách ứng dụng, mở thẳng tất cả video</string>
+    <string name="launcher_images_summary">Biểu tượng riêng trong danh sách ứng dụng, mở thẳng thư viện ảnh và trình chỉnh sửa</string>
+    <string name="launcher_coming_soon">Có ngay khi ứng dụng sẵn sàng</string>
+    <string name="launcher_soon_title">Sắp ra mắt</string>
+    <string name="launcher_icon_enabled_message">Đã bật “%1$s”. Có thể mất một lúc để biểu tượng xuất hiện.</string>
+    <string name="launcher_icon_disabled_message">Đã tắt “%1$s”. Biểu tượng sẽ biến mất khi trình khởi chạy cập nhật.</string>
+    <string name="launcher_icon_failed">Không thể thay đổi biểu tượng.</string>
+    <string name="launcher_colors_title">Màu biểu tượng</string>
+    <string name="launcher_color_description">Màu biểu tượng %1$s</string>
+    <string name="launcher_color_off_summary">Áp dụng ngay khi bật biểu tượng</string>
+    <string name="launcher_color_pending_summary">Thay đổi ngay khi thoát Ordo</string>
+    <string name="launcher_color_changed_message">Biểu tượng “%1$s” đã chuyển sang màu %2$s. Màn hình chính có thể mất một lúc để cập nhật. Bạn có thể phải đặt lại biểu tượng trên một số trình khởi chạy.</string>
+    <string name="launcher_color_saved_message">Đã lưu. Biểu tượng “%1$s” sẽ có màu %2$s khi bạn bật.</string>
+    <string name="launcher_color_blue">Xanh dương</string>
+    <string name="launcher_color_teal">Xanh ngọc</string>
+    <string name="launcher_color_green">Xanh lá</string>
+    <string name="launcher_color_amber">Hổ phách</string>
+    <string name="launcher_color_red">Đỏ</string>
+    <string name="launcher_color_pink">Hồng</string>
+    <string name="launcher_color_violet">Tím</string>
+    <string name="launcher_color_graphite">Xám than</string>
+    <string name="launcher_music_start_title">Nhạc</string>
+    <string name="music_tab_songs">Bài hát</string>
+    <string name="music_tab_albums">Album</string>
+    <string name="music_tab_artists">Nghệ sĩ</string>
+    <string name="music_tab_folders">Thư mục</string>
+    <string name="music_shuffle_all">Phát ngẫu nhiên tất cả (%1$d)</string>
+    <string name="music_shuffle">Phát ngẫu nhiên</string>
+    <string name="music_unknown_album">Album không xác định</string>
+    <string name="music_search_hint">Tìm nhạc</string>
+    <string name="music_empty">Chưa tìm thấy nhạc. Hãy lưu bài hát vào thư mục như Music hoặc Download để chúng xuất hiện ở đây.</string>
+    <string name="music_no_results">Không tìm thấy kết quả cho “%1$s”</string>
+    <string name="music_access_message">Cho phép truy cập kho lưu trữ để Ordo tìm nhạc của bạn.</string>
+    <string name="music_play_next">Phát tiếp theo</string>
+    <string name="music_add_to_queue">Thêm vào hàng đợi</string>
+    <string name="music_show_file">Hiện trong thư mục</string>
+    <string name="music_more_options">Tuỳ chọn khác cho %1$s</string>
+    <string name="music_has_lyrics">Có lời bài hát</string>
+    <string name="music_added_next">Sẽ phát tiếp theo</string>
+    <string name="music_added_to_queue">Đã thêm vào hàng đợi</string>
+    <string name="music_nav_library">Thư viện</string>
+    <string name="music_nav_recent">Đã phát gần đây</string>
+    <string name="music_nav_most">Phát nhiều nhất</string>
+    <string name="music_nav_files">Mở trình quản lý tệp</string>
+    <string name="music_history_empty">Chưa phát bài nào. Nhạc bạn nghe sẽ xuất hiện ở đây.</string>
+    <string name="music_edit_tags">Sửa thông tin</string>
+    <string name="music_edit_tags_all">Sửa tất cả</string>
+    <string name="music_tag_change_cover">Đổi ảnh bìa</string>
+    <string name="music_tag_remove_cover">Gỡ bỏ</string>
+    <string name="music_tag_edit_copy">Sửa bản sao</string>
+    <string name="music_tag_save">Lưu</string>
+    <string name="music_tag_title">Tiêu đề</string>
+    <string name="music_tag_artist">Nghệ sĩ</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Nghệ sĩ album</string>
+    <string name="music_tag_track">Số thứ tự bài</string>
+    <string name="music_tag_track_total">trên</string>
+    <string name="music_tag_disc">Số đĩa</string>
+    <string name="music_tag_year">Năm</string>
+    <string name="music_tag_genre">Thể loại</string>
+    <string name="music_tag_lyrics">Lời bài hát</string>
+    <string name="music_tag_several">Nhiều giá trị</string>
+    <string name="music_tag_error_year">Bốn chữ số, ví dụ 2026</string>
+    <string name="music_tag_error_number">Một số từ 1 đến 999</string>
+    <string name="music_tag_error_track">Lớn hơn tổng số bài</string>
+    <string name="music_tag_readonly_format">Ordo chưa thể sửa thông tin của tệp %1$s. Bạn chỉ có thể xem ở đây. Hỗ trợ chỉnh sửa MP3, FLAC, Ogg Vorbis và M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo không có quyền sửa tệp này ở vị trí hiện tại (ví dụ trên thẻ SD chưa được cấp quyền hoặc trong thư mục được bảo vệ). Bạn có thể sửa bản sao trong thư mục Music.</string>
+    <string name="music_tag_readonly_android">Cần Android 8 trở lên để sửa thông tin nhạc.</string>
+    <string name="music_tag_preview_title">Lưu các thay đổi này?</string>
+    <string name="music_tag_preview_files">Trong %1$d tệp</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">trống</string>
+    <string name="music_tag_preview_cover_new">Ảnh bìa: ảnh mới</string>
+    <string name="music_tag_preview_cover_removed">Ảnh bìa: đã gỡ bỏ</string>
+    <string name="music_tag_nothing_changed">Chưa có thay đổi.</string>
+    <string name="music_tag_saving">Đang lưu…</string>
+    <string name="music_tag_saved">Đã lưu thông tin</string>
+    <string name="music_tag_undo">Hoàn tác</string>
+    <string name="music_tag_undone">Đã khôi phục thông tin trước đó</string>
+    <string name="music_tag_failed">Không lưu được, tệp vẫn nguyên vẹn: %1$s</string>
+    <string name="music_tag_restore_error">Không thể khôi phục bản sao lưu</string>
+    <string name="music_tag_cover_too_large">Ảnh này lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn.</string>
+    <string name="music_tag_read_failed">Ordo không thể đọc thông tin của tệp này.</string>
+    <string name="music_nav_favorites">Yêu thích</string>
+    <string name="music_nav_playlists">Danh sách phát</string>
+    <string name="music_favorite_add">Thêm vào mục yêu thích</string>
+    <string name="music_favorite_remove">Bỏ khỏi mục yêu thích</string>
+    <string name="music_favorite_added">Đã thêm vào mục yêu thích</string>
+    <string name="music_favorite_removed">Đã bỏ khỏi mục yêu thích</string>
+    <string name="music_playlist_add">Thêm vào danh sách phát…</string>
+    <string name="music_playlist_new">Danh sách phát mới</string>
+    <string name="music_playlist_name">Tên</string>
+    <string name="music_playlist_added">Đã thêm vào “%1$s”</string>
+    <string name="music_playlist_remove">Bỏ khỏi danh sách phát</string>
+    <string name="music_playlist_delete">Xoá danh sách phát</string>
+    <string name="music_playlist_delete_confirm">Xoá “%1$s”? Các bài hát vẫn được giữ lại.</string>
+    <string name="music_playlist_failed">Không thể lưu danh sách phát.</string>
+    <string name="music_playlists_empty">Chưa có danh sách phát. Nhấn ⋮ trên bài hát hoặc nhấn giữ bài hát để chọn nhiều bài và tạo danh sách.</string>
+    <string name="music_favorites_empty">Chưa có bài hát yêu thích. Nhấn biểu tượng trái tim trong trình phát hoặc dùng ⋮ trên bài hát.</string>
+    <string name="music_selection_close">Thoát chế độ chọn</string>
+    <string name="music_now_playing">Đang phát %1$s, %2$s. Mở trình phát</string>
+    <string name="music_mini_player_close">Dừng phát</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Thư viện</string>
+    <string name="settings_music_extra_folders_title">Thư mục nhạc bổ sung</string>
+    <string name="settings_music_extra_folders_none">Không có thư mục bổ sung</string>
+    <string name="settings_music_extra_folders_add">Thêm thư mục</string>
+    <string name="settings_music_extra_folders_remove">Gỡ bỏ</string>
+    <string name="settings_music_extra_folders_remove_named">Gỡ bỏ %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Chọn thư mục trên thiết bị này hoặc thiết bị lưu trữ được kết nối</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Giống Ordo</string>
+    <string name="settings_app_accent_title">Màu sắc</string>
+    <string name="settings_music_cover_colors_title">Màu theo ảnh bìa</string>
+    <string name="settings_music_cover_colors_on">Trình phát và trình phát mini dùng màu ảnh bìa của bài đang phát</string>
+    <string name="settings_music_cover_colors_off">Trình phát dùng màu nhấn được chọn bên dưới</string>
+    <string name="settings_music_preview_cover">Trình phát mini với màu ảnh bìa của bài đang phát</string>
+    <string name="settings_music_preview_accent">Trình phát mini với màu nhấn đã chọn</string>
+    <string name="settings_music_icon_colors_title">Màu biểu tượng Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Màu biểu tượng riêng trên màn hình chính</string>
+    <string name="settings_music_effects_title">Hiệu ứng hình ảnh</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Tối đa (tốn thêm chút pin)</item>
+        <item>Cân bằng</item>
+        <item>Tiết kiệm (ít hao pin)</item>
+    </string-array>
+    <string name="settings_rate_title">Đánh giá Ordo</string>
+    <string name="settings_rate_summary">Đánh giá trên Google Play để giúp người khác tìm thấy Ordo</string>
+    <string name="settings_share_title">Chia sẻ Ordo</string>
+    <string name="settings_share_summary">Gửi liên kết cho bạn bè</string>
+    <string name="settings_share_text">Mình dùng Ordo, trình quản lý tệp miễn phí, không quảng cáo hay theo dõi: %1$s</string>
+    <string name="settings_feedback_title">Gửi phản hồi hoặc báo lỗi</string>
+    <string name="settings_feedback_summary">Công khai trên GitHub, chỉ kèm phiên bản ứng dụng và loại thiết bị</string>
+    <string name="settings_feedback_body">Bạn gặp vấn đề gì hoặc mong muốn điều gì?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Bạn thích Ordo? Hãy đánh giá để giúp người khác tìm thấy ứng dụng.</string>
+    <string name="rate_hint_action">Đánh giá</string>
+    <string name="settings_search_hint">Tìm cài đặt</string>
+    <string name="settings_search_empty">Không tìm thấy cài đặt nào</string>
+    <string name="launcher_navigation_title">Trong menu bên</string>
+    <string name="launcher_navigation_summary">Chọn ứng dụng tích hợp hiển thị trong menu bên</string>
+    <string name="launcher_navigation_none">Không có</string>
+    <string name="navigation_images_subtitle">Thư viện và chỉnh sửa ảnh</string>
+    <string name="settings_offer_crash_reports_title">Đề xuất gửi báo cáo sự cố</string>
+    <string name="settings_offer_crash_reports_summary">Khi Ordo bị đóng đột ngột, hỏi một lần xem bạn có muốn gửi báo cáo qua email không. Chỉ gửi khi bạn nhấn xác nhận.</string>
+    <string name="crash_report_title">Ordo đã bị đóng đột ngột</string>
+    <string name="crash_report_message">Gửi báo cáo? Báo cáo chứa phiên bản ứng dụng, mẫu điện thoại, phiên bản Android và chi tiết lỗi, không kèm tệp. Bạn có thể đọc trước khi gửi qua email.</string>
+    <string name="crash_report_show">Xem báo cáo</string>
+    <string name="crash_report_send">Gửi</string>
+    <string name="crash_report_not_now">Để sau</string>
+    <string name="crash_report_never">Không hỏi lại</string>
+    <string name="crash_report_subject">Báo cáo sự cố Ordo</string>
+    <string name="settings_open_in_other_apps_title">Mở bằng ứng dụng khác</string>
+    <string name="settings_open_in_other_apps_hint">Khi bạn nhấn vào tệp thuộc loại đã chọn, Android sẽ cho bạn chọn ứng dụng để mở. Ordo tự mở các loại còn lại. Mục “Mở bằng” trong menu tệp luôn có cả hai lựa chọn.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Hình ảnh</item>
+        <item>Nhạc</item>
+        <item>Video</item>
+        <item>Tệp PDF</item>
+        <item>Tệp văn bản</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo tự mở mọi loại tệp</string>
+    <string name="settings_open_in_other_apps_some">Mở bằng ứng dụng khác: %1$s</string>
+    <string name="playlist_reorder">Sắp xếp lại danh sách phát</string>
+    <string name="playlist_saved">Đã lưu danh sách phát</string>
+    <string name="playlist_deleted">Đã xoá danh sách phát</string>
+    <string name="playlist_removed">Đã bỏ khỏi danh sách phát</string>
+    <string name="playlist_delete_confirm">Xoá “%1$s”? Các tệp vẫn được giữ lại.</string>
+    <string name="playlist_empty">Chưa có danh sách phát.</string>
+    <string name="video_play_as_music">Phát dưới dạng nhạc</string>
+    <string name="video_add_to_music_playlist">Thêm vào danh sách phát nhạc…</string>
+    <string name="video_no_audio">“%1$s” không có rãnh âm thanh.</string>
+    <string name="too_many_files">Quá nhiều tệp cùng lúc. Hãy chọn ít hơn.</string>
+    <string name="file_open_unavailable">Tệp này không còn khả dụng</string>
+    <string name="file_list_pick_private">Không thể chia sẻ tệp riêng tư của Ordo với ứng dụng khác</string>
+    <string name="file_list_folder_gone">Thư mục này không còn tồn tại</string>
+    <string name="file_job_write_notification_title">Đang ghi</string>
+    <string name="file_job_cannot_replace_type_message">Tệp và thư mục không thể thay thế cho nhau.</string>
+    <string name="file_job_read_error_message_format">Không thể đọc “%1$s”.\n%2$s</string>
+    <string name="file_job_write_changed_title">Tệp đã thay đổi</string>
+    <string name="file_job_write_changed_message_format">Một ứng dụng khác đã thay đổi hoặc xoá “%1$s” sau khi tệp được mở. Thay thế bằng phiên bản đã chỉnh sửa?</string>
+    <string name="file_share_from_background_title_format">“%1$s” đã sẵn sàng để chia sẻ</string>
+    <string name="file_share_from_background_text">Nhấn để chia sẻ</string>
+    <string name="file_replace_message_format">Thay thế “%1$s”?</string>
+    <string name="file_create_archive_password">Mật khẩu (không bắt buộc)</string>
+    <string name="file_list_action_create_link">Liên kết</string>
+    <string name="file_create_link_title">Liên kết mới</string>
+    <string name="file_list_title_link_target">Đích liên kết</string>
+    <string name="link_target_not_allowed">Không thể tạo liên kết đến vị trí này.</string>
+    <string name="link_missing_title">Không tìm thấy đích liên kết</string>
+    <string name="link_missing_message">Tệp hoặc thư mục mà liên kết này trỏ đến không còn ở đó. Có thể đã được di chuyển, đổi tên hoặc xoá.</string>
+    <string name="link_unreachable_title">Không thể kết nối với máy chủ</string>
+    <string name="link_unreachable_message">Máy chủ đích của liên kết hiện không phản hồi. Thử lại sau hoặc chọn đích mới.</string>
+    <string name="link_broken_title">Không thể mở liên kết</string>
+    <string name="link_broken_message">Liên kết bị hỏng hoặc dẫn đến vị trí mà Ordo không hỗ trợ mở qua liên kết.</string>
+    <string name="link_choose_target">Chọn đích mới</string>
+    <string name="link_confirm_title">Mở tệp này?</string>
+    <string name="link_confirm_message_format">Liên kết này dẫn đến một tệp được mở bằng ứng dụng khác hoặc trình cài đặt.\n\nTệp: %1$s\nVị trí: %2$s</string>
+    <string name="file_list_title_create_file">Lưu tệp</string>
+    <string name="file_list_empty_hidden_only">Chỉ có mục ẩn</string>
+    <string name="file_list_action_view_sort">Hiển thị và sắp xếp</string>
+    <string name="file_list_action_view_list">Danh sách</string>
+    <string name="file_list_action_view_grid">Lưới</string>
+    <string name="file_list_action_size_small">Nhỏ</string>
+    <string name="file_list_action_size_medium">Vừa</string>
+    <string name="file_list_action_size_large">Lớn</string>
+    <string name="file_list_action_view_sort_path_specific">Chỉ áp dụng cho thư mục này</string>
+    <string name="file_list_action_hide_from_view">Ẩn khỏi danh sách</string>
+    <string name="file_list_action_unhide_from_view">Hiện lại trong danh sách</string>
+    <string name="file_list_hide_from_view_limit_message">Đã đạt giới hạn ẩn (5.000 mục). Chưa ẩn thêm mục nào.</string>
+    <string name="file_list_select_title_format">Đã chọn %1$,d mục</string>
+    <string name="file_list_create_file_name_hint">Tên tệp</string>
+    <string name="file_list_open_current_directory_format">Chọn “%1$s”</string>
+    <string name="colour_world_title">Thế giới màu sắc</string>
+    <string name="colour_world_ordo">Màu Ordo</string>
+    <string name="colour_world_number">Số %1$s</string>
+    <string name="colour_world_text">Một trong 1.000.000 lựa chọn. Chữ trắng luôn dễ đọc trên mọi màu.</string>
+    <string name="colour_world_shuffle">Ngẫu nhiên</string>
+    <string name="colour_world_back">Về màu trước</string>
+    <string name="colour_world_apply">Dùng màu này</string>
+    <string name="colour_world_enter">Nhập số</string>
+    <string name="colour_world_enter_hint">Từ 1 đến 1.000.000, như trên Combo Studio</string>
+    <string name="colour_world_number_description">Thế giới màu sắc số %1$s, chạm để nhập số</string>
+    <string name="file_list_view_title">Hiển thị</string>
+    <string name="file_list_sort_title">Sắp xếp theo</string>
+    <string name="file_list_sort_chip_format">Sắp xếp: %1$s</string>
+    <string name="file_list_view_chip_format">Hiển thị: %1$s</string>
+    <string name="file_list_error_title">Không thể hiển thị thư mục này</string>
+    <string name="file_list_empty_title">Chỗ cho những điều mới</string>
+    <string name="file_list_empty_text">Tạo nội dung mới hoặc chuyển tệp vào thư mục này.</string>
+    <string name="file_list_empty_create">Tạo tệp hoặc thư mục</string>
+    <string name="file_properties_permission">Quyền truy cập</string>
+    <string name="file_properties_permission_owner">Chủ sở hữu</string>
+    <string name="file_properties_permission_group">Nhóm</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">Đổi chủ sở hữu</string>
+    <string name="file_properties_permission_set_group_title">Đổi nhóm</string>
+    <string name="file_properties_permission_set_principal_filter_hint">Nhập tên hoặc ID</string>
+    <string name="file_properties_permission_set_principal_system">Hệ thống</string>
+    <string name="file_properties_permission_mode">Quyền truy cập</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">Đổi quyền truy cập</string>
+    <string name="file_properties_permission_set_mode_others">Người khác</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>Đọc</item>
+        <item>Ghi</item>
+        <item>Thực thi</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>Đọc</item>
+        <item>Ghi</item>
+        <item>Tìm kiếm</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">Đặc biệt</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>Đặt UID</item>
+        <item>Đặt GID</item>
+        <item>Sticky bit</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">Không thêm quyền “Thực thi” cho các tệp bên trong</string>
+    <string name="file_properties_permission_selinux_context">Ngữ cảnh SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_title">Đổi ngữ cảnh SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_restore">Khôi phục</string>
+    <string name="file_properties_permission_recursive">Áp dụng cho các tệp bên trong</string>
+    <string name="file_properties_media_address_show">Hiện địa chỉ</string>
+    <string name="file_properties_media_address_hint">Sử dụng dịch vụ tra cứu địa chỉ của thiết bị, thường là của Google. Toạ độ chỉ được gửi khi bạn chạm.</string>
+    <string name="file_properties_media_address_loading">Đang tra cứu địa chỉ…</string>
+    <string name="file_properties_media_address_failed">Hiện chưa tìm được địa chỉ. Kiểm tra kết nối và thử lại.</string>
+    <string name="file_properties_media_address_unavailable">Thiết bị này không có dịch vụ tra cứu địa chỉ.</string>
+    <string name="file_properties_checksum">Mã kiểm tra</string>
+    <string name="file_properties_checksum_compare">So sánh</string>
+    <string name="file_properties_checksum_compare_placeholder">Mã kiểm tra bất kỳ</string>
+    <string name="file_properties_checksum_compare_match_format">Khớp với mã kiểm tra %1$s</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Khớp với phần đầu của mã kiểm tra %1$s</string>
+    <string name="file_properties_checksum_compare_no_match">Không tìm thấy mã kiểm tra khớp</string>
+    <string name="storage_remove_title_format">Gỡ “%1$s”?</string>
+    <string name="storage_remove_server_message">Ordo sẽ xoá địa chỉ và thông tin đăng nhập đã lưu. Không có dữ liệu nào trên máy chủ bị xoá.</string>
+    <string name="storage_remove_folder_message">Ordo sẽ gỡ thư mục này khỏi danh sách kho lưu trữ. Thư mục và các tệp bên trong vẫn ở nguyên vị trí.</string>
+    <string name="storage_removed_format">Đã gỡ “%1$s”</string>
+    <string name="storage_add_storage_webdav_server">Máy chủ WebDAV</string>
+    <string name="storage_add_external_storage_shortcut_title">Thêm lối tắt kho lưu trữ ngoài</string>
+    <string name="storage_edit_external_storage_shortcut_title">Sửa lối tắt kho lưu trữ ngoài</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Ổ lưu trữ</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Nhập ổ lưu trữ</string>
+    <string name="storage_edit_external_storage_shortcut_path">Đường dẫn</string>
+    <string name="storage_add_document_tree_permission_failed">Không thể lưu quyền truy cập thư mục này.</string>
+    <string name="storage_edit_webdav_server_title_edit">Chỉnh sửa máy chủ WebDAV</string>
+    <string name="storage_edit_webdav_server_title_add">Thêm máy chủ WebDAV</string>
+    <string name="storage_edit_webdav_server_host">Tên máy chủ</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Nhập tên máy chủ</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Tên máy chủ không hợp lệ</string>
+    <string name="storage_edit_webdav_server_port">Cổng</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">Cổng không hợp lệ</string>
+    <string name="storage_edit_webdav_server_path">Đường dẫn</string>
+    <string name="storage_edit_webdav_server_path_placeholder">Có thể để trống</string>
+    <string name="storage_edit_webdav_server_name">Tên</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Dùng tên máy chủ</string>
+    <string name="storage_edit_webdav_server_protocol">Giao thức</string>
+    <string name="storage_edit_webdav_server_authentication_type">Xác thực</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Mật khẩu</item>
+        <item>Mã truy cập</item>
+        <item>Không xác thực</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_username">Tên người dùng</string>
+    <string name="storage_edit_webdav_server_username_error_empty">Nhập tên người dùng</string>
+    <string name="storage_edit_webdav_server_password">Mật khẩu</string>
+    <string name="storage_edit_webdav_server_access_token">Mã truy cập</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Nhập mã truy cập</string>
+    <string name="storage_edit_webdav_server_connect_and_add">Kết nối và thêm</string>
+    <string name="storage_edit_webdav_server_add">Thêm</string>
+    <string name="extract_open_with_title">Giải nén</string>
+    <string name="extract_open_with_error">Không thể đọc tệp nén này</string>
+    <string name="extract_open_with_copying">Đang sao chép tệp nén</string>
+    <string name="extract_open_with_no_space">Không đủ dung lượng trống để giải nén tệp này</string>
+    <string name="save_as_title">Lưu thành</string>
+    <string name="save_as_error">Lỗi khi lưu tệp</string>
+    <string name="save_as_success_format">Đã lưu “%1$s” vào “%2$s”</string>
+    <string name="text_editor_external_refused">Ordo chỉ mở tệp trong kho lưu trữ dùng chung hoặc nội dung do ứng dụng khác chia sẻ.</string>
+    <string name="music_tag_discard">Bỏ các thay đổi chưa lưu đối với thông tin bài hát?</string>
+    <string name="music_tag_changed">Một bài hát đã thay đổi. Hãy sao chép các thay đổi của bạn, mở lại bài hát rồi thử lại.</string>
+    <string name="text_editor_lossy_save_message">Một số ký tự trong tệp này không thể lưu bằng bảng mã đã chọn. Việc lưu sẽ thay thế các ký tự đó và có thể làm hỏng tệp.</string>
+    <string name="text_editor_encode_failed">Không thể lưu văn bản bằng bảng mã này. Chọn bảng mã khác rồi lưu lại.</string>
+    <string name="text_editor_save_anyway">Vẫn lưu</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">Chưa xác định được địa chỉ IP cục bộ</string>
+    <string name="ftp_server_add_tile_title">Thêm vào Cài đặt nhanh</string>
+    <string name="ftp_server_add_tile_result_added">Đã thêm “Máy chủ FTP” vào Cài đặt nhanh</string>
+    <string name="ftp_server_add_tile_result_already_added">Đã có “Máy chủ FTP” trong Cài đặt nhanh</string>
+    <string name="ftp_server_add_tile_result_error">Lỗi khi thêm “Máy chủ FTP” vào Cài đặt nhanh</string>
+    <string name="settings_locale_title">Ngôn ngữ</string>
+    <string name="settings_show_home_on_start_title">Hiện màn hình chính khi khởi động</string>
+    <string name="home_title">Màn hình chính</string>
+    <string name="home_recent">Tệp gần đây</string>
+    <string name="documents_root_summary">Dấu trang của bạn</string>
+    <string name="documents_recent_summary">Đã dùng gần đây trong Ordo</string>
+    <string name="home_recent_empty">Không có tệp gần đây</string>
+    <string name="home_recent_file_actions">Thao tác với tệp %1$s</string>
+    <string name="file_action_show_in_folder">Hiện trong thư mục</string>
+    <string name="home_recent_move">Di chuyển</string>
+    <string name="home_categories">Danh mục</string>
+    <string name="home_storage">Kho lưu trữ</string>
+    <string name="home_quick_access">Truy cập nhanh</string>
+    <string name="home_quick_access_actions">Thao tác truy cập nhanh cho %1$s</string>
+    <string name="home_quick_access_remove">Gỡ khỏi truy cập nhanh</string>
+    <string name="home_quick_access_removed">Đã gỡ %1$s khỏi truy cập nhanh. Thư mục và các tệp bên trong vẫn giữ nguyên.</string>
+    <string name="home_permission_message">Cho phép truy cập kho lưu trữ để hiển thị tệp, danh mục và dung lượng đã dùng của bạn.</string>
+    <string name="home_permission_action">Cho phép truy cập</string>
+    <string name="home_category_images">Hình ảnh</string>
+    <string name="home_screenshots">Ảnh chụp màn hình</string>
+    <string name="gallery_today">Hôm nay</string>
+    <string name="gallery_yesterday">Hôm qua</string>
+    <string name="gallery_timeline">Dòng thời gian</string>
+    <string name="gallery_albums">Album</string>
+    <string name="gallery_memories">Kỷ niệm</string>
+    <string name="gallery_search_hint">Tên hoặc ngày</string>
+    <string name="gallery_no_results">Không tìm thấy ảnh phù hợp</string>
+    <string name="gallery_show_as_list">Hiện dạng danh sách</string>
+    <string name="gallery_empty">Chưa có ảnh</string>
+    <string name="gallery_permission_message">Cho phép truy cập kho lưu trữ để hiển thị ảnh của bạn.</string>
+    <string name="gallery_load_error">Không thể tải ảnh.</string>
+    <string name="gallery_selected">Đã chọn</string>
+    <string name="gallery_thumbnail_unavailable">Không có bản xem trước</string>
+    <string name="home_category_videos">Video</string>
+    <string name="home_category_audio">Âm thanh</string>
+    <string name="home_category_documents">Tài liệu</string>
+    <string name="home_category_downloads">Tệp tải xuống</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">Tệp nén</string>
+    <string name="home_storage_free">Còn trống %1$s</string>
+    <string name="home_storage_other">Khác</string>
+    <string name="home_storage_used">Đã dùng %1$s</string>
+    <string name="home_storage_of">trên %1$s · %2$s</string>
+    <string name="home_storage_summary">Đã dùng %1$s trên %2$s</string>
+    <string name="navigation_vault">Két bảo mật</string>
+    <string name="vault_title">Két bảo mật</string>
+    <string name="vault_locked_title">Két bảo mật đã khoá</string>
+    <string name="vault_locked_message">Mở khoá bằng vân tay hoặc khoá màn hình để xem tệp của bạn.</string>
+    <string name="vault_unlock_action">Mở khoá két</string>
+    <string name="vault_lock_action">Khoá két</string>
+    <string name="vault_prompt_title">Mở khoá két</string>
+    <string name="vault_no_screen_lock_title">Thiết lập khoá màn hình trước</string>
+    <string name="vault_no_screen_lock_message">Két bảo mật dùng khoá màn hình để bảo vệ tệp của bạn. Hãy thiết lập mã PIN, hình mở khoá hoặc vân tay để sử dụng.</string>
+    <string name="vault_open_settings_action">Mở cài đặt bảo mật</string>
+    <string name="vault_empty">Chưa có tệp trong két bảo mật.\nChọn tệp và nhấn “Chuyển vào két” để bảo vệ tệp.</string>
+    <string name="vault_notice">Tệp trong két bảo mật chỉ có trên thiết bị này. Hãy khôi phục tệp trước khi gỡ cài đặt Ordo hoặc xoá dữ liệu ứng dụng, nếu không các tệp sẽ bị mất.</string>
+    <string name="vault_item_description_format">Đã thêm %1$s · %2$s\nTừ %3$s</string>
+    <string name="vault_recovered_file_name">Tệp được phục hồi</string>
+    <string name="vault_item_recovered_description_format">Đã thêm %1$s · %2$s\nThiếu tên và thư mục. Tệp sẽ được khôi phục vào Download.</string>
+    <string name="vault_damaged_file_name">Tệp bị hỏng</string>
+    <string name="vault_item_damaged_description_format">Đã thêm %1$s · %2$s\nKhông thể khôi phục. Bạn chỉ có thể xoá tệp này.</string>
+    <string name="vault_restore_damaged_skipped">Đang khôi phục các tệp còn lại. Tệp bị hỏng vẫn nằm trong két bảo mật.</string>
+    <string name="vault_pdf_android7_unsupported">Không thể mở tệp PDF trong két bảo mật trên phiên bản Android này.</string>
+    <string name="vault_move_action">Chuyển vào két</string>
+    <string name="vault_move_title">Chuyển vào két?</string>
+    <string name="vault_move_confirm_action">Di chuyển</string>
+    <string name="vault_error_message">Không thể mở két bảo mật. Hãy khởi động lại thiết bị và thử lại.</string>
+    <string name="vault_key_lost_message">Khoá mã hoá của két đã bị mất, chẳng hạn sau khi cài đặt lại ứng dụng hoặc đặt lại kho lưu trữ bảo mật của thiết bị. Không thể mở các tệp trong két nữa. Bạn có thể khôi phục những tệp đã có trong bản sao lưu.</string>
+    <string name="file_job_vault_move_notification_title">Đang chuyển vào két</string>
+    <string name="file_job_vault_restore_notification_title">Đang khôi phục từ két</string>
+    <string name="file_job_vault_error_title">Lỗi khi chuyển vào két</string>
+    <string name="file_job_vault_error_message_format">Đã xảy ra lỗi với “%1$s”.\n%2$s</string>
+    <string name="home_vault_summary_short">Đã mã hoá</string>
+    <string name="home_cloud">Đám mây</string>
+    <string name="home_cloud_summary_short">Mở ứng dụng</string>
+    <string name="home_cloud_title">Ứng dụng đám mây</string>
+    <string name="home_cloud_note">Ordo chỉ mở ứng dụng. Ordo không thể xem tệp của bạn trên đám\u00A0mây.</string>
+    <string name="home_cloud_empty">Ordo không tìm thấy ứng dụng đám mây nào trên thiết bị này. Ordo nhận diện Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive và Box. Khi bạn cài đặt một trong các ứng dụng này, ứng dụng sẽ xuất hiện tại\u00A0đây.</string>
+    <string name="home_vault_summary">Được bảo vệ bằng khoá màn hình</string>
+    <string name="navigation_backup">Bản sao lưu</string>
+    <string name="backup_title">Bản sao lưu</string>
+    <string name="home_backup_summary">Sao lưu vào USB hoặc đám mây</string>
+    <string name="backup_target_title">Lưu ở đâu?</string>
+    <string name="backup_target_usb">Ổ USB</string>
+    <string name="backup_target_usb_waiting">Cắm ổ USB. Ổ sẽ tự động xuất hiện ở đây.</string>
+    <string name="backup_target_usb_connected_format">Đã kết nối · Còn trống %1$s</string>
+    <string name="backup_target_usb_connected">Đã kết nối. Chọn ổ ở bước tiếp theo.</string>
+    <string name="backup_target_sd">Thẻ SD</string>
+    <string name="backup_target_sd_summary_format">Trong thiết bị này · Còn trống %1$s. Ổ USB an toàn hơn vì được lưu giữ riêng với điện thoại.</string>
+    <string name="backup_target_other">Google Drive hoặc nơi khác</string>
+    <string name="backup_target_other_summary">Chọn nơi lưu ở bước tiếp theo</string>
+    <string name="backup_target_usb_missing_error">Chưa tìm thấy ổ USB. Hãy cắm ổ USB hoặc chọn nơi lưu khác.</string>
+    <string name="backup_content_title">Sao lưu những gì?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Thêm thư mục</string>
+    <string name="backup_remove_folder_format">Bỏ %1$s khỏi danh sách</string>
+    <string name="backup_folder_removed">Đã bỏ thư mục khỏi danh sách. Các tệp vẫn được giữ nguyên.</string>
+    <string name="backup_folder_unavailable">Không khả dụng</string>
+    <string name="backup_folder_unavailable_error">Một thư mục đã chọn không khả dụng. Hãy kết nối lại kho lưu trữ hoặc bỏ chọn thư mục đó.</string>
+    <string name="backup_folder_removed_undo">Hoàn tác</string>
+    <string name="backup_add_folder_error">Không thể sao lưu thư mục này. Hãy chọn thư mục trên thiết bị.</string>
+    <string name="backup_content_empty_error">Chọn ít nhất một thư mục.</string>
+    <string name="backup_protection_title">Bảo mật</string>
+    <string name="backup_encrypt">Mã hoá bằng mật khẩu</string>
+    <string name="backup_encrypt_summary">Chỉ bạn mới có thể mở bản sao lưu</string>
+    <string name="backup_encrypt_vault_summary">Bắt buộc với két bảo mật vì mã hoá của két chỉ có hiệu lực trên thiết bị này. Trong bản sao lưu, chỉ mật khẩu này bảo vệ các tệp trong két.</string>
+    <string name="backup_password_hint">Mật khẩu</string>
+    <string name="backup_password_repeat_hint">Nhập lại mật khẩu</string>
+    <string name="backup_password_short_error">Mật khẩu phải có ít nhất 8 ký tự.</string>
+    <string name="backup_password_short_vault_error">Khi sao lưu két bảo mật, mật khẩu phải có ít nhất 12 ký tự để khó đoán hơn nhiều.</string>
+    <string name="backup_password_mismatch_error">Mật khẩu không khớp.</string>
+    <string name="backup_password_notice">Hãy ghi nhớ mật khẩu. Không có mật khẩu, không ai có thể mở bản sao lưu, kể cả bạn. Tên tệp vẫn có thể đọc được.</string>
+    <string name="backup_start_action">Sao lưu ngay</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Mở khoá két để sao lưu</string>
+    <string name="backup_notification_title">Đang sao lưu</string>
+    <string name="backup_running_title">Đang sao lưu …</string>
+    <string name="backup_counting">Đang đếm tệp …</string>
+    <string name="backup_running_notice">Quá trình sao lưu vẫn tiếp tục khi bạn rời Ordo. Chỉ rút ổ USB khi sao lưu hoàn tất.</string>
+    <string name="backup_cancel_action">Huỷ sao lưu</string>
+    <string name="backup_done_toast">Đã sao lưu xong</string>
+    <string name="backup_done_restore_hint">Bạn có thể khôi phục bản sao lưu này từ màn hình này bất cứ khi nào cần.</string>
+    <string name="backup_done_action">Xong</string>
+    <string name="backup_failed_title">Sao lưu chưa hoàn tất</string>
+    <string name="backup_failed_empty">Các thư mục đã chọn không có tệp nào.</string>
+    <string name="backup_failed_large">Bản sao lưu lớn hơn 4 GB. Nhiều ổ USB không lưu được tệp lớn như vậy. Hãy chọn ít thư mục hơn hoặc chọn vị trí khác.</string>
+    <string name="backup_failed_name_taken">Đã có bản sao lưu hoặc tệp khác trùng tên. Hãy chọn tên tệp mới.</string>
+    <string name="backup_failed_message">Kiểm tra xem ổ USB còn kết nối và có đủ dung lượng trống không. Sau đó thử lại.</string>
+    <string name="backup_failed_space_format">Không đủ dung lượng. Bản sao lưu cần %1$s nhưng chỉ còn trống %2$s. Hãy chọn ít thư mục hơn hoặc chọn vị trí khác.</string>
+    <string name="backup_failed_read_format">Không thể đọc toàn bộ tệp “%1$s” nên quá trình sao lưu đã dừng. Kiểm tra tệp hoặc bỏ chọn thư mục chứa tệp rồi thử lại.</string>
+    <string name="backup_failed_target_gone">Tệp sao lưu không còn tồn tại, bị trống hoặc đã thay đổi. Kiểm tra vị trí lưu rồi thử lại.</string>
+    <string name="backup_retry_action">Thử lại</string>
+    <string name="file_job_timeout_title">Tác vụ đã dừng</string>
+    <string name="file_job_timeout_message">Android đã dừng tác vụ sau 6 giờ chạy nền. Hãy chạy lại và giữ Ordo mở trong suốt quá trình.</string>
+    <string name="restore_section_title">Khôi phục bản sao lưu</string>
+    <string name="restore_choose_title">Chọn tệp ZIP sao lưu</string>
+    <string name="restore_choose_summary">Ordo kiểm tra bản sao lưu và cho bạn biết điều gì sẽ xảy ra trước khi ghi bất kỳ tệp nào</string>
+    <string name="restore_checking_title">Đang kiểm tra bản sao lưu …</string>
+    <string name="restore_checking_message">Đang kiểm tra tất cả các tệp trước khi ghi dữ liệu.</string>
+    <string name="restore_password_title">Cần mật khẩu</string>
+    <string name="restore_password_message">Bản sao lưu này được mã hoá. Nhập mật khẩu để Ordo kiểm tra.</string>
+    <string name="restore_password_action">Kiểm tra bản sao lưu</string>
+    <string name="restore_password_empty_error">Nhập mật khẩu của bản sao lưu.</string>
+    <string name="restore_preview_title">Sẵn sàng khôi phục</string>
+    <string name="restore_preview_destination_format">Các tệp sẽ trở về thư mục ban đầu trong %1$s.</string>
+    <string name="restore_conflict_rule">Các tệp hiện có sẽ không bị thay thế. Tệp trùng đường dẫn và nội dung sẽ được bỏ qua. Nếu nội dung khác nhau, tên tệp được khôi phục sẽ có thêm “(restored)” trước phần mở rộng.</string>
+    <string name="restore_without_vault_message">Chỉ khôi phục các tệp ngoài két bảo mật?</string>
+    <string name="restore_without_vault_action">Chỉ khôi phục tệp ngoài két</string>
+    <string name="restore_vault_prompt_title">Mở khoá két để khôi phục</string>
+    <string name="restore_confirm_action">Khôi phục ngay</string>
+    <string name="restore_choose_another_action">Chọn bản khác</string>
+    <string name="restore_cancel_action">Huỷ khôi phục</string>
+    <string name="restore_running_title">Đang khôi phục …</string>
+    <string name="restore_running_notice">Quá trình khôi phục vẫn tiếp tục khi bạn rời Ordo. Các tệp hiện có sẽ không bị thay thế.</string>
+    <string name="restore_notification_title">Đang khôi phục</string>
+    <string name="restore_done_title">Đã khôi phục xong</string>
+    <string name="restore_done_with_problems_title">Đã khôi phục xong nhưng có lỗi</string>
+    <string name="restore_counts_format">Đã khôi phục %1$d · Bỏ qua %2$d · Lỗi %3$d</string>
+    <string name="restore_done_detail">Các tệp bị bỏ qua đã tồn tại ở cùng đường dẫn và có cùng nội dung.</string>
+    <string name="restore_done_failed_detail">Không thể ghi một số tệp. Kiểm tra dung lượng trống rồi thử khôi phục lại.</string>
+    <string name="restore_failed_title">Đã dừng khôi phục</string>
+    <string name="restore_retry_password_action">Nhập lại mật khẩu</string>
+    <string name="restore_error_wrong_password">Không thể mở bản sao lưu bằng mật khẩu này. Quá trình khôi phục đã dừng và không ghi thêm tệp nào.</string>
+    <string name="restore_error_corrupt_archive">Bản sao lưu bị hỏng hoặc không đầy đủ. Quá trình khôi phục đã dừng và không ghi thêm tệp nào.</string>
+    <string name="restore_error_unsafe_archive">Bản sao lưu chứa tệp có thể không an toàn nên Ordo đã không khôi phục bản sao lưu này.</string>
+    <string name="restore_error_read_archive">Ordo không đọc được bản sao lưu này. Đảm bảo vẫn có thể truy cập bản sao lưu rồi thử lại.</string>
+    <string name="restore_error_write">Không thể khôi phục một tệp. Quá trình khôi phục đã dừng. Các tệp đã khôi phục vẫn được giữ nguyên và các tệp hiện có không bị thay thế. Kiểm tra dung lượng trống rồi thử lại.</string>
+    <string name="restore_error_changed_archive">Bản sao lưu đã thay đổi sau khi Ordo kiểm tra. Quá trình khôi phục đã dừng và không ghi thêm tệp nào.</string>
+    <string name="restore_error_empty">Bản sao lưu này không có tệp nào để khôi phục.</string>
+    <string name="restore_error_vault_only">Bản sao lưu này chỉ chứa các tệp trong két bảo mật. Không thể khôi phục an toàn vì bản sao lưu thiếu thông tin để tạo lại két.</string>
+    <string name="restore_error_cancelled">Đã huỷ khôi phục. Các tệp đã ghi vẫn được giữ nguyên.</string>
+    <string name="navigation_trash">Thùng rác</string>
+    <string name="trash_title">Thùng rác</string>
+    <string name="trash_empty">Thùng rác trống</string>
+    <string name="trash_empty_retention_days">Các tệp đã xoá được giữ ở đây trong %1$d ngày, sau đó bị xoá vĩnh viễn.</string>
+    <string name="trash_empty_retention_never">Các tệp đã xoá được giữ ở đây cho đến khi bạn dọn sạch thùng rác.</string>
+    <string name="trash_selected_format">Đã chọn %1$d</string>
+    <string name="trash_item_description_format">Đã xoá %1$s · %2$s\nTừ %3$s</string>
+    <string name="trash_restore_action">Khôi phục</string>
+    <string name="trash_move_action">Chuyển vào thùng rác</string>
+    <string name="trash_delete_permanently_action">Xoá vĩnh viễn</string>
+    <string name="trash_empty_action">Dọn sạch thùng rác</string>
+    <string name="trash_move_message_one_format">Chuyển “%1$s” vào thùng rác?</string>
+    <string name="trash_move_message_directory_format">Chuyển thư mục “%1$s” và toàn bộ nội dung vào thùng rác?</string>
+    <string name="trash_move_message_directory_hidden_format">Chuyển thư mục “%1$s” vào thùng rác, kể cả các tệp ẩn?</string>
+    <string name="trash_move_hidden_contents">Các tệp ẩn trong thư mục cũng sẽ được chuyển vào thùng rác.</string>
+    <string name="trash_not_supported_message">Không thể chuyển các tệp này vào thùng rác. Chúng sẽ bị xoá vĩnh viễn.</string>
+    <string name="file_job_trash_error_title">Lỗi khi chuyển vào thùng rác</string>
+    <string name="file_job_restore_trash_error_title">Lỗi khi khôi phục</string>
+    <string name="file_job_restore_error_message_format">Đã xảy ra lỗi khi khôi phục “%1$s”.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">“%1$s” đã tồn tại ở đây. Đã khôi phục với tên “%2$s”.</string>
+    <string name="settings_trash_title">Thùng rác</string>
+    <string name="settings_trash_enabled_title">Chuyển tệp đã xoá vào thùng rác</string>
+    <string name="settings_trash_enabled_summary">Có thể khôi phục tệp trên kho lưu trữ nội bộ và thẻ SD</string>
+    <string name="settings_trash_offer_permanent_title">Hiện tuỳ chọn “Xoá vĩnh viễn”</string>
+    <string name="settings_trash_offer_permanent_summary">Hiện nút xoá trực tiếp, bỏ qua thùng rác</string>
+    <string name="settings_trash_retention_title">Tự động dọn sạch thùng rác</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Sau 7 ngày</item>
+        <item>Sau 30 ngày</item>
+        <item>Sau 90 ngày</item>
+        <item>Không bao giờ</item>
+    </string-array>
+    <string name="navigation_analysis">Phân tích kho lưu trữ</string>
+    <string name="analysis_title">Phân tích kho lưu trữ</string>
+    <string name="analysis_tab_folders">Thư mục</string>
+    <string name="analysis_empty">Không tìm thấy gì ở đây</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Đã chọn %1$d · %2$s</string>
+    <string name="analysis_delete">Xoá</string>
+    <string name="analysis_select_all_but_newest">Chọn bản sao dư thừa</string>
+    <string name="duplicate_rule">Luôn giữ lại một bản sao.</string>
+    <string name="analysis_interrupted_deletion">Ordo đã đóng trước khi hiển thị kết quả dọn dẹp. Một số tệp có thể đã bị xoá vĩnh viễn. Hãy kiểm tra các thư mục và thùng rác. Không thể hoàn tác nữa.</string>
+    <string name="duplicate_only">Bản duy nhất, giữ lại</string>
+    <string name="duplicate_kept">Giữ lại</string>
+    <string name="analysis_installed_apks">Tệp APK có phiên bản bằng hoặc thấp hơn phiên bản đã cài đặt</string>
+    <string name="analysis_permanent">vĩnh viễn</string>
+    <string name="analysis_removed">Đã xoá vĩnh viễn: %1$d</string>
+    <string name="analysis_skipped">Đã bỏ qua. Mục đã thay đổi hoặc không thể xác minh. Hãy quét lại.</string>
+    <string name="analysis_trash_space">Chỉ giải phóng dung lượng khi dọn sạch thùng rác. Mở Dung lượng có thể giải phóng › Thùng rác.</string>
+    <string name="duplicate_in">%1$s trong %2$s</string>
+    <string name="duplicate_away">Xoá: %1$s</string>
+    <string name="duplicate_stays">Giữ lại: %1$s</string>
+    <string name="duplicate_unsafe">Đã bỏ qua nhóm. Có tệp bị thiếu, đã thay đổi hoặc không thể xác minh là một bản sao riêng biệt có nội dung giống hệt. Hãy quét lại.</string>
+    <string name="duplicate_failed">Không thể xoá một số tệp.</string>
+    <string name="duplicate_which">Nhãn “Giữ lại” cho biết bản nào sẽ được giữ.</string>
+    <string name="duplicate_remove">Xoá</string>
+    <string name="duplicate_permanent">Xoá vĩnh viễn bản sao này?</string>
+    <string name="duplicate_trash">Chuyển bản sao này vào thùng rác?</string>
+    <string name="duplicate_undo_brief">Chỉ có thể dùng “Hoàn tác” trong thời gian ngắn.</string>
+    <string name="duplicate_space">Chỉ giải phóng dung lượng khi dọn sạch thùng rác.</string>
+    <string name="duplicate_deleted">Đã xoá bản sao. %1$s vẫn còn trong %2$s.</string>
+    <string name="analysis_trash_undo">Bạn chỉ có thể dùng “Hoàn tác” trong thời gian ngắn để khôi phục tệp từ thùng rác.</string>
+    <string name="duplicate_last_warning">Bạn đã chọn tất cả các bản sao đã biết, kể cả bản cuối cùng. %1$s</string>
+    <string name="duplicate_checking">Đang kiểm tra tệp trùng lặp…</string>
+    <string name="analysis_cancelled">Đã huỷ thao tác.</string>
+    <string name="analysis_deleting">Đang xoá tệp…</string>
+    <string name="duplicate_undo_failed">Không thể khôi phục một số bản sao. Hãy kiểm tra các thư mục.</string>
+    <string name="analysis_scan_failed">Đã dừng phân tích vì không thể đọc kho lưu trữ nữa.</string>
+    <string name="analysis_choose_storage">Chọn kho lưu trữ</string>
+    <string name="analysis_rescan">Quét lại</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · Còn %3$s</string>
+    <string name="file_list_action_search_content">Tìm trong nội dung tệp</string>
+    <string name="file_list_action_search_regex">Biểu thức chính quy</string>
+    <string name="navigation_apps">Ứng dụng</string>
+    <string name="apps_title">Ứng dụng</string>
+    <string name="apps_empty">Không tìm thấy ứng dụng</string>
+    <string name="apps_search_hint">Tìm ứng dụng</string>
+    <string name="apps_show_system">Hiện ứng dụng hệ thống</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Mở</string>
+    <string name="apps_info">Thông tin ứng dụng</string>
+    <string name="apps_backup">Lưu APK</string>
+    <string name="apps_uninstall">Gỡ cài đặt</string>
+    <string name="apps_backup_done">Đã lưu APK</string>
+    <string name="apps_backup_failed">Không thể lưu APK</string>
+    <string name="file_list_paste_action_move_here">Di chuyển vào đây</string>
+    <string name="file_list_paste_action_copy_here">Sao chép vào đây</string>
+    <string name="home_storage_internal">Kho lưu trữ nội bộ</string>
+    <string name="storage_volume_usb">Ổ USB</string>
+    <string name="storage_volume_sd">Thẻ SD</string>
+    <string name="storage_access_title">Cho phép truy cập kho lưu trữ này</string>
+    <string name="storage_access_message_format">Android bảo vệ “%1$s”, nên Ordo cần bạn cấp quyền một lần. Trên màn hình tiếp theo, chọn “%1$s” rồi nhấn “Chọn” hoặc “Cho phép”.</string>
+    <string name="storage_access_continue">Tiếp tục</string>
+    <string name="storage_access_wrong_format">Bạn chưa chọn đúng “%1$s”. Hãy chọn chính “%1$s” từ menu, thay vì thư mục bên trong.</string>
+    <string name="file_action_copy_to">Sao chép đến…</string>
+    <string name="file_action_move_to">Di chuyển đến…</string>
+    <string name="file_list_selection_more">Thêm</string>
+    <string name="batch_rename_title_format">Đổi tên %1$d mục</string>
+    <string name="batch_rename_pattern_hint">Tên mới ({n} = số)</string>
+    <string name="batch_rename_default_pattern">Tệp_{n}</string>
+    <string name="pdf_viewer_title">Trình xem PDF</string>
+    <string name="pdf_viewer_page_format">Trang %1$d/%2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo không thể mở PDF an toàn trên thiết bị này. Tệp vẫn chưa được mở.</string>
+    <string name="pdf_viewer_stopped">Ordo đã dừng mở PDF này. Tệp có thể cần quá nhiều bộ nhớ hoặc thời gian xử lý.</string>
+    <string name="pdf_viewer_error">Không thể mở PDF này. Tệp có thể bị hỏng hoặc được bảo vệ bằng mật khẩu.</string>
+    <string name="pdf_viewer_page_error_format">Không thể hiển thị trang %1$d. Trang có thể bị lỗi hoặc quá lớn.</string>
+    <string name="pdf_viewer_go_to_page">Đến trang</string>
+    <string name="pdf_viewer_page_label">Trang</string>
+    <string name="pdf_viewer_page_count_format">trên %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Nhập số trang từ 1 đến %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Đọc tiếp từ trang %1$d</string>
+    <string name="pdf_viewer_dark">Tối</string>
+    <string name="pdf_viewer_dark_pages">Trang nền tối</string>
+    <string name="pdf_viewer_no_text">Trang này không có văn bản để chọn. Có thể đây là bản quét.</string>
+    <string name="pdf_viewer_text_error">Không thể đọc văn bản trên trang này.</string>
+    <string name="pdf_viewer_find_no_text">PDF này không có văn bản. Có thể đây là bản quét.</string>
+    <string name="pdf_viewer_find_gaps">Không tìm thấy. Không thể tìm kiếm trên một số trang.</string>
+    <string name="pdf_viewer_match_format">Kết quả %1$d/%2$d</string>
+    <string name="pdf_viewer_toggle_bars">hiện hoặc ẩn thanh công cụ</string>
+    <string name="pdf_viewer_continuous">Cuộn liên tục</string>
+    <string name="pdf_viewer_outline">Mục lục</string>
+    <string name="pdf_viewer_back_to_page_format">Quay lại trang %1$d</string>
+    <string name="pdf_viewer_link_title">Mở liên kết này?</string>
+    <string name="pdf_viewer_link_message_format">Liên kết dẫn đến %1$s.\n\nĐịa chỉ đầy đủ: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Liên kết sẽ mở ứng dụng email để soạn thư gửi đến %1$s.</string>
+    <string name="pdf_viewer_password_message">PDF này được bảo vệ bằng mật khẩu. Ordo không lưu mật khẩu.</string>
+    <string name="pdf_viewer_password_wrong">Sai mật khẩu. Thử lại.</string>
+    <string name="pdf_viewer_find_gave_up">Đã dừng tìm kiếm. Ordo không thể đọc một số trang.</string>
+    <string name="pdf_viewer_replaced">PDF đã thay đổi. Đang tải lại.</string>
+    <string name="pdf_viewer_limit">Chỉ có thể xem %1$,d trang đầu tiên.</string>
+    <string name="pdf_viewer_no_access">Ordo không còn quyền đọc tệp này. Hãy mở lại tệp từ ứng dụng nguồn.</string>
+    <string name="home_customize_recent">Tệp gần đây</string>
+    <string name="home_recent_view_grid">Lưới</string>
+    <string name="home_recent_view_row">Hàng ngang</string>
+    <string name="home_recent_view_hidden">Ẩn</string>
+    <string name="home_customize_title">Tuỳ chỉnh màn hình chính</string>
+    <string name="home_customize_hint">Dùng công tắc để hiện hoặc ẩn từng mục, dùng mũi tên để đổi thứ tự. Thay đổi có hiệu lực ngay.</string>
+    <string name="home_customize_tiles_button">Chọn ô danh mục</string>
+    <string name="home_customize_reset_done">Đã đặt lại màn hình chính</string>
+    <string name="home_customize_tiles">Ô danh mục</string>
+    <string name="home_customize_move_up">Di chuyển “%1$s” lên</string>
+    <string name="home_customize_move_down">Di chuyển “%1$s” xuống</string>
+    <string name="home_customize_move">Di chuyển “%1$s”</string>
+    <string name="home_customize_moved">“%1$s” hiện ở vị trí %2$d/%3$d</string>
+    <string name="home_customize_shown">đang hiện</string>
+    <string name="home_customize_hidden">đã ẩn</string>
+    <string name="home_tiles_hint">Các ô được đánh dấu sẽ hiện trên màn hình chính.</string>
+    <string name="home_tile_analysis">Phân tích kho lưu trữ</string>
+    <string name="home_tile_analysis_short">Phân tích</string>
+    <string name="home_search_hint">Tìm tệp</string>
+    <string name="home_show_quick_access">Hiện mục truy cập nhanh</string>
+    <string name="drag_handle_description">Kéo để đổi thứ tự</string>
+    <string name="audio_player_title">Trình phát nhạc</string>
+    <string name="audio_player_unknown_title">Không rõ tên bài hát</string>
+    <string name="audio_player_unknown_artist">Không rõ nghệ sĩ</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Phát</string>
+    <string name="audio_player_pause">Tạm dừng</string>
+    <string name="audio_player_previous">Bài trước</string>
+    <string name="audio_player_next">Bài tiếp theo</string>
+    <string name="audio_player_shuffle">Phát ngẫu nhiên</string>
+    <string name="audio_player_shuffle_on">Đã bật phát ngẫu nhiên</string>
+    <string name="audio_player_shuffle_off">Đã tắt phát ngẫu nhiên</string>
+    <string name="audio_player_repeat">Lặp lại</string>
+    <string name="audio_player_repeat_off">Đã tắt lặp lại</string>
+    <string name="audio_player_repeat_all">Lặp lại tất cả</string>
+    <string name="audio_player_repeat_one">Lặp lại bài này</string>
+    <string name="audio_player_position">Vị trí phát</string>
+    <string name="music_queue">Hàng đợi</string>
+    <string name="music_queue_next">Sắp phát · %1$d</string>
+    <string name="music_queue_move_up">Di chuyển lên</string>
+    <string name="music_queue_move_down">Di chuyển xuống</string>
+    <string name="music_queue_remove">Bỏ khỏi hàng đợi</string>
+    <string name="music_queue_limit">Chỉ phát %1$d bài đầu tiên trong số các bài đã chọn.</string>
+    <string name="music_queue_clear">Xoá hàng đợi</string>
+    <string name="music_queue_cleared">Đã xoá hàng đợi</string>
+    <string name="music_lyrics">Lời bài hát</string>
+    <string name="music_lyrics_close">Đóng lời bài hát</string>
+    <string name="music_lyrics_jump">Phát từ đây</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Không thể chỉnh tốc độ khi phát bit-perfect</string>
+    <string name="audio_player_external_refused">Ordo chỉ phát âm thanh được chia sẻ từ ứng dụng khác.</string>
+    <string name="audio_player_error">Không thể phát bài hát này.</string>
+    <string name="audio_player_connection_error">Không thể mở trình phát nhạc.</string>
+    <string name="music_resume_notice">Phát tiếp từ %1$s</string>
+    <string name="music_resume_from_start">Phát từ đầu</string>
+    <string name="audio_sound_title">Âm thanh</string>
+    <string name="audio_sound_checking">Đang kiểm tra hiệu ứng âm thanh…</string>
+    <string name="audio_sound_equalizer">Bộ cân bằng âm thanh</string>
+    <string name="audio_sound_curve_hint">Giữ điểm điều chỉnh trong 150 ms rồi kéo.</string>
+    <string name="audio_sound_fine_tune">Tinh chỉnh</string>
+    <string name="audio_sound_collapsed">Đã thu gọn</string>
+    <string name="audio_sound_expanded">Đã mở rộng</string>
+    <string name="audio_sound_fine_tune_collapsed">Đã thu gọn phần tinh chỉnh</string>
+    <string name="audio_sound_fine_tune_expanded">Đã mở rộng phần tinh chỉnh</string>
+    <string name="audio_sound_off">Tắt</string>
+    <string name="audio_sound_pre_gain">Mức khuếch đại đầu vào</string>
+    <string name="audio_sound_bass_boost">Tăng âm trầm</string>
+    <string name="audio_sound_effects_heading">Hiệu ứng</string>
+    <string name="audio_sound_bass_summary">Tăng độ mạnh của âm trầm</string>
+    <string name="audio_sound_strength">Cường độ</string>
+    <string name="audio_sound_normalization_heading">Âm lượng</string>
+    <string name="audio_sound_normalization">Cân bằng âm lượng</string>
+    <string name="audio_sound_normalization_summary">Dùng thẻ ReplayGain / R128 hoặc đo một lần nếu tệp không có thẻ</string>
+    <string name="audio_sound_normalization_preamp">Tiền khuếch đại</string>
+    <string name="audio_sound_playback_heading">Phát nhạc</string>
+    <string name="audio_output_title">Phát qua…</string>
+    <string name="audio_sound_speed">Tốc độ phát</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Bỏ qua đoạn im lặng</string>
+    <string name="audio_sound_skip_silence_summary">Bỏ qua các đoạn có âm lượng thấp</string>
+    <string name="audio_sound_mono">Âm thanh mono</string>
+    <string name="audio_sound_mono_summary">Gộp hai kênh âm thanh</string>
+    <string name="audio_sound_balance">Cân bằng trái phải</string>
+    <string name="audio_sound_balance_recenter">Đưa về giữa</string>
+    <string name="audio_sound_balance_center">Ở giữa</string>
+    <string name="audio_sound_balance_left">Trái %1$d %%</string>
+    <string name="audio_sound_balance_right">Phải %1$d %%</string>
+    <string name="audio_sound_focus_title">Khi ứng dụng khác phát âm thanh</string>
+    <string name="audio_sound_focus_summary">Chọn cách xử lý khi ứng dụng khác phát âm thanh</string>
+    <string name="audio_sound_focus_duck">Giảm âm lượng Ordo</string>
+    <string name="audio_sound_focus_pause">Tạm dừng Ordo</string>
+    <string name="audio_sound_resume_headphones">Phát tiếp khi kết nối tai nghe</string>
+    <string name="audio_sound_headphones_summary">Tiếp tục phát nhạc đã tạm dừng sau khi kết nối</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect qua USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Gửi nguyên vẹn từng bài hát đến USB DAC có hỗ trợ. Khi đó, hiệu ứng âm thanh, cân bằng âm lượng và bộ giới hạn âm lượng đều bị&#160;tắt.</string>
+    <string name="audio_sound_bypassed">Bit-perfect qua USB DAC – bỏ qua xử lý âm thanh cho bài này</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC không thể phát nguyên vẹn bài này nên sẽ phát như bình thường với đầy đủ cài đặt âm thanh.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Xử lý qua phần cứng</string>
+    <string name="audio_sound_sleep_heading">Hẹn giờ ngủ</string>
+    <string name="audio_sound_sleep_summary">Tạm dừng sau một khoảng thời gian hoặc khi hết bài</string>
+    <string name="audio_sleep_off">Tắt</string>
+    <string name="audio_sleep_minutes">%1$d phút</string>
+    <string name="audio_sleep_end_track">Khi hết bài</string>
+    <string name="audio_sound_decrease">Giảm %1$s</string>
+    <string name="audio_sound_increase">Tăng %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Thiết bị này không hỗ trợ bộ cân bằng âm thanh</string>
+    <string name="audio_preset_flat">Phẳng</string>
+    <string name="audio_preset_bass">Âm trầm</string>
+    <string name="audio_preset_treble">Âm cao</string>
+    <string name="audio_preset_vocal">Giọng hát</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Cổ điển</string>
+    <string name="audio_preset_night">Ban đêm</string>
+    <string name="audio_preset_custom">Tuỳ chỉnh</string>
+    <string name="audio_sound_presets">Cài đặt sẵn</string>
+    <string name="audio_sound_status_custom">Cài đặt tuỳ chỉnh</string>
+    <string name="audio_sound_curve_off">Đã tắt bộ cân bằng âm thanh</string>
+    <string name="audio_sound_reset">Đặt lại</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f đề-xi-ben</string>
+    <string name="audio_frequency_hz_spoken">%1$d héc</string>
+    <string name="audio_frequency_khz_spoken">%1$d ki-lô-héc</string>
+    <string name="audio_sound_unavailable_row">%1$s: thiết bị này không hỗ trợ</string>
+    <string name="audio_sound_speed_hint">Giữ nguyên cao độ</string>
+    <string name="audio_sound_speed_fine">Tinh chỉnh (0.05×)</string>
+    <string name="audio_sleep_remaining">Còn %1$d phút</string>
+    <string name="audio_sleep_until_end">Đến khi hết bài</string>
+    <string name="audio_sleep_cancel">Huỷ hẹn giờ ngủ</string>
+    <string name="audio_sound_focus_pause_short">Tạm dừng</string>
+    <string name="audio_sound_focus_duck_short">Giảm âm lượng</string>
+    <string name="audio_sound_balance_picture">Cân bằng âm thanh giữa loa trái và loa phải</string>
+    <string name="audio_sound_crossfeed">Giả lập âm thanh trong phòng cho tai nghe</string>
+    <string name="audio_sound_crossfeed_summary">Tạo cảm giác nhạc phát từ phía trước thay vì trong đầu. Chỉ dành cho tai nghe.</string>
+    <string name="audio_sound_width">Độ rộng stereo</string>
+    <string name="audio_sound_width_summary">0 % là mono, 100 % là nguyên bản, 150 % là âm thanh mở rộng</string>
+    <string name="audio_sound_reverb">Âm vang</string>
+    <string name="audio_sound_reverb_summary">Tạo cảm giác nghe nhạc trong phòng</string>
+    <string name="audio_sound_reverb_mix">Tỷ lệ âm vang</string>
+    <string name="audio_reverb_room">Phòng</string>
+    <string name="audio_reverb_studio">Phòng thu</string>
+    <string name="audio_reverb_club">Hộp đêm</string>
+    <string name="audio_reverb_hall">Phòng hòa nhạc</string>
+    <string name="audio_sound_warmth">Âm sắc analog ấm áp</string>
+    <string name="audio_sound_warmth_summary">Làm dịu nhẹ các đỉnh tín hiệu như băng từ hoặc đèn điện tử</string>
+    <string name="audio_sound_clarity">Độ trong trẻo</string>
+    <string name="audio_sound_clarity_summary">Làm rõ chi tiết âm nhỏ mà không gây quá tải</string>
+    <string name="audio_sound_level">Mức độ</string>
+    <string name="audio_sound_level_light">Nhẹ</string>
+    <string name="audio_sound_level_medium">Vừa</string>
+    <string name="audio_sound_level_strong">Mạnh</string>
+    <string name="audio_sound_on">Bật</string>
+    <string name="audio_sound_mono_greyed">Tắt khi bật âm thanh mono</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Hết bài</string>
+    <string name="audio_sound_highs">Bù âm cao bị thiếu</string>
+    <string name="audio_sound_highs_summary">Bù nhẹ âm cao cho tệp bị nén mạnh, chỉ trên tần số cắt</string>
+    <string name="audio_sound_highs_found">Phát hiện tần số cắt %1$.1f kHz, đã bù âm cao trên ngưỡng này</string>
+    <string name="audio_sound_highs_none">Không thiếu âm cao, không cần bù</string>
+    <string name="audio_sound_quiet">Âm thanh đầy đặn ở âm lượng thấp</string>
+    <string name="audio_sound_quiet_summary">Tăng nhẹ âm trầm và âm cao khi âm lượng thấp</string>
+    <string name="audio_sound_quiet_value">tăng âm trầm tối đa +%1$d dB ở mức âm lượng này</string>
+    <string name="settings_folder_color_title">Màu thư mục</string>
+    <string name="folder_color_theme">Màu chủ đề</string>
+    <string name="folder_color_yellow">Vàng</string>
+    <string name="folder_color_orange">Cam</string>
+    <string name="folder_color_red">Đỏ</string>
+    <string name="folder_color_pink">Hồng</string>
+    <string name="folder_color_purple">Tím</string>
+    <string name="folder_color_blue">Xanh dương</string>
+    <string name="folder_color_teal">Xanh ngọc</string>
+    <string name="folder_color_green">Xanh lá</string>
+    <string name="folder_color_lime">Xanh nõn chuối</string>
+    <string name="folder_color_description">Màu thư mục: %1$s</string>
+    <string name="folder_color_default">Mặc định</string>
+    <string name="image_editor_local">Cục bộ</string>
+    <string name="image_editor_local_number">Vùng %1$d</string>
+    <string name="image_editor_linear_gradient">Chuyển sắc tuyến tính</string>
+    <string name="image_editor_radial_gradient">Chuyển sắc tỏa tròn</string>
+    <string name="image_editor_brush">Cọ</string>
+    <string name="image_editor_brush_size">Kích thước cọ</string>
+    <string name="image_editor_softness">Độ mềm</string>
+    <string name="image_editor_eraser">Tẩy</string>
+    <string name="image_editor_show_mask">Hiện mặt nạ</string>
+    <string name="image_editor_invert">Đảo ngược</string>
+    <string name="image_editor_delete_local">Xoá điều chỉnh cục bộ</string>
+    <string name="image_editor_add_local">Thêm điều chỉnh cục bộ</string>
+    <string name="image_editor_add_local_hint">Thêm điều chỉnh cục bộ để chỉnh từng vùng ảnh</string>
+    <string name="image_editor_local_deleted">Đã xoá điều chỉnh cục bộ</string>
+    <string name="image_editor_more_local_options">Tuỳ chọn điều chỉnh cục bộ khác</string>
+    <string name="image_editor_paint">Tô</string>
+    <string name="image_editor_erase">Tẩy</string>
+    <string name="image_editor_state_on">Bật</string>
+    <string name="image_editor_state_off">Tắt</string>
+    <string name="image_editor_local_pin">Vùng %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Vùng %1$d, %2$s, đã chọn</string>
+    <string name="settings_terminal_app_title">Ứng dụng dòng lệnh</string>
+    <string name="terminal_app_ask">Hỏi mỗi lần</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Luôn dùng ứng dụng này</string>
+    <string name="terminal_chooser_open">Mở</string>
+    <string name="termux_permission_title">Cho phép chạy lệnh Termux</string>
+    <string name="termux_permission_message">Ordo cần quyền để bắt đầu phiên Termux trong thư mục này.</string>
+    <string name="termux_permission_settings_message">Cho phép Ordo chạy lệnh Termux trong cài đặt ứng dụng rồi quay lại đây.</string>
+    <string name="termux_permission_required">Cần quyền chạy lệnh để mở Termux.</string>
+    <string name="termux_error_external_apps_title">Termux đang chặn Ordo</string>
+    <string name="termux_error_external_apps_message">Termux chưa nhận lệnh từ ứng dụng khác. Dán dòng này vào Termux một lần rồi thử lại.</string>
+    <string name="termux_error_storage_title">Termux không thể mở thư mục này</string>
+    <string name="termux_error_storage_message">Termux chưa có quyền truy cập tệp của bạn. Dán lệnh này vào Termux, cho phép truy cập rồi thử lại.</string>
+    <string name="termux_error_not_installed_title">Không tìm thấy Termux</string>
+    <string name="termux_error_not_installed_message">Cài đặt Termux từ F-Droid hoặc GitHub. Phiên bản trên Play Store quá cũ để dùng với Ordo.</string>
+    <string name="termux_error_other_title">Termux không mở được thư mục này</string>
+    <string name="termux_error_copy_and_open">Sao chép và mở Termux</string>
+    <string name="termux_error_get_termux">Tải Termux</string>
+    <string name="termux_error_copied">Đã sao chép lệnh</string>
+    <string name="file_job_space_title">Không đủ dung lượng</string>
+    <string name="file_job_space_message_format">Cần %1$s nhưng chỉ còn trống %2$s. Hãy xoá bớt dữ liệu hoặc chọn vị trí khác.</string>
+    <string name="file_job_space_try">Vẫn thử</string>
+    <string name="file_job_interrupted_title_format">Sao chép vào “%1$s” bị gián đoạn</string>
+    <string name="file_job_interrupted_message">Một số tệp chưa được sao chép đến đó. Hãy giữ các tệp gốc và bắt đầu lại.</string>
+    <string name="file_job_older_version_title_format">Có phiên bản cũ hơn của “%1$s”</string>
+    <string name="file_job_older_version_message_format">Sau khi thao tác bị gián đoạn, phiên bản cũ vẫn còn trong cùng thư mục với tên “%1$s”. Các tệp có tên bắt đầu bằng dấu chấm chỉ xuất hiện khi bật hiển thị tệp ẩn. Hãy so sánh hai phiên bản và xoá bản không cần dùng.</string>
+    <string name="file_job_reason_root">Thư mục này thuộc hệ thống Android. Chỉ có thể mở trên thiết bị có quyền root.</string>
+    <string name="file_job_reason_pending_replacement">Ordo không thể hoàn tất việc thay thế tệp này một cách an toàn. Hãy kiểm tra cả hai phiên bản trước khi chuyển vào két bảo mật.</string>
+    <string name="vault_open_other_app">Cho phép ứng dụng khác đọc tệp này trong két bảo mật?</string>
+    <string name="file_job_reason_in_use">Ứng dụng khác vẫn đang ghi dữ liệu vào tệp này. Hãy chờ ghi xong rồi thử lại.</string>
+    <string name="file_job_reason_name">Tên này không được phép dùng ở vị trí đích. Hãy đổi tên tệp rồi thử lại.</string>
+    <string name="file_job_reason_full">Kho lưu trữ đã đầy. Hãy giải phóng dung lượng rồi thử lại.</string>
+    <string name="file_job_reason_too_big">Tệp lớn hơn 4 GB. Ổ đĩa này không hỗ trợ tệp lớn như vậy vì được định dạng FAT32.</string>
+    <string name="file_job_reason_drive">Ổ đĩa không phản hồi. Hãy kiểm tra xem ổ đĩa còn được cắm không rồi thử lại.</string>
+    <string name="file_job_reason_read_only">Vị trí này chỉ cho phép đọc, không thể lưu dữ liệu. Hãy chọn vị trí khác.</string>
+    <string name="file_job_reason_access">Bạn không có quyền truy cập vị trí này. Hãy chọn vị trí khác hoặc kiểm tra quyền truy cập của ứng dụng hoặc máy chủ.</string>
+    <string name="file_job_reason_gone">Mục này không còn ở đây. Tệp hoặc thư mục đã bị di chuyển hoặc xoá.</string>
+    <string name="file_job_reason_server_removed">Máy chủ này không còn trong Ordo. Hãy thêm lại để mở.</string>
+    <string name="file_job_reason_connection">Đã mất kết nối. Hãy kiểm tra Wi-Fi và máy chủ rồi thử lại.</string>
+    <string name="file_job_reason_unknown">Thao tác thất bại. Hãy thử lại.</string>
+    <string name="archive_open_text">Xem nội dung mà không cần giải nén</string>
+    <string name="archive_extract">Giải nén</string>
+    <string name="archive_extract_text">Giải nén các tệp vào một thư mục</string>
+    <string name="file_job_write_recovery_kept_format">Tệp gốc được giữ tại %1$s. Ordo không thể hoàn tất việc khôi phục tệp. Hãy mở thư mục này để lấy lại bản sao.</string>
+    <string name="image_unit_incomplete">Không thể chuyển hoặc xoá một số chỉnh sửa ảnh. Các tệp nguồn có thể vẫn còn. Hãy kiểm tra vị trí nguồn và đích trước khi xoá bất cứ thứ gì.</string>
+    <string name="image_unit_replace_failed">Không thể giữ lại ảnh hiện có và bản chỉnh sửa một cách an toàn. Đã dừng thay thế.</string>
+    <string name="navigation_home">Trang chủ</string>
+    <string name="file_list_show_in_folder_hidden">Tệp này đang bị ẩn. Hãy bật “Hiện các tệp ẩn” để xem.</string>
+    <string name="ftp_password_copied">Đã sao chép mật khẩu</string>
+    <string name="ftp_password_unavailable">Không thể đọc mật khẩu FTP. Hãy thử lại sau hoặc đặt mật khẩu mới.</string>
+    <string name="server_credentials_not_saved">Không thể lưu cài đặt máy chủ một cách an toàn. Các thay đổi có thể bị mất khi bạn khởi động lại ứng dụng.</string>
+    <string name="text_editor_page_lost">Trình soạn thảo đã ngừng phản hồi. Hãy kiểm tra văn bản bên dưới rồi lưu lại.</string>
+    <string name="text_editor_find">Tìm và thay thế</string>
+    <string name="text_editor_find_hint">Tìm</string>
+    <string name="text_editor_replace_hint">Thay bằng</string>
+    <string name="text_editor_replace_all">Thay thế tất cả</string>
+    <string name="text_editor_match_case">Phân biệt hoa thường</string>
+    <string name="text_editor_whole_word">Khớp cả từ</string>
+    <string name="text_editor_next_match">Kết quả tiếp theo</string>
+    <string name="text_editor_previous_match">Kết quả trước</string>
+    <string name="text_editor_no_match">Không có kết quả</string>
+    <string name="text_editor_bad_expression">Biểu thức không hợp lệ</string>
+    <string name="text_editor_go_to_line">Đến dòng</string>
+    <string name="text_editor_line">Dòng</string>
+    <string name="text_editor_line_numbers">Đánh số dòng</string>
+    <string name="text_editor_wrap">Tự động xuống dòng</string>
+    <string name="text_editor_text_size">Cỡ chữ</string>
+    <string name="text_editor_indent">Tăng thụt lề</string>
+    <string name="text_editor_outdent">Giảm thụt lề</string>
+    <string name="text_editor_draft_lost">Văn bản chưa lưu trong cửa sổ này đã mất. Văn bản đã được lưu hoặc huỷ ở cửa sổ khác, hoặc không thể giữ lại. Hãy kiểm tra tệp trước khi tiếp tục.</string>
+    <string name="text_editor_plain">Văn bản</string>
+    <string name="text_editor_formatted">Có định dạng</string>
+    <string name="text_editor_beside">Văn bản và bản xem có định dạng cạnh nhau</string>
+    <string name="text_editor_italic">In nghiêng</string>
+    <string name="text_editor_quote">Trích dẫn</string>
+    <string name="text_editor_rule">Đường phân cách</string>
+    <string name="text_editor_code_block">Khối mã</string>
+    <string name="text_editor_brackets">Dấu ngoặc</string>
+    <string name="text_editor_comment">Chú thích</string>
+    <string name="text_editor_signs">Ký tự</string>
+    <string name="text_editor_bigger">Lớn hơn</string>
+    <string name="text_editor_smaller">Nhỏ hơn</string>
+    <string name="text_editor_wrong">Có lỗi ở đây</string>
+    <string name="text_editor_bracket_open">Thiếu dấu ngoặc đóng tương ứng</string>
+    <string name="text_editor_bracket_close">Dấu ngoặc này không khớp</string>
+    <string name="text_editor_tag_open">Thiếu thẻ đóng &lt;/%1$s&gt;</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt; không có thẻ mở</string>
+    <string name="text_editor_rows_more">Chỉ hiển thị 2.000 dòng đầu tiên. Bạn có thể xem tất cả trong mục “Văn bản”.</string>
+    <string name="text_editor_bold">In đậm</string>
+    <string name="text_editor_heading">Tiêu đề</string>
+    <string name="text_editor_list">Danh sách</string>
+    <string name="text_editor_task">Việc cần làm</string>
+    <string name="text_editor_link">Liên kết</string>
+    <string name="text_editor_table">Bảng</string>
+    <string name="text_editor_open_link">Mở liên kết này?</string>
+    <string name="text_editor_draft_back">Đã khôi phục các thay đổi chưa lưu</string>
+    <string name="text_editor_draft_ask">Tệp này có văn bản chưa lưu và có thể đã thay đổi kể từ đó. Dù bạn chọn gì, không có gì bị xoá. Bạn có thể tìm văn bản trong mục “Chưa lưu” của Ordo Text.</string>
+    <string name="text_editor_draft_show">Hiện văn bản chưa lưu</string>
+    <string name="text_editor_draft_file">Tệp hiện tại</string>
+    <string name="text_editor_draft_more">Tệp này còn văn bản chưa lưu. Bạn có thể tìm trong mục “Chưa lưu” của Ordo Text.</string>
+    <string name="text_editor_draft_failed">Không thể giữ an toàn nội dung chưa lưu của bạn. Hãy lưu tệp trước khi thoát.</string>
+    <string name="text_editor_draft_older">Không thể giữ lại nội dung bạn vừa nhập. Đây là phiên bản cũ hơn của văn bản chưa lưu.</string>
+    <string name="text_editor_size_limit">Ordo Text lưu văn bản tối đa 1 MB. Văn bản này đã gần đạt hoặc vượt giới hạn. Không có nội dung nào bị mất. Hãy rút ngắn hoặc chuyển một phần sang tệp khác.</string>
+    <string name="text_editor_draft_not_its">Thuộc tệp khác</string>
+    <string name="text_editor_drafts_left">Văn bản khác cần xác nhận: %1$d</string>
+    <string name="text_editor_draft_undeleted">Không thể xoá văn bản chưa lưu. Văn bản vẫn nằm trong mục “Chưa lưu”.</string>
+    <string name="text_home_notes">Ghi chú</string>
+    <string name="text_home_code">Mã nguồn</string>
+    <string name="text_home_code_contents">Mã nguồn, dữ liệu và nhật ký</string>
+    <string name="text_open_ordo">Mở Ordo</string>
+    <string name="text_home_no_notes">Chưa có ghi chú</string>
+    <string name="text_home_no_code">Không có mã nguồn, tệp dữ liệu hoặc nhật ký</string>
+    <string name="text_home_no_folders">Không có thư mục chứa văn bản</string>
+    <string name="text_home_all">Tất cả</string>
+    <string name="text_home_all_texts">Tất cả văn bản</string>
+    <string name="text_home_show_all">Hiện tất cả</string>
+    <string name="text_home_less">Thu gọn</string>
+    <string name="text_home_descending">Giảm dần</string>
+    <string name="text_home_folders">Thư mục</string>
+    <string name="text_home_edited">Sửa gần đây</string>
+    <string name="text_home_line">Dòng %1$s</string>
+    <string name="text_home_access">Cho phép truy cập kho lưu trữ để Ordo tìm văn bản của bạn.</string>
+    <string name="text_home_empty">Thiết bị này chưa có văn bản. Nhấn dấu cộng để viết.</string>
+    <string name="text_home_search_hint">Tìm theo tên và nội dung</string>
+    <string name="text_home_new">Văn bản mới</string>
+    <string name="text_home_new_name">Ghi chú mới</string>
+    <string name="text_home_discard_message">Nội dung bạn viết nhưng chưa lưu sẽ bị mất. Tệp vẫn giữ nguyên.</string>
+    <string name="navigation_text_subtitle">Ghi chú và mã nguồn</string>
+    <string name="launcher_text_summary">Biểu tượng riêng trong danh sách ứng dụng để mở nhanh văn bản</string>
+    <string name="settings_text_wrap_summary">Tắt: dòng dài không tự động xuống dòng</string>
+    <string name="settings_text_remember">Ghi nhớ văn bản đã sửa</string>
+    <string name="settings_text_remember_summary">Mục “Sửa gần đây” đưa bạn về dòng bạn đã dừng lại. Tệp ẩn và tệp trong Két bảo mật không bao giờ xuất hiện trong danh sách.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text đang giữ văn bản chưa lưu thuộc hoặc có thể thuộc tệp này. Hãy lưu hoặc loại bỏ văn bản rồi thử lại.</string>
+    <string name="text_editor_link_unseen">Liên kết này không được mở vì địa chỉ che giấu đích đến.</string>
+    <string name="text_editor_link_host">Dẫn đến %1$s</string>
+    <string name="trash_undo_action">Hoàn tác</string>
+    <string name="video_settings_background">Tiếp tục phát trong nền</string>
+    <string-array name="video_settings_background_entries">
+        <item>Tắt</item>
+        <item>Chỉ âm thanh</item>
+    </string-array>
+    <string name="video_settings_pip">Hình trong hình</string>
+    <string name="video_settings_pip_summary">Video tiếp tục phát trong cửa sổ nhỏ khi về Màn hình chính</string>
+    <string name="video_settings_back_pip">Tiếp tục phát trong cửa sổ nhỏ khi nhấn Quay lại</string>
+    <string name="video_settings_back_pip_summary">Video tiếp tục phát trong cửa sổ nhỏ khi bạn nhấn Quay lại</string>
+    <string name="video_settings_back_pip_unsupported">Không khả dụng: thiết bị không hỗ trợ hình trong hình</string>
+    <string name="video_settings_back_pip_denied">Không khả dụng: hình trong hình đã bị tắt cho Ordo trong cài đặt hệ thống</string>
+    <string name="video_background_channel">Phát video</string>
+    <string name="video_player_pip">Hình trong hình</string>
+    <string name="video_player_sleep_timer">Hẹn giờ tắt</string>
+    <string name="video_sleep_off">Tắt</string>
+    <string name="video_sleep_minutes_format">%1$d phút</string>
+    <string name="video_sleep_end_of_video">Khi hết video</string>
+    <string name="video_sleep_remaining_format">Dừng sau %1$d phút</string>
+    <string name="video_sleep_remaining_end">Dừng khi hết video này</string>
+    <string name="video_sleep_set_format">Video sẽ dừng sau %1$d phút.</string>
+    <string name="video_sleep_set_end">Video sẽ dừng khi phát hết.</string>
+    <string name="video_sleep_cancelled">Đã tắt hẹn giờ.</string>
+    <string name="video_library_series">Phim bộ</string>
+    <string name="video_library_films">Phim lẻ</string>
+    <string name="video_library_recent">Mới thêm</string>
+    <string name="video_library_season_format">Mùa %1$d</string>
+    <string name="video_library_episode_format">Tập %1$d</string>
+    <string name="video_library_next_episode_format">Tiếp theo · M%1$d T%2$d</string>
+    <string name="video_library_next_episode_description_format">Tập tiếp theo: mùa %1$d, tập %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Đã xem</string>
+    <string name="video_library_unwatched">Chưa xem</string>
+    <string name="video_library_unwatched_only">Chỉ hiện video chưa xem</string>
+    <string name="video_library_search">Tìm kiếm</string>
+    <string name="video_library_search_hint">Video, thư mục, phim bộ</string>
+    <string name="video_library_results">Kết quả</string>
+    <string name="video_library_no_results">Không tìm thấy video phù hợp.</string>
+    <string name="video_library_no_unwatched">Bạn đã xem hết video ở đây.</string>
+    <string name="video_library_select">Chọn</string>
+    <string name="video_library_vault_title">Video trong Két bảo mật</string>
+    <string name="video_library_deselect">Bỏ chọn</string>
+    <string name="video_library_selected">Đã chọn</string>
+    <string name="video_library_close_selection">Thoát chế độ chọn</string>
+    <string name="video_library_play_selection">Phát</string>
+    <string name="video_library_mark_watched">Đánh dấu đã xem</string>
+    <string name="video_library_mark_unwatched">Đánh dấu chưa xem</string>
+    <string name="video_library_share">Chia sẻ</string>
+    <string name="video_library_trash">Chuyển vào thùng rác</string>
+    <string name="video_library_delete">Xoá</string>
+    <string name="video_library_trash_message">Bạn có thể khôi phục từ thùng rác của Ordo.</string>
+    <string name="video_library_delete_message">Thùng rác đang tắt nên không thể hoàn tác.</string>
+    <string name="video_look_also_started">Cũng đang xem dở</string>
+    <string name="video_look_lock">Khoá</string>
+    <string name="video_look_rotate">Xoay</string>
+    <string name="video_look_voices_summary">Tăng âm lượng giọng nói so với nhạc và tiếng ồn</string>
+    <string name="video_look_voices_state">Giờ bạn có thể nghe giọng nói rõ hơn</string>
+    <string name="video_look_understand_summary">Tăng âm lượng giọng nói và giảm âm lượng các cảnh ồn ào. Phụ đề cũng giúp bạn dễ hiểu hơn.</string>
+    <string name="video_look_level_measured">Âm lượng phim đã được đo và cân bằng</string>
+    <string name="video_look_curve_hint">Nhấn giữ một điểm rồi kéo lên hoặc xuống</string>
+    <string name="video_look_isolate_summary">Tách giọng nói khỏi nhạc và tiếng ồn ngay trên điện thoại rồi giảm âm lượng các âm thanh còn lại. Dùng để xem phim, không dùng để nghe nhạc.</string>
+    <string name="video_network_buffering_format">Đang tải … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Kết nối bị gián đoạn. Đang kết nối lại …</string>
+    <string name="video_network_error_unreachable">Không kết nối được với máy chủ. Ordo sẽ thử lại ngay khi có mạng.</string>
+    <string name="video_network_error_missing">Video này không còn trên máy chủ.</string>
+    <string name="video_library_network">Mạng</string>
+    <string name="video_library_network_empty">Không có video trong các thư mục máy chủ đã đánh dấu.</string>
+    <string name="video_cast_privacy">Ordo gửi video, phụ đề nếu có và tiêu đề đến TV này. Chỉ gửi đến TV này trong lúc phát.</string>
+    <string name="video_cast_no_screen">%1$s không có màn hình. Hãy chọn TV.</string>
+    <string name="video_cast_format_unsupported">TV không phát được video %1$s. Có thể dùng MP4, WebM và MKV.</string>
+    <string name="video_cast_error_format">TV không phát được video này. Thử định dạng khác hoặc xem tại đây.</string>
+    <string name="video_cast_error_lost">Mất kết nối với %1$s. Video đã tạm dừng tại đây.</string>
+    <string name="video_cast_watch_here">Xem trên điện thoại này</string>
+    <string name="video_cast_loading">Đang tải trên TV …</string>
+    <string name="video_cast_paused">Đã tạm dừng</string>
+    <string name="video_cast_subtitles">Phụ đề</string>
+    <string name="video_cast_volume_format">Âm lượng %1$d %%</string>
+    <string name="video_cast_volume_down">Giảm âm lượng</string>
+    <string name="video_cast_volume_up">Tăng âm lượng</string>
+    <string name="video_cast_continues_here">%1$s Video tiếp tục phát tại đây.</string>
+    <string name="video_settings_cat_picture">Hình ảnh</string>
+    <string name="video_settings_frame_rate">Khớp tốc độ khung hình</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Tắt</item>
+        <item>Chỉ khi chuyển đổi liền mạch</item>
+        <item>Luôn bật (màn hình có thể tối trong chốc lát)</item>
+    </string-array>
+    <string name="video_settings_picture">Cải thiện hình ảnh</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Tắt</item>
+        <item>Cân bằng</item>
+        <item>Tối đa</item>
+    </string-array>
+    <string name="video_settings_hdr">Hiển thị HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Tự động</item>
+        <item>Tắt (Android chuyển đổi)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR do Ordo chuyển đổi cho màn hình này, độ sáng đỉnh đo được %2$s nits, mục tiêu %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR do Ordo chuyển đổi cho màn hình này, đang đo độ sáng đỉnh, mục tiêu %2$s nits</string>
+    <string name="video_signal_stages_hdr">Chỉ chuyển HDR sang SDR (đường cong BT.2408 Phụ lục 5, đo độ sáng đỉnh theo từng cảnh)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android chuyển sang SDR vì Ordo chuyển đổi quá chậm (%2$s ms mỗi khung hình, giới hạn %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Chuyển đổi HDR quá chậm trên thiết bị này. Android sẽ chuyển đổi video thay Ordo.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Cải thiện hình ảnh</string>
+    <string name="video_picture_on">Đã bật cải thiện hình ảnh</string>
+    <string name="video_picture_off">Đã tắt cải thiện hình ảnh</string>
+    <string name="video_picture_on_idle_format">Đã bật cải thiện hình ảnh nhưng không áp dụng ở đây (%1$s)</string>
+    <string name="video_picture_too_slow_notice">Đã tạm dừng cải thiện hình ảnh vì thiết bị không xử lý kịp video này.</string>
+    <string name="video_software_slow_notice">Video này được giải mã bằng phần mềm và có thể bị giật trên thiết bị này.</string>
+    <string name="video_picture_off_no_video">chưa có hình ảnh</string>
+    <string name="video_picture_off_hdr">video HDR</string>
+    <string name="video_picture_off_drm">video được bảo vệ</string>
+    <string name="video_picture_off_software">giải mã phần mềm cần toàn bộ tài nguyên xử lý</string>
+    <string name="video_picture_off_setting">đã tắt trong cài đặt</string>
+    <string name="video_picture_off_switched">đã tắt</string>
+    <string name="video_picture_off_too_slow">thiết bị không xử lý kịp</string>
+    <string name="video_picture_off_not_smaller">độ phân giải video không thấp hơn độ phân giải màn hình</string>
+    <string name="video_picture_off_failed">chip đồ hoạ không xử lý được</string>
+    <string name="video_signal_title">Luồng xử lý tín hiệu</string>
+    <string name="video_signal_picture">Hình ảnh</string>
+    <string name="video_signal_sound">Âm thanh</string>
+    <string name="video_signal_decoder">Bộ giải mã</string>
+    <string name="video_signal_codec">Định dạng</string>
+    <string name="video_signal_resolution">Độ phân giải</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Tốc độ khung hình</string>
+    <string name="video_signal_enhancement">Cải thiện hình ảnh</string>
+    <string name="video_signal_dropped">Khung hình bị bỏ qua</string>
+    <string name="video_signal_result">Kết quả</string>
+    <string name="video_signal_sound_stages">Các bước xử lý âm thanh</string>
+    <string name="video_signal_output">Đầu ra</string>
+    <string name="video_signal_sample_rate">Tần số lấy mẫu</string>
+    <string name="video_signal_channels">Kênh</string>
+    <string name="video_signal_hardware_format">Phần cứng · %1$s</string>
+    <string name="video_signal_software_format">Phần mềm, tốn pin hơn · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Giải mã bằng phần mềm (FFmpeg) vì chip không hỗ trợ định dạng này · %1$s</string>
+    <string name="video_signal_passthrough">Không xử lý, truyền nguyên luồng đến thiết bị</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, màn hình điều chỉnh kích thước</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s bằng Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, giữ nguyên từng điểm ảnh</string>
+    <string name="video_signal_sdr">Không (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, hiển thị trực tiếp trên màn hình</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android chuyển sang SDR cho màn hình này (ánh xạ tông màu)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · màn hình %2$s Hz · đồng bộ: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">không rõ · màn hình %1$s Hz · đồng bộ: %2$s</string>
+    <string name="video_signal_stages_balanced">Nâng độ phân giải (Lanczos 3), tăng độ nét (CAS), giảm hiện tượng phân dải màu, tạo nhiễu màu · cân bằng</string>
+    <string name="video_signal_stages_max">Nâng độ phân giải (Lanczos 3), tăng độ nét (CAS), giảm hiện tượng phân dải màu, tạo nhiễu màu · tối đa</string>
+    <string name="video_signal_off_format">Tắt: %1$s</string>
+    <string name="video_signal_untouched">Giữ nguyên</string>
+    <string name="video_signal_changed_format">Đã thay đổi: %1$s</string>
+    <string name="video_signal_change_enhanced">cải thiện hình ảnh</string>
+    <string name="video_signal_change_tone_mapped">chuyển HDR sang SDR</string>
+    <string name="video_signal_change_stages">các bước xử lý âm thanh</string>
+    <string name="video_signal_change_speed">tốc độ</string>
+    <string name="video_signal_change_resampled">đổi tần số lấy mẫu</string>
+    <string name="video_signal_change_downmixed">trộn giảm số kênh</string>
+    <string name="video_signal_change_spatialized">âm thanh không gian</string>
+    <string name="video_signal_none">Không có</string>
+    <string name="video_signal_speed_format">Tốc độ %1$s, giữ nguyên cao độ</string>
+    <string name="video_signal_rate_same_format">%1$s, giữ nguyên</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (đã chuyển đổi)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → âm thanh không gian của hệ thống</string>
+    <string name="video_signal_device_speaker">Loa điện thoại</string>
+    <string name="video_signal_device_wired">Tai nghe có dây</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">Âm thanh USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Thiết bị khác</string>
+    <string name="video_signal_bit_perfect">nguyên vẹn từng bit</string>
+    <string name="video_signal_offload">offload (giải mã bằng chip âm thanh)</string>
+    <string name="video_signal_waiting">Đang chờ phát</string>
+    <string name="video_info_signal_path">Đường dẫn tín hiệu</string>
+    <string name="video_settings_ambient_gamma">Điều chỉnh gamma theo ánh sáng phòng (thử nghiệm)</string>
+    <string name="video_settings_ambient_gamma_summary">Tăng độ sáng vùng trung gian trong phòng sáng (ITU-R BT.2390), chỉ khi tính năng cải thiện hình ảnh đang hoạt động</string>
+    <string name="video_signal_pacing">Nhịp khung hình</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s trên màn hình %2$s Hz: nhịp pulldown %3$d:%4$d ở %5$s số khung hình, %6$s là khung hình dài (dự kiến %7$s, %8$d khung hình)</string>
+    <string name="video_signal_pacing_measuring">Đang đo…</string>
+    <string name="video_signal_ambient">Ánh sáng phòng</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (tham chiếu %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, chỉ có tác dụng khi tính năng cải thiện hình ảnh đang hoạt động</string>
+    <string name="video_picture_adjust_menu">Điều chỉnh hình ảnh</string>
+    <string name="video_picture_adjust_title">Hình ảnh</string>
+    <string name="video_picture_adjust_brightness">Độ sáng</string>
+    <string name="video_picture_adjust_contrast">Độ tương phản</string>
+    <string name="video_picture_adjust_saturation">Độ bão hoà</string>
+    <string name="video_picture_adjust_temperature">Nhiệt độ màu</string>
+    <string name="video_picture_adjust_sharpness">Độ nét</string>
+    <string name="video_picture_adjust_less_format">Giảm %1$s</string>
+    <string name="video_picture_adjust_more_format">Tăng %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Đặt lại</string>
+    <string name="video_picture_adjust_unavailable">Không hỗ trợ video HDR hoặc video được bảo vệ.</string>
+    <string name="video_picture_adjust_not_remembered">Thay đổi có hiệu lực ngay nhưng không được lưu cho video này.</string>
+    <string name="video_picture_deinterlace">Khử xen kẽ</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Tự động</item>
+        <item>Bật</item>
+        <item>Tắt</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Video này dùng kiểu quét xen kẽ. Chế độ Tự động sẽ khử xen kẽ.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Video này có khung hình đầy đủ. Chế độ Tự động sẽ giữ nguyên.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Tệp không cho biết video có dùng kiểu quét xen kẽ hay không. Hãy bật nếu bạn thấy vệt răng lược khi có chuyển động.</string>
+    <string name="video_settings_upscaler">Nâng độ phân giải</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Tiêu chuẩn (Lanczos)</item>
+        <item>Tăng chi tiết: phim</item>
+        <item>Tăng chi tiết: hoạt hình</item>
+        <item>Tự động</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Tăng chi tiết chỉ chạy trên thiết bị khi phóng to từ 1.5×. Nếu quá chậm, Lanczos sẽ thay thế.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 phóng to sắc nét và nhanh trên mọi thiết bị.</item>
+        <item>Mạng nơ-ron nhỏ giúp khôi phục chi tiết trong phim và phim bộ. Tốn pin hơn.</item>
+        <item>Mạng nơ-ron tối ưu đường nét và mảng màu đồng nhất. Tốn pin hơn.</item>
+        <item>Tự chọn theo từng video: Tăng chi tiết khi thiết bị đủ nhanh, chế độ hoạt hình cho anime, còn lại dùng Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Đã tạm dừng Tăng chi tiết vì thiết bị không xử lý kịp video này. Lanczos sẽ nâng độ phân giải.</string>
+    <string name="video_signal_upscaler">Nâng độ phân giải</string>
+    <string name="video_signal_upscaler_detail_format">Tăng chi tiết %1$s, sau đó dùng Lanczos 3</string>
+    <string name="video_signal_upscaler_film">phim (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">hoạt hình (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Tăng chi tiết khi phóng to từ 1.5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Tăng chi tiết quá chậm trên thiết bị này)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Tăng chi tiết cần OpenGL ES 3 hỗ trợ texture dấu phẩy động)</string>
+    <string name="video_signal_upscaler_auto_free_format">còn dư %1$s ms</string>
+    <string name="video_signal_upscaler_auto_measuring">đang đo thời gian xử lý</string>
+    <string name="video_signal_upscaler_auto_film_format">Tự động: Tăng chi tiết phim, vì %1$s → %2$s và %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Tự động: Tăng chi tiết hoạt hình, vì phát hiện anime, %1$s → %2$s và %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Tự động: Tăng chi tiết phim, vì phát hiện anime nhưng mạng nơ-ron dành cho hoạt hình quá chậm trên thiết bị này, %1$s → %2$s và %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Tự động: Lanczos 3 trong khi đo hiệu năng Tăng chi tiết ở chế độ nền</string>
+    <string name="video_signal_upscaler_auto_slow_format">Tự động: Lanczos 3, vì Tăng chi tiết cần %1$s ms trên thiết bị này (mục tiêu %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Tự động: Lanczos 3, vì Tăng chi tiết quá chậm trên thiết bị này</string>
+    <string name="video_signal_upscaler_auto_small_format">Tự động: Lanczos 3, vì chỉ phóng to %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Tự động: Lanczos 3, vì video có HDR, được bảo vệ chống sao chép hoặc tính năng cải thiện hình ảnh đang tắt</string>
+    <string name="video_signal_upscaler_auto_unsupported">Tự động: Lanczos 3, vì thiết bị thiếu OpenGL ES 3 hỗ trợ texture dấu phẩy động</string>
+    <string name="video_meter_title">Thông số đo</string>
+    <string name="video_meter_off">Đã tắt. Nhấn để bắt đầu đo.</string>
+    <string name="video_meter_on">Đang đo. Nhấn để dừng.</string>
+    <string name="video_meter_expanded">đã mở rộng</string>
+    <string name="video_meter_collapsed">đã thu gọn</string>
+    <string name="video_meter_timer">Đo thời gian</string>
+    <string name="video_meter_timer_gpu">Bộ định thời GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Đo thời gian bằng CPU với glFinish (thiết bị này không có bộ định thời GPU)</string>
+    <string name="video_meter_timer_none">Không có lượt xử lý hình ảnh nào đang chạy</string>
+    <string name="video_meter_gpu">Thời gian GPU mỗi khung hình (trung bình · tối đa)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Tăng chi tiết</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Cải thiện hình ảnh</string>
+    <string name="video_meter_no_gpu">Chưa có số liệu</string>
+    <string name="video_meter_dropped">Số khung hình bị bỏ qua kể từ khi bắt đầu</string>
+    <string name="video_meter_headroom">Dư địa nhiệt</string>
+    <string name="video_meter_headroom_format">%1$s (thiết bị giảm hiệu năng ở mức 1.00)</string>
+    <string name="video_meter_headroom_unknown">Cần Android 11</string>
+    <string name="video_meter_audio">Thời gian xử lý âm thanh mỗi bộ đệm (trung bình · tối đa)</string>
+    <string name="video_meter_audio_idle">Không có bộ đệm trong giây vừa qua</string>
+    <string name="video_meter_underruns">Số lần thiếu dữ liệu âm thanh</string>
+    <string name="video_meter_duration">Thời gian đo</string>
+    <string name="video_meter_share">Chia sẻ dưới dạng CSV</string>
+    <string name="video_player_title">Trình phát video</string>
+    <string name="video_player_back">Quay lại</string>
+    <string name="video_player_play">Phát</string>
+    <string name="video_player_pause">Tạm dừng</string>
+    <string name="video_player_rewind">Lùi 10 giây</string>
+    <string name="video_player_forward">Tiến 10 giây</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Vị trí phát</string>
+    <string name="video_player_progress_format">%1$s trên %2$s</string>
+    <string name="video_player_show_remaining">Hiện thời gian còn lại</string>
+    <string name="video_player_show_elapsed">Hiện thời gian đã phát</string>
+    <string name="video_player_show_controls">Hiện nút điều khiển</string>
+    <string name="video_player_previous">Video trước</string>
+    <string name="video_player_next">Video tiếp theo</string>
+    <string name="video_player_speed">Tốc độ</string>
+    <string name="video_player_speed_title">Tốc độ phát</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Chế độ hiển thị</string>
+    <string name="video_player_resize_fit">Vừa màn hình</string>
+    <string name="video_player_resize_fill">Lấp đầy</string>
+    <string name="video_player_resize_stretch">Kéo giãn</string>
+    <string name="video_player_rotate">Xoay màn hình</string>
+    <string name="video_player_lock">Khoá điều khiển</string>
+    <string name="video_player_locked">Đã khoá</string>
+    <string name="video_player_unlock">Mở khoá</string>
+    <string name="video_player_unlock_hint">Nhấn giữ để mở khoá</string>
+    <string name="video_player_resume_format">Phát tiếp từ %1$s</string>
+    <string name="video_player_open_with">Mở bằng ứng dụng khác</string>
+    <string name="video_player_file_info">Thông tin video</string>
+    <string name="video_player_external_refused">Ordo chỉ phát video được chia sẻ từ các ứng dụng khác.</string>
+    <string name="video_player_error_format">Ordo không thể phát định dạng video này.</string>
+    <string name="video_player_error_damaged">Tệp này có vẻ bị hỏng hoặc không đầy đủ.</string>
+    <string name="video_player_error_read">Ordo không thể đọc tệp này.</string>
+    <string name="video_player_error">Không thể phát video này.</string>
+    <string name="video_player_brightness_format">Độ sáng %1$d %%</string>
+    <string name="video_player_volume_format">Âm lượng %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Lặp lại</string>
+    <string name="video_player_repeat_stop">Dừng khi phát hết</string>
+    <string name="video_player_repeat_one">Lặp lại video này</string>
+    <string name="video_player_repeat_next">Tự động phát video tiếp theo</string>
+    <string name="video_player_watch_again">Xem lại</string>
+    <string name="video_player_error_device_format">Thiết bị này không thể phát định dạng video (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">Thiết bị này không hỗ trợ rãnh âm thanh %1$s.</string>
+    <string name="video_player_audio_switched_format">Thiết bị này không hỗ trợ rãnh âm thanh %1$s. Đang phát rãnh âm thanh khác.</string>
+    <string name="video_settings_cat_playback">Phát video</string>
+    <string name="video_settings_cat_gestures">Cử chỉ</string>
+    <string name="video_settings_cat_sound">Âm thanh</string>
+    <string name="video_settings_cat_library">Thư viện</string>
+    <string name="video_settings_cat_privacy">Quyền riêng tư</string>
+    <string name="video_settings_end">Khi phát hết</string>
+    <string name="video_settings_resume">Phát tiếp</string>
+    <string name="video_settings_speed">Tốc độ mặc định</string>
+    <string name="video_settings_jump">Chạm hai lần để tua</string>
+    <string name="video_settings_resize">Chế độ hiển thị ban đầu</string>
+    <string name="video_settings_orientation">Hướng màn hình</string>
+    <string name="video_settings_keep_screen_on">Giữ màn hình sáng</string>
+    <string name="video_settings_keep_screen_on_summary">Trong khi phát video</string>
+    <string name="video_settings_g_brightness">Vuốt để chỉnh độ sáng</string>
+    <string name="video_settings_g_brightness_summary">Vuốt lên xuống ở nửa bên trái</string>
+    <string name="video_settings_g_volume">Vuốt để chỉnh âm lượng</string>
+    <string name="video_settings_g_volume_summary">Vuốt lên xuống ở nửa bên phải</string>
+    <string name="video_settings_g_seek">Vuốt để tua</string>
+    <string name="video_settings_g_seek_summary">Vuốt ngang, tua khi thả tay</string>
+    <string name="video_settings_g_double_tap">Chạm hai lần để tua</string>
+    <string name="video_settings_g_double_tap_summary">Bên trái tua lùi, bên phải tua tới</string>
+    <string name="video_settings_g_hold">Chạm giữ để phát nhanh</string>
+    <string name="video_settings_g_hold_summary">Phát nhanh hơn khi chạm giữ trên video</string>
+    <string name="video_settings_hold_speed">Tốc độ khi chạm giữ</string>
+    <string name="video_settings_remember_brightness">Ghi nhớ độ sáng</string>
+    <string name="video_settings_remember_brightness_summary">Video tiếp theo dùng độ sáng đã chỉnh bằng cách vuốt</string>
+    <string name="video_settings_audio_language">Ngôn ngữ âm thanh ưu tiên</string>
+    <string name="video_settings_sort">Sắp xếp theo</string>
+    <string name="video_settings_view">Kiểu hiển thị</string>
+    <string name="video_settings_show_continue">Hiện mục “Xem tiếp”</string>
+    <string name="video_settings_show_continue_summary">Ở đầu thư viện</string>
+    <string name="video_settings_camera_names">Tên dễ đọc cho video từ camera</string>
+    <string name="video_settings_camera_names_summary">“VID_20261118_141941” hiển thị dưới dạng ngày giờ</string>
+    <string name="video_settings_hidden_folders">Thư mục ẩn</string>
+    <string name="video_settings_hidden_folders_none">Không có</string>
+    <string name="video_settings_clear_history">Xoá mục “Xem tiếp”</string>
+    <string name="video_settings_clear_history_summary">Xoá vị trí xem dở của mọi video</string>
+    <string name="video_settings_clear_history_confirm">Xoá vị trí xem dở của mọi video?</string>
+    <string name="video_settings_clear_history_action">Xoá</string>
+    <string name="video_settings_clear_history_done">Mục “Xem tiếp” đã trống.</string>
+    <string name="video_settings_no_history">Không ghi nhớ vị trí xem</string>
+    <string name="video_settings_no_history_summary">Luôn phát video từ đầu</string>
+    <string-array name="video_settings_end_entries">
+        <item>Dừng khi phát hết</item>
+        <item>Lặp lại video này</item>
+        <item>Tự động phát video tiếp theo</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Hỏi</item>
+        <item>Luôn tự động</item>
+        <item>Không bao giờ</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (bình thường)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Vừa màn hình</item>
+        <item>Lấp đầy</item>
+        <item>Kéo giãn</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Theo video</item>
+        <item>Theo hệ thống</item>
+        <item>Luôn xoay ngang</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Ngôn ngữ thiết bị</item>
+        <item>Gốc</item>
+        <item>Tiếng Đức</item>
+        <item>Tiếng Anh</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Mới nhất</item>
+        <item>Tên</item>
+        <item>Dung lượng</item>
+        <item>Thời lượng</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Lưới</item>
+        <item>Danh sách</item>
+    </string-array>
+    <string name="video_player_seek_back_n">Lùi %1$d giây</string>
+    <string name="video_player_seek_ahead_n">Tiến %1$d giây</string>
+    <string name="video_info_title">Thông tin video</string>
+    <string name="video_info_name">Tiêu đề</string>
+    <string name="video_info_file_name">Tên tệp</string>
+    <string name="video_info_duration">Thời lượng</string>
+    <string name="video_info_resolution">Độ phân giải</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Codec video</string>
+    <string name="video_info_bitrate">Tốc độ bit</string>
+    <string name="video_info_audio">Rãnh âm thanh</string>
+    <string name="video_info_subtitles">Phụ đề</string>
+    <string name="video_info_size">Dung lượng</string>
+    <string name="video_info_folder">Thư mục</string>
+    <string name="video_info_recorded">Ngày quay</string>
+    <string name="video_info_yes">Có</string>
+    <string name="video_info_no">Không</string>
+    <string name="video_info_none">Không có</string>
+    <string name="video_info_copied">Đã sao chép</string>
+    <string name="video_info_not_playable">không phát được trên thiết bị này</string>
+    <string name="video_info_all_details">Toàn bộ thông tin tệp</string>
+    <string name="video_library_continue">Xem tiếp</string>
+    <string name="video_library_all">Tất cả</string>
+    <string name="video_library_all_videos">Tất cả video</string>
+    <string name="video_library_folders">Thư mục</string>
+    <string name="video_library_left_format">Còn %1$s</string>
+    <string name="video_library_empty">Chưa tìm thấy video. Đặt video vào thư mục như Movies, DCIM hoặc Download để hiển thị tại đây.</string>
+    <string name="video_library_access_message">Cho phép truy cập kho lưu trữ để Ordo tìm video của bạn.</string>
+    <string name="video_more_button">Tuỳ chọn khác</string>
+    <string name="video_more_title">Tuỳ chọn khác</string>
+    <string name="video_more_picture_sound">Hình ảnh và âm thanh</string>
+    <string name="video_more_playback">Phát video</string>
+    <string name="video_more_file">Tệp</string>
+    <string name="video_seek_chapters">Chương</string>
+    <string name="video_seek_chapter_untitled">Chương %1$d</string>
+    <string name="video_seek_chapter_current">Đang phát</string>
+    <string name="video_seek_frame_mode">Từng khung hình</string>
+    <string name="video_seek_frame_back">Khung hình trước</string>
+    <string name="video_seek_frame_ahead">Khung hình tiếp theo</string>
+    <string name="video_seek_frame_close">Thoát chế độ từng khung hình</string>
+    <string name="video_seek_frame_format">Khung hình %1$d</string>
+    <string name="video_seek_ab_set_a">Đặt điểm đầu vòng lặp (A)</string>
+    <string name="video_seek_ab_set_b">Đặt điểm cuối vòng lặp (B)</string>
+    <string name="video_seek_ab_clear">Dừng lặp A-B</string>
+    <string name="video_seek_ab_a_format">A tại %1$s. Giờ hãy đặt B.</string>
+    <string name="video_seek_ab_looping_format">Đang lặp %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Đã kết thúc lặp A-B</string>
+    <string name="video_seek_ab_too_short">Đặt B xa A hơn một chút</string>
+    <string name="video_seek_snapshot">Lưu khung hình</string>
+    <string name="video_seek_snapshot_saved">Đã lưu khung hình vào Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Mở</string>
+    <string name="video_seek_snapshot_failed">Không thể lưu khung hình</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Thu phóng %1$s. Chạm để đặt lại.</string>
+    <string name="video_sound_menu">Âm thanh</string>
+    <string name="video_sound_own_settings">Chỉ áp dụng cho video – âm thanh khi nghe nhạc giữ nguyên</string>
+    <string name="video_sound_dialog">Lời thoại rõ</string>
+    <string name="video_sound_dialog_summary">Tăng âm lượng lời thoại lên mức cao hơn nhạc và tiếng ồn 10 LU (Nhẹ) hoặc 15 LU (Mạnh)</string>
+    <string name="video_sound_dialog_light">Nhẹ · 10 LU</string>
+    <string name="video_sound_dialog_strong">Mạnh · 15 LU</string>
+    <string name="video_sound_dialog_state">Âm lượng lời thoại hiện cao hơn các âm thanh khác %1$s LU (trước đó: %2$s LU)</string>
+    <string name="video_sound_understand">Nghe rõ lời thoại hơn</string>
+    <string name="video_sound_understand_summary">Tăng âm lượng lời thoại lên mức cao hơn các âm thanh khác 15 LU và bật chế độ ban đêm chỉ với một chạm. Phụ đề cũng giúp bạn dễ theo dõi hơn.</string>
+    <string name="loudness_target_original">Gốc · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Khi di chuyển · −16 LUFS</string>
+    <string name="video_sound_level_measured">Mục tiêu %1$s LUFS · phim này %2$s LUFS</string>
+    <string name="video_sound_night">Chế độ ban đêm</string>
+    <string name="video_sound_night_summary">Giảm âm lượng cảnh có tiếng lớn và tăng âm lượng lời thoại khẽ</string>
+    <string name="video_sound_bass_summary">Tăng âm trầm cho loa nhỏ</string>
+    <string name="video_sound_surround_format">Phối âm Ordo: âm thanh %1$s được phối cho hai loa, giữ lời thoại rõ ràng</string>
+    <string name="video_sound_spatial_held_back_format">Phối âm Ordo: khi bật Lời thoại rõ, Chế độ ban đêm hoặc mono, Ordo phối âm thanh %1$s thay cho âm thanh không gian của hệ thống</string>
+    <string name="video_sound_spatial_format">Âm thanh không gian của hệ thống: âm thanh %1$s được chuyển nguyên vẹn đến Android</string>
+    <string name="video_sound_level">Cân bằng âm lượng</string>
+    <string name="video_sound_level_summary">Đo âm lượng mỗi phim một lần trong nền để các phim phát ở mức âm lượng tương đương</string>
+    <string name="video_audio_track_menu">Rãnh âm thanh</string>
+    <string name="video_audio_track_title">Rãnh âm thanh</string>
+    <string name="video_audio_track_unknown_language">Rãnh %1$d</string>
+    <string name="video_audio_track_channels">%1$d kênh</string>
+    <string name="video_audio_track_unplayable">không phát được trên thiết bị này</string>
+    <string name="video_audio_track_none">Video này không có rãnh âm thanh.</string>
+    <string name="video_audio_sync">Đồng bộ âm thanh</string>
+    <string name="video_audio_sync_summary">Nếu khẩu hình và lời thoại không khớp, hãy điều chỉnh âm thanh theo từng bước 50 ms. Ordo ghi nhớ cài đặt cho từng đầu ra, chẳng hạn như tai nghe Bluetooth của bạn.</string>
+    <string name="video_audio_sync_zero">Đồng bộ (0 ms)</string>
+    <string name="video_audio_sync_later">Âm thanh phát muộn hơn %1$d ms</string>
+    <string name="video_audio_sync_earlier">Âm thanh phát sớm hơn %1$d ms</string>
+    <string name="video_audio_sync_earlier_button">Phát sớm hơn</string>
+    <string name="video_audio_sync_later_button">Phát muộn hơn</string>
+    <string name="video_audio_sync_device">Áp dụng cho: %1$s</string>
+    <string name="video_audio_sync_speaker">loa thiết bị</string>
+    <string name="video_audio_sync_unknown_device">đầu ra này</string>
+    <string name="video_audio_sync_reset">Đặt lại</string>
+    <string name="video_sound_balance_left_button">Tăng bên trái</string>
+    <string name="video_sound_balance_right_button">Tăng bên phải</string>
+    <string name="video_signal_stage_downmix">Phối âm về stereo bằng Ordo</string>
+    <string name="video_sound_isolate">Tách lời thoại nâng cao</string>
+    <string name="video_sound_isolate_summary">Mô hình xử lý giọng nói trên thiết bị tách giọng nói khỏi nhạc và hiệu ứng, đồng thời giảm phần âm thanh còn lại 9 dB. Dành cho phim, không dành cho nhạc.</string>
+    <string name="video_sound_isolate_downloading">Đang tải mô hình… %1$d %%</string>
+    <string name="video_sound_isolate_failed">Không thể tải mô hình. Hãy kiểm tra kết nối và thử lại.</string>
+    <string name="video_sound_isolate_idle">Chỉ hỗ trợ âm thanh 48 kHz. Phim này phát với âm thanh gốc.</string>
+    <string name="video_sound_isolate_note">Mặc định tắt. Khi bạn bật lần đầu, Ordo sẽ hỏi trước khi tải mô hình một lần từ GitHub (8 MB, DeepFilterNet3, MIT hoặc Apache 2.0). Sau đó, mô hình chạy ngoại tuyến.</string>
+    <string name="video_sound_isolate_confirm_title">Tải mô hình xử lý giọng nói?</string>
+    <string name="video_sound_isolate_confirm_message">Tách lời thoại nâng cao cần mô hình DeepFilterNet3 (8 MB, MIT hoặc Apache 2.0). Ordo tải mô hình một lần từ GitHub, sau đó chạy ngoại tuyến trên thiết bị này. Có thể dùng cùng Lời thoại rõ.</string>
+    <string name="video_sound_isolate_confirm_load">Tải</string>
+    <string name="video_subtitles_title">Phụ đề</string>
+    <string name="video_subtitles_off">Tắt</string>
+    <string name="video_subtitles_load">Tải phụ đề…</string>
+    <string name="video_subtitles_forced">bắt buộc</string>
+    <string name="video_subtitles_track_format">Rãnh %1$d</string>
+    <string name="video_subtitles_delay">Độ trễ</string>
+    <string name="video_subtitles_earlier_format">Hiện sớm %1$s</string>
+    <string name="video_subtitles_later_format">Hiện muộn %1$s</string>
+    <string name="video_subtitles_delay_text_only">Chỉ điều chỉnh thời gian của phụ đề văn bản.</string>
+    <string name="video_subtitles_charset">Mã hoá ký tự</string>
+    <string name="video_subtitles_charset_auto_format">Tự động (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Tây Âu (Windows-1252)</item>
+        <item>Tây Âu (ISO-8859-15)</item>
+        <item>Trung Âu (Windows-1250)</item>
+        <item>Chữ Kirin (Windows-1251)</item>
+        <item>Tiếng Hy Lạp (Windows-1253)</item>
+        <item>Tiếng Thổ Nhĩ Kỳ (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Kích thước</string>
+    <string name="video_subtitles_size_smaller">Nhỏ hơn</string>
+    <string name="video_subtitles_size_larger">Lớn hơn</string>
+    <string name="video_subtitles_style">Kiểu phụ đề</string>
+    <string name="video_subtitles_style_system">Theo hệ thống</string>
+    <string name="video_subtitles_style_system_summary">Cài đặt phụ đề Android (Hỗ trợ tiếp cận › Phụ đề)</string>
+    <string name="video_subtitles_style_file">Theo tệp</string>
+    <string name="video_subtitles_style_file_summary">Tệp ASS và SSA giữ nguyên màu sắc, phông chữ và kích thước</string>
+    <string name="video_subtitles_style_reset">Đặt lại kiểu</string>
+    <string name="video_subtitles_preview_text">Xin chào từ Cologne –\nphụ đề sẽ hiển thị như thế này.</string>
+    <string name="video_subtitles_preview_description">Xem trước phụ đề trên hình ảnh sáng và tối</string>
+    <string name="video_subtitles_font">Phông chữ</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Tiêu chuẩn</item>
+        <item>Đậm vừa</item>
+        <item>Chữ hẹp</item>
+        <item>Có chân</item>
+    </string-array>
+    <string name="video_subtitles_position">Độ cao</string>
+    <string name="video_subtitles_position_summary">Khoảng cách từ mép dưới hình ảnh</string>
+    <string name="video_subtitles_position_lower">Thấp hơn</string>
+    <string name="video_subtitles_position_higher">Cao hơn</string>
+    <string name="video_subtitles_background">Viền</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Đường viền</item>
+        <item>Đổ bóng</item>
+        <item>Khung nền</item>
+    </string-array>
+    <string name="video_subtitles_color">Màu sắc</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Trắng</item>
+        <item>Vàng</item>
+        <item>Lục lam</item>
+        <item>Xanh lá</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Phụ đề này ở dạng hình ảnh nên không thể đổi kích thước và màu sắc.</string>
+    <string name="video_subtitles_not_subtitle">Đây không phải là tệp phụ đề (SRT, VTT, ASS, SSA hoặc TTML).</string>
+    <string name="video_subtitles_read_error">Không đọc được phụ đề.</string>
+    <string name="video_subtitles_too_large">Tệp phụ đề quá lớn.</string>
+    <string name="video_settings_cat_subtitles">Phụ đề</string>
+    <string name="video_settings_subtitle_language">Ngôn ngữ phụ đề ưu tiên</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Ngôn ngữ thiết bị</item>
+        <item>Tiếng Đức</item>
+        <item>Tiếng Anh</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Tự động bật phụ đề</string>
+    <string name="video_settings_subtitles_auto_summary">Khi lời thoại bằng ngôn ngữ khác, Ordo tự bật phụ đề bằng ngôn ngữ của bạn. Ordo ưu tiên tệp phụ đề cùng thư mục với video. Nếu không có, Ordo dùng phụ đề tích hợp.</string>
+    <string name="video_settings_subtitle_reading">Hỗ trợ đọc</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Tắt</item>
+        <item>Bình thường (17 ký tự/giây)</item>
+        <item>Chậm (13 ký tự/giây)</item>
+        <item>Nhanh (20 ký tự/giây)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Tạm giảm tốc khi phụ đề quá nhanh</string>
+    <string name="video_settings_subtitle_slow_down_summary">Khi một dòng phụ đề vượt tốc độ đọc đã chọn, video phát ở tốc độ 0.9× và giữ nguyên cao độ.</string>
+    <string name="video_settings_subtitle_sounds">Hiện mô tả âm thanh</string>
+    <string name="video_settings_subtitle_sounds_summary">Các chú thích như [NHẠC] hoặc (TIẾNG SẬP CỬA) trong tệp phụ đề</string>
+    <string name="video_settings_subtitle_speaker_colors">Tô màu tên người nói</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Tên mỗi người nói, ví dụ ANNA:, có màu riêng: vàng, lục lam, xanh lá</string>
+</resources>

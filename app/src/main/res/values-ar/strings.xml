@@ -11,29 +11,29 @@
 
     <string name="close">أغلِق</string>
     <string name="copy">انسخ</string>
-    <string name="cut">قص</string>
+    <string name="cut">انقل</string>
     <string name="default_">الافتراضي</string>
     <string name="delete">احذف</string>
-    <string name="discard">أهمِل</string>
-    <string name="edit">حرّر</string>
+    <string name="discard">تجاهل</string>
+    <string name="edit">عدّل</string>
     <string name="empty">فارغ</string>
     <string name="empty_placeholder">(فارغ)</string>
     <string name="error">خطأ</string>
     <string name="hide">أخفِ</string>
     <string name="install">ثبِّت</string>
     <string name="keep_editing">استمر في التحرير</string>
-    <string name="loading">يحمل…</string>
+    <string name="loading">جارٍ التحميل…</string>
     <string name="maybe_later">ربما في وقتٍ لاحق</string>
     <string name="merge">ادمج</string>
     <string name="none">لا شيء</string>
     <string name="open_navigation_drawer">افتح درج التنقل</string>
     <string name="paste">ألصِق</string>
-    <string name="refresh">أنعِش</string>
+    <string name="refresh">حدّث</string>
     <string name="reload">أعد التحميل</string>
-    <string name="remove">أزِل</string>
+    <string name="remove">أزل</string>
     <string name="rename">أعد التسمية</string>
     <string name="replace">استبدل</string>
-    <string name="reset">صفّر</string>
+    <string name="reset">أعد الضبط</string>
     <string name="retry">أعد المحاولة</string>
     <string name="save">احفظ</string>
     <string name="search">ابحث</string>
@@ -41,14 +41,14 @@
     <string name="select_all">حدّد الكل</string>
     <string name="share">شارك</string>
     <string name="show">أظهر</string>
-    <string name="skip">تخطى</string>
+    <string name="skip">تخطَّ</string>
     <string name="stop">أوقِف</string>
-    <string name="system_default">النظام الافتراضي</string>
+    <string name="system_default">الإعداد الافتراضي للنظام</string>
     <string name="unknown">مجهول</string>
     <string name="view">اعرض</string>
 
     <!-- android.R.string.app_not_found -->
-    <string name="activity_not_found">لم يُعثر على تطبيق للتعامل مع هذا الإجراء</string>
+    <string name="activity_not_found">لم يُعثر على تطبيق لتنفيذ هذا الإجراء</string>
     <string name="open_settings">افتح الإعدادات</string>
     <string name="shortcut_created">أُنشئ الاختصار</string>
 
@@ -61,270 +61,270 @@
         <item quantity="other">%1$,d بايت</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">يحتاج التطبيق الوصول لإدارة جميع الملفات. يُرجى السماح في مربع حوار النظام القادم.</string>
+    <string name="all_files_access_rationale_message">يحتاج التطبيق إلى إذن لإدارة جميع الملفات. يُرجى منح الإذن في شاشة إعدادات النظام التالية.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
     <string name="storage_permission_rationale_message">يحتاج التطبيق إلى إذن للوصول إلى الملفات. الرجاء النقر فوق \"السماح\" في مربع حوار النظام القادم.</string>
     <string name="storage_permission_permanently_denied_message">يحتاج التطبيق إلى إذن للوصول إلى الملفات. الرجاء منح إذن \"التخزين\" في إعدادات النظام.</string>
     <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">يحتاج التطبيق إلى إذن لنشر إشعارات حول عمليات الملف. الرجاء النقر فوق \"السماح\" في مربع حوار النظام القادم.</string>
-    <string name="notification_permission_permanently_denied_message">يحتاج التطبيق إلى إذن لنشر إشعارات حول عمليات الملف. يُرجى منح إذن \"الإشعارات\" في إعدادات النظام.</string>
+    <string name="notification_permission_rationale_message">يحتاج التطبيق إلى إذن لعرض إشعارات عمليات الملفات. اضغط على «السماح» في مربع حوار النظام التالي.</string>
+    <string name="notification_permission_permanently_denied_message">يحتاج التطبيق إلى إذن لعرض إشعارات عمليات الملفات. يُرجى منح إذن «الإشعارات» في إعدادات النظام.</string>
 
     <string name="notification_channel_background_activity_start_name">الإجراءات أثناء العمل في الخلفية</string>
     <string name="notification_channel_background_activity_start_description">اتخذ إجراءات أثناء عمل التطبيق في الخلفية</string>
-    <string name="notification_channel_file_job_name">عمليات الملف</string>
-    <string name="notification_channel_file_job_description">عرض والتحكم في عمليات الملف</string>
-    <string name="notification_channel_ftp_server_name">خادم FTP </string>
-    <string name="notification_channel_ftp_server_description">عرض والتحكم في خادم FTP</string>
+    <string name="notification_channel_file_job_name">عمليات الملفات</string>
+    <string name="notification_channel_file_job_description">عرض عمليات الملفات والتحكم فيها</string>
+    <string name="notification_channel_ftp_server_name">خادم FTP</string>
+    <string name="notification_channel_ftp_server_description">عرض خادم FTP والتحكم فيه</string>
 
-    <string name="file_action_archive_password_title">كلمة السر مطلوبة</string>
-    <string name="file_action_archive_password_message_format">”%1$s“ محمي بكلمة سر</string>
-    <string name="file_action_archive_password_error_empty">كلمة السر لا يمكن أن تكون فارغة</string>
+    <string name="file_action_archive_password_title">كلمة المرور مطلوبة</string>
+    <string name="file_action_archive_password_message_format">«%1$s» محمي بكلمة مرور.</string>
+    <string name="file_action_archive_password_error_empty">أدخل كلمة المرور</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
-        <item quantity="zero">التحضير لضغط %1$,d ملف (%2$s)</item>
+        <item quantity="zero">التحضير لضغط %1$,d من الملفات (%2$s)</item>
         <item quantity="one">التحضير لضغط %1$,d ملف (%2$s)</item>
-        <item quantity="two">التحضير لضغط %1$,d ملفان (%2$s)</item>
+        <item quantity="two">التحضير لضغط ملفين (%1$,d) (%2$s)</item>
         <item quantity="few">التحضير لضغط %1$,d ملفات (%2$s)</item>
-        <item quantity="many">التحضير لضغط %1$,d ملف (%2$s)</item>
+        <item quantity="many">التحضير لضغط %1$,d ملفًا (%2$s)</item>
         <item quantity="other">التحضير لضغط %1$,d ملف (%2$s)</item>
     </plurals>
-    <string name="file_job_archive_notification_title_one_format">ضغط ”%1$s“ في ”%2$s“</string>
+    <string name="file_job_archive_notification_title_one_format">جارٍ ضغط «%1$s» في «%2$s»</string>
     <plurals name="file_job_archive_notification_title_multiple_format">
-        <item quantity="zero">يضغط %1$,d ملف في ”%2$s“</item>
-        <item quantity="one">يضغط %1$,d ملف في ”%2$s“</item>
-        <item quantity="two">يضغط %1$,d ملفان في ”%2$s“</item>
-        <item quantity="few">يضغط %1$,d ملفات في ”%2$s“</item>
-        <item quantity="many">يضغط %1$,d ملف في ”%2$s“</item>
-        <item quantity="other">يضغط %1$,d ملف في ”%2$s“</item>
+        <item quantity="zero">جارٍ ضغط %1$,d من الملفات في «%2$s»</item>
+        <item quantity="one">جارٍ ضغط %1$,d ملف في «%2$s»</item>
+        <item quantity="two">جارٍ ضغط ملفين (%1$,d) في «%2$s»</item>
+        <item quantity="few">جارٍ ضغط %1$,d ملفات في «%2$s»</item>
+        <item quantity="many">جارٍ ضغط %1$,d ملفًا في «%2$s»</item>
+        <item quantity="other">جارٍ ضغط %1$,d ملف في «%2$s»</item>
     </plurals>
     <plurals name="file_job_copy_scan_notification_title_format">
-        <item quantity="zero">التحضير لنسخ %1$,d ملف (%2$s)</item>
+        <item quantity="zero">التحضير لنسخ %1$,d من الملفات (%2$s)</item>
         <item quantity="one">التحضير لنسخ %1$,d ملف (%2$s)</item>
-        <item quantity="two">التحضير لنسخ %1$,d ملفان (%2$s)</item>
+        <item quantity="two">التحضير لنسخ ملفين (%1$,d) (%2$s)</item>
         <item quantity="few">التحضير لنسخ %1$,d ملفات (%2$s)</item>
-        <item quantity="many">التحضير لنسخ %1$,d ملف (%2$s)</item>
+        <item quantity="many">التحضير لنسخ %1$,d ملفًا (%2$s)</item>
         <item quantity="other">التحضير لنسخ %1$,d ملف (%2$s)</item>
     </plurals>
-    <string name="file_job_copy_notification_title_one_format">ينسخ ”%1$s“ إلى ”%2$s“</string>
+    <string name="file_job_copy_notification_title_one_format">جارٍ نسخ «%1$s» إلى «%2$s»</string>
     <plurals name="file_job_copy_notification_title_multiple_format">
-        <item quantity="zero">ينسخ %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="one">ينسخ %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="two">ينسخ %1$,d ملفان إلى ”%2$s“</item>
-        <item quantity="few">ينسخ %1$,d ملفات إلى ”%2$s“</item>
-        <item quantity="many">ينسخ %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="other">ينسخ %1$,d ملف إلى ”%2$s“</item>
+        <item quantity="zero">جارٍ نسخ %1$,d من الملفات إلى «%2$s»</item>
+        <item quantity="one">جارٍ نسخ %1$,d ملف إلى «%2$s»</item>
+        <item quantity="two">جارٍ نسخ ملفين (%1$,d) إلى «%2$s»</item>
+        <item quantity="few">جارٍ نسخ %1$,d ملفات إلى «%2$s»</item>
+        <item quantity="many">جارٍ نسخ %1$,d ملفًا إلى «%2$s»</item>
+        <item quantity="other">جارٍ نسخ %1$,d ملف إلى «%2$s»</item>
     </plurals>
     <plurals name="file_job_extract_scan_notification_title_format">
         <item quantity="zero">التحضير لاستخراج %1$,d ملف (%2$s)</item>
         <item quantity="one">التحضير لاستخراج %1$,d ملف (%2$s)</item>
-        <item quantity="two">التحضير لاستخراج %1$,d ملفان (%2$s)</item>
+        <item quantity="two">التحضير لاستخراج ملفين (%1$,d) (%2$s)</item>
         <item quantity="few">التحضير لاستخراج %1$,d ملفات (%2$s)</item>
-        <item quantity="many">التحضير لاستخراج %1$,d ملف (%2$s)</item>
+        <item quantity="many">التحضير لاستخراج %1$,d ملفًا (%2$s)</item>
         <item quantity="other">التحضير لاستخراج %1$,d ملف (%2$s)</item>
     </plurals>
-    <string name="file_job_extract_notification_title_one_format">يستخرِج ”%1$s“ إلى ”%2$s“</string>
+    <string name="file_job_extract_notification_title_one_format">جارٍ استخراج «%1$s» إلى «%2$s»</string>
     <plurals name="file_job_extract_notification_title_multiple_format">
-        <item quantity="zero">يستخرِج %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="one">يستخرِج %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="two">يستخرِج %1$,d ملفان إلى ”%2$s“</item>
-        <item quantity="few">يستخرِج %1$,d ملفات إلى ”%2$s“</item>
-        <item quantity="many">يستخرِج %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="other">يستخرِج %1$,d ملف إلى ”%2$s“</item>
+        <item quantity="zero">جارٍ استخراج %1$,d ملف إلى «%2$s»</item>
+        <item quantity="one">جارٍ استخراج %1$,d ملف إلى «%2$s»</item>
+        <item quantity="two">جارٍ استخراج ملفين (%1$,d) إلى «%2$s»</item>
+        <item quantity="few">جارٍ استخراج %1$,d ملفات إلى «%2$s»</item>
+        <item quantity="many">جارٍ استخراج %1$,d ملفًا إلى «%2$s»</item>
+        <item quantity="other">جارٍ استخراج %1$,d ملف إلى «%2$s»</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
         <item quantity="zero">التحضير لنقل %1$,d ملف (%2$s)</item>
         <item quantity="one">التحضير لنقل %1$,d ملف (%2$s)</item>
-        <item quantity="two">التحضير لنقل %1$,d ملفان (%2$s)</item>
+        <item quantity="two">التحضير لنقل ملفين (%1$,d) (%2$s)</item>
         <item quantity="few">التحضير لنقل %1$,d ملفات (%2$s)</item>
-        <item quantity="many">التحضير لنقل %1$,d ملف (%2$s)</item>
+        <item quantity="many">التحضير لنقل %1$,d ملفًا (%2$s)</item>
         <item quantity="other">التحضير لنقل %1$,d ملف (%2$s)</item>
     </plurals>
-    <string name="file_job_move_notification_title_one_format">ينقل ”%1$s“ إلى ”%2$s“</string>
+    <string name="file_job_move_notification_title_one_format">جارٍ نقل «%1$s» إلى «%2$s»</string>
     <plurals name="file_job_move_notification_title_multiple_format">
-        <item quantity="zero">ينقل %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="one">ينقل %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="two">ينقل %1$,d ملفان إلى ”%2$s“</item>
-        <item quantity="few">ينقل %1$,d ملفات إلى ”%2$s“</item>
-        <item quantity="many">ينقل %1$,d ملف إلى ”%2$s“</item>
-        <item quantity="other">ينقل %1$,d ملف إلى ”%2$s“</item>
+        <item quantity="zero">جارٍ نقل %1$,d ملف إلى «%2$s»</item>
+        <item quantity="one">جارٍ نقل %1$,d ملف إلى «%2$s»</item>
+        <item quantity="two">جارٍ نقل ملفين (%1$,d) إلى «%2$s»</item>
+        <item quantity="few">جارٍ نقل %1$,d ملفات إلى «%2$s»</item>
+        <item quantity="many">جارٍ نقل %1$,d ملفًا إلى «%2$s»</item>
+        <item quantity="other">جارٍ نقل %1$,d ملف إلى «%2$s»</item>
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
     <plurals name="file_job_delete_scan_notification_title_format">
         <item quantity="zero">التحضير لحذف %1$,d ملف</item>
         <item quantity="one">التحضير لحذف %1$,d ملف</item>
-        <item quantity="two">التحضير لحذف %1$,d ملفان</item>
+        <item quantity="two">التحضير لحذف ملفين (%1$,d)</item>
         <item quantity="few">التحضير لحذف %1$,d ملفات</item>
-        <item quantity="many">التحضير لحذف %1$,d ملف</item>
+        <item quantity="many">التحضير لحذف %1$,d ملفًا</item>
         <item quantity="other">التحضير لحذف %1$,d ملف</item>
     </plurals>
-    <string name="file_job_delete_notification_title_one_format">يحذف ”%1$s“</string>
+    <string name="file_job_delete_notification_title_one_format">جارٍ حذف «%1$s»</string>
     <plurals name="file_job_delete_notification_title_multiple_format">
-        <item quantity="zero">يحذف %1$,d ملف</item>
-        <item quantity="one">يحذف %1$,d ملف</item>
-        <item quantity="two">يحذف %1$,d ملفان</item>
-        <item quantity="few">يحذف %1$,d ملفات</item>
-        <item quantity="many">يحذف %1$,d ملف</item>
-        <item quantity="other">يحذف %1$,d ملف</item>
+        <item quantity="zero">جارٍ حذف %1$,d ملف</item>
+        <item quantity="one">جارٍ حذف %1$,d ملف</item>
+        <item quantity="two">جارٍ حذف ملفين (%1$,d)</item>
+        <item quantity="few">جارٍ حذف %1$,d ملفات</item>
+        <item quantity="many">جارٍ حذف %1$,d ملفًا</item>
+        <item quantity="other">جارٍ حذف %1$,d ملف</item>
     </plurals>
     <plurals name="file_job_set_owner_scan_notification_title_format">
-        <item quantity="zero">التحضير لتغيير المالك لـ %1$,d ملف</item>
-        <item quantity="one">التحضير لتغيير المالك لـ %1$,d ملف</item>
-        <item quantity="two">التحضير لتغيير المالك لـ %1$,d ملفان</item>
-        <item quantity="few">التحضير لتغيير المالك لـ %1$,d ملفات</item>
-        <item quantity="many">التحضير لتغيير المالك لـ %1$,d ملف</item>
-        <item quantity="other">التحضير لتغيير المالك لـ %1$,d ملف</item>
+        <item quantity="zero">التحضير لتغيير مالك %1$,d ملف</item>
+        <item quantity="one">التحضير لتغيير مالك %1$,d ملف</item>
+        <item quantity="two">التحضير لتغيير مالك ملفين (%1$,d)</item>
+        <item quantity="few">التحضير لتغيير مالك %1$,d ملفات</item>
+        <item quantity="many">التحضير لتغيير مالك %1$,d ملفًا</item>
+        <item quantity="other">التحضير لتغيير مالك %1$,d ملف</item>
     </plurals>
-    <string name="file_job_set_owner_notification_title_one_format">تغيير المالك لـ ”%1$s“</string>
+    <string name="file_job_set_owner_notification_title_one_format">تغيير مالك «%1$s»</string>
     <plurals name="file_job_set_owner_notification_title_multiple_format">
-        <item quantity="zero">تغيير المالك لـ %1$,d ملف</item>
-        <item quantity="one">تغيير المالك لـ %1$,d ملف</item>
-        <item quantity="two">تغيير المالك لـ %1$,d ملفان</item>
-        <item quantity="few">تغيير المالك لـ %1$,d ملفات</item>
-        <item quantity="many">تغيير المالك لـ %1$,d ملف</item>
-        <item quantity="other">تغيير المالك لـ %1$,d ملف</item>
+        <item quantity="zero">تغيير مالك %1$,d ملف</item>
+        <item quantity="one">تغيير مالك %1$,d ملف</item>
+        <item quantity="two">تغيير مالك ملفين (%1$,d)</item>
+        <item quantity="few">تغيير مالك %1$,d ملفات</item>
+        <item quantity="many">تغيير مالك %1$,d ملفًا</item>
+        <item quantity="other">تغيير مالك %1$,d ملف</item>
     </plurals>
     <plurals name="file_job_set_group_scan_notification_title_format">
-        <item quantity="zero">التحضير لتغيير المجموعة لـ %1$,d ملف</item>
-        <item quantity="one">التحضير لتغيير المجموعة لـ %1$,d ملف</item>
-        <item quantity="two">التحضير لتغيير المجموعة لـ %1$,d ملفان</item>
-        <item quantity="few">التحضير لتغيير المجموعة لـ %1$,d ملفات</item>
-        <item quantity="many">التحضير لتغيير المجموعة لـ %1$,d ملف</item>
-        <item quantity="other">التحضير لتغيير المجموعة لـ %1$,d ملف</item>
+        <item quantity="zero">التحضير لتغيير مجموعة %1$,d ملف</item>
+        <item quantity="one">التحضير لتغيير مجموعة %1$,d ملف</item>
+        <item quantity="two">التحضير لتغيير مجموعة ملفين (%1$,d)</item>
+        <item quantity="few">التحضير لتغيير مجموعة %1$,d ملفات</item>
+        <item quantity="many">التحضير لتغيير مجموعة %1$,d ملفًا</item>
+        <item quantity="other">التحضير لتغيير مجموعة %1$,d ملف</item>
     </plurals>
-    <string name="file_job_set_group_notification_title_one_format">تغيير المجموعة لـ  ”%1$s“</string>
+    <string name="file_job_set_group_notification_title_one_format">تغيير مجموعة «%1$s»</string>
     <plurals name="file_job_set_group_notification_title_multiple_format">
-        <item quantity="zero">تغيير المجموعة لـ %1$,d ملف</item>
-        <item quantity="one">تغيير المجموعة لـ %1$,d ملف</item>
-        <item quantity="two">تغيير المجموعة لـ %1$,d ملفان</item>
-        <item quantity="few">تغيير المجموعة لـ %1$,d ملفات</item>
-        <item quantity="many">تغيير المجموعة لـ %1$,d ملف</item>
-        <item quantity="other">تغيير المجموعة لـ %1$,d ملف</item>
+        <item quantity="zero">تغيير مجموعة %1$,d ملف</item>
+        <item quantity="one">تغيير مجموعة %1$,d ملف</item>
+        <item quantity="two">تغيير مجموعة ملفين (%1$,d)</item>
+        <item quantity="few">تغيير مجموعة %1$,d ملفات</item>
+        <item quantity="many">تغيير مجموعة %1$,d ملفًا</item>
+        <item quantity="other">تغيير مجموعة %1$,d ملف</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
-        <item quantity="zero">التحضير لتغيير الوضع لـ %1$,d ملف</item>
-        <item quantity="one">التحضير لتغيير الوضع لـ %1$,d ملف</item>
-        <item quantity="two">التحضير لتغيير الوضع لـ %1$,d ملفان</item>
-        <item quantity="few">التحضير لتغيير الوضع لـ %1$,d ملفات</item>
-        <item quantity="many">التحضير لتغيير الوضع لـ %1$,d ملف</item>
-        <item quantity="other">التحضير لتغيير الوضع لـ %1$,d ملف</item>
+        <item quantity="zero">التحضير لتغيير أذونات %1$,d ملف</item>
+        <item quantity="one">التحضير لتغيير أذونات %1$,d ملف</item>
+        <item quantity="two">التحضير لتغيير أذونات ملفين (%1$,d)</item>
+        <item quantity="few">التحضير لتغيير أذونات %1$,d ملفات</item>
+        <item quantity="many">التحضير لتغيير أذونات %1$,d ملفًا</item>
+        <item quantity="other">التحضير لتغيير أذونات %1$,d ملف</item>
     </plurals>
-    <string name="file_job_set_mode_notification_title_one_format">تغيير الوضع لـ ”%1$s“</string>
+    <string name="file_job_set_mode_notification_title_one_format">تغيير أذونات «%1$s»</string>
     <plurals name="file_job_set_mode_notification_title_multiple_format">
-        <item quantity="zero">تغيير الوضع لـ %1$,d ملف</item>
-        <item quantity="one">تغيير الوضع لـ %1$,d ملف</item>
-        <item quantity="two">تغيير الوضع لـ %1$,d ملفان</item>
-        <item quantity="few">تغيير الوضع لـ %1$,d ملفات</item>
-        <item quantity="many">تغيير الوضع لـ %1$,d ملف</item>
-        <item quantity="other">تغيير الوضع لـ %1$,d ملف</item>
+        <item quantity="zero">تغيير أذونات %1$,d ملف</item>
+        <item quantity="one">تغيير أذونات %1$,d ملف</item>
+        <item quantity="two">تغيير أذونات ملفين (%1$,d)</item>
+        <item quantity="few">تغيير أذونات %1$,d ملفات</item>
+        <item quantity="many">تغيير أذونات %1$,d ملفًا</item>
+        <item quantity="other">تغيير أذونات %1$,d ملف</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
         <item quantity="zero">التحضير لتغيير سياق SELinux لـ %1$,d ملف</item>
         <item quantity="one">التحضير لتغيير سياق SELinux لـ %1$,d ملف</item>
-        <item quantity="two">التحضير لتغيير سياق SELinux لـ %1$,d ملفان</item>
+        <item quantity="two">التحضير لتغيير سياق SELinux لـ ملفين (%1$,d)</item>
         <item quantity="few">التحضير لتغيير سياق SELinux لـ %1$,d ملفات</item>
-        <item quantity="many">التحضير لتغيير سياق SELinux لـ %1$,d ملف</item>
+        <item quantity="many">التحضير لتغيير سياق SELinux لـ %1$,d ملفًا</item>
         <item quantity="other">التحضير لتغيير سياق SELinux لـ %1$,d ملف</item>
     </plurals>
-    <string name="file_job_set_selinux_context_notification_title_one_format">تغيير سياق SELinux لـ ”%1$s“</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">تغيير سياق SELinux لـ «%1$s»</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
         <item quantity="zero">تغيير سياق SELinux لـ %1$,d ملف</item>
         <item quantity="one">تغيير سياق SELinux لـ %1$,d ملف</item>
-        <item quantity="two">تغيير سياق SELinux لـ %1$,d ملفان</item>
+        <item quantity="two">تغيير سياق SELinux لـ ملفين (%1$,d)</item>
         <item quantity="few">تغيير سياق SELinux لـ %1$,d ملفات</item>
-        <item quantity="many">تغيير سياق SELinux لـ %1$,d ملف</item>
+        <item quantity="many">تغيير سياق SELinux لـ %1$,d ملفًا</item>
         <item quantity="other">تغيير سياق SELinux لـ %1$,d ملف</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
         <item quantity="zero">التحضير لاستعادة سياق SELinux لـ %1$,d ملف</item>
         <item quantity="one">التحضير لاستعادة سياق SELinux لـ %1$,d ملف</item>
-        <item quantity="two">التحضير لاستعادة سياق SELinux لـ %1$,d ملفان</item>
+        <item quantity="two">التحضير لاستعادة سياق SELinux لـ ملفين (%1$,d)</item>
         <item quantity="few">التحضير لاستعادة سياق SELinux لـ %1$,d ملفات</item>
-        <item quantity="many">التحضير لاستعادة سياق SELinux لـ %1$,d ملف</item>
+        <item quantity="many">التحضير لاستعادة سياق SELinux لـ %1$,d ملفًا</item>
         <item quantity="other">التحضير لاستعادة سياق SELinux لـ %1$,d ملف</item>
     </plurals>
-    <string name="file_job_restore_selinux_context_notification_title_one_format">استعادة سياق SELinux لـ ”%1$s“</string>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">استعادة سياق SELinux لـ «%1$s»</string>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
         <item quantity="zero">استعادة سياق SELinux لـ %1$,d ملف</item>
         <item quantity="one">استعادة سياق SELinux لـ %1$,d ملف</item>
-        <item quantity="two">استعادة سياق SELinux لـ %1$,d ملفان</item>
+        <item quantity="two">استعادة سياق SELinux لـ ملفين (%1$,d)</item>
         <item quantity="few">استعادة سياق SELinux لـ %1$,d ملفات</item>
-        <item quantity="many">استعادة سياق SELinux لـ %1$,d ملف</item>
+        <item quantity="many">استعادة سياق SELinux لـ %1$,d ملفًا</item>
         <item quantity="other">استعادة سياق SELinux لـ %1$,d ملف</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
-    <string name="file_job_write_notification_title_format">يكتب ”%1$s“</string>
+    <string name="file_job_write_notification_title_format">جارٍ كتابة «%1$s»</string>
     <string name="file_job_create_error_title">خطأ أثناء الإنشاء</string>
-    <string name="file_job_create_error_message_format">حدث خطأ في إنشاء ”%1$s“.\n%2$s</string>
-    <string name="file_job_cannot_copy_into_itself_title">لا يمكن نسخ مجلد في نفسه</string>
-    <string name="file_job_cannot_extract_into_itself_title">لا يمكن استخراج مجلد في نفسه</string>
+    <string name="file_job_create_error_message_format">حدث خطأ في إنشاء «%1$s».\n%2$s</string>
+    <string name="file_job_cannot_copy_into_itself_title">لا يمكن نسخ مجلد إلى داخل نفسه</string>
+    <string name="file_job_cannot_extract_into_itself_title">لا يمكن استخراج مجلد إلى داخل نفسه</string>
     <string name="file_job_cannot_move_into_itself_title">لا يمكن نقل مجلد إلى نفسه</string>
-    <string name="file_job_cannot_copy_move_into_itself_message">المجلد الوجهة موجود داخل المجلد المصدر.</string>
-    <string name="file_job_cannot_copy_over_itself_title">لا يمكن نسخ ملف على نفسه</string>
-    <string name="file_job_cannot_extract_over_itself_title">لا يمكن استخراج ملف على نفسه</string>
-    <string name="file_job_cannot_move_over_itself_title">لا يمكن نقل ملف فوق نفسه</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">ستتم الكتابة فوق الملف المصدر بواسطة الوجهة.</string>
-    <string name="file_job_replace_title_format">استبدل الملف ”%1$s“؟</string>
-    <string name="file_job_replace_message_format">يوجد ملف آخر بنفس الاسم بالفعل في ”%1$s“.\n سيؤدي استبداله إلى الكتابة فوق محتوياته.</string>
+    <string name="file_job_cannot_copy_move_into_itself_message">مجلد الوجهة داخل مجلد المصدر.</string>
+    <string name="file_job_cannot_copy_over_itself_title">لا يمكن نسخ ملف ليحلّ محل نفسه</string>
+    <string name="file_job_cannot_extract_over_itself_title">لا يمكن استخراج ملف ليحلّ محل نفسه</string>
+    <string name="file_job_cannot_move_over_itself_title">لا يمكن نقل ملف ليحلّ محل نفسه</string>
+    <string name="file_job_cannot_copy_move_over_itself_message">ستؤدي العملية إلى الكتابة فوق ملف المصدر بملف الوجهة.</string>
+    <string name="file_job_replace_title_format">هل تريد استبدال الملف «%1$s»؟</string>
+    <string name="file_job_replace_message_format">يوجد ملف آخر بنفس الاسم بالفعل في «%1$s».\nسيؤدي استبداله إلى الكتابة فوق محتوياته.</string>
     <string name="file_job_replace_target_name">الملف الأصلي</string>
     <string name="file_job_replace_source_name">استبدل بـ</string>
-    <string name="file_job_merge_title_format">دمج مجلد ”%1$s“؟</string>
-    <string name="file_job_merge_copy_message_format">سيطلب الدمج التأكيد قبل استبدال أي ملفات في المجلد تتعارض مع الملفات التي يتم نسخها.</string>
-    <string name="file_job_merge_extract_message_format">سيطلب الدمج التأكيد قبل استبدال أي ملفات في المجلد تتعارض مع الملفات التي يتم استخراجها.</string>
-    <string name="file_job_merge_move_message_format">سيطلب الدمج التأكيد قبل استبدال أي ملفات في المجلد تتعارض مع الملفات التي يتم نقلها.</string>
+    <string name="file_job_merge_title_format">هل تريد دمج المجلد «%1$s»؟</string>
+    <string name="file_job_merge_copy_message_format">سيُطلب منك التأكيد قبل استبدال أي ملفات في المجلد تتعارض مع الملفات الجاري نسخها.</string>
+    <string name="file_job_merge_extract_message_format">سيُطلب منك التأكيد قبل استبدال أي ملفات في المجلد تتعارض مع الملفات الجاري استخراجها.</string>
+    <string name="file_job_merge_move_message_format">سيُطلب منك التأكيد قبل استبدال أي ملفات في المجلد تتعارض مع الملفات الجاري نقلها.</string>
     <string name="file_job_merge_target_name">المجلد الأصلي</string>
     <string name="file_job_merge_source_name">ادمج مع</string>
     <string name="file_job_conflict_show_name">حدّد اسمًا جديدًا للوجهة</string>
     <string name="file_job_conflict_name_hint">اسم جديد</string>
-    <string name="file_job_archive_error_title_format">خطأ أثناء ضغط ”%1$s“</string>
-    <string name="file_job_archive_error_message_format">حدث خطأ أثناء ضغط الملف إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_copy_error_title_format">خطأ أثناء نسخ”%1$s“</string>
-    <string name="file_job_copy_error_message_format">حدث خطأ في نسخ الملف إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">خطأ أثناء استخراج ”%1$s“</string>
-    <string name="file_job_extract_error_message_format">حدث خطأ أثناء استخراج الملف إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_move_error_title_format">خطأ أثناء نقل ”%1$s“</string>
-    <string name="file_job_move_error_message_format">حدث خطأ أثناء نقل الملف إلى ”%1$s“.\n%2$s</string>
+    <string name="file_job_archive_error_title_format">خطأ أثناء ضغط «%1$s»</string>
+    <string name="file_job_archive_error_message_format">حدث خطأ أثناء ضغط الملف إلى «%1$s».\n%2$s</string>
+    <string name="file_job_copy_error_title_format">خطأ أثناء نسخ«%1$s»</string>
+    <string name="file_job_copy_error_message_format">حدث خطأ في نسخ الملف إلى «%1$s».\n%2$s</string>
+    <string name="file_job_extract_error_title_format">خطأ أثناء استخراج «%1$s»</string>
+    <string name="file_job_extract_error_message_format">حدث خطأ أثناء استخراج الملف إلى «%1$s».\n%2$s</string>
+    <string name="file_job_move_error_title_format">خطأ أثناء نقل «%1$s»</string>
+    <string name="file_job_move_error_message_format">حدث خطأ أثناء نقل الملف إلى «%1$s».\n%2$s</string>
     <string name="file_job_delete_error_title">خطأ أثناء الحذف</string>
-    <string name="file_job_delete_error_message_format">حدث خطأ أثناء حذف ”%1$s“.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">خطأ أثناء إعادة تسمية ”%1$s“</string>
-    <string name="file_job_rename_error_message_format">حدث خطأ أثناء إعادة تسمية الملف إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">خطأ أثناء تغيير مالك لـ ”%1$s“</string>
-    <string name="file_job_set_owner_error_message_format">حدث خطأ في تغيير المالك إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">خطأ أثناء تغيير المجموعة لـ ”%1$s“</string>
-    <string name="file_job_set_group_error_message_format">حدث خطأ في تغيير المجموعة إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">خطأ أثناء الوضع لـ ”%1$s“</string>
-    <string name="file_job_set_mode_error_message_format">حدث خطأ في تغيير الوضع إلى ”%1$s“.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">خطأ أثناء تغيير سياق SELinux لـ ”%1$s“</string>
-    <string name="file_job_set_selinux_context_error_message_format">حدث خطأ في تغيير سياق SELinux إلى ”%1$s“.\n%2$s</string>
+    <string name="file_job_delete_error_message_format">حدث خطأ أثناء حذف «%1$s».\n%2$s</string>
+    <string name="file_job_rename_error_title_format">خطأ أثناء إعادة تسمية «%1$s»</string>
+    <string name="file_job_rename_error_message_format">حدث خطأ أثناء تغيير اسم الملف إلى «%1$s».\n%2$s</string>
+    <string name="file_job_set_owner_error_title_format">خطأ أثناء تغيير مالك «%1$s»</string>
+    <string name="file_job_set_owner_error_message_format">حدث خطأ في تغيير المالك إلى «%1$s».\n%2$s</string>
+    <string name="file_job_set_group_error_title_format">خطأ أثناء تغيير مجموعة «%1$s»</string>
+    <string name="file_job_set_group_error_message_format">حدث خطأ في تغيير المجموعة إلى «%1$s».\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">خطأ أثناء تغيير أذونات «%1$s»</string>
+    <string name="file_job_set_mode_error_message_format">حدث خطأ في تغيير الأذونات إلى «%1$s».\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">خطأ أثناء تغيير سياق SELinux لـ «%1$s»</string>
+    <string name="file_job_set_selinux_context_error_message_format">حدث خطأ في تغيير سياق SELinux إلى «%1$s».\n%2$s</string>
     <string name="file_job_restore_selinux_context_error_title">خطأ أثناء استعادة سياق SELinux</string>
-    <string name="file_job_restore_selinux_context_error_message_format">حدث خطأ أثناء استعادة سياق SELinux إلى ”%1$s“.\n%2$s</string>
+    <string name="file_job_restore_selinux_context_error_message_format">حدث خطأ أثناء استعادة سياق SELinux الخاص بـ «%1$s».\n%2$s</string>
     <string name="file_job_write_error_title">خطأ أثناء الكتابة</string>
-    <string name="file_job_write_error_message_format">حدث خطأ في كتابة ”%1$s“.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">حدث خطأ أثناء الحصول على معلومات حول ”%1$s“.</string>
-    <string name="file_job_remount_format">أعد تحميل ”%1$s“ في وضع قراءة-كتابة</string>
-    <string name="file_job_remount_loading_format">جاري إعادة تحميل ”%1$s“ في وضع قراءة-كتابة…</string>
-    <string name="file_job_remount_success_format">تمت إعادة تحميل ”%1$s“ في وضع قراءة-كتابة</string>
+    <string name="file_job_write_error_message_format">حدث خطأ في كتابة «%1$s».\n%2$s</string>
+    <string name="file_job_get_information_error_message_format">حدث خطأ أثناء الحصول على معلومات حول «%1$s».</string>
+    <string name="file_job_remount_format">أعد تركيب «%1$s» في وضع القراءة والكتابة</string>
+    <string name="file_job_remount_loading_format">جارٍ إعادة تركيب «%1$s» في وضع القراءة والكتابة…</string>
+    <string name="file_job_remount_success_format">أُعيد تركيب «%1$s» في وضع القراءة والكتابة</string>
     <string name="file_job_action_all">طبّق هذا الإجراء على جميع الملفات</string>
 
     <string name="file_open_apk_message">هذا الملف عبارة عن حزمة تطبيق لـ Android. هل تريد تثبيته أم عرض محتوياته؟</string>
-    <string name="file_open_as_title">افتح كـ …</string>
-    <string name="file_open_as_title_format">افتح ”%1$s“ كـ</string>
+    <string name="file_open_as_title">افتح على أنه…</string>
+    <string name="file_open_as_title_format">افتح «%1$s» على أنه</string>
     <string name="file_open_as_type_text">نص</string>
     <string name="file_open_as_type_image">صورة</string>
     <string name="file_open_as_type_audio">صوت</string>
     <string name="file_open_as_type_video">فيديو</string>
     <string name="file_open_as_type_directory">مجلد</string>
     <string name="file_open_as_type_any">آخر</string>
-    <string name="file_install_apk_from_background_title_format">”%1$s“ جاهز للتثبيت</string>
+    <string name="file_install_apk_from_background_title_format">«%1$s» جاهز للتثبيت</string>
     <string name="file_install_apk_from_background_text">انقر للتثبيت</string>
-    <string name="file_open_from_background_title_format">”%1$s“ جاهز للفتح</string>
+    <string name="file_open_from_background_title_format">«%1$s» جاهز للفتح</string>
     <string name="file_open_from_background_text">انقر للفتح</string>
     <string name="file_name_error_empty">لا يمكن أن يكون اسم الملف فارغًا</string>
     <string name="file_name_error_invalid">اسم الملف غير صالح</string>
     <string name="file_name_error_already_exists">يوجد ملف بهذا الاسم بالفعل</string>
-    <string name="file_replace_message_format">استبدال ”%1$s“؟</string>
-    <string name="file_delete_message_file_format">حذف ”%1$s“؟</string>
-    <string name="file_delete_message_directory_format">حذف المجلد ”%1$s“  ومحتوياته؟</string>
+    <string name="file_replace_message_format">استبدال «%1$s»؟</string>
+    <string name="file_delete_message_file_format">حذف «%1$s»؟</string>
+    <string name="file_delete_message_directory_format">حذف المجلد «%1$s» ومحتوياته؟ ستُحذف أيضًا الملفات المخفية في هذا المجلد.</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="zero">أتريد حذف %1$,d من الملفات؟</item>
         <item quantity="one">أتريد حذف %1$,d من الملفات؟</item>
@@ -334,44 +334,44 @@
         <item quantity="other">أتريد حذف %1$,d من الملفات؟</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="zero">أتريد حذف %1$,d مجلدات ومحتوياتها؟</item>
-        <item quantity="one">أتريد حذف %1$,d مجلدات ومحتوياتها؟</item>
-        <item quantity="two">أتريد حذف %1$,d مجلدات ومحتوياتها؟</item>
-        <item quantity="few">أتريد حذف %1$,d مجلدات ومحتوياتها؟</item>
-        <item quantity="many">أتريد حذف %1$,d مجلدات ومحتوياتها؟</item>
-        <item quantity="other">أتريد حذف %1$,d مجلدات ومحتوياتها؟</item>
+        <item quantity="zero">حذف %1$,d مجلد ومحتوياته؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="one">حذف %1$,d مجلد ومحتوياته؟ ستُحذف أيضًا الملفات المخفية في هذا المجلد.</item>
+        <item quantity="two">حذف مجلدين (%1$,d) ومحتوياتهما؟ ستُحذف أيضًا الملفات المخفية في هذين المجلدين.</item>
+        <item quantity="few">حذف %1$,d مجلدات ومحتوياتها؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="many">حذف %1$,d مجلدًا ومحتوياته؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="other">حذف %1$,d مجلد ومحتوياته؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="zero">أتريد حذف %1$,d عنصر؟</item>
-        <item quantity="one">أتريد حذف %1$,d عنصر؟</item>
-        <item quantity="two">أتريد حذف %1$,d عنصر؟</item>
-        <item quantity="few">أتريد حذف %1$,d عنصر؟</item>
-        <item quantity="many">أتريد حذف %1$,d عنصر؟</item>
-        <item quantity="other">أتريد حذف %1$,d عنصر؟</item>
+        <item quantity="zero">حذف %1$,d عنصر؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="one">حذف %1$,d عنصر؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="two">حذف عنصرين (%1$,d)؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="few">حذف %1$,d عناصر؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="many">حذف %1$,d عنصرًا؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
+        <item quantity="other">حذف %1$,d عنصر؟ ستُحذف أيضًا الملفات المخفية في هذه المجلدات.</item>
     </plurals>
-    <string name="file_create_archive_title">أنشئ أرشيف</string>
+    <string name="file_create_archive_title">أنشئ أرشيفًا</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>
     <string name="file_create_archive_type_7z">.7z</string>
-    <string name="file_create_archive_password">كلمة سر (اختياري)</string>
+    <string name="file_create_archive_password">كلمة المرور (اختيارية)</string>
     <string name="file_add_bookmark_success">أُضيفت إشارة مرجعية</string>
     <string name="file_create_file_title">ملف جديد</string>
     <string name="file_create_directory_title">مجلد جديد</string>
 
     <string name="file_list_title">ملفات</string>
     <plurals name="file_list_title_open_file">
-        <item quantity="zero">حدّد ملف</item>
-        <item quantity="one">حدّد ملف</item>
-        <item quantity="two">حدّد ملفان</item>
+        <item quantity="zero">حدّد ملفات</item>
+        <item quantity="one">حدّد ملفًا</item>
+        <item quantity="two">حدّد ملفين</item>
         <item quantity="few">حدّد ملفات</item>
         <item quantity="many">حدّد ملفات</item>
         <item quantity="other">حدّد ملفات</item>
     </plurals>
     <string name="file_list_title_create_file">احفظ الملف</string>
     <plurals name="file_list_title_open_directory">
-        <item quantity="zero">حدّد مجلد</item>
-        <item quantity="one">حدّد مجلد</item>
-        <item quantity="two">حدّد مجلدان</item>
+        <item quantity="zero">حدّد مجلدات</item>
+        <item quantity="one">حدّد مجلدًا</item>
+        <item quantity="two">حدّد مجلدين</item>
         <item quantity="few">حدّد مجلدات</item>
         <item quantity="many">حدّد مجلدات</item>
         <item quantity="other">حدّد مجلدات</item>
@@ -379,17 +379,17 @@
     <plurals name="file_list_subtitle_directory_count_format">
         <item quantity="zero">%1$,d مجلد</item>
         <item quantity="one">%1$,d مجلد</item>
-        <item quantity="two">%1$,d مجلدان</item>
+        <item quantity="two">مجلدان (%1$,d)</item>
         <item quantity="few">%1$,d مجلدات</item>
-        <item quantity="many">%1$,d مجلد</item>
+        <item quantity="many">%1$,d مجلدًا</item>
         <item quantity="other">%1$,d مجلد</item>
     </plurals>
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="zero">%1$,d ملف</item>
         <item quantity="one">%1$,d ملف</item>
-        <item quantity="two">%1$,d ملفان</item>
+        <item quantity="two">ملفان (%1$,d)</item>
         <item quantity="few">%1$,d ملفات</item>
-        <item quantity="many">%1$,d ملف</item>
+        <item quantity="many">%1$,d ملفًا</item>
         <item quantity="other">%1$,d ملف</item>
     </plurals>
     <string name="file_list_subtitle_separator">,\u0020</string>
@@ -398,7 +398,7 @@
     <string name="file_list_action_view_sort">عرض وترتيب</string>
     <string name="file_list_action_view_list">قائمة</string>
     <string name="file_list_action_view_grid">شبكة</string>
-    <string name="file_list_action_sort_by_name">اسم</string>
+    <string name="file_list_action_sort_by_name">الاسم</string>
     <string name="file_list_action_sort_by_type">نوع</string>
     <string name="file_list_action_sort_by_size">حجم</string>
     <string name="file_list_action_sort_by_last_modified">آخر تعديل</string>
@@ -406,65 +406,65 @@
     <string name="file_list_action_sort_directories_first">المجلدات أولًا</string>
     <string name="file_list_action_view_sort_path_specific">فقط لهذا المجلد</string>
     <string name="file_list_action_new_task">نافذة جديدة</string>
-    <string name="file_list_action_navigate_up">اذهب للأعلى</string>
+    <string name="file_list_action_navigate_up">انتقل إلى المجلد الأعلى</string>
     <string name="file_list_action_navigate_to">اذهب إلى</string>
     <string name="file_list_action_show_hidden_files">أظهر الملفات المخفية</string>
     <string name="file_list_action_copy_path">انسخ المسار</string>
     <string name="file_list_action_open_in_terminal">افتح في الطرفية</string>
     <string name="file_list_action_add_bookmark">أضف إشارة مرجعية</string>
-    <string name="file_list_action_create_shortcut">أنشئ اختصار</string>
+    <string name="file_list_action_create_shortcut">أنشئ اختصارًا</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">افتح في نافذة جديدة</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">تم تحديد %1$,d</string>
     <string name="file_list_create_file_name_hint">اسم الملف</string>
-    <string name="file_list_open_current_directory_format">حدّد ”%1$s“</string>
-    <string name="file_list_paste_move_title_format">ينقل %1$,d</string>
-    <string name="file_list_paste_copy_title_format">ينسخ %1$,d</string>
-    <string name="file_list_paste_extract_title_format">يستخرِج %1$,d</string>
+    <string name="file_list_open_current_directory_format">حدّد «%1$s»</string>
+    <string name="file_list_paste_move_title_format">تم تحديد %1$,d</string>
+    <string name="file_list_paste_copy_title_format">تم تحديد %1$,d</string>
+    <string name="file_list_paste_extract_title_format">جارٍ استخراج %1$,d</string>
     <string name="file_list_paste_action_extract_here">استخرِج هنا</string>
     <string name="file_list_empty">لا توجد ملفات</string>
     <string name="file_list_action_create_file">ملف</string>
     <string name="file_list_action_create_directory">مجلد</string>
 
     <string name="file_item_description_separator">\u0020\u0020\u0020\u0020</string>
-    <string name="file_item_action_open_with">افتح بـ</string>
+    <string name="file_item_action_open_with">افتح باستخدام</string>
     <string name="file_item_action_extract">استخرِج</string>
     <string name="file_item_action_archive">اضغط</string>
     <string name="file_item_action_properties">الخصائص</string>
 
-    <string name="file_properties_title_format">”%1$s“ خصائص</string>
+    <string name="file_properties_title_format">خصائص «%1$s»</string>
     <string name="file_properties_basic">أساسي</string>
     <string name="file_properties_basic_name">الاسم</string>
     <string name="file_properties_basic_type">النوع</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_type_symbolic_link_format">رابط لـ %1$s (%2$s)</string>
-    <string name="file_properties_basic_symbolic_link_target">رابط الهدف</string>
+    <string name="file_properties_basic_symbolic_link_target">وجهة الرابط</string>
     <string name="file_properties_basic_size">الحجم</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">محتويات</string>
     <plurals name="file_properties_basic_contents_format">
         <item quantity="zero">%1$,d عنصر بإجمالي %2$s</item>
         <item quantity="one">%1$,d عنصر بإجمالي %2$s</item>
-        <item quantity="two">%1$,d عنصران بإجمالي %2$s</item>
+        <item quantity="two">عنصران (%1$,d) بإجمالي %2$s</item>
         <item quantity="few">%1$,d عناصر بإجمالي %2$s</item>
-        <item quantity="many">%1$,d عنصر بإجمالي %2$s</item>
+        <item quantity="many">%1$,d عنصرًا بإجمالي %2$s</item>
         <item quantity="other">%1$,d عنصر بإجمالي %2$s</item>
     </plurals>
     <string name="file_properties_basic_last_modification_time">آخر تعديل</string>
-    <string name="file_properties_basic_parent_directory">المجلد الأصلي</string>
+    <string name="file_properties_basic_parent_directory">المجلد الأب</string>
     <string name="file_properties_basic_archive_file">ملف الأرشيف</string>
     <string name="file_properties_basic_archive_entry">مدخل الأرشيف</string>
-    <string name="file_properties_basic_free_space">مساحة فارغة</string>
+    <string name="file_properties_basic_free_space">المساحة المتاحة</string>
     <string name="file_properties_permission">الأذونات</string>
     <string name="file_properties_permission_owner">المالك</string>
     <string name="file_properties_permission_group">المجموعة</string>
     <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
     <string name="file_properties_permission_set_owner_title">غيِّر المالك</string>
     <string name="file_properties_permission_set_group_title">غيِّر المجموعة</string>
-    <string name="file_properties_permission_set_principal_filter_hint">أدخل اسماً أو عنوان ID</string>
+    <string name="file_properties_permission_set_principal_filter_hint">أدخل اسمًا أو معرّفًا</string>
     <string name="file_properties_permission_set_principal_system">النظام</string>
-    <string name="file_properties_permission_mode">الوضع</string>
+    <string name="file_properties_permission_mode">أذونات الوصول</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
-    <string name="file_properties_permission_set_mode_title">غيِّر الوضع</string>
+    <string name="file_properties_permission_set_mode_title">غيّر أذونات الوصول</string>
     <string name="file_properties_permission_set_mode_others">الآخرون</string>
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
         <item>قراءة</item>
@@ -478,20 +478,20 @@
     </string-array>
     <string name="file_properties_permission_set_mode_special">خاص</string>
     <string-array name="file_properties_permission_set_mode_special_mode_bits">
-        <item>عيِّن UID</item>
-        <item>عيِّن GID</item>
-        <item>بت لاصق</item>
+        <item>بت تعيين UID</item>
+        <item>بت تعيين GID</item>
+        <item>البت اللاصق</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">لا تقم بإضافة \"تنفيذ\" للملفات المرفقة</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">لا تضف إذن «التنفيذ» إلى الملفات داخل المجلد</string>
     <string name="file_properties_permission_selinux_context">سياق SELinux</string>
-    <string name="file_properties_permission_set_selinux_context_title">تغيير سياق SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_title">غيّر سياق SELinux</string>
     <string name="file_properties_permission_set_selinux_context_restore">استعِد</string>
-    <string name="file_properties_permission_recursive">طبّق على الملفات المرفقة</string>
+    <string name="file_properties_permission_recursive">طبّق على الملفات داخل المجلد</string>
     <string name="file_properties_image">صورة</string>
     <string name="file_properties_media_dimensions">الأبعاد</string>
     <string name="file_properties_media_dimensions_format">%1$d  \u00d7 %2$d</string>
-    <string name="file_properties_media_date_time">اتخذ</string>
-    <string name="file_properties_media_coordinates">تنسيق</string>
+    <string name="file_properties_media_date_time">تاريخ الالتقاط</string>
+    <string name="file_properties_media_coordinates">الإحداثيات</string>
     <string name="file_properties_media_coordinates_format">%1$.3f، %2$.3f</string>
     <string name="file_properties_media_address">المكان</string>
     <string name="file_properties_image_gps_altitude">الارتفاع</string>
@@ -519,13 +519,13 @@
     <string name="file_properties_audio_year">السنة</string>
     <string name="file_properties_audio_genre">النوع</string>
     <string name="file_properties_media_duration">المدة الزمنية</string>
-    <string name="file_properties_media_bit_rate">معدل البت /البت ريت</string>
+    <string name="file_properties_media_bit_rate">معدل البت</string>
     <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
-    <string name="file_properties_audio_sample_rate">معدل العينة</string>
+    <string name="file_properties_audio_sample_rate">معدل أخذ العينات</string>
     <string name="file_properties_audio_sample_rate_format">%1$d Hz</string>
     <string name="file_properties_video">فيديو</string>
     <string name="file_properties_apk">APK</string>
-    <string name="file_properties_apk_label">اسم</string>
+    <string name="file_properties_apk_label">الاسم</string>
     <string name="file_properties_apk_package_name">اسم الحزمة</string>
     <string name="file_properties_apk_version">الإصدار</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
@@ -536,44 +536,44 @@
     <string name="file_properties_apk_requested_permissions_zero">لا توجد أذونات مطلوبة</string>
     <plurals name="file_properties_apk_requested_permissions_positive_format">
         <item quantity="zero">طُلب %1$,d إذن</item>
-        <item quantity="one">طُلب إذن</item>
-        <item quantity="two">طُلب %1$,d إذنان</item>
-        <item quantity="few">طُلب %1$,d أذونات</item>
-        <item quantity="many">طُلب %1$,d إذن</item>
+        <item quantity="one">طُلب %1$,d إذن</item>
+        <item quantity="two">طُلب إذنان (%1$,d)</item>
+        <item quantity="few">طُلبت %1$,d أذونات</item>
+        <item quantity="many">طُلب %1$,d إذنًا</item>
         <item quantity="other">طُلب %1$,d إذن</item>
     </plurals>
     <string name="file_properties_apk_signature_digests">التوقيعات</string>
     <string name="file_properties_apk_signature_digests_empty">لا توجد توقيعات صالحة</string>
     <string name="file_properties_apk_past_signature_digests">التوقيعات القديمة</string>
-    <string name="file_properties_checksum">مجاميع الإختبارية</string>
-    <string name="file_properties_checksum_compare">مقارنة</string>
-    <string name="file_properties_checksum_compare_placeholder">أي مجموع الاختباري</string>
-    <string name="file_properties_checksum_compare_match_format">تطابقات %1$s المجموع الاختباري</string>
-    <string name="file_properties_checksum_compare_prefix_match_format">تطابقات بادئة %1$s المجموع الاختباري</string>
-    <string name="file_properties_checksum_compare_no_match">لم يُعثر على المجموع الاختباري المطابق</string>
+    <string name="file_properties_checksum">المجاميع الاختبارية</string>
+    <string name="file_properties_checksum_compare">قارن</string>
+    <string name="file_properties_checksum_compare_placeholder">أي مجموع اختباري</string>
+    <string name="file_properties_checksum_compare_match_format">يطابق المجموع الاختباري %1$s</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">يطابق بداية المجموع الاختباري %1$s</string>
+    <string name="file_properties_checksum_compare_no_match">لم يُعثر على مجموع اختباري مطابق</string>
     <string name="storage_file_system_root_title">الجذر</string>
-    <string name="storage_list_title">وحدة تخزين</string>
+    <string name="storage_list_title">وحدة التخزين</string>
     <string name="storage_list_empty">لا توجد وحدة تخزين</string>
     <string name="storage_add_storage_title">أضف وحدة تخزين</string>
     <string name="storage_add_storage_document_tree">وحدة التخزين الخارجية</string>
-    <string name="storage_add_storage_ftp_server">خادم FTP </string>
-    <string name="storage_add_storage_sftp_server">خادم SFTP </string>
+    <string name="storage_add_storage_ftp_server">خادم FTP</string>
+    <string name="storage_add_storage_sftp_server">خادم SFTP</string>
     <string name="storage_add_storage_smb_server">خادم SMB</string>
     <string name="storage_add_storage_webdav_server">خادم WebDAV</string>
-    <string name="storage_edit_device_storage_title">حرّر وحدة تخزين الجهاز</string>
+    <string name="storage_edit_device_storage_title">عدّل وحدة تخزين الجهاز</string>
     <string name="storage_edit_device_storage_name">الاسم</string>
     <string name="storage_edit_device_storage_path">المسار</string>
     <string name="storage_add_external_storage_shortcut_title">أضف اختصار التخزين الخارجي</string>
-    <string name="storage_edit_external_storage_shortcut_title">حرّر اختصار التخزين الخارجي</string>
-    <string name="storage_edit_external_storage_shortcut_root_id">حجم التخزين</string>
-    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">أدخل حجم التخزين</string>
+    <string name="storage_edit_external_storage_shortcut_title">عدّل اختصار التخزين الخارجي</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">وحدة التخزين</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">أدخل وحدة تخزين</string>
     <string name="storage_edit_external_storage_shortcut_path">المسار</string>
     <string name="storage_add_document_tree_title">أضف وحدة تخزين خارجية</string>
-    <string name="storage_edit_document_tree_title">حرّر وحدة التخزين الخارجية</string>
+    <string name="storage_edit_document_tree_title">عدّل وحدة التخزين الخارجية</string>
     <string name="storage_edit_document_tree_name">الاسم</string>
     <string name="storage_edit_document_tree_uri">URI</string>
     <string name="storage_edit_document_tree_path">المسار</string>
-    <string name="storage_edit_ftp_server_title_edit">حرّر خادم FTP</string>
+    <string name="storage_edit_ftp_server_title_edit">عدّل خادم FTP</string>
     <string name="storage_edit_ftp_server_title_add">أضف خادم FTP</string>
     <string name="storage_edit_ftp_server_host">اسم المضيف</string>
     <string name="storage_edit_ftp_server_host_error_empty">أدخل اسم مضيف</string>
@@ -585,24 +585,24 @@
     <string name="storage_edit_ftp_server_name">الاسم</string>
     <string name="storage_edit_ftp_server_name_placeholder">استخدم اسم المضيف</string>
     <string name="storage_edit_ftp_server_protocol">بروتوكول</string>
-    <string name="storage_edit_ftp_server_authentication_type">الاستيثاق</string>
+    <string name="storage_edit_ftp_server_authentication_type">المصادقة</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
-        <item>كلمة السر</item>
-        <item>مجهول</item>
+        <item>كلمة المرور</item>
+        <item>مجهول الهوية</item>
     </string-array>
     <string name="storage_edit_ftp_server_username">اسم المستخدم</string>
     <string name="storage_edit_ftp_server_username_error_empty">أدخل اسم مستخدم</string>
-    <string name="storage_edit_ftp_server_password">كلمة السر</string>
+    <string name="storage_edit_ftp_server_password">كلمة المرور</string>
     <string name="storage_edit_ftp_server_mode">الوضع</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
         <item>نشط</item>
-        <item>غير نشط</item>
+        <item>سلبي</item>
     </string-array>
-    <string name="storage_edit_ftp_server_encoding">ترميز</string>
+    <string name="storage_edit_ftp_server_encoding">الترميز</string>
     <string name="storage_edit_ftp_server_connect_and_add">اتصل وأضف</string>
     <string name="storage_edit_ftp_server_add">أضف</string>
-    <string name="storage_edit_sftp_server_title_edit">حرّر خادم SFTP </string>
-    <string name="storage_edit_sftp_server_title_add">أضف خادم SFTP </string>
+    <string name="storage_edit_sftp_server_title_edit">عدّل خادم SFTP</string>
+    <string name="storage_edit_sftp_server_title_add">أضف خادم SFTP</string>
     <string name="storage_edit_sftp_server_host">اسم المضيف</string>
     <string name="storage_edit_sftp_server_host_error_empty">أدخل اسم مضيف</string>
     <string name="storage_edit_sftp_server_host_error_invalid">اسم مضيف غير صالح</string>
@@ -612,115 +612,115 @@
     <string name="storage_edit_sftp_server_path_placeholder">يمكن تركه فارغًا</string>
     <string name="storage_edit_sftp_server_name">الاسم</string>
     <string name="storage_edit_sftp_server_name_placeholder">استخدم اسم المضيف</string>
-    <string name="storage_edit_sftp_server_authentication_type">الاستيثاق</string>
+    <string name="storage_edit_sftp_server_authentication_type">المصادقة</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
-        <item>كلمة السر</item>
+        <item>كلمة المرور</item>
         <item>مفتاح عام</item>
     </string-array>
     <string name="storage_edit_sftp_server_username">اسم المستخدم</string>
     <string name="storage_edit_sftp_server_username_error_empty">أدخل اسم مستخدم</string>
-    <string name="storage_edit_sftp_server_password">كلمة السر</string>
+    <string name="storage_edit_sftp_server_password">كلمة المرور</string>
     <string name="storage_edit_sftp_server_private_key">مفتاح خاص</string>
-    <string name="storage_edit_sftp_server_private_key_open_file">افتح ملف</string>
-    <string name="storage_edit_sftp_server_private_key_error_empty">أدخل مفتاح خاص</string>
+    <string name="storage_edit_sftp_server_private_key_open_file">افتح ملفًا</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">أدخل مفتاحًا خاصًا</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">المفتاح الخاص غير صحيح</string>
-    <string name="storage_edit_sftp_server_private_key_password">كلمة سر المفتاح الخاص</string>
+    <string name="storage_edit_sftp_server_private_key_password">كلمة مرور المفتاح الخاص</string>
     <string name="storage_edit_sftp_server_private_key_password_placeholder">يمكن تركه فارغًا</string>
-    <string name="storage_edit_sftp_server_private_key_password_error_invalid">كلمة سر المفتاح الخاص غير صالحة</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">كلمة مرور المفتاح الخاص غير صالحة</string>
     <string name="storage_edit_sftp_server_connect_and_add">اتصل وأضف</string>
     <string name="storage_edit_sftp_server_add">أضف</string>
-    <string name="storage_add_lan_smb_server_loading">يبحث عن خوادم SMB…</string>
+    <string name="storage_add_lan_smb_server_loading">جارٍ البحث عن خوادم SMB…</string>
     <string name="storage_add_lan_smb_server_add">أضف يدويًا</string>
-    <string name="storage_edit_smb_server_title_edit">حرّر خادم SMB</string>
+    <string name="storage_edit_smb_server_title_edit">عدّل خادم SMB</string>
     <string name="storage_edit_smb_server_title_add">أضف خادم SMB</string>
     <string name="storage_edit_smb_server_host">اسم المضيف</string>
     <string name="storage_edit_smb_server_host_error_empty">أدخل اسم مضيف</string>
     <string name="storage_edit_smb_server_host_error_invalid">اسم مضيف غير صالح</string>
-    <string name="storage_edit_smb_server_port">منفذ</string>
+    <string name="storage_edit_smb_server_port">المنفذ</string>
     <string name="storage_edit_smb_server_port_error_invalid">منفذ غير صالح</string>
-    <string name="storage_edit_smb_server_path">مسار</string>
+    <string name="storage_edit_smb_server_path">المسار</string>
     <string name="storage_edit_smb_server_path_placeholder">يمكن تركه فارغًا</string>
     <string name="storage_edit_smb_server_name">الاسم</string>
     <string name="storage_edit_smb_server_name_placeholder">استخدم اسم المضيف</string>
-    <string name="storage_edit_smb_server_authentication_type">الاستيثاق</string>
+    <string name="storage_edit_smb_server_authentication_type">المصادقة</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
-        <item>كلمة السر</item>
+        <item>كلمة المرور</item>
         <item>ضيف</item>
-        <item>مجهول</item>
+        <item>مجهول الهوية</item>
     </string-array>
     <string name="storage_edit_smb_server_username">اسم المستخدم</string>
     <string name="storage_edit_smb_server_username_error_empty">أدخل اسم مستخدم</string>
-    <string name="storage_edit_smb_server_password">كلمة السر</string>
+    <string name="storage_edit_smb_server_password">كلمة المرور</string>
     <string name="storage_edit_smb_server_domain">النطاق</string>
     <string name="storage_edit_smb_server_connect_and_add">اتصل وأضف</string>
     <string name="storage_edit_smb_server_add">أضف</string>
-    <string name="storage_edit_webdav_server_title_edit">حرّر خادم WebDAV</string>
+    <string name="storage_edit_webdav_server_title_edit">عدّل خادم WebDAV</string>
     <string name="storage_edit_webdav_server_title_add">أضف خادم WebDAV</string>
     <string name="storage_edit_webdav_server_host">اسم المضيف</string>
     <string name="storage_edit_webdav_server_host_error_empty">أدخل اسم المضيف</string>
     <string name="storage_edit_webdav_server_host_error_invalid">اسم مضيف غير صالح</string>
-    <string name="storage_edit_webdav_server_port">منفذ</string>
+    <string name="storage_edit_webdav_server_port">المنفذ</string>
     <string name="storage_edit_webdav_server_port_error_invalid">منفذ غير صالح</string>
     <string name="storage_edit_webdav_server_path">المسار</string>
     <string name="storage_edit_webdav_server_path_placeholder">يمكن تركه فارغًا</string>
     <string name="storage_edit_webdav_server_name">الاسم</string>
     <string name="storage_edit_webdav_server_name_placeholder">استخدم اسم المضيف</string>
     <string name="storage_edit_webdav_server_protocol">بروتوكول</string>
-    <string name="storage_edit_webdav_server_authentication_type">الاستيثاق</string>
+    <string name="storage_edit_webdav_server_authentication_type">المصادقة</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
-        <item>كلمة السر</item>
+        <item>كلمة المرور</item>
         <item>رمز الوصول</item>
-        <item>لا شيء</item>
+        <item>بلا مصادقة</item>
     </string-array>
     <string name="storage_edit_webdav_server_username">اسم المستخدم</string>
     <string name="storage_edit_webdav_server_username_error_empty">أدخل اسم المستخدم</string>
-    <string name="storage_edit_webdav_server_password">كلمة السر</string>
+    <string name="storage_edit_webdav_server_password">كلمة المرور</string>
     <string name="storage_edit_webdav_server_access_token">رمز الوصول</string>
     <string name="storage_edit_webdav_server_access_token_error_empty">أدخل رمز الوصول</string>
     <string name="storage_edit_webdav_server_connect_and_add">اتصل وأضف</string>
     <string name="storage_edit_webdav_server_add">أضف</string>
 
-    <string name="navigation_storage_subtitle_format">%1$s خالي من %2$s</string>
+    <string name="navigation_storage_subtitle_format">%1$s متاح من أصل %2$s</string>
     <string name="navigation_add_storage">أضف وحدة تخزين…</string>
-    <string name="navigation_standard_directory_alarms">المنبه</string>
-    <string name="navigation_standard_directory_dcim">الكاميرا</string>
+    <string name="navigation_standard_directory_alarms">المنبّهات</string>
+    <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">المستندات</string>
     <string name="navigation_standard_directory_downloads">التنزيلات</string>
     <string name="navigation_standard_directory_movies">الأفلام</string>
     <string name="navigation_standard_directory_music">الموسيقى</string>
     <string name="navigation_standard_directory_notifications">الإشعارات</string>
     <string name="navigation_standard_directory_pictures">الصور</string>
-    <string name="navigation_standard_directory_podcasts">المدونة الصوتية /بودكاست</string>
+    <string name="navigation_standard_directory_podcasts">البودكاست</string>
     <string name="navigation_standard_directory_ringtones">النغمات</string>
     <string name="navigation_standard_directory_qq">QQ</string>
     <string name="navigation_standard_directory_tim">TIM</string>
     <string name="navigation_standard_directory_wechat">WeChat</string>
-    <string name="navigation_edit_bookmark_directory_title">مجلد الإشارات المرجعية</string>
+    <string name="navigation_edit_bookmark_directory_title">المجلد المضاف إلى الإشارات المرجعية</string>
     <string name="navigation_edit_bookmark_directory_name">الاسم</string>
     <string name="navigation_edit_bookmark_directory_path">المسار</string>
     <string name="archive_viewer_title">عارض الأرشيف</string>
     <string name="image_viewer_title">عارض الصور</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
-    <string name="save_as_title">احفظ كـ</string>
+    <string name="save_as_title">احفظ باسم</string>
     <string name="save_as_error">خطأ أثناء حفظ الملف</string>
-    <string name="save_as_success_format">حُفظ ”%1$s“ إلى ”%2$s“</string>
+    <string name="save_as_success_format">حُفظ «%1$s» في «%2$s»</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">حُفظ</string>
-    <string name="text_editor_reload_message">أمتأكد أنك تريد إعادة التحميل؟ ستفقد التغييرات غير المحفوظة على هذا المستند.</string>
-    <string name="text_editor_encoding">ترميز</string>
-    <string name="text_editor_close_message">أمتأكد أنك تريد تجاهل التغييرات غير المحفوظة في هذا المستند؟</string>
+    <string name="text_editor_reload_message">هل تريد إعادة التحميل حقًا؟ ستفقد التغييرات غير المحفوظة في هذا المستند.</string>
+    <string name="text_editor_encoding">الترميز</string>
+    <string name="text_editor_close_message">هل تريد تجاهل التغييرات غير المحفوظة في هذا المستند حقًا؟</string>
 
-    <string name="ftp_server_title">خادم FTP </string>
+    <string name="ftp_server_title">خادم FTP</string>
     <string name="ftp_server_unencrypted_warning">النقل غير مشفّر. استخدم الخادم في الشبكات الموثوقة فقط وأوقف تشغيله بعد الاستخدام.</string>
     <string name="ftp_server_state_title">الحالة</string>
-    <string name="ftp_server_state_summary_starting">يبدء…</string>
+    <string name="ftp_server_state_summary_starting">جارٍ بدء التشغيل…</string>
     <string name="ftp_server_state_summary_running">قيد التشغيل</string>
-    <string name="ftp_server_state_summary_stopping">جارِ الإيقاف…</string>
+    <string name="ftp_server_state_summary_stopping">جارٍ الإيقاف…</string>
     <string name="ftp_server_state_summary_stopped">لم يبدأ</string>
     <string name="ftp_server_url_title">الرابط</string>
     <string name="ftp_server_url_summary_no_local_inet_address">عنوان IP المحلي غير معروف</string>
     <string name="ftp_server_url_menu_copy_url">انسخ الرابط</string>
-    <string name="ftp_server_url_menu_copy_password">انسخ كلمة السر</string>
+    <string name="ftp_server_url_menu_copy_password">انسخ كلمة المرور</string>
     <string name="ftp_server_add_tile_title">أضف إلى الإعدادات السريعة</string>
     <string name="ftp_server_add_tile_result_added">أُضيف ”خادم FTP“ للإعدادات السريعة</string>
     <string name="ftp_server_add_tile_result_already_added">أُضيف \"خادم FTP\" بالفعل إلى الإعدادات السريعة</string>
@@ -728,70 +728,70 @@
     <string name="ftp_server_configuration_title">التهيئة</string>
     <string name="ftp_server_anonymous_login_title">تسجيل دخول مجهول</string>
     <string name="ftp_server_username_title">اسم المستخدم</string>
-    <string name="ftp_server_password_title">كلمة السر</string>
-    <string name="ftp_server_port_title">منفذ</string>
-    <string name="ftp_server_home_directory_title">المجلد الرئيسي</string>
+    <string name="ftp_server_password_title">كلمة المرور</string>
+    <string name="ftp_server_port_title">المنفذ</string>
+    <string name="ftp_server_home_directory_title">المجلد الجذر</string>
     <string name="ftp_server_writable_title">اسمح بالكتابة</string>
     <string name="settings_title">الإعدادات</string>
     <string name="settings_interface_title">واجهة المستخدم</string>
-    <string name="settings_locale_title">لغة</string>
+    <string name="settings_locale_title">اللغة</string>
     <string name="settings_theme_color_title">لون السمة</string>
-    <string name="settings_theme_color_summary">اللون الذي يظهر بشكل متكرر في التطبيق</string>
-    <string name="settings_material_design_3_title">تصميم ماتيريال 3</string>
+    <string name="settings_theme_color_summary">اللون الأكثر ظهورًا في التطبيق</string>
+    <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">الوضع الليلي</string>
     <string-array name="settings_night_mode_entries">
         <item>اتبع النظام</item>
-        <item>أوقِف</item>
-        <item>شغّل</item>
-        <item>يعتمد على الوقت</item>
-        <item>يعتمد على وضع توفير الطاقة</item>
+        <item>إيقاف</item>
+        <item>تشغيل</item>
+        <item>حسب الوقت</item>
+        <item>حسب وضع توفير الطاقة</item>
     </string-array>
     <string name="settings_black_night_mode">الوضع الليلي الأسود</string>
     <string name="settings_file_list_animation_title">التأثيرات المتحركة لقائمة الملفات</string>
-    <string name="settings_file_name_ellipsize_title">عرض اسم ملف طويل</string>
+    <string name="settings_file_name_ellipsize_title">عرض أسماء الملفات الطويلة</string>
     <string-array name="settings_file_name_ellipsize_entries">
-        <item>قلل من البداية</item>
-        <item>قلل من المنتصف</item>
-        <item>قلل من النهاية</item>
-        <item>شاشة اسمية</item>
+        <item>اختصر البداية بعلامة الحذف</item>
+        <item>اختصر الوسط بعلامة الحذف</item>
+        <item>اختصر النهاية بعلامة الحذف</item>
+        <item>مرّر الاسم أفقيًا</item>
     </string-array>
     <string name="settings_behavior_title">السلوك</string>
-    <string name="settings_default_directory_title">المجلد الإفتراضى</string>
+    <string name="settings_default_directory_title">المجلد الافتراضي</string>
     <string name="settings_standard_directories_title">المجلدات الأساسية</string>
     <string name="settings_standard_directories_summary_empty">لم يتم تفعيل المجلدات الأساسية</string>
     <string name="settings_bookmark_directory_screenshots">لقطات الشاشة</string>
-    <string name="settings_bookmark_directories_title">مجلدات الإشارات المرجعية</string>
-    <string name="settings_bookmark_directories_summary_empty">لا توجد مجلدات الإشارات المرجعية</string>
-    <string name="settings_root_strategy_title">وضع الجذر</string>
+    <string name="settings_bookmark_directories_title">المجلدات المضافة إلى الإشارات المرجعية</string>
+    <string name="settings_bookmark_directories_summary_empty">لا توجد مجلدات مضافة إلى الإشارات المرجعية</string>
+    <string name="settings_root_strategy_title">وضع الوصول بصلاحيات الجذر</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="zero">لديك %1$,d عملية ملف قيد التشغيل وقد يؤدي تغيير وضع الجذر الآن إلى حدوث خطأ غير متوقع. أمتأكد أنك تريد تغييره الآن؟</item>
-        <item quantity="one">لديك %1$,d عملية ملف قيد التشغيل وقد يؤدي تغيير وضع الجذر الآن إلى حدوث خطأ غير متوقع. أمتأكد أنك تريد تغييره الآن؟</item>
-        <item quantity="two">لديك %1$,d عمليتان ملف قيد التشغيل وقد يؤدي تغيير وضع الجذر الآن إلى حدوث خطأ غير متوقع. أمتأكد أنك تريد تغييره الآن؟</item>
-        <item quantity="few">لديك %1$,d عمليات ملف قيد التشغيل وقد يؤدي تغيير وضع الجذر الآن إلى حدوث خطأ غير متوقع. أمتأكد أنك تريد تغييره الآن؟</item>
-        <item quantity="many">لديك %1$,d عملية ملف قيد التشغيل وقد يؤدي تغيير وضع الجذر الآن إلى حدوث خطأ غير متوقع. أمتأكد أنك تريد تغييره الآن؟</item>
-        <item quantity="other">لديك %1$,d عملية ملف قيد التشغيل وقد يؤدي تغيير وضع الجذر الآن إلى حدوث خطأ غير متوقع. أمتأكد أنك تريد تغييره الآن؟</item>
+        <item quantity="zero">لديك %1$,d عملية جارية على الملفات. قد يؤدي تغيير وضع الوصول بصلاحيات الجذر الآن إلى خطأ غير متوقع. هل تريد تغييره الآن حقًا؟</item>
+        <item quantity="one">لديك عملية واحدة جارية على الملفات (%1$,d). قد يؤدي تغيير وضع الوصول بصلاحيات الجذر الآن إلى خطأ غير متوقع. هل تريد تغييره الآن حقًا؟</item>
+        <item quantity="two">لديك عمليتان جاريتان على الملفات (%1$,d). قد يؤدي تغيير وضع الوصول بصلاحيات الجذر الآن إلى خطأ غير متوقع. هل تريد تغييره الآن حقًا؟</item>
+        <item quantity="few">لديك %1$,d عمليات جارية على الملفات. قد يؤدي تغيير وضع الوصول بصلاحيات الجذر الآن إلى خطأ غير متوقع. هل تريد تغييره الآن حقًا؟</item>
+        <item quantity="many">لديك %1$,d عملية جارية على الملفات. قد يؤدي تغيير وضع الوصول بصلاحيات الجذر الآن إلى خطأ غير متوقع. هل تريد تغييره الآن حقًا؟</item>
+        <item quantity="other">لديك %1$,d عملية جارية على الملفات. قد يؤدي تغيير وضع الوصول بصلاحيات الجذر الآن إلى خطأ غير متوقع. هل تريد تغييره الآن حقًا؟</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
         <item>الوصول العادي فقط</item>
         <item>تلقائي</item>
-        <item>الجذر فقط</item>
+        <item>الوصول بصلاحيات الجذر فقط</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">أرشيف اسم ملف الترميز</string>
+    <string name="settings_archive_file_name_encoding_title">ترميز أسماء الملفات في الأرشيف</string>
     <string name="settings_open_apk_default_action_title">افتح حزمة Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>ثبِّت</item>
         <item>اعرض المحتويات</item>
-        <item>اسأل ماذا تفعل</item>
+        <item>اسأل عن الإجراء المطلوب</item>
     </string-array>
-    <string name="settings_read_remote_files_for_thumbnail_title">قراءة الملفات البعيدة للصور المصغرة</string>
+    <string name="settings_read_remote_files_for_thumbnail_title">قراءة الملفات البعيدة لإنشاء الصور المصغّرة</string>
 
     <string name="about_title">حول</string>
     <string name="about_version_title">الإصدار</string>
     <string name="about_github_title">اعرض على GitHub</string>
     <string name="about_licenses_title">التراخيص</string>
-    <string name="about_privacy_policy_title">سياسة الخصوصة</string>
-    <string name="about_author_title">المؤلف</string>
-    <string name="about_author_name_title">هاي تشانغ Hai Zhang</string>
-    <string name="about_author_github_title">تابعني على GitHub</string>
-    <string name="about_author_twitter_title">متابعة على Twitter</string>
+    <string name="about_privacy_policy_title">سياسة الخصوصية</string>
+    <string name="about_author_title">يستند إلى Material Files من تطوير</string>
+    <string name="about_author_name_title">Hai Zhang</string>
+    <string name="about_author_github_title">تابعه على GitHub</string>
+    <string name="about_author_twitter_title">تابعه على Twitter</string>
 </resources>

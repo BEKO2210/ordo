@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="zero">%1$d ملف · %2$s</item>
+        <item quantity="one">%1$d ملف · %2$s</item>
+        <item quantity="two">ملفان (%1$d) · %2$s</item>
+        <item quantity="few">%1$d ملفات · %2$s</item>
+        <item quantity="many">%1$d ملفًا · %2$s</item>
+        <item quantity="other">%1$d ملف · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="zero">اعرض كل الملفات (%1$d)</item>
+        <item quantity="one">اعرض الملف الوحيد (%1$d)</item>
+        <item quantity="two">اعرض كلا الملفين (%1$d)</item>
+        <item quantity="few">اعرض كل الملفات الـ %1$d</item>
+        <item quantity="many">اعرض كل الملفات الـ %1$d</item>
+        <item quantity="other">اعرض كل الملفات الـ %1$d</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="zero">الملفات المتأثرة (%1$d)</item>
+        <item quantity="one">الملف المتأثر (%1$d)</item>
+        <item quantity="two">الملفان المتأثران (%1$d)</item>
+        <item quantity="few">الملفات المتأثرة (%1$d)</item>
+        <item quantity="many">الملفات المتأثرة (%1$d)</item>
+        <item quantity="other">الملفات المتأثرة (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="zero">أقدم من %d يوم</item>
+        <item quantity="one">أقدم من %d يوم</item>
+        <item quantity="two">أقدم من يومين (%d)</item>
+        <item quantity="few">أقدم من %d أيام</item>
+        <item quantity="many">أقدم من %d يومًا</item>
+        <item quantity="other">أقدم من %d يوم</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="zero">أقدم من %d أسبوع</item>
+        <item quantity="one">أقدم من %d أسبوع</item>
+        <item quantity="two">أقدم من أسبوعين (%d)</item>
+        <item quantity="few">أقدم من %d أسابيع</item>
+        <item quantity="many">أقدم من %d أسبوعًا</item>
+        <item quantity="other">أقدم من %d أسبوع</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="zero">أقدم من %d شهر</item>
+        <item quantity="one">أقدم من %d شهر</item>
+        <item quantity="two">أقدم من شهرين (%d)</item>
+        <item quantity="few">أقدم من %d أشهر</item>
+        <item quantity="many">أقدم من %d شهرًا</item>
+        <item quantity="other">أقدم من %d شهر</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="zero">أقدم من %d سنة</item>
+        <item quantity="one">أقدم من %d سنة</item>
+        <item quantity="two">أقدم من سنتين (%d)</item>
+        <item quantity="few">أقدم من %d سنوات</item>
+        <item quantity="many">أقدم من %d سنة</item>
+        <item quantity="other">أقدم من %d سنة</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="zero">هل تريد حقًا نقل %d ملف إلى المهملات؟</item>
+        <item quantity="one">هل تريد حقًا نقل %d ملف إلى المهملات؟</item>
+        <item quantity="two">هل تريد حقًا نقل الملفين (%d) إلى المهملات؟</item>
+        <item quantity="few">هل تريد حقًا نقل %d ملفات إلى المهملات؟</item>
+        <item quantity="many">هل تريد حقًا نقل %d ملفًا إلى المهملات؟</item>
+        <item quantity="other">هل تريد حقًا نقل %d ملف إلى المهملات؟</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="zero">تم نقل %d ملف</item>
+        <item quantity="one">تم نقل %d ملف</item>
+        <item quantity="two">تم نقل ملفين (%d)</item>
+        <item quantity="few">تم نقل %d ملفات</item>
+        <item quantity="many">تم نقل %d ملفًا</item>
+        <item quantity="other">تم نقل %d ملف</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="zero">تم نسخ %d ملف</item>
+        <item quantity="one">تم نسخ %d ملف</item>
+        <item quantity="two">تم نسخ ملفين (%d)</item>
+        <item quantity="few">تم نسخ %d ملفات</item>
+        <item quantity="many">تم نسخ %d ملفًا</item>
+        <item quantity="other">تم نسخ %d ملف</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="zero">تم نقل %d ملف إلى المهملات</item>
+        <item quantity="one">تم نقل %d ملف إلى المهملات</item>
+        <item quantity="two">تم نقل ملفين (%d) إلى المهملات</item>
+        <item quantity="few">تم نقل %d ملفات إلى المهملات</item>
+        <item quantity="many">تم نقل %d ملفًا إلى المهملات</item>
+        <item quantity="other">تم نقل %d ملف إلى المهملات</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="zero">تم ترتيب %d ملف</item>
+        <item quantity="one">تم ترتيب %d ملف</item>
+        <item quantity="two">تم ترتيب ملفين (%d)</item>
+        <item quantity="few">تم ترتيب %d ملفات</item>
+        <item quantity="many">تم ترتيب %d ملفًا</item>
+        <item quantity="other">تم ترتيب %d ملف</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="zero">%d د</item>
+        <item quantity="one">%d د</item>
+        <item quantity="two">%d د</item>
+        <item quantity="few">%d د</item>
+        <item quantity="many">%d د</item>
+        <item quantity="other">%d د</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="zero">%d ث</item>
+        <item quantity="one">%d ث</item>
+        <item quantity="two">%d ث</item>
+        <item quantity="few">%d ث</item>
+        <item quantity="many">%d ث</item>
+        <item quantity="other">%d ث</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="zero">تم تخطّي %d ملف</item>
+        <item quantity="one">تم تخطّي %d ملف</item>
+        <item quantity="two">تم تخطّي ملفين (%d)</item>
+        <item quantity="few">تم تخطّي %d ملفات</item>
+        <item quantity="many">تم تخطّي %d ملفًا</item>
+        <item quantity="other">تم تخطّي %d ملف</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="zero">تمت إعادة %d ملف</item>
+        <item quantity="one">تمت إعادة %d ملف</item>
+        <item quantity="two">تمت إعادة ملفين (%d)</item>
+        <item quantity="few">تمت إعادة %d ملفات</item>
+        <item quantity="many">تمت إعادة %d ملفًا</item>
+        <item quantity="other">تمت إعادة %d ملف</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="zero">خلال آخر %d يوم</item>
+        <item quantity="one">منذ أمس</item>
+        <item quantity="two">خلال آخر يومين (%d)</item>
+        <item quantity="few">خلال آخر %d أيام</item>
+        <item quantity="many">خلال آخر %d يومًا</item>
+        <item quantity="other">خلال آخر %d يوم</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="zero">خلال آخر %d أسبوع</item>
+        <item quantity="one">خلال الأسبوع الماضي</item>
+        <item quantity="two">خلال آخر أسبوعين (%d)</item>
+        <item quantity="few">خلال آخر %d أسابيع</item>
+        <item quantity="many">خلال آخر %d أسبوعًا</item>
+        <item quantity="other">خلال آخر %d أسبوع</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="zero">خلال آخر %d شهر</item>
+        <item quantity="one">خلال الشهر الماضي</item>
+        <item quantity="two">خلال آخر شهرين (%d)</item>
+        <item quantity="few">خلال آخر %d أشهر</item>
+        <item quantity="many">خلال آخر %d شهرًا</item>
+        <item quantity="other">خلال آخر %d شهر</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="zero">خلال آخر %d سنة</item>
+        <item quantity="one">خلال السنة الماضية</item>
+        <item quantity="two">خلال آخر سنتين (%d)</item>
+        <item quantity="few">خلال آخر %d سنوات</item>
+        <item quantity="many">خلال آخر %d سنة</item>
+        <item quantity="other">خلال آخر %d سنة</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="zero">أقدم من %d يوم</item>
+        <item quantity="one">أقدم من %d يوم</item>
+        <item quantity="two">أقدم من يومين (%d)</item>
+        <item quantity="few">أقدم من %d أيام</item>
+        <item quantity="many">أقدم من %d يومًا</item>
+        <item quantity="other">أقدم من %d يوم</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="zero">أقدم من %d أسبوع</item>
+        <item quantity="one">أقدم من %d أسبوع</item>
+        <item quantity="two">أقدم من أسبوعين (%d)</item>
+        <item quantity="few">أقدم من %d أسابيع</item>
+        <item quantity="many">أقدم من %d أسبوعًا</item>
+        <item quantity="other">أقدم من %d أسبوع</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="zero">أقدم من %d شهر</item>
+        <item quantity="one">أقدم من %d شهر</item>
+        <item quantity="two">أقدم من شهرين (%d)</item>
+        <item quantity="few">أقدم من %d أشهر</item>
+        <item quantity="many">أقدم من %d شهرًا</item>
+        <item quantity="other">أقدم من %d شهر</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="zero">أقدم من %d سنة</item>
+        <item quantity="one">أقدم من %d سنة</item>
+        <item quantity="two">أقدم من سنتين (%d)</item>
+        <item quantity="few">أقدم من %d سنوات</item>
+        <item quantity="many">أقدم من %d سنة</item>
+        <item quantity="other">أقدم من %d سنة</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="zero">أول %d ملف</item>
+        <item quantity="one">الملف الأول</item>
+        <item quantity="two">أول %d من الملفات</item>
+        <item quantity="few">أول %d ملفات</item>
+        <item quantity="many">أول %d ملفًا</item>
+        <item quantity="other">أول %d ملف</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="zero">تغيّرت خلال آخر %d يوم</item>
+        <item quantity="one">تغيّرت خلال آخر %d يوم</item>
+        <item quantity="two">تغيّرت خلال آخر يومين (%d)</item>
+        <item quantity="few">تغيّرت خلال آخر %d أيام</item>
+        <item quantity="many">تغيّرت خلال آخر %d يومًا</item>
+        <item quantity="other">تغيّرت خلال آخر %d يوم</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="zero">تغيّرت خلال آخر %d أسبوع</item>
+        <item quantity="one">تغيّرت خلال آخر %d أسبوع</item>
+        <item quantity="two">تغيّرت خلال آخر أسبوعين (%d)</item>
+        <item quantity="few">تغيّرت خلال آخر %d أسابيع</item>
+        <item quantity="many">تغيّرت خلال آخر %d أسبوعًا</item>
+        <item quantity="other">تغيّرت خلال آخر %d أسبوع</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="zero">تغيّرت خلال آخر %d شهر</item>
+        <item quantity="one">تغيّرت خلال آخر %d شهر</item>
+        <item quantity="two">تغيّرت خلال آخر شهرين (%d)</item>
+        <item quantity="few">تغيّرت خلال آخر %d أشهر</item>
+        <item quantity="many">تغيّرت خلال آخر %d شهرًا</item>
+        <item quantity="other">تغيّرت خلال آخر %d شهر</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="zero">تغيّرت خلال آخر %d سنة</item>
+        <item quantity="one">تغيّرت خلال آخر %d سنة</item>
+        <item quantity="two">تغيّرت خلال آخر سنتين (%d)</item>
+        <item quantity="few">تغيّرت خلال آخر %d سنوات</item>
+        <item quantity="many">تغيّرت خلال آخر %d سنة</item>
+        <item quantity="other">تغيّرت خلال آخر %d سنة</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="zero">أكبر %d ملف فقط</item>
+        <item quantity="one">أكبر %d ملف فقط</item>
+        <item quantity="two">أكبر %d من الملفات فقط</item>
+        <item quantity="few">أكبر %d ملفات فقط</item>
+        <item quantity="many">أكبر %d ملفًا فقط</item>
+        <item quantity="other">أكبر %d ملف فقط</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="zero">أقدم %d ملف فقط</item>
+        <item quantity="one">أقدم %d ملف فقط</item>
+        <item quantity="two">أقدم %d من الملفات فقط</item>
+        <item quantity="few">أقدم %d ملفات فقط</item>
+        <item quantity="many">أقدم %d ملفًا فقط</item>
+        <item quantity="other">أقدم %d ملف فقط</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="zero">أصغر %d ملف فقط</item>
+        <item quantity="one">أصغر %d ملف فقط</item>
+        <item quantity="two">أصغر %d من الملفات فقط</item>
+        <item quantity="few">أصغر %d ملفات فقط</item>
+        <item quantity="many">أصغر %d ملفًا فقط</item>
+        <item quantity="other">أصغر %d ملف فقط</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="zero">أحدث %d ملف فقط</item>
+        <item quantity="one">أحدث %d ملف فقط</item>
+        <item quantity="two">أحدث %d من الملفات فقط</item>
+        <item quantity="few">أحدث %d ملفات فقط</item>
+        <item quantity="many">أحدث %d ملفًا فقط</item>
+        <item quantity="other">أحدث %d ملف فقط</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="zero">تغيّر %d ملف منذ المعاينة وتُرك كما هو</item>
+        <item quantity="one">تغيّر %d ملف منذ المعاينة وتُرك كما هو</item>
+        <item quantity="two">تغيّر ملفان (%d) منذ المعاينة وتُركا كما هما</item>
+        <item quantity="few">تغيّرت %d ملفات منذ المعاينة وتُركت كما هي</item>
+        <item quantity="many">تغيّر %d ملفًا منذ المعاينة وتُركت كما هي</item>
+        <item quantity="other">تغيّر %d ملف منذ المعاينة وتُركت كما هي</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="zero">%1$,d ملف · %2$s</item>
+        <item quantity="one">%1$,d ملف · %2$s</item>
+        <item quantity="two">ملفان (%1$,d) · %2$s</item>
+        <item quantity="few">%1$,d ملفات · %2$s</item>
+        <item quantity="many">%1$,d ملفًا · %2$s</item>
+        <item quantity="other">%1$,d ملف · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="zero">%d مجلد إضافي</item>
+        <item quantity="one">%d مجلد إضافي</item>
+        <item quantity="two">مجلدان إضافيان (%d)</item>
+        <item quantity="few">%d مجلدات إضافية</item>
+        <item quantity="many">%d مجلدًا إضافيًا</item>
+        <item quantity="other">%d مجلد إضافي</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="zero">%,d مجلد</item>
+        <item quantity="one">%,d مجلد</item>
+        <item quantity="two">مجلدان (%,d)</item>
+        <item quantity="few">%,d مجلدات</item>
+        <item quantity="many">%,d مجلدًا</item>
+        <item quantity="other">%,d مجلد</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="zero">%,d ملف</item>
+        <item quantity="one">%,d ملف</item>
+        <item quantity="two">ملفان (%,d)</item>
+        <item quantity="few">%,d ملفات</item>
+        <item quantity="many">%,d ملفًا</item>
+        <item quantity="other">%,d ملف</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="zero">ملف</item>
+        <item quantity="one">ملف</item>
+        <item quantity="two">ملفان</item>
+        <item quantity="few">ملفات</item>
+        <item quantity="many">ملفًا</item>
+        <item quantity="other">ملف</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="zero">%d نوع أصغر</item>
+        <item quantity="one">%d نوع أصغر</item>
+        <item quantity="two">%d نوعان أصغر</item>
+        <item quantity="few">%d أنواع أصغر</item>
+        <item quantity="many">%d نوعًا أصغر</item>
+        <item quantity="other">%d نوع أصغر</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="zero">هل تريد نقل %1$d مجلد فارغ إلى المهملات؟</item>
+        <item quantity="one">هل تريد نقل %1$d مجلد فارغ إلى المهملات؟</item>
+        <item quantity="two">هل تريد نقل مجلدين فارغين (%1$d) إلى المهملات؟</item>
+        <item quantity="few">هل تريد نقل %1$d مجلدات فارغة إلى المهملات؟</item>
+        <item quantity="many">هل تريد نقل %1$d مجلدًا فارغًا إلى المهملات؟</item>
+        <item quantity="other">هل تريد نقل %1$d مجلد فارغ إلى المهملات؟</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="zero">هل تريد حذف %1$d مجلد فارغ نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="one">هل تريد حذف %1$d مجلد فارغ نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">هل تريد حذف مجلدين فارغين (%1$d) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">هل تريد حذف %1$d مجلدات فارغة نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">هل تريد حذف %1$d مجلدًا فارغًا نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">هل تريد حذف %1$d مجلد فارغ نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="zero">%d أغنية</item>
+        <item quantity="one">%d أغنية</item>
+        <item quantity="two">أغنيتان (%d)</item>
+        <item quantity="few">%d أغانٍ</item>
+        <item quantity="many">%d أغنية</item>
+        <item quantity="other">%d أغنية</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="zero">تم تحديد %d من العناصر</item>
+        <item quantity="one">تم تحديد %d من العناصر</item>
+        <item quantity="two">تم تحديد %d من العناصر</item>
+        <item quantity="few">تم تحديد %d عناصر</item>
+        <item quantity="many">تم تحديد %d عنصرًا</item>
+        <item quantity="other">تم تحديد %d من العناصر</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="zero">عُثر على %d من الإعدادات</item>
+        <item quantity="one">عُثر على %d إعداد</item>
+        <item quantity="two">عُثر على %d من الإعدادات</item>
+        <item quantity="few">عُثر على %d إعدادات</item>
+        <item quantity="many">عُثر على %d إعدادًا</item>
+        <item quantity="other">عُثر على %d من الإعدادات</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="zero">%1$,d عنصر مخفي</item>
+        <item quantity="one">%1$,d عنصر مخفي</item>
+        <item quantity="two">عنصران مخفيان (%1$,d)</item>
+        <item quantity="few">%1$,d عناصر مخفية</item>
+        <item quantity="many">%1$,d عنصرًا مخفيًا</item>
+        <item quantity="other">%1$,d عنصر مخفي</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="zero">تم إخفاء %1$,d عنصر من القائمة</item>
+        <item quantity="one">تم إخفاء %1$,d عنصر من القائمة</item>
+        <item quantity="two">تم إخفاء عنصرين (%1$,d) من القائمة</item>
+        <item quantity="few">تم إخفاء %1$,d عناصر من القائمة</item>
+        <item quantity="many">تم إخفاء %1$,d عنصرًا من القائمة</item>
+        <item quantity="other">تم إخفاء %1$,d عنصر من القائمة</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="zero">%1$,d عنصر</item>
+        <item quantity="one">%1$,d عنصر</item>
+        <item quantity="two">%1$,d عنصران</item>
+        <item quantity="few">%1$,d عناصر</item>
+        <item quantity="many">%1$,d عنصرًا</item>
+        <item quantity="other">%1$,d عنصر</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="zero">%1$d صورة</item>
+        <item quantity="one">%1$d صورة</item>
+        <item quantity="two">%1$d صورتان</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="zero">قبل %1$d سنة</item>
+        <item quantity="one">قبل %1$d سنة</item>
+        <item quantity="two">قبل %1$d سنتين</item>
+        <item quantity="few">قبل %1$d سنوات</item>
+        <item quantity="many">قبل %1$d سنة</item>
+        <item quantity="other">قبل %1$d سنة</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="zero">%1$d · %2$s</item>
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="two">%1$d · %2$s</item>
+        <item quantity="few">%1$d · %2$s</item>
+        <item quantity="many">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="zero">سيتم تشفير %1$d ملف وإزالتها من مجلداتها. ستبقى في خزنة هذا الجهاز فقط. استعدها قبل إلغاء تثبيت Ordo.</item>
+        <item quantity="one">سيتم تشفير %1$d ملف وإزالته من مجلده. سيبقى في خزنة هذا الجهاز فقط. استعده قبل إلغاء تثبيت Ordo.</item>
+        <item quantity="two">سيتم تشفير ملفين (%1$d) وإزالتهما من مجلديهما. سيبقيان في خزنة هذا الجهاز فقط. استعدهما قبل إلغاء تثبيت Ordo.</item>
+        <item quantity="few">سيتم تشفير %1$d ملفات وإزالتها من مجلداتها. ستبقى في خزنة هذا الجهاز فقط. استعدها قبل إلغاء تثبيت Ordo.</item>
+        <item quantity="many">سيتم تشفير %1$d ملفًا وإزالتها من مجلداتها. ستبقى في خزنة هذا الجهاز فقط. استعدها قبل إلغاء تثبيت Ordo.</item>
+        <item quantity="other">سيتم تشفير %1$d ملف وإزالتها من مجلداتها. ستبقى في خزنة هذا الجهاز فقط. استعدها قبل إلغاء تثبيت Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="zero">%1$d ملف، بكلمة مرور فقط</item>
+        <item quantity="one">%1$d ملف، بكلمة مرور فقط</item>
+        <item quantity="two">ملفان (%1$d)، بكلمة مرور فقط</item>
+        <item quantity="few">%1$d ملفات، بكلمة مرور فقط</item>
+        <item quantity="many">%1$d ملفًا، بكلمة مرور فقط</item>
+        <item quantity="other">%1$d ملف، بكلمة مرور فقط</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="zero">تم نسخ %1$d ملف احتياطيًا (%2$s)</item>
+        <item quantity="one">تم نسخ %1$d ملف احتياطيًا (%2$s)</item>
+        <item quantity="two">تم نسخ ملفين (%1$d) احتياطيًا (%2$s)</item>
+        <item quantity="few">تم نسخ %1$d ملفات احتياطيًا (%2$s)</item>
+        <item quantity="many">تم نسخ %1$d ملفًا احتياطيًا (%2$s)</item>
+        <item quantity="other">تم نسخ %1$d ملف احتياطيًا (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="zero">تعذّر نسخ %1$d ملف، ولم يُدرج في النسخة الاحتياطية:\n%2$s</item>
+        <item quantity="one">تعذّر نسخ %1$d ملف، ولم يُدرج في النسخة الاحتياطية:\n%2$s</item>
+        <item quantity="two">تعذّر نسخ ملفين (%1$d)، ولم يُدرجا في النسخة الاحتياطية:\n%2$s</item>
+        <item quantity="few">تعذّر نسخ %1$d ملفات، ولم تُدرج في النسخة الاحتياطية:\n%2$s</item>
+        <item quantity="many">تعذّر نسخ %1$d ملفًا، ولم تُدرج في النسخة الاحتياطية:\n%2$s</item>
+        <item quantity="other">تعذّر نسخ %1$d ملف، ولم تُدرج في النسخة الاحتياطية:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="zero">%1$d ملف · %2$s</item>
+        <item quantity="one">%1$d ملف · %2$s</item>
+        <item quantity="two">ملفان (%1$d) · %2$s</item>
+        <item quantity="few">%1$d ملفات · %2$s</item>
+        <item quantity="many">%1$d ملفًا · %2$s</item>
+        <item quantity="other">%1$d ملف · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="zero">تتضمن النسخة الاحتياطية أيضًا %1$d ملف من الخزنة. لم تُستعد ملفات الخزنة لأن قفلها لم يُفتح. استعد النسخة مجددًا وافتح قفل الخزنة لاستعادتها.</item>
+        <item quantity="one">تتضمن النسخة الاحتياطية أيضًا %1$d ملف من الخزنة. لم يُستعد لأن قفل الخزنة لم يُفتح. استعد النسخة مجددًا وافتح قفل الخزنة لاستعادته.</item>
+        <item quantity="two">تتضمن النسخة الاحتياطية أيضًا ملفين (%1$d) من الخزنة. لم يُستعادا لأن قفل الخزنة لم يُفتح. استعد النسخة مجددًا وافتح قفل الخزنة لاستعادتهما.</item>
+        <item quantity="few">تتضمن النسخة الاحتياطية أيضًا %1$d ملفات من الخزنة. لم تُستعد لأن قفل الخزنة لم يُفتح. استعد النسخة مجددًا وافتح قفل الخزنة لاستعادتها.</item>
+        <item quantity="many">تتضمن النسخة الاحتياطية أيضًا %1$d ملفًا من الخزنة. لم تُستعد لأن قفل الخزنة لم يُفتح. استعد النسخة مجددًا وافتح قفل الخزنة لاستعادتها.</item>
+        <item quantity="other">تتضمن النسخة الاحتياطية أيضًا %1$d ملف من الخزنة. لم تُستعد لأن قفل الخزنة لم يُفتح. استعد النسخة مجددًا وافتح قفل الخزنة لاستعادتها.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="zero">تتضمن النسخة الاحتياطية أيضًا %1$d ملف من الخزنة. تُعاد ملفات الخزنة إليها مشفّرة لهذا الجهاز. يطلب منك Ordo فتح قفل الخزنة أولًا. يمكنك أيضًا استعادة الملفات الأخرى فقط.</item>
+        <item quantity="one">تتضمن النسخة الاحتياطية أيضًا %1$d ملف من الخزنة. يعود إليها مشفّرًا لهذا الجهاز. يطلب منك Ordo فتح قفل الخزنة أولًا. يمكنك أيضًا استعادة الملفات الأخرى فقط.</item>
+        <item quantity="two">تتضمن النسخة الاحتياطية أيضًا ملفين (%1$d) من الخزنة. يعودان إليها مشفّرين لهذا الجهاز. يطلب منك Ordo فتح قفل الخزنة أولًا. يمكنك أيضًا استعادة الملفات الأخرى فقط.</item>
+        <item quantity="few">تتضمن النسخة الاحتياطية أيضًا %1$d ملفات من الخزنة. تعود إليها مشفّرة لهذا الجهاز. يطلب منك Ordo فتح قفل الخزنة أولًا. يمكنك أيضًا استعادة الملفات الأخرى فقط.</item>
+        <item quantity="many">تتضمن النسخة الاحتياطية أيضًا %1$d ملفًا من الخزنة. تعود إليها مشفّرة لهذا الجهاز. يطلب منك Ordo فتح قفل الخزنة أولًا. يمكنك أيضًا استعادة الملفات الأخرى فقط.</item>
+        <item quantity="other">تتضمن النسخة الاحتياطية أيضًا %1$d ملف من الخزنة. تعود إليها مشفّرة لهذا الجهاز. يطلب منك Ordo فتح قفل الخزنة أولًا. يمكنك أيضًا استعادة الملفات الأخرى فقط.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="zero">تمت استعادة %1$d ملف إلى الخزنة.</item>
+        <item quantity="one">تمت استعادة %1$d ملف إلى الخزنة.</item>
+        <item quantity="two">تمت استعادة ملفين (%1$d) إلى الخزنة.</item>
+        <item quantity="few">تمت استعادة %1$d ملفات إلى الخزنة.</item>
+        <item quantity="many">تمت استعادة %1$d ملفًا إلى الخزنة.</item>
+        <item quantity="other">تمت استعادة %1$d ملف إلى الخزنة.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="zero">هل تريد نقل %1$d عنصر إلى المهملات؟</item>
+        <item quantity="one">هل تريد نقل %1$d عنصر إلى المهملات؟</item>
+        <item quantity="two">هل تريد نقل عنصرين (%1$d) إلى المهملات؟</item>
+        <item quantity="few">هل تريد نقل %1$d عناصر إلى المهملات؟</item>
+        <item quantity="many">هل تريد نقل %1$d عنصرًا إلى المهملات؟</item>
+        <item quantity="other">هل تريد نقل %1$d عنصر إلى المهملات؟</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="zero">هل تريد حذف %1$d عنصر نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="one">هل تريد حذف %1$d عنصر نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">هل تريد حذف عنصرين (%1$d) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">هل تريد حذف %1$d عناصر نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">هل تريد حذف %1$d عنصرًا نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">هل تريد حذف %1$d عنصر نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="zero">هل تريد حذف كل العناصر (%1$d) من المهملات نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="one">هل تريد حذف العنصر الوحيد (%1$d) من المهملات نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">هل تريد حذف كلا العنصرين (%1$d) من المهملات نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">هل تريد حذف كل العناصر (%1$d) من المهملات نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">هل تريد حذف كل العناصر (%1$d) من المهملات نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">هل تريد حذف كل العناصر (%1$d) من المهملات نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="zero">استُعيد %1$d من الملفات بأسماء جديدة لأن أسماءها كانت مستخدمة بالفعل.</item>
+        <item quantity="one">استُعيد ملف واحد (%1$d) باسم جديد لأن اسمه كان مستخدمًا بالفعل.</item>
+        <item quantity="two">استُعيد ملفان (%1$d) باسمين جديدين لأن اسميهما كانا مستخدمين بالفعل.</item>
+        <item quantity="few">استُعيدت %1$d ملفات بأسماء جديدة لأن أسماءها كانت مستخدمة بالفعل.</item>
+        <item quantity="many">استُعيد %1$d ملفًا بأسماء جديدة لأن أسماءها كانت مستخدمة بالفعل.</item>
+        <item quantity="other">استُعيد %1$d من الملفات بأسماء جديدة لأن أسماءها كانت مستخدمة بالفعل.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="zero">%1$d نسخة · يمكن تحرير %2$s</item>
+        <item quantity="one">نسخة واحدة (%1$d) · يمكن تحرير %2$s</item>
+        <item quantity="two">نسختان (%1$d) · يمكن تحرير %2$s</item>
+        <item quantity="few">%1$d نسخ · يمكن تحرير %2$s</item>
+        <item quantity="many">%1$d نسخةً · يمكن تحرير %2$s</item>
+        <item quantity="other">%1$d نسخة · يمكن تحرير %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="zero">هل تريد نقل %1$d ملف (%2$s) إلى المهملات؟</item>
+        <item quantity="one">هل تريد نقل %1$d ملف (%2$s) إلى المهملات؟</item>
+        <item quantity="two">هل تريد نقل ملفين (%1$d، %2$s) إلى المهملات؟</item>
+        <item quantity="few">هل تريد نقل %1$d ملفات (%2$s) إلى المهملات؟</item>
+        <item quantity="many">هل تريد نقل %1$d ملفًا (%2$s) إلى المهملات؟</item>
+        <item quantity="other">هل تريد نقل %1$d ملف (%2$s) إلى المهملات؟</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="zero">هل تريد حذف %1$d ملف (%2$s) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="one">هل تريد حذف %1$d ملف (%2$s) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="two">هل تريد حذف ملفين (%1$d، %2$s) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="few">هل تريد حذف %1$d ملفات (%2$s) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="many">هل تريد حذف %1$d ملفًا (%2$s) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+        <item quantity="other">هل تريد حذف %1$d ملف (%2$s) نهائيًا؟ لا يمكن التراجع عن ذلك.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="zero">%1$d تطبيق</item>
+        <item quantity="one">تطبيق واحد (%1$d)</item>
+        <item quantity="two">تطبيقان (%1$d)</item>
+        <item quantity="few">%1$d تطبيقات</item>
+        <item quantity="many">%1$d تطبيقًا</item>
+        <item quantity="other">%1$d تطبيق</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="zero">%1$d نتيجة</item>
+        <item quantity="one">%1$d نتيجة</item>
+        <item quantity="two">%1$d نتيجتان</item>
+        <item quantity="few">%1$d نتائج</item>
+        <item quantity="many">%1$d نتيجة</item>
+        <item quantity="other">%1$d نتيجة</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="zero">تم نسخ %1$,d ملف.</item>
+        <item quantity="one">تم نسخ ملف واحد (%1$,d).</item>
+        <item quantity="two">تم نسخ ملفين (%1$,d).</item>
+        <item quantity="few">تم نسخ %1$,d ملفات.</item>
+        <item quantity="many">تم نسخ %1$,d ملفًا.</item>
+        <item quantity="other">تم نسخ %1$,d ملف.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="zero">تم نقل %1$,d ملف.</item>
+        <item quantity="one">تم نقل ملف واحد (%1$,d).</item>
+        <item quantity="two">تم نقل ملفين (%1$,d).</item>
+        <item quantity="few">تم نقل %1$,d ملفات.</item>
+        <item quantity="many">تم نقل %1$,d ملفًا.</item>
+        <item quantity="other">تم نقل %1$,d ملف.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="zero">تم استخراج %1$,d ملف.</item>
+        <item quantity="one">تم استخراج ملف واحد (%1$,d).</item>
+        <item quantity="two">تم استخراج ملفين (%1$,d).</item>
+        <item quantity="few">تم استخراج %1$,d ملفات.</item>
+        <item quantity="many">تم استخراج %1$,d ملفًا.</item>
+        <item quantity="other">تم استخراج %1$,d ملف.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="zero">تم ضغط %1$,d ملف.</item>
+        <item quantity="one">تم ضغط ملف واحد (%1$,d).</item>
+        <item quantity="two">تم ضغط ملفين (%1$,d).</item>
+        <item quantity="few">تم ضغط %1$,d ملفات.</item>
+        <item quantity="many">تم ضغط %1$,d ملفًا.</item>
+        <item quantity="other">تم ضغط %1$,d ملف.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="zero">تم تخطّي %1$,d.</item>
+        <item quantity="one">تم تخطّي %1$,d.</item>
+        <item quantity="two">تم تخطّي %1$,d.</item>
+        <item quantity="few">تم تخطّي %1$,d.</item>
+        <item quantity="many">تم تخطّي %1$,d.</item>
+        <item quantity="other">تم تخطّي %1$,d.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="zero">تم تعديل %1$,d اسم لأن بعض المحارف غير مسموح بها هناك.</item>
+        <item quantity="one">تم تعديل اسم واحد (%1$,d) لأن بعض المحارف غير مسموح بها هناك.</item>
+        <item quantity="two">تم تعديل اسمين (%1$,d) لأن بعض المحارف غير مسموح بها هناك.</item>
+        <item quantity="few">تم تعديل %1$,d أسماء لأن بعض المحارف غير مسموح بها هناك.</item>
+        <item quantity="many">تم تعديل %1$,d اسمًا لأن بعض المحارف غير مسموح بها هناك.</item>
+        <item quantity="other">تم تعديل %1$,d اسم لأن بعض المحارف غير مسموح بها هناك.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="zero">هل تريد حذف %1$d نسخة نهائيًا؟</item>
+        <item quantity="one">هل تريد حذف نسخة واحدة (%1$d) نهائيًا؟</item>
+        <item quantity="two">هل تريد حذف نسختين (%1$d) نهائيًا؟</item>
+        <item quantity="few">هل تريد حذف %1$d نسخ نهائيًا؟</item>
+        <item quantity="many">هل تريد حذف %1$d نسخةً نهائيًا؟</item>
+        <item quantity="other">هل تريد حذف %1$d نسخة نهائيًا؟</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="zero">هل تريد نقل %1$d نسخة إلى المهملات؟</item>
+        <item quantity="one">هل تريد نقل نسخة واحدة (%1$d) إلى المهملات؟</item>
+        <item quantity="two">هل تريد نقل نسختين (%1$d) إلى المهملات؟</item>
+        <item quantity="few">هل تريد نقل %1$d نسخ إلى المهملات؟</item>
+        <item quantity="many">هل تريد نقل %1$d نسخةً إلى المهملات؟</item>
+        <item quantity="other">هل تريد نقل %1$d نسخة إلى المهملات؟</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="zero">هل تريد حذف %1$d نسخة؟</item>
+        <item quantity="one">هل تريد حذف نسخة واحدة (%1$d)؟</item>
+        <item quantity="two">هل تريد حذف نسختين (%1$d)؟</item>
+        <item quantity="few">هل تريد حذف %1$d نسخ؟</item>
+        <item quantity="many">هل تريد حذف %1$d نسخةً؟</item>
+        <item quantity="other">هل تريد حذف %1$d نسخة؟</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="zero">و%1$d مجموعة أخرى</item>
+        <item quantity="one">ومجموعة أخرى (%1$d)</item>
+        <item quantity="two">ومجموعتان أخريان (%1$d)</item>
+        <item quantity="few">و%1$d مجموعات أخرى</item>
+        <item quantity="many">و%1$d مجموعةً أخرى</item>
+        <item quantity="other">و%1$d مجموعة أخرى</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="zero">تم حذف %1$d نسخة. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="one">تم حذف نسخة واحدة (%1$d). تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="two">تم حذف نسختين (%1$d). تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="few">تم حذف %1$d نسخ. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="many">تم حذف %1$d نسخةً. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="other">تم حذف %1$d نسخة. تبقى نسخة واحدة في كل مجموعة.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="zero">تم حذف %1$d نسخة، منها %2$d نهائيًا. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="one">تم حذف نسخة واحدة (%1$d)، منها %2$d نهائيًا. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="two">تم حذف نسختين (%1$d)، منهما %2$d نهائيًا. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="few">تم حذف %1$d نسخ، منها %2$d نهائيًا. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="many">تم حذف %1$d نسخةً، منها %2$d نهائيًا. تبقى نسخة واحدة في كل مجموعة.</item>
+        <item quantity="other">تم حذف %1$d نسخة، منها %2$d نهائيًا. تبقى نسخة واحدة في كل مجموعة.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="zero">%d نص</item>
+        <item quantity="one">%d نص</item>
+        <item quantity="two">نصّان (%d)</item>
+        <item quantity="few">%d نصوص</item>
+        <item quantity="many">%d نصًا</item>
+        <item quantity="other">%d نص</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="zero">نُقل %1$d عنصر إلى المهملات</item>
+        <item quantity="one">نُقل %1$d عنصر إلى المهملات</item>
+        <item quantity="two">نُقل عنصران (%1$d) إلى المهملات</item>
+        <item quantity="few">نُقلت %1$d عناصر إلى المهملات</item>
+        <item quantity="many">نُقل %1$d عنصرًا إلى المهملات</item>
+        <item quantity="other">نُقل %1$d عنصر إلى المهملات</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="zero">%1$d موسم</item>
+        <item quantity="one">%1$d موسم</item>
+        <item quantity="two">موسمان (%1$d)</item>
+        <item quantity="few">%1$d مواسم</item>
+        <item quantity="many">%1$d موسمًا</item>
+        <item quantity="other">%1$d موسم</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="zero">%1$d حلقة</item>
+        <item quantity="one">%1$d حلقة</item>
+        <item quantity="two">حلقتان (%1$d)</item>
+        <item quantity="few">%1$d حلقات</item>
+        <item quantity="many">%1$d حلقة</item>
+        <item quantity="other">%1$d حلقة</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="zero">تم تحديد %1$d</item>
+        <item quantity="one">تم تحديد %1$d</item>
+        <item quantity="two">تم تحديد %1$d</item>
+        <item quantity="few">تم تحديد %1$d</item>
+        <item quantity="many">تم تحديد %1$d</item>
+        <item quantity="other">تم تحديد %1$d</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="zero">نقل %1$d فيديو إلى المهملات؟</item>
+        <item quantity="one">نقل %1$d فيديو إلى المهملات؟</item>
+        <item quantity="two">نقل فيديوهين (%1$d) إلى المهملات؟</item>
+        <item quantity="few">نقل %1$d فيديوهات إلى المهملات؟</item>
+        <item quantity="many">نقل %1$d فيديو إلى المهملات؟</item>
+        <item quantity="other">نقل %1$d فيديو إلى المهملات؟</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="zero">حذف %1$d فيديو؟</item>
+        <item quantity="one">حذف %1$d فيديو؟</item>
+        <item quantity="two">حذف فيديوهين (%1$d)؟</item>
+        <item quantity="few">حذف %1$d فيديوهات؟</item>
+        <item quantity="many">حذف %1$d فيديو؟</item>
+        <item quantity="other">حذف %1$d فيديو؟</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="zero">%1$s، يخفض Android عدد القنوات إلى %2$d قناة</item>
+        <item quantity="one">%1$s، يخفض Android عدد القنوات إلى قناة واحدة (%2$d)</item>
+        <item quantity="two">%1$s، يخفض Android عدد القنوات إلى قناتين (%2$d)</item>
+        <item quantity="few">%1$s، يخفض Android عدد القنوات إلى %2$d قنوات</item>
+        <item quantity="many">%1$s، يخفض Android عدد القنوات إلى %2$d قناة</item>
+        <item quantity="other">%1$s، يخفض Android عدد القنوات إلى %2$d قناة</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="zero">%1$s على %2$s Hz: انتظام بنسبة %3$s (دورات المزامنة الرأسية لكل إطار: %4$d، عدد الإطارات: %5$d)</item>
+        <item quantity="one">%1$s على %2$s Hz: انتظام بنسبة %3$s (دورات المزامنة الرأسية لكل إطار: %4$d، عدد الإطارات: %5$d)</item>
+        <item quantity="two">%1$s على %2$s Hz: انتظام بنسبة %3$s (دورات المزامنة الرأسية لكل إطار: %4$d، عدد الإطارات: %5$d)</item>
+        <item quantity="few">%1$s على %2$s Hz: انتظام بنسبة %3$s (دورات المزامنة الرأسية لكل إطار: %4$d، عدد الإطارات: %5$d)</item>
+        <item quantity="many">%1$s على %2$s Hz: انتظام بنسبة %3$s (دورات المزامنة الرأسية لكل إطار: %4$d، عدد الإطارات: %5$d)</item>
+        <item quantity="other">%1$s على %2$s Hz: انتظام بنسبة %3$s (دورات المزامنة الرأسية لكل إطار: %4$d، عدد الإطارات: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="zero">%1$s ms · %2$s ms، %3$d مخزن مؤقت في الثانية الأخيرة</item>
+        <item quantity="one">%1$s ms · %2$s ms، مخزن مؤقت واحد (%3$d) في الثانية الأخيرة</item>
+        <item quantity="two">%1$s ms · %2$s ms، مخزنان مؤقتان (%3$d) في الثانية الأخيرة</item>
+        <item quantity="few">%1$s ms · %2$s ms، %3$d مخازن مؤقتة في الثانية الأخيرة</item>
+        <item quantity="many">%1$s ms · %2$s ms، %3$d مخزنًا مؤقتًا في الثانية الأخيرة</item>
+        <item quantity="other">%1$s ms · %2$s ms، %3$d مخزن مؤقت في الثانية الأخيرة</item>
+    </plurals>
+</resources>
