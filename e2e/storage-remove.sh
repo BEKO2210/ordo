@@ -41,9 +41,11 @@ check_or_abort "the side menu offers to add a storage" scroll_menu "$ADD"
 ui tap "$ADD" titleText >/dev/null; ui wait "$FTP" 6 >/dev/null
 ui tap "$FTP" >/dev/null
 check_or_abort "the FTP form opens" wait_on storage.EditFtpServerActivity 6
-ui tap hostEdit >/dev/null; a shell input text "$NAME"
-ui tap usernameEdit >/dev/null; a shell input text e2e
-sleep 0.5; ime_window_hidden || a shell input keyevent KEYCODE_BACK; sleep 1
+# On a phone the keyboard covers the field below: closed after each one.
+keyboard_off() { sleep 0.5; ime_window_hidden || a shell input keyevent KEYCODE_BACK; sleep 1; }
+ui tap hostEdit >/dev/null; a shell input text "$NAME"; keyboard_off
+check_or_abort "the user name can be filled in" ui tap usernameEdit
+a shell input text e2e; keyboard_off
 ui tap "$SAVE" >/dev/null
 check_or_abort "the server is saved" eventually 8 eval 'on home.HomeActivity'
 
