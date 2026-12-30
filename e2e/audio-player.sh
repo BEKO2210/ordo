@@ -42,13 +42,16 @@ check "the speed button is in the player" paused_ui has speed
 check "the speed button opens the compact choice" paused_ui tap speed
 check "the compact choice reaches 3×" paused_ui wait "3×" 5
 paused_ui tap "3×" >/dev/null
-check "the player shows 3× and stops at three" eventually 6 eval 'paused_ui texts | grep -q "^3×|speed|"'
 media_key PLAY 2
 check "the session receives 3×" eventually 4 eval 'near "$(session_speed)" 3'
 media_key PAUSE 1
+# The sheet stays open: a speed is chosen by ear.
+back; sleep 1
+check "the player shows 3× and stops at three" eventually 6 eval 'paused_ui texts | grep -q "^3×|speed|"'
 check "the speed button opens again" paused_ui tap speed
 check "1× is offered" paused_ui wait "1×" 5
 paused_ui tap "1×" >/dev/null
+back; sleep 1
 check "the player returns to 1×" eventually 6 eval 'paused_ui texts | grep -q "^1×|speed|"'
 media_key PLAY 2
 check "the session returns to 1×" eventually 4 eval 'near "$(session_speed)" 1'

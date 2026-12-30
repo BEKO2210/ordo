@@ -131,4 +131,12 @@ class KlangPictureViewTest {
         view.setState(true, 0.5f)
         assertTrue(ink(render(view)) > off)
     }
+
+    @Test
+    fun theSoundTrackIsUnevenLikeSpeechAndTheSameEveryTime() {
+        val levels = (-200..200).map(::soundTrackLevel)
+        assertTrue(levels.all { it in 0.1f..1f })
+        assertTrue("quiet and loud", levels.min() < 0.25f && levels.max() > 0.8f)
+        assertEquals(levels, (-200..200).map(::soundTrackLevel))
+    }
 }
