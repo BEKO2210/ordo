@@ -6,6 +6,8 @@ cd "$(dirname "$0")"
 command -v obscura >/dev/null || { echo "SKIP the page test: no obscura"; exit 0; }
 dir=$(mktemp -d); trap 'kill $server 2>/dev/null; rm -rf "$dir"' EXIT
 cp page.html ../../../app/src/main/assets/text-editor/editor.js "$dir"
+mkdir "$dir/picture"
+echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg== | base64 -d > "$dir/picture/a.png"
 python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$dir" > "$dir/log" 2>/dev/null & server=$!
 until port=$(sed -n 's/.*port \([0-9]*\).*/\1/p' "$dir/log") && [ -n "$port" ]; do sleep 0.1; done
 failed=0

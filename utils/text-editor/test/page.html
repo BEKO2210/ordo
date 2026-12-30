@@ -202,6 +202,33 @@ async function run() {
   tap(inside("li.task")[0])
   await read("- [ ] a\n- [x] b\n")
 
+  // The text has changed under the preview: a tap means what was read there, not what stands in its place by now.
+  await open("- [ ] Milch\n- [ ] Brot\n", { ...md, view: "both" })
+  post({ type: "replace", id: ++step, expected: mirror, text: "- [ ] Brot\n- [ ] Milch\n" })
+  await next("read")
+  equal("the preview is still the old one", inside("li.task").map(e => e.textContent.trim()), ["Milch", "Brot"])
+  tap(inside("li.task")[0])
+  await read("- [ ] Brot\n- [ ] Milch\n")
+  await new Promise(done => setTimeout(done, 700))
+  tap(inside("li.task")[1])
+  await read("- [ ] Brot\n- [x] Milch\n")
+
+  // A picture is loaded once for all that is typed, until the app says that one may be gone.
+  await open("![a](a.png)\n", { ...md, view: "both" })
+  const [image] = inside("img")
+  await new Promise(done => setTimeout(done, 200))
+  act("insert", "x")
+  await read("x![a](a.png)\n")
+  await new Promise(done => setTimeout(done, 700))
+  equal("the same picture", inside("img")[0] === image, true)
+  post({ type: "pictures" })
+  await read("x![a](a.png)\n")
+  equal("asked for anew", [inside("img").length, inside("img")[0] !== image, inside("img")[0].src !== image.src], [1, true, true])
+  post({ type: "look", look: { ...look, ...md, view: "write" } })
+  post({ type: "pictures" })
+  await read("x![a](a.png)\n")
+  equal("nor kept out of sight", inside("img").length, 0)
+
   // A box that is no task of the text: which one was tapped cannot be told any more, so nothing is written.
   const confused = "- <input type=checkbox data-task> no task\n- [ ] a\n- [ ] b\n"
   await open(confused, { ...md, view: "read" })
@@ -240,7 +267,7 @@ async function run() {
   const kept = inside("body *")
   equal("attributes", kept.flatMap(e => [...e.attributes].map(a => a.name))
     .filter(name => /^on|^style$|^id$|^name$|^srcset|^formaction|^xlink|^background$/i.test(name)), [])
-  equal("pictures", inside("img").map(e => e.getAttribute("src")),
+  equal("pictures", inside("img").map(e => e.getAttribute("src").replace(/\?.*/, "")),
     ["x", "bild%201.png", "unter%2Fb.png"].map(name => location.origin + "/picture/" + name))
   equal("links", inside("a[href]").map(e => e.getAttribute("href")), ["https://example.org/x", "#zum-start"])
   equal("tasks of the file only", inside("input").length, 1)

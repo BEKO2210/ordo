@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 // The writing surface of Ordo's text editor: CodeMirror in a page without network. The app (TextEditorPage.kt) holds the
 // text and saves it; this page shows it and reports every change at once. Messages are JSON over one message port:
-//   app:  open {generation, text, selection, nonce, look: {view, ...}}, look {look}, read {id}, replace {id, expected, text}, find {query, jump}, do {name, argument}
+//   app:  open {generation, text, selection, nonce, look: {view, ...}}, look {look}, read {id}, replace {id, expected, text}, find {query, jump}, do {name, argument},
+//         pictures {}
 //   page: opened {text}, change {changes, length, selection, undo, redo}, text {text}, read {id, text}, found {...}, key {key}, link {address}
 // Offsets and texts are the file's own, with its line endings. Every message of the page carries the generation it was
 // opened with: what was typed into a text that has been replaced since does not count.
@@ -163,14 +164,17 @@ function dress(looks) {
 
 // Markdown as it reads, made on its first use. [shown] is what is on the screen: "write", "read" or "both".
 let looks = null, nonce = "", preview = null, shown = "write", rendering = 0, renderMillis = 0
+// The document whose preview is on the screen: what is tapped there was read in it.
+let rendered = null
 const pane = document.createElement("div")
 // How far down one was, from 0 to 1, and where the preview came to stand for that.
 let place = 0, placeRead = 0
 
 function render(then = () => {}) {
   clearTimeout(rendering)
-  const start = performance.now()
-  preview.show(view.state.doc.toString(), looks, () => {
+  const start = performance.now(), { doc } = view.state
+  preview.show(doc.toString(), looks, () => {
+    rendered = doc
     renderMillis = performance.now() - start
     then()
   })
@@ -206,8 +210,9 @@ function arrange() {
   }
 }
 
-/** Ticks a task, the [index]th of [count] in the preview. Nothing is written unless the text has the same tasks there. */
+/** Ticks a task, the [index]th of [count] in the preview. Nothing is written unless it is the preview of this very text, with the same tasks. */
 function toggleTask(index, checked, count) {
+  if (rendered != view.state.doc) return
   const { state } = view, tree = ensureSyntaxTree(state, state.doc.length, 1000), tasks = []
   if (state.readOnly || !tree) return
   tree.iterate({ enter: node => { if (node.name == "TaskMarker") tasks.push(node.from + 1) } })
@@ -337,6 +342,11 @@ function receive(message) {
     case "read": answer(message.id); break
     case "replace": replace(message); break
     case "find": find(message); break
+    case "pictures":
+      // One of them may have gone into the vault.
+      if (preview) preview.forgetPictures()
+      if (preview && shown != "write") render()
+      break
     case "do": commands[message.name](view, message.argument)
   }
 }

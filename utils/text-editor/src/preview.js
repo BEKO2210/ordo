@@ -108,7 +108,7 @@ export function createPreview({ parent, nonce, toggle, follow }) {
   style.setAttribute("nonce", nonce)
   style.textContent = STYLE
   inside.head.append(style)
-  let canToggle = false, working = 0
+  let canToggle = false, working = 0, asked = ""
 
   inside.addEventListener("click", event => {
     const target = event.target, link = target.closest("a"), item = target.closest("li")
@@ -148,7 +148,7 @@ export function createPreview({ parent, nonce, toggle, follow }) {
       else if (loaded.has(key)) {
         img.replaceWith(loaded.get(key))
         loaded.delete(key)
-      } else pictures.push(() => { img.src = location.origin + "/picture/" + encodeURIComponent(name) })
+      } else pictures.push(() => { img.src = location.origin + "/picture/" + encodeURIComponent(name) + asked })
     }
     inside.documentElement.dir = document.documentElement.dir
     frame.title = label
@@ -188,6 +188,11 @@ export function createPreview({ parent, nonce, toggle, follow }) {
         then()
       }
       work()
+    },
+    /** The pictures go at once, and each one is asked of the app again when it is shown next: the browser would remember the address. */
+    forgetPictures() {
+      asked = "?" + (Number(asked.slice(1)) + 1)
+      for (const img of [...inside.images]) img.remove()
     },
     /** How far down it is scrolled, from 0 to 1. */
     get place() {
