@@ -33,7 +33,7 @@ def fixture(stage):
         pdf += b"%d 0 obj\n" % i + body + b"\nendobj\n"
     return pdf + b"xref\n0 5\n" + offsets + b"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
 
-if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--256"]) or not re.fullmatch(r"[a-zA-Z0-9._:-]+", sys.argv[1]) or "_tcp" in sys.argv[1]:
+if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--256"]) or not re.fullmatch(r"[a-zA-Z0-9._:-]+", sys.argv[1]):
     sys.exit("usage: e2e/pdf-guard.sh SERIAL [--256]")
 pkg = os.getenv("PKG", "com.beko2210.ordo")
 adb = os.getenv("ADB") or shutil.which("adb") or os.path.expanduser("~/Android/Sdk/platform-tools/adb")

@@ -11,12 +11,13 @@
 # a second tap turns it white; the switch is left off. A PDF with real text: a tap takes the bar away, another tap and Back bring
 # it back; Back ends a selection, the search, then the full screen, and only then leaves; a long press selects a word, Ctrl+C copies it, and pasted into the search it is found on all three pages, forward
 # and back. The menu lays the pages below each other and back again, its contents lead to page 3, a link in the document leads to
-# page 2 and offers the way back, and a web link asks first and is cancelled. The broken file shows the error text and no page count.
+# page 2 and offers the way back, and a web link asks first and is cancelled. A locked PDF asks again after a wrong password, opens
+# with the right one, does not ask after a rotation, asks when it is opened anew, and Cancel closes it. The broken file shows the error text and no page count.
 . "$(dirname "$0")/lib.sh" "$@"
 # A folder of its own for each run: Ordo remembers the page of a path, and a run that stopped on page 3 would start the next one there.
 DIR=/storage/emulated/0/ordo-e2e-pdf-$$
 tmp=$(mktemp -d)
-trap 'a shell am force-stop "$PKG"; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
+trap 'mv_unrotate; a shell am force-stop "$PKG"; a shell "rm -rf $DIR"; rm -rf "$tmp"' EXIT
 
 python3 -I - "$tmp" <<'PY' || { echo "SKIP PDF viewer (Pillow is missing on the host)"; exit 0; }
 import sys
@@ -50,10 +51,40 @@ for i, body in enumerate(objects, 1):
     pdf += b"%d 0 obj\n%s\nendobj\n" % (i, body)
 pdf += b"xref\n0 11\n" + table + b"trailer\n<< /Size 11 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
 open(f"{root}/e2e-text.pdf", "wb").write(pdf)
+
+# One page locked with the password "geheim", 40 bits as PDF 1.4 describes them: enough for a test, and only the standard library.
+from hashlib import md5
+def rc4(key, data):
+    s, j, out = list(range(256)), 0, bytearray()
+    for i in range(256):
+        j = (j + s[i] + key[i % len(key)]) % 256
+        s[i], s[j] = s[j], s[i]
+    i = j = 0
+    for byte in data:
+        i = (i + 1) % 256
+        j = (j + s[i]) % 256
+        s[i], s[j] = s[j], s[i]
+        out.append(byte ^ s[(s[i] + s[j]) % 256])
+    return bytes(out)
+padding = bytes.fromhex("28BF4E5E4E758A4164004E56FFFA01082E2E00B6D0683E802F0CA9FE6453697A")
+padded = (b"geheim" + padding)[:32]
+owner = rc4(md5(padded).digest()[:5], padded)
+key = md5(padded + owner + b"\xfc\xff\xff\xff" + b"\0").digest()[:5]
+words = rc4(md5(key + b"\4\0\0\0\0").digest()[:10], b"BT /F 60 Tf 165 400 Td (unlocked) Tj ET")
+objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Count 1 /Kids [3 0 R] >>",
+    b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F << /Type /Font "
+    b"/Subtype /Type1 /BaseFont /Helvetica >> >> >> >>", b"<< /Length %d >>\nstream\n%s\nendstream" % (len(words), words),
+    b"<< /Filter /Standard /V 1 /R 2 /P -4 /O <%s> /U <%s> >>" % (owner.hex().encode(), rc4(key, padding).hex().encode())]
+pdf, table = b"%PDF-1.4\n", b"0000000000 65535 f \n"
+for i, body in enumerate(objects, 1):
+    table += b"%010d 00000 n \n" % len(pdf)
+    pdf += b"%d 0 obj\n%s\nendobj\n" % (i, body)
+pdf += b"xref\n0 6\n" + table + b"trailer\n<< /Size 6 /Root 1 0 R /Encrypt 5 0 R /ID [<00> <00>] >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
+open(f"{root}/e2e-locked.pdf", "wb").write(pdf)
 open(f"{root}/e2e-broken.pdf", "wb").write(b"%PDF-1.4\nthis is not a pdf\n")
 PY
 a shell "rm -rf $DIR; mkdir -p $DIR"
-for f in e2e-pages.pdf e2e-text.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
+for f in e2e-pages.pdf e2e-text.pdf e2e-locked.pdf e2e-broken.pdf; do push_checked "$tmp/$f" "$DIR/$f" || { echo "ABORT: push failed"; exit 3; }; done
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
@@ -161,18 +192,38 @@ ui tap e2e-text.pdf >/dev/null
 check_or_abort "a PDF with text opens" ui wait "Seite 1 von 3|Page 1 of 3" 6
 sleep 2
 bar_gone() { ! ui has darkButton; }
-a shell input tap $((W / 2)) $((H * 3 / 4))
+# at_page Y [X]: where a place of the first page is on the screen, in the page's own points (595 x 842, from below). The page is
+# as large as it fits its view, which carries the page line as its description; the bar's line of the same words is smaller.
+at_page() {
+    rm -f "$DUMP" # where it is now, not where it was before the bar went
+    ui bounds "Seite 1 von 3|Page 1 of 3" | python3 -I -c "
+import sys
+boxes = [list(map(int, line.split())) for line in sys.stdin]
+l, t, r, b = max(boxes, key=lambda x: (x[2] - x[0]) * (x[3] - x[1]))
+s = min((r - l) / 595, (b - t) / 842)
+print(int((l + r) / 2 + ($([ -n "${2:-}" ] && echo "$2" || echo 297.5) - 297.5) * s), int((t + b) / 2 + (421 - $1) * s))"
+}
+# An empty part of the page, between its heading and the word in the middle.
+tap_page() { a shell input tap $(at_page 600); }
+# The bar over a selection is a window of its own, which not every way to read the screen shows.
+is_selected() { ui has "Kopieren|Copy" || a shell dumpsys window windows | grep -qE 'Window\{[^}]*PopupWindow:'; }
+not_selected() { ! is_selected; }
+hold_word() { local at; at=$(at_page 415); a shell input swipe $at $at 900; }
+tap_page
 check_or_abort "a tap on the page takes the bar away" eventually 4 bar_gone
-a shell input tap $((W / 2)) $((H * 3 / 4))
+tap_page
 check "another tap brings it back" ui wait darkButton 4
-a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone
+tap_page; eventually 4 bar_gone
 back 1
 check_or_abort "and so does Back, without leaving" ui wait darkButton 4
-a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone; sleep 1
-a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2)) 900; sleep 1
+tap_page; eventually 4 bar_gone; sleep 1
+hold_word
+check_or_abort "a long press selects the word and offers to copy it" eventually 4 is_selected
 back 1
-check_or_abort "Back ends the selection first: still in the full screen" eval 'on viewer.pdf.PdfViewerActivity && bar_gone'
-a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2)) 900; sleep 1
+check_or_abort "Back ends the selection first" eventually 4 not_selected
+check_or_abort "and stays in the full screen" eval 'on viewer.pdf.PdfViewerActivity && bar_gone'
+hold_word
+check_or_abort "the word can be selected again" eventually 4 is_selected
 if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 31 ]; then
     a shell input keycombination 113 31; sleep 1 # Ctrl+C
     back 1; ui wait darkButton 4 >/dev/null
@@ -182,7 +233,7 @@ if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 31 ]; then
     check_or_abort "the word that was held is copied" ui wait wonderful 4
 else
     echo "SKIP copying (no key combinations before Android 12)"
-    back 1; ui wait darkButton 4 >/dev/null
+    back 1; eventually 4 not_selected; back 1; ui wait darkButton 4 >/dev/null
     ui tap searchButton >/dev/null
     check_or_abort "the search opens" ui wait findEdit 4
     type_text wonderful
@@ -206,9 +257,7 @@ for _ in 1 2 3 4 5 6; do a shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2
 check "scrolling up reaches page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
 menu "Fortlaufend scrollen|Scroll continuously"
 check "and back to one page at a time" ui wait "Seite 1 von 3|Page 1 of 3" 5
-a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone; sleep 1
-# The page is as large as it fits the whole screen now: from its size of 595 x 842 the links are where they were put.
-at_page() { python3 -I -c "w,h,y=$W,$H,$1; s=min(w/595,h/842); print(int(w/2), int(h/2+(421-y)*s))"; }
+tap_page; eventually 4 bar_gone; sleep 1
 a shell input tap $(at_page 250)
 check "a link leads to page 2 with a way back" ui wait "Zurück zu Seite 1|Back to page 1" 4
 ui tap "Zurück zu Seite 1|Back to page 1" >/dev/null; sleep 1
@@ -218,6 +267,24 @@ ui tap "Abbrechen|Cancel" >/dev/null
 check "Cancel stays in the document" on viewer.pdf.PdfViewerActivity
 back 1; ui wait darkButton 4 >/dev/null
 ui tap "Schließen|Close" >/dev/null
+ui wait e2e-locked.pdf 5 >/dev/null
+ASKS="Passwort erforderlich|Password required"
+ui tap e2e-locked.pdf >/dev/null
+check_or_abort "a locked PDF asks for its password" ui wait "$ASKS" 8
+type_text falsch; a shell input keyevent KEYCODE_ENTER
+check_or_abort "a wrong one is refused and asked for again" ui wait "Falsches Passwort. Versuche es noch einmal.|Wrong password. Try again." 8
+type_text geheim; a shell input keyevent KEYCODE_ENTER
+check_or_abort "the right one opens it" ui wait "Seite 1 von 1|Page 1 of 1" 8
+mv_rotate
+check "after a rotation it is still open" ui wait "Seite 1 von 1|Page 1 of 1" 8
+check "without asking again" eval '! ui has "$ASKS"'
+mv_unrotate
+ui tap "Schließen|Close" >/dev/null
+ui wait e2e-locked.pdf 5 >/dev/null
+ui tap e2e-locked.pdf >/dev/null
+check "opened anew it asks again: the password was not kept" ui wait "$ASKS" 8
+ui tap "Abbrechen|Cancel" >/dev/null
+check "Cancel closes it" wait_on filelist.FileListActivity 6
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-broken.pdf >/dev/null
 check "a broken PDF still opens the viewer" wait_on viewer.pdf.PdfViewerActivity 8
