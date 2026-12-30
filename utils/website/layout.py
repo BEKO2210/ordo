@@ -87,13 +87,12 @@ def run(browser, size, args):
                             tray['y'] + tray['height'] > height + 1):
                         errors.append('clipped menu ' + name)
                     menu.press('Escape')
-            for index, pinned in enumerate(scenes):
-                for progress in ((0, .5, 1) if pinned else (.5,)):
-                    info = page.evaluate('args => inspectScene(...args)', [index, progress])
-                    record['issues'] = info.pop('issues')
-                    record['scenes'].append(info)
-                    if args.sheets and progress == .5 and info['scene'] != 'stage':
-                        capture(session, title + ' / ' + info['scene'], frames)
+            for index in range(scenes):
+                info = page.evaluate('inspectScene', index)
+                record['issues'] = info.pop('issues')
+                record['scenes'].append(info)
+                if args.sheets and info['scene'] != 'stage':
+                    capture(session, title + ' / ' + info['scene'], frames)
     ctx.close()
     prefix = 'home' if args.home else 'gallery' if args.gallery else 'layout'
     stem = offline.SHOTS / f'{prefix}-{width}x{height}'

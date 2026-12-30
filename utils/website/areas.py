@@ -425,7 +425,7 @@ AREAS = {
                 ("Kann ich mit „Verschiebe sie“ auf eine frühere Suche verweisen?",
                  "Ordo merkt sich frühere Aufträge nicht. Nenne die Dateien und Ordner im neuen Befehl erneut oder markiere die Treffer direkt in der Dateiliste."),
                 ("Welches Gerät brauche ich für KI-Befehle?",
-                 "Ordo prüft, ob dein Gerät einen 64-Bit-Arm-Prozessor mit Armv8.2-Dot-Product-Unterstützung und mindestens 8 GB RAM hat. Für die Einrichtung brauchst du je nach Arbeitsspeicher rund 3 bis 5,7 GB freien Speicher. Nach dem einmaligen Download von 1,2 bis 2,6 GB laufen die Befehle offline."),
+                 "Ordo prüft, ob dein Gerät einen 64-Bit-Arm-Prozessor mit Armv8.2-Dot-Product-Unterstützung und mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) hat. Für die Einrichtung brauchst du je nach Arbeitsspeicher rund 3 bis 5,7 GB freien Speicher. Nach dem einmaligen Download von 1,2 bis 2,6 GB laufen die Befehle offline."),
             ],
         },
         "en": {
@@ -476,7 +476,7 @@ AREAS = {
                 ("Can I say “Move them” after a search?",
                  "Ordo doesn’t remember earlier requests. Name the files and folders again in the new command or select the results directly in the file list."),
                 ("What kind of phone do I need for AI commands?",
-                 "Ordo checks for a 64-bit Arm processor with Armv8.2 dot-product support and at least 8 GB of RAM. You’ll need about 3 to 5.7 GB of free storage during setup, depending on your memory. After a one-time download of 1.2 to 2.6 GB, commands work offline."),
+                 "Ordo checks for a 64-bit Arm processor with Armv8.2 dot-product support and at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB). You’ll need about 3 to 5.7 GB of free storage during setup, depending on your memory. After a one-time download of 1.2 to 2.6 GB, commands work offline."),
             ],
         },
     },

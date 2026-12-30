@@ -1699,6 +1699,9 @@
     <string name="music_queue_move_up">উপরে সরান</string>
     <string name="music_queue_move_down">নিচে সরান</string>
     <string name="music_queue_remove">কিউ থেকে সরান</string>
+    <string name="music_queue_limit">শুধু নির্বাচিত গানগুলোর প্রথম %1$dটি বাজবে।</string>
+    <string name="music_queue_clear">কিউ খালি করুন</string>
+    <string name="music_queue_cleared">কিউ খালি করা হয়েছে</string>
     <string name="music_lyrics">লিরিক্স</string>
     <string name="music_lyrics_close">লিরিক্স বন্ধ করুন</string>
     <string name="music_lyrics_jump">এখানে যান</string>

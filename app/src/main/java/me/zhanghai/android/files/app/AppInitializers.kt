@@ -18,6 +18,7 @@ import me.zhanghai.android.files.coil.initializeCoil
 import me.zhanghai.android.files.compat.PreferenceManagerCompat
 import me.zhanghai.android.files.crash.CrashReports
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filelist.ShortcutTasks
 import me.zhanghai.android.files.filejob.fileJobNotificationTemplate
 import me.zhanghai.android.files.ftpserver.ftpServerServiceNotificationTemplate
 import me.zhanghai.android.files.hiddenapi.HiddenApi
@@ -65,6 +66,7 @@ val appInitializers = listOf(
     ::deleteUnfinishedBackup,
     ::cleanUpExtractCopies,
     ::reconcileLauncherIcon,
+    ::migrateFilePins,
     ::putBackCutOffFiles,
     ::initializeOpenQuestions,
     ::encryptServerPasswords
@@ -85,6 +87,10 @@ private fun preloadStartPreferences() {
         // The platform's MIME table is read from disk on its first use, often a file list on the main thread.
         MimeTypeMap.getSingleton().getMimeTypeFromExtension("txt")
     }, "PreloadPreferences").start()
+}
+
+private fun migrateFilePins() {
+    AsyncTask.THREAD_POOL_EXECUTOR.execute { ShortcutTasks.migrateFilePins(application) }
 }
 
 private fun installCrashReports() {

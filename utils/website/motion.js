@@ -30,9 +30,9 @@ async ({scene, touch}) => {
   if (!root) return null;
   await document.fonts.ready;
   const photo = key === 'portrait';
-  const action = edit || ['flight','sound'].includes(scene);
-  const box = root.getBoundingClientRect();
-  const arrival = box.top + scrollY + (photo ? -.88 * innerHeight : (box.height-innerHeight)/2);
+  const action = edit || ['portrait','flight','sound'].includes(scene);
+  const box = (photo ? root.querySelector('.lightbox') : root).getBoundingClientRect();
+  const arrival = box.top + scrollY + (box.height-innerHeight)/2;
   const distance = touch ? 1000 + 1000/140 * 120 : 17*120;
   const initial = Math.max(0, arrival - (photo || action || scene==='cover' ? 0 : distance));
   scrollTo({top: initial, behavior: 'instant'});
@@ -43,7 +43,7 @@ async ({scene, touch}) => {
   let epoch;
   const start = scrollY;
   const time = {cover:1200, storage:4300, plan:3000, flight:4000, gallery:3200,
-    portrait:6300, pass:6300, sound:550, tv:3500, vault:4300,
+    portrait:13500, pass:3000, sound:550, tv:3500, vault:4300,
     subject:1500, cutout:2300, auto:2000, object:650, spots:550, detail:1700, journey:2000, article:3200, next:3000}[scene];
   const flick = t => t < 140 ? 1000*t/140 : 1000 + (1000/140)*120*(1-Math.exp(-(t-140)/120));
   let second = false;
@@ -53,9 +53,7 @@ async ({scene, touch}) => {
     epoch ??= now;
     const t = now - epoch;
     if (touch && !action) {
-      const n = scene === 'pass' ? Math.min(2, Math.floor(t/1300)) : 0;
-      const offset = n*distance + flick(t-1300*n);
-      scrollTo({top: start + offset, behavior: 'instant'});
+      scrollTo({top: start + flick(t), behavior: 'instant'});
     }
     if (scene === 'detail') {
       // A slow 12% drag across the eye. Include the 4x panes as well as the rim.
@@ -64,7 +62,7 @@ async ({scene, touch}) => {
         clientX:limits.left + limits.width*(.56 + offset), clientY:limits.top + limits.height*.25}));
     }
     const coords = parts.map(el => {
-      // Remove common page movement (including the sticky inset). Include
+      // Remove common page movement (including the section offset). Include
       // scaling and rotation by tracking all four corners of each bounding box.
       const base = photo ? el.closest('.lightbox,.neighbours,.meter') : root.matches(moving) ? root.parentNode : root;
       const origin = base.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -75,13 +73,12 @@ async ({scene, touch}) => {
     const r = root.getBoundingClientRect();
     let pose = null;
     if (photo) {
-      const pin = root.querySelector('.frame').getBoundingClientRect();
-      const face = root.querySelector('.selection ellipse').getBoundingClientRect();
+      const box = root.querySelector('.lightbox').getBoundingClientRect();
       const ruler = root.querySelector('.ruler');
       // The label rounds to tenths. The tick strip travels 160px at full light,
       // regardless of whether the browser uses the two intermediate masks.
       const light = -new DOMMatrixReadOnly(getComputedStyle(ruler.querySelector('i')).transform).m41 / 160;
-      pose = [pin.top, pin.bottom, ruler.ariaValueNow, (face.top + face.bottom)/2, light];
+      pose = [box.top, box.bottom, ruler.ariaValueNow, root.classList.contains('is-active'), light];
     }
     frames.push([t,scrollY,r.top,r.bottom,coords,pose]);
     if (scene === 'cutout' && t >= 1050 && !second) { second = true; find('#tap-2').click(); }
@@ -97,5 +94,5 @@ async ({scene, touch}) => {
     if (scene === 'cutout') find('#tap-1').click();
     if (scene === 'auto' || scene === 'subject') root.querySelector('input[type=checkbox]').click();
   });
-  return action || touch ? 0 : scene === 'pass' ? 38 : scene === 'cover' ? 8 : 17;
+  return action || touch ? 0 : scene === 'cover' ? 8 : 17;
 }

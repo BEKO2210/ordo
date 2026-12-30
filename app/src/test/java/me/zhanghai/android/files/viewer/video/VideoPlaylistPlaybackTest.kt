@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.video
 import android.content.Intent
 import android.os.Looper
 import android.view.View
+import android.widget.TextView
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
@@ -154,6 +155,9 @@ class VideoPlaylistPlaybackTest {
         await { player.currentPosition == 30_000L }
         activity.findViewById<View>(R.id.repeat).performClick()
         assertEquals(Player.REPEAT_MODE_ALL, player.repeatMode)
+        // Said in words: off and all share one symbol.
+        assertEquals(context.getString(R.string.audio_player_repeat_all),
+            activity.findViewById<TextView>(R.id.hint).text.toString())
         player.seekToDefaultPosition(2)
         awaitResumeLookup(files[2])
         assertEquals(0L, player.currentPosition)

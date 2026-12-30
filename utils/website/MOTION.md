@@ -2,21 +2,20 @@
 
 ## Der Moment im Gegenlicht
 
-Eine Wischbewegung gibt ein Ziel vor. Den Weg der Seite bestimmt der Browser. Während das Foto noch aus der Galerie wächst, zeigt die Hand auf die Wange. Das Licht setzt ein, bevor sich der Kreis schließt. Wer innehält, kann das fertige Bild in Ruhe betrachten. Wer weiterwischt, nimmt das Foto mit der Seite nach oben. Die Belichtung läuft auch außerhalb des Fensters bis +1,6 weiter.
+Das Foto scrollt mit der Seite. Sobald die Hälfte der Bildfläche sichtbar ist, startet eine Schleife. Außerhalb des Fensters und bei verborgenem Tab bleibt die Zeit stehen. „Anhalten“ und „Abspielen“ steuern die Wiedergabe auch per Tastatur. Gedrückthalten zeigt vorübergehend das Original. Die Skala pausiert die Wiedergabe bei der gewählten Belichtung.
 
-Alle Zeiten stehen in [site.css](../../docs/site.css) unter `--tempo-*`. [site.js](../../docs/site.js) liest dieselbe Tabelle. Für jede Phase des Porträts gilt eine eigene kubische Kurve mit waagerechten Tangenten an beiden Enden.
+[site.js](../../docs/site.js) liest die Zeiten aus [site.css](../../docs/site.css). Die Anleitung bleibt während des gesamten Durchlaufs lesbar.
 
 | Filmzeit | Was zu sehen ist |
 | --- | --- |
-| 0 bis 1,20 s | Das Foto wächst von 70 auf 100 Prozent. Die beiden Nachbarbilder wandern 12 px nach oben und verschwinden schon während der ersten Hälfte. Der Hintergrund geht über breite Farbverläufe ins Dunkle über. |
-| 0,66 bis 1,56 s | Nach 55 Prozent der Öffnungszeit setzen Fingerspitze und Kreis ein. Die Hand verschwindet, wenn der Kreis seine volle Größe erreicht. |
-| 1,00 bis 3,20 s | In 2,20 s werden erst Wange und Stirn, dann die Augen hell. Die Skala erreicht +1,6. |
-| 1,56 bis 2,66 s | Der geschlossene Kreis verblasst im Licht. |
-| Anschließend | Wenn die Tiefenebene bereitsteht und das Bild noch sichtbar ist, klingt ein Reflex in 1,50 s aus. Das unbearbeitete und das fertige Bild entsprechen den beiden Exporten. |
+| 0 bis 2,8 s | Das Foto wächst in 1,2 s von 70 auf 100 Prozent. Die Nachbarbilder verschwinden. |
+| 2,8 bis 6,4 s | Die Fingerspitze zieht den Kreis um das Gesicht. |
+| 6,4 bis 8,8 s | Der Kreis verblasst. Das Licht erreicht Wange, Stirn und Augen. Die Skala steigt auf +1,6. |
+| 8,8 bis 11,3 s | Das fertige Bild bleibt sichtbar. Falls der Worker die Tiefenebene geliefert hat, klingt ein Reflex in 1,5 s aus. |
+| 11,3 bis 13 s | Das Foto geht weich zum Original in der Galerie zurück. |
 
-Der Weg setzt die gewünschte Filmzeit. Der Nachlauf hat höchstens einfache Geschwindigkeit und braucht 75 ms vom Stillstand bis zur vollen Geschwindigkeit. Er bremst vor dem Ziel, auch bei Richtungswechseln. Pro Bild vergehen höchstens 34 ms Filmzeit. Ausgelassene Bilder verlängern dadurch die Vorführung. Die 250 ms unter `--tempo-breath` dienen nur dazu, eine Scrollpause zu erkennen. Bei einem frühen Halt öffnet sich das Foto ganz, ohne dass Hand oder Kreis stehen bleiben. Nach dem Einstieg in die Auswahl läuft die Belichtung bei einem Halt auf dem Weg nach unten zu Ende. Langsames Scrollen führt in beiden Richtungen. Die Skala und der Vergleich per Druck haben Vorrang.
-
-Im Hochformat bis 539 px Breite bleibt das Foto für 350 Prozent der kleinen Fensterhöhe stehen, höchstens 2950 CSS-Pixel. Bei 390 × 844 verlängert sich der Weg damit von 1477 auf 2950 px. In den übrigen Formaten gelten weiterhin 175 Prozent, begrenzt auf 1100 bis 1950 px. Das Foto und die Anleitung haben getrennte Haltepunkte. Unter 540 px Höhe, mit reduzierter Bewegung und ohne JavaScript stehen beide Fassungen zum direkten Vergleich nebeneinander. Wenn der Grafiktreiber, der Cache oder der Worker keine Lichtmasken liefern, halten weiche Ausschnitte des Originals die Augen bis zuletzt im Schatten.
+Bei reduzierter Bewegung steht das fertige Foto bis zum Abspielen still. Ohne JavaScript stehen beide Fassungen zum Vergleich nebeneinander.
+[Die Zeittests](test_motion.mjs) prüfen Durchläufe und Pausen. [Der Browsertest](motion.py) prüft den Ablauf bei ruhender Seite und das Weiterwischen mit einer Geste.
 
 ## Die anderen Szenen
 
@@ -32,6 +31,8 @@ Im Hochformat bis 539 px Breite bleibt das Foto für 350 Prozent der kleinen Fen
 - **Offenes Menü am Handy.** Die Seite dahinter wird in 250 ms weich und steht still. Ein Tipp darauf schließt nur das Menü.
 
 ## Messverfahren am 29. Dezember 2026
+
+Die folgenden Messungen und Prüfbedingungen zum Porträt beziehen sich auf die frühere scrollgesteuerte Fassung.
 
 Lokaler Linux-Rechner, Chromium Headless 158.0.8127.18, CSS-Pixel bei DPR 1, Ressourcen ausschließlich aus lokalen Dateien. Die Messung simuliert die Eingaben. Sie ist kein Lauf auf einem Galaxy. [motion.py](motion.py) verwendet denselben [Treiber](motion.js) mit dem gesicherten alten und dem neuen Stand. Die lokalen Dateien `.shots/motion-{before,after}-{390,1440}.json` enthalten die einzelnen Bilder und das auf 50 ms interpolierte Raster.
 
@@ -55,8 +56,6 @@ Der Test verfolgt die Mitte der Auswahl um das Gesicht und den Weg der Skala. 16
 | 2,617 s | Letztes Bild mit sichtbarer Gesichtsmitte, bei y = 89 px und 78,7 Prozent Licht. Im nächsten Bild liegt die Mitte bei y = −30 px. |
 | 2,700 s | Auch die Unterkante des Fotos hat das Fenster verlassen. |
 | 3,300 s | Volles Licht außerhalb des Fensters. Seit der ersten Bewegung sind 3,25 s vergangen. |
-
-[Der Test](motion.py) verlangt mindestens 60 Prozent Licht sowohl nach zwei Wischern bei 2,55 s als auch im letzten Bild mit sichtbarer Gesichtsmitte. Der dritte Wisch muss am Foto vorbeiführen. [Die Zeittests](test_motion.mjs) prüfen auch ungerundete Scrollpositionen. Bewegungen unter 0,1 CSS-Pixeln seit der letzten ausgewerteten Position verlängern die Wartezeit bis zum automatischen Abschluss nicht.
 
 ### 390 × 844
 

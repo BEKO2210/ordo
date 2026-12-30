@@ -265,6 +265,107 @@ class AudioPlaybackServiceTest {
     }
 
     @Test
+    fun clearingTheQueueForgetsTheSavedOneButNotThePlaceInABook() {
+        val book = tempFile().toURI().toString()
+        LongFormPositionStore(context).save(book, 1_500_000L, 3_600_000L, System.currentTimeMillis())
+        val session = startService()
+        val songs = listOf(item("smb://nas/a.mp3"), item(book))
+        session.player.setMediaItems(songs, 0, 0L)
+        idle()
+        assertEquals(2, store.read()!!.paths.size)
+        val args = Bundle().apply { putBoolean(AudioPlayerCommands.EXTRA_CLEAR_QUEUE, true) }
+        assertEquals(SessionResult.RESULT_SUCCESS, command(session, AudioPlayerCommands.ACTION_CLOSE, args).resultCode)
+        idle()
+        assertEquals(0, session.player.mediaItemCount)
+        assertNull(store.read())
+        assertEquals(1_500_000L, LongFormPositionStore(context).read().single { it.pathUri == book }.positionMs)
+        // The same songs again are saved again.
+        session.player.setMediaItems(songs, 0, 0L)
+        idle()
+        assertEquals(2, store.read()!!.paths.size)
+    }
+
+    private fun clearQueue(session: MediaSession) {
+        val args = Bundle().apply { putBoolean(AudioPlayerCommands.EXTRA_CLEAR_QUEUE, true) }
+        assertEquals(SessionResult.RESULT_SUCCESS, command(session, AudioPlayerCommands.ACTION_CLOSE, args).resultCode)
+        idle()
+    }
+
+    @Test
+    fun undoSkipsAVaultedSongAndKeepsTheLocalShuffleOrderAndPosition() {
+        val session = startService()
+        val song = tempFile()
+        val player = AudioPlaybackService::class.java.getDeclaredField("player")
+            .apply { isAccessible = true }.get(controller.get()) as androidx.media3.exoplayer.ExoPlayer
+        val paths = listOf(tempFile().mediaId(), song.mediaId(), tempFile().mediaId(), tempFile().mediaId())
+        player.setMediaItems(paths.map(::item), 2, 9_000L)
+        player.shuffleModeEnabled = true
+        player.setShuffleOrder(androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder(intArrayOf(3, 1, 2, 0), 1L))
+        clearQueue(session)
+        goIntoTheVault(song)
+        command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
+        idle()
+        val saved = store.read()!!
+        assertEquals(paths - song.mediaId(), saved.paths)
+        assertEquals(1 to 9_000L, saved.currentIndex to saved.positionMs)
+        assertFalse(player.playWhenReady)
+        assertEquals(2, player.previousMediaItemIndex)
+        assertEquals(0, player.nextMediaItemIndex)
+    }
+
+    @Test
+    fun undoContinuesInPlayOrderWhenTheCurrentSongMovedToTheVault() {
+        val session = startService()
+        val song = tempFile()
+        val paths = listOf(song.mediaId(), tempFile().mediaId(), tempFile().mediaId())
+        val tv = PlayerTransferState.Builder().setMediaItems(paths.map(::item)).setCurrentMediaItemIndex(0)
+            .setCurrentPosition(17_000L).setShuffleModeEnabled(true).build()
+        onTv(session, tv, intArrayOf(0, 2, 1)) { cast ->
+            clearQueue(session)
+            goIntoTheVault(song)
+            command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
+            assertEquals(paths[2], cast.currentMediaItem!!.mediaId)
+            assertEquals(0L, cast.currentPosition)
+            idle() // The command has returned, but Media3 still has to deliver onEvents to the store.
+            assertEquals(paths.drop(1), store.read()?.paths)
+            clearQueue(session)
+            paths.drop(1).forEach { AudioPlaybackService.forget(context, setOf(it), fromPlayer = false) }
+            idle()
+            assertFalse(AudioPlaybackService.canUndoClear.value!!)
+        }
+    }
+
+    @Test
+    fun aNewQueueEndsUndoEvenIfPlaybackStopsAgain() {
+        val session = startService()
+        session.player.setMediaItem(item("smb://nas/a.mp3"))
+        checkReplacementQueue(session)
+    }
+
+    @Test
+    fun aNewQueueOnTvEndsUndoEvenIfPlaybackStopsAgain() {
+        val session = startService()
+        val tv = PlayerTransferState.Builder().setMediaItems(listOf(item("smb://nas/a.mp3")))
+            .setCurrentMediaItemIndex(0).setCurrentPosition(0L).build()
+        onTv(session, tv, null) { checkReplacementQueue(session) }
+    }
+
+    private fun checkReplacementQueue(session: MediaSession) {
+        clearQueue(session)
+        assertTrue(AudioPlaybackService.canUndoClear.value!!)
+        // No idle between these commands: onEvents will only see the empty player.
+        session.player.setMediaItem(item("smb://nas/b.mp3"), 7_000L)
+        session.player.clearMediaItems()
+        assertFalse(AudioPlaybackService.canUndoClear.value!!)
+        command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
+        assertEquals(0, session.player.mediaItemCount)
+        idle()
+        assertFalse(AudioPlaybackService.canUndoClear.value!!)
+        assertEquals(listOf("smb://nas/b.mp3"), store.read()!!.paths)
+        assertEquals(7_000L, store.read()!!.positionMs)
+    }
+
+    @Test
     fun seekingBackToAChapterDoesNotEraseItsStoredPlace() {
         val ch1 = tempFile().toURI().toString()
         val ch3 = tempFile().toURI().toString()
@@ -404,6 +505,73 @@ class AudioPlaybackServiceTest {
         player.seekTo(0, 3_000L)
         idle()
         assertEquals(listOf("smb://nas/a.mp3", "smb://nas/b.mp3") to 0, store.read()!!.let { it.paths to it.currentIndex })
+    }
+
+    private fun onTv(session: MediaSession, state: PlayerTransferState, order: IntArray?, check: (CastPlayer) -> Unit) {
+        val phone = session.player
+        val cast = CastPlayer(mockk<CastClient>(relaxed = true)) {
+            CastPlayer.Prepared(CastProtocol.Track("http://127.0.0.1/a.ogg", "audio/ogg", null, null, null, null),
+                MediaMetadata.EMPTY)
+        }
+        try {
+            cast.start(state, MediaMetadata.EMPTY, null, null, order)
+            session.player = cast
+            val listener = AudioPlaybackService::class.java.getDeclaredField("castPhaseListener")
+                .apply { isAccessible = true }.get(controller.get()) as () -> Unit
+            listener()
+            check(cast)
+        } finally {
+            session.player = phone
+            cast.release()
+        }
+    }
+
+    @Test
+    fun clearingOnTvDoesNotSaveThePhonesOldChapterOverTheTvPosition() {
+        val session = startService()
+        val book = "smb://nas/book.m4b"
+        val items = listOf(item(book), item("smb://nas/next.mp3"))
+        @Suppress("UNCHECKED_CAST")
+        val marked = AudioPlaybackService::class.java.getDeclaredField("markedLongForm")
+            .apply { isAccessible = true }.get(controller.get()) as MutableMap<String, Boolean>
+        marked[book] = true
+        val positions = LongFormPositionStore(context)
+        val ready = AudioPlaybackService::class.java.getDeclaredField("longFormEntries").apply { isAccessible = true }
+        until { ready.get(controller.get()) != null }
+        session.player.setMediaItems(items, 0, 600_000L)
+        until { positions.read().any { it.pathUri == book && it.positionMs == 600_000L } }
+        // The TV reached minute 30 and went on to the next chapter. The phone still stands at minute 10.
+        val tv = PlayerTransferState.Builder().setMediaItems(items).setCurrentMediaItemIndex(1).build()
+        onTv(session, tv, null) {
+            positions.save(book, 1_800_000L, 3_600_000L, System.currentTimeMillis())
+            clearQueue(session)
+            val io = AudioPlaybackService::class.java.getDeclaredField("ioExecutor")
+                .apply { isAccessible = true }.get(controller.get()) as java.util.concurrent.ExecutorService
+            io.submit {}.get(5, java.util.concurrent.TimeUnit.SECONDS)
+            assertEquals(1_800_000L, positions.read().single { it.pathUri == book }.positionMs)
+        }
+    }
+
+    @Test
+    fun undoOnTvKeepsBothTheOriginalQueueAndItsShuffleOrder() {
+        val session = startService()
+        val paths = listOf("smb://nas/a.mp3", "smb://nas/b.mp3", "smb://nas/c.mp3")
+        val state = PlayerTransferState.Builder().setMediaItems(paths.map(::item)).setCurrentMediaItemIndex(0)
+            .setCurrentPosition(17_000L).setPlayWhenReady(true).setShuffleModeEnabled(true).build()
+        val order = intArrayOf(2, 0, 1)
+        onTv(session, state, order) { cast ->
+            clearQueue(session)
+            assertNull(store.read())
+            command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
+            idle()
+            assertTrue(AudioPlaybackService.hasItem.value!!)
+            assertEquals(order.toList(), cast.handBack().second!!.toList())
+            assertEquals(paths, store.read()!!.paths)
+            assertEquals(0 to 17_000L, store.read()!!.let { it.currentIndex to it.positionMs })
+            assertTrue(cast.playWhenReady)
+            cast.shuffleModeEnabled = false
+            assertEquals(paths, List(3) { cast.getMediaItemAt(it).mediaId })
+        }
     }
 
     @Test(timeout = 30_000)
@@ -575,6 +743,8 @@ class AudioPlaybackServiceTest {
         assertTrue(ownConnection.availableSessionCommands.contains(AudioPlayerCommands.CLOSE))
         val otherConnection = callback.onConnect(session, other)
         assertFalse(otherConnection.availableSessionCommands.contains(AudioPlayerCommands.CLOSE))
+        assertTrue(ownConnection.availableSessionCommands.contains(AudioPlayerCommands.UNDO_CLEAR))
+        assertFalse(otherConnection.availableSessionCommands.contains(AudioPlayerCommands.UNDO_CLEAR))
         assertTrue(otherConnection.availablePlayerCommands.contains(Player.COMMAND_PLAY_PAUSE))
         assertFalse(otherConnection.availablePlayerCommands.contains(Player.COMMAND_CHANGE_MEDIA_ITEMS))
         assertFalse(otherConnection.availablePlayerCommands.contains(Player.COMMAND_SET_SHUFFLE_MODE))

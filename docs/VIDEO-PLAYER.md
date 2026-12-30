@@ -12,7 +12,10 @@ die Videos desselben Ordners in der sichtbaren Reihenfolge, ab dem angetippten; 
 (`audioQueue`, wie beim Musik-Player). Sie reist nicht im Intent: `AudioQueueRequests` hält sie im Prozess, der Intent
 trägt nur ein Token (dieselbe Klasse wie bei der Musik, nicht verallgemeinert: kleinerer Diff). Das Token bleibt
 gültig, bis der Player sich schließt, damit eine neu aufgebaute Activity es wiederfindet; nach Prozessende bleibt nur
-das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileActivity`) öffnen eine Warteschlange mit diesem einen Video.
+das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileLaunchActivity`) öffnen eine Warteschlange mit diesem einen Video,
+oder die andere App, wenn Videos unter „Mit anderen Apps öffnen“ angehakt sind (#629).
+
+Ab Android 8 öffnet eine Verknüpfung die gewählte App mit Leserecht. Bis Android alte Verknüpfungen aktualisiert, öffnen sie wie auf Android 7 weiter in Ordo. Nach einem Prozessende bleibt auch von einer Auswahl nur das aktuelle Video. „Alle wiederholen“ wiederholt dann nur dieses Video. Gespeicherte Wiedergabelisten bleiben erhalten.
 Videos in Archiven gehen wie bisher über `FileJobService.open` an andere Apps; „Öffnen mit“ bietet weiter alle Apps an.
 
 Die Activity ist für `video/*` exportiert. Von anderen Apps spielt sie nur eine `content://`-URI mit Lese-Grant, nie
@@ -75,6 +78,8 @@ Knopf nicht.
   Dieses Video wiederholen (`repeat_one`) → Automatisch weiter (`playlist_play`, spielt den Ordner durch) → von vorn.
   Für alle Videos gemerkt (SharedPreferences `video_settings`), Zustand für TalkBack, kurzer Hinweis mit dem Namen. Beim
   Wiederholen eines Videos wird seine Stelle nie als „fertig“ gelöscht, auch wenn es am Ende vorbeiläuft.
+  Bei einer Wiedergabeliste und bei mehreren ausgewählten Videos (#633) schaltet die Taste Wiederholen aus → Alle
+  wiederholen → Dieses Video wiederholen; die Videos laufen dann nacheinander durch, ohne die Einstellung zu ändern.
 - **Formate, die das Gerät nicht kann:** Kann ein Decoder nicht starten, meldet Media3 oft nur „Unexpected runtime
   error“ (W90, Unisoc, Android 16, HEVC 10-Bit, 19.11.2026). Darum liest die Meldung die Ursachenkette
   (`DecoderInitializationException`, `MediaCodecDecoderException`, `MediaCodec.CodecException`) und die Videospur

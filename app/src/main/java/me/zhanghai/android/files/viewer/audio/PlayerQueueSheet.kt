@@ -6,16 +6,23 @@
 package me.zhanghai.android.files.viewer.audio
 
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.DialogInterface
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -24,22 +31,28 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.session.MediaController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.MusicQueueRowBinding
+import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.shownTitle
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
 /**
  * The play queue as a sheet over the player: the playing song is tinted and marked with the bars, a tap plays a
  * song, its handle drags it to another place, and a swipe sideways takes it out. TalkBack gets "move up", "move down"
- * and "remove" as actions of every row. Every change goes straight to the media session.
+ * and "remove" as actions of every row. Every change goes straight to the media session. In the music player "Clear
+ * queue" takes everything out, the playing song too, and offers "Undo" until the sheet closes; then the player closes.
  */
 class PlayerQueueSheet : BottomSheetDialogFragment() {
     private val player: Player?
@@ -122,7 +135,73 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             orientation = android.widget.LinearLayout.VERTICAL
             addView(com.google.android.material.bottomsheet.BottomSheetDragHandleView(context))
             if (Settings.isNewDesign) QueueLook.dress(this)
+            if (activity is AudioPlayerActivity) {
+                addView(clearRow(context), ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
             addView(list, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+    }
+
+    private var clearing = false
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        if (activity !is AudioPlayerActivity) return
+        val state = requireNotNull(view.findViewById<TextView>(R.id.queueState))
+        val button = requireNotNull(view.findViewById<MaterialButton>(R.id.queueClear))
+        AudioPlaybackService.canUndoClear.observe(viewLifecycleOwner) { available ->
+            state.isVisible = available
+            button.setText(if (available) R.string.trash_undo_action else R.string.music_queue_clear)
+        }
+        button.setOnClickListener {
+            val controller = player as? MediaController ?: return@setOnClickListener
+            if (AudioPlaybackService.canUndoClear.value == true) {
+                controller.sendCustomCommand(AudioPlayerCommands.UNDO_CLEAR, Bundle.EMPTY)
+            } else if (controller.mediaItemCount > 0) {
+                // Undo becomes available only once the fade and the clear have finished.
+                clearing = true
+                button.isEnabled = false
+                controller.sendCustomCommand(AudioPlayerCommands.CLOSE, bundleOf(AudioPlayerCommands.EXTRA_CLEAR_QUEUE to true))
+                    .addListener({
+                        clearing = false
+                        button.isEnabled = true
+                    }, ContextCompat.getMainExecutor(button.context))
+            }
+        }
+    }
+
+    private fun clearRow(context: Context): View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        val side = resources.getDimensionPixelSize(R.dimen.phi_21)
+        setPaddingRelative(side, 0, resources.getDimensionPixelSize(R.dimen.phi_8), 0)
+        val state = TextView(context).apply {
+            id = R.id.queueState
+            setText(R.string.music_queue_cleared)
+            TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body1)
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            isVisible = false
+        }
+        val button = MaterialButton(context, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            id = R.id.queueClear
+            isAllCaps = false
+            minHeight = context.dpToDimensionPixelSize(48)
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
+            setText(R.string.music_queue_clear)
+        }
+        // Below each other: beside the button a large "Warteschlange" broke in the middle of the word.
+        addView(state)
+        addView(button, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { gravity = Gravity.END })
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        val host = activity as? AudioPlayerActivity ?: return
+        if (host.isChangingConfigurations) return
+        if (clearing || AudioPlaybackService.canUndoClear.value == true || player?.mediaItemCount == 0) {
+            AudioPlaybackService.discardClearedQueue()
+            host.finish()
         }
     }
 

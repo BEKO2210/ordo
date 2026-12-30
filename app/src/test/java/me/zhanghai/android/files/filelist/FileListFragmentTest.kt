@@ -933,6 +933,10 @@ class FileListFragmentTest {
         val opened = startedActivity()
         assertEquals(FileListActivity::class.java.name, opened.component!!.className)
         assertEquals(nio(File(rootDir, "Docs")), opened.extraPath)
+        // And once more, while the other screen is still coming up.
+        assertTrue(link.performClick())
+        // The link is read on another thread, which the main looper does not wait for.
+        Thread.sleep(500)
         settle()
         assertEquals("opened once", null, shadowOf(activity).nextStartedActivity)
         assertEquals(nio(rootDir), viewModel.currentPath)

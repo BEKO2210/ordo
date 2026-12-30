@@ -336,9 +336,20 @@ class VideoLauncherBehaviorTest {
 
         val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
         assertTrue(toolbar.menu.performIdentifierAction(R.id.actionPlaySelection, 0))
-        assertEquals(VideoPlayerActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(VideoPlayerActivity::class.java.name, started.component?.className)
+        // Played like a playlist, so the repeat button offers off, all and one (#633).
+        assertTrue(launchRequest(started).playlist)
         assertNotNull(toolbar.menu.findItem(R.id.actionSearch))
         assertFalse(activity.isFinishing)
+    }
+
+    @Test
+    fun aSingleSelectedVideoKeepsTheSettingForTheEnd() {
+        install(listOf(video("/storage/emulated/0/Movies/A.mp4", duration = 120_000, added = 0)))
+        select("A")
+        assertTrue(activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionPlaySelection, 0))
+        assertFalse(launchRequest(shadowOf(activity).nextStartedActivity).playlist)
     }
 
     @Test
