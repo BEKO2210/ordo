@@ -256,7 +256,7 @@ debug_findings() {
     if ! log=$(a logcat -d -v threadtime ${LOG_START:+-T "$LOG_START"} -s StrictMode:D LeakCanary:D 2>&1); then
         echo "logcat could not be read: $log"; return 1
     fi
-    python3 "$HERE/logcheck.py" <<<"$log" || { echo "logcheck.py failed"; return 1; }
+    python3 "$HERE/logcheck.py" $(is_emulator && echo --emulator) <<<"$log" || { echo "logcheck.py failed"; return 1; }
 }
 
 # LeakCanary checks for retained objects 5 s after the app leaves the screen and only then starts its heap analysis.
@@ -577,10 +577,19 @@ for i, name in enumerate(names, 1):
 
 # Night rule (20.11.2026, a test device was heard): every suite starts with media at 0 or does not start at all.
 # Volume keys first (on the W90 and the Pixel `cmd media_session volume --set` was unreliable), then --set as a fallback.
-media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+'; }
+# Before Android 10 `cmd media_session` answers nothing. `media` does from Android 8 on, and dumpsys on Android 7.
+media_volume() {
+    local v; v=$(a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
+    [ -n "$v" ] || v=$(a shell media volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
+    # "   Current: 2 (speaker): 5, 40000000 (default): 11"; without an entry for the speaker the default counts.
+    [ -n "$v" ] || v=$(a shell dumpsys audio | awk '/- STREAM_MUSIC:/ { m = 1 }
+        m && /Current:/ { if (!match($0, /\(speaker\): [0-9]+/)) match($0, /\(default\): [0-9]+/)
+            print substr($0, RSTART + 11, RLENGTH - 11); exit }')
+    echo "$v"
+}
 # Already at 0: nothing to press (25 key presses cost 5 s per suite on the Tab S9, more on slower devices).
 [ "$(media_volume)" = 0 ] || a shell 'for i in $(seq 25); do input keyevent KEYCODE_VOLUME_DOWN; done'
-[ "$(media_volume)" = 0 ] || a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
+[ "$(media_volume)" = 0 ] || a shell 'cmd media_session volume --stream 3 --set 0; media volume --stream 3 --set 0' >/dev/null 2>&1
 [ "$(media_volume)" = 0 ] || { echo "ABORT: media volume is $(media_volume), not 0"; exit 2; }
 
 # ---- The system's share sheet and "Open with" chooser.
