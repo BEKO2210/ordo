@@ -58,6 +58,94 @@ internal object CommandNetPlan {
 
     fun guarded(text: String, answer: String?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
+        val names = try {
+            joinedNames(text, raw, folders)
+        } catch (e: TargetUnclear) {
+            return e.ask
+        } ?: return located(text, raw, folders, now, count)
+        fun real(path: String) = names.stand.entries.fold(path) { p, (token, name) -> p.replace(token, name) }
+        fun real(plan: CommandPlan) = plan.copy(source = real(plan.source), destination = real(plan.destination))
+        return when (val outcome = located(names.text, names.raw, names.folders, now) { count(real(it)) }) {
+            is NetOutcome.Plan -> outcome.copy(plan = real(outcome.plan))
+            is NetOutcome.Ask -> outcome.copy(args = outcome.args.map(::real), without = outcome.without?.let { it.copy(plan = real(it.plan)) })
+            is NetOutcome.Refuse -> outcome
+        }
+    }
+
+    /** A command whose folders with "-" or "_" in the name stand as one word each; [stand]: the word and the folder's name. */
+    private class Joined(val text: String, val raw: Map<String, Any?>?, val folders: List<String>, val stand: Map<String, String>)
+
+    /**
+     * The frozen net reads "ordo-e2e-ai" as three words, finds no folder of that name and asks, or takes another folder that is
+     * really called "Ordo E2E AI". So a folder with "-" or "_" in its name that the command names becomes one word for the
+     * net: as the folder is spelt, or with other separators when the model names it as well (a dictated "ordo e2e ai").
+     * [TargetUnclear] when several folders read the same and no path says which. Null when no such folder is named.
+     */
+    private fun joinedNames(text: String, raw: Map<String, Any?>?, folders: List<String>): Joined? {
+        val said = listOf("source", "destination").mapNotNull { raw?.get(it) as? String }.map { joined(it.trim('/').substringAfterLast('/')) }
+        val byName = folders.groupBy { joined(it.substringAfterLast('/')) }
+        var t = text
+        var known = folders
+        var answer = raw
+        val stand = LinkedHashMap<String, String>()
+        // the longest first: "foto-archiv-alt" before "foto-archiv"
+        for ((name, alike) in byName.entries.filter { (_, all) -> all.any { SEPARATOR.containsMatchIn(it.substringAfterLast('/')) } }.sortedByDescending { it.key.length }) {
+            val spelt = alike.map { it.substringAfterLast('/') }.filter { SEPARATOR.containsMatchIn(it) }.distinct()
+                .map { Regex.escape(it) } + listOfNotNull(spelt(alike).takeIf { name in said })
+            val at = Regex("(?<![\\p{L}\\p{N}_-])(?:${spelt.joinToString("|")})(?![\\p{L}\\p{N}_-]|\\.\\p{L})", RegexOption.IGNORE_CASE)
+                .findAll(t).firstOrNull { !saidAsName(t, it) } ?: continue
+            // the path typed in front of the name, and the folders it fits
+            val typed = t.substring(0, at.range.last + 1).substringAfterLast(' ').let { if ('/' in it && it.length > at.value.length) it else "" }
+            val fits = if (typed.isEmpty()) alike else alike.filter {
+                val path = typed.replace(STORAGE, "")
+                if (path != typed) joined(it) == joined(path) else "/${joined(it)}".endsWith("/${joined(path.trimStart('/'))}")
+            }.ifEmpty { alike }
+            // of two in one folder only the spelling of the whole path decides
+            val folder = fits.singleOrNull() ?: fits.singleOrNull { typed.isNotEmpty() && "/$it".endsWith("/${typed.replace(STORAGE, "").trimStart('/')}", true) }
+                ?: throw TargetUnclear(NetOutcome.Ask("ambiguous_folder", listOf(fits.joinToString(", "))))
+            val token = "qx${stand.size}qx"
+            stand[token] = folder.substringAfterLast('/')
+            t = t.replaceRange(at.range, token)
+            val there = folder.dropLast(stand.getValue(token).length) + token
+            known = known.map { if (it == folder || it.startsWith("$folder/")) there + it.substring(folder.length) else it }
+            answer = answer?.mapValues { (key, value) ->
+                if ((key == "source" || key == "destination") && value is String && joined(value.trim('/').substringAfterLast('/')) == name) there else value
+            }
+        }
+        return if (stand.isEmpty()) null else Joined(t, answer, known, stand)
+    }
+
+    private val SEPARATOR = Regex("(?<=[\\p{L}\\p{N}])[-_](?=[\\p{L}\\p{N}])")
+
+    /** A folder's name without what a keyboard, a dictation or a model writes differently between its words. */
+    private fun joined(name: String) = name.lowercase().replace(Regex("[-_ ]"), "")
+
+    /** The words of the name, with or without any separator between them. */
+    private fun spelt(alike: List<String>): String = alike.map { it.substringAfterLast('/') }.maxByOrNull { SEPARATOR.findAll(it).count() }!!
+        .split('-', '_', ' ').filter { it.isNotEmpty() }.joinToString("[-_ ]?") { Regex.escape(it) }
+
+    /** With a target typed as a path put where it lies, see [typedTarget]. */
+    private fun located(text: String, raw: Map<String, Any?>?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int): NetOutcome {
+        val target = try {
+            typedTarget(text, raw, folders)
+        } catch (e: TargetUnclear) {
+            return e.ask
+        } ?: return intoNewFolder(text, guarded(text, text, raw, folders, now, count), folders)
+        // The net reads the path like any folder it knows, and leaves none of its words over as a filter.
+        val at = text.substring(0, target.at.first) + target.path + text.substring(target.at.last + 1)
+        val outcome = guarded(text, at, raw!! + ("destination" to target.path), (folders + target.path).distinct(), now, count)
+        fun elsewhere(plan: CommandPlan) = plan.action in setOf("move", "copy") && !plan.destination.equals(target.path, true)
+        return when {
+            outcome is NetOutcome.Plan && elsewhere(outcome.plan) -> NetOutcome.Ask("unknown_folder", listOf(target.typed))
+            outcome is NetOutcome.Ask && outcome.without?.let { elsewhere(it.plan) } == true -> outcome.copy(without = null)
+            else -> intoNewFolder(at, outcome, folders)
+        }
+    }
+
+    /** [typed]: the command as the user wrote it; [text]: the same with a target path as the storage has it. */
+    private fun guarded(
+        typed: String, text: String, raw: Map<String, Any?>?, folders: List<String>, now: LocalDateTime, count: (CommandPlan) -> Int
+    ): NetOutcome {
         val known = folders + listOfNotNull(newFolder(text, raw, folders))
         // in plain words also for the exceptions: "brauch ich nicht mehr" keeps nothing
         unknownTarget(text, raw, folders)?.let { return NetOutcome.Ask("unknown_folder", listOf(it)) }
@@ -65,8 +153,156 @@ internal object CommandNetPlan {
         val read = { t: String -> careful(t, outcome(CommandNetDecide.guarded(rolling(t, known), raw, known, now) { count(plan(it)) }), count) }
         val first = read(said)
         val outcome = respelt(said, first, known, read) ?: withoutFillers(said, first, known, read)
-        return offerWithout(text, said, outcome, known, read, count)
+        return notWiderThanSaid(said, onlyThatKind(said, offerWithout(typed, said, outcome, known, read, count), count))
     }
+
+    /**
+     * The net takes "screenshots" for pictures and "voice messages" for audio or for nothing: right in their own folders, but in
+     * Download every photo would go. There only what is called a screenshot counts, and a voice message is asked about.
+     */
+    private fun onlyThatKind(said: String, outcome: NetOutcome, count: (CommandPlan) -> Int): NetOutcome {
+        val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
+        if (plan.action !in setOf("move", "copy", "delete")) return outcome
+        val rest = listOf(plan.source, plan.destination).map { it.substringAfterLast('/') }.filter { it.isNotEmpty() }
+            .fold(said) { t, name -> t.replace(name, " ", ignoreCase = true) }
+        val place = plan.source.lowercase()
+        SCREENSHOTS.find(rest)?.takeIf { !SCREENSHOTS.containsMatchIn(place) && !SCREENSHOTS.containsMatchIn((plan.nameTerms + plan.textTerms).joinToString(" ")) }?.let {
+            val named = plan.copy(nameTerms = plan.nameTerms + "screenshot")
+            return if (count(named) > 0) outcome.copy(plan = named) else NetOutcome.Ask("uncovered", listOf(it.value))
+        }
+        VOICE.find(rest)?.takeIf { VOICE_PLACE.none { it in place } }?.let { return NetOutcome.Ask("uncovered", listOf(it.value)) }
+        return outcome
+    }
+
+    private val SCREENSHOTS = Regex("(?:screenshot|bildschirmfoto)s?", RegexOption.IGNORE_CASE)
+    private val VOICE = Regex("(?:sprach|voice)[ -]?(?:nachricht|message|memo|note|notiz)\\p{L}*", RegexOption.IGNORE_CASE)
+    private val VOICE_PLACE = listOf("whatsapp audio", "whatsapp voice", "voice", "sprach", "recording", "aufnahme")
+
+    /**
+     * A change without any filter takes every file of the folder. The frozen net passes over some words that say otherwise:
+     * "the text files", "some files", "the other files", "the file", "3 files" (only a note in the preview). Then the word is
+     * asked about; "all", "every" or no such word at all still means the whole folder.
+     */
+    private fun notWiderThanSaid(said: String, outcome: NetOutcome): NetOutcome {
+        val plan = (outcome as? NetOutcome.Plan)?.plan ?: return outcome
+        if (plan.action !in setOf("move", "copy", "delete") || !takesAll(plan) || CommandCheck.duplicatesSaid(said, plan)) return outcome
+        val rest = listOf(plan.source, plan.destination).map { it.substringAfterLast('/') }.filter { it.isNotEmpty() }
+            .fold(said) { t, name -> t.replace(name, " ", ignoreCase = true) }
+        val word = NARROWS.find(ORIGINALS_STAY.replace(rest, " "))?.value
+            ?: ONE_FILE.find(rest)?.value?.trim()
+            ?: (outcome.warnings.firstOrNull()?.let { Regex("\\d+").find(rest)?.value ?: Regex("\\d+").find(it)?.value })
+        return if (word == null) outcome else NetOutcome.Ask("uncovered", listOf(word))
+    }
+
+    private val NARROWS = Regex(
+        "(?<![\\p{L}\\p{N}])(?:text|texte|original(?:e|en|s)?|kopien?|copies|version(?:en|s)?|papers|papiere|unterlagen|listen?|lists?|" +
+            "ergebniss?e?|results?|some|few|most|many|others?|remaining|andere[nr]?|einige[nr]?|paar|meisten|restlichen?|übrigen?|viele[nr]?|" +
+            "wenige[nr]?|nur|only)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE
+    )
+    // "kopier alles, die Originale bleiben" narrows nothing
+    private val ORIGINALS_STAY = Regex(
+        "(?<!\\p{L})original\\p{L}* (?:bleib|behalt|soll|stay|keep|remain)\\p{L}*|(?<!\\p{L})(?:behalt|keep)\\p{L}* (?:die |das |the )?original\\p{L}*", RegexOption.IGNORE_CASE
+    )
+    // "die Datei", "the file", "one file": one of them; "every file", "jede Datei" is all of them
+    private val ONE_FILE = Regex("(?<![\\p{L}\\p{N}])(?<!(?:every|each|any|jede|jeder|jegliche) )(?:datei|file|item)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+
+    /**
+     * "in einen neuen Ordner unter Documents, nenn ihn Scans": the user wants a new folder, so a plan that goes into one that
+     * is there already, or not below the one named for it, lost its name or its place. Asked back, never carried out.
+     */
+    private fun intoNewFolder(text: String, outcome: NetOutcome, folders: List<String>): NetOutcome {
+        val new = NEW_WANTED.find(text) ?: return outcome
+        val after = text.substring(new.range.last + 1)
+        val parent = BELOW.find(after)?.groupValues?.get(1)
+            ?.let { CommandNet.resolveFolder(it.trimEnd('.', '/'), folders, CommandNet.prepare(text, folders).second).path }
+        fun lost(plan: CommandPlan): Boolean {
+            if (plan.action !in setOf("move", "copy")) return false
+            val name = Regex.escape(plan.destination.substringAfterLast('/'))
+            val path = Regex.escape(plan.destination)
+            // "a new folder Steuer 2025" may exist by now: then it is the one named
+            val named = Regex("^[\\s\"„“',:]*(?:(?:called|named|namens|genannt)\\s+[\"„“']?)?(?:$path|$name)(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+                .containsMatchIn(after) || new.groupValues[1].trim().equals(plan.destination.substringAfterLast('/'), true) ||
+                new.groupValues[1].trim().equals(plan.destination, true)
+            return folders.any { it.equals(plan.destination, true) } && !named ||
+                // the net took the word itself for the name
+                plan.destination.substringAfterLast('/').lowercase() in setOf("unterordner", "subfolder") ||
+                parent != null && !plan.destination.startsWith("$parent/", true)
+        }
+        return when {
+            outcome is NetOutcome.Plan && lost(outcome.plan) -> NetOutcome.Ask("no_dest", emptyList())
+            outcome is NetOutcome.Ask && outcome.without?.let { lost(it.plan) } == true -> outcome.copy(without = null)
+            else -> outcome
+        }
+    }
+
+    // "a new folder", "nen neuen Unterordner", "a new Music/Downloaded folder"; not "aus dem neuen Ordner"
+    private val NEW_WANTED = Regex(
+        "(?<![\\p{L}\\p{N}])(?<!(?:aus|vom|von|from|im) )(?<!(?:aus|von|from|in) (?:dem|the|my) )(?<!(?:aus|von) (?:meinem) )" +
+            "(?:(?:neue[nrsm]?|new) +((?:[^\\s,;:]+ +)?)(?:(?:unter|sub)-?)?(?:ordner|folder|verzeichnis|directory)|" +
+            "(?<=(?:einen|nen|ein|a) )(?:unterordner|sub-?folder))(?![\\p{L}\\p{N}])",
+        RegexOption.IGNORE_CASE
+    )
+    // the folder it is to lie in, right behind it or behind its name: "2026 im Gehalt Ordner", "unter documents"
+    private val BELOW = Regex(
+        "^(?:\\s+[^\\s,;:]+){0,2}?\\s+(?:unter|unterhalb von|von|of|im|in|inside|under|within)\\s+(?:(?:dem|den|der|the|my|meinem)\\s+)?(?:(?:ordner|folder)\\s+)?([^\\s,;:]+)",
+        RegexOption.IGNORE_CASE
+    )
+
+    /** Where a target typed as a path lies: [path] below the storage, [typed] by the user, [at] in the command. */
+    private class Target(val path: String, val typed: String, val at: IntRange)
+
+    private class TargetUnclear(val ask: NetOutcome.Ask) : Exception()
+
+    /**
+     * The target the user typed as a path ("nach music/flac", "to Dokumente/Bank"): the folder that is there, or a new one
+     * below the deepest folder that is. The words decide, not the model: it may shorten the path to "Music" or leave "musik"
+     * as a new folder next to "Music", and the right files would land where nobody meant them. Null without such a path;
+     * [TargetUnclear] when there are two targets, two folders of that name, or a name the path alone does not show whole.
+     */
+    private fun typedTarget(text: String, raw: Map<String, Any?>?, folders: List<String>): Target? {
+        if (raw?.get("action") !in setOf("move", "copy", "delete", "organize")) return null
+        val hits = TARGET_PATH.findAll(text).toList()
+        val hit = hits.firstOrNull() ?: return null
+        val quoted = hit.groups[1]
+        val group = quoted ?: hit.groups[2]!!
+        var typed = group.value.trimEnd('.', '/')
+        if (".." in typed.split('/') || '/' !in typed) return null
+        if (hits.size > 1) throw TargetUnclear(NetOutcome.Ask("ambiguous_folder", listOf(hits.joinToString(", ") { it.groups[1]?.value ?: it.groups[2]!!.value })))
+        // "nach Dokumente/Steuer 2026": the rest of the name as the model gives it, if the user wrote it there
+        val leaf = typed.substringAfterLast('/')
+        val leafAt = group.range.first + typed.length - leaf.length
+        val model = (raw?.get("destination") as? String)?.trim('/', ' ').orEmpty().substringAfterLast('/')
+        val whole = model.length > leaf.length && model.startsWith("$leaf ", true) && text.startsWith(model, leafAt, true)
+        if (whole) typed = typed.dropLast(leaf.length) + text.substring(leafAt, leafAt + model.length)
+        val at = group.range.first until group.range.first + typed.length
+        val next = Regex("^ +([\\p{L}\\p{N}]+)").find(text.substring(at.last + 1))?.groupValues?.get(1)?.lowercase()
+        if (quoted == null && !whole && next != null && !model.equals(leaf, true) && next !in CommandNetLexicon.STOP &&
+            next !in CommandNetLexicon.GENERIC && !CommandNet.isVerb(next)) {
+            throw TargetUnclear(NetOutcome.Ask("unknown_folder", listOf("$typed $next")))
+        }
+        val parts = typed.replace(STORAGE, "").trim('/').split('/').filter { it.isNotEmpty() }
+        val leaves = CommandNet.prepare(text, folders).second
+        for (n in parts.size downTo 1) {
+            val name = parts.take(n).joinToString("/")
+            val found = CommandNet.resolveFolder(name, folders, leaves)
+            val below = if (found.how == "missing") folders.filter { it.endsWith("/$name", true) } else found.paths
+            if (below.size > 1) throw TargetUnclear(NetOutcome.Ask("ambiguous_folder", listOf(below.joinToString(", "))))
+            // A name that is only similar may be a slip or a new folder's.
+            if (found.how == "fuzzy") throw TargetUnclear(NetOutcome.Ask("unknown_folder", listOf(name)))
+            val there = found.path ?: below.singleOrNull() ?: continue
+            return Target((listOf(there) + parts.drop(n)).joinToString("/"), typed, at)
+        }
+        return Target(parts.joinToString("/"), typed, at)
+    }
+
+    // "in" only with an article, as for NEW_FOLDER; the first step starts with a letter: "nach 12/2025" is a date.
+    private val TARGET_PATH = Regex(
+        "(?<![\\p{L}\\p{N}])(?:nach|into|to|zu|zum|zur|ins|in(?=\\s+(?:den|die|das|the|einen|a)\\s))\\s+" +
+            "(?:(?:den|die|das|the|einen|a|neuen|new|meinen|my)\\s+)*(?:(?:ordner|folder)\\s+)?" +
+            "(?:[\"„“'](/?\\p{L}[^\"„“”']*/[^\"„“”']+)[\"“”']|((?:(?:interner speicher|internal storage)/)?/?\\p{L}[^\\s,;:!?\"„“”/]*(?:/[^\\s,;:!?\"„“”/]+)+))",
+        RegexOption.IGNORE_CASE
+    )
+    private val STORAGE = Regex("^/?(?:storage/emulated/\\d+|mnt/sdcard|sdcard|interner speicher|internal storage)/", RegexOption.IGNORE_CASE)
 
     fun tuned(text: String, answer: String?, folders: List<String>, now: LocalDateTime): NetOutcome {
         val raw = answer?.let { rawOrNone(it) }
@@ -237,7 +473,15 @@ internal object CommandNetPlan {
     private fun rolling(text: String, folders: List<String>): String {
         val year = outsideFolders(text, folders, YEAR_START) { m -> if (m.value.startsWith("seit", true)) "aus diesem Jahr" else "from this year" }
         val plain = outsideFolders(year, folders, POSSESSIVE) { m -> m.groupValues[1] + m.groupValues[2] }
-        return outsideFolders(plain, folders, THE_LAST) { m -> "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days" }
+        // The net reads "vor 2026" as the year 2026, "nach 2025" as 2025, "vor mehr als 3 Wochen" as nothing and "up to 5 MB" as
+        // 5 MB and more: a delete took exactly the files to keep. Said in the words it reads right. "nach 2025" is a time
+        // only where nothing goes to a folder, or another "nach" says where.
+        val before = outsideFolders(plain, folders, BEFORE_YEAR) { m -> "vor dem 1.1.${m.groupValues[1]}" }
+        val after = if (GOES_TO.containsMatchIn(before) && Regex("(?<!\\p{L})nach ", RegexOption.IGNORE_CASE).findAll(before).count() < 2) before
+            else outsideFolders(before, folders, AFTER_YEAR) { m -> "nach dem 31.12.${m.groupValues[1]}" }
+        val ago = outsideFolders(after, folders, LONGER_AGO) { "älter als" }
+        val upTo = outsideFolders(ago, folders, UP_TO) { "at most" }
+        return outsideFolders(upTo, folders, THE_LAST) { m -> "the last ${DAYS.getValue(m.groupValues[1].lowercase())} days" }
     }
 
     /** [text] with every [time] replaced, but not inside the name of a folder the text names. */
@@ -276,6 +520,12 @@ internal object CommandNetPlan {
             "(?<!\\p{L})(?<!(?:the|these|those) )((?:this|last) (?:week|month|year))s(?!\\p{L})",
         RegexOption.IGNORE_CASE
     )
+
+    private val BEFORE_YEAR = Regex("(?<!\\p{L})vor (?:dem Jahr )?((?:19|20)\\d\\d)(?![\\p{L}\\d.])", RegexOption.IGNORE_CASE)
+    private val AFTER_YEAR = Regex("(?<!\\p{L})nach (?:dem Jahr )?((?:19|20)\\d\\d)(?![\\p{L}\\d.])", RegexOption.IGNORE_CASE)
+    private val GOES_TO = Regex("(?<!\\p{L})\\p{L}*(?:schieb|kopier|pack|beweg|tu|räum|sortier|ordne|leg)\\p{L}*", RegexOption.IGNORE_CASE)
+    private val LONGER_AGO = Regex("(?<!\\p{L})vor (?:mehr|länger) als(?= )", RegexOption.IGNORE_CASE)
+    private val UP_TO = Regex("(?<!\\p{L})up to(?= \\d+(?:[.,]\\d+)? ?[KMGT]i?B)", RegexOption.IGNORE_CASE)
 
     // not "the last week of October"
     private val THE_LAST = Regex("(?<!\\p{L})the (?:last|past) (week|month|year)(?!\\p{L}| of )", RegexOption.IGNORE_CASE)

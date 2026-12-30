@@ -16,6 +16,13 @@ ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/32-image-edit
 ORDO_TEST_SERIALS=<serial> e2e/maestro/run.sh <serial> e2e/maestro/33-gallery-edited-thumbnail.yaml
 ```
 
+Without a device, one script runs on GitHub's emulators with the debug APK of a branch. Log, screens and logcat are kept as
+artifacts for ten days:
+
+```bash
+gh workflow run device.yml --ref <branch> -f script=sd-card-old-android -f api='24 28' -f runs=3
+```
+
 Maestro flow `32-image-editor.yaml` opens the PNG fixture, raises exposure three steps, selects the built-in Warm
 look, verifies the import action, saves and checks the
 “Edited” marker, then resets and saves again. The Maestro harness recreates only its own fixture folder.
@@ -37,7 +44,8 @@ and `logcheck.py`. Every run's `finish()` reads logcat with `logcheck.py` and fa
 code or a LeakCanary application leak (debug builds only report them there). It first sends the app to the background (LeakCanary
 starts its delayed heap analysis then), waits up to `LEAK_GRACE` seconds (default 10) for it to begin and up to
 `LEAK_WAIT` seconds (default 60) for it to finish; a logcat that cannot be read, or an analysis that never
-finishes, is a FAIL. CI runs `e2e/selftest.sh` in the `build` job.
+finishes, is a FAIL. A disk read or write below 100 ms is only a note; on an emulator also a longer one during the start
+of the app, whose time says nothing there (`START` in `logcheck.py`). CI runs `e2e/selftest.sh` in the `build` job.
 
 ## The farm
 

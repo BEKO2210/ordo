@@ -260,6 +260,75 @@ class DocumentMoveTest {
         assertEquals(mapOf("b/song.txt" to "new"), state())
     }
 
+    /** FileSystemProvider.renameDocument of Android 9 looks for the old name after the rename and throws. */
+    private fun androidNine(file: File): Unit = throw FileNotFoundException("Missing file for $file")
+
+    @Test
+    fun aRenameThatThrowsAfterwardsIsDone() {
+        provider.afterRename = ::androidNine
+        path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new"), state())
+        file("b/song.txt", "old")
+        path("a/song.txt").moveTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        assertEquals(mapOf("b/song.txt" to "new"), state())
+        path("b/song.txt").moveTo(path("b/renamed.txt"), StandardCopyOption.ATOMIC_MOVE)
+        path("b").moveTo(path("c"), StandardCopyOption.ATOMIC_MOVE)
+        assertEquals(mapOf("c/renamed.txt" to "new"), state())
+    }
+
+    @Test
+    fun aMoveThatThrowsAfterwardsIsDone() {
+        provider.canMove = true
+        provider.afterRename = ::androidNine
+        file("a/only.txt", "only")
+        path("a/only.txt").moveTo(path("b/other.txt"))
+        path("a").moveTo(path("b/a"), StandardCopyOption.ATOMIC_MOVE)
+        assertEquals(mapOf("b/a/song.txt" to "new", "b/other.txt" to "only", "b/song.txt" to "old"), state())
+    }
+
+    @Test
+    fun aRenameThatFailsBeforehandChangesNothing() {
+        provider.canMove = true
+        provider.beforeRename = ::androidNine
+        val before = state()
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("a/renamed.txt"), StandardCopyOption.ATOMIC_MOVE)
+        }
+        assertThrows(IOException::class.java) { path("a").moveTo(path("b/a"), StandardCopyOption.ATOMIC_MOVE) }
+        assertEquals(before, state())
+    }
+
+    /** Whether the rename worked cannot be told: the old file must not stay under the name only Ordo knows. */
+    @Test
+    fun anUnclearRenameGivesTheOldFileItsNameBack() {
+        provider.afterRename = {
+            provider.afterRename = {}
+            // The answer is lost, and the next look into the folder fails as well.
+            provider.failNextListing = true
+            androidNine(it)
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+        }
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "old"), state())
+    }
+
+    /** Another file took the new name while the old one went: that is not the renamed file. */
+    @Test
+    fun aDifferentFileUnderTheNewNameIsNoRename() {
+        provider.beforeRename = {
+            assertTrue(it.delete())
+            file("a/renamed.txt", "somebody else's")
+            androidNine(it)
+        }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("a/renamed.txt"), StandardCopyOption.ATOMIC_MOVE)
+        }
+    }
+
     @Test
     fun aFailedReplaceKeepsBothFiles() {
         provider.failWrites = true
@@ -785,11 +854,16 @@ class DocumentMoveTest {
     class FolderProvider : ContentProvider() {
         lateinit var root: File
         var canRename = true
+        /** Told after a rename or move is done: Android 9 then throws although the file has its new name. */
+        var afterRename: (File) -> Unit = {}
+        var beforeRename: (File) -> Unit = {}
+        var canMove = false
         var failWrites = false
         var refuseWrite: File? = null
         var refuseRead: File? = null
         var shortReads = false
         var failNextSizeQuery = false
+        var failNextListing = false
         var beforeDocumentQuery: (File) -> Unit = {}
         var onDelete: (File) -> Unit = {}
         var unknownSize = false
@@ -827,6 +901,10 @@ class DocumentMoveTest {
             val file = fileOf(uri)
             val isChildren = uri.lastPathSegment == "children"
             if (isChildren) ++listings else ++rows
+            if (isChildren && failNextListing) {
+                failNextListing = false
+                throw FileNotFoundException("Folder temporarily unavailable")
+            }
             if (!isChildren) beforeDocumentQuery(file)
             if (failNextSizeQuery && projection?.singleOrNull() == Document.COLUMN_SIZE) {
                 failNextSizeQuery = false
@@ -881,7 +959,19 @@ class DocumentMoveTest {
                 }
                 "android:renameDocument" -> File(file.parentFile, name!!).also {
                     if (!canRename) throw UnsupportedOperationException("Rename not supported")
+                    beforeRename(file)
                     check(!it.exists() && file.renameTo(it))
+                    afterRename(file)
+                }
+                "android:moveDocument" -> {
+                    if (!canMove) throw UnsupportedOperationException(method)
+                    @Suppress("DEPRECATION")
+                    val parent = fileOf(extras.getParcelable("android.content.extra.TARGET_URI")!!)
+                    File(parent, file.name).also {
+                        beforeRename(file)
+                        check(!it.exists() && file.renameTo(it))
+                        afterRename(file)
+                    }
                 }
                 "android:deleteDocument" -> null.also {
                     onDelete(file)
