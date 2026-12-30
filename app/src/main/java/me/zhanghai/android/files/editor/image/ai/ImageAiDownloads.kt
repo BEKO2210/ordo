@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandModel.State
+import me.zhanghai.android.files.ai.DeviceMemory
 import me.zhanghai.android.files.editor.image.imageDialog
 
 /**
@@ -37,7 +38,9 @@ fun Fragment.withImageAiModel(
         }
         when (state) {
             State.Ready -> action()
-            State.Missing, is State.Failed -> askToDownload(model, title, state as? State.Failed, missing, free, studio, action)
+            State.Missing, is State.Failed -> if (ImageAiModels.ramBytes(context) < model.minRam) {
+                say(title, DeviceMemory.tooLittle(context, ImageAiModels.ramBytes(context), model.minRam), studio)
+            } else askToDownload(model, title, state as? State.Failed, missing, free, studio, action)
             else -> followDownload(model, title, studio, action)
         }
     }
@@ -49,12 +52,10 @@ private fun Fragment.askToDownload(
 ) {
     val size = Formatter.formatShortFileSize(requireContext(), missing)
     // Download and the private copy both sit on disk until the copy is checked, so room for both is needed.
-    if (free < spaceForDownloadAndCopy(missing)) {
-        studio?.run { return downloadView(title) {}.fail(getString(R.string.ai_download_no_space)) }
-        imageDialog(requireContext()).setTitle(title).setMessage(R.string.ai_download_no_space)
-            .setPositiveButton(android.R.string.ok, null).show()
-        return
-    }
+    val space = spaceForDownloadAndCopy(missing)
+    val needs = DeviceMemory.memoryLine(requireContext(), ImageAiModels.ramBytes(requireContext()), model.minRam) + "\n" +
+        DeviceMemory.spaceLine(requireContext(), free, space)
+    if (free < space) return say(title, getString(R.string.ai_download_no_space) + "\n\n" + needs, studio)
     val message = buildString {
         failed?.let {
             append(getString(when {
@@ -65,6 +66,7 @@ private fun Fragment.askToDownload(
             append("\n\n")
         }
         append(getString(R.string.image_editor_ai_download_text, size))
+        append("\n\n").append(needs)
     }
     studio?.run { return askToDownload(title, message, size) { mobileData -> start(model, title, mobileData, studio, action) } }
     imageDialog(requireContext()).setTitle(title).setMessage(message)
@@ -74,6 +76,17 @@ private fun Fragment.askToDownload(
         .show()
 }
 
+/** Why the step does not start, in the picture studio's card or a dialog. */
+private fun Fragment.say(title: Int, text: String, studio: ModelDownloadStudio?) {
+    studio?.run { return downloadView(title) {}.fail(text) }
+    imageDialog(requireContext()).setTitle(title).setMessage(text).setPositiveButton(android.R.string.ok, null).show()
+}
+
+/** Why this device gets the quick version of a step and not [best]: its memory, what [best] needs, and what runs instead. */
+internal fun quickInstead(context: Context, best: ImageAiModel): String =
+    DeviceMemory.tooLittle(context, ImageAiModels.ramBytes(context), best.minRam) + " " +
+        context.getString(R.string.image_editor_ai_quick_instead)
+
 private fun Fragment.start(
     model: ImageAiModel, title: Int, mobileData: Boolean, studio: ModelDownloadStudio?, action: () -> Unit
 ) {
@@ -82,11 +95,8 @@ private fun Fragment.start(
     viewLifecycleOwner.lifecycleScope.launch {
         if (ImageAiModels.startDownload(context, model, mobileData)) {
             followDownload(model, title, studio, action)
-        } else if (studio != null) {
-            studio.downloadView(title) {}.fail(getString(R.string.ai_download_failed))
         } else {
-            imageDialog(requireContext()).setTitle(title).setMessage(R.string.ai_download_failed)
-                .setPositiveButton(android.R.string.ok, null).show()
+            say(title, getString(R.string.ai_download_failed), studio)
         }
     }
 }

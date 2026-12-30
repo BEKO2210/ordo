@@ -96,6 +96,9 @@
     <string name="ai_setup_privacy">完全在您的手机上运行。您的文件和指令绝不会离开设备。</string>
     <string name="ai_check_ram">内存：%1$s（需要 %2$s）</string>
     <string name="ai_check_space">可用空间：%1$s（需要 %2$s）</string>
+    <string name="ai_needs_more_memory">你的设备有 %1$s 内存，而此功能至少需要 %2$s。</string>
+    <string name="ai_needs_instead">在 Ordo 中，不用 AI 也能查找、排序和清理文件。</string>
+    <string name="ai_needs_free_memory">目前只有 %1$s 可用内存，而 AI 大约需要 %2$s。请关闭其他应用后重试。</string>
     <string name="ai_check_device_ok">64 位处理器</string>
     <string name="ai_check_device_bad">需要 64 位处理器</string>
     <string name="ai_check_device_old">需要更新的处理器</string>

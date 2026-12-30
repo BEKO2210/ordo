@@ -39,7 +39,7 @@ Ketik atau diktekan “Move all MP3s from Download to Music”. Ordo menampilkan
 • Pindahkan, salin, pilah ke subfolder, atau buang ke sampah, dalam bahasa Inggris atau Jerman
 • AI hanya berjalan di ponsel; perintah dan nama file tidak pernah keluar.
 • Hapus selalu berarti ke sampah. Folder sistem dilindungi.
-• Perintah AI butuh ponsel arm64 (Armv8.2 dot product), RAM minimal 10 GB (ponsel dengan 12 GB), unduhan sekali 2,6 GB lewat Wi-Fi, dan sekitar 5,7 GB ruang kosong; setelah itu berjalan offline, dan fitur lain berjalan mulai Android 7.
+• Perintah AI butuh ponsel arm64 (Armv8.2 dot product), RAM minimal 8 GB, unduhan sekali 1,2 sampai 2,6 GB lewat Wi-Fi, dan sekitar 3 sampai 5,7 GB ruang kosong; setelah itu berjalan offline, dan fitur lain berjalan mulai Android 7.
 
 Jaga keamanan file
 • Brankas: terenkripsi AES-256-GCM, dibuka dengan kunci layar

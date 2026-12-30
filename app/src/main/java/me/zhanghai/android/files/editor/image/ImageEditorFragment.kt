@@ -72,6 +72,7 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.ImageEditorFragmentBinding
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ai.ImageAiModels
+import me.zhanghai.android.files.editor.image.ai.quickInstead
 import me.zhanghai.android.files.editor.image.ai.withImageAiModel
 import me.zhanghai.android.files.editor.image.studio.AiCard
 import me.zhanghai.android.files.editor.image.studio.AiStepFlow
@@ -923,11 +924,12 @@ class ImageEditorFragment : Fragment() {
         binding.specialControl.addView(panel, ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ))
-        fun hint(text: Int) = panel.addView(TextView(requireContext()).apply {
+        fun hint(text: CharSequence) = panel.addView(TextView(requireContext()).apply {
             setText(text)
             setTextColor(themedColor(com.google.android.material.R.attr.colorOnSurfaceVariant, android.R.attr.textColorSecondary))
             setPadding(0, dp(4), 0, dp(4))
         })
+        fun hint(text: Int) = hint(getString(text))
         if (!supported) {
             hint(R.string.image_editor_ai_unsupported)
             return
@@ -962,7 +964,7 @@ class ImageEditorFragment : Fragment() {
                 } else {
                     hint(R.string.image_editor_ai_subject_hint)
                     if (ImageAiModel.autoCutout(ramBytes, true) != ImageAiModel.BIREFNET_LITE) {
-                        hint(R.string.image_editor_ai_subject_small)
+                        hint(getString(R.string.image_editor_ai_quality) + ": " + quickInstead(requireContext(), ImageAiModel.BIREFNET_LITE))
                     }
                 }
                 aiSelectionButton = button(R.string.image_editor_ai_save_cutout, filled = true) { model.saveCutout() }
@@ -991,7 +993,7 @@ class ImageEditorFragment : Fragment() {
                     })
                 } else {
                     aiBestQuality = false
-                    hint(R.string.image_editor_ai_quality_needs_ram)
+                    hint(getString(R.string.image_editor_ai_quality) + ": " + quickInstead(requireContext(), ImageAiModel.LAMA))
                 }
             }
             AiMode.UPSCALE -> {

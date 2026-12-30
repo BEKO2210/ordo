@@ -640,7 +640,7 @@ FOREIGN_EXPECT = {"move": "ready", "copy": "ready", "delete": "ready", "organize
 
 def select(expr, text):
     """The file test of one foreign line as a function of its five variables. Not eval: the line is data that anyone
-    may add in a pull request, so only comparisons, and/or/not, constants and four string methods are read."""
+    may add in a pull request, so only comparisons, and/or/not, constants, lists and four string methods are read."""
     tree = ast.parse(expr, mode="eval")
     ops = {ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b, ast.Lt: lambda a, b: a < b,
            ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b, ast.GtE: lambda a, b: a >= b,
@@ -651,6 +651,8 @@ def select(expr, text):
             return n.value
         if isinstance(n, ast.Name) and n.id in v:
             return v[n.id]
+        if isinstance(n, (ast.List, ast.Tuple)):
+            return [run(x, v) for x in n.elts]
         if isinstance(n, ast.BoolOp):
             vals = (run(x, v) for x in n.values)
             return all(vals) if isinstance(n.op, ast.And) else any(vals)

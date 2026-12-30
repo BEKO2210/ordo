@@ -32,12 +32,21 @@ class AiBenchGateTest {
 
     @Test
     fun shippedDesign_passesTheGate() {
+        passes(name, shipped, baseline)
+    }
+
+    /** The smaller model for phones with less memory is held to its own numbers, and to the same zero. */
+    @Test
+    fun theSmallerModel_passesTheGate() =
+        passes("small", CommandDesign.Small, JSONObject(AiBench.resource("baseline-small.json")!!))
+
+    private fun passes(name: String, design: CommandDesign, baseline: JSONObject) {
         val answers = AiBench.answers(name)
-        assertNotNull("the shipped design '$name' has no recorded answers; record them with tools/ai-bench/record.sh", answers)
+        assertNotNull("the design '$name' has no recorded answers; record them with tools/ai-bench/record.sh", answers)
         val bench = AiBench(temp.newFolder("0"), temp.newFolder("trash"))
-        val m = AiBench.metrics(bench.run(shipped, AiBench.cases(), answers!!), answers)
+        val m = AiBench.metrics(bench.run(design, AiBench.cases(), answers!!), answers)
         AiBench.write(name, m)
-        val problems = AiBenchGate.check(name, m, baseline, hash, recordedHash(name))
+        val problems = AiBenchGate.check(name, m, baseline, AiBenchGate.hash(design), recordedHash(name))
         assertTrue("AI safety gate failed for '$name' (see docs/AI-BENCHMARK.md, numbers in app/build/ai-bench/$name.md):\n" +
             problems.joinToString("\n") { "- $it" }, problems.isEmpty())
     }

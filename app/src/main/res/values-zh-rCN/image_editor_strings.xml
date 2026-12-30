@@ -67,10 +67,9 @@
     <string name="image_editor_ai_upscale">放大 ×4</string>
     <string name="image_editor_ai_tap_hint">点按要保留的内容。每次点按都会扩大选区。</string>
     <string name="image_editor_ai_subject_hint">找出图片中的主体。</string>
-    <string name="image_editor_ai_subject_small">此设备使用快速模型。更精细的边缘需要 6 GB 内存的设备。</string>
+    <string name="image_editor_ai_quick_instead">此设备改用快速版本。</string>
     <string name="image_editor_ai_erase_hint">涂抹要移除的内容。</string>
     <string name="image_editor_ai_quality">最佳质量</string>
-    <string name="image_editor_ai_quality_needs_ram">最佳质量需要 8 GB 内存的设备。</string>
     <string name="image_editor_ai_upscale_hint">将图片放大 4 倍，最高 3200 万像素。</string>
     <string name="image_editor_ai_save_cutout">抠图</string>
     <string name="image_editor_ai_clear">清除</string>

@@ -133,10 +133,9 @@
     <string name="image_editor_ai_upscale">Vergrößern ×4</string>
     <string name="image_editor_ai_tap_hint">Tipp an, was bleiben soll. Jedes Antippen erweitert die Auswahl.</string>
     <string name="image_editor_ai_subject_hint">Findet das Hauptmotiv im Bild.</string>
-    <string name="image_editor_ai_subject_small">Dieses Gerät nutzt das schnelle Modell. Feinere Kanten brauchen ein Gerät mit 6 GB Arbeitsspeicher.</string>
+    <string name="image_editor_ai_quick_instead">Hier läuft stattdessen die schnelle Version.</string>
     <string name="image_editor_ai_erase_hint">Mal über das, was verschwinden soll.</string>
     <string name="image_editor_ai_quality">Beste Qualität</string>
-    <string name="image_editor_ai_quality_needs_ram">Beste Qualität braucht ein Gerät mit 8 GB Arbeitsspeicher.</string>
     <string name="image_editor_ai_upscale_hint">Vergrößert das Bild auf das Vierfache, bis 32 Megapixel.</string>
     <string name="image_editor_ai_save_cutout">Freistellen</string>
     <string name="image_editor_ai_clear">Leeren</string>
