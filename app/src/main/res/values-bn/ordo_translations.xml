@@ -629,7 +629,7 @@
     <string name="launcher_video_label">Ordo ভিডিও</string>
     <string name="navigation_app_subtitle">প্লেয়ার ও লাইব্রেরি</string>
     <string name="launcher_images_label">Ordo ছবি</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার মিউজিক লাইব্রেরিতে</string>
     <string name="launcher_video_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার সব ভিডিওতে</string>
     <string name="launcher_images_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার ছবি ও এডিটরে</string>
@@ -778,6 +778,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">ক্র্যাশ রিপোর্টের অপশন</string>
     <string name="settings_offer_crash_reports_summary">Ordo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে, ইমেইলে রিপোর্ট পাঠাবেন কি না তা একবার জিজ্ঞাসা করবে। আপনার ট্যাপ ছাড়া কিছুই পাঠানো হয় না।</string>
@@ -2616,4 +2617,23 @@
     <string name="server_credentials_not_saved">সার্ভারের সেটিংস নিরাপদে সেভ করা যায়নি। অ্যাপ আবার চালু করলে পরিবর্তনগুলো হারিয়ে যেতে পারে।</string>
     <string name="file_job_reason_pending_replacement">Ordo নিরাপদে এই ফাইলটি প্রতিস্থাপন করতে পারছে না। ফাইলটি ভল্টে সরানোর আগে দুটো সংস্করণই দেখে নিন।</string>
     <string name="vault_open_other_app">অন্য একটি অ্যাপকে ভল্ট থেকে এই ফাইলটি পড়ার অনুমতি দেবেন?</string>
+    <string name="document_offer_icon">হোম স্ক্রিনে %1$s</string>
+    <string name="launcher_pdf_summary">অ্যাপ তালিকা থেকে সরাসরি PDF খুলুন</string>
+    <string name="pdf_all">সব PDF</string>
+    <string name="pdf_continue">পড়া চালিয়ে যান</string>
+    <string name="pdf_pinned">পিন করা</string>
+    <string name="pdf_recent">সাম্প্রতিক</string>
+    <string name="pdf_pin">পিন করুন</string>
+    <string name="pdf_unpin">পিন সরান</string>
+    <string name="pdf_empty">এখনও কোনো PDF নেই</string>
+    <string name="pdf_no_pins">এখানে পিন করতে একটি PDF চেপে ধরে রাখুন।</string>
+    <string name="pdf_no_recent">সম্প্রতি খোলা PDF এখানে দেখা যাবে।</string>
+    <string name="pdf_access">Ordo যাতে আপনার PDF খুঁজে পায় তার জন্য স্টোরেজ ব্যবহারের অনুমতি দিন।</string>
+    <string name="pdf_search">নাম দিয়ে PDF খুঁজুন</string>
+    <string name="pdf_previews">প্রথম পৃষ্ঠার প্রিভিউ</string>
+    <string name="pdf_remember">সম্প্রতি খোলা PDF মনে রাখুন</string>
+    <string name="pdf_remember_summary">বন্ধ করলে ইতিহাস ও পড়ার অবস্থান মুছে যাবে।</string>
+    <string name="document_add_icon">যোগ করুন</string>
+    <string name="pdf_empty_message">এই ডিভাইসে সেভ করা PDF এখানে দেখা যাবে।</string>
+    <string name="pdf_pages_badge">%1$d পৃষ্ঠা</string>
 </resources>

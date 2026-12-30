@@ -599,7 +599,7 @@
     <string name="launcher_video_label">Ordo Vídeo</string>
     <string name="navigation_app_subtitle">Reprodutor e biblioteca</string>
     <string name="launcher_images_label">Ordo Imagens</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">Ícone próprio na sua lista de apps, direto para sua biblioteca de músicas</string>
     <string name="launcher_video_summary">Ícone próprio na sua lista de apps, direto para todos os seus vídeos</string>
     <string name="launcher_images_summary">Ícone próprio na sua lista de apps, direto para suas imagens e o editor</string>
@@ -748,6 +748,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Oferecer envio de relatórios de falha</string>
     <string name="settings_offer_crash_reports_summary">Depois que o Ordo fechar inesperadamente, perguntar uma vez se você quer enviar um relatório por e-mail. Nada é enviado sem você tocar para confirmar.</string>
@@ -2067,4 +2068,23 @@
     <string name="link_confirm_message_format">Este link leva a um arquivo que é aberto em outro app ou no instalador.\n\nArquivo: %1$s\nLocal: %2$s</string>
     <string name="file_job_reason_pending_replacement">O Ordo não pode concluir a substituição deste arquivo com segurança. Verifique as duas versões antes de movê-lo para o cofre.</string>
     <string name="vault_open_other_app">Permitir que outro app leia este arquivo do cofre?</string>
+    <string name="document_offer_icon">%1$s na tela inicial</string>
+    <string name="launcher_pdf_summary">Abra seus PDFs diretamente na lista de apps</string>
+    <string name="pdf_all">Todos os PDFs</string>
+    <string name="pdf_continue">Continuar lendo</string>
+    <string name="pdf_pinned">Fixados</string>
+    <string name="pdf_recent">Recentes</string>
+    <string name="pdf_pin">Fixar</string>
+    <string name="pdf_unpin">Desafixar</string>
+    <string name="pdf_empty">Nenhum PDF ainda</string>
+    <string name="pdf_no_pins">Toque e segure um PDF para fixá-lo aqui.</string>
+    <string name="pdf_no_recent">Os PDFs abertos recentemente aparecerão aqui.</string>
+    <string name="pdf_access">Permita o acesso ao armazenamento para que o Ordo encontre seus PDFs.</string>
+    <string name="pdf_search">Buscar PDFs por nome</string>
+    <string name="pdf_previews">Prévia da primeira página</string>
+    <string name="pdf_remember">Lembrar PDFs recentes</string>
+    <string name="pdf_remember_summary">Desativar esta opção apaga o histórico e as posições de leitura.</string>
+    <string name="document_add_icon">Adicionar</string>
+    <string name="pdf_empty_message">Os PDFs que você salvar neste dispositivo aparecerão aqui.</string>
+    <string name="pdf_pages_badge">%1$d pág.</string>
 </resources>

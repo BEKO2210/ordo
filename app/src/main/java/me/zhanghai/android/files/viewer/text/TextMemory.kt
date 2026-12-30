@@ -22,7 +22,7 @@ import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.VolumeAccess
-import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.pdf.PdfShelf
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.Renamed
@@ -61,7 +61,7 @@ internal object TextMemory {
                 AudioPlaybackService.follow(application, from, to)
             }
             TextDrafts.rename { Renamed.of(it, from, to) }
-            PdfPageStore(application).scheduleRename { Renamed.of(it, from, to) }
+            PdfShelf(application).moved(from, to)
         }
         // On Android 7–10, even a local card may have been renamed through its document tree.
         val local = to?.takeIf { VolumeAccess.directPath(target).isLinuxPath }

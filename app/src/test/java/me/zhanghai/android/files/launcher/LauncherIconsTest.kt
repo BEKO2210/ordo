@@ -218,7 +218,7 @@ class LauncherIconsTest {
                 assertNotNull("$prefix $color", LauncherIcons.icon(context, prefix, color))
             }
         }
-        assertNull(LauncherIcons.icon(context, "me.zhanghai.android.files.launcher.Pdf", IconColor.BLUE))
+        assertNull(LauncherIcons.icon(context, "me.zhanghai.android.files.launcher.Unknown", IconColor.BLUE))
     }
 
     @Test

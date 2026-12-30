@@ -532,6 +532,18 @@
             android:isolatedProcess="true"
             android:process=":pdf" />
 
+        <service
+            android:name="me.zhanghai.android.files.viewer.pdf.PdfPreviewService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":pdfPreview" />
+
+        <service
+            android:name="me.zhanghai.android.files.viewer.pdf.VaultPdfService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":pdfVault" />
+
         <activity
             android:name="me.zhanghai.android.files.viewer.pdf.PdfViewerActivity"
             android:exported="true"
@@ -691,6 +703,30 @@
             android:label="@string/ordo_text_title"
             android:roundIcon="@mipmap/ic_launcher_text"
             android:targetActivity="me.zhanghai.android.files.viewer.text.home.TextLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity
+            android:name="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity"
+            android:documentLaunchMode="intoExisting"
+            android:exported="false"
+            android:icon="@mipmap/ic_launcher_pdf"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf"
+            android:taskAffinity="me.zhanghai.android.files.pdf"
+            android:theme="@style/Theme.MaterialFiles" />
+
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -883,6 +919,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfTeal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_teal"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_teal"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeGreen"
             android:enabled="false"
             android:exported="true"
@@ -942,6 +991,19 @@
             android:label="@string/ordo_text_title"
             android:roundIcon="@mipmap/ic_launcher_text_green"
             android:targetActivity="me.zhanghai.android.files.viewer.text.home.TextLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfGreen"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_green"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_green"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -1013,6 +1075,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_amber"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_amber"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeRed"
             android:enabled="false"
             android:exported="true"
@@ -1072,6 +1147,19 @@
             android:label="@string/ordo_text_title"
             android:roundIcon="@mipmap/ic_launcher_text_red"
             android:targetActivity="me.zhanghai.android.files.viewer.text.home.TextLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_red"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_red"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -1143,6 +1231,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfPink"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_pink"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_pink"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeViolet"
             android:enabled="false"
             android:exported="true"
@@ -1208,6 +1309,19 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfViolet"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_violet"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_violet"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
             android:name="me.zhanghai.android.files.launcher.HomeGraphite"
             android:enabled="false"
             android:exported="true"
@@ -1267,6 +1381,19 @@
             android:label="@string/ordo_text_title"
             android:roundIcon="@mipmap/ic_launcher_text_graphite"
             android:targetActivity="me.zhanghai.android.files.viewer.text.home.TextLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_graphite"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_graphite"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -599,7 +599,7 @@
     <string name="launcher_video_label">Ordo Видео</string>
     <string name="navigation_app_subtitle">Плеер и медиатека</string>
     <string name="launcher_images_label">Ordo Изображения</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">Отдельный значок в списке приложений — сразу к вашей медиатеке</string>
     <string name="launcher_video_summary">Отдельный значок в списке приложений — сразу ко всем вашим видео</string>
     <string name="launcher_images_summary">Отдельный значок в списке приложений — сразу к вашим изображениям и редактору</string>
@@ -748,6 +748,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Предлагать отправить отчёт о сбое</string>
     <string name="settings_offer_crash_reports_summary">Если Ordo неожиданно закроется, один раз предложить отправить отчёт по эл. почте. Без вашего подтверждения ничего не отправляется.</string>
@@ -2070,4 +2071,23 @@
     <string name="link_confirm_message_format">Эта ссылка ведёт к файлу, который откроется в другом приложении или в установщике.\n\nФайл: %1$s\nРасположение: %2$s</string>
     <string name="file_job_reason_pending_replacement">Ordo не может безопасно завершить замену этого файла. Проверьте обе версии, прежде чем перемещать файл в сейф.</string>
     <string name="vault_open_other_app">Разрешить другому приложению прочитать этот файл из сейфа?</string>
+    <string name="document_offer_icon">%1$s на главном экране</string>
+    <string name="launcher_pdf_summary">Открывайте PDF прямо из списка приложений</string>
+    <string name="pdf_all">Все PDF</string>
+    <string name="pdf_continue">Продолжить чтение</string>
+    <string name="pdf_pinned">Закреплены</string>
+    <string name="pdf_recent">Недавние</string>
+    <string name="pdf_pin">Закрепить</string>
+    <string name="pdf_unpin">Открепить</string>
+    <string name="pdf_empty">Пока нет PDF</string>
+    <string name="pdf_no_pins">Нажмите и удерживайте PDF, чтобы закрепить его здесь.</string>
+    <string name="pdf_no_recent">Здесь появятся недавно открытые PDF.</string>
+    <string name="pdf_access">Разрешите доступ к хранилищу, чтобы Ordo мог найти ваши PDF.</string>
+    <string name="pdf_search">Поиск PDF по имени</string>
+    <string name="pdf_previews">Предпросмотр первой страницы</string>
+    <string name="pdf_remember">Запоминать недавние PDF</string>
+    <string name="pdf_remember_summary">При отключении история и сохранённые позиции чтения удаляются.</string>
+    <string name="document_add_icon">Добавить</string>
+    <string name="pdf_empty_message">Здесь появятся PDF, сохранённые на этом устройстве.</string>
+    <string name="pdf_pages_badge">%1$d стр.</string>
 </resources>

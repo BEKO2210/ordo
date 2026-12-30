@@ -45,11 +45,21 @@ class NewMenuAppsTest {
     }
 
     @Test
+    fun pdfAppearsAfterAnUpdateWithoutRestoringTextIfItWasHidden() {
+        useRobolectricApplication()
+        defaultSharedPreferences.edit().putStringSet("key_navigation_apps_known", setOf("MUSIC", "VIDEO", "IMAGES", "TEXT")).commit()
+        Settings.NAVIGATION_APPS.putValue(setOf("VIDEO"))
+        showNewAppsInMenu()
+        assertEquals(setOf("VIDEO", "PDF"), Settings.NAVIGATION_APPS.valueCompat)
+    }
+
+    @Test
     fun aNewAppIsAddedOnceToAChoiceMadeBeforeIt() {
         useRobolectricApplication()
+        defaultSharedPreferences.edit().remove("key_navigation_apps_known").commit()
         Settings.NAVIGATION_APPS.putValue(setOf("MUSIC", "IMAGES"))
         showNewAppsInMenu()
-        assertEquals("video was taken out", setOf("MUSIC", "IMAGES", "TEXT"), Settings.NAVIGATION_APPS.valueCompat)
+        assertEquals("video was taken out", setOf("MUSIC", "IMAGES", "TEXT", "PDF"), Settings.NAVIGATION_APPS.valueCompat)
         Settings.NAVIGATION_APPS.putValue(setOf("MUSIC"))
         showNewAppsInMenu()
         assertEquals("and so is text now", setOf("MUSIC"), Settings.NAVIGATION_APPS.valueCompat)

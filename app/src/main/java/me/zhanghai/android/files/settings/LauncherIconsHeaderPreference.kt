@@ -92,7 +92,17 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
         )
         val size = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         screen.removeAllViews()
-        boundViews = icons.map { icon ->
+        // Six 55 dp icons plus their names do not fit across a phone or a settings card.
+        screen.orientation = LinearLayout.VERTICAL
+        val columns = if (context.resources.configuration.fontScale > 1.3f) 2 else 3
+        var row = LinearLayout(context)
+        boundViews = icons.mapIndexed { index, icon ->
+            if (index % columns == 0) {
+                row = LinearLayout(context).apply {
+                    if (index != 0) updatePadding(top = context.resources.getDimensionPixelSize(R.dimen.space_item))
+                }
+                screen.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
             val image = ImageView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(size, size)
                 setImageDrawable(LauncherIcons.icon(context, icon.prefix, icon.color))
@@ -101,8 +111,7 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
             }
             val label = TextView(context).apply {
                 text = icon.label
-                isSingleLine = true
-                ellipsize = android.text.TextUtils.TruncateAt.END
+                gravity = Gravity.CENTER
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption)
                 setTextColor(labelColor)
                 setPadding(0, context.resources.getDimensionPixelSize(R.dimen.space_related), 0, 0)
@@ -111,9 +120,7 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
                     LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
                 )
             }
-            // Four apps since Ordo Bilder: the columns share the width (55 dp icons with fixed 34 dp gaps cut the
-            // fourth on a 411 dp phone).
-            screen.addView(LinearLayout(context).apply {
+            row.addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)

@@ -4,6 +4,8 @@ Ordo Text 顯示裝置上的所有文字，並在各自的卡片中開啟。它�
 
 **入口：** 獨立圖示（設定 ›「內建應用程式」，八種顏色，預設關閉）、側邊選單，以及主畫面上的「Ordo Text」方塊（預設隱藏）。構造與 Ordo Images 相同：`launcher.TextAlias` 與七種顏色，目標 `viewer.text.home.TextLauncherActivity`，不對外匯出。
 
+首次啟動時可以直接啟用獨立圖示或隱藏提示。之後可在設定 › 內建應用程式中找到開關。
+
 檔案清單與 Ordo Text 辨識相同的文字副檔名，包括 `.kt`、`.csv` 和 `.log.3`。「用其他應用程式開啟」中的設定優先。對於本機 `.ts` 檔案，Ordo 仍會區分影片和 TypeScript 程式碼。
 
 在檔案清單中點一下網頁（`.html`、`.htm`、`.xhtml`）時，Android 會開啟瀏覽器或請你選擇應用程式。如果沒有其他應用程式能開啟該檔案，Ordo Text 會顯示原始碼。你也可以透過「開啟方式」選擇 Ordo Text，或直接在 Ordo Text 中開啟檔案查看原始碼。

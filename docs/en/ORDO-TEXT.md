@@ -6,6 +6,8 @@ editor itself works is described in [TEXT-EDITOR-SECURITY.md](../TEXT-EDITOR-SEC
 **Ways in:** its own icon (Settings › “Built-in apps”, eight colours, off by default), the side menu and the “Ordo Text” tile on the home screen (hidden by
 default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target `viewer.text.home.TextLauncherActivity`, not exported.
 
+On first launch you can enable the icon directly or dismiss the offer. Later you can use the switch under Settings › Built-in apps.
+
 The file list recognises the same text extensions as Ordo Text, including `.kt`, `.csv` and `.log.3`. Your choice under “Open with other apps” takes precedence. Ordo still distinguishes local `.ts` videos from TypeScript files.
 
 When you tap a web page (`.html`, `.htm`, `.xhtml`) in the file list, Android opens the browser or asks you to pick an app. If no other app can open the file, Ordo Text shows the source. You can also view the source by choosing Ordo Text via “Open with” or opening the file directly in Ordo Text.

@@ -15,7 +15,7 @@ class HomeTilesTest {
     fun keysAreTheCategoriesThenTheToolsInTheOrderOfTheHomeScreen() {
         assertEquals(
             HomeCategory.entries.map { it.name } +
-                listOf("SCREENSHOTS", "APPS", "TRASH", "FTP", "ANALYSIS", "VAULT", "CLOUD", "TEXT"),
+                listOf("SCREENSHOTS", "APPS", "TRASH", "FTP", "ANALYSIS", "VAULT", "CLOUD", "TEXT", "PDF"),
             HomeTiles.KEYS
         )
     }
@@ -48,7 +48,7 @@ class HomeTilesTest {
 
     @Test
     fun aChosenToolIsATileThatStays() {
-        assertEquals(listOf("FTP", "ANALYSIS", "TEXT"), HomeTiles.EXTRA_KEYS)
+        assertEquals(listOf("FTP", "ANALYSIS", "TEXT", "PDF"), HomeTiles.EXTRA_KEYS)
         assertTrue(HomeTiles.canHide(HomeTiles.KEYS.toSet(), setOf("FTP")))
     }
 

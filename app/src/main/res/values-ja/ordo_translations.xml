@@ -599,7 +599,7 @@
     <string name="launcher_video_label">Ordo ビデオ</string>
     <string name="navigation_app_subtitle">プレーヤーとライブラリ</string>
     <string name="launcher_images_label">Ordo 画像</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">アプリ一覧に専用アイコンを追加し、音楽ライブラリを直接開きます</string>
     <string name="launcher_video_summary">アプリ一覧に専用アイコンを追加し、すべての動画を直接開きます</string>
     <string name="launcher_images_summary">アプリ一覧に専用アイコンを追加し、画像やエディターを直接開きます</string>
@@ -748,6 +748,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">クラッシュレポートの送信を確認</string>
     <string name="settings_offer_crash_reports_summary">Ordo が予期せず終了したとき、レポートをメールで送信するか一度だけ確認します。タップしない限り送信されません。</string>
@@ -2062,4 +2063,23 @@
     <string name="link_confirm_message_format">このリンク先のファイルは、別のアプリまたはインストーラーで開きます。\n\nファイル：%1$s\n場所：%2$s</string>
     <string name="file_job_reason_pending_replacement">このファイルの置き換えを安全に完了できません。保管庫に移動する前に、両方のバージョンを確認してください。</string>
     <string name="vault_open_other_app">保管庫内のこのファイルを他のアプリが読み取ることを許可しますか？</string>
+    <string name="document_offer_icon">ホーム画面に%1$sを追加</string>
+    <string name="launcher_pdf_summary">アプリ一覧から PDF を直接開く</string>
+    <string name="pdf_all">すべての PDF</string>
+    <string name="pdf_continue">続きを読む</string>
+    <string name="pdf_pinned">固定済み</string>
+    <string name="pdf_recent">最近</string>
+    <string name="pdf_pin">固定する</string>
+    <string name="pdf_unpin">固定を解除</string>
+    <string name="pdf_empty">PDF はまだありません</string>
+    <string name="pdf_no_pins">PDF を長押しするとここに固定できます。</string>
+    <string name="pdf_no_recent">最近開いた PDF がここに表示されます。</string>
+    <string name="pdf_access">Ordo が PDF を検索できるようにストレージへのアクセスを許可してください。</string>
+    <string name="pdf_search">名前で PDF を検索</string>
+    <string name="pdf_previews">最初のページをプレビュー</string>
+    <string name="pdf_remember">最近開いた PDF を記憶する</string>
+    <string name="pdf_remember_summary">オフにすると履歴と読んでいた位置が消去されます。</string>
+    <string name="document_add_icon">追加</string>
+    <string name="pdf_empty_message">この端末に保存した PDF がここに表示されます。</string>
+    <string name="pdf_pages_badge">%1$d ページ</string>
 </resources>

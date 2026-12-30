@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="document_offer_icon">將%1$s加入主畫面</string>
+    <string name="launcher_pdf_summary">從應用程式清單直接開啟你的 PDF</string>
+    <string name="pdf_all">所有 PDF</string>
+    <string name="pdf_continue">繼續閱讀</string>
+    <string name="pdf_pinned">已釘選</string>
+    <string name="pdf_recent">最近</string>
+    <string name="pdf_pin">釘選</string>
+    <string name="pdf_unpin">取消釘選</string>
+    <string name="pdf_empty">還沒有 PDF</string>
+    <string name="pdf_no_pins">長按 PDF 即可將它釘選在這裡。</string>
+    <string name="pdf_no_recent">最近開啟的 PDF 會顯示在這裡。</string>
+    <string name="pdf_access">允許存取儲存空間，讓 Ordo 找到你的 PDF。</string>
+    <string name="pdf_search">依名稱搜尋 PDF</string>
+    <string name="pdf_previews">預覽第一頁</string>
+    <string name="pdf_remember">記住最近開啟的 PDF</string>
+    <string name="pdf_remember_summary">關閉後會清除歷史記錄和閱讀位置。</string>
+    <string name="document_add_icon">加入</string>
+    <string name="pdf_empty_message">儲存在這部裝置上的 PDF 會顯示在這裡。</string>
+    <string name="pdf_pages_badge">%1$d 頁</string>
+</resources>

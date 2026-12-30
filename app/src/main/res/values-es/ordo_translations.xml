@@ -599,7 +599,7 @@
     <string name="launcher_video_label">Ordo Vídeo</string>
     <string name="navigation_app_subtitle">Reproductor y biblioteca</string>
     <string name="launcher_images_label">Ordo Imágenes</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">Icono propio en tu lista de apps, directo a tu biblioteca de música</string>
     <string name="launcher_video_summary">Icono propio en tu lista de apps, directo a todos tus vídeos</string>
     <string name="launcher_images_summary">Icono propio en tu lista de apps, directo a tus imágenes y al editor</string>
@@ -748,6 +748,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Ofrecer informes de fallos</string>
     <string name="settings_offer_crash_reports_summary">Si Ordo se cierra inesperadamente, preguntar una vez si quieres enviar un informe por correo. No se envía nada sin tu confirmación.</string>
@@ -2067,4 +2068,23 @@
     <string name="link_confirm_message_format">Este enlace lleva a un archivo que se abre en otra app o en el instalador.\n\nArchivo: %1$s\nUbicación: %2$s</string>
     <string name="file_job_reason_pending_replacement">Ordo no puede terminar de reemplazar este archivo de forma segura. Revisa ambas versiones antes de moverlo a la bóveda.</string>
     <string name="vault_open_other_app">¿Permitir que otra app lea este archivo de la bóveda?</string>
+    <string name="document_offer_icon">%1$s en la pantalla de inicio</string>
+    <string name="launcher_pdf_summary">Abre tus PDF directamente desde la lista de apps</string>
+    <string name="pdf_all">Todos los PDF</string>
+    <string name="pdf_continue">Seguir leyendo</string>
+    <string name="pdf_pinned">Fijados</string>
+    <string name="pdf_recent">Recientes</string>
+    <string name="pdf_pin">Fijar</string>
+    <string name="pdf_unpin">Desfijar</string>
+    <string name="pdf_empty">Aún no hay PDF</string>
+    <string name="pdf_no_pins">Mantén pulsado un PDF para fijarlo aquí.</string>
+    <string name="pdf_no_recent">Aquí aparecerán los últimos PDF que abras.</string>
+    <string name="pdf_access">Permite el acceso al almacenamiento para que Ordo encuentre tus PDF.</string>
+    <string name="pdf_search">Buscar PDF por nombre</string>
+    <string name="pdf_previews">Vista previa de la primera página</string>
+    <string name="pdf_remember">Recordar los PDF recientes</string>
+    <string name="pdf_remember_summary">Al desactivar esta opción se borran el historial y las posiciones de lectura.</string>
+    <string name="document_add_icon">Añadir</string>
+    <string name="pdf_empty_message">Aquí verás los PDF que guardes en este dispositivo.</string>
+    <string name="pdf_pages_badge">%1$d pág.</string>
 </resources>

@@ -599,7 +599,7 @@
     <string name="launcher_video_label">Ordo Vidéo</string>
     <string name="navigation_app_subtitle">Lecteur et bibliothèque</string>
     <string name="launcher_images_label">Ordo Images</string>
-    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">Sa propre icône dans votre liste d’applications, accès direct à votre bibliothèque musicale</string>
     <string name="launcher_video_summary">Sa propre icône dans votre liste d’applications, accès direct à toutes vos vidéos</string>
     <string name="launcher_images_summary">Sa propre icône dans votre liste d’applications, accès direct à vos images et à l’éditeur</string>
@@ -748,6 +748,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Proposer les rapports de plantage</string>
     <string name="settings_offer_crash_reports_summary">Si Ordo se ferme de manière inattendue, demander une fois s’il faut envoyer un rapport par e-mail. Rien n’est envoyé sans votre confirmation.</string>
@@ -2067,4 +2068,23 @@
     <string name="link_confirm_message_format">Ce lien mène à un fichier qui s’ouvre dans une autre application ou dans le programme d’installation.\n\nFichier : %1$s\nEmplacement : %2$s</string>
     <string name="file_job_reason_pending_replacement">Ordo ne peut pas terminer le remplacement de ce fichier en toute sécurité. Vérifiez les deux versions avant de le déplacer dans le coffre-fort.</string>
     <string name="vault_open_other_app">Autoriser une autre application à lire ce fichier du coffre-fort ?</string>
+    <string name="document_offer_icon">%1$s sur l’écran d’accueil</string>
+    <string name="launcher_pdf_summary">Accédez à vos PDF depuis la liste des applications</string>
+    <string name="pdf_all">Tous les PDF</string>
+    <string name="pdf_continue">Reprendre la lecture</string>
+    <string name="pdf_pinned">Épinglés</string>
+    <string name="pdf_recent">Récents</string>
+    <string name="pdf_pin">Épingler</string>
+    <string name="pdf_unpin">Détacher</string>
+    <string name="pdf_empty">Aucun PDF pour le moment</string>
+    <string name="pdf_no_pins">Appuyez longuement sur un PDF pour l’épingler ici.</string>
+    <string name="pdf_no_recent">Les derniers PDF ouverts apparaîtront ici.</string>
+    <string name="pdf_access">Autorisez l’accès au stockage pour qu’Ordo trouve vos PDF.</string>
+    <string name="pdf_search">Rechercher un PDF par nom</string>
+    <string name="pdf_previews">Aperçu de la première page</string>
+    <string name="pdf_remember">Mémoriser les PDF récents</string>
+    <string name="pdf_remember_summary">Désactiver cette option efface l’historique et les positions de lecture.</string>
+    <string name="document_add_icon">Ajouter</string>
+    <string name="pdf_empty_message">Les PDF enregistrés sur cet appareil apparaîtront ici.</string>
+    <string name="pdf_pages_badge">%1$d p.</string>
 </resources>
