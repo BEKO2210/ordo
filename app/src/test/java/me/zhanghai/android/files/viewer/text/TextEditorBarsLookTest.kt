@@ -4,6 +4,7 @@ package me.zhanghai.android.files.viewer.text
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Rect
+import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebMessage
@@ -16,6 +17,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.descendants
 import androidx.core.view.isVisible
 import io.mockk.every
 import io.mockk.mockkStatic
@@ -34,6 +36,7 @@ import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.util.extraPath
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -78,6 +81,12 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         val opened = JSONObject(port.receivedMessages.first()).put("type", "opened")
         port.postMessage(WebMessage(opened.toString()))
         idleMainUntil { activity.findViewById<View>(R.id.pagePane).isVisible }
+        // The cursor is set: the tools come.
+        fun say(type: String, body: JSONObject.() -> Unit) =
+            port.postMessage(WebMessage(JSONObject().put("type", type).put("generation", opened.getInt("generation")).apply(body).toString()))
+        say("kind") { put("comments", file.extension == "kt") }
+        say("state") { put("selection", JSONArray(listOf(1, 1))).put("undo", true).put("redo", false) }
+        shadowOf(Looper.getMainLooper()).idle()
         if (!find) return activity
         activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_find, 0)
         activity.findViewById<EditText>(R.id.findEdit).setText("Milch")
@@ -117,35 +126,63 @@ class TextEditorBarsLookTest : NewDesignScreens() {
     }
 
     @Test
-    fun theMarkdownBarFitsEveryDevice() {
-        for (design in listOf("golden", "classic")) {
+    fun theToolsFitEveryDevice() {
+        for (design in listOf("golden", "classic")) for (name in listOf("Einkaufszettel-Sommerfest.md", "Berechnung.kt")) {
             Settings.DESIGN.putValue(design)
             onEach { look ->
-                val activity = open(File(temp.newFolder(), "Einkaufszettel-Sommerfest.md"), find = false)
+                val activity = open(File(temp.newFolder(), name), find = false)
                 // With something to save, the bar on top is at its fullest.
                 activity.findViewById<EditText>(R.id.textEdit).append("x")
                 settleLayout(activity)
-                shoot(activity, "text-markdown-$design", look, sound = false)
+                val picture = "text-tools-${name.substringAfterLast('.')}-$design"
+                shoot(activity, picture, look, sound = false)
                 val dp = activity.resources.displayMetrics.density
-                val toolbar = activity.findViewById<View>(R.id.toolbar)
-                val preview = activity.findViewById<View>(R.id.action_preview)
-                if (look == Look.PHONE_320) assertTrue("the name has the room", preview == null)
-                else assertTrue("$look: ${preview.width / dp} x ${preview.height / dp}", preview.isShown && preview.width >= 40 * dp && preview.height >= 40 * dp)
-                assertTrue("$look", toolbar.isShown)
-                val keys = activity.findViewById<ViewGroup>(R.id.keyRow).children.filter { it.isShown }.toList()
-                if (activity.resources.configuration.screenHeightDp >= 480) {
-                    val bold = activity.getString(R.string.text_editor_bold)
-                    val place = keys.indexOfFirst { it.contentDescription == bold }
-                    assertEquals("$look: right after undo and redo", 2, place)
-                    for (key in keys) assertTrue("$look: ${key.width / dp}", key.width >= 47.5 * dp && key.height >= 47.5 * dp)
-                } else assertTrue(keys.isEmpty())
+                assertTrue("$look", activity.findViewById<View>(R.id.toolbar).isShown)
+                if (name.endsWith(".md")) for (id in listOf(R.id.textViewButton, R.id.formattedViewButton)) activity.findViewById<TextView>(id).run {
+                    assertTrue("$look: ${width / dp} x ${height / dp}", isShown && width >= 48 * dp && height >= 47.5 * dp)
+                    assertWhole(this, "$look")
+                }
+                val bar = activity.findViewById<ViewGroup>(R.id.toolBar)
+                assertEquals("$look", activity.resources.configuration.screenHeightDp >= 480, bar.isShown)
+                if (!bar.isShown) return@onEach
+                val places = bar.children.map { it as TextView }.toList()
+                assertEquals("$look", if (activity.resources.configuration.screenWidthDp >= 600) 7 else 5, places.size)
+                val screen = activity.window.decorView.width
+                for (place in places) place.run {
+                    val shown = Rect()
+                    assertTrue("$look", getGlobalVisibleRect(shown) && shown.width() == width && shown.height() == height && shown.right <= screen)
+                    assertTrue("$look: ${width / dp} x ${height / dp}", width >= 47.5 * dp && height >= 47.5 * dp)
+                    assertWhole(this, "$look")
+                }
+                val sides = Rect().also { places.first().getGlobalVisibleRect(it) }.left to screen - Rect().also { places.last().getGlobalVisibleRect(it) }.right
+                assertTrue("$look: in the middle, $sides", abs(sides.first - sides.second) <= 2)
+                places.last().performClick()
+                settleLayout(activity)
+                shoot(activity, "$picture-more", look, sound = false)
+                val panel = activity.findViewById<ViewGroup>(R.id.toolPanel)
+                assertEquals("nothing is moved sideways", panel.width, screen)
+                for (cell in panel.descendants.filterIsInstance<TextView>().filter { it.isClickable }) {
+                    assertTrue("$look ${cell.text}: ${cell.width / dp} x ${cell.height / dp}", cell.width >= 47.5 * dp && cell.height >= 47.5 * dp)
+                    assertWhole(cell, "$look")
+                }
+                val page = activity.findViewById<View>(R.id.pageFrame)
+                assertTrue("$look: ${page.height / dp} dp for the text", page.height >= 100 * dp)
             }
         }
     }
 
+    /** No word is parted, shortened or cut. */
+    private fun assertWhole(view: TextView, look: String) {
+        val layout = view.layout
+        val lines = (0 until layout.lineCount).map { view.text.substring(layout.getLineStart(it), layout.getLineEnd(it)) }
+        assertEquals("$look: $lines", emptyList<String>(), lines.dropLast(1).filterNot { it.last().isWhitespace() })
+        assertTrue("$look: $lines", (0 until layout.lineCount).all { layout.getEllipsisCount(it) == 0 && layout.getLineWidth(it) <= layout.width + 1 })
+        assertTrue("$look: $lines, ${layout.height} in ${view.height}", layout.height <= view.height - view.totalPaddingTop - view.totalPaddingBottom + 1)
+    }
+
     /** Portrait, landscape, a foldable, a tablet and half of its screen, with the back gesture at the sides and with buttons. */
     @Test
-    fun theTextTakesTheWholeWidthAndKeepsOutOfTheBackGesture() {
+    fun theTextTakesTheWholeWidthAndCodeKeepsOutOfTheBackGesture() {
         val forms = mapOf("phone" to "w412dp-h915dp-port-xxhdpi", "sideways" to "w915dp-h412dp-land-xxhdpi",
             "foldable" to "sw673dp-w673dp-h841dp-port-xhdpi", "tablet" to "sw924dp-w1480dp-h924dp-land-xhdpi",
             "tablet-up" to "sw924dp-w924dp-h1480dp-port-xhdpi", "split" to "w740dp-h924dp-port-xhdpi")
@@ -154,7 +191,8 @@ class TextEditorBarsLookTest : NewDesignScreens() {
             RuntimeEnvironment.setQualifiers("de-$qualifiers")
             System.gc()
             val name = "text-width-$design-$form-${if (gestures) "gestures" else "buttons"}"
-            val activity = open()
+            val isCode = form != "tablet-up"
+            val activity = open(File(temp.newFolder(), if (isCode) "a.kt" else "a.txt"))
             val dp = activity.resources.displayMetrics.density
             // A half of the screen touches its edge on one side only.
             val left = if (gestures) (30 * dp).toInt() else 0
@@ -171,24 +209,18 @@ class TextEditorBarsLookTest : NewDesignScreens() {
             assertEquals(name, 0 to screen, pane.left to pane.right)
             val page = bounds(activity.findViewById(R.id.pageFrame))
             assertEquals(name, 0 to screen, page.left to page.right)
-            val keys = activity.findViewById<ViewGroup>(R.id.keyRow).children.filter { it.isShown && it.getGlobalVisibleRect(Rect()) }.toList()
             val buttons = listOf(R.id.findEdit, R.id.findPreviousButton, R.id.findCloseButton, R.id.findCaseButton, R.id.findReplaceButton,
                 R.id.replaceButton, R.id.replaceAllButton).map { activity.findViewById<View>(it) }
-            for (view in buttons + keys) bounds(view).let {
+            for (view in buttons) bounds(view).let {
                 assertTrue("$name: $view at $it", it.left >= left && it.right <= screen - right)
-            }
-            if (screen >= 600 * dp && keys.any()) {
-                val first = bounds(keys.first()).left - left
-                val last = screen - right - bounds(keys.last()).right
-                assertTrue("$name: the keys are not in the middle, $first and $last", abs(first - last) <= 2)
-                assertEquals(name, 48 * dp, keys.minOf { bounds(it).width() }.toFloat(), 1f)
             }
             val look = received(activity).last { it.has("look") }.getJSONObject("look")
             assertEquals(name, left / dp.toDouble(), look.getDouble("left"), 0.1)
             assertEquals(name, right / dp.toDouble(), look.getDouble("right"), 0.1)
             val field = activity.findViewById<EditText>(R.id.textEdit)
-            assertEquals(name, left + (13 * dp).toInt(), field.paddingLeft)
-            assertEquals(name, right + (13 * dp).toInt(), field.paddingRight)
+            val edge = (16 * dp).toInt()
+            assertEquals(name, if (isCode) maxOf(left, edge) else edge, field.paddingLeft)
+            assertEquals(name, if (isCode) maxOf(right, edge) else edge, field.paddingRight)
             closeAll()
         }
     }

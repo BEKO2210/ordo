@@ -18,15 +18,6 @@
         app:showAsAction="always"
         tools:ignore="AlwaysShowAction" />
 
-    <!-- Only for Markdown: its preview, and back to the text. -->
-    <item
-        android:id="@+id/action_preview"
-        android:icon="@drawable/image_editor_visibility_icon_24dp"
-        android:orderInCategory="90"
-        android:title="@string/text_editor_preview"
-        app:showAsAction="always"
-        tools:ignore="AlwaysShowAction" />
-
     <item
         android:id="@+id/action_beside"
         android:checkable="true"
@@ -34,7 +25,6 @@
         android:title="@string/text_editor_beside"
         app:showAsAction="never" />
 
-    <!-- Only where there is no room for the bar that has them. -->
     <item
         android:id="@+id/action_undo"
         android:orderInCategory="100"

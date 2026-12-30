@@ -13,15 +13,31 @@ default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target
   since, or if it is not certain which file a text belongs to, Ordo asks; both stay. Text is also kept while one writes: three seconds after the last letter, at the latest
   about every 15 seconds.
 - **Last edited:** up to eight texts that were written on, with the line one was in. It can be switched off in Ordo Text’s settings; that clears the list.
-- **All texts**, newest first, by notes, code and data, logs, or by folder.
+- **All texts**, newest first, by notes, code and data, logs, or by folder. Ordo’s own files that go with others (`*.ordo-edit.json`, `*.ordolink`) are not listed here, but in the file
+  list they are.
 
 The search looks at the names first, then into the texts (`ContentSearch`, the same as in the file list, files up to 20 MB). The plus asks for folder and name in
 Ordo’s file list; a file that exists is only opened, never replaced.
 
+**The editor, by the kind of file** (`TextEditorKind`):
+
+- **Notes, Markdown, plain text:** no line numbers, lines wrap, and the text begins on the line of the title.
+- **Code, JSON, XML, YAML, CSV, logs:** letters of one width; a line stays a line and is moved sideways, while the numbers stay on the left. The text begins outside of the back
+  gesture. Fine vertical lines show the indent, and Enter indents as the language does. A tab is as wide as the file says to other editors (`vim: ts=8`, `tab-width: 2`), else 4 characters.
+- Ordo remembers numbers, wrapping and text size for notes and for code apart from each other. What was turned off before they were parted stays off for both. Two fingers, “Larger” and “Smaller”
+  under “More”, or the menu change the size.
+- **“Text | Formatted”** stands on top for files with a second view: Markdown as it reads, JSON and XML indented and coloured, CSV and TSV as a table. “Formatted” never changes the file; only a
+  task ticked in Markdown is a change like one that was typed. JSON and XML with mistakes are shown as they are. Of a table the first 2,000 rows are shown there. Ordo remembers for each file what was
+  open last. A new Markdown file of more than 1,500 characters opens as “Formatted”: a text that long is mostly tapped to be read. Short notes, code and data open as text.
+- **Below,** while one writes, there is a fixed bar of at most five places, each a sign with its word (on large screens also undo and redo). “More” opens all the others in a panel above it.
+- **A red wavy line and a red point beside the line number:** the way it is written cannot be right there. A tap says what is missing. Ordo checks JSON, XML and, only for brackets without their
+  other half, Java, JavaScript, Python, Go and CSS, after a pause of a second and up to 300,000 characters. It checks how a file is written, not whether a program works. Of the other languages it says
+  nothing: there the check took single correct files for wrong.
+
 **Where the list comes from:** the index that Android keeps anyway (MediaStore), read in one pass as for the home screen (`HomeRepository.loadFiles`). Ordo does not
 walk through all folders again for it. It is read in the background.
 
-**No traces:** “Last edited” names no files in the vault, no hidden ones, none of other apps, and none on servers or in archives (`mayRemember`). Unsaved text is kept of
+**No traces:** “Last edited” and the remembered view name no files in the vault, no hidden ones, none of other apps, and none on servers or in archives (`mayRemember`). Unsaved text is kept of
 every file outside the vault, without a time limit, until it is saved or thrown away. When a file moves into the vault, its entry goes; if there
 is unsaved text that is or could be its own, Ordo asks first and leads to the text. Renaming, moving, the trash and restoring in Ordo take both along, open windows too. Deleting for good deletes the entry; the unsaved text stays under “Not saved”. What the file list does not show, Ordo Text does not show either
 (`TextLibrary.isShown`).

@@ -1,0 +1,7 @@
+{
+  "name": "Haushalt",
+  "stand": -11.9e1,
+  "offen": true,
+  "bank": null,
+  "buchungen": [{ "text": "Milch (1 Liter) \"frisch\"", "cent": -119 }, { "text": "", "cent": 0 }]
+}

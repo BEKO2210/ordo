@@ -198,7 +198,10 @@ class TextEditorViewModel(
         draftId = own?.id
         oldDraft = own?.id?.takeIf { !TextDrafts.isWritten(it) }
         val file = _file.value
-        if (mayRemember(file, externalFileStorageRoots)) place = TextPlaceStore(application).read(nameOf(file))
+        if (mayRemember(file, externalFileStorageRoots)) {
+            place = TextPlaceStore(application).read(nameOf(file))
+            lastView = TextViewStore.viewOf(nameOf(file))
+        }
         if (own != null && own.savedAtMs < wanted!!.askedAtMs) draftNotice.value = R.string.text_editor_draft_older
         else if (wanted != null && found.none { it.id == wanted.id }) {
             hasLostDraft = true
@@ -480,8 +483,13 @@ class TextEditorViewModel(
     /** Whether the bar for finding is open; it stays so when the phone is turned. */
     var isFinding = false
 
-    /** Of a Markdown file: "write", "read" (its preview) or "both". */
-    var view = "write"
+    /** "write", "read" (formatted) or "both"; null until the text is there. */
+    var view: String? = null
+
+    /** What this file was last seen in. */
+    @Volatile
+    var lastView: String? = null
+        private set
 
     private var editTextSavedState: Parcelable? = null
 

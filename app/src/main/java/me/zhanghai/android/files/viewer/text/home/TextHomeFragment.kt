@@ -16,7 +16,6 @@ import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
-import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -33,11 +32,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextHomeFragmentBinding
-import me.zhanghai.android.files.design.CardGroups
 import me.zhanghai.android.files.design.asMainAction
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.design.pageColumns
-import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -48,7 +45,6 @@ import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
-import me.zhanghai.android.files.ui.gestureEdges
 import me.zhanghai.android.files.util.launchSafe
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
@@ -121,15 +117,8 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
             }
         }
         if (Settings.isNewDesign) {
-            binding.recyclerView.addItemDecoration(CardGroups(activity, columns, adapter::placeOf))
+            binding.recyclerView.addItemDecoration(TextHomeLines(activity, columns, adapter::isRow))
             binding.newButton.asMainAction()
-        }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.listFrame) { frame, insets ->
-            // The cards of the new design stand on a margin of their own already.
-            val margin = if (Settings.isNewDesign) pageMargin(activity) else 0
-            val edges = insets.gestureEdges()
-            frame.setPadding(maxOf(0, edges.left - margin), 0, maxOf(0, edges.right - margin), 0)
-            insets
         }
         binding.accessButton.setOnClickListener { storageAccess.request() }
         binding.newButton.setOnClickListener { chooseNew() }

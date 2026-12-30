@@ -18,7 +18,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
+import androidx.core.view.descendants
 import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButtonToggleGroup
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -573,46 +575,120 @@ class TextEditorPageTest {
         )) assertNull(address, link(address))
     }
 
+    /** The words of the places that the bar shows, or of all that the panel above it does. */
+    private fun tools(id: Int = R.id.toolBar): List<TextView> = view<ViewGroup>(id).run {
+        if (isShown) descendants.filterIsInstance<TextView>().filter { it.isShown && it.isClickable }.toList() else emptyList()
+    }
+
+    private fun tool(label: Int, id: Int = R.id.toolBar) = tools(id).first { it.text == activity.getString(label) }
+
+    /** The cursor is set. */
+    private fun Page.touch(undo: Boolean = false) {
+        say("state") { put("selection", JSONArray(listOf(0, 0))).put("undo", undo).put("redo", false) }
+        idle()
+    }
+
+    private fun chosenView() = view<MaterialButtonToggleGroup>(R.id.viewSwitch).run { if (isShown) findViewById<TextView>(checkedButtonId).text.toString() else null }
+
     @Test
-    fun markdownIsWrittenReadAndSeenBesideItsPreview() {
+    fun markdownIsWrittenAndFormattedAndSeenBoth() {
         val file = textFile("a.md", "eins".toByteArray())
         val page = open(file)
+        val (plain, formatted) = listOf(R.string.text_editor_plain, R.string.text_editor_formatted).map(activity::getString)
         fun shown() = page.taken("look").last().getJSONObject("look").getString("view")
-        fun formats() = view<ViewGroup>(R.id.keyRow).children.filter { it.isShown }.mapNotNull { it.contentDescription?.toString() }.toList()
         assertEquals("write", page.taken("open").single().getJSONObject("look").getString("view"))
-        val bold = activity.getString(R.string.text_editor_bold)
-        assertTrue("${formats()}", bold in formats())
-        view<ViewGroup>(R.id.keyRow).children.first { it.contentDescription == bold }.performClick()
+        assertEquals(plain, chosenView())
+        assertEquals("no tools before one writes", emptyList<TextView>(), tools())
+        page.touch()
+        assertEquals(listOf(R.string.text_editor_heading, R.string.text_editor_bold, R.string.text_editor_list, R.string.text_editor_task, R.string.page_form_more)
+            .map(activity::getString), tools().map { it.text })
+        tool(R.string.text_editor_bold).performClick()
         assertEquals("bold", page.taken("do").single().getString("name"))
         assertFalse("a phone has no room for both", menu.findItem(R.id.action_beside).isVisible)
 
         choose(R.id.action_find)
-        choose(R.id.action_preview)
+        view<View>(R.id.formattedViewButton).performClick()
         assertEquals("read", shown())
-        assertFalse(view<View>(R.id.keyBar).isShown || view<View>(R.id.findBar).isShown)
-        for (id in listOf(R.id.action_find, R.id.action_go_to_line, R.id.action_wrap)) assertFalse(menu.findItem(id).isVisible)
-        // A task ticked in the preview is a change like any other.
+        assertEquals(formatted, chosenView())
+        assertFalse(view<View>(R.id.toolBar).isShown || view<View>(R.id.findBar).isShown)
+        for (id in listOf(R.id.action_find, R.id.action_go_to_line, R.id.action_wrap, R.id.action_undo)) assertFalse(menu.findItem(id).isVisible)
+        // A task ticked there is a change like any other, but nothing that one writes.
         page.type(0, 0, "x")
+        page.touch(undo = true)
         assertEquals("*a.md", activity.title.toString())
+        assertFalse(view<View>(R.id.toolBar).isShown)
 
         RuntimeEnvironment.setQualifiers("w915dp-h700dp-land")
         controllers.last().recreate()
         page.listen()
         val turned = page()
         assertEquals("read", turned.listen().taken("open").last().getJSONObject("look").getString("view"))
+        idle()
         assertEquals("xeins", turned.text)
+        assertEquals("it stands in the title bar here", formatted, chosenView())
+        assertEquals(view<View>(R.id.toolbar), view<View>(R.id.viewSwitch).parent)
         choose(R.id.action_beside)
         assertEquals("both", turned.taken("look").last().getJSONObject("look").getString("view"))
-        assertTrue(menu.findItem(R.id.action_beside).isChecked && view<View>(R.id.keyBar).isShown)
+        turned.touch()
+        assertTrue(menu.findItem(R.id.action_beside).isChecked && view<View>(R.id.toolBar).isShown)
         choose(R.id.action_beside)
         assertEquals("write", turned.taken("look").last().getJSONObject("look").getString("view"))
     }
 
     @Test
-    fun onlyMarkdownHasAPreview() {
-        open(textFile("a.txt", "eins".toByteArray()))
-        assertFalse(menu.findItem(R.id.action_preview).isVisible)
-        assertTrue(view<ViewGroup>(R.id.keyRow).children.none { it.isShown && it.contentDescription == activity.getString(R.string.text_editor_bold) })
+    fun onlyWhatHasAnotherViewHasTheSwitch() {
+        for ((name, has) in listOf("a.txt" to false, "a.kt" to false, "a.log" to false, "a.md" to true, "a.json" to true, "a.xml" to true, "a.csv" to true)) {
+            open(textFile(name, "1".toByteArray()))
+            assertEquals(name, has, view<View>(R.id.viewSwitch).isShown)
+        }
+    }
+
+    /** A long Markdown file is there to be read; what was chosen once counts more. */
+    @Test
+    fun aFileIsOpenedInWhatItWasLastSeenIn() = remembering {
+        TextViewStore(RuntimeEnvironment.getApplication()).clear()
+        fun viewOf(file: File): String {
+            launchLocal(file)
+            return page().listen().taken("open").last().getJSONObject("look").getString("view").also { idle() }
+        }
+        val (long, short, code) = listOf("lang.md" to "Wort ".repeat(400), "kurz.md" to "Milch", "a.json" to "[${"1,".repeat(2000)}1]")
+            .map { (name, text) -> textFile(name, text.toByteArray()) }
+        assertEquals("read", viewOf(long))
+        assertEquals(activity.getString(R.string.text_editor_formatted), chosenView())
+        view<View>(R.id.textViewButton).performClick()
+        assertEquals("write", viewOf(short))
+        assertEquals("write", viewOf(code))
+        view<View>(R.id.formattedViewButton).performClick()
+        FilePlaceStore.drain()
+        assertEquals("write", viewOf(long))
+        assertEquals("read", viewOf(code))
+        // Who does not want to be remembered is not.
+        try {
+            Settings.TEXT_REMEMBER_EDITED.putValue(false)
+            view<View>(R.id.textViewButton).performClick()
+            viewOf(short)
+            view<View>(R.id.formattedViewButton).performClick()
+            FilePlaceStore.drain()
+            assertNull(TextViewStore.viewOf(nameOf(nio(short))))
+        } finally {
+            Settings.TEXT_REMEMBER_EDITED.putValue(true)
+        }
+    }
+
+    @Test
+    fun eachKindHasItsOwnTools() {
+        fun places(name: String, comments: Boolean = false): List<Int> {
+            val page = open(textFile(name, "1".toByteArray()))
+            page.say("kind") { put("comments", comments) }
+            page.touch()
+            val labels = listOf(R.string.text_editor_list, R.string.text_editor_task, R.string.text_editor_indent, R.string.text_editor_outdent,
+                R.string.text_editor_brackets, R.string.text_editor_comment, R.string.page_form_more).associateBy(activity::getString)
+            return tools().map { labels.getValue(it.text.toString()) }
+        }
+        val (indent, outdent, more) = Triple(R.string.text_editor_indent, R.string.text_editor_outdent, R.string.page_form_more)
+        assertEquals(listOf(R.string.text_editor_list, R.string.text_editor_task, indent, outdent, more), places("a.txt"))
+        assertEquals(listOf(indent, outdent, R.string.text_editor_brackets, R.string.text_editor_comment, more), places("a.kt", comments = true))
+        assertEquals(listOf(indent, outdent, R.string.text_editor_brackets, more), places("a.json"))
     }
 
     /** What the page may load and what is in it: nothing with an address of its own. */
@@ -720,35 +796,57 @@ class TextEditorPageTest {
     }
 
     @Test
-    fun numbersWrappingAndSizeAreKept() {
+    fun notesAndCodeKeepTheirOwnNumbersWrappingAndSize() {
+        fun Page.look(type: String = "look") = taken(type).last().getJSONObject("look").run { Triple(getBoolean("numbers"), getBoolean("wrap"), getDouble("size")) }
+        fun size(name: String) = menu.findItem(R.id.action_text_size).subMenu!!.let { sizes -> (0 until sizes.size()).map(sizes::getItem).first { it.title == name } }
         try {
-            // The list of types on the JVM knows no .txt.
-            val page = open(textFile("a.log", "eins".toByteArray()))
-            page.taken("open").single().getJSONObject("look").run {
-                assertTrue(getBoolean("numbers") && getBoolean("wrap") && getBoolean("prose"))
-            }
+            val notes = open(textFile("a.md", "eins".toByteArray()))
+            val (numbers, wrap, usual) = notes.look("open")
+            assertEquals("a note is a sheet of paper", false to true, numbers to wrap)
             choose(R.id.action_line_numbers)
+            activity.supportFragmentManager.fragments.first().onOptionsItemSelected(size("24"))
+            assertEquals(Triple(true, true, 24.0), notes.look())
+            assertTrue(size("24").isChecked && menu.findItem(R.id.action_line_numbers).isChecked)
+
+            for (name in listOf("b.kt", "b.json", "b.xml", "b.yml", "b.log", "b.csv")) {
+                assertEquals(name, Triple(true, false, usual), open(textFile(name, "eins".toByteArray())).look("open"))
+            }
+            val code = open(textFile("c.kt", "eins".toByteArray()))
             choose(R.id.action_wrap)
-            val size = menu.findItem(R.id.action_text_size).subMenu!!.let { sizes ->
-                (0 until sizes.size()).map(sizes::getItem).first { it.title == "24" }
-            }
-            activity.supportFragmentManager.fragments.first().onOptionsItemSelected(size)
-            page.taken("look").last().getJSONObject("look").run {
-                assertFalse(getBoolean("numbers") || getBoolean("wrap"))
-                assertEquals(24.0, getDouble("size"), 0.01)
-            }
-            assertTrue(size.isChecked)
-            assertFalse(menu.findItem(R.id.action_wrap).isChecked)
+            assertTrue(menu.findItem(R.id.action_wrap).isChecked)
+            // Two fingers.
+            code.say("size") { put("size", 17.4) }
+            idle()
+            assertEquals(Triple(true, true, 17.0), code.look())
             assertEquals("the page still shows the same text", "eins", field.text.toString())
-            open(textFile("b.kt", "eins".toByteArray())).taken("open").single().getJSONObject("look").run {
-                assertFalse(getBoolean("numbers") || getBoolean("wrap") || getBoolean("prose"))
-                assertEquals(24.0, getDouble("size"), 0.01)
+            assertEquals(Triple(true, true, 24.0), open(textFile("d.md", "eins".toByteArray())).look("open"))
+        } finally {
+            forgetLooks()
+        }
+    }
+
+    /** What was set when there was one setting for everything goes on for both. */
+    @Test
+    fun whatWasTurnedOffBeforeStaysOffForAll() {
+        try {
+            Settings.TEXT_EDITOR_LINE_NUMBERS.putValue(false)
+            Settings.TEXT_EDITOR_WRAP.putValue(false)
+            Settings.TEXT_EDITOR_TEXT_SIZE.putValue(20)
+            for (name in listOf("a.md", "a.kt")) open(textFile(name, "eins".toByteArray())).taken("open").single().getJSONObject("look").run {
+                assertFalse(name, getBoolean("numbers") || getBoolean("wrap"))
+                assertEquals(name, 20.0, getDouble("size"), 0.01)
             }
         } finally {
-            Settings.TEXT_EDITOR_LINE_NUMBERS.putValue(true)
-            Settings.TEXT_EDITOR_WRAP.putValue(true)
-            Settings.TEXT_EDITOR_TEXT_SIZE.putValue(0)
+            forgetLooks()
         }
+    }
+
+    private fun forgetLooks() {
+        Settings.TEXT_EDITOR_LINE_NUMBERS.putValue(true)
+        Settings.TEXT_EDITOR_NOTE_LINE_NUMBERS.putValue(false)
+        Settings.TEXT_EDITOR_WRAP.putValue(true)
+        Settings.TEXT_EDITOR_CODE_WRAP.putValue(false)
+        for (size in listOf(Settings.TEXT_EDITOR_TEXT_SIZE, Settings.TEXT_EDITOR_NOTE_TEXT_SIZE, Settings.TEXT_EDITOR_CODE_TEXT_SIZE)) size.putValue(0)
     }
 
     /** The keyboard corrects words in notes, never in code or in a file nobody knows the kind of. */
@@ -758,7 +856,7 @@ class TextEditorPageTest {
             addExtensionMimeTypeMapping("txt", "text/plain")
             addExtensionMimeTypeMapping("md", "text/markdown")
         }
-        for ((name, prose) in listOf("a.txt" to true, "a.md" to true, "a.log" to true, "a.kt" to false, "a.json" to false,
+        for ((name, prose) in listOf("a.txt" to true, "a.md" to true, "a.log" to false, "a.kt" to false, "a.json" to false,
             "a.xyz" to false, "Makefile" to false)) {
             assertEquals(name, prose, open(textFile(name, "x".toByteArray())).taken("open").single().getJSONObject("look").getBoolean("prose"))
         }
@@ -810,26 +908,47 @@ class TextEditorPageTest {
     }
 
     @Test
-    fun theKeyBarWritesAndTakesBack() {
-        val page = open(textFile("a.txt", "eins".toByteArray()))
-        val keys = view<ViewGroup>(R.id.keyRow).children.toList()
-        val undo = keys.first { it.contentDescription == activity.getString(R.string.image_editor_undo) }
-        assertFalse(undo.isEnabled)
-        page.say("state") { put("selection", JSONArray(listOf(0, 0))).put("undo", true).put("redo", false) }
+    fun morePutsAllOtherToolsAboveTheBar() {
+        val page = open(textFile("a.md", "eins".toByteArray()))
+        page.touch()
+        tool(R.string.page_form_more).performClick()
         idle()
+        val undo = tool(R.string.image_editor_undo, R.id.toolPanel)
+        assertFalse(undo.isEnabled)
+        page.touch(undo = true)
         assertTrue(undo.isEnabled)
         undo.performClick()
-        keys.first { (it as? TextView)?.text == "{" }.performClick()
+        tools(R.id.toolPanel).first { it.text == "{" }.performClick()
         assertEquals(listOf("undo null", "insert {"), page.taken("do").map { "${it.getString("name")} ${it.opt("argument")}" })
-        assertFalse("undo is in the bar", menu.findItem(R.id.action_undo).isVisible)
+        assertTrue("one goes on with the next sign", view<View>(R.id.toolPanel).isShown)
+        val size = field.textSize
+        try {
+            tool(R.string.text_editor_bigger, R.id.toolPanel).performClick()
+            assertTrue(field.textSize > size)
+            tool(R.string.text_editor_smaller, R.id.toolPanel).performClick()
+            assertTrue(field.textSize <= size)
+        } finally {
+            forgetLooks()
+        }
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertFalse("back closes the panel first", view<View>(R.id.toolPanel).isShown || activity.isFinishing)
+        assertTrue(view<View>(R.id.toolBar).isShown)
+        tool(R.string.page_form_more).performClick()
+        tool(R.string.text_editor_table, R.id.toolPanel).performClick()
+        idle()
+        assertEquals("table", page.taken("do").last().getString("name"))
+        assertFalse("then one types", view<View>(R.id.toolPanel).isShown)
+        assertTrue(isKeyboardShown)
     }
 
     /** On a phone held sideways the keyboard needs the bar's place. */
     @Test
-    fun withoutRoomForTheKeyBarTheMenuTakesBack() {
+    fun withoutRoomForTheToolsTheMenuTakesBack() {
         RuntimeEnvironment.setQualifiers("w915dp-h412dp-land")
         val page = open(textFile("a.txt", "eins".toByteArray()))
-        assertFalse(view<View>(R.id.keyBar).isShown)
+        page.touch()
+        assertFalse(view<View>(R.id.toolBar).isShown)
         assertTrue(menu.findItem(R.id.action_undo).isVisible)
         choose(R.id.action_undo)
         assertEquals("undo", page.taken("do").last().getString("name"))
@@ -1359,8 +1478,8 @@ class TextEditorPageTest {
         page.answers = false
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         idle()
-        val row = activity.findViewById<ViewGroup>(R.id.keyRow)
-        row.children.filterIsInstance<TextView>().first { it.text == "{" }.performClick()
+        page.touch()
+        tool(R.string.text_editor_list).performClick()
         assertEquals(emptyList<JSONObject>(), page.taken("do"))
         // The phone is turned, and only then the page answers, with a letter nobody had heard of.
         controllers.last().recreate()

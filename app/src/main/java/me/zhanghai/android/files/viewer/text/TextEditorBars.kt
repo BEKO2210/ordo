@@ -7,20 +7,23 @@ package me.zhanghai.android.files.viewer.text
 
 import android.view.KeyEvent
 import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageButton
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.DimenRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.widget.NestedScrollView
+import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import java.text.NumberFormat
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFindBarBinding
-import me.zhanghai.android.files.util.getColorStateListByAttr
+import me.zhanghai.android.files.design.keepWordsWhole
 import me.zhanghai.android.files.util.showSoftInput
 import org.json.JSONObject
 
@@ -125,71 +128,196 @@ internal class TextEditorFindBar(
     }
 }
 
-/** A row of what a phone's keyboard hides or lacks. */
-internal class TextEditorKeyBar(row: LinearLayout, wide: Boolean, private val act: (String, String?) -> Unit) {
-    // The width of a large screen's bar, once it has one.
-    private var room = 0
-    private var hasFormats: Boolean? = null
-    private val undo = icon(row, "undo", R.string.image_editor_undo, R.drawable.studio_undo_icon_24dp)
-    private val redo = icon(row, "redo", R.string.image_editor_redo, R.drawable.studio_redo_icon_24dp)
-    private val formats = FORMATS.map { (command, label, icon) -> icon(row, command, label, icon) }
+/** One thing to do with the text: its command (main.js), its word and its sign. With [writesOn] the next thing is to type. */
+private class Tool(val command: String, @StringRes val label: Int, @DrawableRes val icon: Int, val writesOn: Boolean = false)
+
+/**
+ * Below the text: five places at most that always fit, each a sign and a word, for what a file of this kind needs most. The last one, "More",
+ * opens a quiet [panel] above with all the others; the text stays in sight and can be written on in between.
+ */
+internal class TextEditorToolBar(
+    private val bar: LinearLayout, private val panel: NestedScrollView, private val isWide: Boolean, private val act: (String, String?) -> Unit,
+    private val onPanel: (isOpen: Boolean) -> Unit, private val onWriteOn: () -> Unit
+) {
+    private val content = panel.getChildAt(0) as LinearLayout
+    private var kind: TextEditorKind? = null
+    private var hasComments = false
+    private var canUndo = false
+    private var canRedo = false
+    private val undoButtons = mutableListOf<View>()
+    private val redoButtons = mutableListOf<View>()
+    private lateinit var brackets: View
+    private lateinit var more: View
+
+    /** Which of the two the panel shows: "brackets", "more" or nothing. */
+    private var shown: String? = null
+    val isPanelOpen get() = shown != null
 
     init {
-        icon(row, "outdent", R.string.text_editor_outdent, R.drawable.text_editor_outdent_icon_24dp)
-        icon(row, "indent", R.string.text_editor_indent, R.drawable.text_editor_indent_icon_24dp)
-        for (key in KEYS) {
-            val button = TextView(row.context, null, 0, R.style.Widget_Ordo_TextEditor_Key)
-            button.text = key.toString()
-            button.setOnClickListener { act("insert", key.toString()) }
-            row.addView(button, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        // On a large screen the places stand together in the middle.
+        if (isWide) bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val room = (bar.width - bar.childCount * bar.resources.getDimensionPixelSize(R.dimen.text_editor_tool_most)).coerceAtLeast(0) / 2
+            if (room != bar.paddingLeft) bar.post { bar.setPadding(room, 0, room, 0) }
         }
-        setHistory(canUndo = false, canRedo = false)
-        if (wide) {
-            // In the middle, and only whole keys: the keyboard of a large screen has the others. On a phone the row scrolls.
-            val bar = row.parent as View
-            var shown = 0
-            // The room also changes with the edges of the back gesture.
-            bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-                room = bar.width - bar.paddingLeft - bar.paddingRight
-                if (room != shown) bar.post { showWholeKeys(row) }
-                shown = room
+    }
+
+    fun show(kind: TextEditorKind, hasComments: Boolean) {
+        if (this.kind?.let { it.isMarkdown == kind.isMarkdown && it.isProse == kind.isProse } == true && this.hasComments == hasComments) return
+        this.kind = kind
+        this.hasComments = hasComments
+        closePanel()
+        bar.removeAllViews()
+        undoButtons.clear()
+        redoButtons.clear()
+        if (isWide) HISTORY.forEach { bar.addPlace(it) }
+        for (tool in when {
+            kind.isMarkdown -> listOf(HEADING, BOLD, LIST, TASK)
+            kind.isProse -> listOf(LIST, TASK, INDENT, OUTDENT)
+            else -> listOf(INDENT, OUTDENT)
+        }) bar.addPlace(tool)
+        brackets = button(BRACKETS) { toggle(BRACKETS.command) }
+        if (!kind.isProse) bar.addPlace(brackets)
+        if (!kind.isProse && hasComments) bar.addPlace(COMMENT)
+        more = button(MORE) { toggle(MORE.command) }
+        bar.addPlace(more)
+        setHistory(canUndo, canRedo)
+    }
+
+    private fun toggle(wanted: String) = if (shown == wanted) closePanel() else openPanel(wanted)
+
+    private fun openPanel(wanted: String) {
+        val kind = kind ?: return
+        val wasOpen = isPanelOpen
+        shown = wanted
+        content.removeAllViews()
+        undoButtons.retainAll { it.parent === bar }
+        redoButtons.retainAll { it.parent === bar }
+        if (wanted == MORE.command) {
+            val tools = (if (isWide) emptyList() else HISTORY) +
+                (if (kind.isMarkdown) listOf(ITALIC, QUOTE, LINK, TABLE, CODE_BLOCK, RULE, INDENT, OUTDENT) else emptyList()) + SIZES
+            addGrid(tools.map { tool ->
+                button(tool) {
+                    act(tool.command, null)
+                    if (tool.writesOn) {
+                        closePanel()
+                        onWriteOn()
+                    }
+                }
+            }, R.dimen.text_editor_tool)
+            content.addView(TextView(content.context, null, 0, R.style.Widget_Ordo_TextEditor_PanelHeading).apply {
+                setText(R.string.text_editor_signs)
+                ViewCompat.setAccessibilityHeading(this, true)
+            })
+        }
+        // Code reads from left to right, and a bracket would turn around otherwise.
+        addGrid(SIGNS.map { sign ->
+            Button(content.context, null, 0, R.style.Widget_Ordo_TextEditor_Key).apply {
+                text = sign.toString()
+                setOnClickListener { act("insert", sign.toString()) }
+            }
+        }, R.dimen.text_editor_key, isLeftToRight = true)
+        setHistory(canUndo, canRedo)
+        markOpen()
+        panel.scrollTo(0, 0)
+        panel.isVisible = true
+        if (!wasOpen) onPanel(true)
+        fitPanel()
+    }
+
+    /** The panel is as high as it needs to be, but leaves the larger part to the text. */
+    fun fitPanel() {
+        if (!isPanelOpen) return
+        val pane = panel.parent as View
+        content.measure(View.MeasureSpec.makeMeasureSpec(pane.width, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+        content.layout(0, 0, content.measuredWidth, content.measuredHeight)
+        val most = pane.height * 45 / 100
+        // Whole rows only; the bar at the side tells that there are more.
+        val height = if (content.measuredHeight <= most) content.measuredHeight
+        else content.children.map { it.bottom }.lastOrNull { it <= most } ?: most
+        if (panel.layoutParams.height != height) panel.updateLayoutParams { this.height = height }
+    }
+
+    fun closePanel() {
+        if (!isPanelOpen) return
+        shown = null
+        panel.isVisible = false
+        markOpen()
+        onPanel(false)
+    }
+
+    private fun markOpen() {
+        for ((button, command) in listOf(brackets to BRACKETS.command, more to MORE.command)) {
+            button.isSelected = shown == command
+        }
+    }
+
+    private fun addGrid(cells: List<View>, @DimenRes least: Int, isLeftToRight: Boolean = false) {
+        val scale = if (least == R.dimen.text_editor_tool) content.resources.configuration.fontScale.coerceIn(1f, 1.4f) else 1f
+        val columns = (((panel.parent as View).width - content.paddingLeft - content.paddingRight) /
+            (content.resources.getDimensionPixelSize(least) * scale)).toInt().coerceIn(3, maxOf(3, cells.size))
+        for (row in cells.chunked(columns)) {
+            content.addView(LinearLayout(content.context).apply {
+                isBaselineAligned = false
+                if (isLeftToRight) layoutDirection = View.LAYOUT_DIRECTION_LTR
+                row.forEach { addView(it, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)) }
+                // The last row keeps to the columns above it.
+                repeat(columns - row.size) { addView(View(context), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)) }
+            })
+        }
+    }
+
+    private fun LinearLayout.addPlace(tool: Tool) = addPlace(button(tool) { act(tool.command, null) })
+
+    private fun LinearLayout.addPlace(button: View) = addView(button, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+
+    private fun button(tool: Tool, onClick: () -> Unit): View =
+        Button(bar.context, null, 0, R.style.Widget_Ordo_TextEditor_Tool).apply {
+            setText(tool.label)
+            setCompoundDrawablesRelativeWithIntrinsicBounds(0, tool.icon, 0, 0)
+            TextViewCompat.setCompoundDrawableTintList(this, textColors)
+            keepWordsWhole()
+            setOnClickListener { onClick() }
+            when (tool.command) {
+                "undo" -> undoButtons += this
+                "redo" -> redoButtons += this
             }
         }
-        showFormats(false)
-    }
-
-    /** What Markdown is written with, before the other keys. */
-    fun showFormats(shown: Boolean) {
-        if (hasFormats == shown) return
-        hasFormats = shown
-        formats.forEach { it.isVisible = shown }
-        if (room > 0) showWholeKeys(formats.first().parent as LinearLayout)
-    }
-
-    private fun showWholeKeys(row: LinearLayout) {
-        var used = 0
-        for (key in row.children) {
-            if (hasFormats == false && key in formats) continue
-            key.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-            used += maxOf(key.measuredWidth, row.resources.getDimensionPixelSize(R.dimen.text_editor_key))
-            key.isVisible = used <= room
-        }
-    }
-
-    private fun icon(row: LinearLayout, command: String, @StringRes label: Int, @DrawableRes icon: Int): View {
-        val size = row.resources.getDimensionPixelSize(R.dimen.text_editor_key)
-        return ImageButton(row.context, null, 0, R.style.Widget_Ordo_TextEditor_Icon).also {
-            it.setImageResource(icon)
-            it.imageTintList = row.context.getColorStateListByAttr(androidx.appcompat.R.attr.colorControlNormal)
-            it.contentDescription = row.context.getString(label)
-            it.setOnClickListener { act(command, null) }
-            row.addView(it, size, size)
-        }
-    }
 
     fun setHistory(canUndo: Boolean, canRedo: Boolean) {
-        undo.setUsable(canUndo)
-        redo.setUsable(canRedo)
+        this.canUndo = canUndo
+        this.canRedo = canRedo
+        undoButtons.forEach { it.setUsable(canUndo) }
+        redoButtons.forEach { it.setUsable(canRedo) }
+    }
+
+    companion object {
+        private val HEADING = Tool("heading", R.string.text_editor_heading, R.drawable.text_editor_heading_icon_24dp)
+        private val BOLD = Tool("bold", R.string.text_editor_bold, R.drawable.text_editor_bold_icon_24dp)
+        private val LIST = Tool("bullets", R.string.text_editor_list, R.drawable.settings_list_motion_icon_white_24dp)
+        private val TASK = Tool("tasks", R.string.text_editor_task, R.drawable.text_editor_task_icon_24dp)
+        private val INDENT = Tool("indent", R.string.text_editor_indent, R.drawable.text_editor_indent_icon_24dp)
+        private val OUTDENT = Tool("outdent", R.string.text_editor_outdent, R.drawable.text_editor_outdent_icon_24dp)
+        private val BRACKETS = Tool("brackets", R.string.text_editor_brackets, R.drawable.text_editor_brackets_icon_24dp)
+        private val COMMENT = Tool("comment", R.string.text_editor_comment, R.drawable.text_editor_comment_icon_24dp)
+        private val MORE = Tool("more", R.string.page_form_more, R.drawable.more_line_icon_24dp)
+        private val ITALIC = Tool("italic", R.string.text_editor_italic, R.drawable.text_editor_italic_icon_24dp, writesOn = true)
+        private val QUOTE = Tool("quote", R.string.text_editor_quote, R.drawable.text_editor_quote_icon_24dp, writesOn = true)
+        private val LINK = Tool("link", R.string.text_editor_link, R.drawable.link_line_icon_24dp, writesOn = true)
+        private val TABLE = Tool("table", R.string.text_editor_table, R.drawable.text_editor_table_icon_24dp, writesOn = true)
+        private val CODE_BLOCK = Tool("codeBlock", R.string.text_editor_code_block, R.drawable.text_editor_code_block_icon_24dp, writesOn = true)
+        private val RULE = Tool("rule", R.string.text_editor_rule, R.drawable.text_editor_rule_icon_24dp, writesOn = true)
+        private val HISTORY = listOf(
+            Tool("undo", R.string.image_editor_undo, R.drawable.studio_undo_icon_24dp), Tool("redo", R.string.image_editor_redo, R.drawable.studio_redo_icon_24dp)
+        )
+
+        /** Of the app, not of the page. */
+        const val LARGER = "larger"
+        const val SMALLER = "smaller"
+        private val SIZES = listOf(
+            Tool(LARGER, R.string.text_editor_bigger, R.drawable.text_editor_bigger_icon_24dp),
+            Tool(SMALLER, R.string.text_editor_smaller, R.drawable.text_editor_smaller_icon_24dp)
+        )
+        private const val SIGNS = "(){}[]<>\"'`;:=/\\|&#*_-+$@!?%~^"
     }
 }
 
@@ -199,12 +327,3 @@ private fun View.setUsable(usable: Boolean) {
 }
 
 private const val MAX_PREFILLED = 100
-private val FORMATS = listOf(
-    Triple("bold", R.string.text_editor_bold, R.drawable.text_editor_bold_icon_24dp),
-    Triple("heading", R.string.text_editor_heading, R.drawable.text_editor_heading_icon_24dp),
-    Triple("bullets", R.string.text_editor_list, R.drawable.settings_list_motion_icon_white_24dp),
-    Triple("tasks", R.string.text_editor_task, R.drawable.text_editor_task_icon_24dp),
-    Triple("link", R.string.text_editor_link, R.drawable.link_line_icon_24dp),
-    Triple("table", R.string.text_editor_table, R.drawable.text_editor_table_icon_24dp)
-)
-private const val KEYS = "{}()[]<>\"'`;:=/\\|&#*_-+$@!?%~^"

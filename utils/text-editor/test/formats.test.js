@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { EditorState } from "@codemirror/state"
-import { bold, bullets, heading, link, table, tasks } from "../src/formats.js"
+import { bold, bullets, codeBlock, heading, italic, link, quote, rule, table, tasks } from "../src/formats.js"
 
 function after(command, marked, times = 1) {
   const places = [...marked.matchAll(/[|<>]/g)].map((match, i) => match.index - i)
@@ -19,6 +19,17 @@ test("bold and back", () => all(bold, [
   ["a |b", "a **|b**"], ["a <b c> d", "a **<b c>** d"], ["a <b c> d", "a <b c> d", 2], ["<a b >\n", "**<a b>** \n"],
   ["mi|lk", "**mi|lk**"], ["mi|lk", "mi|lk", 2], ["|", "**|**"], ["|", "|", 2], ["x <**a**> y", "x <a> y"]
 ]))
+
+test("slanted beside bold", () => {
+  all(italic, [["mi|lk", "*mi|lk*"], ["mi|lk", "mi|lk", 2], ["**mi|lk**", "***mi|lk***"], ["***mi|lk***", "**mi|lk**"], ["x <*a*> y", "x <a> y"]])
+  all(bold, [["*mi|lk*", "***mi|lk***"], ["***mi|lk***", "*mi|lk*"]])
+})
+
+test("quotes, a rule and a block of code", () => {
+  all(quote, [["mi|lk", "> mi|lk"], ["mi|lk", "mi|lk", 2], ["<a\n\nb>", "> <a\n\n> b>"]])
+  all(rule, [["|", "---\n|"], ["te|xt", "text\n\n---\n|"]])
+  all(codeBlock, [["|", "```\n|\n```\n"], ["te|xt", "text\n\n```\n|\n```\n"], ["<a\nb>", "```\n<a\nb>\n```"]])
+})
 
 test("headings go round", () => all(heading, [
   ["mi|lk", "# mi|lk"], ["mi|lk", "### mi|lk", 3], ["mi|lk", "mi|lk", 4], ["|", "# |"], ["##### a|", "a|"], ["<a\n\nb>", "# <a\n\n# b>"]

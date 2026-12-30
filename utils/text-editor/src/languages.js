@@ -87,10 +87,21 @@ const makers = new Map(KNOWN.flatMap(([words, make]) => {
   let made
   return words.split(" ").map(word => [word, () => made ?? (made = guarded(make()))])
 }))
-const byWord = word => makers.get(word.toLowerCase())?.() ?? null
+export const byWord = word => makers.get(word.toLowerCase())?.() ?? null
 
 /** The language of the file [name], or null. A name that is all ending counts as well, like ".bashrc". */
 export const languageOf = name => name.includes(".") ? byWord(name.slice(name.lastIndexOf(".") + 1)) : null
+
+const FORMATS = {
+  markdown: "md markdown mkd mdown", json: "json webmanifest geojson har ipynb",
+  xml: "xml svg xsd xsl xslt plist rss atom opml gpx kml xaml csproj pom", table: "csv tsv"
+}
+
+/** How the file [name] can be shown beside its plain text, or undefined. Same as in TextEditorKind.kt. */
+export const formatOf = name => {
+  const ending = name.slice(name.lastIndexOf(".") + 1).toLowerCase()
+  return name.includes(".") ? Object.keys(FORMATS).find(format => FORMATS[format].split(" ").includes(ending)) : undefined
+}
 
 export const isMarkdown = language => language != null && language == byWord("md")
 
@@ -101,17 +112,23 @@ export const codeStyle = HighlightStyle.define([
     color: "var(--string)" },
   { tag: [tags.number, tags.escape, tags.color, tags.constant(tags.name), tags.standard(tags.name)], color: "var(--number)" },
   { tag: tags.comment, color: "var(--comment)", fontStyle: "italic" },
-  { tag: [tags.meta, tags.processingInstruction, tags.contentSeparator, tags.labelName], color: "var(--comment)" },
+  { tag: [tags.meta, tags.contentSeparator, tags.labelName], color: "var(--comment)" },
   { tag: [tags.typeName, tags.className, tags.namespace, tags.tagName], color: "var(--type)" },
   { tag: [tags.function(tags.variableName), tags.function(tags.propertyName), tags.definition(tags.variableName), tags.definition(tags.propertyName),
     tags.propertyName, tags.attributeName, tags.macroName, tags.url], color: "var(--name)" },
   { tag: [tags.deleted, tags.invalid], color: "var(--error)" },
   { tag: tags.heading, color: "var(--type)", fontWeight: "bold" },
+  // Only Markdown says which one it is.
+  { tag: tags.heading1, color: "var(--type)", fontWeight: "bold", fontSize: "1.5em" },
+  { tag: tags.heading2, color: "var(--type)", fontWeight: "bold", fontSize: "1.3em" },
+  { tag: tags.heading3, color: "var(--type)", fontWeight: "bold", fontSize: "1.15em" },
   { tag: tags.link, color: "var(--name)", textDecoration: "underline" },
   { tag: tags.monospace, color: "var(--name)", fontFamily: "monospace" },
   { tag: tags.strong, fontWeight: "bold" },
   { tag: tags.emphasis, fontStyle: "italic" },
-  { tag: tags.strikethrough, textDecoration: "line-through" }
+  { tag: tags.strikethrough, textDecoration: "line-through" },
+  // Last, as the signs of a heading or of a table's first row are both.
+  { tag: tags.processingInstruction, color: "var(--comment)" }
 ])
 
 export const codeColors = syntaxHighlighting(codeStyle)

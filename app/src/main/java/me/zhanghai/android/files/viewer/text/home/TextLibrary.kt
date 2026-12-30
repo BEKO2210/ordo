@@ -12,9 +12,11 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.filelist.ContentSearch
+import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.home.HomeRepository
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
@@ -79,11 +81,15 @@ object TextLibrary {
     private fun isHiddenFromView(path: String): Boolean = path.startsWith('/') &&
         generateSequence(path) { it.substringBeforeLast('/').ifEmpty { null } }.any { HiddenFromView.contains(Paths.get(it)) }
 
+    /** What Ordo itself puts beside a file or in its place. The file list shows it, but nobody writes on it. */
+    private fun isOwn(name: String): Boolean =
+        name.endsWith(OrdoLink.EXTENSION, ignoreCase = true) || EditRecipeStore.SUFFIX + "." in "$name."
+
     private val showHiddenFiles get() = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
 
     fun texts(context: Context): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
-        return HomeRepository(context).loadFiles { name, mimeType -> TextKind.of(name, mimeType) != null }.mapNotNull {
+        return HomeRepository(context).loadFiles { name, mimeType -> !isOwn(name) && TextKind.of(name, mimeType) != null }.mapNotNull {
             if (!isShown(it.path, showHiddenFiles)) null
             else TextFile(it.path, TextKind.of(it.name, it.mimeType)!!, it.size, it.modifiedMs)
         }
@@ -93,12 +99,12 @@ object TextLibrary {
         val showHiddenFiles = showHiddenFiles
         return TextPlaceStore(application).readAll().asSequence().mapNotNull { entry ->
             val file = runCatching { File(java.net.URI(entry.pathUri)) }.getOrNull() ?: return@mapNotNull null
-            if (!isShown(file.path, showHiddenFiles) || !file.isFile) return@mapNotNull null
+            if (isOwn(file.name) || !isShown(file.path, showHiddenFiles) || !file.isFile) return@mapNotNull null
             TextFile(file.path, kindOf(file.name), file.length(), entry.savedAtMs, entry.place)
         }.take(MAX_EDITED).toList()
     }
 
-    /** Also of a file that is gone: what was typed is still there. */
+    /** Also of a file that is gone or that no list names: what was typed is still there. */
     fun drafts(): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
         return TextDrafts.list().filter { isShown(readable(it.file), showHiddenFiles) }.map {

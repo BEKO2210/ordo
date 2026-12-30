@@ -5,7 +5,25 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory android:title="@string/settings_text_writing">
+    <PreferenceCategory android:title="@string/text_home_notes">
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_editor_note_line_numbers"
+            android:icon="@drawable/settings_port_icon_white_24dp"
+            android:title="@string/text_editor_line_numbers"
+            android:defaultValue="@bool/pref_default_value_false" />
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_editor_wrap"
+            android:icon="@drawable/settings_ellipsize_icon_white_24dp"
+            android:title="@string/text_editor_wrap"
+            android:summary="@string/settings_text_wrap_summary"
+            android:defaultValue="@bool/pref_default_value_true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/text_home_code">
 
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
@@ -16,11 +34,11 @@
 
         <SwitchPreferenceCompat
             app:singleLineTitle="false"
-            android:key="@string/pref_key_text_editor_wrap"
+            android:key="@string/pref_key_text_editor_code_wrap"
             android:icon="@drawable/settings_ellipsize_icon_white_24dp"
             android:title="@string/text_editor_wrap"
             android:summary="@string/settings_text_wrap_summary"
-            android:defaultValue="@bool/pref_default_value_true" />
+            android:defaultValue="@bool/pref_default_value_false" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/ordo_text_title">

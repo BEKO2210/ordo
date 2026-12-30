@@ -45,7 +45,9 @@ internal object TextMemory {
             TextDrafts.rename { Renamed.of(it, from, to) }
         }
         // On a server nothing is remembered.
-        TextPlaceStore(application).scheduleRename { Renamed.of(it, from, to?.takeIf { target.isLinuxPath }) }
+        for (store in listOf(TextPlaceStore(application), TextViewStore(application))) {
+            store.scheduleRename { Renamed.of(it, from, to?.takeIf { target.isLinuxPath }) }
+        }
         if (to != null) inPlaceWrites.renameKept { (Renamed.of(nameOf(it), from, to) as? Renamed.To)?.let { moved -> Paths.get(URI(moved.name)) } }
     }
 }

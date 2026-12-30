@@ -17,7 +17,7 @@ run() {
         sed -n 's/.*<title>\(PASS\|FAIL.*\)<\/title>.*/\1/p')
     echo "page test, $1: ${title:-FAIL no title}"; [ "$title" = PASS ] || failed=1
 }
-run commands "" 31
+run commands "" 45
 run "Android key without a frame" "?android" 9
 run "Android keyboard buffer" "?android-context" 9
 exit $failed

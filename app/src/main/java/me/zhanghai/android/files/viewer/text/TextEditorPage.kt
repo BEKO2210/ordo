@@ -53,7 +53,14 @@ internal class TextEditorPage private constructor(
 
         fun onPageFound(found: Found)
 
+        /** Something was written, or the cursor was set. */
         fun onPageHistory(canUndo: Boolean, canRedo: Boolean)
+
+        /** Whether the language of the file has comments. */
+        fun onPageKind(hasComments: Boolean)
+
+        /** Two fingers have made the letters larger or smaller, in dp. */
+        fun onPageTextSize(size: Float)
 
         /** A link in the preview was tapped. The [address] is the file's: it may be anything. */
         fun onPageLink(address: String)
@@ -281,6 +288,17 @@ internal class TextEditorPage private constructor(
                 if (isLeaving) return null
                 val address = message.getString("address")
                 return { listener.onPageLink(address) }
+            }
+            "kind" -> {
+                if (isLeaving) return null
+                val hasComments = message.getBoolean("comments")
+                return { listener.onPageKind(hasComments) }
+            }
+            "size" -> {
+                if (isLeaving) return null
+                val size = message.getDouble("size").toFloat()
+                require(size in 1f..200f) { "size $size" }
+                return { listener.onPageTextSize(size) }
             }
             "key" -> return if (isLeaving) null else ({ listener.onPageKey(message.getString("key")) })
         }

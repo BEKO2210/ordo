@@ -1,0 +1,11 @@
+# Ein kleines Konto
+name: Haushalt
+stand: -11.9
+offen: true
+buchungen:
+  - text: "Milch (1 Liter"
+    cent: -119
+  - { text: 'Brot', cent: 340 }
+notiz: |
+  Mehrere Zeilen
+  mit einer Klammer )

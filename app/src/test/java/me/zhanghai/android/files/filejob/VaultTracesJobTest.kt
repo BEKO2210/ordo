@@ -484,6 +484,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         preferences("video_picture_adjust").edit().putString("film|$uri", "bright").commit()
         preferences("pdf_pages").edit().putString(uri, "56:1").commit()
         preferences("text_places").edit().putString(uri, "7:1").commit()
+        preferences("text_views").edit().putString(uri, "1:1").commit()
         preferences("audio_loudness").edit().putString("${file.path}|${file.length()}|$time", "-3.0;1.0").commit()
         PlayHistoryStore(context).record(uri, 1L)
         LongFormPositionStore(context).save(uri, 600_000L, 3_600_000L, 1L)
@@ -491,7 +492,7 @@ class VaultTracesJobTest : FileJobTestBase() {
 
     private fun remembered(): Map<String, Map<String, *>> = listOf(
         "video_resume", "video_watched", "video_subtitles", "video_picture_adjust", "audio_loudness",
-        "music_play_history", "audio_long_form_positions", "pdf_pages", "text_places"
+        "music_play_history", "audio_long_form_positions", "pdf_pages", "text_places", "text_views"
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
@@ -613,7 +614,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertFalse(copy.exists())
         assertEquals(kept.path + "\n", list.readText())
         val left = remembered()
-        assertEquals(9, left.values.count { "private.mp4-2" in "$it" })
+        assertEquals(10, left.values.count { "private.mp4-2" in "$it" })
         assertTrue(left.values.none { "/docs/private.mp4" in "$it" })
     }
 
@@ -1070,7 +1071,7 @@ class VaultTracesJobTest : FileJobTestBase() {
         val left = remembered()
         assertEquals("$left", emptyList<String>(), left.values.flatMap { it.toList() }.map { "$it" }
             .filter { "film.mp4" in it.replace("film.mp4-2", "") })
-        assertEquals("$left", 9, left.values.count { "film.mp4-2" in "$it" })
+        assertEquals("$left", 10, left.values.count { "film.mp4-2" in "$it" })
 
         restoreAll()
 

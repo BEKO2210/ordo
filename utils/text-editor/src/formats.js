@@ -13,26 +13,32 @@ function wordsOf(state, range) {
   return { from: start, to: start + words.length, words }
 }
 
-const MARK = "**"
-export function bold(view) {
-  const { state } = view
+/** Puts [mark] around the words, or takes it away. */
+const around = mark => view => {
+  const { state } = view, { length } = mark
+  // One star is slanted, two are bold, three are both.
+  const isMark = stars => length == 1 ? stars.length % 2 == 1 : stars.length >= 2
+  const first = text => /^\**/.exec(text)[0], last = text => /\**$/.exec(text)[0]
   write(view, state.changeByRange(range => {
     const { from, to, words } = wordsOf(state, range)
-    const outside = state.sliceDoc(from - MARK.length, from) == MARK && state.sliceDoc(to, to + MARK.length) == MARK
+    const outside = isMark(last(state.sliceDoc(Math.max(0, from - 3), from))) && isMark(first(state.sliceDoc(to, to + 3)))
     if (outside) return {
-      changes: [{ from: from - MARK.length, to: from }, { from: to, to: to + MARK.length }],
-      range: EditorSelection.range(range.anchor - MARK.length, range.head - MARK.length)
+      changes: [{ from: from - length, to: from }, { from: to, to: to + length }],
+      range: EditorSelection.range(range.anchor - length, range.head - length)
     }
-    if (words.length > 2 * MARK.length && words.startsWith(MARK) && words.endsWith(MARK)) return {
-      changes: [{ from, to: from + MARK.length }, { from: to - MARK.length, to }],
-      range: EditorSelection.range(from, to - 2 * MARK.length)
+    if (words.length > 2 * length && isMark(first(words)) && isMark(last(words))) return {
+      changes: [{ from, to: from + length }, { from: to - length, to }],
+      range: EditorSelection.range(from, to - 2 * length)
     }
     return {
-      changes: [{ from, insert: MARK }, { from: to, insert: MARK }],
-      range: range.empty ? EditorSelection.cursor(range.head + MARK.length) : EditorSelection.range(from + MARK.length, to + MARK.length)
+      changes: [{ from, insert: mark }, { from: to, insert: mark }],
+      range: range.empty ? EditorSelection.cursor(range.head + length) : EditorSelection.range(from + length, to + length)
     }
   }))
 }
+
+export const bold = around("**")
+export const italic = around("*")
 
 /** Gives each line selected the start that [startOf] makes of the one it has, "  - [x] " of "  - [x] milk". Empty lines stay. */
 function startLines(view, pattern, startOf) {
@@ -62,6 +68,30 @@ const points = (wanted, start) => view => startLines(view, POINT, starts => {
 export const bullets = points(/^\s*(?:[-*+]|\d+[.)])\s+$/, "- ")
 export const tasks = points(/\[[ xX]\]\s+$/, "- [ ] ")
 
+export const quote = view => startLines(view, /^(\s*>\s?)?/, starts => {
+  const all = starts.every(start => start)
+  return old => all ? "" : old || "> "
+})
+
+/** Puts [text] on lines of its own, with an empty one before it, and the cursor [at] in it. */
+function insertBelow(view, text, at) {
+  const { state } = view, line = state.doc.lineAt(state.selection.main.head), before = line.text.trim() ? "\n\n" : ""
+  const from = line.text.trim() ? line.to : line.from
+  write(view, { changes: { from, to: line.to, insert: state.toText(before + text) }, selection: { anchor: from + before.length + at } })
+}
+
+export const rule = view => insertBelow(view, "---\n", 4)
+
+/** Around the lines that are selected, or a new one. */
+export function codeBlock(view) {
+  const { state } = view, { main } = state.selection
+  if (main.empty) return insertBelow(view, "```\n\n```\n", 4)
+  const from = state.doc.lineAt(main.from).from, to = state.doc.lineAt(main.to).to
+  // A fence in the lines needs a longer one around them.
+  const fence = "`".repeat(Math.max(3, ...(state.sliceDoc(from, to).match(/^ *`{3,}/gm) ?? []).map(run => run.trim().length + 1)))
+  write(view, { changes: [{ from, insert: state.toText(fence + "\n") }, { from: to, insert: state.toText("\n" + fence) }] })
+}
+
 export function link(view) {
   const { state } = view, { from, to, words } = wordsOf(state, state.selection.main)
   const isAddress = /^(https?:\/\/|www\.)\S+$/.test(words)
@@ -71,12 +101,5 @@ export function link(view) {
   write(view, { changes: { from, to, insert }, selection: { anchor: cursor } })
 }
 
-export function table(view) {
-  const { state } = view, line = state.doc.lineAt(state.selection.main.head)
-  // A table starts after an empty line, or it would belong to the paragraph above.
-  const before = line.text.trim() ? "\n\n" : "", cells = "|  |  |", at = line.text.trim() ? line.to : line.from
-  write(view, {
-    changes: { from: at, to: line.to, insert: state.toText(`${before}${cells}\n| --- | --- |\n${cells}\n`) },
-    selection: { anchor: at + before.length + 2 }
-  })
-}
+// A table starts after an empty line, or it would belong to the paragraph above.
+export const table = view => insertBelow(view, "|  |  |\n| --- | --- |\n|  |  |\n", 2)

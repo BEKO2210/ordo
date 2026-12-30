@@ -54,7 +54,8 @@ class TextHomeLookTest : NewDesignScreens() {
         Robolectric.buildContentProvider(FakeMedia::class.java).create("media")
         val texts = listOf(
             "Documents/Einkaufszettel.md" to "Milch\nMehl", "Download/Bericht Quartal vier.txt" to "Text", "Documents/Projekt/build.gradle" to "a = 1",
-            "Documents/Projekt/main.kt" to "fun main() = println()", "Download/geraet.log" to "ok\n".repeat(4000), "notiz.txt" to "kurz"
+            "Documents/Projekt/main.kt" to "fun main() = println()", "Download/geraet.log" to "ok\n".repeat(4000), "notiz.txt" to "kurz",
+            "Documents/Urlaub/Ordo-Funktionen-und-Einstellungen-Uebersicht-2026-12-30-endgueltige-Fassung.md" to "# Ordo"
         ).map { (name, text) -> File(storage, name).apply { parentFile!!.mkdirs(); writeText(text) } }
         FakeMedia.rows = texts.mapIndexed { i, file -> arrayOf(i + 1L, file.path, file.name, null, file.length(), 1_700_000_000L - i) }
         draft = texts[0]
@@ -118,7 +119,7 @@ class TextHomeLookTest : NewDesignScreens() {
         assertTrue(rows[1], rows[1].startsWith("Einkaufszettel.md | Zeile 3 · "))
         assertEquals("# " + activity.getString(R.string.text_home_edited), rows[2])
         assertTrue(rows[3], rows[3].startsWith("Bericht Quartal vier.txt | Zeile 42 · ") && rows[3].endsWith(" · Download"))
-        assertEquals("the draft is named once above, then the kinds, then every text", 5 + 6, rows.size)
+        assertEquals("the draft is named once above, then the kinds, then every text", 5 + 7, rows.size)
 
         // The rows are put together in the background.
         fun shows(expected: List<String>, headings: Int = 3) {
@@ -127,12 +128,12 @@ class TextHomeLookTest : NewDesignScreens() {
         choose(activity, R.string.text_home_logs)
         shows(listOf("geraet.log"))
         choose(activity, R.string.text_home_folders)
-        shows(listOf("Documents", "Download", "Interner Speicher", "Projekt"))
+        shows(listOf("Documents", "Download", "Interner Speicher", "Projekt", "Urlaub"))
         row(activity, "Projekt").performClick()
         shows(listOf("build.gradle", "main.kt"), headings = 0)
         assertEquals("Projekt", activity.title.toString())
         activity.onBackPressedDispatcher.onBackPressed()
-        shows(listOf("Documents", "Download", "Interner Speicher", "Projekt"))
+        shows(listOf("Documents", "Download", "Interner Speicher", "Projekt", "Urlaub"))
         assertEquals("Ordo Text", activity.title.toString())
         assertFalse(activity.isFinishing)
         activity.onBackPressedDispatcher.onBackPressed()
@@ -151,7 +152,7 @@ class TextHomeLookTest : NewDesignScreens() {
         await(activity) { activity.findViewById<View>(R.id.emptyText).isVisible }
         assertEquals(activity.getString(R.string.text_editor_no_match), activity.findViewById<TextView>(R.id.emptyText).text)
         activity.onBackPressedDispatcher.onBackPressed()
-        await(activity) { texts(activity).size == 11 }
+        await(activity) { texts(activity).size == 12 }
     }
 
     /** Each text has a card of its own; the same one again comes back to its card. */
@@ -184,19 +185,30 @@ class TextHomeLookTest : NewDesignScreens() {
         assertFalse(activity.findViewById<View>(R.id.newButton).isShown)
     }
 
+    /** From edge to edge, whatever the phone keeps for its back gesture, and all of it on the one line that the title begins on. */
     @Test
-    fun rowsKeepOutOfTheBackGesture() {
-        for (design in listOf("golden", "classic")) {
+    fun theListIsFlushWithTheTitle() {
+        for (design in listOf("golden", "classic")) for (qualifiers in listOf("de-w360dp-h740dp-port-xxhdpi", "de-w412dp-h915dp-port-xxhdpi")) {
             Settings.DESIGN.putValue(design)
-            RuntimeEnvironment.setQualifiers("de-w412dp-h915dp-port-xxhdpi")
+            RuntimeEnvironment.setQualifiers(qualifiers)
             val activity = open()
             val dp = activity.resources.displayMetrics.density
             ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, WindowInsetsCompat.Builder()
                 .setInsets(WindowInsetsCompat.Type.systemGestures(), Insets.of((30 * dp).toInt(), 0, (24 * dp).toInt(), 0)).build())
             settleLayout(activity)
-            val shown = Rect().also { row(activity, draft.name).getGlobalVisibleRect(it) }
-            assertTrue("$design: ${shown.left / dp}", shown.left >= (30 * dp).toInt())
-            assertTrue("$design: ${shown.right / dp}", shown.right <= activity.window.decorView.width - (24 * dp).toInt())
+            fun bounds(view: View) = Rect().also { view.getGlobalVisibleRect(it) }
+            val width = activity.window.decorView.width
+            val margin = (16 * dp).toInt()
+            val title = activity.findViewById<Toolbar>(R.id.toolbar).children.filterIsInstance<TextView>().first()
+            assertEquals("$design: the title", margin.toFloat(), (bounds(title).left + title.paddingLeft).toFloat(), 1f)
+            val row = row(activity, draft.name)
+            assertEquals("$design: the row", 0 to width, bounds(row).let { it.left to it.right })
+            val icon = row.findViewById<View>(R.id.iconImage)
+            val inside = if (design == "golden") (5 * dp).toInt() else icon.paddingLeft
+            assertEquals("$design: the sign", margin.toFloat(), (bounds(icon).left + inside).toFloat(), 1f)
+            assertEquals("$design: the names", (width - margin).toFloat(), bounds(row.findViewById<View>(R.id.nameText)).right.toFloat(), 1f)
+            val kinds = list(activity).children.firstNotNullOf { it.findViewById<ViewGroup>(R.id.kinds) }
+            assertEquals("$design: the kinds", margin.toFloat(), bounds(kinds.children.first()).left.toFloat(), 1f)
             closeAll()
         }
     }

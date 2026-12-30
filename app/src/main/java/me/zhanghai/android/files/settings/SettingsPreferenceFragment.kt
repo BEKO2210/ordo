@@ -66,6 +66,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.TextViewStore
 
 open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private var localePreference: LocalePreference? = null
@@ -106,7 +107,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         if (section == SettingsActivity.SECTION_TEXT) {
             preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_text_remember_edited))
                 ?.setOnPreferenceChangeListener { _, remembers ->
-                    if (remembers == false) TextPlaceStore(requireContext()).clear()
+                    if (remembers == false) for (store in listOf(TextPlaceStore(requireContext()), TextViewStore(requireContext()))) store.clear()
                     true
                 }
         }

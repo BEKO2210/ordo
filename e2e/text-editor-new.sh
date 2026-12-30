@@ -78,7 +78,11 @@ save
 check "a word typed is saved, and nothing else has changed" same mixed.txt \
     "got.count(b'$WORD') == 1 and got.replace(b'$WORD', b'') == b"
 # The keyboard may have typed in several steps: undo until nothing is left to undo.
+# On a phone it is behind "More", on a tablet in the bar itself; both come with the cursor.
+ui tap textEdit >/dev/null; sleep 1.5
+ui has "Rückgängig|Undo" || { ui tap "Mehr|More" >/dev/null; sleep 1; }
 for _ in 1 2 3; do ui disabled "Rückgängig|Undo" || ui tap "Rückgängig|Undo" >/dev/null; sleep 0.5; done
+ui has toolPanel && { back; sleep 0.7; }
 save
 check "undo and save bring back the first bytes" same mixed.txt "got == b"
 
@@ -145,6 +149,14 @@ clear_field; type_text 20000; ui tap button1 >/dev/null; sleep 2; guard
 type_text "$WORD"; sleep 1; save
 AFTER="b.replace(b'Zeile 19999 ', b'${WORD}Zeile 19999 ', 1)"
 check "a file of nearly 1 MB keeps every byte but the word" eventually 10 same large.txt "got == $AFTER"
+ui tap textEdit >/dev/null; sleep 1.5
+check "the tools are there while one writes" ui has "Mehr|More"
+ui tap "Mehr|More" >/dev/null; sleep 1; guard
+check "all of them are in the panel" ui has toolPanel
+back; sleep 0.7
+no_panel() { ! ui has toolPanel; }
+check "back closes the panel" no_panel
+check "and not the editor, where the panel was" on $EDITOR
 for entry in "Zeilennummern|Line numbers" "Zeilen umbrechen|Wrap lines"; do
     menu "$entry"
     check "${entry#*|} changed: the text is still shown" ui wait textEdit 5
@@ -156,15 +168,17 @@ check "neither changes the file" same large.txt "got == $AFTER"
 # Markdown: the preview reads, a tap on a task changes one character, and what a stranger's file asks for is not done.
 a shell input keyevent KEYCODE_HOME; sleep 1
 open_text notes.md
-ui tap "Vorschau|Preview" >/dev/null; sleep 2; guard
-check "the preview shows the heading without its sign" ui has "ordoE2E Titel"
+ui tap "Formatiert|Formatted" >/dev/null; sleep 2; guard
+no_tools() { ! ui has toolBar; }
+check "nothing to write with where nothing is written" no_tools
+check "the formatted view shows the heading without its sign" ui has "ordoE2E Titel"
 check "a picture of the web is only its description" text_has "ordoE2Efern"
 ui tap "ordoE2Eaufgabe" >/dev/null; sleep 1.5; guard
-check "a task ticked in the preview is a change" ui has "Nicht gespeichert|Not saved|*notes.md"
+check "a task ticked in the formatted view is a change" ui has "Nicht gespeichert|Not saved|*notes.md"
 ui tap "ordoE2Elink" >/dev/null; sleep 1.5; guard
 check "a link shows its true address before anything opens" ui has "https://example.org/ordo-e2e"
 ui tap button2 >/dev/null; sleep 1
-ui tap "Text bearbeiten|Edit text" >/dev/null; sleep 1.5; guard
+ui tap textViewButton >/dev/null; sleep 1.5; guard
 check "back at the text" ui has textEdit
 save
 check "ticking a task changed one character" same notes.md "got == b.replace(b'[ ] ordoE2Eaufgabe', b'[x] ordoE2Eaufgabe')"

@@ -3,20 +3,24 @@
 // text and saves it; this page shows it and reports every change at once. Messages are JSON over one message port:
 //   app:  open {generation, text, selection, nonce, look: {view, ...}}, look {look}, read {id}, replace {id, expected, text}, find {query, jump}, do {name, argument},
 //         pictures {}
-//   page: opened {text}, change {changes, length, selection, undo, redo}, text {text}, read {id, text}, found {...}, key {key}, link {address}
+//   page: opened {text}, change {changes, length, selection, undo, redo}, text {text}, read {id, text}, found {...}, key {key}, link {address},
+//         kind {comments}, size {size}
 // Offsets and texts are the file's own, with its line endings. Every message of the page carries the generation it was
 // opened with: what was typed into a text that has been replaced since does not count.
 import { Compartment, EditorState } from "@codemirror/state"
 import { Decoration, EditorView, highlightSpecialChars, keymap, lineNumbers, ViewPlugin } from "@codemirror/view"
-import { defaultKeymap, history, historyKeymap, indentLess, indentMore, indentWithTab, redo, redoDepth, undo, undoDepth }
+import { defaultKeymap, history, historyKeymap, indentLess, indentMore, indentWithTab, redo, redoDepth, toggleComment, undo,
+  undoDepth }
   from "@codemirror/commands"
-import { bracketMatching, ensureSyntaxTree, indentUnit } from "@codemirror/language"
+import { bracketMatching, ensureSyntaxTree, indentOnInput, indentUnit } from "@codemirror/language"
 import { closeBrackets, closeBracketsKeymap, insertBracket } from "@codemirror/autocomplete"
 import { closeSearchPanel, findNext, findPrevious, getSearchQuery, openSearchPanel, replaceAll, replaceNext, search,
   searchPanelOpen, SearchQuery, setSearchQuery } from "@codemirror/search"
+import { checks, sayProblem } from "./checks.js"
 import { changesOf, docOffset, endingsExtension, fileText, openDoc, realOffset } from "./endings.js"
 import * as formats from "./formats.js"
-import { codeColors, isMarkdown, languageOf } from "./languages.js"
+import { indentLines, indentOf, tabOf } from "./indents.js"
+import { codeColors, formatOf, isMarkdown, languageOf } from "./languages.js"
 
 // Above this many places at once (replace all) the whole text is cheaper than its changes.
 const MAX_CHANGES = 100
@@ -88,17 +92,6 @@ const lineDirections = ViewPlugin.fromClass(class {
 }, { decorations: plugin => plugin.decorations })
 lineDirections.auto = Decoration.line({ attributes: { dir: "auto" } })
 
-/** A tab where the file has tabs, else as many spaces as its least indented line. */
-function indentOf(doc) {
-  let spaces = 0
-  for (const line of doc.iterLines(1, Math.min(doc.lines, 1000) + 1)) {
-    if (line[0] == "\t") return "\t"
-    const count = line.search(/[^ ]/)
-    if (count > 1 && (!spaces || count < spaces)) spaces = count
-  }
-  return " ".repeat(spaces && spaces <= 8 ? spaces : 4)
-}
-
 const key = name => ({ key: { save: "Mod-s", find: "Mod-f", line: "Mod-g" }[name], preventDefault: true,
   run: () => { send({ type: "key", key: name }); return true } })
 
@@ -110,9 +103,21 @@ const theme = EditorView.theme({
   ".cm-content": { boxSizing: "border-box", minHeight: "100vh", caretColor: "var(--accent)",
     padding: "var(--top) 0 calc(var(--top) * 2)" },
   ".cm-line": { padding: "0 var(--right) 0 var(--left)" },
+  ".cm-indented": { position: "relative" },
+  ".cm-indented::before": { content: "''", position: "absolute", top: "0", bottom: "0", left: "var(--left)", width: "var(--indent)",
+    background: "linear-gradient(to right, var(--guide) 1px, transparent 1px) 0 0 / var(--step) 100%", pointerEvents: "none" },
   // Opaque: without wrapping the text passes under it.
   ".cm-gutters": { backgroundColor: "var(--paper)", color: "var(--muted)", border: "none" },
-  ".cm-lineNumbers .cm-gutterElement": { padding: "0 0 0 8px", minWidth: "28px", boxSizing: "border-box" },
+  // As wide as the longest number, with the room for the point that marks a mistake.
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 0 0 10px", minWidth: "0", boxSizing: "border-box", position: "relative" },
+  ".cm-lineNumbers .cm-problem": { color: "var(--error)" },
+  ".cm-lineNumbers .cm-problem::before": { content: "''", position: "absolute", left: "2px", top: "0.55em", width: "6px", height: "6px",
+    borderRadius: "3px", backgroundColor: "var(--error)" },
+  // CodeMirror's own is a picture, which the page may not load.
+  ".cm-lintRange-error": { backgroundImage: "none", textDecoration: "underline wavy var(--error)", textDecorationSkipInk: "none" },
+  ".cm-tooltip": { border: "none", backgroundColor: "transparent" },
+  ".cm-said": { backgroundColor: "var(--text)", color: "var(--paper)", borderRadius: "13px", font: "14px/1.4 sans-serif", margin: "5px 0",
+    maxWidth: "min(300px, 80vw)", padding: "8px 13px" },
   // The numbers may lie where the back gesture starts, the text may not.
   ".cm-gutters .cm-lineNumbers": { minWidth: "var(--gutter)" },
   "&.cm-focused .cm-matchingBracket": { backgroundColor: "var(--mark)", color: "inherit" },
@@ -131,7 +136,7 @@ const isProse = ({ label, prose }) => {
 }
 
 function lookOf(looks) {
-  const { label, readOnly, numbers, wrap } = looks, prose = isProse(looks)
+  const { label, readOnly, numbers, wrap, words } = looks, prose = isProse(looks)
   return [
     languageOf(label) ?? [],
     // Enter goes on with a list, Backspace takes its sign away.
@@ -140,25 +145,31 @@ function lookOf(looks) {
     EditorView.editable.of(!readOnly),
     // The id lets the device tests find the field like the app's own one.
     EditorView.contentAttributes.of({ id: "textEdit", "aria-label": label, autocorrect: prose ? "on" : "off" }),
-    numbers ? lineNumbers() : [],
+    numbers ? lineNumbers({ domEventHandlers: { click: (view, line) => sayProblem(view, line.from, line.to) } }) : [],
     wrap ? EditorView.lineWrapping : [],
-    prose ? [lineDirections, EditorView.perLineTextDirection.of(true)] : [closeBrackets(), bracketMatching()]
+    prose ? [lineDirections, EditorView.perLineTextDirection.of(true)] : [closeBrackets(), bracketMatching(), indentOnInput(), indentLines, checks(label, words)]
   ]
 }
 
+const BESIDE_NUMBERS = 10
+const sidesOf = looks => {
+  const { edge, left, right } = looks
+  return isProse(looks) ? { left: edge, right: edge } : { left: Math.max(edge, left), right: Math.max(edge, right) }
+}
+
 function dress(looks) {
-  const { colors, dark, size, top, edge, left, right, numbers, rtl } = looks, prose = isProse(looks)
+  const { colors, dark, size, top, left, numbers, rtl } = looks, prose = isProse(looks)
   const root = document.documentElement
   root.dir = rtl && prose ? "rtl" : "ltr"
   root.style.setProperty("--font", prose ? "sans-serif" : "monospace")
   root.style.setProperty("color-scheme", dark ? "dark" : "light")
   root.style.setProperty("--size", size + "px")
   root.style.setProperty("--top", top + "px")
-  // The numbers fill the edge on their side.
-  const besideNumbers = rtl && prose ? "right" : "left"
-  root.style.setProperty("--gutter", (besideNumbers == "left" ? left : right) + "px")
-  root.style.setProperty("--left", edge + (numbers && besideNumbers == "left" ? 0 : left) + "px")
-  root.style.setProperty("--right", edge + (numbers && besideNumbers == "right" ? 0 : right) + "px")
+  // Notes begin on the line of the page's title. Code is moved sideways, so it keeps out of where the back gesture starts; its numbers may lie there.
+  const besideNumbers = !numbers ? "" : rtl && prose ? "right" : "left"
+  const sides = sidesOf(looks)
+  root.style.setProperty("--gutter", (prose ? 0 : left) + "px")
+  for (const side in sides) root.style.setProperty("--" + side, (side == besideNumbers ? BESIDE_NUMBERS : sides[side]) + "px")
   for (const name in colors) root.style.setProperty("--" + name, colors[name])
 }
 
@@ -183,14 +194,16 @@ function render(then = () => {}) {
 /** Shows the text, its preview or both. Behind the preview the text stays as it is, with its cursor and what can be undone. */
 function arrange() {
   const before = shown, root = document.documentElement
-  shown = isMarkdown(languageOf(looks.label)) && looks.view || "write"
+  shown = formatOf(looks.label) && looks.view || "write"
   if (shown != "write") {
-    preview = preview ?? require("./preview.js").createPreview({ parent: document.body, nonce, toggle: toggleTask,
-      follow: address => send({ type: "link", address }) })
-    const { edge, left, right } = looks, isBeside = side => shown == "both" && side == (root.dir == "rtl" ? "right" : "left")
+    if (!preview) {
+      preview = require("./preview.js").createPreview({ parent: document.body, nonce, toggle: toggleTask,
+        follow: address => send({ type: "link", address }) })
+      pinchable(preview.frame.contentDocument)
+    }
     preview.dress([...Array.from(root.style).map(name => [name, root.style.getPropertyValue(name)]),
-      // No numbers fill the edge here, but the text can lie beside it.
-      ["--left", edge + (isBeside("left") ? 0 : left) + "px"], ["--right", edge + (isBeside("right") ? 0 : right) + "px"]])
+      // No numbers stand beside it.
+      ...Object.entries(sidesOf(looks)).map(([side, width]) => ["--" + side, width + "px"])])
   }
   if (before != "read") place = view.posAtCoords({ x: innerWidth / 2, y: 1 }, false) / Math.max(1, view.state.doc.length)
   else if (preview.place != placeRead) place = preview.place
@@ -209,6 +222,30 @@ function arrange() {
     view.focus()
   }
 }
+
+/** Two fingers make the letters larger or smaller; the app keeps the size once they are lifted. */
+function pinchable(target) {
+  let start = null
+  const apart = ({ touches: [a, b] }) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+  target.addEventListener("touchstart", event => {
+    if (event.touches.length == 2) start = { apart: apart(event), size: looks.size }
+  }, { passive: true })
+  target.addEventListener("touchmove", event => {
+    if (!start || event.touches.length != 2) return
+    if (event.cancelable) event.preventDefault()
+    looks.size = Math.max(looks.sizes[0], Math.min(start.size * apart(event) / start.apart, looks.sizes[1]))
+    document.documentElement.style.setProperty("--size", looks.size + "px")
+    if (preview) preview.dress([["--size", looks.size + "px"]])
+    view.requestMeasure()
+  }, { passive: false })
+  for (const end of ["touchend", "touchcancel"]) target.addEventListener(end, () => {
+    if (start && looks.size != start.size) send({ type: "size", size: looks.size })
+    start = null
+  })
+}
+
+/** Whether the language has comments: the app's bar writes them. */
+const tellKind = () => send({ type: "kind", comments: view.state.languageDataAt("commentTokens", 0).length > 0 })
 
 /** Ticks a task, the [index]th of [count] in the preview. Nothing is written unless it is the preview of this very text, with the same tasks. */
 function toggleTask(index, checked, count) {
@@ -232,7 +269,7 @@ function open(message) {
     doc,
     extensions: [
       fields, endingsExtension, history(), highlightSpecialChars(), theme, codeColors, look.of(lookOf(looks)),
-      indentUnit.of(indentOf(doc)), search({ createPanel: () => ({ dom: document.createElement("div") }) }),
+      indentUnit.of(indentOf(doc)), EditorState.tabSize.of(tabOf(doc)), search({ createPanel: () => ({ dom: document.createElement("div") }) }),
       keymap.of(["save", "find", "line"].map(key)),
       keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
       // CodeMirror would read a file that is dropped here.
@@ -249,6 +286,7 @@ function open(message) {
   view.dispatch({ effects: EditorView.scrollIntoView(view.state.selection.main.head, { y: "center" }) })
   view.focus()
   send({ type: "opened", text: fileText(view.state) })
+  tellKind()
 }
 
 function find({ query, jump }) {
@@ -286,7 +324,7 @@ function countSoon() {
 }
 
 const commands = {
-  undo, redo, ...formats,
+  undo, redo, ...formats, comment: toggleComment,
   next: findNext, previous: findPrevious, replace: replaceNext,
   replaceAll(view) {
     // CodeMirror would turn a selection inside a replaced match around (from > to).
@@ -333,12 +371,15 @@ function receive(message) {
     generation = message.generation
     open(message)
   } else if (view) switch (message.type) {
-    case "look":
+    case "look": {
+      const { label } = looks
       looks = message.look
       dress(looks)
       view.dispatch({ effects: look.reconfigure(lookOf(looks)) })
       arrange()
+      if (label != looks.label) tellKind()
       break
+    }
     case "read": answer(message.id); break
     case "replace": replace(message); break
     case "find": find(message); break
@@ -353,6 +394,7 @@ function receive(message) {
 
 document.body.style.margin = "0"
 document.body.append(pane)
+pinchable(pane)
 
 // The keyboard came up: the line that is written stays in sight.
 let height = innerHeight

@@ -3,6 +3,9 @@
 <!-- The bars of the text editor, in both designs. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <dimen name="text_editor_key">48dp</dimen>
+    <!-- A sign with its word: as wide as it has to be in the panel, and at most in the bar. -->
+    <dimen name="text_editor_tool">84dp</dimen>
+    <dimen name="text_editor_tool_most">96dp</dimen>
     <style name="Widget.Ordo.TextEditor.Field" parent="">
         <item name="android:background">@null</item>
         <item name="android:inputType">text|textNoSuggestions</item>
@@ -27,6 +30,40 @@
         <item name="android:minHeight">@dimen/text_editor_key</item>
         <item name="android:textColor">?android:textColorSecondary</item>
         <item name="android:textSize">18sp</item>
+    </style>
+    <style name="Widget.Ordo.TextEditor.Tool" parent="">
+        <item name="android:background">?selectableItemBackgroundBorderless</item>
+        <item name="android:breakStrategy">simple</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:drawablePadding">2dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:hyphenationFrequency">none</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:paddingBottom">5dp</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/text_editor_tool</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="Widget.Ordo.TextEditor.PanelHeading" parent="">
+        <item name="android:paddingStart">@dimen/phi_8</item>
+        <item name="android:paddingTop">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_8</item>
+        <item name="android:paddingBottom">@dimen/phi_5</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="Widget.Ordo.TextEditor.View" parent="Widget.Ordo.Klang.Segment">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:paddingStart">@dimen/phi_13</item>
+        <item name="android:paddingEnd">@dimen/phi_13</item>
+        <item name="autoSizeTextType">none</item>
     </style>
     <style name="Widget.Ordo.TextEditor.Toggle" parent="">
         <item name="android:layout_width">wrap_content</item>

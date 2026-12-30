@@ -14,15 +14,34 @@ Editor selbst arbeitet, steht in [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.
   drei Sekunden nach dem letzten Buchstaben, spätestens etwa alle 15 Sekunden.
 - **Zuletzt bearbeitet:** bis zu acht Texte, in die etwas geschrieben wurde, mit der Zeile, in der man war. Abschaltbar in den Einstellungen von Ordo Text;
   Abschalten löscht die Liste.
-- **Alle Texte**, neueste zuerst, nach Notizen, Code und Daten, Protokollen oder nach Ordnern.
+- **Alle Texte**, neueste zuerst, nach Notizen, Code und Daten, Protokollen oder nach Ordnern. Die Begleitdateien von Ordo selbst (`*.ordo-edit.json`,
+  `*.ordolink`) stehen hier nicht, in der Dateiliste schon.
 
 Die Suche schaut zuerst in die Namen, dann in den Inhalt (`ContentSearch`, dieselbe wie in der Dateiliste, Dateien bis 20 MB). Das Plus fragt über Ordos
 Dateiliste nach Ordner und Namen; eine vorhandene Datei wird nur geöffnet, nie ersetzt.
 
+**Der Editor, je nach Art der Datei** (`TextEditorKind`):
+
+- **Notizen, Markdown, reiner Text:** ohne Zeilennummern, Zeilen brechen um, der Text beginnt auf der Linie des Titels.
+- **Code, JSON, XML, YAML, CSV, Protokolle:** Schrift mit gleich breiten Zeichen, eine Zeile bleibt eine Zeile und wird waagerecht geschoben, die Nummern bleiben links stehen.
+  Der Text beginnt außerhalb der Zurück-Geste. Feine senkrechte Linien zeigen die Einrückung, Enter rückt ein wie in der Sprache üblich. Ein Tabulator ist so breit, wie die Datei es
+  anderen Editoren sagt (`vim: ts=8`, `tab-width: 2`), sonst 4 Zeichen.
+- Nummern, Umbruch und Schriftgröße merkt sich Ordo für Notizen und für Code getrennt. Was vor dieser Trennung ausgeschaltet war, bleibt für beide aus. Die Größe ändern
+  zwei Finger, „Größer“ und „Kleiner“ unter „Mehr“ oder das Menü.
+- **„Text | Formatiert“** steht oben bei Dateien, die eine zweite Ansicht haben: Markdown gelesen, JSON und XML eingerückt und farbig, CSV und TSV als Tabelle. „Formatiert“ ändert
+  die Datei nie; nur ein angetippter Haken in Markdown ist eine Änderung wie eine getippte. JSON und XML mit Fehlern erscheinen, wie sie sind. Von einer Tabelle stehen dort die ersten 2.000
+  Zeilen. Ordo merkt sich je Datei, was zuletzt offen war. Eine neue Markdown-Datei mit mehr als 1.500 Zeichen öffnet „Formatiert“: So lange Texte tippt man meist an, um sie zu lesen. Kurze
+  Notizen, Code und Daten öffnen als Text.
+- **Unten** erscheint beim Schreiben eine feste Leiste mit höchstens fünf Plätzen, jeder mit Zeichen und Wort (auf großen Bildschirmen dazu Rückgängig und Wiederholen). Alles Übrige öffnet „Mehr“ als
+  Feld darüber.
+- **Rote Wellenlinie und roter Punkt neben der Zeilennummer:** Hier kann die Schreibweise nicht stimmen. Ein Tipp sagt, was fehlt. Geprüft werden JSON, XML und, nur auf Klammern ohne
+  Gegenstück, Java, JavaScript, Python, Go und CSS, nach einer Sekunde Pause und bis 300.000 Zeichen. Ordo prüft die Schreibweise, nicht, ob ein Programm läuft. Bei den übrigen Sprachen sagt
+  es nichts: Dort hielt die Prüfung einzelne richtige Dateien für falsch.
+
 **Woher die Liste kommt:** aus dem Verzeichnis, das Android ohnehin führt (MediaStore), in einem Durchgang wie bei der Startseite (`HomeRepository.loadFiles`).
 Ordo läuft dafür nicht noch einmal durch alle Ordner. Gelesen wird im Hintergrund.
 
-**Keine Spuren:** „Zuletzt bearbeitet“ nennt keine Dateien im Tresor, keine versteckten, fremden und keine auf Servern oder in Archiven (`mayRemember`). Nicht
+**Keine Spuren:** „Zuletzt bearbeitet“ und die gemerkte Ansicht nennen keine Dateien im Tresor, keine versteckten, fremden und keine auf Servern oder in Archiven (`mayRemember`). Nicht
 gespeicherter Text wird dagegen bei jeder Datei außerhalb des Tresors aufgehoben, ohne Frist, bis er gespeichert oder verworfen ist. Zieht eine
 Datei in den Tresor, verschwindet ihr Eintrag; gibt es nicht gespeicherten Text, der zu ihr gehört oder gehören könnte, fragt Ordo vorher und führt zu dem Text. Umbenennen,
 Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch offene Fenster. Endgültiges Löschen löscht den Eintrag; der nicht gespeicherte Text bleibt unter „Nicht gespeichert“. Was die Dateiliste nicht zeigt, zeigt auch Ordo Text nicht

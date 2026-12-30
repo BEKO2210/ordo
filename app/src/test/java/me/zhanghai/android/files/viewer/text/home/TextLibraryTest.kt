@@ -15,6 +15,7 @@ import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.text.TextOrigin
 import me.zhanghai.android.files.viewer.text.TextPlace
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
+import me.zhanghai.android.files.viewer.text.TextViewStore
 import me.zhanghai.android.files.viewer.text.nameOf
 import okio.ByteString.Companion.encodeUtf8
 import org.junit.After
@@ -98,6 +99,23 @@ class TextLibraryTest {
             assertEquals(3, TextLibrary.texts(context).size)
         } finally {
             me.zhanghai.android.files.settings.HiddenFromView.remove(hidden)
+        }
+    }
+
+    /** What Ordo itself puts beside pictures and for links is no text of anybody; one that was typed into and not saved stays in sight. */
+    @Test
+    fun ordosOwnFilesAreNoTexts() {
+        val own = listOf("a.jpg.ordo-edit.json", "a.jpg.ordo-edit.json.bak", "Ziel.ordolink", "ZIEL.ORDOLINK").map { file(it) }
+        val texts = listOf("ordo-edit.json", "ordolink.txt", "a.json").map { file(it) }
+        FakeMedia.rows = (own + texts).map { row(it, "text/plain") }
+        assertEquals(texts.map { it.name }.toSet(), TextLibrary.texts(context).map { it.name }.toSet())
+        for (file in own + texts) TextPlaceStore.leave(Paths.get(file.path), edited = true) { 1 }
+        assertEquals(texts.map { it.name }.toSet(), TextLibrary.edited().map { it.name }.toSet())
+        remember(own[0], "getippt")
+        try {
+            assertEquals(listOf(own[0].path), TextLibrary.drafts().map { it.path })
+        } finally {
+            forget(own[0])
         }
     }
 
@@ -190,6 +208,8 @@ class TextLibraryTest {
         val b = file("alt/b.txt")
         val other = file("alt-2/c.txt")
         for (file in listOf(a, b, other)) remember(file, file.name)
+        TextViewStore.leave(nameOf(Paths.get(b.path)), "read")
+        fun viewOf(file: File) = TextViewStore.viewOf(nameOf(Paths.get(file.path)))
         val before = remembered()
         fun path(name: String) = Paths.get(File(temp.root, name).path)
         fun move(source: java8.nio.file.Path, target: java8.nio.file.Path) {
@@ -201,6 +221,7 @@ class TextLibraryTest {
         val moved = listOf("neu/tief/a.txt" to "a.txt", "neu/b.txt" to "b.txt", "alt-2/c.txt" to "c.txt")
             .associate { (name, text) -> File(temp.root, name).path to text }
         assertEquals(moved to moved.keys, remembered())
+        assertEquals("read" to null, viewOf(File(temp.root, "neu/b.txt")) to viewOf(b))
         val trash = "${temp.root}/.OrdoTrash/files/1-neu"
         move(path("neu"), Paths.get(trash))
         assertEquals("nothing in the trash is listed", listOf("c.txt"), TextLibrary.drafts().map { it.name })

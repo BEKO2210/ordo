@@ -1,22 +1,11 @@
 // Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 // Every language is found by the names of its files and colours what its files are made of.
 import assert from "node:assert/strict"
-import { mkdtempSync, rmSync } from "node:fs"
-import { createRequire } from "node:module"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
 import test from "node:test"
-import { buildSync } from "esbuild"
+import { bundled } from "./bundled.js"
 
-// Bundled like the page: the languages are required late, which Node does not know in a module.
-const dir = mkdtempSync(join(tmpdir(), "ordo-text-"))
-buildSync({
-  absWorkingDir: join(import.meta.dirname, ".."), outfile: join(dir, "languages.cjs"), bundle: true, format: "cjs", conditions: ["import"],
-  stdin: { contents: 'export * from "./src/languages.js"; export { highlightTree } from "@lezer/highlight"; ' +
-    'export { EditorState } from "@codemirror/state"; export { ensureSyntaxTree } from "@codemirror/language"', resolveDir: join(import.meta.dirname, "..") }
-})
-const { codeStyle, EditorState, ensureSyntaxTree, highlightTree, isMarkdown, languageOf } = createRequire(import.meta.url)(join(dir, "languages.cjs"))
-rmSync(dir, { recursive: true })
+const { codeStyle, EditorState, ensureSyntaxTree, formatOf, highlightTree, isMarkdown, languageOf } = bundled(`export * from "./src/languages.js";
+  export { highlightTree } from "@lezer/highlight"; export { EditorState } from "@codemirror/state"; export { ensureSyntaxTree } from "@codemirror/language"`)
 
 const colors = new Map(codeStyle.module.getRules().split("}").flatMap(rule =>
   rule.match(/\.(\S+) \{.*?color: var\(--(\w+)\)/)?.slice(1) ? [rule.match(/\.(\S+) \{.*?color: var\(--(\w+)\)/).slice(1)] : []))
@@ -77,6 +66,13 @@ test("a name tells the language", () => {
   assert.ok(isMarkdown(languageOf("README.md")))
   for (const name of ["", "a", "a.", "a.txt", "a.log", "kt", "a.kt.bak", "a.constructor", "a.__proto__"]) assert.equal(languageOf(name), null, name)
   assert.ok(!isMarkdown(languageOf("a.txt")))
+})
+
+test("a name tells what can be shown formatted", () => {
+  for (const [name, format] of Object.entries({ "A.MD": "markdown", "a.json": "json", "a.svg": "xml", "a.b.csv": "table", "a.tsv": "table" })) {
+    assert.equal(formatOf(name), format, name)
+  }
+  for (const name of ["", "md", "a.txt", "a.kt", "a.jsonc", "a.html", "csv"]) assert.equal(formatOf(name), undefined, name)
 })
 
 // A file made to break a grammar: signs that open something, thousands of times, on one line and on many. The text has to open and to

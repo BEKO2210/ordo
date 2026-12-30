@@ -34,6 +34,10 @@
     <string name="pref_key_text_remember_edited">key_text_remember_edited</string>
     <string name="pref_key_text_editor_wrap">key_text_editor_wrap</string>
     <string name="pref_key_text_editor_text_size">key_text_editor_text_size</string>
+    <string name="pref_key_text_editor_note_line_numbers">key_text_editor_note_line_numbers</string>
+    <string name="pref_key_text_editor_code_wrap">key_text_editor_code_wrap</string>
+    <string name="pref_key_text_editor_note_text_size">key_text_editor_note_text_size</string>
+    <string name="pref_key_text_editor_code_text_size">key_text_editor_code_text_size</string>
     <integer name="pref_default_value_text_editor_text_size">0</integer>
     <string name="pref_key_pdf_dark_pages">key_pdf_dark_pages</string>
     <string name="pref_key_video_end">key_video_end</string>

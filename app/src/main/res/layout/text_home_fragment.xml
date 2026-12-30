@@ -29,21 +29,14 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <!-- Keeps the rows out of where the back gesture starts. -->
-        <FrameLayout
-            android:id="@+id/listFrame"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerView"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:paddingBottom="@dimen/list_bottom_padding_with_fab"
-                android:clipToPadding="false"
-                android:scrollbarStyle="outsideOverlay"
-                android:scrollbars="vertical" />
-        </FrameLayout>
+            android:layout_height="match_parent"
+            android:paddingBottom="@dimen/list_bottom_padding_with_fab"
+            android:clipToPadding="false"
+            android:scrollbarStyle="outsideOverlay"
+            android:scrollbars="vertical" />
 
         <com.google.android.material.loadingindicator.LoadingIndicator
             android:id="@+id/progress"
