@@ -144,152 +144,13 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 10
 
-  # Compiles once for all parts of the test run and lists every test in the compiled classes.
-  compile:
+  # Unit tests and lint, the same as before an upload to Google Play.
+  checks:
     needs: changes
-    if: needs.changes.outputs.tests == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Set up Gradle (with cache)
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        env:
-          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: test
-        with:
-          cache-read-only: ${{ github.event_name != 'push' }}
-      # The dry run executes no test. It also brings everything the parts need into the Gradle cache.
-      - name: Compile and list the tests
-        run: ./gradlew --build-cache testDebugUnitTest --test-dry-run --rerun :app:koverXmlReportDebug $SKIP_NATIVE
-      - name: Split the tests
-        run: |
-          python3 utils/test-shards.py plan app/build/test-results 8 handoff/plan
-          cp -r ~/.gradle/caches/build-cache-1 handoff/build-cache
-      - name: Hand over the compiled classes and the plan
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-handoff
-          path: handoff
-          compression-level: 0
-          retention-days: 3
-          overwrite: true
-
-  # One part of the unit tests. Eight parts: two runs fit into the 20 jobs a free account runs at once, and with fewer
-  # a slow runner takes the whole over 15 minutes. The number is also in "Split the tests" above; the check in `test`
-  # fails when the two differ.
-  tests:
-    needs: compile
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Set up Gradle (with cache)
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        env:
-          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: test
-        with:
-          cache-read-only: true
-      - name: Get the compiled classes and the plan
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: test-handoff
-          path: handoff
-      - name: Unit tests
-        env:
-          PART: ${{ matrix.part }}
-        # --rerun: several tests read files Gradle does not know as inputs (README, docs/, res/), so a result from
-        # the build cache could be one for other files. Compiling still comes from the cache.
-        run: |
-          mkdir -p ~/.gradle/caches/build-cache-1
-          cp -r handoff/build-cache/. ~/.gradle/caches/build-cache-1/
-          mapfile -t classes < "handoff/plan/$PART.txt"
-          ./gradlew --build-cache :app:testDebugUnitTest --rerun "${classes[@]/#/--tests=}" $SKIP_NATIVE
-      - name: Hand over the results
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: test-results-${{ matrix.part }}
-          path: |
-            app/build/test-results
-            app/build/kover/bin-reports
-          retention-days: 3
-          overwrite: true
-
-  # Joins the parts: every test ran exactly once, the total number, the coverage of all parts together.
-  test:
-    needs: [compile, tests]
-    if: ${{ !cancelled() && needs.compile.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Get the compiled classes and the plan
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: test-handoff
-          path: handoff
-      - name: Get the results of all parts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: test-results-*
-          path: parts
-
-      # A green job does not say how many tests ran. The per-release quality report (utils/quality-report.py, #449)
-      # reads this line from the log of the release commit, so no other job may print one.
-      - name: Count the tests that ran
-        run: python3 utils/quality-report.py --count-tests parts | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Every test ran exactly once
-        run: python3 utils/test-shards.py check handoff/plan parts
-
-      # A part with a failed test ran only some of its lines, and `build` is red already.
-      - name: Set up JDK 21
-        if: needs.tests.result == 'success'
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Set up Gradle (with cache)
-        if: needs.tests.result == 'success'
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        env:
-          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: test
-        with:
-          cache-read-only: true
-      - name: Coverage of all parts together
-        if: needs.tests.result == 'success'
-        run: |
-          mkdir -p ~/.gradle/caches/build-cache-1
-          cp -r handoff/build-cache/. ~/.gradle/caches/build-cache-1/
-          ./gradlew --build-cache --init-script utils/kover-parts.init.gradle :app:koverXmlReportDebug -x :app:testDebugUnitTest $SKIP_NATIVE
-      - name: Coverage lower bounds
-        if: needs.tests.result == 'success'
-        run: python3 utils/coverage-check.py
-
-      # Which lines no test reaches: the place to look before writing a test for a package under its goal (#298).
-      - name: Upload the coverage report
-        if: always() && needs.tests.result == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage.xml
-          path: app/build/reports/kover/debug/report.xml
-          retention-days: 10
+    uses: ./.github/workflows/checks.yml
+    with:
+      tests: ${{ needs.changes.outputs.tests == 'true' }}
+      lint: ${{ needs.changes.outputs.app == 'true' && !inputs.tests }}
 
   # Only the tests asked for by hand (workflow_dispatch with `tests`). No coverage bounds: they hold for all tests.
   filtered:
@@ -324,31 +185,11 @@ jobs:
         if: always()
         run: python3 utils/quality-report.py --count-tests app/build/test-results | tee -a "$GITHUB_STEP_SUMMARY"
 
-  lint:
-    needs: changes
-    if: needs.changes.outputs.app == 'true' && !inputs.tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up JDK 21
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Set up Gradle (with cache)
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-read-only: ${{ github.event_name != 'push' }}
-      - name: Lint
-        run: ./gradlew --build-cache lintVitalRelease $SKIP_NATIVE
-
   # The one check that auto-merge watches. Green only when every job above passed or was left out on purpose.
   # A run with a test filter must not count as that check for its commit, so there it has another name.
   build:
     name: ${{ inputs.tests && 'filtered-build' || 'build' }}
-    needs: [changes, assemble, compile, tests, test, filtered, lint]
+    needs: [changes, assemble, checks, filtered]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -367,5 +208,5 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "changes, assemble, compile, tests, test, filtered, lint: $RESULTS"
+          echo "changes, assemble, checks, filtered: $RESULTS"
           case " $RESULTS " in *' failure '*|*' cancelled '*) exit 1 ;; esac
