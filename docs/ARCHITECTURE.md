@@ -154,7 +154,7 @@ Before the first open, the service records one baseline from `/proc/self/status`
 | Growth from process start | Budget |
 | --- | --- |
 | Resident memory | `min(280 MiB, 96 MiB + 3 × B)` |
-| Virtual address space | `min(344 MiB, 160 MiB + 3 × B)` |
+| Virtual address space | `344 MiB`, whatever the page: Android loads its PDF libraries at random distances |
 
 On 2026-12-29 the Galaxy Tab S9 Ultra (SM-X910, Android 16, 1848 × 2960) started at 152,904 KiB RSS and 7,377,168 KiB VmSize. RSS after sizing was 165,436 KiB. Drawing A4 reached 277,092 KiB RSS and 7,571,300 KiB VmSize before interruption. The increases were 121.3 and 189.6 MiB. Using the reported estimate of 22 MB per pixel buffer, subtracting the bitmap and shared mapping leaves about 79 and 148 MiB. Rounding each up to a multiple of 32 MiB gives the two working allowances. A third buffer's worth allows for temporary allocations. The debug log records the actual requested bytes for the next measurement.
 

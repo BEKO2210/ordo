@@ -50,7 +50,9 @@ internal class PdfLimits(private val start: PdfMemory, pixelBytes: Int) {
     // The ceilings hold the formula for the largest page (64 MB of pixels): 240 MiB of AS left it 17 MiB and failed at random.
     private val buffers = 3L * pixelBytes
     val rssGrowthKiB = minOf(PDF_MAX_RSS_KIB, (96 * MIB + buffers) / 1024)
-    val addressLimit = start.vmKiB * 1024 + minOf(PDF_MAX_AS_BYTES, 160 * MIB + buffers)
+    // Not by page size: Android puts the libraries of its PDF reader at random distances. With 160 MiB for opening, one
+    // file in about a dozen was refused.
+    val addressLimit = start.vmKiB * 1024 + PDF_MAX_AS_BYTES
 
     fun exceeded(now: PdfMemory): Boolean {
         val total = now.rssKiB - start.rssKiB

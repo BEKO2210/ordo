@@ -16,7 +16,7 @@ class PdfLimitsTest {
         val screen = pixelBytes(1848, 2960)
         val limits = PdfLimits(start, screen)
         assertEquals((96 * mib + 3L * screen) / 1024, limits.rssGrowthKiB)
-        assertEquals(start.vmKiB * 1024 + 160 * mib + 3L * screen, limits.addressLimit)
+        assertEquals(start.vmKiB * 1024 + 344 * mib, limits.addressLimit)
         assertFalse(limits.exceeded(drawing))
         assertFalse(PdfLimits(start, 22_000_000).exceeded(drawing))
         val (w, h) = pdfRenderSize(595, 842, 2 * pdfFitWidth(595, 842, 1848, 2960))
@@ -27,14 +27,18 @@ class PdfLimitsTest {
         val big = PdfLimits(start, pixelBytes(4000, 4000))
         val preview = PdfLimits(start, pixelBytes(120, 170))
         assertEquals(96 * 1024 + 81_600L * 3 / 1024, preview.rssGrowthKiB)
-        assertEquals(start.vmKiB * 1024 + 160 * mib + 81_600L * 3, preview.addressLimit)
-        for (now in listOf(start.copy(vmKiB = 7_571_300), start.copy(rssKiB = 277_092))) {
-            assertFalse(big.exceeded(now))
-            assertTrue(preview.exceeded(now))
-        }
+        assertEquals(big.addressLimit, preview.addressLimit)
+        val now = start.copy(rssKiB = 277_092)
+        assertFalse(big.exceeded(now))
+        assertTrue(preview.exceeded(now))
         for (size in listOf(50, 75)) {
             assertFalse(PdfLimits(start, 0).exceeded(start.copy(rssKiB = start.rssKiB + size * 1024)))
         }
+    }
+
+    // SM-X910, Android 16: +135.4 MiB when the system's PDF library no longer found room under a 160 MiB limit.
+    @Test fun openingLeavesRoomForTheRandomGapsBetweenLibraries() {
+        assertFalse(PdfLimits(start, 0).exceeded(start.copy(vmKiB = start.vmKiB + 260 * 1024)))
     }
 
     @Test fun bothGrowthCapsHoldEvenForTheLargestBitmap() {
