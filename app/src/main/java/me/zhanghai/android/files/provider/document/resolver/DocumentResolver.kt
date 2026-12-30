@@ -590,7 +590,16 @@ object DocumentResolver {
         }
         val source = sourcePath as java8.nio.file.Path
         val before = FileSnapshot.read(source)
-        val result = copy(sourcePath, targetPath, before, intervalMillis, listener)
+        // As DocumentCopyMove.copy: never a half file under the real name.
+        val result = if (isStorage(targetPath) && !before.directory) {
+            var written: Long? = null
+            ForeignCopyMove.createThroughPart(targetPath as java8.nio.file.Path) {
+                val part = copy(sourcePath, it as Path, before, intervalMillis, listener)
+                part.check(it, before, moving = true)
+                written = part.written
+            }
+            CopyResult(getDocumentUri(targetPath), written)
+        } else copy(sourcePath, targetPath, before, intervalMillis, listener)
         val targetUri = result.uri
         val published = result.check(targetPath, before, moving = true)
         val sourceParentUri = getDocumentUri(sourcePath.requireParent())
