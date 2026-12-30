@@ -113,7 +113,7 @@ Ordo shows internal, USB and SD-card storage on Home, including usage. Open each
   <img src="docs/screenshots/en/new/editor-ai.png" width="30%" alt="Editor: AI tools on the device">
 </p>
 
-[Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md)
+[Gallery actions](docs/en/GALLERY.md) · [Picture editing](docs/en/BILDER-BEARBEITUNG.md) · [Watch a backlit portrait edit](https://beko2210.github.io/ordo/en/photos.html#backlight)
 
 ### See where the space went.
 
@@ -132,7 +132,7 @@ Only APKs with the same or a newer version installed count towards safe cleanup.
 
 ### Every album. Every film.
 
-**Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. A speed button in the player shows the current speed and opens the choice; in bit-perfect playback it stays at 1×, dimmed, and explains why on a tap. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV.
+**Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. If you tap Play with more than 1,000 songs selected, Ordo lets you know that only the first 1,000 will play. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. A speed button in the player shows the current speed and opens the choice; in bit-perfect playback it stays at 1×, dimmed, and explains why on a tap. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/library-albums.webp" width="49%" alt="Music library with album covers, new and classic">
@@ -280,11 +280,11 @@ The language model runs locally through [llama.cpp](https://github.com/ggml-org/
 
 | AI command setup | Requirement |
 | --- | --- |
-| Model | Qwen3.5-4B, 4-bit (Q4_0), Apache-2.0 |
-| Download | about 2.6 GB, downloaded on setup; revision pinned and SHA-256 checked |
-| Device | 64-bit Arm with Armv8.2 dot-product support; at least 10.0 GB RAM |
-| Setup space | about 5.7 GB free for the download, verified private copy and reserve |
-| After setup | Model plus reserve: about 3.1 GB free space budget; the temporary download is removed |
+| Model | Qwen3.5-4B, 4-bit (Q4_0), Apache-2.0; on phones with less than 10 GB RAM Qwen3.5-2B with Ordo's own training, Apache-2.0 |
+| Download | about 2.6 GB, or about 1.2 GB for the smaller model, downloaded on setup; revision pinned and SHA-256 checked |
+| Device | 64-bit Arm with Armv8.2 dot-product support; at least 8 GB RAM, as on the box |
+| Setup space | about 5.7 GB (smaller model: 3.0 GB) free for the download, verified private copy and reserve |
+| After setup | Model plus reserve: about 3.1 GB free space budget (smaller model: 1.7 GB); the temporary download is removed |
 | Speed setting | **Turbo**, **Balanced** or **Gentle** in Settings › AI assistant |
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).

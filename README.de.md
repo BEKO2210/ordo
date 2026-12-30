@@ -113,7 +113,7 @@ Ordo zeigt internen Speicher, USB-Speicher und SD-Karten samt Belegung auf der S
   <img src="docs/screenshots/de/new/editor-ai.png" width="30%" alt="Editor: KI-Werkzeuge auf dem Gerät">
 </p>
 
-[Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md)
+[Galerieaktionen](docs/GALLERY.md) · [Bildbearbeitung](docs/BILDER-BEARBEITUNG.md) · [Demo zur Bearbeitung eines Gegenlichtporträts](https://beko2210.github.io/ordo/bilder.html#gegenlicht)
 
 ### Sehen, wo der Platz bleibt.
 
@@ -132,7 +132,7 @@ Nur APKs mit gleicher oder neuerer installierter Version zählen zum sicheren Au
 
 ### Jedes Album. Jeder Film.
 
-**Ordo Musik** ordnet Titel, Alben, Interpreten, Ordner, Playlists und Favoriten; Hörbücher und Podcasts merken sich deine Position. Der Player übernimmt die Farben des Covers und hält Liedtexte und Warteschlange griffbereit, während 10-Band-Equalizer, Voreinstellungen, ReplayGain und Einschlaftimer den Klang prägen. Eine Tempo-Taste im Player zeigt die aktuelle Geschwindigkeit und öffnet die Auswahl; bei Bit-perfect-Wiedergabe steht sie gedimmt auf 1× und erklärt beim Antippen, warum. **Ordo Video** spielt lokale Dateien und Netzwerkfreigaben, merkt sich deine Position, gruppiert Serienfolgen und unterstützt Untertitel, mehrere Tonspuren, Bild-in-Bild, Chromecast und Google TV.
+**Ordo Musik** ordnet Titel, Alben, Interpreten, Ordner, Playlists und Favoriten; Hörbücher und Podcasts merken sich deine Position. Tippst du bei mehr als 1000 ausgewählten Titeln auf „Abspielen“, weist Ordo darauf hin, dass nur die ersten 1000 laufen. Der Player übernimmt die Farben des Covers und hält Liedtexte und Warteschlange griffbereit, während 10-Band-Equalizer, Voreinstellungen, ReplayGain und Einschlaftimer den Klang prägen. Eine Tempo-Taste im Player zeigt die aktuelle Geschwindigkeit und öffnet die Auswahl; bei Bit-perfect-Wiedergabe steht sie gedimmt auf 1× und erklärt beim Antippen, warum. **Ordo Video** spielt lokale Dateien und Netzwerkfreigaben, merkt sich deine Position, gruppiert Serienfolgen und unterstützt Untertitel, mehrere Tonspuren, Bild-in-Bild, Chromecast und Google TV.
 
 <p align="center">
   <img src="docs/screenshots/de/pairs/library-albums.webp" width="49%" alt="Musikbibliothek mit Albumcovern, neu und klassisch">
@@ -275,11 +275,11 @@ Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.
 
 | KI-Befehle einrichten | Voraussetzung |
 | --- | --- |
-| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0 |
-| Download | rund 2,6 GB bei der Einrichtung; feste Modellrevision und SHA-256-Prüfung |
-| Gerät | 64-Bit-Arm mit Armv8.2-Dot-Product-Unterstützung; mindestens 10,0 GB RAM |
-| Platz bei der Einrichtung | rund 5,7 GB für Download, geprüfte private Kopie und Reserve |
-| Nach der Einrichtung | Modell plus Reserve: rund 3,1 GB freier Speicher als Platzbedarf; der vorübergehende Download wird entfernt |
+| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0; auf Handys mit weniger als 10 GB RAM Qwen3.5-2B mit Ordos eigenem Training, Apache-2.0 |
+| Download | rund 2,6 GB, beim kleineren Modell rund 1,2 GB, bei der Einrichtung; feste Modellrevision und SHA-256-Prüfung |
+| Gerät | 64-Bit-Arm mit Armv8.2-Dot-Product-Unterstützung; mindestens 8 GB RAM, wie auf der Verpackung |
+| Platz bei der Einrichtung | rund 5,7 GB (kleineres Modell: 3,0 GB) für Download, geprüfte private Kopie und Reserve |
+| Nach der Einrichtung | Modell plus Reserve: rund 3,1 GB freier Speicher als Platzbedarf (kleineres Modell: 1,7 GB); der vorübergehende Download wird entfernt |
 | Tempo | **Turbo**, **Ausgewogen** oder **Sanft** unter Einstellungen › KI-Assistent |
 
 KI-Befehle sind optional und funktionieren nach der Einrichtung offline. Du kannst das Modell im KI-Blatt wieder entfernen. [Befehle, Voraussetzungen und Tests im Detail](docs/KI-BEFEHLE.md).
