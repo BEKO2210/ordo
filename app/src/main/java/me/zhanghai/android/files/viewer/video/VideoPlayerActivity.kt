@@ -930,6 +930,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     else -> Player.REPEAT_MODE_OFF
                 }
                 applyRepeatMode(VideoRepeatMode.NEXT)
+                ViewCompat.getStateDescription(it)?.let { name -> showHint(name.toString(), Gravity.CENTER) }
                 return@setOnClickListener
             }
             val mode = repeatMode.next()
@@ -1597,7 +1598,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 R.drawable.repeat_one_icon_24dp else R.drawable.repeat_icon_24dp)
             val label = when (playlistRepeat) {
                 Player.REPEAT_MODE_ALL -> R.string.audio_player_repeat_all
-                Player.REPEAT_MODE_ONE -> R.string.audio_player_repeat_one
+                Player.REPEAT_MODE_ONE -> R.string.video_player_repeat_one
                 else -> R.string.audio_player_repeat_off
             }
             binding.repeat.alpha = if (playlistRepeat == Player.REPEAT_MODE_OFF) INACTIVE_CONTROL_ALPHA else 1f

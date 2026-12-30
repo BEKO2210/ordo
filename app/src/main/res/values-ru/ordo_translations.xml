@@ -1131,6 +1131,9 @@
     <string name="music_queue_move_up">Переместить вверх</string>
     <string name="music_queue_move_down">Переместить вниз</string>
     <string name="music_queue_remove">Удалить из очереди</string>
+    <string name="music_queue_limit">Будут воспроизведены только первые %1$d выбранных треков.</string>
+    <string name="music_queue_clear">Очистить очередь</string>
+    <string name="music_queue_cleared">Очередь очищена</string>
     <string name="music_lyrics">Текст песни</string>
     <string name="music_lyrics_close">Закрыть текст песни</string>
     <string name="music_lyrics_jump">Перейти сюда</string>

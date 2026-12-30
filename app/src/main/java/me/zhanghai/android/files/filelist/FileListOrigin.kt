@@ -13,7 +13,7 @@ import java.util.UUID
  * systems would start the exported list, which refuses a start folder that is not local.
  */
 internal fun folderShortcutAvailable(isLocal: Boolean, isDirectory: Boolean, sdkInt: Int): Boolean =
-    // A file on a server: the shortcut is opened by an exported activity, which takes local files only.
+    // A file on a server: file shortcuts take local files only.
     isLocal || isDirectory && sdkInt >= 26
 
 /**

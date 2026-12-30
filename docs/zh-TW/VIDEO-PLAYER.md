@@ -12,7 +12,10 @@
 （`audioQueue`，和音樂播放器一樣）。佇列不放進 Intent：`AudioQueueRequests` 把它留在處理程序裡，Intent
 只帶一個 token（和音樂用同一個類別，沒有再抽成共用：差異比較小）。token 一直有效，
 直到播放器關閉，這樣重建的 Activity 還找得到它；處理程序結束後，只留下
-實例狀態裡的那部影片。捷徑（`OpenFileActivity`）會開一個只含這一部影片的播放佇列。
+實例狀態裡的那部影片。捷徑（`OpenFileLaunchActivity`）會開一個只含這一部影片的播放佇列；
+如果在「用其他應用程式開啟」裡勾選了影片，則開啟那個應用程式（#629）。
+
+在 Android 8 以上版本中，捷徑會授予所選應用程式讀取權限。舊捷徑在 Android 更新前仍會像 Android 7 一樣在 Ordo 中開啟。 處理程序結束後，選取的影片中只保留目前的影片，此時「全部重複播放」只會重複播放這部影片。已儲存的播放清單不受影響。
 壓縮檔裡的影片仍和以前一樣，經 `FileJobService.open` 交給其他應用程式；「開啟方式」繼續列出所有應用程式。
 
 這個 Activity 對 `video/*` 是匯出的。其他應用程式播它時，只能是帶讀取授權的 `content://` URI，絕不會是
@@ -75,6 +78,8 @@ ExoPlayer 接管（`setAudioAttributes(…, true)`，內容類型為電影），
   重複播放此影片（`repeat_one`）→ 自動播放下一個（`playlist_play`，把資料夾播完）→ 回到開頭。
   對所有影片記住（SharedPreferences `video_settings`），TalkBack 有狀態，並以名稱短暫提示。
   重複播放一部影片時，即使它播到結尾，播放位置也絕不會被當成「看完」而清掉。
+  對播放清單和多部選取的影片（#633），按鈕依序是：重複播放已關閉 → 全部重複播放 → 重複播放此影片；
+  影片會一部接一部播完，設定維持不變。
 - **裝置播不了的格式：** 解碼器無法啟動時，Media3 常常只報 “Unexpected runtime
   error”（W90、Unisoc、Android 16、HEVC 10-Bit，19.11.2026）。因此訊息會讀原因鏈
   （`DecoderInitializationException`、`MediaCodecDecoderException`、`MediaCodec.CodecException`）和視訊軌

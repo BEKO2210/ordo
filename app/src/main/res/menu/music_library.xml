@@ -31,6 +31,12 @@
     <!-- While songs are selected (long press): what to do with all of them. -->
     <group android:id="@+id/groupSelection" android:visible="false">
         <item
+            android:id="@+id/actionSelectionPlay"
+            android:icon="@drawable/play_icon_24dp"
+            android:title="@string/audio_player_play"
+            app:iconTint="?colorControlNormal"
+            app:showAsAction="always" />
+        <item
             android:id="@+id/actionSelectionPlayNext"
             android:icon="@drawable/skip_next_icon_24dp"
             android:title="@string/music_play_next"

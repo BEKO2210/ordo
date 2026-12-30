@@ -22,8 +22,8 @@
             android:theme="?actionBarTheme"
             android:title="@string/audio_player_title"
             app:menu="@menu/audio_player"
-            app:navigationContentDescription="@string/close"
-            app:navigationIcon="@drawable/close_icon_control_normal_24dp"
+            app:navigationContentDescription="@string/video_player_back"
+            app:navigationIcon="@drawable/expand_more_icon_24dp"
             app:popupTheme="?actionBarPopupTheme" />
 
         <!-- The album the song comes from, between the round buttons. -->

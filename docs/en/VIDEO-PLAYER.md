@@ -12,7 +12,10 @@ the videos in the same folder in visible order, starting from the one you tapped
 (`audioQueue`, like the music player). It does not travel in the Intent: `AudioQueueRequests` holds it in-process; the Intent
 carries only a token (the same class as for music, not generalized: smaller diff). The token stays
 valid until the player closes, so a rebuilt Activity can find it again; after the process ends, only
-the video from the instance state remains. Shortcuts (`OpenFileActivity`) open a queue with that one video.
+the video from the instance state remains. Shortcuts (`OpenFileLaunchActivity`) open a queue with that one video,
+or the other app if videos are ticked under “Open with other apps” (#629).
+
+On Android 8 and later a shortcut gives the chosen app read access. Until Android updates older shortcuts, they still open in Ordo as on Android 7. After the process ends, only the current video from the selection remains. “Repeat all” then repeats just that video. Saved playlists are unaffected.
 Videos in archives still go to other apps via `FileJobService.open` as before; “Open with” still lists all apps.
 
 The Activity is exported for `video/*`. From other apps it plays only a `content://` URI with a read grant, never
@@ -74,6 +77,8 @@ such button.
   Repeat this video (`repeat_one`) → Play next automatically (`playlist_play`, plays through the folder) → from the start.
   Remembered for all videos (SharedPreferences `video_settings`), state for TalkBack, short hint with the name. When
   repeating one video, its position is never cleared as “finished”, even if it plays past the end.
+  For a playlist and for several selected videos (#633) the button goes Repeat off → Repeat all → Repeat this video;
+  the videos then play one after the other, and the setting stays as it is.
 - **Formats the device cannot handle:** If a decoder cannot start, Media3 often reports only “Unexpected runtime
   error” (W90, Unisoc, Android 16, HEVC 10-bit, 19.11.2026). So the message reads the cause chain
   (`DecoderInitializationException`, `MediaCodecDecoderException`, `MediaCodec.CodecException`) and the video track

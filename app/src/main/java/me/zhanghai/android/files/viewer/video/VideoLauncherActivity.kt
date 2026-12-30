@@ -516,12 +516,16 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         }
     }
 
-    private fun play(queue: List<VideoItem>, video: VideoItem, resume: Boolean, shuffle: Boolean = false) {
+    /** [asList]: these videos and no others, so they play through and the repeat button offers off, all and one. */
+    private fun play(
+        queue: List<VideoItem>, video: VideoItem, resume: Boolean, shuffle: Boolean = false,
+        asList: Boolean = playlistName != null
+    ) {
         val index = queue.indexOf(video).coerceAtLeast(0)
         val intent = Intent(this, VideoPlayerActivity::class.java)
         // Network videos carry their path's URI (smb://…); MediaStore's are plain file paths.
         val paths = queue.map { if (VideoBuffering.isNetwork(it.path)) Paths.get(URI.create(it.path)) else Paths.get(it.path) }
-        VideoPlayerActivity.putExtras(intent, paths, index, resume, playlistName != null, shuffle)
+        VideoPlayerActivity.putExtras(intent, paths, index, resume, asList, shuffle)
         startActivitySafe(intent)
     }
 
@@ -998,7 +1002,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
             }
             R.id.actionPlaySelection -> if (videos.isNotEmpty()) {
                 endSelection()
-                play(videos, videos.first(), resume = false)
+                play(videos, videos.first(), resume = false, asList = playlistName != null || videos.size > 1)
             }
             R.id.actionWatchedSelection -> {
                 val watch = !videos.all(::isWatched)
