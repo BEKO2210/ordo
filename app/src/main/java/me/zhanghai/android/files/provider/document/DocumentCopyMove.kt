@@ -33,11 +33,21 @@ internal object DocumentCopyMove {
             copyOptions.progressListener?.invokeWithSize(targetUri)
             return targetUri
         }
-        val targetExists = DocumentResolver.exists(target)
+        val targetExists = exists(target)
+        if (targetExists && !copyOptions.replaceExisting) {
+            throw FileAlreadyExistsException(target.toString())
+        }
+        // Never written under the real name: a process that ends halfway leaves the old file or none, not a half one.
+        if (DocumentResolver.isStorage(target) && !isDirectory(source)) {
+            if (targetExists) {
+                refuseFileFolderReplace(source, target)
+                ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->
+                    copyToFreeName(source, part as DocumentPath, options)
+                }
+            } else ForeignCopyMove.createThroughPart(target) { copyToFreeName(source, it as DocumentPath, copyOptions) }
+            return target.documentUri
+        }
         if (targetExists) {
-            if (!copyOptions.replaceExisting) {
-                throw FileAlreadyExistsException(target.toString())
-            }
             refuseFileFolderReplace(source, target)
             // Keeps the target until the new copy is complete.
             return ForeignCopyMove.replaceAside(null, target) { copyToFreeName(source, target, copyOptions) }
@@ -67,7 +77,9 @@ internal object DocumentCopyMove {
             copyOptions.progressListener?.invokeWithSize(targetUri)
             return targetUri
         }
-        val targetExists = DocumentResolver.exists(target)
+        // "a.jpg" to "A.jpg": on a card both are the same file, and the system would make it "A (1).jpg".
+        if (exists(source) && ForeignCopyMove.renameInOtherCase(source, target)) return target.documentUri
+        val targetExists = exists(target)
         if (targetExists) {
             if (!copyOptions.replaceExisting) {
                 throw FileAlreadyExistsException(target.toString())
@@ -94,18 +106,24 @@ internal object DocumentCopyMove {
             throw e.toFileSystemException(source.toString(), target.toString())
         }
 
+    @Throws(IOException::class)
+    private fun exists(path: DocumentPath): Boolean =
+        try {
+            DocumentResolver.exists(path)
+        } catch (e: ResolverException) {
+            throw e.toFileSystemException(path.toString())
+        }
+
+    @Throws(IOException::class)
+    private fun isDirectory(path: DocumentPath): Boolean =
+        try {
+            DocumentResolver.getMimeType(path) == MimeType.DIRECTORY.value
+        } catch (e: ResolverException) {
+            throw e.toFileSystemException(path.toString())
+        }
+
     private fun refuseFileFolderReplace(source: DocumentPath, target: DocumentPath) {
-        val sourceIsDirectory = try {
-            DocumentResolver.getMimeType(source) == MimeType.DIRECTORY.value
-        } catch (e: ResolverException) {
-            throw e.toFileSystemException(source.toString())
-        }
-        val targetIsDirectory = try {
-            DocumentResolver.getMimeType(target) == MimeType.DIRECTORY.value
-        } catch (e: ResolverException) {
-            throw e.toFileSystemException(target.toString())
-        }
-        if (sourceIsDirectory != targetIsDirectory) {
+        if (isDirectory(source) != isDirectory(target)) {
             throw FileSystemException(
                 source.toString(), target.toString(),
                 "Cannot replace a directory with a file"

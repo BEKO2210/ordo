@@ -660,8 +660,6 @@
         <item>Se indhold</item>
         <item>Spørg, hvad der skal gøres</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Vis miniaturebillede for PDF-dokumenter</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Kan gøre appen ustabil på ældre versioner af Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Læs eksterne filer til miniaturebillede</string>
 
     <string name="about_title">Om</string>

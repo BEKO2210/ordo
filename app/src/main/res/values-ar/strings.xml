@@ -784,8 +784,6 @@
         <item>اعرض المحتويات</item>
         <item>اسأل ماذا تفعل</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">أظهر الصور المصغرة لمستندات PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">قد يجعل التطبيق غير مستقر على الإصدارات الأقدم من Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">قراءة الملفات البعيدة للصور المصغرة</string>
 
     <string name="about_title">حول</string>

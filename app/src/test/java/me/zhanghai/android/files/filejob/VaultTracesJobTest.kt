@@ -51,7 +51,6 @@ import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
-import me.zhanghai.android.files.viewer.pdf.PdfPlaceTest
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerScreenTest
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
@@ -736,8 +735,8 @@ class VaultTracesJobTest : FileJobTestBase() {
     }
 
     @Test
-    @Config(shadows = [PdfPlaceTest.EmptyPdf::class])
     fun vaultMoveClosesAStoppedPdfOnlyAfterSuccessfulRemoval() {
+        me.zhanghai.android.files.viewer.pdf.useFakePdfService()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         val pdf = file("private.pdf", "secret")
         PdfViewerScreenTest.document = pdf
@@ -770,6 +769,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             assertFalse(pager.isShown)
             assertTrue(viewer.isFinishing)
         } finally {
+            me.zhanghai.android.files.viewer.pdf.resetFakePdfService()
             screen.destroy()
         }
     }

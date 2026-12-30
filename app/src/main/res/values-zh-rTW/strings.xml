@@ -698,8 +698,6 @@
         <item>查看內容</item>
         <item>詢問操作</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">顯示 PDF 文件縮圖</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">可能導致應用程式在舊版 Android 上不穩定</string>
     <string name="settings_read_remote_files_for_thumbnail_title">讀取遠端檔案以顯示縮圖</string>
 
     <string name="about_title">關於</string>
@@ -1046,6 +1044,8 @@
     <string name="batch_rename_default_pattern">檔案_{n}</string>
     <string name="pdf_viewer_title">PDF 檢視器</string>
     <string name="pdf_viewer_page_format">第 %1$d 頁，共 %2$d 頁</string>
+    <string name="pdf_viewer_unavailable">Ordo 無法在這部裝置上安全地開啟 PDF。檔案仍維持關閉。</string>
+    <string name="pdf_viewer_stopped">Ordo 已停止開啟這份 PDF。它可能需要太多記憶體或時間。</string>
     <string name="pdf_viewer_error">無法開啟此 PDF。它可能已損壞或受密碼保護。</string>
     <string name="pdf_viewer_page_error_format">無法顯示第 %1$d 頁。它可能已損壞或過大。</string>
     <string name="pdf_viewer_go_to_page">前往頁面</string>
@@ -1055,6 +1055,27 @@
     <string name="pdf_viewer_resume_notice_format">從第 %1$d 頁繼續閱讀</string>
     <string name="pdf_viewer_dark">深色</string>
     <string name="pdf_viewer_dark_pages">深色頁面</string>
+    <string name="pdf_viewer_no_text">此頁沒有可選取的文字，可能是掃描檔。</string>
+    <string name="pdf_viewer_text_error">無法讀取此頁的文字。</string>
+    <string name="pdf_viewer_find_no_text">此 PDF 中沒有文字，可能是掃描檔。</string>
+    <string name="pdf_viewer_find_gaps">找不到。部分頁面無法搜尋。</string>
+    <string name="pdf_viewer_match_format">第 %1$d 個相符項目，共 %2$d 個</string>
+    <string name="pdf_viewer_toggle_bars">顯示或隱藏工具列</string>
+    <string name="pdf_viewer_continuous">連續捲動</string>
+    <string name="pdf_viewer_outline">目錄</string>
+    <string name="pdf_viewer_back_to_page_format">返回第 %1$d 頁</string>
+    <string name="pdf_viewer_link_title">要開啟此連結嗎？</string>
+    <string name="pdf_viewer_link_message_format">它會連到 %1$s。\n\n完整網址：%2$s</string>
+    <string name="pdf_viewer_link_mail_format">它會開啟郵件應用程式，並新增一封寄給 %1$s 的郵件。</string>
+    <string name="pdf_viewer_password_message">此 PDF 受密碼保護。Ordo 不會儲存密碼。</string>
+    <string name="pdf_viewer_password_wrong">密碼錯誤，請再試一次。</string>
+    <string name="pdf_viewer_find_gave_up">搜尋已停止。Ordo 無法讀取多個頁面。</string>
+    <string name="pdf_viewer_replaced">PDF 已變更，正在重新載入。</string>
+    <string name="pdf_viewer_limit">僅可查看前 %1$,d 頁。</string>
+    <string name="pdf_viewer_no_access">Ordo 已無權讀取此檔案。請從原本的應用程式重新開啟。</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="other">%1$d 個相符項目</item>
+    </plurals>
     <string name="home_customize_recent">最近的檔案</string>
     <string name="home_recent_view_grid">網格</string>
     <string name="home_recent_view_row">橫向</string>
@@ -1296,6 +1317,8 @@
     <string name="file_job_space_try">仍要嘗試</string>
     <string name="file_job_interrupted_title_format">複製到「%1$s」時中斷</string>
     <string name="file_job_interrupted_message">那裡還缺少一些檔案。請保留原始檔案並重新開始。</string>
+    <string name="file_job_older_version_title_format">「%1$s」還有一個舊版本</string>
+    <string name="file_job_older_version_message_format">操作中斷後，它以「%1$s」的名稱留在同一個資料夾中。以點開頭的檔案只有在顯示隱藏檔案時才看得到。請比較兩個檔案，刪除不需要的那個。</string>
     <string name="file_job_reason_root">此資料夾屬於 Android 系統，只能在具有 root 權限的裝置上開啟。</string>
     <string name="file_job_reason_in_use">另一個應用程式仍在寫入此檔案。請等待完成後再試一次。</string>
     <string name="file_job_reason_name">該位置不允許使用此名稱。請重新命名檔案後再試一次。</string>

@@ -16,6 +16,7 @@ import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
@@ -340,7 +341,10 @@ object Trash {
         }
 
     internal fun removeInfo(info: File) {
-        if (!info.delete() && info.exists()) ImageFileUnits.report(Paths.get(info.path), IOException("Cannot remove $info"))
+        val path = Paths.get(info.path)
+        // On an SD card before Android 11 only the system may delete it.
+        val isGone = VolumeAccess.systemPath(path)?.let { runCatching { it.delete() }.isSuccess } ?: info.delete()
+        if (!isGone && info.exists()) ImageFileUnits.report(path, IOException("Cannot remove $info"))
     }
 
     fun entries(): List<TrashEntry> = roots().flatMap { entriesIn(it) }.sortedByDescending { it.deletedAt }
@@ -413,7 +417,7 @@ object Trash {
     private const val SUMMARY_KEY_PREFIX = "trash_summary_"
     private const val SUMMARY_MTIME_TICK_MILLIS = 2_000L
 
-    fun restoreTarget(originalPath: String, exists: (String) -> Boolean): String {
+    fun restoreTarget(originalPath: String, firstNumber: Int = 1, exists: (String) -> Boolean): String {
         if (!exists(originalPath)) {
             return originalPath
         }
@@ -421,7 +425,7 @@ object Trash {
         val name = originalPath.substringAfterLast('/')
         // A very long "extension" is part of the name: it can be cut.
         val dotIndex = name.lastIndexOf('.').takeIf { it > 0 && name.length - it <= 32 } ?: name.length
-        var number = 1
+        var number = firstNumber
         while (true) {
             val candidate = "$directory/${name.withNameSuffix(" ($number)", dotIndex)}"
             if (!exists(candidate)) {

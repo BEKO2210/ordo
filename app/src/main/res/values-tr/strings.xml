@@ -534,7 +534,6 @@
         <item>İçeriği görüntüle</item>
         <item>Ne yapılacağını sor</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Uygulamayı Android\'in eski versiyonlarında kararsız yapabilir</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Küçük resim için uzak dosyaları okuyun</string>
 
     <string name="about_title">Hakkında</string>

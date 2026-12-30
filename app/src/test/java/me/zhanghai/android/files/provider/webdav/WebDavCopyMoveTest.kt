@@ -130,7 +130,8 @@ class WebDavCopyMoveTest {
 
         verify(exactly = 0) { Client.delete(source) }
         verify(exactly = 0) { Client.delete(target) }
-        verify(exactly = 1) { server.delete(target) }
+        // The path is all the server knows: this may be another file, and the copy the last one of the first.
+        verify(exactly = 0) { server.delete(target) }
     }
     @Test(timeout = 10_000)
     fun aStaleListingDoesNotRefuseAnUnchangedMove() {

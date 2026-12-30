@@ -601,7 +601,6 @@
         <item>Mostra el contingut</item>
         <item>Demana què fer</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Pot fer que l\'aplicació sigui inestable en versions anteriors d\'Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Lectura remota de miniatures</string>
 
     <string name="about_title">Quant a</string>
