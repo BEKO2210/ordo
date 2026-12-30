@@ -801,7 +801,8 @@ class SdCardFileJobTest : FileJobTestBase() {
         private fun copy(from: File, to: File) = from.walkTopDown().filter { it != from }.forEach {
             val target = File(to, it.relativeTo(from).path)
             if (it.isDirectory) target.mkdirs()
-            else java.nio.file.Files.copy(it.toPath(), target.toPath(), java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+            else java.nio.file.Files.copy(it.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.COPY_ATTRIBUTES, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         }
 
         fun delete() = copies.forEach { it.deleteRecursively() }
@@ -879,6 +880,7 @@ class SdCardFileJobTest : FileJobTestBase() {
                 files.keys.filter { it.replace(number, "") !in names }.mapTo(problems) { "$moment: nobody knows $it" }
                 if (strange.isEmpty()) check(files)?.let { problems += "$moment: $it in $all" }
             }
+            snapshot.putBack()
             snapshot.delete()
         }
         assertEquals(problems.take(10).joinToString("\n"), 0, problems.size)

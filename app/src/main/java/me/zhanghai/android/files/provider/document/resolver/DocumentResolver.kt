@@ -20,7 +20,9 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
-import me.zhanghai.android.files.provider.common.PlaceRecord
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.giveNameBack
+import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.filejob.adaptFileName
 import me.zhanghai.android.files.provider.document.DocumentFileSystemProvider
@@ -393,6 +395,15 @@ object DocumentResolver {
         return null
     }
 
+    /** The document at [path], a name of Ordo's own that the provider may have added something to; null when there is none. */
+    @Throws(ResolverException::class)
+    fun find(path: Path): Path? {
+        val parent = path.requireParent()
+        if (!exists(parent)) return null
+        return queryRows(parent).find { it.name != null && it.name.contains(path.displayName!!, true) }
+            ?.let { parent.resolve(it.name!!) }
+    }
+
     @Throws(ResolverException::class)
     fun exists(path: Path): Boolean = isThere(path) ?: throw ResolverException("Cannot reach $path")
 
@@ -463,7 +474,9 @@ object DocumentResolver {
                 return rename(sourcePath, targetPath.displayName!!)
             } catch (e: ResolverException) {
                 // Some providers cannot rename.
-                if (moveOnly || e.cause !is UnsupportedOperationException) throw e
+                // A part file has to get its name by a rename: its copy would need a part file again.
+                if (moveOnly || e.cause !is UnsupportedOperationException ||
+                    isStorage(sourcePath) && ForeignCopyMove.isPartFileName(sourcePath.displayName!!)) throw e
             }
             return moveByCopy(sourcePath, targetPath, intervalMillis, listener)
         }
@@ -498,70 +511,55 @@ object DocumentResolver {
         val targetParent = targetPath.requireParent()
         val sourceName = sourcePath.displayName!!
         val targetName = targetPath.displayName!!
-        // A document is moved with its name, and refused where that is taken ("Keep both"): then it travels under a
-        // name that is free in both folders.
-        val movingName = if (sourceName == targetName) sourceName else {
-            (sequenceOf(sourceName, targetName) + generateSequence(2) { it + 1 }.map { "$it $targetName" }).first {
-                (it == sourceName || !exists(sourceParent.resolve(it))) && !exists(targetParent.resolve(it))
-            }
-        }
-        fun move(uri: Uri, from: Path, to: Path): Uri = changingPlace(uri, from, to, movingName) {
+        // A document is moved with its name, and refused where that is taken ("Keep both"): then it travels under another.
+        val movingName = if (sourceName == targetName || ForeignCopyMove.isAwayFile(sourceName)) sourceName
+            else ForeignCopyMove.awayFile(sourcePath as java8.nio.file.Path).fileName.toString()
+        fun move(uri: Uri, from: Path, to: Path): Uri? =
             // This doesn't support progress interval millis and interruption.
             DocumentsContract.moveDocument(contentResolver, uri, getDocumentUri(from), getDocumentUri(to))
-        }
         fun requireNotCancelled() {
             if (Thread.currentThread().isInterrupted) throw ResolverException(InterruptedIOException())
         }
         val sourceUri = getDocumentUri(sourcePath)
-        // Before the first step: wherever the process ends, the next start knows the travelling name and what it stands for.
-        val records = try {
-            val stamp = PlaceRecord.stampOf(sourcePath as java8.nio.file.Path)
-            listOfNotNull(
-                if (movingName == sourceName) null
-                else PlaceRecord(sourcePath, sourceParent.resolve(movingName) as java8.nio.file.Path, stamp),
-                if (movingName == targetName) null else PlaceRecord(
-                    targetPath as java8.nio.file.Path, targetParent.resolve(movingName) as java8.nio.file.Path, stamp
-                )
-            ).onEach { it.begin() }
+        // Before the first step: wherever the process ends, the next start knows where the travelling name leads.
+        val ways = listOf(sourcePath to sourceParent, targetPath to targetParent)
+            .filter { (home) -> home.displayName != movingName }
+            .map { (home, parent) -> home as java8.nio.file.Path to parent.resolve(movingName) as java8.nio.file.Path }
+        val records = ways.map { (home, away) ->
+            PartFileJournal.replaceRecord(home.toJournalString(), away.toJournalString())
+        }
+        try {
+            records.forEach { replaceJournal?.recordRequired(it) }
         } catch (e: IOException) {
+            records.forEach { replaceJournal?.forget(it) }
             throw ResolverException(e)
         }
         pathDocumentIdCache -= sourcePath
-        var uri = sourceUri
-        var parent = sourceParent
-        var name = sourceName
-        fun step(newUri: Uri, newParent: Path, newName: String) {
-            uri = newUri
-            parent = newParent
-            name = newName
-        }
-        fun goHome() = LinuxCopyMove.duringCleanup {
-            if (parent != sourceParent) step(move(uri, parent, sourceParent), sourceParent, name)
-            if (name != sourceName) step(rename(uri, parent, sourceName), parent, sourceName)
-        }
         val targetUri = try {
             requireNotCancelled()
-            if (name != movingName) step(rename(uri, parent, movingName), parent, movingName)
+            val movingUri = if (sourceName == movingName) sourceUri else rename(sourceUri, sourceParent, movingName)
             requireNotCancelled()
-            step(move(uri, parent, targetParent), targetParent, name)
+            val movedUri = changingPlace(
+                movingUri, sourceParent, targetParent, movingName, { move(it, targetParent, sourceParent) }
+            ) { move(movingUri, sourceParent, targetParent) }
             requireNotCancelled()
-            if (name != targetName) step(rename(uri, parent, targetName), parent, targetName)
-            records.forEach { it.end() }
-            uri
+            if (movingName == targetName) movedUri else rename(movedUri, targetParent, targetName)
         } catch (e: ResolverException) {
-            // Not left behind under a name nobody chose.
-            try {
-                goHome()
-                records.forEach { it.endIfGone() }
-            } catch (e2: Exception) {
-                // The next start tries again.
-                records.forEach { it.release() }
-                e.addSuppressed(e2)
-                throw e
+            // Not left behind under a name nobody chose. What does not work now is left to the next start.
+            var isHome = true
+            for ((_, away) in ways) {
+                try {
+                    giveNameBack(sourcePath as java8.nio.file.Path, away)
+                } catch (e2: IOException) {
+                    isHome = false
+                    e.addSuppressed(e2)
+                }
             }
-            if (moveOnly || e.cause !is UnsupportedOperationException) throw e
+            records.forEach { if (isHome) replaceJournal?.forget(it) else replaceJournal?.release(it) }
+            if (!isHome || moveOnly || e.cause !is UnsupportedOperationException) throw e
             return moveByCopy(sourcePath, targetPath, intervalMillis, listener)
         }
+        records.forEach { replaceJournal?.forget(it) }
         listener?.invokeWithSize(targetUri)
         return targetUri
     }
@@ -607,15 +605,18 @@ object DocumentResolver {
         val unchanged = ForeignCopyMove.matchesMoveSource(source, before, FileSnapshot.read(source),
             targetPath as java8.nio.file.Path, published, result.written ?: before.state?.first)
         val sourceUri = before.key as Uri
+        var mayBeDeleted = false
         try {
             if (!unchanged) throw FileInUseException(source.toString())
+            mayBeDeleted = true
             if (before.directory) DocumentFileSystemProvider.deleteDirectory(source) else remove(sourceUri, sourceParentUri)
         } catch (e: Exception) {
             if (e !is ResolverException && e !is IOException) throw e
             // A failed delete may already have freed the name for a new document.
             try {
-                if (e.cause !is FileNotFoundException && exists(sourcePath) &&
-                    getDocumentUri(sourcePath) == sourceUri) {
+                val current = FreshFileAttributes.read { FileSnapshot.read(source) }
+                // Otherwise both stay: the copy may be the last one.
+                if (if (mayBeDeleted) before.isStill(source, current) else before.sameIdentity(source, current)) {
                     val parent = getDocumentUri(targetPath.requireParent())
                     published.check(targetPath)
                     // Another app may have put a file into the new folder already.
@@ -804,7 +805,9 @@ object DocumentResolver {
      * name once more (FileSystemProvider.renameDocument, onDocIdChanged), and a replaced file would stay hidden.
      */
     @Throws(ResolverException::class)
-    private fun changingPlace(uri: Uri, parent: Path, newParent: Path, newName: String, change: () -> Uri?): Uri {
+    private fun changingPlace(
+        uri: Uri, parent: Path, newParent: Path, newName: String, undoMove: ((Uri) -> Uri?)? = null, change: () -> Uri?
+    ): Uri {
         val before = try {
             query(uri, null, null).use { if (it.moveToFirst()) Row(it) else null }
         } catch (e: ResolverException) {
@@ -819,11 +822,9 @@ object DocumentResolver {
             val failure = otherNameOf(result, newName, newParent.treeUri) ?: return result
             // The new name was taken, and our document has one that nobody asked for.
             try {
-                if (parent == newParent && before?.name != null) {
-                    LinuxCopyMove.duringCleanup {
-                        val back = DocumentsContract.renameDocument(contentResolver, result, before.name)
-                        if (back != null) otherNameOf(back, before.name, parent.treeUri)?.let { throw it }
-                    }
+                LinuxCopyMove.duringCleanup {
+                    if (undoMove != null) undoMove(result)
+                    else before?.name?.let { DocumentsContract.renameDocument(contentResolver, result, it) }
                 }
             } catch (e: Exception) {
                 failure.addSuppressed(e)

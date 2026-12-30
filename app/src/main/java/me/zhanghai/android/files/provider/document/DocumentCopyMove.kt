@@ -38,8 +38,7 @@ internal object DocumentCopyMove {
             throw FileAlreadyExistsException(target.toString())
         }
         // Never written under the real name: a process that ends halfway leaves the old file or none, not a half one.
-        if (DocumentResolver.isStorage(target) && !ForeignCopyMove.isPartFileName(target.displayName!!) &&
-            !isDirectory(source)) {
+        if (DocumentResolver.isStorage(target) && !isDirectory(source)) {
             if (targetExists) {
                 refuseFileFolderReplace(source, target)
                 ForeignCopyMove.copyReplacing(target, copyOptions) { part, options ->

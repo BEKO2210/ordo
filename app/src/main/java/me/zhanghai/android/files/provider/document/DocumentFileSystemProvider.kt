@@ -31,7 +31,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
-import me.zhanghai.android.files.provider.common.giveNameBack
+import me.zhanghai.android.files.provider.common.takeBack
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.replaceJournal
@@ -328,7 +328,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
     internal fun deleteDirectory(path: Path) {
         path as DocumentPath
         if (DocumentResolver.queryChildren(path).isNotEmpty()) throw DirectoryNotEmptyException(path.toString())
-        val aside = ForeignCopyMove.duplicateBackup(path) as DocumentPath
+        val aside = ForeignCopyMove.awayFile(path) as DocumentPath
         val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
         replaceJournal?.recordRequired(record)
         try {
@@ -341,7 +341,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
                 return
             }
             // Whether it stepped aside may be unknown.
-            putBack(aside, path, record, e)
+            takeBack(record, path, aside)?.let(e::addSuppressed)
             throw e
         }
         var failure: Exception = DirectoryNotEmptyException(path.toString())
@@ -359,23 +359,8 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         } catch (e: InterruptedIOException) {
             failure = e
         }
-        putBack(aside, path, record, failure)
+        takeBack(record, path, aside)?.let(failure::addSuppressed)
         throw failure
-    }
-
-    /** Gives the folder [aside] its name back when it is there. What cannot be told now is left to the next start. */
-    private fun putBack(aside: DocumentPath, path: DocumentPath, record: String, failure: Exception) {
-        try {
-            when (DocumentResolver.isThere(aside)) {
-                null -> return replaceJournal?.release(record) ?: Unit
-                true -> LinuxCopyMove.duringCleanup { giveNameBack(path, aside) }
-                false -> {}
-            }
-            replaceJournal?.forget(record)
-        } catch (e: IOException) {
-            replaceJournal?.release(record)
-            failure.addSuppressed(e)
-        }
     }
 
     @Throws(IOException::class)

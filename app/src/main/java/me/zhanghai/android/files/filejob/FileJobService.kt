@@ -295,30 +295,26 @@ class FileJobService : Service() {
                 NotificationManagerCompat.from(context)
                     .notify("analysis-delete", NotificationIds.FILE_JOB_INTERRUPTED, notice)
             }
-            for (target in runningJobs.takeInterrupted(processStartedAt)) notifyInterrupted(context, target)
-        }
-
-        /** Something in the folder [target] was cut off, and its owner has to look. */
-        @SuppressLint("MissingPermission")
-        internal fun notifyInterrupted(context: Context, target: Path) {
-            val title = context.getString(
-                R.string.file_job_interrupted_title_format, target.fileName?.toString() ?: target.toString()
-            )
-            val message = context.getString(R.string.file_job_interrupted_message)
-            val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
-                .setOngoing(false)
-                .setContentTitle(title)
-                .setContentText(message)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-                .setContentIntent(
-                    PendingIntent.getActivity(
-                        context, target.hashCode(), FileListActivity.createLaunchIntent(target),
-                        PendingIntent.FLAG_IMMUTABLE
-                    )
+            for (target in runningJobs.takeInterrupted(processStartedAt)) {
+                val title = context.getString(
+                    R.string.file_job_interrupted_title_format, target.fileName?.toString() ?: target.toString()
                 )
-                .build()
-            NotificationManagerCompat.from(context)
-                .notify(target.toString(), NotificationIds.FILE_JOB_INTERRUPTED, notification)
+                val message = context.getString(R.string.file_job_interrupted_message)
+                val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
+                    .setOngoing(false)
+                    .setContentTitle(title)
+                    .setContentText(message)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+                    .setContentIntent(
+                        PendingIntent.getActivity(
+                            context, target.hashCode(), FileListActivity.createLaunchIntent(target),
+                            PendingIntent.FLAG_IMMUTABLE
+                        )
+                    )
+                    .build()
+                NotificationManagerCompat.from(context)
+                    .notify(target.toString(), NotificationIds.FILE_JOB_INTERRUPTED, notification)
+            }
         }
 
         val runningJobCount: Int

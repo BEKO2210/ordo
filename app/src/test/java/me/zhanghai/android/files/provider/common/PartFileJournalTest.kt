@@ -238,9 +238,9 @@ class PartFileJournalTest {
 
     @Test
     fun aJournalThatCannotBeReadIsNotAnEmptyOne() {
-        val journal = PartFileJournal(journalFile, isSynced = true)
-        fun record(name: String) = PartFileJournal.replaceRecord(part(name).path, part(".$name.ordo-bak").path)
-        journal.recordRequired(record("a"))
+        val journal = PartFileJournal(journalFile)
+        fun record(name: String) = part(".$name.ordo-part").path
+        journal.record(record("a"))
         journal.record(record("b"))
         assertTrue(journalFile.setReadable(false))
         org.junit.Assume.assumeFalse("root reads everything", journalFile.canRead())

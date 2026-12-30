@@ -32,8 +32,11 @@ a root >/dev/null; sleep 2; a wait-for-device
 insert_card
 VOLUME=$(a shell sm list-volumes public | tr -d '\r' | awk -v u="$UUID" '$3 == u { print $1 }')
 W=/mnt/media_rw/$UUID
+# Made and read through the view apps have as well: below it, the system would go on showing Ordo folders that are gone.
+a shell "mkdir -p /storage/$UUID/ordo-e2e-crash && ls $W/ordo-e2e-crash >/dev/null" && W=/storage/$UUID
 CARD=$W/ordo-e2e-crash
-echo "INFO Android API $SDK, card $UUID ($VOLUME)"
+LOWER=/mnt/media_rw/$UUID/ordo-e2e-crash
+echo "INFO Android API $SDK, card $UUID ($VOLUME), as $W"
 
 # watch.sh CONDITION kill|stop|unmount: CONDITION is tested in the test's folder on the card, with the shell's own means
 # (a new process per look would miss a moment of a few milliseconds).
@@ -43,7 +46,7 @@ pid=$(pidof "$4")
 big() { set -- $1; [ -f "$1" ] && s=$(stat -c %s "$1" 2>/dev/null) && [ "${s:-0}" -ge "$MIN" ]; }
 there() { set -- $1; [ -e "$1" ]; }
 fewer() { set -- del/*/*; [ $# -lt 120 ]; }
-state() { ls -lA . a b del 2>/dev/null | grep -v '^total' | head -40; }
+state() { ls -lA . a b del ../.OrdoTrash/files 2>/dev/null | grep -v '^total' | head -40; }
 echo "READY $pid"
 i=0
 until eval "$2"; do
@@ -78,9 +81,10 @@ push_checked "$TMP/watch.sh" "$WATCH" || exit 1
 
 # The files: one big new one, a smaller old one, 240 small ones in 8 folders.
 a shell "rm -rf $INNER $CARD; mkdir -p $INNER/src $CARD/a $CARD/b"
-a shell "head -c $BIG /dev/urandom > $INNER/src/x.bin; head -c 30000000 /dev/urandom > $INNER/old.bin; echo bystander > $INNER/by.txt"
+# dd: head knows no -c before Android 9.
+a shell "dd if=/dev/urandom of=$INNER/src/x.bin bs=1048576 count=$((BIG / 1048576)); dd if=/dev/urandom of=$INNER/old.bin bs=1048576 count=30; echo bystander > $INNER/by.txt" >/dev/null 2>&1
 NEW=$(mv_sum $INNER/src/x.bin); OLD=$(mv_sum $INNER/old.bin); BY=$(mv_sum $INNER/by.txt)
-[ "$(a shell "stat -c %s $INNER/src/x.bin" | tr -d '\r')" = "$BIG" ] || { echo "ABORT: no room for the big file"; exit 1; }
+[ "$(a shell "stat -c %s $INNER/src/x.bin" | tr -d '\r')" = "$BIG" ] || { echo "ABORT: no room for the big file"; a shell "df /data; ls -l $INNER $INNER/src"; exit 1; }
 [ -n "$OLD" ] && [ -n "$BY" ] || { echo "ABORT: the files could not be made"; exit 1; }
 
 # tree: "md5 path" of every file and "dir path" of every folder of the test, the trash entry included.
@@ -94,7 +98,7 @@ prepare() {
     a shell "rm -rf $CARD $W/.OrdoTrash/files/$ID $W/.OrdoTrash/info/$ID.info; mkdir -p $CARD/a $CARD/b
         [ -e $INNER/src/x.bin ] || mv $INNER/spare.bin $INNER/src/x.bin; rm -f $INNER/spare.bin; cp $INNER/by.txt $CARD/b/by.txt"
 }
-leftovers() { tree | grep -E '\.ordo-|/D[0-9A-Z]{7}\.ORD|/2 '; }
+leftovers() { tree | grep -E '\.ordo-'; }
 is_dead_quiet() { [ "$(crashes)" = 0 ]; }
 
 # The five jobs, up to the last tap, which $LAST does.
@@ -111,7 +115,6 @@ job_replace() {
 }
 job_move() { a shell "cp $INNER/src/x.bin $INNER/spare.bin"; paste_inner move; }
 job_both() {
-    # "keep-x.bin" is taken in the source folder, so the file travels under a third name.
     a shell "cp $INNER/src/x.bin $CARD/a/x.bin; cp $INNER/old.bin $CARD/b/x.bin; cp $INNER/by.txt $CARD/a/keep-x.bin"
     open_dir "/storage/$UUID/ordo-e2e-crash/a"; ui wait x.bin 10 >/dev/null || return 1
     mv_select x.bin && mv_pick move || return 1
@@ -173,14 +176,14 @@ strike() {
         prepare
         "job_$job" || { echo "INFO $name: the job did not get to its last tap"; ui texts | head -8; continue; }
         tree > "$TMP/before"
-        a shell "MIN=${MIN:-1} sh $WATCH $CARD '$when' $how $PKG $(($(a shell date +%s | tr -d '\r') + 60))" > "$TMP/watch" &
+        a shell "MIN=${MIN:-1} sh $WATCH $LOWER '$when' $how $PKG $(($(a shell date +%s | tr -d '\r') + 30))" > "$TMP/watch" &
         until grep -q READY "$TMP/watch"; do sleep 0.1; done
         tap "$LAST"
         wait $!
         if grep -q '^MID' "$TMP/watch" && ! grep -q 'NOT DEAD' "$TMP/watch"; then
             pass "$name: killed in the middle (try $try)"
-            tr -d '\r' < "$TMP/watch" | grep -E 'ordo-|ORD|x\.bin|2 keep|back|1700' | sed 's/^/    on the card: /' | head -6
-            [ "$job" != delete ] || echo "    $(a shell "ls $CARD/del/* | grep -c txt" | tr -d '\r') of 240 files left, $(a shell "find $CARD -name 'D*.ORD'" | tr -d '\r')"
+            tr -d '\r' < "$TMP/watch" | grep -E 'ordo-|x\.bin|back|1700' | sed 's/^/    on the card: /' | head -6
+            [ "$job" != delete ] || echo "    $(a shell "ls $CARD/del/* | grep -c txt" | tr -d '\r') of 240 files left, $(a shell "find $CARD -name '.ordo-bak*'" | tr -d '\r')"
             sleep 3 # a part file younger than the process stays for the start after
             if [ -n "$out" ]; then
                 a shell sm unmount "$VOLUME"
@@ -205,7 +208,7 @@ pull_card() {
     for try in 1 2 3; do
         prepare
         job_replace || continue
-        a shell "MIN=20000000 sh $WATCH $CARD 'big \"b/.*ordo-part*\"' unmount $PKG $(($(a shell date +%s | tr -d '\r') + 60)) $VOLUME /mnt/media_rw/$UUID" > "$TMP/watch" &
+        a shell "MIN=20000000 sh $WATCH $LOWER 'big \"b/.*ordo-part*\"' unmount $PKG $(($(a shell date +%s | tr -d '\r') + 30)) $VOLUME /mnt/media_rw/$UUID" > "$TMP/watch" &
         until grep -q READY "$TMP/watch"; do sleep 0.1; done
         tap "$LAST"
         wait $!
@@ -235,20 +238,21 @@ allow_card
 check_or_abort "the card may be changed" eventually 15 eval '! mv_exists $CARD/b/ask.txt'
 
 PART='"b/.*ordo-part*"'
-BACK='"b/.*ordo-bak*"'
+BACK='"b/.ordo-bak*"'
 for how in kill stop; do
     MIN=$((BIG / 10)) strike "replace, a tenth written" replace "big $PART" $how
     MIN=$((BIG * 3 / 4)) strike "replace, three quarters written" replace "big $PART" $how
     strike "replace, the old file has stepped aside" replace "there $BACK" $how
     MIN=$((BIG / 4)) strike "move onto the card, a quarter written" move "big $PART" $how
     MIN=$((BIG * 9 / 10)) strike "move onto the card, nearly done" move "big $PART" $how
-    strike "keep both, renamed in the old folder" both 'there "a/2 *"' $how
-    strike "keep both, moved but without its name" both 'there "b/2 *"' $how
+    strike "keep both, renamed in the old folder" both 'there "a/.ordo-bak*"' $how
+    strike "keep both, moved but without its name" both 'there "b/.ordo-bak*"' $how
     strike "folder, half of it deleted" delete 'fewer' $how
-    strike "folder, an empty one has stepped aside" delete 'there "del/D*.ORD" || there "D*.ORD"' $how
-    strike "trash, restored but without its name" restore "there b/$ID" $how
+    strike "folder, an empty one has stepped aside" delete 'there "del/.ordo-bak*" || there ".ordo-bak*"' $how
+    strike "trash, on its way in the trash" restore "there \"../.OrdoTrash/files/.ordo-bak*\"" $how
+    strike "trash, restored but without its name" restore "there $BACK" $how
 done
 strike "replace, the old file has stepped aside" replace "there $BACK" kill out
-strike "keep both, moved but without its name" both 'there "b/2 *"' kill out
+strike "keep both, moved but without its name" both 'there "b/.ordo-bak*"' kill out
 pull_card
 finish
