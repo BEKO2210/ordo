@@ -2028,7 +2028,8 @@ private fun FileJob.copyOrMove(
                 FolderColors.duringFileOperation {
                     source.moveTo(target, *options.toTypedArray())
                     FolderColors.move(source, target)
-                    HiddenFromView.move(source, target)
+                    // A picture whose edit could not follow stays where it is, and stays hidden there.
+                    if (!ImageFileUnits.wasRetained(source)) HiddenFromView.move(source, target)
                 }
             }
             transferInfo.incrementTransferredFileCount()

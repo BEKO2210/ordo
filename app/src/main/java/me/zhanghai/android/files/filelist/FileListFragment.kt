@@ -689,7 +689,11 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
         }
+        var hideRevision = HiddenFromView.changes.value
         HiddenFromView.changes.observe(viewLifecycleOwner) {
+            // What lies in a folder just hidden leaves the results only with a new search; not after turning the phone.
+            if (it != hideRevision) viewModel.refreshSearch()
+            hideRevision = it
             onFileListChanged(viewModel.fileListStateful)
             if (adapter.itemCount > 0) adapter.notifyItemRangeChanged(0, adapter.itemCount)
         }
@@ -2183,14 +2187,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         // Undo brings back only what this step hid.
         val paths = files.map { it.path }.filterNot(HiddenFromView::contains)
         if (paths.isEmpty()) return
-        HiddenFromView.add(paths) { rejected ->
+        HiddenFromView.add(paths) { hidden ->
             if (view == null) return@add
-            val rejectedSet = rejected.toSet()
-            val newlyHidden = paths.filterNot { it in rejectedSet }
-            if (rejected.isNotEmpty()) {
+            if (!hidden) {
                 showToast(R.string.file_list_hide_from_view_limit_message)
-            }
-            if (newlyHidden.isEmpty()) {
                 return@add
             }
             viewModel.selectFiles(files, false)
@@ -2198,11 +2198,11 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             hideFromViewSnackbar = Snackbar.make(
                 binding.contentLayout,
                 getQuantityString(
-                    R.plurals.file_list_hide_from_view_message_format, newlyHidden.size, newlyHidden.size
+                    R.plurals.file_list_hide_from_view_message_format, paths.size, paths.size
                 ),
                 UNDO_DURATION_MILLIS
             ).setAction(R.string.trash_undo_action) {
-                HiddenFromView.remove(newlyHidden)
+                HiddenFromView.remove(paths)
             }.apply {
                 // Like the trash's Undo: clear of the floating button.
                 if (binding.speedDialView.isShown) anchorView = binding.speedDialView

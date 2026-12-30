@@ -31,6 +31,15 @@ class HiddenFromViewMapTest {
         assertEquals(setOf("/second", "/first"), map.snapshot())
     }
 
+    @Test fun aSelectionIsHiddenAsAWholeOrNotAtAll() {
+        val map = HiddenFromViewMap(limit = 3)
+        assertTrue(map.addAll(listOf("/a", "/b")))
+        assertFalse(map.addAll(listOf("/c", "/d")))
+        assertEquals(setOf("/a", "/b"), map.snapshot())
+        assertTrue(map.addAll(listOf("/a", "/c")))
+        assertEquals(setOf("/a", "/b", "/c"), map.snapshot())
+    }
+
     @Test fun renameMoveDeleteTrashAndRestoreKeepEntries() {
         val map = HiddenFromViewMap()
         map.add("/storage/emulated/0/Docs/report.pdf")

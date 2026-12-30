@@ -17,6 +17,8 @@ fun Path.supportsHideFromView(isVirtualList: Boolean): Boolean {
     if (isVirtualList) return false
     if (isArchivePath) return false
     if (VaultProvider.isVault(this)) return false
+    // Servers and the like have no entry in the list of hidden paths.
+    if (HiddenFromView.key(this) == null) return false
     val text = toString()
     val trash = Trash.DIRECTORY_NAME
     if ("/$trash/" in text || text.endsWith("/$trash")) return false
