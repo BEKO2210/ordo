@@ -380,5 +380,8 @@ class FileListAdapterTest {
         override fun addBookmark(file: FileItem) = Unit
         override fun createShortcut(file: FileItem) = Unit
         override fun showPropertiesDialog(file: FileItem) = Unit
+        override fun canHideFromView(file: FileItem) = false
+        override fun hideFromView(file: FileItem) = Unit
+        override fun unhideFromView(file: FileItem) = Unit
     }
 }

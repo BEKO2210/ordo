@@ -316,6 +316,13 @@
     <string name="file_list_action_navigate_up">Gehe hoch</string>
     <string name="file_list_action_navigate_to">Gehe zu</string>
     <string name="file_list_action_show_hidden_files">Versteckte Dateien anzeigen</string>
+    <string name="file_list_action_hide_from_view">Ausblenden</string>
+    <string name="file_list_action_unhide_from_view">Wieder einblenden</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d Eintrag aus der Liste ausgeblendet</item>
+        <item quantity="other">%1$,d Einträge aus der Liste ausgeblendet</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">Die Ausblenden-Liste ist voll (5.000 Einträge). Nichts wurde ausgeblendet.</string>
     <string name="file_list_action_copy_path">Pfad kopieren</string>
     <string name="file_list_action_open_in_terminal">Im Terminal öffnen</string>
     <string name="file_list_action_add_bookmark">Lesezeichen hinzufügen</string>

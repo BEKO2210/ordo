@@ -1994,6 +1994,13 @@
         <item quantity="other">%1$,d elementos ocultos</item>
     </plurals>
     <string name="file_list_empty_hidden_only">Solo hay elementos ocultos</string>
+    <string name="file_list_action_hide_from_view">Ocultar de la lista</string>
+    <string name="file_list_action_unhide_from_view">Volver a mostrar en la lista</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d elemento oculto en la lista</item>
+        <item quantity="other">%1$,d elementos ocultos en la lista</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">La lista de ocultos está llena (5.000 entradas). No se ha ocultado nada.</string>
     <string name="music_tag_discard">¿Descartar los cambios sin guardar en la información de la canción?</string>
     <string name="music_tag_changed">Una canción ha cambiado. Copia tus cambios, vuelve a abrir la canción e inténtalo de nuevo.</string>
     <string name="backup_failed_target_gone">El archivo de copia de seguridad no está, está vacío o ha cambiado. Comprueba el destino e inténtalo de nuevo.</string>

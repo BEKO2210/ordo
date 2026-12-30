@@ -2549,6 +2549,13 @@
         <item quantity="other">%1$,dটি লুকানো আইটেম</item>
     </plurals>
     <string name="file_list_empty_hidden_only">শুধু লুকানো আইটেম আছে</string>
+    <string name="file_list_action_hide_from_view">তালিকা থেকে লুকান</string>
+    <string name="file_list_action_unhide_from_view">তালিকায় আবার দেখান</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d টি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
+        <item quantity="other">%1$,d টি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">লুকানোর তালিকা পূর্ণ (৫,০০০টি)। কিছুই লুকানো হয়নি।</string>
     <string name="music_tag_discard">গানের তথ্যে সেভ না করা পরিবর্তনগুলো বাতিল করবেন?</string>
     <string name="music_tag_changed">একটি গানে পরিবর্তন হয়েছে। আপনার পরিবর্তনগুলো কপি করুন, তারপর গানটি আবার খুলে চেষ্টা করুন।</string>
     <string name="backup_failed_target_gone">ব্যাকআপ ফাইলটি নেই, খালি আছে বা বদলে গেছে। গন্তব্য দেখে আবার চেষ্টা করুন।</string>
