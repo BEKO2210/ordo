@@ -433,6 +433,23 @@ class DocumentMoveTest {
         assertEquals(setOf("a", "b", "empty", "empty (2)"), root.list()!!.toSet())
     }
 
+    /** After a kill halfway another file has the travelling name: it is not renamed, and the owner is told. */
+    @Test
+    fun aStrangeFileUnderTheTravellingNameStaysAndIsReported() {
+        setUpJournals()
+        provider.canMove = true
+        provider.afterRename = { throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { path("a/song.txt").moveTo(path("b/other.txt")) }
+        provider.afterRename = {}
+        assertEquals("new", state()["a/other.txt"])
+        file("a/other.txt", "somebody else's")
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals(mapOf("a/other.txt" to "somebody else's", "b/song.txt" to "old"), state())
+        val manager = org.robolectric.RuntimeEnvironment.getApplication().getSystemService(android.app.NotificationManager::class.java)
+        assertEquals(1, org.robolectric.Shadows.shadowOf(manager).size())
+    }
+
     /** Nobody could tell after a kill where such a file belongs: then it stays where it is. */
     @Test
     fun withoutItsRecordNothingStepsAside() {
