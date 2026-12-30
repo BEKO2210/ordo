@@ -336,7 +336,7 @@ Gerätetests: 115 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`
 
 Fotos und Filme in den Bildern dieser Seite: [Nachweise](docs/screenshots/CREDITS.md).
 
-Danke an Hai Zhang und die Mitwirkenden von [Material Files](https://github.com/zhanghai/MaterialFiles) für die Grundlage bei Dateisystemen, Archiven und Servern. Ordo verwendet außerdem [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen3.5](https://huggingface.co/Qwen), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [Tink](https://github.com/tink-crypto/tink-java), [BlurView](https://github.com/Dimezis/BlurView) und Googles [Material Symbols](https://github.com/google/material-design-icons).
+Danke an Hai Zhang und die Mitwirkenden von [Material Files](https://github.com/zhanghai/MaterialFiles) für die Grundlage bei Dateisystemen, Archiven und Servern. Ordo verwendet außerdem [llama.cpp](https://github.com/ggml-org/llama.cpp), [Qwen3.5](https://huggingface.co/Qwen), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [PDFium](https://pdfium.googlesource.com/pdfium/), [Tink](https://github.com/tink-crypto/tink-java), [BlurView](https://github.com/Dimezis/BlurView) und Googles [Material Symbols](https://github.com/google/material-design-icons).
 
 **[GPL-3.0-or-later](LICENSE)** · Copyright © 2018 Hai Zhang · Copyright © 2026 Belkis Aslani.
 

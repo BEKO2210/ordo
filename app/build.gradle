@@ -22,6 +22,84 @@ def buildDeepFilter = tasks.register('buildDeepFilter', Exec) {
 }
 tasks.named('preBuild') { dependsOn buildDeepFilter }
 
+// PDFium for the PDF viewer, without JavaScript and XFA. Built from Google's source by bblanchon/pdfium-binaries on
+// GitHub, which signs where each package comes from: gh attestation verify <package> --repo bblanchon/pdfium-binaries.
+// A new version changes the number and, once that check passes, the SHA-256 sums.
+def pdfiumVersion = '8244'
+def pdfiumPackages = [
+    pdfium: [
+        'android-arm64': ['arm64-v8a', '96d482a85ab289643cc9ca611ac29087f0148857928ac3642d22d00bd70d0446'],
+        'android-arm': ['armeabi-v7a', 'a0ba14cf7fdd7281006c5fcd1f527e209b9dea22a8b0779f802798c8cb3a4172'],
+        'android-x64': ['x86_64', '5f7b94c4f74868dcf87242053fc7b40afc4c8bf7f3d1426ee27700902ac3360d'],
+        'android-x86': ['x86', '662eacca8e4d00f1bfdca04c0b313ecc666adb1bd4e9323fa93a44f828178eba'],
+    ],
+    // The same version for the computer: the unit tests run the real library.
+    pdfiumHost: ['linux-x64': ['host', 'ad5d71bf468039425f6022ddcb1e4e30059dba4f5b72c65a22cd1f9b4d9aff44']],
+]
+
+abstract class UnpackPdfium extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.NONE)
+    abstract ConfigurableFileCollection getPackages()
+    /** Folder by SHA-256. */
+    @Input
+    abstract MapProperty<String, String> getFolders()
+    @OutputDirectory
+    abstract DirectoryProperty getOut()
+    @Inject
+    abstract ArchiveOperations getArchives()
+    @Inject
+    abstract FileSystemOperations getFileSystem()
+
+    @TaskAction
+    void unpack() {
+        def trees = packages.files.collectEntries { file ->
+            def folder = folders.get()[file.bytes.digest('SHA-256')]
+            if (folder == null) throw new GradleException("$file is not the pinned PDFium package")
+            [folder, archives.tarTree(archives.gzip(file))]
+        }
+        fileSystem.sync {
+            into out
+            trees.each { folder, tree -> from(tree) { into folder } }
+        }
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url 'https://github.com/bblanchon/pdfium-binaries/releases/download/'
+                patternLayout { artifact 'chromium/[revision]/[module].[ext]' }
+                metadataSources { artifact() }
+            }
+        }
+        filter { includeGroup 'pdfium-binaries' }
+    }
+}
+def unpackPdfium = pdfiumPackages.collectEntries { name, content ->
+    def configuration = configurations.create(name)
+    content.keySet().each { dependencies.add(name, "pdfium-binaries:pdfium-$it:$pdfiumVersion@tgz") }
+    [name, tasks.register("unpack${name.capitalize()}", UnpackPdfium) {
+        packages.from(configuration)
+        folders = content.values().collectEntries { [it[1], it[0]] }
+        out = layout.buildDirectory.dir(name)
+    }]
+}
+tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('buildCMake') }.configureEach {
+    dependsOn unpackPdfium.pdfium
+}
+def buildPdfiumHost = tasks.register('buildPdfiumHost', Exec) {
+    def source = file('src/main/jni/ordopdf.c')
+    def pdfium = unpackPdfium.pdfiumHost.flatMap { it.out }
+    def library = layout.buildDirectory.file('pdfiumHostJni/libordopdf.so')
+    inputs.file(source)
+    inputs.dir(pdfium)
+    outputs.file(library)
+    def java = "${System.getProperty('java.home')}/include"
+    def host = pdfium.get().dir('host').asFile
+    commandLine 'cc', '-shared', '-fPIC', '-O1', '-Wall', '-Werror', "-I$java", "-I$java/linux", "-I$host/include",
+        source, '-o', library.get().asFile, "-L$host/lib", "-Wl,-rpath,$host/lib", '-lpdfium', '-lm'
+}
 
 android {
     namespace 'me.zhanghai.android.files'
@@ -44,7 +122,7 @@ android {
         buildConfigField 'String', 'ORDO_CAST_APP_ID', '"59928C44"'
         externalNativeBuild {
             cmake {
-                arguments '-DANDROID_STL=none'
+                arguments '-DANDROID_STL=none', "-DPDFIUM=${layout.buildDirectory.dir('pdfium').get().asFile}"
             }
         }
     }
@@ -127,6 +205,8 @@ android {
             // Each Robolectric SDK (and instrumentedPackages) config keeps its own sandbox with a full android-all;
             // the default 512 MB runs out once several are loaded in one test JVM.
             all {
+                dependsOn buildPdfiumHost
+                systemProperty 'java.library.path', layout.buildDirectory.dir('pdfiumHostJni').get().asFile.path
                 // 2 GB ran out with the pictures of nearly 600 classes (27.12.2026).
                 maxHeapSize = "3g"
                 // Robolectric's SharedMemory.close() uses this JDK interface to invalidate its file descriptor.
