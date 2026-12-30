@@ -6,11 +6,13 @@ editor itself works is described in [TEXT-EDITOR-SECURITY.md](../TEXT-EDITOR-SEC
 **Ways in:** its own icon (Settings › “Built-in apps”, eight colours, off by default), the side menu and the “Ordo Text” tile on the home screen (hidden by
 default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target `viewer.text.home.TextLauncherActivity`, not exported.
 
-The file list recognises the same text extensions as Ordo Text, including `.kt`, `.csv` and `.log.3`. Tapping an HTML file opens its source in Ordo Text. Your choice under “Open with other apps” takes precedence. Ordo still distinguishes local `.ts` videos from TypeScript files.
+The file list recognises the same text extensions as Ordo Text, including `.kt`, `.csv` and `.log.3`. Your choice under “Open with other apps” takes precedence. Ordo still distinguishes local `.ts` videos from TypeScript files.
+
+When you tap a web page (`.html`, `.htm`, `.xhtml`) in the file list, Android opens the browser or asks you to pick an app. If no other app can open the file, Ordo Text shows the source. You can also view the source by choosing Ordo Text via “Open with” or opening the file directly in Ordo Text.
 
 “Code and data” also includes emails (`.eml`), subtitles, configuration files, calendars (`.ics`, `.ical`) and contacts (`.vcf`). For calendars and contacts, the file list lets Android pick the app. You can select Ordo Text via “Open with”.
 
-In Classic, “Save” appears below the disk icon or on its own with large fonts. For editable files, both designs show “Saved” or “Not saved” under the name. The two equal halves of the “Text | Formatted” switch sit below the title on phones and beside it on tablets. The switch stays visible while reading. With motion reduced or off, the selection changes instantly.
+In Classic, “Save” appears below the disk icon or on its own with large fonts. In both cases the button lines up with the other toolbar controls. For editable files, both designs show “Saved” or “Not saved” under the name. The two equal halves of the “Text | Formatted” switch sit below the title on phones and beside it on tablets. The switch stays visible while reading. With motion reduced or off, the selection changes instantly.
 
 **First page, from top to bottom:**
 

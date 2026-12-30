@@ -67,6 +67,7 @@ import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.design.wordTextSize
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.applyPillColors
+import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -593,6 +594,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             // Like the PDF viewer, but keep the word when the two lines no longer fit.
             if (resources.configuration.fontScale > 1.15f) {
                 button.icon = null
+                button.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> button.centreBarLabel() }
                 button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, wordTextSize(button.context)))
             }
             button.setOnClickListener { menu.performIdentifierAction(R.id.action_save, 0) }
@@ -1095,6 +1097,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             menuBinding.saveItem.setShowAsAction(if (unsaved) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
         }
         val button = binding.toolbar.findViewById<TextView>(R.id.action_save) ?: return
+        button.centreBarLabel()
         val context = button.context
         val changed = viewModel.isTextChanged.value && button.isEnabled
         button.backgroundTintList =

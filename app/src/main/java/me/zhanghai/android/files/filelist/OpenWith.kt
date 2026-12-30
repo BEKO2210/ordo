@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.SystemClock
 import androidx.annotation.ColorRes
@@ -15,9 +16,9 @@ import me.zhanghai.android.files.R
 import java8.nio.file.Path
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
-import me.zhanghai.android.files.file.isContactOrCalendar
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.file.prefersExternalViewer
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
@@ -69,22 +70,20 @@ object OpenWith {
      * not when nothing else can open the type or Ordo is the app Android would start anyway.
      */
     fun handsOver(context: Context, path: Path, mimeType: MimeType): Boolean {
-        // Android handles contacts and calendars by default. Its text/* choices can include Ordo Text,
-        // so remember this handover too, even if the editor is the only installed handler.
-        val systemChoice = mimeType.isContactOrCalendar
-        if (!systemChoice && !mimeType.isHandedToOtherApps(path.name)) return false
+        if (!mimeType.prefersExternalViewer && !mimeType.isHandedToOtherApps(path.name)) return false
         if (Trash.isSharedMedia(path.toString())) return false
         val uri = path.fileProviderUri
-        if (!systemChoice) {
-            val target = context.packageManager
-                .resolveActivity(uri.createViewIntent(mimeType), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
-            if (target == null || target.packageName == context.packageName) return false
-        }
+        if (!hasOtherViewer(context, uri.createViewIntent(mimeType))) return false
         synchronized(handedOver) {
             handedOver[uri.toString()] = Triple(path, mimeType, SystemClock.elapsedRealtime())
             while (handedOver.size > 16) handedOver.remove(handedOver.keys.first())
         }
         return true
+    }
+
+    internal fun hasOtherViewer(context: Context, intent: Intent): Boolean {
+        val target = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        return target != null && target.packageName != context.packageName
     }
 
     /**

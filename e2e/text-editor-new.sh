@@ -148,10 +148,21 @@ a shell input keyevent KEYCODE_HOME; sleep 1
 open_text html.txt
 check "HTML in a file is text" text_has "ordoE2Emarker"
 check "with its tags" text_has "<h1>big</h1>"
-# #612: the .html extension itself must open the source in Ordo Text.
-push_checked "$tmp/html.txt" "$DIR/page.html" || exit 1
-open_text page.html
-check "HTML source opens from the file list" text_has "ordoE2Emarker"
+# #612: a tap offers the browser. Choose Ordo Text explicitly to see the source.
+# One file in the folder so the same menu button is used in the tablet grid.
+a shell "mkdir -p $DIR/web"
+push_checked "$tmp/html.txt" "$DIR/web/page.html" || exit 1
+open_html_with() {
+    open_dir "$DIR/web"
+    ui wait page.html 10 >/dev/null && mv_row_menu page.html && ui tap "Öffnen mit|Open with"
+}
+check_or_abort "HTML offers Open with" open_html_with
+check_or_abort "the app chooser opens" eventually 10 sheet_open
+check_or_abort "Ordo Text is offered for HTML" pick_own "Ordo Text" open_html_with
+check_or_abort "the editor opens" wait_on "$EDITOR" 10
+check_or_abort "the HTML file loads" ui wait textEdit 15
+check "HTML opens as source" text_has "ordoE2Emarker"
+check "the tags are visible" text_has "<h1>big</h1>"
 
 open_text large.txt
 menu "Gehe zu Zeile|Go to line"

@@ -227,6 +227,17 @@ class TextHomeLookTest : NewDesignScreens() {
     }
 
     @Test
+    fun aWebPageInOrdoTextOpensInTheEditor() {
+        RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
+        val page = File(storage, "Download/page.html").apply { writeText("<h1>Ordo</h1>") }
+        FakeMedia.rows = listOf(arrayOf(1L, page.path, page.name, "text/html", page.length(), 1_700_000_000L))
+        val activity = launch<TextLauncherActivity>()
+        await(activity) { texts(activity).any { page.name in it } }
+        row(activity, page.name).performClick()
+        assertEquals(TextEditorActivity::class.java.name, shadowOf(activity).nextStartedActivity.component?.className)
+    }
+
+    @Test
     fun withoutAccessThePageAsksForIt() {
         RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
         val application = RuntimeEnvironment.getApplication()

@@ -24,14 +24,21 @@ fun MimeType.Companion.guessFromExtension(extension: String): MimeType {
         ?: GENERIC
 }
 
-/** These files can be read as text, but a tap should offer the calendar or contacts app. */
-internal val contactAndCalendarTypes = mapOf(
+/** A tap offers a browser, calendar or contacts app. Ordo Text can still open the source. */
+internal val externalTextTypes = mapOf(
+    "html" to "text/html", "htm" to "text/html", "xhtml" to "application/xhtml+xml",
     "ics" to "text/calendar", "ical" to "text/calendar", "icalendar" to "text/calendar", "ifb" to "text/calendar",
     "vcs" to "text/x-vcalendar", "vcf" to "text/x-vcard", "vcard" to "text/vcard"
 )
 
-internal val MimeType.isContactOrCalendar: Boolean
-    get() = value.substringBefore(';') in contactAndCalendarTypes.values
+internal val MimeType.prefersExternalViewer: Boolean
+    get() = value.substringBefore(';') in externalTextTypes.values
+
+/** Some providers return only plain text or a generic type for a web page. */
+internal fun MimeType.viewTypeFor(name: String): MimeType {
+    if (this != MimeType.GENERIC && this != MimeType.TEXT_PLAIN) return this
+    return externalTextTypes[name.substringAfterLast('.', "").lowercase()]?.asMimeType() ?: this
+}
 
 // @see https://android.googlesource.com/platform/external/mime-support/+/master/mime.types
 // @see https://android.googlesource.com/platform/frameworks/base/+/master/mime/java-res/android.mime.types
@@ -39,7 +46,7 @@ internal val MimeType.isContactOrCalendar: Boolean
 // @see https://salsa.debian.org/debian/media-types/-/blob/master/mime.types
 // @see /usr/share/mime/packages/freedesktop.org.xml
 // Use the video player's subtitle types: Android's table mistakes .ass for AAC audio.
-private val extensionToMimeTypeOverrideMap = (contactAndCalendarTypes + SubtitleFiles.MIME_TYPES + mapOf(
+private val extensionToMimeTypeOverrideMap = (externalTextTypes + SubtitleFiles.MIME_TYPES + mapOf(
     // Fixes
     "csv" to "text/csv", // Was "text/comma-separated-values"
     "sh" to "application/x-sh", // Was "text/x-sh"

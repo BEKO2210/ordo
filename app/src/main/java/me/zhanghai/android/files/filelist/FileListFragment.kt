@@ -150,6 +150,7 @@ import me.zhanghai.android.files.file.foreignStartPathRejected
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.file.viewTypeFor
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
@@ -247,7 +248,6 @@ import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.canOpenAsText
-import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.files.vault.VaultProvider
 
@@ -2745,7 +2745,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     private fun openFileWithIntent(file: FileItem, withChooser: Boolean, isReadOnly: Boolean = false) {
         val path = file.path
-        val mimeType = file.mimeType
+        val mimeType = file.mimeType.viewTypeFor(file.name)
         if (path.isArchivePath) {
             FileJobService.open(path, mimeType, withChooser, requireContext())
         } else {
@@ -2757,7 +2757,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     if (own && mimeType.isImage) {
                         setClass(requireContext(), ImageViewerActivity::class.java)
                     }
-                    if (own && mimeType.isTextEditorType(file.name)) {
+                    if (own && mimeType.canOpenAsText(file.name)) {
                         setClass(requireContext(), TextEditorInternalActivity::class.java)
                     }
                     // The neighbours' paths are for Ordo's viewer: none of them when the tap goes to another app.

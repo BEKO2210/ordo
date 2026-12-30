@@ -223,6 +223,7 @@ class OpenFileActivityLaunchTest {
     @Test
     fun pickingOrdoTextForACalendarInAndroidOpensItOnce() {
         val file = shared("Download/meeting.ics")
+        installViewerFor(file, "text/calendar")
         openAndWait(file, own = true)
         val view = started()!!
         assertNull(view.component)
@@ -247,14 +248,22 @@ class OpenFileActivityLaunchTest {
 
     @Test
     fun aTextRecognisedByNameCanStillGoToTheChosenApp() {
-        for ((name, type) in mapOf("data.csv" to "text/csv", "index.html" to "text/html")) {
+        for ((name, type) in mapOf("data.csv" to "text/csv", "index.html" to "text/html",
+            "index.htm" to "text/html", "index.xhtml" to "application/xhtml+xml")) {
             val file = shared("Download/$name")
             installViewerFor(file, type)
             val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
             try {
                 Settings.OPEN_IN_OTHER_APPS.putValue(emptySet())
                 openAndWait(file, own = true)
-                assertEquals(TextEditorActivity::class.java.name, started()!!.component?.className)
+                val direct = started()!!
+                if (name == "data.csv") {
+                    assertEquals(TextEditorActivity::class.java.name, direct.component?.className)
+                } else {
+                    assertNull(direct.component)
+                    assertEquals(type, direct.type)
+                    assertNull(direct.extraPathUri)
+                }
                 Settings.OPEN_IN_OTHER_APPS.putValue(setOf("TEXT"))
                 openAndWait(file, own = true)
                 val external = started()!!
@@ -267,22 +276,8 @@ class OpenFileActivityLaunchTest {
         }
     }
 
-    /** Another app opens [file]'s type when Android is asked for it. */
-    @Suppress("DEPRECATION")
-    private fun installViewerFor(file: File, mimeType: String) {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app.packageManager).addResolveInfoForIntent(
-            Intent(Intent.ACTION_VIEW)
-                .setDataAndType(Paths.get(file.canonicalPath).fileProviderUri, mimeType),
-            ResolveInfo().apply {
-                activityInfo = ActivityInfo().apply {
-                    packageName = "com.example.viewer"
-                    name = "com.example.viewer.Main"
-                    applicationInfo = ApplicationInfo().apply { packageName = "com.example.viewer" }
-                }
-            }
-        )
-    }
+    private fun installViewerFor(file: File, mimeType: String) =
+        installViewerFor(Paths.get(file.canonicalPath).fileProviderUri, mimeType)
 
     /** A shortcut as the launcher keeps it, before or after migration. */
     private fun pin(file: File, legacy: Boolean = false) {
@@ -633,4 +628,21 @@ class OpenFileActivityLaunchTest {
         idleMainUntil { activity.isFinishing }
         assertEquals(FileListActivity::class.java.name, started()!!.component!!.className)
     }
+}
+
+/** Another app opens [uri]'s type when Android is asked for it. */
+@Suppress("DEPRECATION")
+internal fun installViewerFor(uri: Uri, mimeType: String) {
+    val app = RuntimeEnvironment.getApplication()
+    shadowOf(app.packageManager).addResolveInfoForIntent(
+        Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, mimeType),
+        ResolveInfo().apply {
+            activityInfo = ActivityInfo().apply {
+                packageName = "com.example.viewer"
+                name = "com.example.viewer.Main"
+                applicationInfo = ApplicationInfo().apply { packageName = "com.example.viewer" }
+            }
+        }
+    )
 }

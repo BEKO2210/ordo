@@ -111,9 +111,11 @@ import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.file.prefersExternalViewer
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.filelist.name
 import me.zhanghai.android.files.player.isPlayableAudio
@@ -223,7 +225,6 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
 import me.zhanghai.android.files.viewer.text.fileUri
 import me.zhanghai.android.files.viewer.text.canOpenAsText
-import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
@@ -2331,7 +2332,8 @@ class OpenFileJob(
                     } else if (own && mimeType.value == "application/pdf") {
                         setClass(service, PdfViewerActivity::class.java)
                         FileListOrigin.stamp(this)
-                    } else if (own && mimeType.isTextEditorType(name)) {
+                    } else if (own && mimeType.canOpenAsText(name) &&
+                        (!mimeType.prefersExternalViewer || !OpenWith.hasOtherViewer(service, this))) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
                     if (component != null) extraPath = file

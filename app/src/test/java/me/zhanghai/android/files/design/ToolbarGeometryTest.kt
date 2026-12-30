@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.os.Binder
 import android.os.Bundle
 import android.provider.MediaStore
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -295,6 +296,14 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 val speed = activity.findViewById<View>(R.id.speed)
                 val tools = if (Settings.isNewDesign) speed.parent.parent else speed.parent
                 measure("$name/tools", tools as ViewGroup)
+            }
+            if (activity is TextEditorActivity && Settings.isNewDesign) {
+                // In the new design Save moves from the menu into the bar when the text changes.
+                val bar = activity.findViewById<Toolbar>(R.id.toolbar)
+                bar.menu.findItem(R.id.action_save).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                settle(activity)
+                check(bar.findViewById<View>(R.id.action_save)?.isShown == true)
+                measure("$name/withSave", bar)
             }
             if (activity is TextEditorActivity || activity is PdfViewerActivity) {
                 activity.findViewById<View>(R.id.findBar)?.let {

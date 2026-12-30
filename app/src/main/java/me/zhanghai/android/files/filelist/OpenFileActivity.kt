@@ -175,8 +175,7 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
         val isTrusted = isOwnStart || isPinned
         val pickedOrdo = isOwnStart && intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false)
         val other = isTrusted && !pickedOrdo && OpenWith.handsOver(this, path, mimeType)
-        val asText = if (pickedOrdo) mimeType.canOpenAsText(path.name)
-            else mimeType.isTextEditorType(if (isTrusted) path.name else null)
+        val asText = if (isTrusted) mimeType.canOpenAsText(path.name) else mimeType.isTextEditorType(null)
         val intent = if (asText && !other) {
             Uri.fromFile(File(path.toString())).createViewIntent(mimeType)
                 .setClass(this, TextEditorActivity::class.java)

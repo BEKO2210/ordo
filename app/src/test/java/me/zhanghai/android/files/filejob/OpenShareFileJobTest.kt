@@ -92,7 +92,10 @@ class OpenShareFileJobTest : FileJobTestBase() {
         val cases = listOf(
             Triple("photo.jpg", "image/jpeg", ImageViewerActivity::class.java),
             Triple("clip.mp4", "video/mp4", VideoPlayerActivity::class.java),
-            Triple("doc.pdf", "application/pdf", PdfViewerActivity::class.java)
+            Triple("doc.pdf", "application/pdf", PdfViewerActivity::class.java),
+            // No browser installed. Even a cached archive entry must have a viewer.
+            Triple("page.html", "text/html", TextEditorInternalActivity::class.java),
+            Triple("page.xhtml", "application/xhtml+xml", TextEditorInternalActivity::class.java)
         )
         for ((name, type, viewer) in cases) {
             notificationManager.cancelAll()

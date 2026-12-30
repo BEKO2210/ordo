@@ -53,10 +53,10 @@ import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.contactAndCalendarTypes
+import me.zhanghai.android.files.file.externalTextTypes
 import me.zhanghai.android.files.file.guessFromPath
-import me.zhanghai.android.files.file.isContactOrCalendar
 import me.zhanghai.android.files.file.isImage
+import me.zhanghai.android.files.file.prefersExternalViewer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.extraPath
@@ -523,14 +523,14 @@ internal fun Intent.withoutExportedTextEditor(context: Context): Intent =
         Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, TextEditorActivity::class.java))
     )
 
-/** A tap leaves contacts and calendars to their apps, even when a provider reports plain text. */
+/** The text preference covers only files that open in Ordo Text by default. */
 internal fun MimeType.isTextEditorType(name: String?): Boolean =
-    name.orEmpty().substringAfterLast('.', "").lowercase() !in contactAndCalendarTypes &&
-        !isContactOrCalendar && canOpenAsText(name)
+    name.orEmpty().substringAfterLast('.', "").lowercase() !in externalTextTypes &&
+        !prefersExternalViewer && canOpenAsText(name)
 
 /** “Open with” also offers the editor for those files. A conflicting binary type (e.g. a sniffed .ts film) wins. */
 internal fun MimeType.canOpenAsText(name: String?): Boolean =
-    isTextEditorType() || isContactOrCalendar ||
+    isTextEditorType() || prefersExternalViewer ||
         name != null && TextKind.of(name, value) != null &&
         (this == MimeType.GENERIC || type == "text" || this == MimeType.guessFromPath(name))
 

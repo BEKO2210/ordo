@@ -14,7 +14,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.contactAndCalendarTypes
+import me.zhanghai.android.files.file.externalTextTypes
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.filelist.ContentSearch
 import me.zhanghai.android.files.filelist.OrdoLink
@@ -39,11 +39,11 @@ enum class TextKind(@StringRes val labelRes: Int) {
         // Code, structured text and configuration files. For other endings Android’s type decides.
         private val CODE_ENDINGS = (
             "atom bash bat c cc cfg cmake conf cpp cs csproj css csv cxx dart dic diff dockerignore editorconfig eml env geojson " +
-                "gitattributes gitconfig gitignore gitmodules go gpx gradle groovy h har hh hpp htm " +
-                "html hxx ini ino ipynb java js json json5 jsonc jsonl jsx kml ksh kt kts less lst lua mjs ndjson nfo opml patch php phtml plist pom prop properties " +
+                "gitattributes gitconfig gitignore gitmodules go gpx gradle groovy h har hh hpp " +
+                "hxx ini ino ipynb java js json json5 jsonc jsonl jsx kml ksh kt kts less lst lua mjs ndjson nfo opml patch php phtml plist pom prop properties " +
                 "ps1 psm1 py pyi pyw rake rb rs rss rst sass scss service sh sql svelte swift tex toml ts tsv tsx vue webmanifest " +
-                "xaml xhtml xml xsd xsl xslt yaml yml zsh"
-            ).split(' ').toSet() + contactAndCalendarTypes.keys + SubtitleFiles.MIME_TYPES.keys
+                "xaml xml xsd xsl xslt yaml yml zsh"
+            ).split(' ').toSet() + externalTextTypes.keys + SubtitleFiles.MIME_TYPES.keys
         private const val LOG_ENDING = "log"
         internal val endings get() = NOTE_ENDINGS + CODE_ENDINGS + LOG_ENDING
         private val OLD_LOG = Regex("""\.log\.\d+$""")

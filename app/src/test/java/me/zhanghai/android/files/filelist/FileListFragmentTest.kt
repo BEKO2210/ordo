@@ -1485,6 +1485,7 @@ class FileListFragmentTest {
     @Test
     fun everyOrdoTextEndingOpensInTheEditorAndHonoursTheTextPreference() {
         val otherApps = mapOf(
+            "html" to "text/html", "htm" to "text/html", "xhtml" to "application/xhtml+xml",
             "ics" to "text/calendar", "ical" to "text/calendar", "icalendar" to "text/calendar", "ifb" to "text/calendar",
             "vcs" to "text/x-vcalendar", "vcf" to "text/x-vcard", "vcard" to "text/vcard"
         )
@@ -1498,6 +1499,20 @@ class FileListFragmentTest {
             val externalType = otherApps[name.substringAfterLast('.').lowercase()]
             if (externalType != null) {
                 assertEquals(name, null, OpenWith.kindOf(entry.mimeType, name))
+                fragment.openFile(entry)
+                val fallback = startedActivity()
+                assertEquals(name, TextEditorInternalActivity::class.java.name, fallback.component?.className)
+                assertEquals(name, entry.path, fallback.extraPath)
+
+                installViewerFor(entry.path.fileProviderUri, externalType)
+                if (name == "Seite.HTML") {
+                    for (type in listOf("application/octet-stream", "text/plain")) {
+                        fragment.openFile(entry.copy(mimeType = type.asMimeType()))
+                        val page = startedActivity()
+                        assertEquals(type, null, page.component)
+                        assertEquals(type, "text/html", page.type)
+                    }
+                }
                 fragment.openFile(entry)
                 val direct = startedActivity()
                 assertEquals(name, Intent.ACTION_VIEW, direct.action)
