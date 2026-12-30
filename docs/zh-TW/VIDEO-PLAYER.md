@@ -12,7 +12,8 @@
 （`audioQueue`，和音樂播放器一樣）。佇列不放進 Intent：`AudioQueueRequests` 把它留在處理程序裡，Intent
 只帶一個 token（和音樂用同一個類別，沒有再抽成共用：差異比較小）。token 一直有效，
 直到播放器關閉，這樣重建的 Activity 還找得到它；處理程序結束後，只留下
-實例狀態裡的那部影片。捷徑（`OpenFileActivity`）會開一個只含這一部影片的播放佇列。
+實例狀態裡的那部影片。捷徑（`OpenFileActivity`）會開一個只含這一部影片的播放佇列；
+如果在「用其他應用程式開啟」裡勾選了影片，則開啟那個應用程式（#629）。
 壓縮檔裡的影片仍和以前一樣，經 `FileJobService.open` 交給其他應用程式；「開啟方式」繼續列出所有應用程式。
 
 這個 Activity 對 `video/*` 是匯出的。其他應用程式播它時，只能是帶讀取授權的 `content://` URI，絕不會是

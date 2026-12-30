@@ -46,7 +46,7 @@ class FileListActivity : AppActivity() {
                 routingShortcut = true
                 // A pinned folder brings its window back. Another app names the folder it wants to be seen: left as the
                 // root of its task, the same request would only bring that task forward, with whatever is on top of it.
-                val isPinned = ShortcutTasks.isLegacyPin(admitted, path)
+                val isPinned = ShortcutTasks.isPin(admitted, path)
                 lifecycleScope.launch {
                     ShortcutTasks.open(this@FileListActivity, "folder:${path.toUri()}", fresh = !isPinned) {
                         // Another app's intent is never started again as it came: only the folder goes on, and the
@@ -98,7 +98,7 @@ class FileListActivity : AppActivity() {
             createPrivateLaunchIntent(path).apply {
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                     setClass(application, FileListActivity::class.java)
-                    ShortcutTasks.markLegacyPin(this, path)
+                    ShortcutTasks.markPin(this, path)
                 }
             }
 

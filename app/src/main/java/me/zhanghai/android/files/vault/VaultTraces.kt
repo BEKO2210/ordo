@@ -20,6 +20,7 @@ import me.zhanghai.android.files.file.MpegTsSniffer
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.filelist.ShortcutTasks
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.trash.isLink
@@ -297,7 +298,7 @@ private fun shortcutId(path: String) = "file-" + path.encodeUtf8().sha256().hex(
 // The launcher keeps its original ID even after a restore to a different name.
 private const val SHORTCUT_TARGET = "me.zhanghai.android.files.extra.SHORTCUT_TARGET"
 
-private fun TraceCleanup.disableShortcuts(paths: Set<Path>) {
+private fun TraceCleanup.disableShortcuts(paths: Set<Path>): Unit = synchronized(ShortcutTasks.pinnedLock) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     attempt {
         val manager = application.getSystemService(ShortcutManager::class.java)
@@ -326,7 +327,7 @@ private fun TraceCleanup.disableShortcuts(paths: Set<Path>) {
     }
 }
 
-internal fun restoreShortcuts(targets: Map<String, Path>) {
+internal fun restoreShortcuts(targets: Map<String, Path>): Unit = synchronized(ShortcutTasks.pinnedLock) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || targets.isEmpty()) return
     attempt {
         val manager = application.getSystemService(ShortcutManager::class.java)
@@ -340,7 +341,8 @@ internal fun restoreShortcuts(targets: Map<String, Path>) {
             val target = byId[id] ?: return@mapNotNull null
             ShortcutInfo.Builder(application, pin.id)
                 .setShortLabel(target.fileName.toString())
-                .setIntent(OpenFileActivity.createIntent(target, MimeType.guessFromPath(target.toString())))
+                .setIntent(OpenFileActivity.createIntent(target, MimeType.guessFromPath(target.toString()))
+                    .also { ShortcutTasks.markPin(it, target) })
                 .build()
         }
         if (restored.isEmpty()) return@attempt

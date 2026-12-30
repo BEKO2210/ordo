@@ -12,7 +12,8 @@ the videos in the same folder in visible order, starting from the one you tapped
 (`audioQueue`, like the music player). It does not travel in the Intent: `AudioQueueRequests` holds it in-process; the Intent
 carries only a token (the same class as for music, not generalized: smaller diff). The token stays
 valid until the player closes, so a rebuilt Activity can find it again; after the process ends, only
-the video from the instance state remains. Shortcuts (`OpenFileActivity`) open a queue with that one video.
+the video from the instance state remains. Shortcuts (`OpenFileActivity`) open a queue with that one video,
+or the other app if videos are ticked under “Open with other apps” (#629).
 Videos in archives still go to other apps via `FileJobService.open` as before; “Open with” still lists all apps.
 
 The Activity is exported for `video/*`. From other apps it plays only a `content://` URI with a read grant, never
