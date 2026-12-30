@@ -622,7 +622,6 @@
         <item>Peržiūrėti turinį</item>
         <item>Klausti ką daryti</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Gali padaryti programėlę nestabilią senesnėse Android versijose</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Rodyti nuotolinių failų miniatiūras</string>
 
     <string name="about_title">Apie</string>

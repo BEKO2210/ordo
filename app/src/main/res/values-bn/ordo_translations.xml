@@ -1371,8 +1371,6 @@
         <item>বিষয়বস্তু দেখুন</item>
         <item>জিজ্ঞাসা করুন</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">PDF ডকুমেন্টের থাম্বনেইল দেখান</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Android-এর পুরোনো সংস্করণে অ্যাপটি অস্থির হতে পারে</string>
     <string name="settings_read_remote_files_for_thumbnail_title">থাম্বনেইলের জন্য রিমোট ফাইল পড়ুন</string>
     <string name="home_title">হোম</string>
     <string name="home_recent">সাম্প্রতিক ফাইল</string>
@@ -1648,6 +1646,8 @@
     <string name="batch_rename_default_pattern">ফাইল_{n}</string>
     <string name="pdf_viewer_title">PDF ভিউয়ার</string>
     <string name="pdf_viewer_page_format">পৃষ্ঠা %1$d / %2$d</string>
+    <string name="pdf_viewer_unavailable">এই ডিভাইসে Ordo নিরাপদে PDF খুলতে পারে না। ফাইলটি বন্ধই আছে।</string>
+    <string name="pdf_viewer_stopped">Ordo এই PDF খোলা বন্ধ করেছে। এতে অনেক বেশি মেমরি বা সময় লাগতে পারে।</string>
     <string name="pdf_viewer_error">এই PDF খোলা যাচ্ছে না। এটি ক্ষতিগ্রস্ত বা পাসওয়ার্ড-সুরক্ষিত হতে পারে।</string>
     <string name="pdf_viewer_page_error_format">পৃষ্ঠা %1$d দেখানো যাচ্ছে না। এটি ক্ষতিগ্রস্ত বা খুব বড় হতে পারে।</string>
     <string name="pdf_viewer_go_to_page">পৃষ্ঠায় যান</string>
@@ -1657,6 +1657,28 @@
     <string name="pdf_viewer_resume_notice_format">পৃষ্ঠা %1$d থেকে আবার শুরু</string>
     <string name="pdf_viewer_dark">ডার্ক</string>
     <string name="pdf_viewer_dark_pages">ডার্ক পৃষ্ঠা</string>
+    <string name="pdf_viewer_no_text">এই পৃষ্ঠায় বাছাই করার মতো লেখা নেই। এটি হয়তো স্ক্যান করা।</string>
+    <string name="pdf_viewer_text_error">এই পৃষ্ঠার লেখা পড়া যাচ্ছে না।</string>
+    <string name="pdf_viewer_find_no_text">এই PDF-এ কোনো লেখা নেই। এটি হয়তো স্ক্যান করা।</string>
+    <string name="pdf_viewer_find_gaps">পাওয়া যায়নি। কিছু পৃষ্ঠায় খোঁজা যায় না।</string>
+    <string name="pdf_viewer_match_format">%2$dটির মধ্যে %1$d নম্বর মিল</string>
+    <string name="pdf_viewer_toggle_bars">বার দেখান বা লুকান</string>
+    <string name="pdf_viewer_continuous">একটানা স্ক্রল করুন</string>
+    <string name="pdf_viewer_outline">সূচিপত্র</string>
+    <string name="pdf_viewer_back_to_page_format">পৃষ্ঠা %1$d-এ ফিরে যান</string>
+    <string name="pdf_viewer_link_title">এই লিংকটি খুলবেন?</string>
+    <string name="pdf_viewer_link_message_format">এটি %1$s-এ নিয়ে যায়।\n\nসম্পূর্ণ ঠিকানা: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">এটি %1$s-কে একটি বার্তাসহ আপনার ইমেল অ্যাপ খোলে।</string>
+    <string name="pdf_viewer_password_message">এই PDF পাসওয়ার্ড দিয়ে সুরক্ষিত। Ordo পাসওয়ার্ডটি সংরক্ষণ করে না।</string>
+    <string name="pdf_viewer_password_wrong">ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।</string>
+    <string name="pdf_viewer_find_gave_up">খোঁজা বন্ধ হয়েছে। Ordo কয়েকটি পৃষ্ঠা পড়তে পারেনি।</string>
+    <string name="pdf_viewer_replaced">PDF বদলে গেছে। আবার লোড করা হচ্ছে।</string>
+    <string name="pdf_viewer_limit">শুধু প্রথম %1$,dটি পৃষ্ঠা দেখা যাবে।</string>
+    <string name="pdf_viewer_no_access">Ordo আর এই ফাইল পড়তে পারে না। যে অ্যাপ থেকে এসেছে, সেখান থেকে আবার খুলুন।</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$dটি মিল</item>
+        <item quantity="other">%1$dটি মিল</item>
+    </plurals>
     <string name="home_customize_recent">সাম্প্রতিক ফাইল</string>
     <string name="home_recent_view_grid">গ্রিড</string>
     <string name="home_recent_view_row">অনুভূমিক</string>

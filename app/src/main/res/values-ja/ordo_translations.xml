@@ -1080,6 +1080,8 @@
     <string name="batch_rename_default_pattern">ファイル_{n}</string>
     <string name="pdf_viewer_title">PDFビューア</string>
     <string name="pdf_viewer_page_format">%1$d / %2$dページ</string>
+    <string name="pdf_viewer_unavailable">この端末では Ordo で PDF を安全に開けないため、ファイルを開きませんでした。</string>
+    <string name="pdf_viewer_stopped">Ordo はこの PDF を開く処理を中止しました。メモリや時間がかかりすぎる可能性があります。</string>
     <string name="pdf_viewer_error">このPDFを開けません。破損しているか、パスワードで保護されている可能性があります。</string>
     <string name="pdf_viewer_page_error_format">%1$d ページ目を表示できません。破損しているか、大きすぎる可能性があります。</string>
     <string name="pdf_viewer_go_to_page">ページに移動</string>
@@ -1089,6 +1091,27 @@
     <string name="pdf_viewer_resume_notice_format">%1$dページから再開します</string>
     <string name="pdf_viewer_dark">ダーク</string>
     <string name="pdf_viewer_dark_pages">ページをダーク表示</string>
+    <string name="pdf_viewer_no_text">このページには選択できるテキストがありません。スキャン画像の可能性があります。</string>
+    <string name="pdf_viewer_text_error">このページのテキストを読み取れません。</string>
+    <string name="pdf_viewer_find_no_text">この PDF にはテキストがありません。スキャン画像の可能性があります。</string>
+    <string name="pdf_viewer_find_gaps">見つかりません。一部のページは検索できません。</string>
+    <string name="pdf_viewer_match_format">%2$d 件中 %1$d 件目</string>
+    <string name="pdf_viewer_toggle_bars">バーを表示または非表示</string>
+    <string name="pdf_viewer_continuous">連続スクロール</string>
+    <string name="pdf_viewer_outline">目次</string>
+    <string name="pdf_viewer_back_to_page_format">%1$d ページに戻る</string>
+    <string name="pdf_viewer_link_title">このリンクを開きますか？</string>
+    <string name="pdf_viewer_link_message_format">リンク先：%1$s\n\n完全なアドレス：%2$s</string>
+    <string name="pdf_viewer_link_mail_format">メールアプリで %1$s 宛てのメッセージを作成します。</string>
+    <string name="pdf_viewer_password_message">この PDF はパスワードで保護されています。Ordo はパスワードを保存しません。</string>
+    <string name="pdf_viewer_password_wrong">パスワードが違います。もう一度お試しください。</string>
+    <string name="pdf_viewer_find_gave_up">検索を中止しました。複数のページを読み取れませんでした。</string>
+    <string name="pdf_viewer_replaced">PDF が変更されたため、再読み込みしています。</string>
+    <string name="pdf_viewer_limit">最初の %1$,d ページのみ表示できます。</string>
+    <string name="pdf_viewer_no_access">Ordo はこのファイルを読み取れなくなりました。元のアプリからもう一度開いてください。</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="other">%1$d 件の一致</item>
+    </plurals>
     <string name="home_customize_recent">最近のファイル</string>
     <string name="home_recent_view_grid">グリッド</string>
     <string name="home_recent_view_row">横並び</string>

@@ -1945,7 +1945,6 @@ Lme/zhanghai/android/files/coil/PathAttributesFetcher$Factory;
 Lme/zhanghai/android/files/coil/PathAttributesFetcher$fetch$1;
 Lme/zhanghai/android/files/coil/PathAttributesFetcher;
 Lme/zhanghai/android/files/coil/PathAttributesKeyer;
-Lme/zhanghai/android/files/coil/PdfPageFetcher$Factory;
 Lme/zhanghai/android/files/coil/SongCover;
 Lme/zhanghai/android/files/coil/SongCoverFetcher$Factory;
 Lme/zhanghai/android/files/coil/SongCoverKeyer$Companion;
@@ -12062,11 +12061,9 @@ SPLme/zhanghai/android/files/coil/PathAttributesFetcher$Factory;-><init>(Landroi
 SPLme/zhanghai/android/files/coil/PathAttributesFetcher$Factory;->create(Ljava/lang/Object;Lcoil/request/Options;Lcoil/ImageLoader;)Lcoil/fetch/Fetcher;
 SPLme/zhanghai/android/files/coil/PathAttributesFetcher$Factory;->create(Lkotlin/Pair;Lcoil/request/Options;Lcoil/ImageLoader;)Lcoil/fetch/Fetcher;
 SPLme/zhanghai/android/files/coil/PathAttributesFetcher$fetch$1;-><init>(Lme/zhanghai/android/files/coil/PathAttributesFetcher;Lkotlin/coroutines/Continuation;)V
-SPLme/zhanghai/android/files/coil/PathAttributesFetcher;-><init>(Lkotlin/Pair;Lcoil/request/Options;Lcoil/ImageLoader;Lme/zhanghai/android/files/coil/AppIconFetcher$Factory;Lme/zhanghai/android/files/coil/VideoFrameFetcher$Factory;Lme/zhanghai/android/files/coil/PdfPageFetcher$Factory;)V
 SPLme/zhanghai/android/files/coil/PathAttributesKeyer;-><init>()V
 SPLme/zhanghai/android/files/coil/PathAttributesKeyer;->key(Ljava/lang/Object;Lcoil/request/Options;)Ljava/lang/String;
 SPLme/zhanghai/android/files/coil/PathAttributesKeyer;->key(Lkotlin/Pair;Lcoil/request/Options;)Ljava/lang/String;
-SPLme/zhanghai/android/files/coil/PdfPageFetcher$Factory;-><init>()V
 SPLme/zhanghai/android/files/coil/SongCoverFetcher$Factory;-><init>(Landroid/content/Context;)V
 SPLme/zhanghai/android/files/coil/SongCoverKeyer$Companion;-><init>()V
 SPLme/zhanghai/android/files/coil/SongCoverKeyer$Companion;-><init>(Lkotlin/jvm/internal/DefaultConstructorMarker;)V

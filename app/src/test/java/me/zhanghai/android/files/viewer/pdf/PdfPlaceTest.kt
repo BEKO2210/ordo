@@ -7,10 +7,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
@@ -71,27 +69,25 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.robolectric.annotation.Implementation
-import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowDialog
 
 /** Where one is in a PDF: the page line, the dialog behind it that goes to a page, and rotation, and dark pages (#584). Ordo's own
  * start also remembers the page; nothing else may leave one behind. */
 @RunWith(RobolectricTestRunner::class)
-@Config(shadows = [PdfPlaceTest.EmptyPdf::class])
 open class PdfPlaceTest {
     @get:Rule
     val temp = TemporaryFolder()
 
+    private var pageCount = 120
     private val controllers = mutableListOf<ActivityController<PdfViewerActivity>>()
 
     @Before
     fun setUp() {
+        useFakePdfService { pageCount }
         useRobolectricApplication()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, AUTHORITY)
         PdfViewerScreenTest.document = temp.newFile("Roman.pdf")
-        pageCount = 120
         Settings.PDF_DARK_PAGES.putValue(false)
         // A path asks through native Linux calls, which a test does not have.
         mockkStatic(::pathUriExists)
@@ -100,6 +96,7 @@ open class PdfPlaceTest {
 
     @After
     fun tearDown() {
+        resetFakePdfService()
         unmockkStatic(::pathUriExists)
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
     }
@@ -554,7 +551,11 @@ open class PdfPlaceTest {
             assertEquals(where, 0, (0 until line.layout.lineCount).sumOf { line.layout.getEllipsisCount(it) })
             assertTrue(where, line.layout.lineCount <= line.maxLines && line.bottom <= activity.toolbar.height)
             val button = activity.darkButton
-            assertEquals(where, scale > 1.3f, button.text.isEmpty())
+            assertEquals(where, scale > 1.15f, button.text.isEmpty())
+            assertEquals(where, scale > 1.15f, activity.findViewById<MaterialButton>(R.id.searchButton).text.isEmpty())
+            // Then the menu has it.
+            assertEquals(where, scale <= 1.3f, activity.findViewById<View>(R.id.searchButton).isShown)
+            assertEquals(where, scale > 1.3f, activity.toolbar.menu.findItem(R.id.action_find).isVisible)
             assertEquals(where, activity.getString(R.string.pdf_viewer_dark_pages), button.contentDescription)
             assertEquals(where, "", layoutProblems(button.parent as ViewGroup).joinToString("\n"))
             assertTrue(where, minOf(button.width, button.height) >= 48 * activity.resources.displayMetrics.density)
@@ -604,25 +605,7 @@ open class PdfPlaceTest {
         assertNull(store.read(files[1]))
     }
 
-    /** A PDF of [pageCount] pages: Robolectric cannot read one, and a page that is not drawn does not matter here. */
-    @Implements(PdfRenderer::class)
-    class EmptyPdf {
-        @Implementation
-        @Suppress("TestFunctionName", "FunctionName", "UNUSED_PARAMETER")
-        fun __constructor__(input: ParcelFileDescriptor) = Unit
-
-        @Implementation
-        fun getPageCount() = pageCount
-
-        @Implementation
-        fun openPage(index: Int): PdfRenderer.Page = throw IllegalStateException("page $index is not drawn")
-
-        @Implementation
-        fun close() = Unit
-    }
-
     companion object {
-        private var pageCount = 120
         private val VAULT get() = RuntimeEnvironment.getApplication().packageName + ".vault"
         private const val AUTHORITY = "test.documents"
     }

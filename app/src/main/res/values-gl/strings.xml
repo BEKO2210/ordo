@@ -660,8 +660,6 @@
         <item>Ver contido</item>
         <item>Preguntar que facer</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Amosar miniaturas para documentos PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Podería facer ca aplicación sexa inestable en versións antigas de Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Ler ficheiros remotos para miniaturas</string>
 
     <string name="about_title">Sobre</string>

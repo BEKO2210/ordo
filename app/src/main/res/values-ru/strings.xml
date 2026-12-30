@@ -724,8 +724,6 @@
         <item>Просмотр содержимого</item>
         <item>Спрашивать что делать</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Показывать миниатюры для документов PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Приложение может стать нестабильным на старых версиях Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Показывать миниатюры для сетевых файлов</string>
 
     <string name="about_title">О программе</string>

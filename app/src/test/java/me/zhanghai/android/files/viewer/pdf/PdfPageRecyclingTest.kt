@@ -7,10 +7,8 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import androidx.appcompat.widget.Toolbar
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -42,20 +40,19 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.Implementation
-import org.robolectric.annotation.Implements
 
 @RunWith(RobolectricTestRunner::class)
-@Config(shadows = [PdfPageRecyclingTest.FakePdfRenderer::class])
 class PdfPageRecyclingTest {
     @get:Rule
     val temp = TemporaryFolder()
 
+    @Volatile
+    private var onOpenPage: ((Int) -> Unit)? = null
     private val controllers = mutableListOf<ActivityController<PdfViewerActivity>>()
 
     @Before
     fun setUp() {
+        useFakePdfService({ onOpenPage?.invoke(it) })
         useRobolectricApplication()
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         PdfViewerScreenTest.document = temp.newFile("Recycling.pdf")
@@ -65,7 +62,7 @@ class PdfPageRecyclingTest {
 
     @After
     fun tearDown() {
-        onOpenPage = null
+        resetFakePdfService()
         controllers.forEach { runCatching { it.pause().stop().destroy() } }
     }
 
@@ -103,7 +100,6 @@ class PdfPageRecyclingTest {
                 }
                 21 -> replacementStarted.countDown()
             }
-            throw IllegalStateException("page $index is not drawn")
         }
         val executor = Executors.newSingleThreadExecutor { thread ->
             Thread(thread, "pdf-page-recycling").also { it.isDaemon = true }
@@ -164,29 +160,7 @@ class PdfPageRecyclingTest {
     private fun PdfViewerActivity.pageViews() =
         PdfViewerActivity::class.java.getDeclaredField("pageViews").apply { isAccessible = true }.get(this) as Collection<*>
 
-    @Implements(PdfRenderer::class)
-    class FakePdfRenderer {
-        @Implementation
-        @Suppress("TestFunctionName", "FunctionName", "UNUSED_PARAMETER")
-        fun __constructor__(input: ParcelFileDescriptor) = Unit
-
-        @Implementation
-        fun getPageCount() = PAGE_COUNT
-
-        @Implementation
-        fun openPage(index: Int): PdfRenderer.Page {
-            onOpenPage?.invoke(index)
-            throw IllegalStateException("page $index is not drawn")
-        }
-
-        @Implementation
-        fun close() = Unit
-    }
-
     companion object {
         private const val AUTHORITY = "test.documents"
-        private const val PAGE_COUNT = 120
-        @Volatile
-        private var onOpenPage: ((Int) -> Unit)? = null
     }
 }

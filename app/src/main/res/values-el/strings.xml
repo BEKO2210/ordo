@@ -660,8 +660,6 @@
         <item>Προβολή περιεχομένων</item>
         <item>Ερώτηση για ενέργεια</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Εμφάνιση μικρογραφίας για έγγραφα PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Μπορεί να κάνει την εφαρμογή ασταθή σε παλαιότερες εκδόσεις Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Ανάγνωση απόμακρων αρχείων για μικρογραφία</string>
 
     <string name="about_title">Σχετικά</string>

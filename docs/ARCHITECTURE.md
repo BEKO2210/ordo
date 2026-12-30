@@ -26,7 +26,7 @@ One line per directory under `app/src/main/java/me/zhanghai/android/files/`.
 - `app` — process startup, notification ids and upgrade steps.
 - `apps` — installed-apps list.
 - `backup` — backup and restore status, ZIP entry names and restore path rules.
-- `coil` — thumbnails, covers, PDF page previews and fallback image decoders.
+- `coil` — thumbnails, covers and fallback image decoders. Automatic PDF previews are disabled, including provider thumbnails.
 - `colorpicker` — colour preference UI.
 - `compat` — shims for Android APIs.
 - `documents` — `OrdoDocumentsProvider`, Ordo as a read-only documents source.
@@ -151,9 +151,44 @@ exported ACTION_VIEW
 
 `AudioPlayerActivity` and `VideoPlayerActivity` take Ordo's queue from `AudioQueueRequests` by token. Any other caller is external: `isAllowedExternalUri` requires `content://`, a non-empty authority with no `@`, an authority that is not this app's, and `FLAG_GRANT_READ_URI_PERMISSION`. Path extras are not used for that launch.
 
-`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It never opens a path extra. The page line in the bar ("Page 3 of 120") opens `GoToPageDialogFragment`: a number field, no slider, for PDFs of more than one page.
+`PdfViewerActivity` reads `intent.data` and `contentResolver.openFileDescriptor(uri, "r")`. It never opens a path extra. A password-protected file asks for its password (`PdfPasswordDialogFragment`); a view model keeps it for a rotation, screenshots stay allowed as it is the user's own file, and neither the saved state, a preference nor a log ever holds it, so it is asked for again after the end of the process. Every dialog of the viewer is a fragment, and `PdfDialogSecrecy` gives its window FLAG_SECURE when the screen has it (a PDF of the vault), the one for the password always, except in debug builds. The page line in the bar ("Page 3 of 120") opens `GoToPageDialogFragment`: a number field, no slider, for PDFs of more than one page.
+
+Only the non-exported isolated `:pdf` service runs PDFium, the same version on every Android (`pdfium-binaries` chromium/8244, SHA-256 pinned in `app/build.gradle`, built without JavaScript and XFA). `ordopdf.c` is the only code that calls it; the app process never loads either library. The answer to each request is two numbers (`IPdfReply`), so the app never unpacks anything the process has made; a number that nothing real has is an error. The client serializes requests, passes a read-only descriptor and checks the requested pixel count before allocating shared memory. The service keeps one document and opens each page once for sizing and drawing. PDFium draws straight into the shared pixels, without a bitmap of its own. Pixel data travels through `SharedMemory` on API 27+ and a `MemoryFile` descriptor on API 24–26. The older transport requires the non-public descriptor accessor. The client releases the binding after the last viewer closes and the idle delay expires.
+
+Before the first open, the service records one baseline from `/proc/self/status`. Page turns and subsequent documents in that process keep the same baseline. Both ends validate the actual output size before mapping pixels. For a draw, `B = 4 × width × height` bytes, with at most 16,000,000 pixels. Open, size and release use `B = 0`.
+
+| Growth from process start | Budget |
+| --- | --- |
+| Resident memory | `min(280 MiB, 96 MiB + 3 × B)` |
+| Virtual address space | `344 MiB`, whatever the page: Android loads libraries at random distances |
+
+Measured on 2026-12-30 with `e2e/pdf-real.sh`, 26 real PDFs and five page turns in each, no stop, no unreadable page and no crash. “Before” is Android’s own renderer behind the same process and limits.
+
+| | Tab S9 Ultra, before | Tab S9 Ultra, PDFium | S21 Ultra, before | S21 Ultra, PDFium |
+| --- | --- | --- | --- | --- |
+| First page, median / maximum | 186 / 727 ms | 130 / 225 ms | 203 / 293 ms | 130 / 267 ms |
+| Slowest page of a file, maximum | 342 ms | 205 ms | 280 ms | 216 ms |
+| Highest resident memory of the process, median / maximum | 297 / 362 MiB | 226 / 295 MiB | 243 / 309 MiB | 201 / 282 MiB |
+
+These are totals of the process, its start included; the budget counts the growth from there. The first page is timed from the first request to the process.
+
+The budget was sized for the renderer before, which held a bitmap of its own beside the shared one. PDFium needs one buffer less. The limits stay as they are until the phone with 3.6 GB has been measured, see the [device check](../e2e/README.md#pdf-memory-check). The 256 MiB test stream fits below the address ceiling, so the resident budget and the deadline stop it. Both growth ceilings are under 10% of 3.6 GB. Available memory varies with other processes.
+
+JNI pins the hard `RLIMIT_AS` to starting VmSize plus 344 MiB or a stricter inherited limit. Each call sets and verifies the soft limit within that ceiling. Existing reservations can still become resident. The service checks growth in `RssAnon + RssShmem` when both counters are available at both readings, otherwise growth in `VmRSS`. Total RSS growth also has the 280 MiB cutoff. Checks run before and after each call and at 50 ms intervals during it. A short RSS spike can escape sampling. An independent timer enforces the deadline. The service kills itself on overrun. The client also bounds its wait, requests abort and unbinds. No fallback invokes the renderer in the app. `PdfiumTest` runs `ordopdf.c` with the Linux build of the same PDFium on the computer.
+
+The viewer keeps a file's size, modification time and file key in memory. It checks them on return and when reading pages. When no path metadata is available it checks the open descriptor, which may keep pointing at the old file after a rename. A detected change or a different page count on service restart invalidates the reader and its caches. The viewer reports the change and opens the URI again. A missing path alone leaves the open descriptor usable. A failed page has a manual retry action. Documents longer than 65,000 pages show a notice and expose the first 65,000 pages.
 
 `PdfPageStore` (preferences `pdf_pages`, at most 300, the oldest go first) keeps the page a PDF was left at. The key is the URI of the path extra, taken only from an own start (`FileListOrigin`); so nothing is kept for `content://` items of other apps, whose URI may change, for the copy of an archive's entry, or for the vault. A PDF that goes into the vault takes its page along (`VaultTraces`), and a page saved during or after the move is dropped, because the file is looked for again after the write. The first page is no entry, a file that is gone loses its entry when it is opened or left, and a PDF that became shorter than the kept page opens at page 1. On opening, a snackbar says "Continues on page 57" for six seconds, with "From the beginning".
+
+A tap on the page hides the bar and the system bars (`setFullscreen`); another tap or Back brings them back, and the state survives a recreation. Back ends the selection first, then the search, then the full screen, and only then leaves. An enlarged page keeps its middle when the room changes (`PdfPageView.layout`).
+
+The page is first drawn as large as it fits the screen, with at most as many pixels as the screen has. Enlarged, up to 12 times, `PdfPageView` asks 120 ms after the last movement for the part that is seen (`PdfPart`), as fine as the screen; PDFium draws only that part, and it lies over the coarser picture. There is no grid of tiles: one part, one request, and a request that is out of date is dropped before it starts.
+
+"Scroll continuously" in the menu (`Settings.PDF_CONTINUOUS`, one choice for all PDFs, off by default) lays the pages below each other as wide as the screen (`PdfFlow`, a RecyclerView that also scrolls sideways when enlarged). `IPdfService.sizes` gives the shape of every page beforehand, so nothing jumps while scrolling. `PdfPlace` (page, enlargement and the middle of the screen on the page), the selection and the search survive a rotation in a view model, and the end of the process in the saved state. That state goes to the system: for a PDF of the vault it holds none of the three, for a locked one only the place. The address of a link is never in it. For the vault the page dialog also keeps its numbers in the view model and excludes its input from saved state.
+
+`IPdfService.links` reads the links of the open page between measuring and drawing, `outline` the bookmarks; both lists are bounded by their memory and depth. The bookmarks are read only once the first page is drawn: 2925 of them delayed it by about 0.4 s on a Galaxy S21 Ultra (2026-12-30). The process reports only targets inside the document and addresses. `PdfPageLink.safeAddress` lets through `http`, `https` and `mailto`. The confirmation shows the entire web address and opens that URI. A host in another script becomes its `xn--` form, and an address with a user name, a percent sign in the host or a number in disguise leads nowhere. Of a mail only the recipients stay, at most ten. Each recipient is shown decoded and encoded separately for the outgoing URI. A jump inside the document offers the way back.
+
+`IPdfService.text` fills 1 MB of memory made by the app with at most 100,000 UTF-16 units and four 16-bit edges for each, in 1/65535 of the page as shown, so no box can leave the page (`PdfText`). Characters without a meaning and control characters are left out; a word divided at the end of a line comes as one. Selecting, copying, TalkBack and searching are done by the app from these alone. A long press takes a word, the platform's own handles move the ends, and a page without text says so. Text from the vault or from a locked PDF goes to the clipboard marked as sensitive, without a preview. Boxes lie in groups of 64 (`PdfBoxes`), prepared on a worker, so that a page with 100,000 characters does not hold up a finger or a frame. `PdfSearch` reads page after page from the one that is shown, lets a page that waits to be drawn go first, folds case, accents, ligatures and line breaks, and stops at 10,000 matches. A page that cannot be read is left out and the result says so. After three consecutive service failures or ten during the search, including failed binds, search stops and reports the interruption.
 
 The switch "Dark" in the bar swaps light and dark on the pages of every PDF (`Settings.PDF_DARK_PAGES`, off by default whatever the app's theme is). It is a colour filter on the page view: the rendered bitmap stays as it is, and no page is drawn again. Its one matrix inverts and then turns the hue by 180 degrees, so blue stays blue and red stays red; pictures in a PDF change with it. The setting holds nothing about a document.
 

@@ -555,7 +555,6 @@
         <item>دیدن محتویات</item>
         <item>بپرس چه باید کرد</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">ممکن است برنامه را در نگارش‌های قدیمی‌تر اندروید ناپایدار کند</string>
     <string name="settings_read_remote_files_for_thumbnail_title">پرونده‌های دوردست را برای بندانگشتی بخوان</string>
 
     <string name="about_title">درباره</string>

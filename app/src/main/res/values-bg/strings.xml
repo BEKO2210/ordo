@@ -660,8 +660,6 @@
         <item>Преглед на съдържанието</item>
         <item>Питане за действие</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Миниатюра на документите на PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Има опасност да направи приложението нестабилно под по-ранни издания на Андроид</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Четене на отдалечени файлове за миниатюри</string>
 
     <string name="about_title">Относно</string>

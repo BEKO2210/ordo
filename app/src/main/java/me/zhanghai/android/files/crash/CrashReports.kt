@@ -140,7 +140,9 @@ object CrashReports {
         if (!enabled(context)) return
         val prefs = prefs(context)
         val exits = context.getSystemService(ActivityManager::class.java)
-            .getHistoricalProcessExitReasons(context.packageName, 0, 5)
+            // All of them: Ordo's own five would be pushed out by the helpers below.
+            .getHistoricalProcessExitReasons(context.packageName, 0, 0)
+            .filter { isOrdoItself(it.processName, context.packageName) }
         if (exits.isEmpty()) return
         val new = newExits(
             exits.map { ExitInfo(it.timestamp, it.reason, it.description) }, prefs.getLong(KEY_EXIT_SEEN, 0),
@@ -207,6 +209,9 @@ object CrashReports {
 
     /** Report file names that go, keeping the newest [KEEP]. */
     internal fun stale(names: List<String>): List<String> = names.sortedByDescending { timeOf(it) }.drop(KEEP)
+
+    /** The PDF service ends itself at its limits and a WebView has helpers of its own: Ordo stays open then. */
+    internal fun isOrdoItself(processName: String?, packageName: String) = processName == packageName
 
     internal data class ExitInfo(val timestamp: Long, val reason: Int, val description: String?)
 

@@ -45,4 +45,12 @@ class PdfRenderSizeTest {
         assertEquals(1528, pdfFitWidth(842, 595, 2340, 1080))
         assertEquals(1, pdfFitWidth(0, 0, 0, 0))
     }
+
+    @Test
+    fun aPageLikeAThreadHasNoSideThatTheGraphicsChipRefuses() {
+        for ((w, h) in listOf(1 to 1_000_000, 1_000_000 to 1, 1 to Int.MAX_VALUE, 5 to 80_000)) {
+            val (width, height) = pdfRenderSize(w, h, 1080)
+            assertTrue("$w x $h: $width x $height", width in 1..8192 && height in 1..8192 && width.toLong() * height <= PDF_MAX_PIXELS)
+        }
+    }
 }
