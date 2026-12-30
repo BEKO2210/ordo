@@ -64,7 +64,7 @@ object VolumeAccess {
         val directories = volumes.filter { !it.isPrimaryCompat && it.stateCompat == Environment.MEDIA_MOUNTED }
             .map { it.pathFileCompat }
         writable.keys.retainAll(directories.toSet())
-        directories.filter { it !in writable }.forEach { AsyncTask.THREAD_POOL_EXECUTOR.execute { isWritable(it) } }
+        directories.filterNot(writable::containsKey).forEach { AsyncTask.THREAD_POOL_EXECUTOR.execute { isWritable(it) } }
     }
 
     /** Not known yet on the main thread counts as no: then nothing promises a trash the volume may not have. */
