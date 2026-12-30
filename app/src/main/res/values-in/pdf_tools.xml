@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">Halaman</string>
+    <string name="pdf_tool_find">Cari</string>
+    <string name="pdf_tool_reading">Baca</string>
+    <string name="pdf_tool_single">Per halaman</string>
+    <string name="pdf_tool_continuous">Terus-menerus</string>
+    <string name="pdf_tool_fullscreen">Layar penuh</string>
+    <string name="pdf_tool_light">Terang</string>
+    <string name="pdf_tool_sort">Urutkan</string>
+    <string name="pdf_tool_icon">Ikon</string>
+    <string name="pdf_tool_colour">Warna</string>
+    <string name="pdf_tool_folder">Folder</string>
+    <string name="pdf_tool_start">Beranda PDF</string>
+    <string name="pdf_tool_open_with">Buka dengan</string>
+    <string name="pdf_tool_view">Tampilan</string>
+    <string name="pdf_tool_library">Koleksi</string>
+    <string name="pdf_tool_night">Malam</string>
+    <string name="pdf_tool_paper">Warna halaman</string>
+    <string name="pdf_tool_turn">Ganti halaman</string>
+</resources>

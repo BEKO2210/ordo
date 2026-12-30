@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">Página</string>
+    <string name="pdf_tool_find">Buscar</string>
+    <string name="pdf_tool_reading">Leitura</string>
+    <string name="pdf_tool_single">Página por página</string>
+    <string name="pdf_tool_continuous">Contínuo</string>
+    <string name="pdf_tool_fullscreen">Tela cheia</string>
+    <string name="pdf_tool_light">Claro</string>
+    <string name="pdf_tool_sort">Ordenar</string>
+    <string name="pdf_tool_icon">Ícone</string>
+    <string name="pdf_tool_colour">Cor</string>
+    <string name="pdf_tool_folder">Pasta</string>
+    <string name="pdf_tool_start">Início do PDF</string>
+    <string name="pdf_tool_open_with">Abrir com</string>
+    <string name="pdf_tool_view">Exibição</string>
+    <string name="pdf_tool_library">Biblioteca</string>
+    <string name="pdf_tool_night">Noite</string>
+    <string name="pdf_tool_paper">Cor da página</string>
+    <string name="pdf_tool_turn">Navegação</string>
+</resources>

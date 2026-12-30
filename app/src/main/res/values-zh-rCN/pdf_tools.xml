@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">页码</string>
+    <string name="pdf_tool_find">查找</string>
+    <string name="pdf_tool_reading">阅读</string>
+    <string name="pdf_tool_single">逐页</string>
+    <string name="pdf_tool_continuous">连续滚动</string>
+    <string name="pdf_tool_fullscreen">全屏</string>
+    <string name="pdf_tool_light">浅色</string>
+    <string name="pdf_tool_sort">排序</string>
+    <string name="pdf_tool_icon">图标</string>
+    <string name="pdf_tool_colour">颜色</string>
+    <string name="pdf_tool_folder">文件夹</string>
+    <string name="pdf_tool_start">PDF 首页</string>
+    <string name="pdf_tool_open_with">打开方式</string>
+    <string name="pdf_tool_view">视图</string>
+    <string name="pdf_tool_library">资料库</string>
+    <string name="pdf_tool_night">夜间</string>
+    <string name="pdf_tool_paper">页面颜色</string>
+    <string name="pdf_tool_turn">翻页方式</string>
+</resources>

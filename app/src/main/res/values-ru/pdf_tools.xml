@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">Стр.</string>
+    <string name="pdf_tool_find">Найти</string>
+    <string name="pdf_tool_reading">Чтение</string>
+    <string name="pdf_tool_single">По страницам</string>
+    <string name="pdf_tool_continuous">Непрерывно</string>
+    <string name="pdf_tool_fullscreen">Во весь экран</string>
+    <string name="pdf_tool_light">Светлый</string>
+    <string name="pdf_tool_sort">Порядок</string>
+    <string name="pdf_tool_icon">Значок</string>
+    <string name="pdf_tool_colour">Цвет</string>
+    <string name="pdf_tool_folder">Папка</string>
+    <string name="pdf_tool_start">Главная PDF</string>
+    <string name="pdf_tool_open_with">Открыть в</string>
+    <string name="pdf_tool_view">Вид</string>
+    <string name="pdf_tool_library">Библиотека</string>
+    <string name="pdf_tool_night">Ночь</string>
+    <string name="pdf_tool_paper">Цвет страниц</string>
+    <string name="pdf_tool_turn">Листание</string>
+</resources>

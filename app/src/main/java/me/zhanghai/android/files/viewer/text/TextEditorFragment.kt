@@ -242,7 +242,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
             if (Settings.isNewDesign) {
                 activity.findViewById<View>(R.id.pageBottomFade).isVisible = false
-                binding.toolbar.addOnLayoutChangeListener { toolbar, _, _, _, _, _, _, _, _ -> toolbar.post { showSaveButton() } }
             } else {
                 binding.toolbar.keepHeadline(pageMargin(activity), 20f, oneLine = true)
             }
@@ -1119,17 +1118,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             savesFromBar = unsaved
             menuBinding.saveItem.setShowAsAction(if (unsaved) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
         }
-        val button = binding.toolbar.findViewById<TextView>(R.id.action_save) ?: return
-        button.centreBarLabel()
-        val context = button.context
-        val changed = viewModel.isTextChanged.value && button.isEnabled
-        button.backgroundTintList =
-            if (changed) ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)) else null
-        button.setTextColor(
-            context.getColorByAttr(
-                if (changed) com.google.android.material.R.attr.colorOnPrimary else com.google.android.material.R.attr.colorOnSurface
-            )
-        )
     }
 
     private fun onReload() = settled {

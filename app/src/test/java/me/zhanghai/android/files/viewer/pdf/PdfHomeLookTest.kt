@@ -12,6 +12,8 @@ import android.widget.TextView
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
+import androidx.core.view.descendants
+import org.robolectric.shadows.ShadowDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import java.io.File
@@ -72,54 +74,6 @@ class PdfHomeLookTest : NewDesignScreens() {
         }
     }
 
-    private fun samplePage(i: Int, title: String): Bitmap {
-        val sheet = Bitmap.createBitmap(320, 448, Bitmap.Config.ARGB_8888)
-        Canvas(sheet).apply {
-            drawColor(Color.WHITE)
-            val accent = Color.parseColor(listOf("#186656", "#15366C", "#BC4D28", "#62449B", "#205979", "#B04065")[i % 6])
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
-            if (i == 1) {
-                drawColor(accent)
-                paint.color = Color.rgb(52, 94, 182)
-                drawCircle(210f, 354f, 179f, paint)
-                paint.color = Color.rgb(132, 205, 241)
-                drawCircle(312f, 272f, 94f, paint)
-                paint.color = Color.WHITE
-            } else {
-                drawRect(0f, 0f, 320f, 12f, paint)
-                drawRect(20f, 99f, 300f, 102f, paint)
-            }
-            paint.textSize = 14f
-            drawText("ORDO   /   2026", 20f, 42f, paint)
-            paint.textSize = 28f
-            paint.isFakeBoldText = true
-            drawText(title.substringBefore(" mit"), 20f, 81f, paint)
-            if (i == 1) return sheet
-            if (i % 3 == 2) {
-                paint.color = 0xffe6f4ea.toInt()
-                drawRect(20f, 128f, 300f, 400f, paint)
-                paint.color = accent
-                paint.strokeWidth = 6f
-                repeat(6) { drawLine(20f + it * 48, 128f, 44f + it * 48, 400f, paint) }
-                paint.color = 0xff70baea.toInt()
-                paint.strokeWidth = 24f
-                drawLine(20f, 340f, 300f, 190f, paint)
-            } else {
-                repeat(8) { line ->
-                    paint.color = if (line % 2 == 0) 0xffe6eaf0.toInt() else Color.WHITE
-                    drawRect(20f, 120f + line * 31, 300f, 151f + line * 31, paint)
-                    paint.color = accent
-                    drawRect(26f, 132f + line * 31, 64f, 139f + line * 31, paint)
-                    paint.color = 0xff778597.toInt()
-                    drawRect(82f, 132f + line * 31, 272f - (line * 17 % 88), 139f + line * 31, paint)
-                }
-                paint.color = accent
-                drawRect(181f, 388f, 300f, 401f, paint)
-            }
-        }
-        return sheet
-    }
-
     @After fun reset() {
         closeAll()
         PdfPreviews.clear()
@@ -171,13 +125,67 @@ class PdfHomeLookTest : NewDesignScreens() {
         }
     }
 
+    @Test fun libraryMenuAndAppearance() {
+        for (mode in listOf("night", "notnight")) {
+            RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$mode-xhdpi")
+            val activity = open()
+            activity.findViewById<View>(R.id.dismissOffer).performClick()
+            settle(activity)
+            assertTrue(activity.toolbar.menu.performIdentifierAction(R.id.pdf_more, 0))
+            settle(activity)
+            val dialog = ShadowDialog.getLatestDialog()
+            saveScreenshot(activity, "bibliothek-$mode", dialog.window)
+            val labels = (dialog.window!!.decorView as ViewGroup).descendants.filterIsInstance<TextView>().toList()
+            for (text in labels.filter { it.isShown && it.text.isNotEmpty() }) {
+                val rect = android.graphics.Rect()
+                assertTrue("${text.text} outside the sheet", text.getLocalVisibleRect(rect) && rect.height() == text.height)
+            }
+            val color = labels.first { it.text == activity.getString(R.string.pdf_tool_colour) }
+            generateSequence<View>(color) { it.parent as? View }.first { it.isClickable }.performClick()
+            val settings = launch<me.zhanghai.android.files.settings.SettingsActivity>(shadowOf(activity).nextStartedActivity)
+            settle(settings)
+            saveScreenshot(settings, "aussehen-$mode")
+            closeAll()
+        }
+    }
+
+    @Test fun selectingFromMoreKeepsTheNextTapInTheLibrary() {
+        RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers)
+        val activity = open()
+        activity.findViewById<View>(R.id.dismissOffer).performClick()
+        fun choose(name: Int) {
+            assertTrue(activity.toolbar.menu.performIdentifierAction(R.id.pdf_more, 0))
+            settle(activity)
+            val root = ShadowDialog.getLatestDialog().window!!.decorView as ViewGroup
+            val label = root.descendants.filterIsInstance<TextView>().first { it.text == activity.getString(name) }
+            generateSequence<View>(label) { it.parent as? View }.first { it.isClickable }.performClick()
+            settle(activity)
+        }
+        choose(R.string.select)
+        val book = activity.list.children.first { it.findViewById<TextView>(R.id.nameText) != null }
+        book.performClick()
+        settle(activity)
+        assertTrue(activity.findViewById<View>(R.id.selectionBar).isShown)
+        assertNull(shadowOf(activity).nextStartedActivity)
+        choose(R.string.select_all)
+        assertTrue(activity.title != activity.getString(R.string.trash_selected_format, 1))
+        activity.onBackPressedDispatcher.onBackPressed()
+        assertFalse(activity.findViewById<View>(R.id.selectionBar).isShown)
+    }
+
     @Test fun listAndGridHaveAChoiceOfTheirOwnAndNoPreviewDefaultsToList() {
         RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers)
         val activity = open()
         val manager = activity.list.layoutManager as androidx.recyclerview.widget.GridLayoutManager
         assertEquals(2, manager.spanCount)
         activity.findViewById<View>(R.id.dismissOffer).performClick()
-        assertTrue(activity.toolbar.menu.performIdentifierAction(R.id.pdf_view, 0))
+        assertTrue(activity.toolbar.menu.performIdentifierAction(R.id.pdf_more, 0))
+        settle(activity)
+        val dialog = ShadowDialog.getLatestDialog()
+        saveScreenshot(activity, "start-mehr", dialog.window)
+        val label = (dialog.window!!.decorView as ViewGroup).descendants.filterIsInstance<TextView>()
+            .first { it.text == activity.getString(R.string.file_list_action_view_list) }
+        generateSequence<View>(label) { it.parent as? View }.first { it.isClickable }.performClick()
         idleMainUntil {
             settleLayout(activity)
             manager.spanCount == 1 && activity.list.children.count { it.findViewById<View>(R.id.cover) != null } > 1
@@ -220,8 +228,11 @@ class PdfHomeLookTest : NewDesignScreens() {
         RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
         val activity = open()
         val menu = activity.toolbar.menu
-        assertTrue((0 until menu.size()).any { menu.getItem(it).hasSubMenu() })
-        assertEquals(activity.getString(R.string.text_open_ordo), menu.findItem(R.id.action_open_ordo).title)
+        assertTrue(menu.performIdentifierAction(R.id.pdf_more, 0))
+        val sheet = ShadowDialog.getLatestDialog()
+        assertTrue((sheet.window!!.decorView as ViewGroup).descendants.filterIsInstance<TextView>()
+            .any { it.text == activity.getString(R.string.text_open_ordo) })
+        sheet.dismiss()
         val offer = activity.findViewById<View>(R.id.iconOffer)
         assertTrue(offer.isShown)
         activity.findViewById<View>(R.id.dismissOffer).performClick()
@@ -281,4 +292,52 @@ class PdfHomeLookTest : NewDesignScreens() {
         assertEquals(activity.getString(R.string.text_open_ordo), activity.findViewById<TextView>(R.id.accessButton).text)
         saveScreenshot(activity, "pdf-leer")
     }
+}
+
+internal fun samplePage(i: Int, title: String): Bitmap {
+    val sheet = Bitmap.createBitmap(320, 448, Bitmap.Config.ARGB_8888)
+    Canvas(sheet).apply {
+        drawColor(Color.WHITE)
+        val accent = Color.parseColor(listOf("#186656", "#15366C", "#BC4D28", "#62449B", "#205979", "#B04065")[i % 6])
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
+        if (i == 1) {
+            drawColor(accent)
+            paint.color = Color.rgb(52, 94, 182)
+            drawCircle(210f, 354f, 179f, paint)
+            paint.color = Color.rgb(132, 205, 241)
+            drawCircle(312f, 272f, 94f, paint)
+            paint.color = Color.WHITE
+        } else {
+            drawRect(0f, 0f, 320f, 12f, paint)
+            drawRect(20f, 99f, 300f, 102f, paint)
+        }
+        paint.textSize = 14f
+        drawText("ORDO   /   2026", 20f, 42f, paint)
+        paint.textSize = 28f
+        paint.isFakeBoldText = true
+        drawText(title.substringBefore(" mit"), 20f, 81f, paint)
+        if (i == 1) return sheet
+        if (i % 3 == 2) {
+            paint.color = 0xffe6f4ea.toInt()
+            drawRect(20f, 128f, 300f, 400f, paint)
+            paint.color = accent
+            paint.strokeWidth = 6f
+            repeat(6) { drawLine(20f + it * 48, 128f, 44f + it * 48, 400f, paint) }
+            paint.color = 0xff70baea.toInt()
+            paint.strokeWidth = 24f
+            drawLine(20f, 340f, 300f, 190f, paint)
+        } else {
+            repeat(8) { line ->
+                paint.color = if (line % 2 == 0) 0xffe6eaf0.toInt() else Color.WHITE
+                drawRect(20f, 120f + line * 31, 300f, 151f + line * 31, paint)
+                paint.color = accent
+                drawRect(26f, 132f + line * 31, 64f, 139f + line * 31, paint)
+                paint.color = 0xff778597.toInt()
+                drawRect(82f, 132f + line * 31, 272f - (line * 17 % 88), 139f + line * 31, paint)
+            }
+            paint.color = accent
+            drawRect(181f, 388f, 300f, 401f, paint)
+        }
+    }
+    return sheet
 }

@@ -61,6 +61,15 @@ import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.gallery.GalleryStorageAccess
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
+import android.widget.LinearLayout
+import android.widget.ImageView
+import me.zhanghai.android.files.design.LibrarySheet
+import me.zhanghai.android.files.design.roundLauncherIcon
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.launcher.LauncherIcons
+import me.zhanghai.android.files.viewer.pdf.PdfChoice
+import me.zhanghai.android.files.viewer.pdf.PdfExample
+import me.zhanghai.android.files.viewer.pdf.pdfChoice
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.SettingsActivity
@@ -93,6 +102,7 @@ internal class PdfHomeState : ViewModel() {
     var folder: String? = null
     var query = ""
     var sort = FileSortOptions(FileSortOptions.By.LAST_MODIFIED, FileSortOptions.Order.DESCENDING, false)
+    var selecting = false
     val selected = linkedSetOf<String>()
     var transfer: Pair<Boolean, List<Path>>? = null
     var vaultMove = emptyList<Path>()
@@ -114,8 +124,6 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     private var loadJob: Job? = null
     private var showJob: Job? = null
     private var search: MenuItem? = null
-    private var selectAll: MenuItem? = null
-    private var switchView: MenuItem? = null
     private val target = registerForActivityResult(FileListActivity.OpenDirectoryContract()) { folder ->
         val (copy, paths) = state.transfer ?: return@registerForActivityResult
         state.transfer = null
@@ -128,7 +136,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             when {
-                state.selected.isNotEmpty() -> clearSelection()
+                state.selecting || state.selected.isNotEmpty() -> clearSelection()
                 search?.isActionViewExpanded == true -> search?.collapseActionView()
                 else -> openFolder(null)
             }
@@ -249,8 +257,6 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
             val layout = binding.recyclerView.layoutManager as GridLayoutManager
             val width = resources.configuration.screenWidthDp
             layout.spanCount = if (!adapter.grid) 1 else (width / 180).coerceIn(2, 6)
-            switchView?.isVisible = rows.any { it is PdfRow.Book }
-            switchView?.setTitle(if (adapter.grid) R.string.file_list_action_view_list else R.string.file_list_action_view_grid)
             adapter.rows = rows
             updateSelection()
             if (fromTop) binding.recyclerView.scrollToPosition(0)
@@ -259,11 +265,13 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
 
     private fun openFolder(folder: String?) {
         state.folder = folder
+        state.selecting = false
         state.selected.clear()
         show(fromTop = true)
     }
 
     private fun open(file: PdfFile) {
+        if (state.selecting) return toggle(file)
         val path = Paths.get(file.path)
         checked(listOf(path)) {
             startActivitySafe(path.createOpenIntent(MimeType.PDF).apply {
@@ -283,12 +291,11 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.pdf_home, menu)
         menu.findItem(R.id.action_home)?.isVisible = false
-        selectAll = menu.findItem(R.id.action_select_all)
-        switchView = menu.findItem(R.id.pdf_view)
         val item = menu.findItem(R.id.action_search)
         search = item
         bindDocumentSearch(item, getString(R.string.pdf_search), { state.query }, { back.isEnabled = true }) {
             state.query = it
+            state.selecting = false
             state.selected.clear()
             binding.root.post { if (view != null) show(fromTop = true) }
         }
@@ -298,19 +305,59 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     @Deprecated("Deprecated in Java")
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
         android.R.id.home -> { back.handleOnBackPressed(); true }
-        R.id.pdf_view -> {
-            defaultSharedPreferences.edit().putString(getString(R.string.pref_key_pdf_view), if (adapter.grid) "list" else "grid").apply()
-            show(fromTop = true)
-            true
-        }
-        R.id.action_select_all -> {
-            adapter.rows.filterIsInstance<PdfRow.Book>().mapTo(state.selected) { it.pdf.path }
-            updateSelection()
-            true
-        }
-        R.id.action_open_ordo -> { goHome(requireActivity()); true }
-        R.id.action_settings -> { startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF)); true }
+        R.id.pdf_more -> { showLibrary(); true }
         else -> @Suppress("DEPRECATION") super.onOptionsItemSelected(item)
+    }
+
+    private fun showLibrary() {
+        val activity = requireActivity()
+        val sheet = LibrarySheet(activity)
+        val grid = PdfPreviews.viewMode == "grid"
+        val picking = state.selecting || state.selected.isNotEmpty()
+        sheet.group(R.string.pdf_tool_library, R.drawable.pdf_app_icon_24dp, buildList {
+            if (adapter.rows.any { it is PdfRow.Book }) {
+                add(Action(if (picking) R.string.select_all else R.string.select, R.drawable.select_all_line_icon_24dp) {
+                    if (picking) adapter.rows.filterIsInstance<PdfRow.Book>().mapTo(state.selected) { it.pdf.path }
+                    state.selecting = true
+                    updateSelection()
+                })
+            }
+            add(Action(R.string.pdf_tool_sort, R.drawable.sort_icon_control_normal_24dp) {
+                showDocumentSort(binding.toolbar, state.sort, includeType = false) { state.sort = it; show() }
+            })
+        }) {
+            pdfChoice(activity, PdfChoice.VIEW, grid) {
+                defaultSharedPreferences.edit().putString(getString(R.string.pref_key_pdf_view), if (it) "grid" else "list").apply()
+                show(fromTop = true)
+            }
+        }
+        sheet.group(R.string.settings_section_appearance, R.drawable.palette_line_icon_24dp) {
+            val sample = PdfExample(activity, PdfChoice.VIEW, grid).apply {
+                layoutParams = LinearLayout.LayoutParams(activity.dpToDimensionPixelSize(100), activity.dpToDimensionPixelSize(62))
+            }
+            row(R.string.pdf_tool_colour, R.drawable.palette_line_icon_24dp, sample) {
+                startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF, getString(R.string.pref_key_pdf_accent)))
+            }
+            val prefix = BuiltInApp.PDF.aliasPrefix!!
+            val sign = ImageView(activity).apply {
+                val side = activity.dpToDimensionPixelSize(42)
+                layoutParams = LinearLayout.LayoutParams(side, side).apply {
+                    marginEnd = activity.dpToDimensionPixelSize(29)
+                }
+                roundLauncherIcon()
+                setImageDrawable(LauncherIcons.icon(activity, prefix, LauncherIcons.chosenColor(activity, prefix)))
+            }
+            row(R.string.pdf_tool_icon, R.drawable.apps_icon_white_24dp, sign) {
+                startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_LAUNCHER_ICONS, "launcher_pdf"))
+            }
+        }
+        sheet.group(R.string.launcher_pdf_label, R.drawable.pdf_app_icon_24dp, listOf(
+            Action(R.string.settings_title, R.drawable.settings_line_icon_24dp) {
+                startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF))
+            },
+            Action(R.string.text_open_ordo, R.mipmap.launcher_icon) { goHome(activity) }
+        ))
+        sheet.show()
     }
 
     private fun toggle(pdf: PdfFile) {
@@ -319,6 +366,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     }
 
     private fun clearSelection() {
+        state.selecting = false
         state.selected.clear()
         updateSelection()
     }
@@ -328,15 +376,15 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         val activity = requireActivity() as AppCompatActivity
         activity.title = when {
             count > 0 -> getString(R.string.trash_selected_format, count)
+            state.selecting -> getString(R.string.select)
             state.folder != null -> File(state.folder!!).name
             else -> getString(R.string.launcher_pdf_label)
         }
         bar.isVisible = count > 0
         fitBottomBar()
-        activity.supportActionBar?.setDisplayHomeAsUpEnabled(count > 0 || state.folder != null)
-        back.isEnabled = count > 0 || state.folder != null || search?.isActionViewExpanded == true
-        search?.let { it.isVisible = count == 0 || it.isActionViewExpanded }
-        selectAll?.isVisible = adapter.rows.any { it is PdfRow.Book }
+        activity.supportActionBar?.setDisplayHomeAsUpEnabled(count > 0 || state.selecting || state.folder != null)
+        back.isEnabled = count > 0 || state.selecting || state.folder != null || search?.isActionViewExpanded == true
+        search?.let { it.isVisible = count == 0 && !state.selecting || it.isActionViewExpanded }
         adapter.notifyDataSetChanged()
     }
 

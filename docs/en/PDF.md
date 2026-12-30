@@ -8,15 +8,19 @@ Ordo PDF uses Android’s file index. It leaves out hidden files, trash and the 
 
 A separate isolated service draws first-page previews. Ordo caches them only in memory and clears the cache under memory pressure. Oversized, locked and damaged PDFs keep the PDF icon. Previews start off on devices Android classifies as low on RAM.
 
-In Ordo PDF settings you can control previews and history and choose a colour for the library and reader. Choose the Ordo colour to follow the file manager. Turning history off clears saved reading positions too. In the reader, Home opens Ordo PDF and Open Ordo takes you to the file manager.
+On the home screen, More groups tools under Library, Appearance and Ordo PDF. Select files, sort them or switch between list and grid. Appearance shows the home screen in the selected colour and the current app icon.
+
+In Ordo PDF settings you can control previews and history and choose a colour for the library and reader. Choose the Ordo colour to follow the file manager. Turning history off clears saved reading positions too. In the reader, PDF home opens Ordo PDF and Open Ordo takes you to the file manager.
 
 ## Reading
 
-The title bar shows the file name above the page numbers. Long names are shortened with an ellipsis. All open PDF windows follow the file when you rename or move it in Ordo. Moving it into the vault closes those windows.
+The new reader places Back, the file name and the page count on one line. Long names keep their ending. TalkBack reads the full name. In the classic design the page count sits below the name. All open PDF windows follow the file when you rename or move it in Ordo. Moving it into the vault closes those windows.
 
 Ordo ships PDFium for this, the PDF engine of Chrome, without JavaScript. Pages look the same on every Android version. Ordo draws pages in a separate process. Ordo measures memory use when this process starts. Pages drawn with more pixels can use more memory above that starting point, up to a fixed limit. If Ordo cannot set up the safeguards on your device, the document stays closed. An interruption may mean the file needed too much memory or time. If only one page fails, you can still turn to another page. Damaged PDFs show a message. If a PDF is password-protected, Ordo asks for the password and does not save it.
 
-Tap the page to hide the bar; tap again or go back to bring it back. Press and hold a word to select text, and move the handles to change the selection within the page. Then copy it. Scanned pages without text say so. In the menu you can switch to continuous scrolling and open the contents, if the PDF has any. When you zoom in, the visible part is redrawn sharply, even on large plans. Links in the PDF lead to their page and back; before opening a web or email address, Ordo shows you where it leads and asks. “Find” shows how often a word occurs and jumps forward and back. Upper and lower case and accents make no difference.
+The bottom bar in the new design offers Page, Find, Dark and More. Page lets you jump to a page or open the contents if available. A line under Dark marks dark pages. Moving forward hides the bar. Scroll back or tap the page to restore it. With TalkBack or a keyboard it stays visible as you read. More offers reading modes, page colours and full screen. You can also pin and share public local PDFs there. Tap the page or go back to leave full screen.
+
+Press and hold a word to select text, and move the handles to change the selection within the page. Then copy it. Scanned pages without text say so. When you zoom in, the visible part is redrawn sharply, even on large plans. Links in the PDF lead to their page and back; before opening a web or email address, Ordo shows you where it leads and asks. “Find” shows how often a word occurs and jumps forward and back. Upper and lower case and accents make no difference.
 
 If a page fails to load, tap “Retry” on that page. For documents longer than 65,000 pages, Ordo shows a notice and opens only the first 65,000. Search covers those pages. You can turn pages while Ordo searches. When you rotate the screen, the search resumes from the current match. If the drawing service repeatedly becomes unavailable, search stops and keeps the matches found so far.
 

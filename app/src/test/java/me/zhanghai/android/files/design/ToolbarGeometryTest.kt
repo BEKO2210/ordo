@@ -79,6 +79,7 @@ import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.viewer.audio.MusicLauncherScreenTest.FakeMediaStore
 import me.zhanghai.android.files.viewer.audio.MusicTagEditorActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfToolbar
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
@@ -183,11 +184,18 @@ class ToolbarGeometryTest : NewDesignScreens() {
             screen<PdfViewerActivity> {
                 val bar = findViewById<Toolbar>(R.id.toolbar)
                 bar.title = "Rechnung.pdf"
-                bar.subtitle = getString(R.string.pdf_viewer_page_format, 1, 8)
-                // No PDF renderer in this test. Expose the actions as after loading a local PDF,
-                // including any further labelled buttons in the same row.
-                bar.descendants.filterIsInstance<MaterialButton>().forEach { it.isVisible = true }
-                bar.menu.findItem(R.id.action_show_in_folder).isVisible = true
+                val page = getString(R.string.pdf_viewer_page_format, 1, 8)
+                // No renderer here. Reproduce the loaded viewer, including the detached tool strip.
+                if (Settings.isNewDesign) {
+                    (bar as PdfToolbar).page("1/8", page)
+                    val tools = findViewById<ViewGroup>(R.id.pdfTools)
+                    (tools.parent as View).isVisible = true
+                    tools.children.forEach { it.isVisible = true }
+                } else {
+                    bar.subtitle = page
+                    bar.descendants.filterIsInstance<MaterialButton>().forEach { it.isVisible = true }
+                }
+                for (i in 0 until bar.menu.size()) bar.menu.getItem(i).apply { isVisible = itemId == R.id.pdf_more }
             }
             screen<AboutActivity>()
             screen<AnalysisActivity>(AnalysisActivity.createIntent(app, root.path))
@@ -372,6 +380,9 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 check(bar.findViewById<View>(R.id.action_save)?.isShown == true)
                 measure("$name/withSave", bar)
             }
+            if (activity is PdfViewerActivity && Settings.isNewDesign) {
+                measure("$name/tools", activity.findViewById(R.id.pdfTools))
+            }
             if (activity is TextEditorActivity || activity is PdfViewerActivity) {
                 activity.findViewById<View>(R.id.findBar)?.let {
                     activity.findViewById<View>(R.id.pagePane)?.isVisible = true
@@ -469,7 +480,8 @@ class ToolbarGeometryTest : NewDesignScreens() {
             "FileListSelection/overlayToolbar" -> if (modern) listOf("action_select_all") else emptyList()
             "FileListSelection/selectionBar" -> listOf("selectionMoveButton", "selectionCopyButton",
                 "selectionShareButton", "selectionMoreButton", "selectionDeleteButton")
-            "PdfViewer/toolbar" -> listOf("darkButton", "searchButton")
+            "PdfViewer/toolbar" -> if (modern) emptyList() else listOf("darkButton", "searchButton", "pdf_more")
+            "PdfViewer/tools" -> listOf("pdfPageButton", "searchButton", "darkButton", "pdfMoreButton")
             "PdfViewer/find", "TextEditor/find" -> listOf("findPreviousButton", "findNextButton", "findCloseButton")
             "Apps/toolbar", "Settings/toolbar", "TextLauncher/toolbar" -> listOf("action_search")
             "TextEditor/toolbar" -> if (modern) emptyList() else listOf("action_save")
@@ -538,8 +550,7 @@ class ToolbarGeometryTest : NewDesignScreens() {
             if (!direct.remove(expected)) issues += "$expected missing from bar"
         }
         if (name == "PdfViewer/toolbar") {
-            check(actions.any { it.id == R.id.darkButton } && actions.any { it.isOverflow() } &&
-                actions.any { it is ImageButton && it.parent == bar })
+            check(actions.any { it is ImageButton && it.parent == bar })
         }
         for (view in actions) {
             val pos = IntArray(2).also(view::getLocationInWindow)
@@ -566,7 +577,8 @@ class ToolbarGeometryTest : NewDesignScreens() {
             if (minOf(visible.width(), visible.height()) < (48 * d).toInt()) issues += "${view.label} small"
             bounds.offset(pos[0] - origin[0], pos[1] - origin[1])
             val y = bounds.exactCenterY() / d
-            centresPx += bounds.exactCenterY()
+            // Stacked labels share a baseline. The three dots of More have less ink than a full page.
+            centresPx += if (name == "PdfViewer/tools") (pos[1] + view.baseline).toFloat() else bounds.exactCenterY()
             val x = (bounds.exactCenterX() + if (bar.id == R.id.searchCard) bar.left else 0) / d
             log += "${view.label}@$x,$y ${view.width / d}x${view.height / d}"
             if (view is ImageButton && bar is Toolbar && view.parent == bar ||

@@ -66,6 +66,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
+import me.zhanghai.android.files.viewer.pdf.PdfChoice
 import me.zhanghai.android.files.viewer.pdf.PdfPreviews
 import me.zhanghai.android.files.viewer.pdf.PdfShelf
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
@@ -108,6 +109,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
         if (section == SettingsActivity.SECTION_PICTURES) bindHiddenAlbums()
         if (section == SettingsActivity.SECTION_PDF) {
+            val preview = preferenceScreen.findPreference<AppAccentPreference>(getString(R.string.pref_key_pdf_accent))
             val mode = preferenceScreen.findPreference<androidx.preference.ListPreference>(getString(R.string.pref_key_pdf_view))
             // Showing the default must not turn it into an explicit choice.
             mode?.apply {
@@ -115,6 +117,8 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                 value = PdfPreviews.viewMode
                 setOnPreferenceChangeListener { _, choice ->
                     defaultSharedPreferences.edit().putString(key, choice as String).apply()
+                    preview?.updatePdfGrid(choice == "grid")
+                    PdfShelf.changed()
                     true
                 }
             }
@@ -123,6 +127,7 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                 setOnPreferenceChangeListener { _, enabled ->
                     if (mode != null && !defaultSharedPreferences.contains(mode.key)) {
                         mode.value = if (enabled == true) "grid" else "list"
+                        preview?.updatePdfGrid(mode.value == "grid")
                     }
                     PdfPreviews.clear()
                     PdfShelf.changed()
@@ -134,6 +139,21 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
                     if (remembers == false) PdfShelf(requireContext()).clearHistory()
                     true
                 }
+            for ((key, choice, option) in listOf(
+                Triple(R.string.pref_key_pdf_dark_pages, PdfChoice.PAPER, Settings.PDF_DARK_PAGES),
+                Triple(R.string.pref_key_pdf_continuous, PdfChoice.READING, Settings.PDF_CONTINUOUS)
+            )) {
+                preferenceScreen.findPreference<Preference>(getString(key))?.apply {
+                    setSummary(choice.label(option.valueCompat))
+                    setOnPreferenceClickListener {
+                        choice.show(requireActivity(), option.valueCompat) { enabled ->
+                            option.putValue(enabled)
+                            setSummary(choice.label(enabled))
+                        }
+                        true
+                    }
+                }
+            }
             preferenceScreen.findPreference<Preference>("pdf_icon_colors")?.setOnPreferenceClickListener {
                 startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_LAUNCHER_ICONS, "launcher_pdf"))
                 true
@@ -265,7 +285,12 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     }
 
     override fun onDisplayPreferenceDialog(preference: Preference) {
-        if (preference is androidx.preference.ListPreference &&
+        if (preference is androidx.preference.ListPreference && preference.key == getString(R.string.pref_key_pdf_view)) {
+            PdfChoice.VIEW.show(requireActivity(), preference.value == "grid") {
+                val value = if (it) "grid" else "list"
+                if (preference.callChangeListener(value)) preference.value = value
+            }
+        } else if (preference is androidx.preference.ListPreference &&
             preference.key == getString(R.string.pref_key_video_upscaler)) {
             showUpscalerSheet(preference)
         } else if (preference is VisualListPreference) {
