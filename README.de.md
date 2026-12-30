@@ -12,10 +12,10 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.5.0" src="https://img.shields.io/badge/Version-1.5.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.5.1" src="https://img.shields.io/badge/Version-1.5.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5.225 Tests" src="https://img.shields.io/badge/Tests-5.225-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5.235 Tests" src="https://img.shields.io/badge/Tests-5.235-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="Keine Werbung, kein Tracking" src="https://img.shields.io/badge/Werbung%20%26%20Tracking-keine-2563EB">
   <img alt="KI auf dem Gerät" src="https://img.shields.io/badge/KI-auf%20dem%20Ger%C3%A4t-0E7490">
@@ -27,14 +27,9 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/neu.html">Was ist neu</a> · <a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
 
 <!-- AUTO:new -->
-> **Neu in 1.5.0**
-> - Neu: Ordo Text, eine eigene App für Notizen, Listen und Code. Nicht gespeicherter Text bleibt erhalten, auch nach einem Absturz
-> - Verweise: kleine Dateien, die einen anderen Ordner oder eine Datei öffnen
-> - KI-Befehle wählen genauer aus und fragen bei unklaren Ordnern nach
-> - Einmal zurückwischen führt aus jeder Kategorie zur Startseite
-> - Server und Speicher direkt in der Liste entfernen
-> - SD-Karten auf Android 7 bis 10 ohne Root
-> - Neues Bild für das Tempo
+> **Neu in 1.5.1**
+> - KI-Befehle gehen jetzt auch auf Handys mit 8 GB Arbeitsspeicher, mit einem kleineren Modell, das Ordo selbst nachtrainiert hat. Es ist schneller und braucht halb so viel Platz
+> - Vor jedem Download sagt Ordo, wie viel Arbeitsspeicher eine Funktion braucht und wie viel dein Handy hat
 >
 > [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
 <!-- /AUTO:new -->
@@ -47,7 +42,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.5.0 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.5.1 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
@@ -61,7 +56,7 @@ Ein Dateimanager darf nie eine Datei verlieren. Ein großer Teil unserer Tests p
 
 | | |
 |---:|---|
-| **5.225** | automatische Tests. [GitHub führt sie aus](https://github.com/BEKO2210/ordo/actions), bei jeder Änderung an der App |
+| **5.235** | automatische Tests. [GitHub führt sie aus](https://github.com/BEKO2210/ordo/actions), bei jeder Änderung an der App |
 | **115** | Testskripte, die Ordo wie ein Mensch bedienen: tippen, wischen, kopieren, abbrechen, drehen |
 | **3** | echte Geräte in unserer eigenen Testrunde: Galaxy A15, Galaxy S21 und Galaxy Tab S9 |
 | **3** | Arten echter Server für die Netzwerktests: SFTP, SMB und WebDAV |
@@ -230,7 +225,7 @@ Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zei
 - Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
 - Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
 - Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-- Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 10 GB RAM (Handys mit 12 GB), einen einmaligen Download von rund 2,6 GB über WLAN und rund 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
+- Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 8 GB RAM, einen einmaligen Download von 1,2 bis 2,6 GB über WLAN und rund 3 bis 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
 
 **Dateien schützen**
 
@@ -277,11 +272,11 @@ Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.
 
 | KI-Befehle einrichten | Voraussetzung |
 | --- | --- |
-| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0 |
-| Download | rund 2,6 GB bei der Einrichtung; feste Modellrevision und SHA-256-Prüfung |
-| Gerät | 64-Bit-Arm mit Armv8.2-Dot-Product-Unterstützung; mindestens 10,0 GB RAM |
-| Platz bei der Einrichtung | rund 5,7 GB für Download, geprüfte private Kopie und Reserve |
-| Nach der Einrichtung | Modell plus Reserve: rund 3,1 GB freier Speicher als Platzbedarf; der vorübergehende Download wird entfernt |
+| Modell | Qwen3.5-4B, 4 Bit (Q4_0), Apache-2.0; auf Handys mit weniger als 10 GB RAM Qwen3.5-2B mit Ordos eigenem Training, Apache-2.0 |
+| Download | rund 2,6 GB, beim kleineren Modell rund 1,2 GB, bei der Einrichtung; feste Modellrevision und SHA-256-Prüfung |
+| Gerät | 64-Bit-Arm mit Armv8.2-Dot-Product-Unterstützung; mindestens 8 GB RAM, wie auf der Verpackung |
+| Platz bei der Einrichtung | rund 5,7 GB (kleineres Modell: 3,0 GB) für Download, geprüfte private Kopie und Reserve |
+| Nach der Einrichtung | Modell plus Reserve: rund 3,1 GB freier Speicher als Platzbedarf (kleineres Modell: 1,7 GB); der vorübergehende Download wird entfernt |
 | Tempo | **Turbo**, **Ausgewogen** oder **Sanft** unter Einstellungen › KI-Assistent |
 
 KI-Befehle sind optional und funktionieren nach der Einrichtung offline. Du kannst das Modell im KI-Blatt wieder entfernen. [Befehle, Voraussetzungen und Tests im Detail](docs/KI-BEFEHLE.md).
@@ -330,7 +325,7 @@ Die APKs liegen unter `app/build/outputs/apk/`. `versionName` und der Standard-`
 <summary>Generiertes Testverzeichnis</summary>
 
 <!-- AUTO:tests -->
-Gerätetests: 115 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 97 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit-Tests: 5225 Tests in 739 Testklassen in `app/src/test`.
+Gerätetests: 115 Skripte in [`e2e/`](e2e/README.md), gestartet mit `e2e/run.sh`: 18 nur lesend (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) und 97 weitere mit `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit-Tests: 5235 Tests in 740 Testklassen in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

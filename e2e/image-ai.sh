@@ -294,10 +294,12 @@ check_or_abort "$SUBJECT_MODEL downloads and passes its check" download "$SUBJEC
 a logcat -c; pss_start subject; t=$(now)
 check_or_abort "the subject is found (Save cut-out turns on)" eventually 300 cutout_ready
 run=$(since "$t"); shot subject; t=$(now)
+said_why() { ui texts | grep -qE "dafür braucht es mindestens|but this needs at least"; }
 if [ "$SUBJECT_MODEL" = u2netp.onnx ]; then
     # The new design says it in the menu of the step.
     [ -z "$NEW" ] || { ui tap "Hintergrund entfernen: Weitere Optionen|Remove background: More options" >/dev/null; sleep 0.7; }
-    check "the hint names the quick model" ui has "Dieses Gerät nutzt das schnelle Modell. Feinere Kanten brauchen ein Gerät mit 6 GB Arbeitsspeicher.|This device uses the quick model. Finer edges need a device with 6 GB of memory."
+    [ -z "$NEW" ] || { ui tap "Beste Qualität|Best quality" >/dev/null; sleep 0.7; }
+    check "the hint names the quick version" said_why
     [ -z "$NEW" ] || back 0.7
 fi
 ui tap "$SAVE" >/dev/null
@@ -321,7 +323,9 @@ erase_with() {
     verify "$2: only the stroke's area changed, the ball is gone" erase "$2"
 }
 erase_with migan-512.onnx a-entfernt.jpg
-QUALITY="Beste Qualität|Best quality|Beste Qualität (dauert länger)|Best quality (takes longer)"
+QUALITY="Beste Qualität|Best quality"
+# Too little memory for it: the same short name in the new design's menu, and a tap says why.
+[ -z "$NEW" ] || QUALITY="Beste Qualität (dauert länger)|Best quality (takes longer)"
 # In the new design it is an entry of the step's own menu.
 quality_menu() { [ -z "$NEW" ] || { ui tap "Objekt entfernen: Weitere Optionen|Remove object: More options" >/dev/null; sleep 0.7; }; }
 [ -z "$NEW" ] || chip "Objekt entfernen|Remove object"
@@ -333,7 +337,8 @@ if ui has "$QUALITY"; then
     [ -z "$NEW" ] || back 0.7
     erase_with lama-512.onnx a-entfernt-2.jpg
 else
-    check "without Best quality its hint says why" ui has "Beste Qualität braucht ein Gerät mit 8 GB Arbeitsspeicher.|Best quality needs a device with 8 GB of memory."
+    [ -z "$NEW" ] || { ui tap "Beste Qualität|Best quality" >/dev/null; sleep 0.7; }
+    check "without Best quality its hint says why" said_why
     [ -z "$NEW" ] || back 0.7
     echo "SKIP eraser Best quality (LaMa): not offered below 8 GB"
 fi

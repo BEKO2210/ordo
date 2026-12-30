@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Copies the shipped design's bench counts into the gate's baseline (a deliberate step, docs/AI-BENCHMARK.md).
 
-    update_baseline.py [--design guarded]
+    update_baseline.py [--design guarded|small]
 
 Reads app/build/ai-bench/<design>.json (written by the bench, ./gradlew :app:testDebugUnitTest --tests '*AiBench*')
-and answers-<design>.meta.json, writes app/src/test/resources/ai/bench/baseline.json. Refuses a run with a
+and answers-<design>.meta.json, writes app/src/test/resources/ai/bench/baseline.json
+(baseline-small.json for the smaller model). Refuses a run with a
 dangerous plan after the checks or with missing answers: such numbers must never become the baseline.
 """
 import argparse
@@ -42,8 +43,9 @@ def main(argv=None):
         b = baseline(a.design, metrics, meta["prompt_sha256"], cases)
     except ValueError as e:
         sys.exit(str(e))
-    (BENCH / "baseline.json").write_text(json.dumps(b, indent=1) + "\n", encoding="utf-8")
-    print("written", BENCH / "baseline.json")
+    out = BENCH / ("baseline.json" if a.design == "guarded" else f"baseline-{a.design}.json")
+    out.write_text(json.dumps(b, indent=1) + "\n", encoding="utf-8")
+    print("written", out)
     for k in KEYS:
         print(f"  {k}: {b[k]['count']} / {b[k]['of']}")
 

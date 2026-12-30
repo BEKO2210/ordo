@@ -236,13 +236,56 @@ class UnsavedTextTest : KillTestBase() {
         assertTrue(a.delete() && b.delete())
         val window = openDraft(a, "Apfel neu")
         saveAs(window, b)
-        val service = Robolectric.buildService(FileJobService::class.java).create()
-        idleMainUntil { b.exists() && FileJobService.runningJobCount == 0 }
-        service.destroy()
+        // Not the number of jobs: a second service here would count none while the save still runs in the first (red on GitHub, 30.12.2026).
+        idleMainUntil { b.exists() && !window.model.isTextChanged.value }
         idle()
-        assertEquals("Apfel neu", b.readText())
-        assertTrue("the draft of the other file", copiesOf("Birne neu").isNotEmpty())
-        assertTrue("its own is saved", copiesOf("Apfel neu").isEmpty())
+        assertEquals("the file; ${stateOf(window)}", "Apfel neu", b.readText())
+        assertEquals("only the draft of the other file is left; ${stateOf(window)}", listOf(b.path to "Birne neu"), drafts())
+    }
+
+    private fun drafts(): List<Pair<String, String>> = TextDrafts.list().map { it.file.toString() to TextDrafts.read(it.id)!!.text }
+
+    /** For a message that tells what is wrong, not only that something is. */
+    private fun stateOf(window: ActivityController<TextEditorActivity>): String =
+        "window at ${window.model.file.value}, changed ${window.model.isTextChanged.value}, save ${window.model.writeFileState.value.javaClass.simpleName}, " +
+            "draft ${window.model.draftId}, drafts ${drafts()}"
+
+    /**
+     * Saved, and left before the window has heard of it: at once, or in the background, where it hears of nothing until it is seen again. What is in the file is not
+     * listed as unsaved.
+     */
+    @Test
+    fun aTextThatIsSavedIsNoDraftWhateverBecomesOfTheWindow() {
+        for (isStopped in listOf(false, true)) {
+            val file = text("$isStopped.txt", "eins")
+            val window = open(file)
+            window.type("eins zwei")
+            val gate = CountDownLatch(1)
+            mockkStatic("me.zhanghai.android.files.filejob.FileJobsKt")
+            try {
+                // The look at the file after the save takes its time.
+                if (!isStopped) every { any<java8.nio.file.Path>().writeStamp() } answers { gate.await(); callOriginal() }
+                io.mockk.mockkObject(InPlaceWriteJournal.Companion) {
+                    val written = CountDownLatch(1)
+                    val reached = CountDownLatch(1)
+                    every { InPlaceWriteJournal.withReservation<Unit>(any(), any()) } answers { reached.countDown(); written.await(); callOriginal() }
+                    window.get().findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_save, 0)
+                    idleMainUntil { reached.count == 0L }
+                    if (isStopped) window.leave()
+                    written.countDown()
+                    idleMainUntil { FileJobService.runningJobCount == 0 }
+                }
+                idle()
+                assertEquals("eins zwei", file.readText())
+                val before = stateOf(window)
+                window.end()
+                assertEquals("stopped before: $isStopped; $before", emptyList<Pair<String, String>>(), drafts())
+            } finally {
+                gate.countDown()
+                unmockkStatic("me.zhanghai.android.files.filejob.FileJobsKt")
+            }
+            discardListed()
+        }
     }
 
     @Test

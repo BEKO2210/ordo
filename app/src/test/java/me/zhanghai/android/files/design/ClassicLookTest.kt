@@ -100,7 +100,8 @@ class ClassicLookTest : NewDesignScreens() {
     @Test
     fun assistant() {
         File(root, "Download/Rechnung.pdf").writeText("x")
-        onEach(Look.LIGHT, Look.DARK) { look ->
+        reportMemory(3_700_000_000L)
+        onEach(Look.LIGHT, Look.DARK, Look.PHONE_320, Look.LARGE, Look.LANDSCAPE) { look ->
             val activity = launch<AboutActivity>()
             CommandSheetFragment().show(activity.supportFragmentManager, "setup")
             idleMainUntil { latest().findViewById<TextView>(R.id.checkRam)?.text?.isNotEmpty() == true }

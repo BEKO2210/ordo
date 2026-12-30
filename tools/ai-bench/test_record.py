@@ -34,6 +34,11 @@ class ExtractTest(unittest.TestCase):
         self.assertTrue(grammar.startswith("root ::="))
         self.assertIn('"Hörbücher"', system)
 
+    def test_small_reads_the_short_prompt_and_guardeds_grammar(self):
+        system, grammar = record.small()
+        self.assertTrue(system.startswith("You are Ordo's command reader."))
+        self.assertEqual(grammar, record.guarded()[1])
+
     def test_missing_prompt_fails_loudly(self):
         with self.assertRaisesRegex(ValueError, "GRAMMAR_TODAY"):
             record.today("nothing here")

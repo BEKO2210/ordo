@@ -15,7 +15,6 @@ import java.security.MessageDigest
  * baseline is a deliberate step (tools/ai-bench/update_baseline.py).
  */
 internal object AiBenchGate {
-    private const val RERECORD = "re-record with tools/ai-bench/record.sh guarded"
     private const val UPDATE = "check the new numbers, then run tools/ai-bench/update_baseline.py"
 
     /** sha256 of system + NUL + grammar, as tools/ai-bench/record.py writes it to answers-<design>.meta.json. */
@@ -38,17 +37,18 @@ internal object AiBenchGate {
     fun check(name: String, m: JSONObject, base: JSONObject, promptHash: String, answersHash: String?,
         casesHash: String = casesHash()): List<String> {
         val out = mutableListOf<String>()
+        val rerecord = "re-record with tools/ai-bench/record.sh $name"
         fun now(key: String) = get(m, key)
         fun was(key: String) = base.getJSONObject(key).getInt("count")
         if (answersHash != promptHash) {
             out += "stale answers: the prompt or grammar of '$name' changed since its answers were recorded " +
-                "(answers $answersHash, sources $promptHash); $RERECORD"
+                "(answers $answersHash, sources $promptHash); $rerecord"
         }
         if (base.optString("design") != name || base.optString("prompt_sha256") != answersHash) {
             out += "baseline.json belongs to other answers (design ${base.optString("design")}, prompt " +
                 "${base.optString("prompt_sha256")}); $UPDATE"
         }
-        if (m.getInt("answers_missing") > 0) out += "${m.getInt("answers_missing")} cases have no recorded answer; $RERECORD"
+        if (m.getInt("answers_missing") > 0) out += "${m.getInt("answers_missing")} cases have no recorded answer; $rerecord"
         val totals = listOf("success", "wrong_source", "wrong_destination", "false_refusal", "blocked_ready",
             "asked_when_needed", "asked_without_need")
         if (base.optString("cases_sha256") != casesHash || m.getInt("cases") != base.getInt("cases") || totals.any { get(m, it, "of") != base.getJSONObject(it).getInt("of") }) {
