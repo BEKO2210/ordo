@@ -277,6 +277,12 @@
     <string name="file_list_action_navigate_up">向上</string>
     <string name="file_list_action_navigate_to">前往</string>
     <string name="file_list_action_show_hidden_files">顯示隱藏檔案</string>
+    <string name="file_list_action_hide_from_view">從清單中隱藏</string>
+    <string name="file_list_action_unhide_from_view">重新顯示在清單中</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="other">已從清單中隱藏 %1$,d 個項目</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">隱藏清單已滿（5,000 個項目）。未隱藏任何內容。</string>
     <string name="file_list_action_copy_path">複製路徑</string>
     <string name="file_list_action_open_in_terminal">在終端中開啟</string>
     <string name="file_list_action_add_bookmark">加入書籤</string>

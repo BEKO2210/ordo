@@ -1,9 +1,4 @@
-Ordo 1.4.0:
-• New design with 12 accent colors: Settings, Appearance
-• Images: a timeline of large and small tiles, new crop frame, sharing asks which version
-• One tap leads home, larger previews of recent files
-• Video: playlists, play videos as music, up to 3x
-• “Show in folder” leads you visibly to the file
-• PDF: go to a page, remembers the last one, dark pages
-• Tap a ZIP: open it or extract it
-• Copying, moving and backups better protected against interruptions
+Ordo 1.4.1:
+• Hide files and folders without changing them: in the file's menu. “Show hidden files” brings them back
+• Music: a speed button right in the player, now up to 3x
+• Safer saving: if the same text is saved from two windows, Ordo asks instead of overwriting one version
