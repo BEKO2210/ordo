@@ -394,7 +394,8 @@ class AudioPlayerSessionTest {
             val player = activity.player()
             player.pause()
             waitFor("paused") { !player.isPlaying }
-            player.seekTo(10_000L)
+            // Not on the edge of a second: 45 ms of play before the pause made 8.00 s left into 7.98.
+            player.seekTo(9_500L)
             val button = activity.findViewById<MaterialButton>(R.id.speed)
             val remaining = activity.findViewById<TextView>(R.id.remaining)
             idleMainUntil { remaining.text.toString() == "−0:20" }
