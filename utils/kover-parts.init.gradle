@@ -1,0 +1,8 @@
+// CI only: makes the coverage report from the data of all parts of the test run (`test` in android.yml puts them in parts/).
+allprojects {
+    plugins.withId('org.jetbrains.kotlinx.kover') {
+        kover.reports.variant('debug') {
+            additionalBinaryReports.addAll(rootProject.fileTree('parts') { include '**/*.ic' }.files)
+        }
+    }
+}

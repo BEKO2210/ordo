@@ -7,6 +7,9 @@
                                              of each part, and <plan>/all.json, every test
   test-shards.py check <plan> <results>      the results of all parts against all.json: exit 1 when a test is
                                              missing, ran twice or was not planned
+  test-shards.py times <results>             writes utils/test-times.txt, the slow classes, which only balances the
+                                             parts. To measure again: gh run download <Android CI run>
+                                             -p 'test-results-*' -D <results>
   test-shards.py --self-test
 """
 import collections
@@ -16,6 +19,10 @@ import json
 import os
 import sys
 import xml.etree.ElementTree as ET
+
+TIMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test-times.txt")
+SLOW = 5  # seconds: a faster class is not in the list
+PER_TEST = 0.1  # seconds for each test of a class that is not in the list
 
 
 def tests(directory):
@@ -43,14 +50,17 @@ def plan(results, n, out):
         sys.exit(f"no tests in {results}")
     sizes = collections.Counter()
     for (name, _), count in found.items():
-        sizes[name] += count
+        sizes[name] += count * PER_TEST
+    with open(TIMES) as f:
+        slow = {name: float(seconds) for seconds, name in map(str.split, f)}
+    sizes.update({name: slow[name] - sizes[name] for name in slow.keys() & sizes.keys()})
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "all.json"), "w") as f:
         json.dump(sorted([*test, count] for test, count in found.items()), f)
     for i, part in enumerate(split(sizes, n), 1):
         with open(os.path.join(out, f"{i}.txt"), "w") as f:
             f.writelines(name + "\n" for name in part)
-        print(f"part {i}: {len(part)} classes, {sum(sizes[c] for c in part)} tests")
+        print(f"part {i}: {len(part)} classes, about {sum(sizes[c] for c in part):.0f} s")
 
 
 def check(directory, results):
@@ -63,6 +73,14 @@ def check(directory, results):
             print(f"::error::{name} > {test} {title}")
     print(f"{planned.total()} tests planned, {ran.total()} ran, {missing.total()} missing, {extra.total()} too many")
     return 1 if missing or extra or not planned else 0
+
+
+def times(results):
+    suites = [ET.parse(path).getroot() for path in glob.glob(os.path.join(results, "**", "TEST-*.xml"), recursive=True)]
+    slow = sorted((-round(float(s.get("time"))), s.get("name")) for s in suites if float(s.get("time")) >= SLOW)
+    with open(TIMES, "w") as f:
+        f.writelines(f"{-seconds} {name}\n" for seconds, name in slow)
+    print(f"{len(slow)} of {len(suites)} classes take {SLOW} s or more")
 
 
 def self_test():
@@ -108,6 +126,8 @@ if __name__ == "__main__":
         print("ok")
     elif len(sys.argv) == 5 and sys.argv[1] == "plan":
         plan(sys.argv[2], int(sys.argv[3]), sys.argv[4])
+    elif len(sys.argv) == 3 and sys.argv[1] == "times":
+        times(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == "check":
         sys.exit(check(sys.argv[2], sys.argv[3]))
     else:
