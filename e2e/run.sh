@@ -20,7 +20,8 @@ tests="first-run smoke settings-visual settings-search category-search back-navi
 #   file-search-options, settings-more  new (14.12.2026), not yet green on a device: the search menu step and the
 #                        Ordo Music page step still miss on the A15; run by hand until they pass
 #   termux-open          replaces and removes Termux (TERMUX_APK=); emulator or E2E_GRANT=1
-not_in_runner="ai-guarded ai-real image-ai monkey filejob-safety file-search-options settings-more real-files video-formats termux-open"
+#   sd-card-old-android  only an emulator with Android 7 to 10 and an SD card; clears Ordo's data there
+not_in_runner="ai-guarded ai-real image-ai monkey filejob-safety file-search-options settings-more real-files video-formats termux-open sd-card-old-android"
 failed=0
 for t in $tests; do
     echo "== $t"

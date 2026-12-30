@@ -14,6 +14,7 @@ import me.zhanghai.android.files.filejob.PendingDeletes
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.filejob.withoutPendingDeletes
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.util.CloseableLiveData
 import me.zhanghai.android.files.util.Failure
 import me.zhanghai.android.files.util.Loading
@@ -52,6 +53,11 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
         }
     }
 
+    // What a job changed on an SD card through the system (VolumeAccess) reaches no watch on the direct path.
+    private val jobFinishedListener = PendingDeletes.FinishListener { mayHaveChanged ->
+        if (mayHaveChanged && VolumeAccess.volumeOf(path) != null) onChangeObserved()
+    }
+
     @Volatile
     private var mustPostNextLoad = false
 
@@ -68,6 +74,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
         loadValue()
         observer = PathObserver(path) { onChangeObserved() }
         PendingDeletes.addListener(pendingDeletesListener)
+        PendingDeletes.addFinishListener(jobFinishedListener)
     }
 
     /** [quiet]: reload behind the list that is showing, without a loading state: nobody asked for this reload. */
@@ -130,6 +137,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
     override fun close() {
         observer.close()
         PendingDeletes.removeListener(pendingDeletesListener)
+        PendingDeletes.removeFinishListener(jobFinishedListener)
         ++generation
         future?.cancel(true)
     }

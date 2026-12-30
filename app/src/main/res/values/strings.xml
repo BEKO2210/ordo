@@ -1226,6 +1226,10 @@
     <string name="home_storage_internal">Internal storage</string>
     <string name="storage_volume_usb">USB drive</string>
     <string name="storage_volume_sd">SD card</string>
+    <string name="storage_access_title">Allow access to this storage</string>
+    <string name="storage_access_message_format">Android protects “%1$s”, so Ordo needs your permission once. On the next screen, choose “%1$s” and tap “Select” or “Allow”.</string>
+    <string name="storage_access_continue">Continue</string>
+    <string name="storage_access_wrong_format">That wasn’t “%1$s”. Choose “%1$s” itself from the menu, not a folder on it.</string>
     <string name="file_action_copy_to">Copy to…</string>
     <string name="file_action_move_to">Move to…</string>
     <plurals name="home_apps_summary">

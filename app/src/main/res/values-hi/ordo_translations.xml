@@ -1622,6 +1622,10 @@
     <string name="home_storage_internal">इंटरनल स्टोरेज</string>
     <string name="storage_volume_usb">USB ड्राइव</string>
     <string name="storage_volume_sd">SD कार्ड</string>
+    <string name="storage_access_title">इस स्टोरेज का एक्सेस दें</string>
+    <string name="storage_access_message_format">Android “%1$s” को सुरक्षित रखता है, इसलिए Ordo को एक बार आपकी अनुमति चाहिए। अगली स्क्रीन पर “%1$s” चुनें और “चुनें” या “अनुमति दें” पर टैप करें।</string>
+    <string name="storage_access_continue">जारी रखें</string>
+    <string name="storage_access_wrong_format">वह “%1$s” नहीं था। मेन्यू से “%1$s” ही चुनें, उसका कोई फ़ोल्डर नहीं।</string>
     <string name="file_action_copy_to">दूसरी जगह कॉपी करें…</string>
     <string name="file_action_move_to">दूसरी जगह ले जाएं…</string>
     <string name="file_list_selection_more">अधिक</string>
