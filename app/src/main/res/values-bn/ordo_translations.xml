@@ -1673,6 +1673,8 @@
     <string name="pdf_viewer_link_mail_format">এটি %1$s-কে একটি বার্তাসহ আপনার ইমেল অ্যাপ খোলে।</string>
     <string name="pdf_viewer_password_message">এই PDF পাসওয়ার্ড দিয়ে সুরক্ষিত। Ordo পাসওয়ার্ডটি সংরক্ষণ করে না।</string>
     <string name="pdf_viewer_password_wrong">ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।</string>
+    <string name="pdf_viewer_find_gave_up">খোঁজা বন্ধ হয়েছে। Ordo কয়েকটি পৃষ্ঠা পড়তে পারেনি।</string>
+    <string name="pdf_viewer_no_access">Ordo আর এই ফাইল পড়তে পারে না। যে অ্যাপ থেকে এসেছে, সেখান থেকে আবার খুলুন।</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$dটি মিল</item>
         <item quantity="other">%1$dটি মিল</item>

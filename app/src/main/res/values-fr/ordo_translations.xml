@@ -1105,6 +1105,8 @@
     <string name="pdf_viewer_link_mail_format">Il ouvre votre application de messagerie avec un message pour %1$s.</string>
     <string name="pdf_viewer_password_message">Ce PDF est protégé par un mot de passe. Ordo n’enregistre pas le mot de passe.</string>
     <string name="pdf_viewer_password_wrong">Mot de passe incorrect. Réessayez.</string>
+    <string name="pdf_viewer_find_gave_up">Recherche arrêtée. Ordo n’a pas pu lire plusieurs pages.</string>
+    <string name="pdf_viewer_no_access">Ordo ne peut plus lire ce fichier. Ouvrez-le de nouveau depuis l’application d’origine.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d résultat</item>
         <item quantity="many">%1$d de résultats</item>

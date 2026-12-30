@@ -17,8 +17,10 @@ import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Parcelable
 import android.os.PersistableBundle
 import me.zhanghai.android.files.vault.closeOnVaultLock
+import android.util.Log
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
@@ -133,8 +135,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private var search: PdfSearch? = null
 
-    /** The password of this document; a rotation keeps it, nothing writes it down. */
-    private val password by viewModels<PasswordModel>()
+    internal val memory by viewModels<Memory>()
+
+    /** Of a PDF in the vault or behind a password nothing that it says goes into the saved state, which leaves Ordo. */
+    private val isConfidential get() = isVaultDocument() || memory.password != null
 
     private var hasOutline = false
     private val firstPage = CompletableDeferred<Unit>()
@@ -145,6 +149,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     /** Where the pages go once they are there. */
     private var pendingPlace: PdfPlace? = null
     private var pendingSelection: PdfSelection? = null
+    private var pendingSearch: PdfSearch.State? = null
 
     private val isInFlow get() = binding.flowFrame.isVisible
     private val pageNow get() = if (isInFlow) binding.flow.page else binding.viewPager.currentItem
@@ -170,9 +175,11 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
 
         vaultStoppedAt = savedInstanceState?.getLong(STATE_VAULT_STOPPED_AT) ?: 0L
+        // Another app may have put anything into the extras: up to Android 12 looking for one unpacks them all.
         isOwnStart = savedInstanceState?.getBoolean(STATE_OWN_START)
-            ?: FileListOrigin.consume(intent.getStringExtra(FileListOrigin.EXTRA))
-        intent.removeExtra(FileListOrigin.EXTRA)
+            ?: FileListOrigin.consume(runCatching { intent.getStringExtra(FileListOrigin.EXTRA) }.getOrNull())
+        // Only Ordo's own start needs them: a stranger's are never looked at again.
+        if (isOwnStart) intent.removeExtra(FileListOrigin.EXTRA) else intent.replaceExtras(null as Bundle?)
         pagesShown = savedInstanceState?.getBoolean(STATE_PAGES_SHOWN) == true
         rememberedPath = intent.extraPathUri?.takeIf { pathUri ->
             // The copy of an archive's entry has a new name each time: it would only leave that name behind.
@@ -230,13 +237,17 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         WindowCompat.getInsetsController(window, binding.root).systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (savedInstanceState?.getBoolean(STATE_FULLSCREEN) == true) setFullscreen(true)
-        pendingPlace = savedInstanceState?.let { BundleCompat.getParcelable(it, STATE_PLACE, PdfPlace::class.java) }
-        pendingSelection = savedInstanceState?.let { BundleCompat.getParcelable(it, STATE_SELECTION, PdfSelection::class.java) }
+        // The views would save the page they stand at by themselves.
+        for (view in listOf(binding.viewPager, binding.flow)) view.isSaveFromParentEnabled = false
+        fun <T : Parcelable> saved(key: String, type: Class<T>) = savedInstanceState?.let { BundleCompat.getParcelable(it, key, type) }
+        pendingPlace = memory.place ?: saved(STATE_PLACE, PdfPlace::class.java)
+        pendingSelection = memory.selection ?: saved(STATE_SELECTION, PdfSelection::class.java)
+        pendingSearch = memory.search ?: saved(STATE_SEARCH, PdfSearch.State::class.java)
         binding.flow.onPage = { page -> pages?.let { showPageLine(page, it.count) } }
-        load(savedInstanceState)
+        load()
     }
 
-    private fun load(savedInstanceState: Bundle?) {
+    private fun load() {
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
@@ -255,6 +266,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 binding.toolbar.title = result.title
                 pages = result.pages
                 pagesShown = true
+                result.pages.onReplaced = { runOnUiThread(::openReplaced) }
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
                     override fun onPageSelected(position: Int) {
                         if (!isInFlow) showPageLine(position, result.pages.count)
@@ -263,7 +275,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 showPages(isContinuous, pendingPlace)
                 binding.darkButton.isVisible = true
                 binding.searchButton.isVisible = !isSearchInMenu
-                setUpSearch(result.pages, savedInstanceState)
+                setUpSearch(result.pages)
                 if (result.pages.count > 1) offerGoToPage(result.pages.count)
                 // A document that has become shorter starts at its first page.
                 if (leftAt != null && leftAt in 1 until result.pages.count) continueAt(leftAt)
@@ -276,15 +288,17 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             } catch (e: CancellationException) {
                 throw e
             } catch (_: PdfPasswordNeeded) {
-                PdfPasswordDialogFragment.show(isWrong = password.text != null, this@PdfViewerActivity)
+                PdfPasswordDialogFragment.show(isWrong = memory.password != null, this@PdfViewerActivity)
             } catch (e: Exception) {
                 // Covers missing data, unreadable files and broken PDFs.
-                e.printStackTrace()
+                if (BuildConfig.DEBUG) Log.w("PdfViewer", e)
                 binding.viewPager.isVisible = false
                 setFullscreen(false)
                 binding.errorText.setText(when (e) {
                     is PdfUnavailable -> R.string.pdf_viewer_unavailable
                     is PdfStopped -> R.string.pdf_viewer_stopped
+                    // Lent by another app for one time, and asked for again after a password or a rotation.
+                    is SecurityException -> R.string.pdf_viewer_no_access
                     else -> R.string.pdf_viewer_error
                 })
                 binding.errorText.isVisible = true
@@ -298,8 +312,15 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     }
 
     override fun onPassword(text: String) {
-        password.text = text
-        load(null)
+        memory.password = text
+        load()
+    }
+
+    /** Its pages are others now, so the screen starts over; once, as only a process gone wild says it again and again. */
+    private fun openReplaced() {
+        if (isFinishing || isDestroyed || memory.wasReplaced) return
+        memory.wasReplaced = true
+        recreate()
     }
 
     /** One page at a time or all below each other, at [place]. */
@@ -328,11 +349,15 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         else -> pendingPlace?.takeIf { it.page == pageNow } ?: shownPage?.placeOn(pageNow) ?: PdfPlace(pageNow, 1f, 0.5f, 0.5f)
     }
 
+    private var modeJob: Job? = null
+
     private fun setContinuous(on: Boolean) {
         Settings.PDF_CONTINUOUS.putValue(on)
         val pages = pages ?: return
         val place = placeNow()
-        lifecycleScope.launch {
+        // The last choice counts, not the one whose pages take longer.
+        modeJob?.cancel()
+        modeJob = lifecycleScope.launch {
             if (on) withContext(Dispatchers.IO) { pages.shapes }
             showPages(on, place)
             // The whole page was there: as wide as the screen it begins at its top.
@@ -436,12 +461,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         search?.open()
     }
 
-    private fun setUpSearch(pages: PdfPages, state: Bundle?) {
+    private fun setUpSearch(pages: PdfPages) {
         val search = PdfSearch(
             binding.findBar, lifecycleScope, pages, { pageNow }, ::showFound, { searchBack.isEnabled = it }
         )
         this.search = search
-        state?.let { BundleCompat.getParcelable(it, STATE_SEARCH, PdfSearch.State::class.java) }?.let(search::restore)
+        pendingSearch?.let(search::restore)
+        pendingSearch = null
     }
 
     /** Marks what is found on the pages that are there, and goes to [hit]. */
@@ -459,7 +485,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private fun showFound(view: PdfPageView) {
         val search = search ?: return
         val page = view.tag as? Int ?: return
-        view.showFound(search.hitsOn(page), search.current)
+        view.showFound(search.boxesOn(page), search.current)
     }
 
     private val shownPage get() = pageViews.find { it.tag == pageNow }
@@ -543,7 +569,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         }
 
         override fun copy(text: String) {
-            if (!isVaultDocument()) return clipboardManager.copyText(text, this@PdfViewerActivity)
+            if (!isConfidential) return clipboardManager.copyText(text, this@PdfViewerActivity)
             // No preview of it on the screen, and a mark for keyboards that keep a history.
             val clip = ClipData.newPlainText(null, text)
             clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
@@ -594,8 +620,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         val accessibility = getSystemService(AccessibilityManager::class.java)
         if (accessibility?.isTouchExplorationEnabled != true) return
         lifecycleScope.launch {
-            val text = withContext(Dispatchers.IO) { pages.text(position) }
-            if (view.tag == position && text?.isBlank == false) view.contentDescription = "$page\n${text.plain()}"
+            val text = withContext(Dispatchers.IO) { pages.text(position)?.takeUnless { it.isBlank }?.plain() }
+            if (view.tag == position && text != null) view.contentDescription = "$page\n$text"
         }
     }
 
@@ -615,7 +641,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 pdfKey(path, attrs.size(), attrs.lastModifiedInstant.toEpochMilli())
             }.getOrNull()
         }
-        return OpenedPdf(title, PdfClient.get(this).open(fileDescriptor, key, password.text))
+        return OpenedPdf(title, PdfClient.get(this).open(fileDescriptor, key, memory.password))
     }
 
     private fun displayName(uri: Uri): String {
@@ -623,7 +649,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { if (it.moveToFirst()) return it.getString(0) }
         } catch (e: Exception) {
-            e.printStackTrace()
+            if (BuildConfig.DEBUG) Log.w("PdfViewer", e)
         }
         return Uri.decode(uri.lastPathSegment.orEmpty()).substringAfterLast('/')
     }
@@ -678,11 +704,15 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
         outState.putBoolean(STATE_FULLSCREEN, fullscreenBack.isEnabled)
-        placeNow()?.let { outState.putParcelable(STATE_PLACE, it) }
-        val selected = shownPage
-        (selected?.selectedRange?.let { (start, end) -> PdfSelection(selected.tag as Int, start, end) } ?: pendingSelection)
-            ?.let { outState.putParcelable(STATE_SELECTION, it) }
-        search?.state?.let { outState.putParcelable(STATE_SEARCH, it) }
+        memory.place = placeNow()
+        memory.selection = shownPage?.let { page -> page.selectedRange?.let { (start, end) -> PdfSelection(page.tag as Int, start, end) } }
+            ?: pendingSelection
+        memory.search = search?.state ?: pendingSearch
+        if (!isVaultDocument()) outState.putParcelable(STATE_PLACE, memory.place)
+        if (!isConfidential) {
+            outState.putParcelable(STATE_SELECTION, memory.selection)
+            outState.putParcelable(STATE_SEARCH, memory.search)
+        }
         // Keep true across a recreation that begins before openPdf finishes (pages still null).
         outState.putBoolean(STATE_PAGES_SHOWN, pagesShown || pages != null)
     }
@@ -812,8 +842,15 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private class OpenedPdf(val title: String, val pages: PdfPages)
 
-    class PasswordModel : ViewModel() {
-        var text: String? = null
+    /** What a rotation keeps and the end of the process forgets. Nothing writes it down. */
+    internal class Memory : ViewModel() {
+        var password: String? = null
+        var place: PdfPlace? = null
+        var selection: PdfSelection? = null
+        var search: PdfSearch.State? = null
+        /** The address that is asked about. */
+        var link: String? = null
+        var wasReplaced = false
     }
 
     private inner class PageAdapter(private val pages: PdfPages, private val isInFlow: Boolean) :
@@ -883,14 +920,11 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 internal fun pdfRenderSize(
     pageWidth: Int, pageHeight: Int, targetWidth: Int, maxPixels: Long = PDF_MAX_PIXELS
 ): Pair<Int, Int> {
-    var width = targetWidth.toLong().coerceAtLeast(1)
-    var height = (width * pageHeight / pageWidth.coerceAtLeast(1)).coerceAtLeast(1)
-    if (width * height > maxPixels) {
-        val scale = Math.sqrt(maxPixels.toDouble() / (width * height))
-        width = (width * scale).toLong().coerceAtLeast(1)
-        height = (height * scale).toLong().coerceAtLeast(1)
-    }
-    return width.toInt() to height.toInt()
+    val width = targetWidth.toLong().coerceAtLeast(1)
+    val height = (width * pageHeight / pageWidth.coerceAtLeast(1)).coerceAtLeast(1)
+    // Also no side that the graphics chip refuses: a page can be a thread, a million times as long as wide.
+    val scale = minOf(1.0, Math.sqrt(maxPixels.toDouble() / width / height), PDF_MAX_SIDE.toDouble() / maxOf(width, height))
+    return (width * scale).toInt().coerceAtLeast(1) to (height * scale).toInt().coerceAtLeast(1)
 }
 
 /**
@@ -900,6 +934,8 @@ internal fun pdfRenderSize(
 internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, screenHeight: Int): Int =
     minOf(screenWidth.toLong(), screenHeight.toLong() * pageWidth / pageHeight.coerceAtLeast(1))
         .toInt().coerceAtLeast(1)
+
+private const val PDF_MAX_SIDE = 8192
 
 private const val STATE_OWN_START = "own_start"
 private const val STATE_PAGES_SHOWN = "pages_shown"

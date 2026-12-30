@@ -1107,6 +1107,8 @@
     <string name="pdf_viewer_link_mail_format">Tautan ini membuka aplikasi email dengan pesan untuk %1$s.</string>
     <string name="pdf_viewer_password_message">PDF ini dilindungi kata sandi. Ordo tidak menyimpan kata sandinya.</string>
     <string name="pdf_viewer_password_wrong">Kata sandi salah. Coba lagi.</string>
+    <string name="pdf_viewer_find_gave_up">Pencarian dihentikan. Ordo tidak dapat membaca beberapa halaman.</string>
+    <string name="pdf_viewer_no_access">Ordo tidak lagi dapat membaca file ini. Buka lagi dari aplikasi asalnya.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d hasil</item>
     </plurals>

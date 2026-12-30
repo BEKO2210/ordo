@@ -1279,6 +1279,8 @@
     <string name="pdf_viewer_link_mail_format">It opens your email app with a message to %1$s.</string>
     <string name="pdf_viewer_password_message">This PDF is password-protected. Ordo does not save the password.</string>
     <string name="pdf_viewer_password_wrong">Wrong password. Try again.</string>
+    <string name="pdf_viewer_find_gave_up">Search stopped. Ordo couldn’t read several pages.</string>
+    <string name="pdf_viewer_no_access">Ordo may no longer read this file. Open it again from the app it came from.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d match</item>
         <item quantity="other">%1$d matches</item>

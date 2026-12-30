@@ -1105,6 +1105,8 @@
     <string name="pdf_viewer_link_mail_format">Ele abre seu app de e-mail com uma mensagem para %1$s.</string>
     <string name="pdf_viewer_password_message">Este PDF é protegido por senha. O Ordo não salva a senha.</string>
     <string name="pdf_viewer_password_wrong">Senha incorreta. Tente novamente.</string>
+    <string name="pdf_viewer_find_gave_up">Pesquisa interrompida. O Ordo não conseguiu ler várias páginas.</string>
+    <string name="pdf_viewer_no_access">O Ordo não pode mais ler este arquivo. Abra-o novamente no app de origem.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d ocorrência</item>
         <item quantity="many">%1$d de ocorrências</item>

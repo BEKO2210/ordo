@@ -1,6 +1,8 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.pdf
 
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Parcelable
 import java.nio.ByteBuffer
@@ -22,35 +24,56 @@ internal const val PDF_TEXT_BYTES = PDF_MAX_CHARS * 10
  * a box is four numbers of 16 bits, so that it cannot leave the page, and [chars] is only shown, copied and searched.
  * Places are parts of the page from 0 to 1.
  */
-internal class PdfText(val chars: String, private val boxes: CharArray) {
-    init { require(boxes.size == chars.length * 4) }
+internal class PdfText(val chars: String, edges: CharArray) {
+    init { require(edges.size == chars.length * 4) }
+
+    /** One for each character; spaces and line breaks that the page only shows as a gap have none. */
+    val boxes = PdfBoxes(FloatArray(edges.size) {
+        val first = edges[it xor 2]
+        val here = edges[it]
+        // The process may have written the edges the wrong way round.
+        (if (it % 4 < 2) minOf(here, first) else maxOf(here, first)).code / 65535f
+    })
 
     val isBlank = chars.all { it.isWhitespace() || it == SOFT_HYPHEN }
 
-    fun edges(index: Int): List<Float> {
-        fun part(i: Int) = boxes[index * 4 + i].code / 65535f
-        return listOf(minOf(part(0), part(2)), minOf(part(1), part(3)), maxOf(part(0), part(2)), maxOf(part(1), part(3)))
+    /** Where each row begins, and where the last one ends. */
+    private val rowStarts: IntArray
+    /** The box around each row. */
+    val rows: PdfBoxes
+
+    init {
+        val starts = IntArray(chars.length + 2)
+        val around = FloatArray((chars.length + 1) * 4)
+        // The row that is being filled; it has no width until a character stands in it.
+        var row = 0
+        fun begin(at: Int) {
+            row++
+            starts[row] = at
+        }
+        for (i in chars.indices) {
+            if (!boxes.isEmpty(i)) {
+                val (left, top, right, bottom) = boxes.edges(i)
+                val hasRow = around[row * 4] < around[row * 4 + 2]
+                val overlap = minOf(around[row * 4 + 3], bottom) - maxOf(around[row * 4 + 1], top)
+                if (hasRow && overlap * 2 <= minOf(around[row * 4 + 3] - around[row * 4 + 1], bottom - top)) begin(i)
+                val isFirst = around[row * 4] >= around[row * 4 + 2]
+                around[row * 4] = if (isFirst) left else minOf(around[row * 4], left)
+                around[row * 4 + 1] = if (isFirst) top else minOf(around[row * 4 + 1], top)
+                around[row * 4 + 2] = if (isFirst) right else maxOf(around[row * 4 + 2], right)
+                around[row * 4 + 3] = if (isFirst) bottom else maxOf(around[row * 4 + 3], bottom)
+            }
+            if (chars[i] == '\n') begin(i + 1)
+        }
+        starts[row + 1] = chars.length
+        rowStarts = starts.copyOf(row + 2)
+        rows = PdfBoxes(around.copyOf((row + 1) * 4))
     }
 
-    fun box(index: Int) = edges(index).let { (left, top, right, bottom) -> RectF(left, top, right, bottom) }
-
-    /** Spaces and line breaks that the text needs but the page only shows as a gap. */
-    private fun isShown(index: Int) = boxes[index * 4] != boxes[index * 4 + 2]
+    fun box(index: Int) = boxes[index]
 
     /** The character nearest to a place, a row before another one; [aspect] is height by width. */
-    fun at(x: Float, y: Float, aspect: Float): Int {
-        var best = -1
-        var least = Float.MAX_VALUE
-        for (i in chars.indices) if (isShown(i)) {
-            val box = box(i)
-            val distance = maxOf(box.left - x, x - box.right, 0f) + ROW_WEIGHT * aspect * maxOf(box.top - y, y - box.bottom, 0f)
-            if (distance < least) {
-                least = distance
-                best = i
-            }
-        }
-        return best
-    }
+    fun at(x: Float, y: Float, aspect: Float): Int = boxes.nearest(x, y, ROW_WEIGHT * aspect)
 
     fun isRightToLeft(index: Int) = Character.getDirectionality(chars[index]).let {
         it == Character.DIRECTIONALITY_RIGHT_TO_LEFT || it == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
@@ -78,18 +101,35 @@ internal class PdfText(val chars: String, private val boxes: CharArray) {
         return from + start until from + words.following(at)
     }
 
-    /** One box for each row from [start] until [end]. */
-    fun rows(start: Int, end: Int): List<RectF> {
-        val rows = mutableListOf<RectF>()
-        var row: RectF? = null
-        for (i in start until end) {
-            if (chars[i] == '\n') row = null
-            if (!isShown(i)) continue
-            val box = box(i)
-            val overlap = if (row == null) 0f else minOf(row.bottom, box.bottom) - maxOf(row.top, box.top)
-            if (row != null && overlap * 2 > minOf(row.height(), box.height())) row.union(box) else row = box.also { rows += it }
-        }
-        return rows
+    private fun rowOf(index: Int) = rowStarts.binarySearch(index).let { found ->
+        // Of rows without a character the last one that begins there.
+        if (found < 0) -found - 2 else (found until rowStarts.size - 1).takeWhile { rowStarts[it] == index }.last()
+    }.coerceIn(0, rows.size - 1)
+
+    /** A part of the text as it is marked: a part of its first and of its last row, and whole rows between them. */
+    inner class Part(val start: Int, val end: Int) {
+        private val first = rowOf(start)
+        private val last = rowOf((end - 1).coerceAtLeast(start))
+        private val ends = PdfBoxes.of(listOfNotNull(
+            boxes.around(start, minOf(end, rowStarts[first + 1])),
+            if (last > first) boxes.around(rowStarts[last], end) else null
+        ))
+        val firstRow get() = ends.takeIf { it.size > 0 }?.get(0)
+        val lastRow get() = ends.takeIf { it.size > 0 }?.get(ends.size - 1)
+        val startsRightToLeft = isRightToLeft(start until end)
+        val endsRightToLeft = isRightToLeft((start until end).reversed())
+
+        private fun isRightToLeft(places: IntProgression) =
+            places.asSequence().take(WORD_ROOM).firstOrNull { chars[it].isLetter() }?.let(::isRightToLeft) == true
+
+        fun around(): RectF? = listOfNotNull(ends.around(0, ends.size), rows.around(first + 1, last)).reduceOrNull { all, one -> all.apply { union(one) } }
+
+        /** One box for each row, for a few of them. */
+        fun rows(): List<RectF> =
+            listOfNotNull(firstRow) + (first + 1 until last).filterNot(rows::isEmpty).map(rows::get) + listOfNotNull(lastRow.takeIf { ends.size > 1 })
+
+        fun draw(canvas: Canvas, paint: Paint, page: RectF, seen: RectF) =
+            ends.draw(canvas, paint, page, seen) + rows.draw(canvas, paint, page, seen, first + 1, maxOf(first + 1, last))
     }
 
     /** As it goes to the clipboard and to TalkBack. */

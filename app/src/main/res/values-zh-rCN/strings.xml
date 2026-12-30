@@ -1071,6 +1071,8 @@
     <string name="pdf_viewer_link_mail_format">它会打开邮件应用，并新建一封发给 %1$s 的邮件。</string>
     <string name="pdf_viewer_password_message">此 PDF 受密码保护。Ordo 不会保存密码。</string>
     <string name="pdf_viewer_password_wrong">密码错误，请重试。</string>
+    <string name="pdf_viewer_find_gave_up">搜索已停止。Ordo 无法读取多个页面。</string>
+    <string name="pdf_viewer_no_access">Ordo 已无权读取此文件。请从原应用中重新打开。</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 个匹配项</item>
     </plurals>

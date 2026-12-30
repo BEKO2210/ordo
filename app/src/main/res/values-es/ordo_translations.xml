@@ -1105,6 +1105,8 @@
     <string name="pdf_viewer_link_mail_format">Abre tu aplicación de correo con un mensaje para %1$s.</string>
     <string name="pdf_viewer_password_message">Este PDF está protegido con contraseña. Ordo no guarda la contraseña.</string>
     <string name="pdf_viewer_password_wrong">Contraseña incorrecta. Inténtalo de nuevo.</string>
+    <string name="pdf_viewer_find_gave_up">Búsqueda detenida. Ordo no pudo leer varias páginas.</string>
+    <string name="pdf_viewer_no_access">Ordo ya no puede leer este archivo. Ábrelo de nuevo desde la aplicación de origen.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d coincidencia</item>
         <item quantity="many">%1$d de coincidencias</item>

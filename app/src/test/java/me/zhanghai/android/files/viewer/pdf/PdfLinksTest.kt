@@ -18,16 +18,45 @@ class PdfLinksTest {
         return ByteBuffer.allocate(all.size * 2).order(ByteOrder.nativeOrder()).apply { all.forEach { putChar(it.toChar()) } }.also { it.rewind() }
     }
 
+    /** As the bytes of the file come. */
+    private fun safe(address: String) = PdfPageLink.safeAddress(address.toByteArray().toString(Charsets.ISO_8859_1))
+
     @Test fun onlyTheWebAndMailLeadOutAndNothingIsHidden() {
         for ((address, wanted) in listOf(
-            "https://ordo.example/a?b=c#d" to "https://ordo.example/a?b=c#d", "HTTP://ordo.example" to "http://ordo.example",
-            "mailto:a@ordo.example?subject=x&attach=/sdcard/a" to "mailto:a@ordo.example"
-        )) assertEquals(address, wanted, PdfPageLink.safeAddress(address))
+            "https://ordo.example/a?b=c#d" to "https://ordo.example/a?b=c#d", "HTTP://Ordo.Example" to "http://ordo.example",
+            "https://ordo.example:8443/a%20b" to "https://ordo.example:8443/a%20b", "https://ordo.example?q" to "https://ordo.example?q",
+            // Letters of another script are shown as what is really asked for.
+            "https://оrdo.example/ä" to "https://xn--rdo-red.example/%C3%A4", "https://bücher.example" to "https://xn--bcher-kva.example",
+            "https://192.168.2.1/a" to "https://192.168.2.1/a", "http://[::1]:80/" to "http://[::1]:80/",
+            "https://ordo.example/a@b" to "https://ordo.example/a@b"
+        )) assertEquals(address, wanted, safe(address))
         for (address in listOf(
             "", "ordo.example", "javascript:alert(1)", "file:///sdcard/a.pdf", "content://com.beko2210.ordo/x", "intent://a#Intent;end",
-            "tel:110", "https://", "https:///a", "http:ordo", "mailto:", "mailto:?to=a@b", "https://ordo.example/a b", "https://ordo.example\n.evil",
-            "https://ordo.example\\@evil.example", "https://оrdo.example", "https://ordo.example/\u202Efdp"
-        )) assertNull(address, PdfPageLink.safeAddress(address))
+            "tel:110", "https://", "https:///a", "http:ordo", "https:/evil.example", "https://ordo.example/a b", "https://ordo.example\n.evil",
+            "https://ordo.example\\@evil.example", "https://ordo.example/\u202Efdp", "https://ordo.example/\u200B",
+            // Somebody else's name before the real host, and a host that is only spelled out by whoever opens it.
+            "https://ordo.example@evil.example/", "https://ordo.example:pw@evil.example/", "https://%D0%BErdo.example/", "https://ordo%2Eexample/",
+            "https://${"a".repeat(150)}@%D0%BErdo.example/${"b".repeat(150)}", "https://a..b", "https://.", "https://ordo.example:port/",
+            "https://2130706433/", "https://0x7f.1/", "https://127.1/", "https://192.168.02.1/", "https://${"a".repeat(64)}.example"
+        )) assertNull(address, safe(address))
+        assertNull(PdfPageLink.safeAddress("https://\u00D0rdo.example"))
+    }
+
+    @Test fun aMailGoesOnlyToThoseWhoAreShown() {
+        for ((address, wanted) in listOf(
+            "mailto:a@ordo.example?subject=x&attach=/sdcard/a&bcc=b@evil.example" to "mailto:a@ordo.example",
+            "MAILTO:a@ordo.example,b@ordo.example" to "mailto:a@ordo.example,b@ordo.example",
+            "mailto:a@ordo.example%2Cb@evil.example" to "mailto:a@ordo.example,b@evil.example"
+        )) assertEquals(address, wanted, safe(address))
+        for (address in listOf(
+            "mailto:", "mailto:?to=a@b.example", "mailto:a@ordo.example%3Fbcc=b@evil.example", "mailto:a@ordo.example%0Ab@evil.example",
+            "mailto:a@ordo.example,", "mailto:a", "mailto:a@b@c.example", "mailto:%22a%22@ordo.example", "mailto:" + (1..11).joinToString(",") { "a$it@ordo.example" }
+        )) assertNull(address, safe(address))
+    }
+
+    @Test fun theContentsEndSomewhere() {
+        val many = units(*Array(3 * 20_000) { 0 })
+        assertEquals(10_000, PdfHeading.read(20_000, many, 3).size)
     }
 
     @Test fun aLinkNeedsAPlaceAndATargetThatExist() {

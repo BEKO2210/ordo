@@ -133,7 +133,7 @@ class PdfiumTest {
     private class PixelBoxes(private val text: PdfText, private val width: Int, private val height: Int) {
         fun pixels(i: Int): List<Pair<Int, Int>> = edges(i).let { (l, t, r, b) -> (t..b).flatMap { y -> (l..r).map { x -> x to y } } }
         fun contains(x: Int, y: Int) = text.chars.indices.any { i -> edges(i).let { (l, t, r, b) -> x in l..r && y in t..b } }
-        private fun edges(i: Int) = text.edges(i).let { (l, t, r, b) ->
+        private fun edges(i: Int) = text.boxes.edges(i).let { (l, t, r, b) ->
             listOf((l * width).toInt() - 1, (t * height).toInt() - 1, (r * width).toInt() + 1, (b * height).toInt() + 1)
                 .mapIndexed { k, v -> v.coerceIn(0, (if (k % 2 == 0) width else height) - 1) }
         }
@@ -161,14 +161,15 @@ class PdfiumTest {
         }
     }
 
-    @Test fun theShapesOfAllPagesComeAtOnce() = open(pdf(page(""), page("", "/Rotate 90"), page("", "/MediaBox [0 0 0 0]"))) {
-        val out = ByteBuffer.allocateDirect(3 * 4)
-        assertTrue(PdfiumNative.sizes(it, out, 3))
+    @Test fun theShapesOfAllPagesComeAtOnce() = open(pdf(page(""), page("", "/Rotate 90"), page("", "/MediaBox [0 0 0 0]"),
+        page("", "/MediaBox [0 0 ${"9".repeat(60)} ${"9".repeat(60)}]"))) {
+        val out = ByteBuffer.allocateDirect(4 * 4)
+        assertTrue(PdfiumNative.sizes(it, out, 4))
         val shapes = pdfShapes(out)
         assertEquals(2f, shapes[0], 0.001f)
         assertEquals(0.5f, shapes[1], 0.001f)
-        assertTrue(shapes[2] > 0)
-        assertFalse(PdfiumNative.sizes(it, out, 4))
+        assertTrue(shapes[2] > 0 && shapes[3] in 0.02f..50f)
+        assertFalse(PdfiumNative.sizes(it, out, 5))
     }
 
     private fun units(size: Int, fill: (ByteBuffer) -> Int): Pair<Int, java.nio.CharBuffer> {
@@ -208,6 +209,7 @@ class PdfiumTest {
             assertTrue("$count", count in 3..1000 / 3)
             val found = List(3) { Triple(units.get().code, units.get().code, CharArray(units.get().code).also(units::get).concatToString()) }
             assertEquals(listOf(Triple(0, 1, "Eins"), Triple(1, 2, "Kind"), Triple(0, 0, "Zwei")), found)
+            assertTrue(units(PDF_TEXT_BYTES) { out -> PdfiumNative.outline(it, out) }.first <= 10_000)
         }
     }
 

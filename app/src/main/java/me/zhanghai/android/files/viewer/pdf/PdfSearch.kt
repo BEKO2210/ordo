@@ -43,17 +43,20 @@ internal class PdfSearch(
     var current: PdfHit? = null
         private set
     private val hits = arrayOfNulls<List<PdfHit>>(pages.count)
+    /** The boxes of all hits of a page, to draw them. */
+    private val boxes = arrayOfNulls<PdfBoxes>(pages.count)
     private var count = 0
     private var job: Job? = null
     private var hasText = false
     private var hasGaps = false
+    private var hasGivenUp = false
     /** "Next" was asked for at the last hit so far. */
     private var isNextWanted = false
     private val number = NumberFormat.getIntegerInstance()
 
     val state get() = if (isOpen) State(binding.findEdit.text.toString(), current?.page ?: pageNow(), current?.start ?: 0) else null
 
-    fun hitsOn(page: Int): List<PdfHit> = hits[page].orEmpty()
+    fun boxesOn(page: Int): PdfBoxes? = boxes[page]
 
     init {
         binding.run {
@@ -122,10 +125,12 @@ internal class PdfSearch(
         job?.cancel()
         job = null
         hits.fill(null)
+        boxes.fill(null)
         count = 0
         current = null
         hasText = false
         hasGaps = false
+        hasGivenUp = false
         isNextWanted = false
     }
 
@@ -139,20 +144,27 @@ internal class PdfSearch(
         }
         job = scope.launch {
             delay(waitMs)
+            val stops = pages.stops
             for (step in 0 until pages.count) {
                 val page = (fromPage + step) % pages.count
                 val found = withContext(Dispatchers.IO) {
                     while (pages.isDrawing) delay(DRAWING_MS)
                     pages.text(page)?.let { text ->
-                        text.isBlank to text.find(query, MAX_HITS - count).map { PdfHit(page, it.first, text.rows(it.first, it.last + 1)) }
+                        val found = text.find(query, MAX_HITS - count).map {
+                            PdfHit(page, it.first, text.Part(it.first, it.last + 1).rows().take(MAX_ROWS))
+                        }
+                        Triple(text.isBlank, found, PdfBoxes.of(found.flatMap { it.rows }))
                     }
                 }
                 if (found == null) hasGaps = true else {
                     if (!found.first) hasText = true
+                    boxes[page] = found.third
                     add(page, found.second, if (step == 0) fromStart else 0)
                 }
                 showCount()
-                if (count >= MAX_HITS) break
+                // Each one starts the isolated process anew: a document made for it would go on for hours.
+                if (pages.stopsInARow >= MAX_STOPS_IN_A_ROW || pages.stops - stops >= MAX_STOPS) hasGivenUp = true
+                if (count >= MAX_HITS || hasGivenUp) break
             }
             // Only before the place the search began at.
             if (current == null || isNextWanted) goTo(all().firstOrNull())
@@ -205,15 +217,18 @@ internal class PdfSearch(
                 binding.findEdit.text.isBlank() -> ""
                 isRunning -> if (count == 0) "…" else "${number.format(count)}…"
                 now == null -> when {
+                    hasGivenUp -> context.getString(R.string.pdf_viewer_find_gave_up)
                     hasGaps -> context.getString(R.string.pdf_viewer_find_gaps)
                     !hasText -> context.getString(R.string.pdf_viewer_find_no_text)
                     else -> context.getString(R.string.text_editor_no_match)
                 }
-                else -> "${number.format(all().indexOf(now) + 1)}/${number.format(count)}" + if (hasGaps || count >= MAX_HITS) "+" else ""
+                else -> "${number.format(all().indexOf(now) + 1)}/${number.format(count)}" + (if (hasGaps || count >= MAX_HITS) "+" else "") +
+                    if (hasGivenUp) "\n" + context.getString(R.string.pdf_viewer_find_gave_up) else ""
             }
             contentDescription = when {
                 count == 0 -> null
                 isRunning || now == null -> context.resources.getQuantityString(R.plurals.pdf_viewer_matches_format, count, count)
+                hasGivenUp -> null
                 else -> context.getString(R.string.pdf_viewer_match_format, all().indexOf(now) + 1, count)
             }
         }
@@ -227,5 +242,9 @@ internal class PdfSearch(
         const val TYPING_MS = 300L
         const val DRAWING_MS = 20L
         const val MAX_HITS = 10_000
+        /** Of one hit: its words can stand on many rows. */
+        const val MAX_ROWS = 100
+        const val MAX_STOPS_IN_A_ROW = 3
+        const val MAX_STOPS = 10
     }
 }

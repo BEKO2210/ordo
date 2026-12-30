@@ -66,13 +66,77 @@ class PdfTextTest {
 
     @Test fun everyRowHasOneBoxAndTheRowsStayApart() {
         val text = text("eins zwei\ndrei")
-        val rows = text.rows(5, 12)
+        val rows = text.Part(5, 12).rows()
         assertEquals(2, rows.size)
         assertEquals(text.box(5).left, rows[0].left, 0.001f)
         assertEquals(text.box(8).right, rows[0].right, 0.001f)
         assertEquals(text.box(10).left, rows[1].left, 0.001f)
         assertEquals(text.box(11).right, rows[1].right, 0.001f)
         assertTrue(rows[0].bottom <= rows[1].top)
+    }
+
+    /** A page made to hold up the screen: every finger's move and every frame looks at it. */
+    @Test(timeout = 20_000) fun aPageOfAHundredThousandLettersFollowsTheFinger() {
+        val letters = "ab c".repeat(PDF_MAX_CHARS / 4)
+        val random = java.util.Random(1)
+        val places = CharArray(letters.length * 4)
+        for (i in letters.indices) {
+            val x = random.nextInt(60_000)
+            val y = random.nextInt(60_000)
+            listOf(x, y, x + 500, y + 800).forEachIndexed { k, v -> places[i * 4 + k] = v.toChar() }
+        }
+        val text = PdfText(letters, places)
+        val start = System.nanoTime()
+        repeat(1000) {
+            val end = text.at(random.nextFloat(), random.nextFloat(), 1.4f)
+            text.Part(0, end + 1).run { firstRow; lastRow; around() }
+        }
+        val ms = (System.nanoTime() - start) / 1_000_000
+        assertTrue("$ms ms for 1000 moves", ms < 1_000)
+    }
+
+    @Test fun theNearestBoxIsTheSameAsOneByOne() {
+        val random = java.util.Random(2)
+        val boxes = List(1000) {
+            val x = random.nextFloat()
+            val y = random.nextFloat()
+            if (it % 9 == 0) android.graphics.RectF() else android.graphics.RectF(x, y, x + 0.01f, y + 0.02f)
+        }
+        val all = PdfBoxes.of(boxes)
+        repeat(300) {
+            val x = random.nextFloat() * 1.4f - 0.2f
+            val y = random.nextFloat() * 1.4f - 0.2f
+            fun distance(i: Int) = boxes[i].run { maxOf(left - x, x - right, 0f) + 20 * maxOf(top - y, y - bottom, 0f) }
+            assertEquals(boxes.indices.filterNot { boxes[it].isEmpty }.minOf(::distance), distance(all.nearest(x, y, 20f)), 0f)
+        }
+        assertEquals(-1, PdfBoxes.of(List(100) { android.graphics.RectF() }).nearest(0f, 0f, 1f))
+        val around = all.around(3, 900)!!
+        assertEquals(boxes.subList(3, 900).filterNot { it.isEmpty }.maxOf { it.right }, around.right, 0f)
+        assertEquals(boxes.subList(3, 900).filterNot { it.isEmpty }.minOf { it.top }, around.top, 0f)
+    }
+
+    @Test fun onlyWhatIsSeenIsDrawnAndNeverEndlesslyMuch() {
+        val rows = PdfBoxes.of(List(20_000) { android.graphics.RectF(0f, it / 20_000f, 1f, (it + 0.5f) / 20_000f) })
+        val page = android.graphics.RectF(0f, 0f, 100f, 100f)
+        fun drawn(top: Float, bottom: Float, from: Int = 0, to: Int = rows.size) = rows.draw(
+            android.graphics.Canvas(), android.graphics.Paint(), page, android.graphics.RectF(0f, top, 1f, bottom), from, to
+        )
+        assertEquals(100, drawn(0.5f, 0.505f))
+        assertEquals(PdfBoxes.MAX_DRAWN, drawn(0f, 1f))
+        assertEquals(7, drawn(0f, 1f, 3, 10))
+        assertEquals(0, drawn(0f, 1f, 3, 3))
+    }
+
+    @Test fun aPartOverManyRowsHasItsTwoEndsAndTheWholeRowsBetween() {
+        val text = text("eins\n\nzwei drei\nvier\nfünf")
+        fun letters(start: Int, end: Int) = text.Part(start, end).rows().map { row ->
+            text.chars.indices.filter { i -> !text.boxes.isEmpty(i) && row.contains(text.box(i).centerX(), text.box(i).centerY()) }
+                .joinToString("") { text.chars[it].toString() }
+        }
+        assertEquals(listOf("ns", "zwei drei", "vier", "fü"), letters(2, text.chars.length - 2))
+        assertEquals(listOf("wei"), letters(7, 10))
+        assertEquals(listOf("eins", "zwei"), letters(0, 10))
+        assertEquals(emptyList<String>(), letters(4, 6))
     }
 
     @Test fun whatIsCopiedHasPlainLineBreaksAndWholeWords() {

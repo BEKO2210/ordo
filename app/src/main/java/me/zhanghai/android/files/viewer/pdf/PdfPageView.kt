@@ -57,8 +57,8 @@ internal class PdfPageView(
     }
 
     /** The part of the text between two places, and where the finger holds a handle: [grab] is from there to the middle of the row. */
-    private class Selection(val text: PdfText, var start: Int, var end: Int) {
-        var rows = emptyList<RectF>()
+    private class Selection(val text: PdfText, val start: Int, val end: Int) {
+        val part = text.Part(start, end)
     }
 
     private class Drag(val isStart: Boolean, val grab: PointF)
@@ -73,7 +73,7 @@ internal class PdfPageView(
     /** The word under a finger that has not left the screen since: moving on takes whole words. */
     private var firstWord: IntRange? = null
     private var mode: ActionMode? = null
-    private var found = emptyList<PdfHit>()
+    private var found: PdfBoxes? = null
     private var current: PdfHit? = null
     private val finger = PointF()
     private var isFingerDown = false
@@ -218,7 +218,7 @@ internal class PdfPageView(
         update()
     }
 
-    fun showFound(hits: List<PdfHit>, current: PdfHit?) {
+    fun showFound(hits: PdfBoxes?, current: PdfHit?) {
         found = hits
         this.current = current
         invalidate()
@@ -278,7 +278,7 @@ internal class PdfPageView(
     }
 
     private fun select(text: PdfText, start: Int, end: Int) {
-        selection = Selection(text, start, end).also { it.rows = text.rows(start, end) }
+        selection = Selection(text, start, end)
         update()
     }
 
@@ -296,18 +296,15 @@ internal class PdfPageView(
     private fun edge(isStart: Boolean): RectF? {
         val selected = selection ?: return null
         val shown = shown ?: return null
-        val row = selected.rows.run { if (isStart) firstOrNull() else lastOrNull() } ?: return null
+        val row = selected.part.run { if (isStart) firstRow else lastRow } ?: return null
         val isLeft = isStart != isRightToLeft(selected, isStart)
         // The row of a line that runs both ways ends where it is seen to end.
         val x = if (isLeft) row.left else row.right
         return shown.at(RectF(x, row.top, x, row.bottom))
     }
 
-    private fun isRightToLeft(selected: Selection, isStart: Boolean): Boolean {
-        val range = selected.start until selected.end
-        val letters = (if (isStart) range else range.reversed()).firstOrNull { selected.text.chars[it].isLetter() }
-        return letters != null && selected.text.isRightToLeft(letters)
-    }
+    private fun isRightToLeft(selected: Selection, isStart: Boolean) =
+        selected.part.run { if (isStart) startsRightToLeft else endsRightToLeft }
 
     private fun handle(isStart: Boolean): Pair<Drawable, Rect>? {
         val edge = edge(isStart) ?: return null
@@ -459,8 +456,7 @@ internal class PdfPageView(
 
             override fun onGetContentRect(mode: ActionMode, view: View, outRect: Rect) {
                 val shown = shown
-                val area = selection?.rows?.takeIf { it.isNotEmpty() && shown != null }
-                    ?.let { rows -> RectF(rows[0]).apply { rows.forEach(::union) } }?.let { shown!!.at(it) } ?: RectF()
+                val area = shown?.let { page -> selection?.part?.around()?.let { page.at(it) } } ?: RectF()
                 area.bottom += endHandle.intrinsicHeight
                 outRect.set(area.toRect())
                 // Everything is off the screen or all over it: over the middle of what can be seen.
@@ -492,12 +488,13 @@ internal class PdfPageView(
             partPaint.colorFilter = colorFilter
             canvas.drawBitmap(picture, null, shown.at(part.place), partPaint)
         }
-        for (hit in found) {
-            val paint = if (hit === current) currentPaint else foundPaint
-            for (row in hit.rows) canvas.drawRect(shown.at(row), paint)
-        }
+        if (found == null && selection == null) return
+        val clip = canvas.clipBounds
+        val seen = RectF(shown.x(clip.left.toFloat()), shown.y(clip.top.toFloat()), shown.x(clip.right.toFloat()), shown.y(clip.bottom.toFloat()))
+        found?.draw(canvas, foundPaint, shown, seen)
+        current?.rows?.forEach { canvas.drawRect(shown.at(it), currentPaint) }
         val selected = selection ?: return
-        for (row in selected.rows) canvas.drawRect(shown.at(row), selectionPaint)
+        selected.part.draw(canvas, selectionPaint, shown, seen)
         for (isStart in listOf(true, false)) handle(isStart)?.let { (drawable, bounds) ->
             drawable.bounds = bounds
             drawable.draw(canvas)

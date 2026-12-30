@@ -36,7 +36,7 @@ internal class PdfFlow(context: Context, attrs: AttributeSet?) : RecyclerView(co
     private var shift = 0
     /** The width the pages were laid out for. */
     private var room = 0
-    /** The page that was asked for, until a finger moves on: a short one at the end never gets to the top. */
+    /** The page that was asked for, until something moves on: a short one at the end never gets to the top. */
     private var asked: Int? = null
     private var pending: PdfPlace? = null
     /** Only the page of [pending] counts, which then begins at the top of the screen. */
@@ -73,11 +73,11 @@ internal class PdfFlow(context: Context, attrs: AttributeSet?) : RecyclerView(co
             }
         })
         addOnScrollListener(object : OnScrollListener() {
-            override fun onScrollStateChanged(view: RecyclerView, state: Int) {
-                if (state == SCROLL_STATE_DRAGGING) asked = null
+            // A finger, a wheel, a key or TalkBack; going to a page comes here without a distance.
+            override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
+                if (dx != 0 || dy != 0) asked = null
+                placeChanged()
             }
-
-            override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) = placeChanged()
         })
     }
 

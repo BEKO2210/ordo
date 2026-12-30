@@ -291,6 +291,38 @@ open class PdfReadingTest {
         settleLayout(this)
     }
 
+    @Test fun theLastChoiceBetweenTheTwoCounts() {
+        val activity = open()
+        val menu = android.widget.PopupMenu(activity, activity.bars).menu
+        activity.onCreateOptionsMenu(menu)
+        for (isOn in listOf(false, true)) {
+            // The shapes of the pages are still on their way when the second tap comes.
+            menu.findItem(R.id.action_continuous).isChecked = isOn
+            activity.onOptionsItemSelected(menu.findItem(R.id.action_continuous))
+        }
+        repeat(40) { idle(); Thread.sleep(5) }
+        assertTrue(activity.pager.isShown)
+        assertFalse(activity.flow.isShown || Settings.PDF_CONTINUOUS.valueCompat)
+    }
+
+    @Test fun aWheelMovesThePageLineAfterAPageWasAskedFor() {
+        val activity = openFlow()
+        activity.goToPage(5)
+        settleLayout(activity)
+        val coordinates = arrayOf(MotionEvent.PointerCoords().apply { x = 50f; y = 50f; setAxisValue(MotionEvent.AXIS_VSCROLL, 1f) })
+        val properties = arrayOf(MotionEvent.PointerProperties())
+        repeat(40) {
+            val now = SystemClock.uptimeMillis()
+            val event = MotionEvent.obtain(
+                now, now, MotionEvent.ACTION_SCROLL, 1, properties, coordinates, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_MOUSE, 0
+            )
+            activity.flow.dispatchGenericMotionEvent(event)
+            idle()
+        }
+        settleLayout(activity)
+        assertTrue(activity.line(), activity.line() != "Page 5 of 5")
+    }
+
     private fun PdfViewerActivity.line() = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar).subtitle.toString()
 
     @Test fun theMenuChangesBetweenOnePageAndAllBelowEachOtherAndThePageStays() {
@@ -410,21 +442,38 @@ open class PdfReadingTest {
         }
     }
 
-    @Test fun anAddressIsShownBeforeAnythingLeaves() {
-        val address = "https://good.example@evil.example/a"
-        document.links = mapOf(0 to listOf(box(0.1f, 0.5f, 0.6f, 0.52f) + listOf(0, address.length, address)))
-        val activity = open()
-        val page = activity.page()
-        page.tap(page.on(0.3f, 0.51f))
+    private fun PdfViewerActivity.askAbout(address: String): String {
+        page().run { tap(on(0.3f, 0.51f)) }
         val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
-        val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
-        assertTrue(message, "leads to \u2066evil.example\u2069" in message && address in message)
+        return dialog.findViewById<TextView>(android.R.id.message)!!.text.toString().also { assertTrue(address, dialog.isShowing) }
+    }
+
+    private fun linkTo(address: String) {
+        document.links = mapOf(0 to listOf(box(0.1f, 0.5f, 0.6f, 0.52f) + listOf(0, address.length, address)))
+    }
+
+    @Test fun anAddressIsShownBeforeAnythingLeaves() {
+        // As long as a host can be: its end, which says whose it is, still shows.
+        val host = "ordo.example." + "a.".repeat(100) + "evil.example"
+        val address = "https://$host/a"
+        linkTo(address)
+        val activity = open()
+        assertTrue("leads to $host." in activity.askAbout(address))
         assertEquals(null, shadowOf(activity).nextStartedActivity)
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
         idle()
         val started = shadowOf(activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW to address, started.action to started.dataString)
         assertTrue(Intent.CATEGORY_BROWSABLE in started.categories)
+    }
+
+    @Test fun aMailNamesEveryoneItGoesTo() {
+        val everyone = (1..10).map { "empfaenger.nummer$it@ordo.example" }
+        linkTo("mailto:" + everyone.joinToString("%2C") + "?bcc=heimlich@evil.example")
+        val message = open().askAbout("the mail")
+        for (one in everyone) assertTrue(one, one in message)
+        assertFalse("evil" in message)
     }
 
     /** The contents of a law with 2925 headings took 370 ms on a S21, and the first page waited for them (a3). */
@@ -503,6 +552,157 @@ open class PdfReadingTest {
         assertFalse(edit.isSaveEnabled)
         assertEquals(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD, edit.inputType)
         assertTrue(edit.imeOptions and android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0)
+        assertTrue(edit.imeOptions and android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI != 0)
+    }
+
+    // What is confidential
+
+    private fun state(controller: ActivityController<PdfViewerActivity>) = android.os.Bundle().also { controller.saveInstanceState(it) }
+
+    private fun android.os.Bundle.holds(text: String): Boolean {
+        val parcel = android.os.Parcel.obtain().apply { writeBundle(this@holds) }
+        val bytes = parcel.marshall().also { parcel.recycle() }
+        return listOf(Charsets.UTF_8, Charsets.UTF_16LE).any { text in String(bytes, it) }
+    }
+
+    /** The saved state goes to the system and is kept there: nothing of a PDF in the vault, and of a locked one not what it says. */
+    @Test fun whatAConfidentialPdfSaysStaysInTheProcess() {
+        for ((vault, password) in listOf(false to null, true to null, false to "geheim")) {
+            val where = "vault $vault, password $password"
+            document.password = password
+            val address = "https://ordo.example/vertraulich"
+            linkTo(address)
+            if (password != null) {
+                launchLocked()
+                enter(password)
+            } else open(vault)
+            val activity = shown()
+            activity.goToPage(2)
+            activity.search("Haus am")
+            activity.page().selectAll()
+            waitFor("the selection") { activity.page().hasSelection }
+            activity.goToPage(1)
+            activity.askAbout(address)
+            activity.goToPage(2)
+            activity.page().selectAll()
+            waitFor("the selection") { activity.page().hasSelection }
+            val state = state(controllers.last())
+            val isOpen = !vault && password == null
+            assertEquals(where, isOpen, state.holds("Haus am"))
+            assertFalse(where, state.holds("vertraulich"))
+            assertEquals(where, isOpen, state.containsKey("selection"))
+            assertEquals(where, !vault, state.containsKey("place"))
+            // A rotation keeps everything all the same.
+            val next = recreate()
+            assertEquals(where, 1, next.pager.currentItem)
+            waitFor("$where: the search") { "/" in next.count }
+            waitFor("$where: the selection") { next.page().hasSelection }
+            // And the end of the app only what was allowed to leave it.
+            if (password == null) {
+                controllers += Robolectric.buildActivity(PdfViewerActivity::class.java, next.intent).setup(state)
+                val again = shown()
+                assertEquals(where, if (vault) 0 else 1, again.pager.currentItem)
+                assertEquals(where, isOpen, again.findBar.isShown)
+            }
+        }
+    }
+
+    /** The user's own file: pictures of it are the user's business. What is copied shows up nowhere by itself. */
+    @Test fun aLockedPdfMayBePicturedAndItsTextIsCopiedInConfidence() {
+        io.mockk.mockkStatic(::shouldSecureViewer)
+        io.mockk.every { shouldSecureViewer(any(), any(), any()) } answers {
+            secondArg<Iterable<String?>>().any { uri -> isVaultContentUri(uri, thirdArg()) }
+        }
+        try {
+            document.password = "geheim"
+            launchLocked()
+            enter("geheim")
+            val activity = shown()
+            assertEquals(0, activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            ShadowToast.reset()
+            activity.page().selectAll()
+            waitFor("the selection") { activity.page().hasSelection }
+            activity.page().copySelection()
+            assertTrue(copied!!.description.extras.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE))
+            assertFalse("Seite" in ShadowToast.getTextOfLatestToast())
+        } finally {
+            io.mockk.unmockkStatic(::shouldSecureViewer)
+        }
+    }
+
+    /** There is no moment in which a dialog is on the screen without its flag. */
+    @Test fun aDialogIsSecretBeforeItIsShown() {
+        val activity = open()
+        activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        LookingDialog.isSecret = null
+        LookingDialog().showNow(activity.supportFragmentManager, "test")
+        assertEquals(true, LookingDialog.isSecret)
+    }
+
+    /** Looks at its window just before Android shows it. */
+    class LookingDialog : androidx.appcompat.app.AppCompatDialogFragment() {
+        override fun onStart() {
+            isSecret = dialog!!.window!!.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+            super.onStart()
+        }
+        companion object { var isSecret: Boolean? = null }
+    }
+
+    @Test fun nothingIsPrintedAboutADocumentInARelease() {
+        for (file in java.io.File("src/main/java/me/zhanghai/android/files/viewer/pdf").listFiles()!!) {
+            assertFalse(file.name, "printStackTrace" in file.readText())
+            // Every line of the log belongs to debug builds.
+            file.readLines().forEachIndexed { i, line ->
+                if (Regex("Log\\.[iwed]\\(").containsMatchIn(line)) {
+                    assertTrue("${file.name}:${i + 1}", file.readLines().subList((i - 2).coerceAtLeast(0), i + 1).any { "BuildConfig.DEBUG" in it })
+                }
+            }
+        }
+    }
+
+    /** Unpacking runs code of the class that is named. */
+    class Trap : java.io.Serializable {
+        private fun readObject(stream: java.io.ObjectInputStream) {
+            stream.defaultReadObject()
+            isSprung = true
+        }
+        companion object { var isSprung = false }
+    }
+
+    @Test fun whatAStrangerPutsIntoTheExtrasIsNotLookedAt() {
+        val extras = android.os.Bundle().apply {
+            putSerializable("${application.packageName}.extra.PATH_URI_LIST", Trap())
+            putString("${application.packageName}.extra.PATH_URI", "content://${application.packageName}.vault/Haus.pdf")
+        }
+        val parcel = android.os.Parcel.obtain().apply { writeBundle(extras); setDataPosition(0) }
+        val intent = Intent(application, PdfViewerActivity::class.java).setData(Uri.parse("content://$AUTHORITY/Haus.pdf"))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).replaceExtras(parcel.readBundle(javaClass.classLoader))
+        controllers += Robolectric.buildActivity(PdfViewerActivity::class.java, intent).setup()
+        shown()
+        assertFalse(Trap.isSprung)
+        assertEquals(null, controllers.last().get().intent.extras)
+    }
+
+    @Test fun aFileThatWasOnlyLentSaysSoWhenItIsTakenBack() {
+        PdfViewerScreenTest.isTakenBack = true
+        try {
+            val activity = launch()
+            val error = activity.findViewById<TextView>(R.id.errorText)
+            waitFor("the error") { error.isShown }
+            assertEquals(activity.getString(R.string.pdf_viewer_no_access), error.text.toString())
+        } finally {
+            PdfViewerScreenTest.isTakenBack = false
+        }
+    }
+
+    private fun launch() = Robolectric.buildActivity(PdfViewerActivity::class.java, Intent(application, PdfViewerActivity::class.java)
+        .setData(Uri.parse("content://$AUTHORITY/Haus.pdf")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)).setup()
+        .also { controllers += it }.get()
+
+    private fun launchLocked() {
+        val before = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        launch()
+        waitFor("the question") { org.robolectric.shadows.ShadowDialog.getLatestDialog().let { it != null && it !== before && it.isShowing } }
     }
 
     // A password
@@ -708,6 +908,23 @@ open class PdfReadingTest {
             assertEquals(activity.getString(message), activity.count)
             assertFalse(activity.findViewById<View>(R.id.findNextButton).isEnabled)
         }
+    }
+
+    /** Each such page starts the isolated process anew; a document can have 65,000 of them. */
+    @Test fun aSearchThatOnlyEndsTheProcessGivesUpAndSaysSo() {
+        val asked = java.util.Collections.synchronizedList(mutableListOf<Int>())
+        texts = { asked += it; STOPS_THE_PROCESS }
+        val activity = open()
+        // The pictures of the pages ask for their text as well.
+        asked.clear()
+        activity.search("Haus")
+        assertEquals(activity.getString(R.string.pdf_viewer_find_gave_up), activity.count)
+        assertEquals(listOf(0, 1, 2), asked.toList())
+        // What was found before stays.
+        texts = { if (it == 0) "Haus" else STOPS_THE_PROCESS }
+        val next = open()
+        next.search("Haus")
+        assertEquals("1/1+\n" + next.getString(R.string.pdf_viewer_find_gave_up), next.count)
     }
 
     @Test fun aPageThatCannotBeReadDoesNotEndTheSearch() {

@@ -47,7 +47,9 @@ internal interface SecretDialog
  * hold Ordo's own words.
  */
 internal class PdfDialogSecrecy : FragmentManager.FragmentLifecycleCallbacks() {
-    override fun onFragmentStarted(manager: FragmentManager, fragment: Fragment) {
+    // The dialog is made by now and shown in onStart: it never is on the screen without.
+    @Deprecated("There is no other call between making and showing it")
+    override fun onFragmentActivityCreated(manager: FragmentManager, fragment: Fragment, state: Bundle?) {
         val window = (fragment as? DialogFragment)?.dialog?.window ?: return
         if (isSecret(fragment, fragment.requireActivity().window, BuildConfig.DEBUG)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
@@ -61,13 +63,17 @@ internal class PdfDialogSecrecy : FragmentManager.FragmentLifecycleCallbacks() {
 
 /** The document may be a stranger's: nothing leaves Ordo before its address was shown. */
 class PdfLinkDialogFragment : AppCompatDialogFragment() {
-    private val args by args<Args>()
+    // Not an argument, which Android would write down: the address is a part of the document.
+    private val address get() = (requireActivity() as PdfViewerActivity).memory.link
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val uri = Uri.parse(args.address)
+        // Checked by PdfPageLink.safeAddress, so that all of it is plain.
+        val address = address.orEmpty()
+        val uri = Uri.parse(address)
         val isMail = uri.scheme == "mailto"
-        val message = if (isMail) getString(R.string.pdf_viewer_link_mail_format, uri.schemeSpecificPart.undisguised())
-            else getString(R.string.pdf_viewer_link_message_format, uri.host.orEmpty().undisguised(), args.address.undisguised(300))
+        // The host always stands there whole, the longest has 253 letters.
+        val message = if (isMail) getString(R.string.pdf_viewer_link_mail_format, address.removePrefix("mailto:").replace(",", ",\n"))
+            else getString(R.string.pdf_viewer_link_message_format, uri.host.orEmpty(), address.undisguised(300))
         return MaterialAlertDialogBuilder(requireContext(), theme)
             .setTitle(R.string.pdf_viewer_link_title)
             .setMessage(message)
@@ -80,12 +86,18 @@ class PdfLinkDialogFragment : AppCompatDialogFragment() {
             .create()
     }
 
-    @Parcelize
-    class Args(val address: String) : ParcelableArgs
+    override fun onStart() {
+        super.onStart()
+        // Android had ended the app meanwhile.
+        if (address == null) dismiss()
+    }
 
     companion object {
         /** [address] has passed [PdfPageLink.safeAddress]. */
-        fun show(address: String, activity: FragmentActivity) = PdfLinkDialogFragment().putArgs(Args(address)).showOnce(activity, "pdf_link")
+        fun show(address: String, activity: PdfViewerActivity) {
+            activity.memory.link = address
+            PdfLinkDialogFragment().showOnce(activity, "pdf_link")
+        }
     }
 }
 
@@ -99,9 +111,9 @@ class PdfPasswordDialogFragment : AppCompatDialogFragment(), SecretDialog {
         binding = ArchivePasswordDialogBinding.inflate(context.layoutInflater)
         binding.passwordLayout.hint = getString(R.string.storage_edit_ftp_server_password)
         binding.passwordEdit.run {
-            // Neither the saved state nor a keyboard may remember it.
+            // Neither the saved state nor a keyboard may remember it, or fill the screen with it on its side.
             isSaveEnabled = false
-            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+            imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_FLAG_NO_EXTRACT_UI
             hideTextInputLayoutErrorOnTextChange(binding.passwordLayout)
             setOnEditorConfirmActionListener { onOk() }
         }
