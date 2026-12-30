@@ -89,6 +89,8 @@ class TextEditorViewModel(
 
     // What was last asked to be kept, unless that failed.
     private var askedText: String? = null
+    // What was just saved, until the window has heard of it: that is in the file.
+    private var savedText: String? = null
     var askedAtMs = 0L
         private set
     private var rounds = 0
@@ -271,7 +273,7 @@ class TextEditorViewModel(
 
     /** Unsaved text outlives its window, whichever way that ends, until it is saved or thrown away. [cursor]: where one is in the [text]. */
     fun keep(text: String, cursor: Int) {
-        if (keepsDrafts && !isTaking.value && isTextChanged.value && !isDiscarded && text != askedText) write(text, cursor)
+        if (keepsDrafts && !isTaking.value && isTextChanged.value && !isDiscarded && text != askedText && text != savedText) write(text, cursor)
     }
 
     private fun write(text: String, cursor: Int, done: (Boolean) -> Unit = {}) {
@@ -411,10 +413,13 @@ class TextEditorViewModel(
             }
             val bytes = source.bytes
             val listener: (Boolean) -> Unit = { successful ->
-                // The window is gone, and what it left is what is saved now.
-                if (this@TextEditorViewModel !in windows) {
-                    if (successful && askedText == text && !isOpen(ownDraft)) TextDrafts.forget(ownDraft, askedAtMs)
-                } else viewModelScope.launch {
+                val isThere = this@TextEditorViewModel in windows
+                if (successful) {
+                    // At once: what follows never happens in a window that is left meanwhile, and waits in one that is in the background.
+                    if (askedText == text) if (isThere) forget() else if (!isOpen(ownDraft)) TextDrafts.forget(ownDraft, askedAtMs)
+                    savedText = text
+                }
+                if (isThere) viewModelScope.launch {
                     if (successful) {
                         loadJob?.cancel()
                         if (saveAs) {
@@ -458,6 +463,7 @@ class TextEditorViewModel(
     fun finishWritingFile() {
         viewModelScope.launch {
             check(_writeFileState.value.isFinished)
+            savedText = null
             _writeFileState.value = ActionState.Ready()
         }
     }
