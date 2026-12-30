@@ -83,6 +83,24 @@ class TextLibraryTest {
         assertEquals(listOf(hidden.path, new.path, old.path), TextLibrary.texts(context).map { it.path })
     }
 
+    /** What was hidden from the file list, itself or with its folder, is not named here either. */
+    @Test
+    fun whatIsHiddenFromTheListIsHiddenHereToo() {
+        val (a, b, c) = Triple(file("a/a.txt"), file("b/tief/b.txt"), file("c.txt"))
+        FakeMedia.rows = listOf(a, b, c).map { row(it, "text/plain") }
+        val hidden = listOf(c, File(temp.root, "b")).map { Paths.get(it.path) }
+        val done = java.util.concurrent.CountDownLatch(1)
+        me.zhanghai.android.files.settings.HiddenFromView.add(hidden) { done.countDown() }
+        me.zhanghai.android.files.testing.idleMainUntil { done.count == 0L }
+        try {
+            assertEquals(listOf(a.path), TextLibrary.texts(context).map { it.path })
+            Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
+            assertEquals(3, TextLibrary.texts(context).size)
+        } finally {
+            me.zhanghai.android.files.settings.HiddenFromView.remove(hidden)
+        }
+    }
+
     @Test
     fun aSearchFindsNamesFirstAndThenWhatIsWritten() {
         val texts = listOf(file("a.txt", "nichts"), file("b.txt", "noch Mehl kaufen"), file("mehl.md", "leer"), file("c.bin.txt", "\u0000mehl"))

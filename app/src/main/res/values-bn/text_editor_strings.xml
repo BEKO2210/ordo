@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">আপনি শেষে যা লিখেছেন তা রাখা যায়নি: এটি আপনার অসংরক্ষিত টেক্সটের পুরোনো সংস্করণ।</string>
     <string name="text_editor_size_limit">Ordo Text সর্বোচ্চ 1 MB টেক্সট সংরক্ষণ করে, আর এটি প্রায় ততটাই বড় বা তার চেয়ে বড়। কিছুই হারায়নি: এটি ছোট করুন বা কিছু অংশ অন্য ফাইলে সরান।</string>
     <string name="text_editor_draft_not_its">এই ফাইলের নয়</string>
+    <string name="text_editor_drafts_left">জিজ্ঞাসা করার মতো আরও টেক্সট: %1$d</string>
     <string name="text_editor_draft_undeleted">অসংরক্ষিত টেক্সট মোছা যায়নি। এটি “সংরক্ষিত হয়নি”-এর নিচে থাকবে।</string>
     <string name="text_home_notes">নোট</string>
     <string name="text_home_code">কোড ও ডেটা</string>

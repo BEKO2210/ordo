@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">你最后输入的内容未能保留：这是未保存文本的较早版本。</string>
     <string name="text_editor_size_limit">Ordo Text 最多保存 1 MB 的文本，此文本已接近或超过该大小。内容没有丢失：请缩短文本，或将一部分移到另一个文件。</string>
     <string name="text_editor_draft_not_its">不属于此文件</string>
+    <string name="text_editor_drafts_left">还需确认的其他文本：%1$d</string>
     <string name="text_editor_draft_undeleted">未能删除未保存的文本。它仍在“未保存”中。</string>
     <string name="text_home_notes">笔记</string>
     <string name="text_home_code">代码和数据</string>

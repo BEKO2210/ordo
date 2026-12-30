@@ -208,7 +208,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
                 showRefusedDialog()
             } else {
                 // The vault takes no changes, so nothing is typed that could not be saved.
-                validatedArgs = TextEditorFragment.Args(path, null, VaultProvider.isVault(path), intent.getStringExtra(EXTRA_DRAFT))
+                validatedArgs = TextEditorFragment.Args(path, null, VaultProvider.isVault(path))
                 validationAccepted = true
                 addEditorFragment()
             }
@@ -333,6 +333,8 @@ class TextEditorActivity : AppActivity(), PageActivity {
             return
         }
         fragment = TextEditorFragment().putArgs(validatedArgs ?: return)
+        // Taken out of the intents of others (validateLaunch).
+        fragment.requireArguments().putString(ARG_DRAFT, intent.getStringExtra(EXTRA_DRAFT))
         supportFragmentManager.commit { add(android.R.id.content, fragment) }
         validationAccepted = false
     }
@@ -357,7 +359,7 @@ class TextEditorActivity : AppActivity(), PageActivity {
         internal fun requireNoDraft(path: Path, notIts: Set<String>) {
             val place = TextPlace(path)
             val typed = TextEditorViewModel.windows.filter { it.isTextChanged.value && it.known.mayBe(place) }.map { it.ownDraft }
-            val drafts = typed.toSet() - notIts + TextDrafts.holds(path, notIts)
+            val drafts = TextDrafts.holds(path, notIts) + (typed - notIts)
             if (drafts.isNotEmpty()) throw UnsavedTextException(path.toString(), drafts)
         }
 
@@ -440,11 +442,19 @@ class TextEditorActivity : AppActivity(), PageActivity {
             }
         }
 
-        /** Shows one of the [drafts] that keep [file] out of the vault: there it can be saved or thrown away. */
-        internal fun showUnsaved(context: Context, file: Path, drafts: Set<String>) {
-            val id = drafts.first()
-            val draft = TextEditorViewModel.windows.find { it.ownDraft == id }?.file?.value ?: TextDrafts.find(file, id).find { it.id == id }?.file
-            if (draft != null) openDocument(context, draft, id)
+        private fun fileOf(draft: String, near: Path): Path? = TextEditorViewModel.windows.find { it.ownDraft == draft }?.file?.value
+            ?: TextDrafts.find(near, draft).find { it.id == draft }?.file
+
+        /** What tells the [draft] that keeps [file] out of the vault from others: how it reads, its name and its place. */
+        internal fun describe(draft: String, file: Path): String {
+            val text = TextDrafts.read(draft)?.run { lineAt(text, line) }.orEmpty()
+            return listOfNotNull(text.takeIf { it.isNotEmpty() }?.let { "„$it“" }, fileOf(draft, file)?.let(::readable)).joinToString("\n")
+        }
+
+        /** Shows the [draft] that keeps [file] out of the vault: there it can be saved or thrown away. */
+        internal fun showUnsaved(context: Context, file: Path, draft: String) {
+            val its = fileOf(draft, file)
+            if (its != null) openDocument(context, its, draft)
             else context.startActivitySafe(Intent(context, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
 

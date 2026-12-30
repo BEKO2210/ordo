@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">Yang terakhir Anda tulis tidak dapat diamankan: ini versi lama dari teks yang belum disimpan.</string>
     <string name="text_editor_size_limit">Ordo Text menyimpan teks hingga 1 MB, dan teks ini hampir sebesar itu atau lebih besar. Tidak ada yang hilang: persingkat atau pindahkan sebagian ke file lain.</string>
     <string name="text_editor_draft_not_its">Bukan milik file ini</string>
+    <string name="text_editor_drafts_left">Teks lain yang akan ditanyakan: %1$d</string>
     <string name="text_editor_draft_undeleted">Teks yang belum disimpan tidak dapat dihapus. Teks itu tetap ada di “Belum disimpan”.</string>
     <string name="text_home_notes">Catatan</string>
     <string name="text_home_code">Kode dan data</string>

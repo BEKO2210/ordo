@@ -16,6 +16,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.filelist.ContentSearch
 import me.zhanghai.android.files.home.HomeRepository
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.valueCompat
@@ -72,7 +73,11 @@ class TextFile(
 object TextLibrary {
     /** Like the file list: what is hidden there is not named here either. Every list and search of Ordo Text passes through here. */
     private fun isShown(path: String, showHiddenFiles: Boolean): Boolean =
-        (showHiddenFiles || "/." !in path) && "/${Trash.DIRECTORY_NAME}/" !in path
+        (showHiddenFiles || "/." !in path && !isHiddenFromView(path)) && "/${Trash.DIRECTORY_NAME}/" !in path
+
+    /** The file itself, or a folder it is in. */
+    private fun isHiddenFromView(path: String): Boolean = path.startsWith('/') &&
+        generateSequence(path) { it.substringBeforeLast('/').ifEmpty { null } }.any { HiddenFromView.contains(Paths.get(it)) }
 
     private val showHiddenFiles get() = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
 

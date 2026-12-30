@@ -336,7 +336,9 @@ internal object TextDrafts {
     fun holds(file: Path, notIts: Set<String> = emptySet()): Set<String> = onWorker {
         val place = TextPlace(file)
         val isMedia = MimeType.guessFromPath(file.toString()).run { isImage || isVideo || isAudio }
-        val found = heads().filterValues { it.mayBe(place, isMedia) }.keys.toMutableSet()
+        // Its own first, then those that only look like it.
+        val found = heads().entries.filter { it.value.mayBe(place, isMedia) }.sortedBy { it.value.origin.name != place.name }
+            .mapTo(LinkedHashSet()) { it.key }
         // Read again: something that could not be read, or deleted.
         val names = if (isRead) directory!!.list() else null
         if (names == null || names.any { !it.endsWith(ENDING) || it.removeSuffix(ENDING) !in heads }) found += UNKNOWN

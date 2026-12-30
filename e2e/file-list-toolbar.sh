@@ -26,7 +26,8 @@ COPY_PATH="Pfad kopieren|Copy path"
 BOOKMARK="Lesezeichen hinzufügen|Add bookmark"
 NEW_WINDOW="Neues Fenster|New window"
 hidden0=
-trap 'a shell "rm -rf $DIR"; a shell am force-stop "$PKG"' EXIT
+# The setting goes back to what it was, also when the test stops half-way.
+trap '[ -n "$hidden0" ] && hidden_files "$hidden0"; a shell "rm -rf $DIR"; a shell am force-stop "$PKG"' EXIT
 
 not() { ! "$@"; }
 bar_menu() { ui tap "$MORE" >/dev/null; sleep 0.7; }
@@ -61,10 +62,10 @@ a shell "rm -rf '$DIR'; mkdir -p '$DIR/sub' && echo inner > '$DIR/sub/inner.txt'
 check_or_abort "the test files are on disk" test "$(a shell "ls -A '$DIR' | wc -l" | tr -d '\r ')" = 4
 
 launch
+hidden0=$(hidden_files) || { hidden0=; check_or_abort "whether hidden files are shown can be read" false; }
 open_dir "$DIR"
 check_or_abort "the test folder opens" ui wait visible.txt 8
 guard
-hidden_is_on && hidden0=on || hidden0=off
 
 # --- Show hidden files
 set_hidden off
@@ -154,6 +155,4 @@ check "'New window' shows the folder (in a window of its own)" eval 'on filelist
 back
 check "Back leaves the second window and shows the folder of the first" eventually 6 eval 'on filelist.FileListActivity && ui has visible.txt nameText'
 
-# --- put the setting back
-[ "$hidden0" = on ] && set_hidden on
 finish

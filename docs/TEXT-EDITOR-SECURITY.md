@@ -92,8 +92,8 @@ and the check for a file changed elsewhere work on it as they do without a page.
 - **From Ordo 1.4.0:** text in the saved state of a window becomes a draft when the window comes back, and stays in the state until it is on the disk; with a full disk it is shown all the same. Large texts, which lay in
   the cache without the name of their file, are listed under "Not saved".
 - **The vault** asks before it takes a file whose text may stay outside. Here Ordo guesses, towards caution: a window or a draft with the same address, number or content, one of another app or a server with the same file
-  name or content, and text of which nobody knows any more whose it is, for every file but pictures, films and music; also when the drafts cannot be read or deleted. One can look at the text or say that it belongs
-  elsewhere, for one file or for all: no move is refused for ever. That is checked before the copy and again once the move has begun, from when on no draft of the file is written any more until it ends, also by cancelling. With the file go its entry in
+  name or content, and text of which nobody knows any more whose it is, for every file but pictures, films and music; also when the drafts cannot be read or deleted. One text at a time is shown, with its line, name and place and how many more there
+  are: one can look at it or say that it belongs elsewhere, for this file or for all; that says nothing of the others. No move is refused for ever. That is checked before the copy and again once the move has begun, from when on no draft of the file is written any more until it ends, also by cancelling. With the file go its entry in
   "Last edited", its window and its card in the overview, whose name is taken away first; the first page of Ordo Text reads its lists anew (what was typed into the search stays), and a preview drops its pictures and asks for them again.
   The copy that a cut-off save left behind (`in-place-writes`) goes into the vault as a file of its own before the file itself does.
   - What Ordo cannot reach: a small text in the saved state of a window of Ordo 1.4.0 that has not been opened since the update; a card of a window that has ended and whose file was renamed since (it holds
@@ -103,6 +103,14 @@ and the check for a file changed elsewhere work on it as they do without a page.
   is every file over 1 MB, whose content is not compared.
 - **A limit that stays:** the content is compared once more right before the file is replaced. Another app that writes in the moment after that, and leaves time and size of the file as they were, is not noticed: Android has no
   call that compares and replaces in one step.
+- **Known limits,** all of them rare (review of 30.12.2026):
+  - "Save as" over an existing file: what the file holds is read when the question comes up. If another app writes before that reading is done, and keeps size and time, it is not noticed.
+  - The vault does not ask about a draft of an empty file, or of one that has changed since, that was opened under a foreign address without a file name; nor about text of Ordo 1.4.0 without a name when its file ends
+    like a picture, film or song by now; nor does it notice that the cache with such texts cannot be read.
+  - An empty draft of the builds of 29. and 30.12.2026, which were never published, is not taken over.
+  - What is typed on into an open window while its file lies in the trash is kept under the file's old name. If the file comes back under another one, the draft stays under "Not saved" with the old name.
+  - A hidden file right at the root of a foreign storage ("primary:.name") is listed.
+  - A draft that cannot be read just while the page is built anew may leave the page locked until the text is opened again; that has not been seen.
 - Texts of up to 1 MB (1,048,576 bytes in the chosen encoding) are opened, and only such are saved. From nine tenths on that is said; a larger one is not cut off but stays as a draft.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,

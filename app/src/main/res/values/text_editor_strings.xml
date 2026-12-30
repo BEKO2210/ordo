@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">The last thing you typed could not be kept: this is an older version of your unsaved text.</string>
     <string name="text_editor_size_limit">Ordo Text saves texts of up to 1 MB, and this one is almost as large or larger. Nothing is lost: shorten it or move a part of it into another file.</string>
     <string name="text_editor_draft_not_its">Belongs elsewhere</string>
+    <string name="text_editor_drafts_left">Other texts to be asked about: %1$d</string>
     <string name="text_editor_draft_undeleted">The unsaved text could not be deleted. It stays under “Not saved”.</string>
     <string name="text_home_notes">Notes</string>
     <string name="text_home_code">Code and data</string>

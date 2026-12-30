@@ -1346,6 +1346,37 @@ class TextEditorPageTest {
         }
     }
 
+    /** While a draft is on its way the keys of the bar write nothing, and what the page of the screen before still says is not taken for it. */
+    @Test
+    fun neitherTheBarNorALatePageReachesADraftThatIsTaken() = remembering {
+        val file = textFile("a.txt", "eins".toByteArray())
+        launchLocal(file)
+        page().listen().type(4, 4, " zwei")
+        controllers.last().pause().stop().destroy()
+        file.writeText("ganz neu")
+        launchLocal(file)
+        val page = page().listen()
+        page.answers = false
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idle()
+        val row = activity.findViewById<ViewGroup>(R.id.keyRow)
+        row.children.filterIsInstance<TextView>().first { it.text == "{" }.performClick()
+        assertEquals(emptyList<JSONObject>(), page.taken("do"))
+        // The phone is turned, and only then the page answers, with a letter nobody had heard of.
+        controllers.last().recreate()
+        page.text = "ganz neu!"
+        // It was asked before, and has kept the questions waiting. The next page waits for it.
+        for (id in 1..8) page.say("read") { put("id", id).put("text", page.text) }
+        idle()
+        val again = page()
+        idleMainUntil { again.listen().text == "eins zwei" }
+        assertEquals("eins zwei", field.text.toString())
+        controllers.last().pause().stop()
+        TextDrafts.drain()
+        assertEquals("the letter is a draft of its own", listOf("eins zwei", "ganz neu!"),
+            TextDrafts.find(nio(file)).map { TextDrafts.read(it.id)!!.text }.sorted())
+    }
+
     @Test
     fun textThatIsThrownAwayIsNotKept() = remembering {
         val file = textFile("a.txt", "eins".toByteArray())

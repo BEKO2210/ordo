@@ -3690,7 +3690,7 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
 
     @Throws(IOException::class)
     private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch, notItsForAll: MutableSet<String>) {
-        var notIts: Set<String> = notItsForAll
+        var notIts = notItsForAll.toSet()
         while (true) {
             try {
                 val traces = VaultTraces(path, snapshot, notIts)
@@ -3730,16 +3730,21 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                 batch.flush()
                 logVaultError(e)
                 if (e is UnsavedTextException) {
-                    val answer = showErrorDialog(
-                        getString(R.string.file_job_vault_error_title),
+                    // One at a time: what is said about this one says nothing of the others.
+                    val draft = e.drafts.first()
+                    val message = listOf(
                         getString(R.string.file_job_vault_error_message_format, getFileName(path), e.toUserMessage(service)),
-                        null, true, getString(R.string.text_editor_draft_show), getString(R.string.text_editor_draft_not_its), getString(R.string.skip),
-                        vaultErrorNotificationText(e)
+                        TextEditorActivity.describe(draft, path),
+                        if (e.drafts.size > 1) getString(R.string.text_editor_drafts_left, e.drafts.size - 1) else ""
+                    ).filter { it.isNotEmpty() }.joinToString("\n\n")
+                    val answer = showErrorDialog(
+                        getString(R.string.file_job_vault_error_title), message, null, true, getString(R.string.text_editor_draft_show),
+                        getString(R.string.text_editor_draft_not_its), getString(R.string.skip), vaultErrorNotificationText(e)
                     )
-                    if (answer.action == FileJobErrorAction.POSITIVE) TextEditorActivity.showUnsaved(service, path, e.drafts)
+                    if (answer.action == FileJobErrorAction.POSITIVE) TextEditorActivity.showUnsaved(service, path, draft)
                     if (answer.action != FileJobErrorAction.NEGATIVE) return
-                    notIts = notIts + e.drafts
-                    if (answer.isAll) notItsForAll += e.drafts
+                    notIts = notIts + draft
+                    if (answer.isAll) notItsForAll += draft
                     continue
                 }
                 val result = showErrorDialog(

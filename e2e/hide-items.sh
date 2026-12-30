@@ -10,7 +10,8 @@ HIDE="Ausblenden|Hide from list"
 UNHIDE="Wieder einblenden|Show in list again"
 UNDO="Rückgängig|Undo"
 hidden0=
-trap 'a shell "rm -rf $DIR"; a shell am force-stop "$PKG"' EXIT
+# The setting goes back to what it was, also when the test stops half-way.
+trap '[ -n "$hidden0" ] && hidden_files "$hidden0"; a shell "rm -rf $DIR"; a shell am force-stop "$PKG"' EXIT
 
 not() { ! "$@"; }
 open_list() { open_dir "$DIR"; ui see nameText; }
@@ -29,11 +30,10 @@ a shell "rm -rf '$DIR'; mkdir -p '$DIR/visible' '$DIR/junk' && echo ok > '$DIR/v
 check_or_abort "test folders exist" test "$(a shell "ls -A '$DIR' | wc -l" | tr -d '\r ')" = 2
 
 launch
+hidden0=$(hidden_files) || { hidden0=; check_or_abort "whether hidden files are shown can be read" false; }
 open_list "$DIR"
 check_or_abort "folder opens" ui see junk nameText
 guard
-hidden_is_on() { bar_menu; ui wait "$HIDDEN" 5 >/dev/null; ui checked "$HIDDEN"; local r=$?; back; return $r; }
-hidden_is_on && hidden0=on || hidden0=off
 set_hidden_files off
 
 folder_menu junk
@@ -67,5 +67,4 @@ ui tap "$UNHIDE" >/dev/null
 set_hidden_files off
 check "junk is listed normally again" ui see junk nameText
 
-[ "$hidden0" = on ] && set_hidden_files on || set_hidden_files off
 finish

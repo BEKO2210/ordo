@@ -127,7 +127,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             // The vault takes no changes, and its text stays in it.
             TextEditorViewModel(
                 file, if (state != null) state.externalFileStorageRoots else args.externalFileStorageRoots,
-                keepsDrafts = !args.readOnly && !VaultProvider.isVault(file), findDraft = findDraft(oldState, args.draft, file)
+                keepsDrafts = !args.readOnly && !VaultProvider.isVault(file), findDraft = findDraft(oldState, arguments?.getString(ARG_DRAFT), file)
             )
         }
     }
@@ -293,8 +293,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             if (isSettingText) {
                 return@doAfterTextChanged
             }
-            // Might happen if the animation is running and user is quick enough.
-            if (viewModel.textState.value !is DataState.Success) {
+            // Might happen if the animation is running and user is quick enough. Without its file a draft can be written on, too.
+            if (viewModel.textState.value is DataState.Loading) {
                 return@doAfterTextChanged
             }
             viewModel.isTextChanged.value = true
@@ -443,8 +443,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         this.page = null
         if (page != null && page.isOpen && !args.readOnly && requireActivity().isChangingConfigurations) {
             viewModel.isPageLeaving.value = true
+            val draft = viewModel.ownDraft
             page.leave {
-                viewModel.lateText = binding.textEdit.text.toString()
+                // Another draft has come into the window since: that is not what was typed on this page.
+                if (viewModel.ownDraft == draft && !viewModel.isTaking.value) viewModel.lateText = binding.textEdit.text.toString()
                 viewModel.isPageLeaving.value = false
             }
         } else {
@@ -753,7 +755,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     /** While a draft is on its way into the window nothing can be typed that it would replace. */
     private fun applyLock() {
+        // The page may answer after the phone was turned: then the next screen asks for itself.
+        if (view == null) return
         binding.textEdit.isEnabled = !viewModel.isTaking.value
+        page?.isLocked = viewModel.isTaking.value
         page?.setLook(pageLook())
     }
 
@@ -1108,13 +1113,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val externalFileStorageRoots: List<String>?
     ) : ParcelableState
 
+    // Android hands the ones that Ordo 1.4.0 wrote to this version: no field may be added.
     @Parcelize
     class Args(
         val file: @WriteWith<ParcelableParceler> Path,
         val externalFileStorageRoots: List<String>?,
-        val readOnly: Boolean = false,
-        /** The draft that was asked for (TextDrafts). */
-        val draft: String? = null
+        val readOnly: Boolean = false
     ) : ParcelableArgs
 
     private class MenuBinding private constructor(
@@ -1162,6 +1166,9 @@ private val MARKDOWN_ENDINGS = setOf("md", "markdown", "mkd", "mdown")
 
 private const val STATE_ENCODING = "encoding"
 private const val STATE_VIEW = "view"
+/** The draft that was asked for (TextDrafts). */
+internal const val ARG_DRAFT = "draft"
+
 private const val STATE_DRAFT = "draft"
 private const val STATE_DRAFT_ASKED = "draft_asked"
 

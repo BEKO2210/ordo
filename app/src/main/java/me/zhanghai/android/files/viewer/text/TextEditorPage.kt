@@ -116,9 +116,12 @@ internal class TextEditorPage private constructor(
         if (isOpen) post(JSONObject().put("type", "find").put("query", query ?: JSONObject.NULL).put("jump", jump))
     }
 
+    /** Nothing is written by the app's own buttons either. */
+    var isLocked = false
+
     /** One of the commands of main.js. */
     fun act(name: String, argument: Any? = null) {
-        if (isOpen) post(JSONObject().put("type", "do").put("name", name).put("argument", argument))
+        if (isOpen && !isLocked) post(JSONObject().put("type", "do").put("name", name).put("argument", argument))
     }
 
     /**

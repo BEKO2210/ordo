@@ -1267,6 +1267,135 @@ class UnsavedTextTest : KillTestBase() {
         assertEquals(listOf("getippt"), onDisk())
     }
 
+    // The findings of the third review (30.12.2026).
+
+    @Test
+    fun a1_whatIsTypedIntoATextWithoutItsFileIsKeptWhileItIsTyped() {
+        val file = text("a.txt", "eins")
+        open(file).run { type("eins zwei"); end() }
+        assertTrue(file.delete())
+        val window = openDraft(file, "eins zwei")
+        window.field.setText("eins zwei drei")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+        assertEquals(listOf("eins zwei drei"), onDisk())
+    }
+
+    /** Two files of one template, each with a text of its own: the answer about one says nothing of the other. */
+    @Test
+    fun a2_eachTextIsAskedAboutByItself() {
+        val (a, b) = text("A/a.txt", "Vorlage") to text("B/b.txt", "Vorlage")
+        open(a).run { type("Vertrag für Müller"); end() }
+        open(b).run { type("Vertrag für Schmidt"); end() }
+        val asked = mutableListOf<String>()
+        val prompts = ScriptedPrompts()
+        // Whichever is shown: only what is Schmidt's does not belong to a.txt.
+        prompts.onError = { _, message ->
+            asked += message
+            me.zhanghai.android.files.filejob.ErrorResult(
+                if ("Schmidt" in message) FileJobErrorAction.NEGATIVE else FileJobErrorAction.NEUTRAL, false
+            )
+        }
+        MoveToVaultJob(listOf(a.linux)).runJobOk(prompts)
+        assertTrue("$asked", a.exists())
+        assertTrue("its own first, with its name and place, and that there is another: $asked",
+            listOf("Vertrag für Müller", "a.txt", "/A", "1").all { it in asked.first() })
+        // The other one is asked about once this one is said to be elsewhere, too.
+        prompts.onError = { _, message ->
+            asked += message
+            me.zhanghai.android.files.filejob.ErrorResult(FileJobErrorAction.NEGATIVE, false)
+        }
+        asked.clear()
+        MoveToVaultJob(listOf(a.linux)).runJobOk(prompts)
+        assertEquals(2, asked.size)
+        assertTrue("$asked", "Vertrag für Schmidt" in asked[1] && "b.txt" in asked[1])
+        assertFalse(a.exists())
+    }
+
+    @Test
+    fun b2_aTextThatIsNotOnTheDiskIsTriedAgainByTheNextWindow() {
+        val file = text("a.txt", "eins")
+        whileKeepingFails {
+            open(file).run { type("nur im Speicher"); end() }
+            assertEquals("nur im Speicher", open(file).shown)
+        }
+        controllers.last().end()
+        assertEquals(listOf("nur im Speicher"), onDisk())
+    }
+
+    /** Typed on while it is saved under another name, and kept meanwhile: that text belongs to the new file by now. */
+    @Test
+    fun b4_theSameTextIsKeptAgainWhenItsFileIsAnotherOne() {
+        val file = text("a.txt", "eins")
+        open(file).run { type("zwei"); end() }
+        assertTrue(file.delete())
+        val window = openDraft(file, "zwei")
+        val target = File(storage, "neu.txt")
+        val gate = CountDownLatch(1)
+        val reached = CountDownLatch(1)
+        val service = Robolectric.buildService(FileJobService::class.java).create()
+        io.mockk.mockkObject(InPlaceWriteJournal.Companion) {
+            every { InPlaceWriteJournal.withReservation<Unit>(any(), any()) } answers { reached.countDown(); gate.await(); callOriginal() }
+            saveAs(window, target)
+            idleMainUntil { reached.count == 0L }
+            window.type("zwei drei")
+            window.leave()
+            gate.countDown()
+            idleMainUntil { FileJobService.runningJobCount == 0 && window.model.file.value.toString() == target.path }
+        }
+        service.destroy()
+        window.comeBack()
+        window.end()
+        assertEquals("zwei", target.readText())
+        assertEquals(listOf(target.path to "zwei drei"), TextDrafts.list().map { it.file.toString() to TextDrafts.read(it.id)!!.text })
+    }
+
+    @Test
+    fun h7_anOldTextThatWasNotChosenStaysInTheStateToo() {
+        val file = text("a.txt", "Vorlage")
+        val old = stateOf140(file, "Bitte unbedingt heute überweisen", stamp = file.linux.writeStamp()!!)
+        val state = Bundle()
+        TextDrafts.startAgain()
+        lateinit var window: ActivityController<TextEditorActivity>
+        whileKeepingFails {
+            window = open(file, old)
+            answer(AlertDialog.BUTTON_NEGATIVE)
+        }
+        window.type("Vorlage und mehr")
+        window.leave().saveInstanceState(state)
+        window.destroy()
+        TextDrafts.startAgain()
+        open(file, state).end()
+        assertEquals(listOf("Bitte unbedingt heute überweisen", "Vorlage und mehr"), onDisk())
+    }
+
+    /** The state of a window as the published 1.4.0 (a71335331) and a build before it (7adf077d5) wrote it: their own code made these files. */
+    @Test
+    fun aStateWrittenByOrdo140IsRead() {
+        val file = File("/tmp/ordo-fixture/a.txt").apply { parentFile!!.mkdirs(); writeText("eins"); setLastModified(1_700_000_000_000) }
+        val large = "Zeile äöü\n".repeat(20_000)
+        for (build in listOf("67", "66")) for ((size, typed) in listOf("klein" to "Bitte unbedingt heute überweisen", "gross" to large)) {
+            val bytes = javaClass.getResourceAsStream("/text/state-1.4.0-$build-$size")!!.use { it.readBytes() }
+            val parcel = android.os.Parcel.obtain()
+            parcel.unmarshall(bytes, 0, bytes.size)
+            parcel.setDataPosition(0)
+            val state = parcel.readBundle(javaClass.classLoader)!!
+            if (size == "gross") {
+                val name = Regex("[0-9a-f-]{36}\\.draft").find(bytes.toString(Charsets.ISO_8859_1))!!.value
+                cachedIn.mkdirs()
+                File(cachedIn, name).writeText(large)
+            }
+            TextDrafts.startAgain()
+            val window = launch(file, state)
+            idleMainUntil { window.field?.isShown == true }
+            idle()
+            if (dialogText() != null) answer(AlertDialog.BUTTON_POSITIVE)
+            idleMainUntil { window.shown == typed }
+            assertEquals("a.txt", window.model.file.value.fileName.toString())
+            window.discard()
+            assertEquals("$build $size", emptyList<String>(), onDisk())
+        }
+    }
+
     private companion object {
         const val SEEDS = 40
     }

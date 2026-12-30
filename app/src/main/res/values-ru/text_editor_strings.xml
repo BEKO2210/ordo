@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">Последнее, что вы написали, не удалось сберечь: это более старая версия несохранённого текста.</string>
     <string name="text_editor_size_limit">Ordo Text сохраняет тексты до 1 МБ, а этот почти такой же большой или больше. Ничего не потеряно: сократите его или перенесите часть в другой файл.</string>
     <string name="text_editor_draft_not_its">Не относится к файлу</string>
+    <string name="text_editor_drafts_left">Других текстов для проверки: %1$d</string>
     <string name="text_editor_draft_undeleted">Не удалось удалить несохранённый текст. Он остаётся в разделе «Не сохранено».</string>
     <string name="text_home_notes">Заметки</string>
     <string name="text_home_code">Код и данные</string>

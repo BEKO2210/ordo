@@ -83,8 +83,9 @@ class TextEditorViewModel(
     private var hasLostDraft = false
 
     /** What Ordo 1.4.0 left in the saved state is not on the disk yet: the state stays its only place. */
-    var needsOldState = false
-        private set
+    val needsOldState: Boolean
+        get() = oldDraft != null
+    private var oldDraft: String? = null
 
     // What was last asked to be kept, unless that failed.
     private var askedText: String? = null
@@ -193,7 +194,7 @@ class TextEditorViewModel(
         // It has followed its file, which a window that was not running could not.
         if (own != null) _file.value = own.file
         draftId = own?.id
-        needsOldState = own != null && !TextDrafts.isWritten(own.id)
+        oldDraft = own?.id?.takeIf { !TextDrafts.isWritten(it) }
         val file = _file.value
         if (mayRemember(file, externalFileStorageRoots)) place = TextPlaceStore(application).read(nameOf(file))
         if (own != null && own.savedAtMs < wanted!!.askedAtMs) draftNotice.value = R.string.text_editor_draft_older
@@ -223,10 +224,14 @@ class TextEditorViewModel(
     private suspend fun take(entry: TextDrafts.Entry) {
         isTaking.value = true
         val before = ownDraft
+        var isWritten = false
         // From here on no other window can have it.
         val draft = if (isOpen(entry.id)) null else {
             ownDraft = entry.id
-            withContext(Dispatchers.IO) { TextDrafts.read(entry.id) }
+            withContext(Dispatchers.IO) {
+                isWritten = TextDrafts.isWritten(entry.id)
+                TextDrafts.read(entry.id)
+            }
         }
         if (draft == null) {
             ownDraft = before
@@ -237,7 +242,7 @@ class TextEditorViewModel(
         }
         draftId = ownDraft
         // Else it is written again before long, with the name the file has now.
-        askedText = draft.text.takeIf { draft.origin.name == nameOf(_file.value) && !needsOldState }
+        askedText = draft.text.takeIf { draft.origin.name == nameOf(_file.value) && isWritten }
         askedAtMs = entry.savedAtMs
         if (origin?.digest == null || draft.origin.digest != origin?.digest) origin = draft.origin
         encoding.value = if (Charset.isSupported(draft.encoding)) Charset.forName(draft.encoding) else StandardCharsets.UTF_8
@@ -276,11 +281,13 @@ class TextEditorViewModel(
         askedAtMs = System.currentTimeMillis()
         val round = ++rounds
         val start = SystemClock.elapsedRealtime()
-        TextDrafts.keep(ownDraft, { isKept ->
+        val id = ownDraft
+        TextDrafts.keep(id, { isKept ->
+            if (isKept && id == oldDraft) oldDraft = null
             if (round == rounds) {
                 keptInMs = SystemClock.elapsedRealtime() - start
                 isDraftFailed = !isKept
-                if (isKept) needsOldState = false else {
+                if (!isKept) {
                     askedText = null
                     application.showToast(R.string.text_editor_draft_failed, Toast.LENGTH_LONG)
                 }
@@ -305,8 +312,8 @@ class TextEditorViewModel(
         rounds++
         askedText = null
         isDraftFailed = false
-        needsOldState = false
         if (draftId == ownDraft) {
+            if (oldDraft == ownDraft) oldDraft = null
             TextDrafts.forget(ownDraft)
             draftId = null
         }
@@ -419,6 +426,8 @@ class TextEditorViewModel(
                         origin = withContext(Dispatchers.IO) {
                             TextOrigin(nameOf(file), TextPlace(file).node, file.writeStamp(), bytes.size.toLong(), digest)
                         }
+                        // What was kept meanwhile was kept for what the file was before.
+                        askedText = null
                         // Only the field knows whether the user kept typing after this snapshot.
                         _bytesState.value = DataState.Success(source)
                     }
@@ -559,7 +568,7 @@ internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolea
 /** Such a text could be saved, but not opened again. */
 internal class TextTooLargeException : IOException()
 
-private fun lineAt(text: String, line: Int): String =
+internal fun lineAt(text: String, line: Int): String =
     text.substring(lineStart(text, line)).trimStart().lineSequence().first().ifEmpty { text.trim().lineSequence().first() }
         .let { if (it.length > 60) it.take(59) + "…" else it }
 

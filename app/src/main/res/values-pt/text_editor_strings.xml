@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">O que você escreveu por último não pôde ser guardado: esta é uma versão mais antiga do seu texto não salvo.</string>
     <string name="text_editor_size_limit">O Ordo Text salva textos de até 1 MB, e este é quase tão grande ou maior. Nada se perde: encurte-o ou mova uma parte para outro arquivo.</string>
     <string name="text_editor_draft_not_its">Não é deste arquivo</string>
+    <string name="text_editor_drafts_left">Outros textos a verificar: %1$d</string>
     <string name="text_editor_draft_undeleted">Não foi possível excluir o texto não salvo. Ele continua em “Não salvo”.</string>
     <string name="text_home_notes">Notas</string>
     <string name="text_home_code">Código e dados</string>

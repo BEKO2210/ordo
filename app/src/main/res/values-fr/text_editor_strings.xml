@@ -40,6 +40,7 @@
     <string name="text_editor_draft_older">Ce que vous avez écrit en dernier n’a pas pu être conservé : voici une version plus ancienne de votre texte non enregistré.</string>
     <string name="text_editor_size_limit">Ordo Text enregistre des textes de 1 Mo maximum, et celui-ci est presque aussi grand ou plus grand. Rien n’est perdu : raccourcissez-le ou déplacez-en une partie dans un autre fichier.</string>
     <string name="text_editor_draft_not_its">Autre fichier</string>
+    <string name="text_editor_drafts_left">Autres textes à vérifier : %1$d</string>
     <string name="text_editor_draft_undeleted">Le texte non enregistré n’a pas pu être supprimé. Il reste sous « Non enregistré ».</string>
     <string name="text_home_notes">Notes</string>
     <string name="text_home_code">Code et données</string>
