@@ -256,9 +256,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
             if (reason != Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) return
             val current = player ?: return
+            val ids = (0 until current.mediaItemCount).map { current.getMediaItemAt(it).mediaId }
+            mediaWindow.names.retain(ids.asSequence())
             AudioQueueRequests.update(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) { request ->
-                AudioQueueRequests.Request(emptyList(), current.currentMediaItemIndex,
-                    (0 until current.mediaItemCount).map { current.getMediaItemAt(it).mediaId },
+                AudioQueueRequests.Request(emptyList(), current.currentMediaItemIndex, ids,
                     request.playlist, current.shuffleModeEnabled)
             }
         }
@@ -1722,6 +1723,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         pendingQueue?.let { queue ->
             val left = queue.items.filterNot { it.mediaId in mediaIds }
             if (left.size == queue.items.size) return
+            mediaWindow.names.forget(mediaIds)
             dropFromQueueRequest(mediaIds)
             val index = queue.items.take(queue.startIndex).count { it.mediaId !in mediaIds }
             val removed = queue.items[queue.startIndex].mediaId in mediaIds

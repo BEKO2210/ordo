@@ -240,6 +240,50 @@ class VideoPlayerScreenTest {
     }
 
     @Test
+    fun vaultRenameBackRemovesTheFilmAndKeepsTheNextOne() {
+        val player = launchFilms("a.mp4", "next.mp4").player()!!
+        val a = Paths.get(temp.root.path, "a.mp4")
+        val b = a.resolveSibling("b.mp4")
+        TextMemory.moved(a, b)
+        TextMemory.moved(b, a)
+        VaultTraces(a).remove()
+        idle()
+        assertEquals(1, player.mediaItemCount)
+        assertTrue(player.currentMediaItem!!.mediaId.endsWith("next.mp4"))
+    }
+
+    @Test
+    fun vaultRenameReusedPathCannotHideAQueuedFilm() {
+        val player = launchFilms("a.mp4", "next.mp4").player()!!
+        val a = Paths.get(temp.root.path, "a.mp4")
+        val b = a.resolveSibling("b.mp4")
+        val item = player.currentMediaItem!!
+        TextMemory.moved(a, b)
+        // The decoder holds A (now B). A new film at A has the same ID.
+        player.addMediaItem(item.buildUpon().build())
+        VaultTraces(a).remove()
+        idle()
+        assertEquals(1, player.mediaItemCount)
+        assertTrue(player.currentMediaItem!!.mediaId.endsWith("next.mp4"))
+    }
+
+    @Test
+    fun vaultRenameRemovedFilmCannotClaimItsReplacement() {
+        val player = launchFilms("a.mp4", "next.mp4").player()!!
+        val a = Paths.get(temp.root.path, "a.mp4")
+        val b = a.resolveSibling("b.mp4")
+        val item = player.currentMediaItem!!
+        TextMemory.moved(a, b)
+        player.removeMediaItem(0)
+        idle()
+        player.addMediaItem(item.buildUpon().build())
+        VaultTraces(b).remove()
+        idle()
+        assertEquals(2, player.mediaItemCount)
+        assertEquals(a.toUri().toString(), player.getMediaItemAt(1).mediaId)
+    }
+
+    @Test
     fun vaultMoveEndsOnlyTheAffectedStreamAndEmptiesTheLastPlayerImmediately() {
         val activity = launchFilms("stream.mp4")
         val player = activity.player()!!

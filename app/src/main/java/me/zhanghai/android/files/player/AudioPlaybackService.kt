@@ -51,6 +51,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
 import java.net.URI
+import java.util.IdentityHashMap
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -639,7 +640,7 @@ class AudioPlaybackService : MediaSessionService() {
     override fun onDestroy() {
         if (running === this) {
             running = null
-            queueNames.retain(clearedQueue?.state?.mediaItems.orEmpty())
+            queueNames.retain(clearedQueue?.state?.mediaItems.orEmpty().asSequence())
         }
         hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
@@ -862,7 +863,7 @@ class AudioPlaybackService : MediaSessionService() {
         if (state.items.isEmpty()) return
         if (clearedQueue != null) clearedQueue = null
         // The paused phone queue can still contain a song already removed on the TV.
-        if (activePlayer !is CastPlayer) queueNames.retain(state.items)
+        if (activePlayer !is CastPlayer) queueNames.retain(state.items.asSequence())
         val count = state.items.size
         val indices = IntArray(count)
         val paths = ArrayList<String>(count)
@@ -870,7 +871,7 @@ class AudioPlaybackService : MediaSessionService() {
             val item = state.items[index]
             if (isPersistable(item)) {
                 indices[index] = paths.size
-                paths += queueNames.current(item.mediaId)
+                paths += queueNames.current(item)
             } else {
                 indices[index] = -1
             }
@@ -1430,20 +1431,22 @@ class AudioPlaybackService : MediaSessionService() {
         @Volatile
         private var running: AudioPlaybackService? = null
 
-        private val queueNames = MediaNames()
+        // A new queue can replace a renamed song with a new one at exactly the same URI.
+        // Only the original MediaItem (also held by Cast and Undo) follows that rename.
+        private val queueNames = MediaNames<MediaItem>(IdentityHashMap()) { it.mediaId }
 
         /** Keep the persisted paths usable across a restart. Leave the live decoder and its position alone. */
         internal fun follow(context: Context, from: String, to: String) {
-            val ids = sequence {
+            val items = sequence {
                 running?.let { service ->
                     for (queue in setOf(service.player, service.mediaSession.player)) {
-                        for (i in 0 until queue.mediaItemCount) yield(queue.getMediaItemAt(i).mediaId)
+                        for (i in 0 until queue.mediaItemCount) yield(queue.getMediaItemAt(i))
                     }
                 }
-                clearedQueue?.state?.mediaItems?.forEach { yield(it.mediaId) }
+                yieldAll(clearedQueue?.state?.mediaItems.orEmpty())
             }
-            queueNames.follow(ids, from, to)
-            PlaybackStateStore(context).follow(from, to)
+            queueNames.follow(items, from, to)
+            PlaybackStateStore(context).follow(from, to)?.let { running?.lastQueue = it }
         }
 
         internal fun forgetOpen(paths: Set<String>, fromPlayer: Boolean = false) {

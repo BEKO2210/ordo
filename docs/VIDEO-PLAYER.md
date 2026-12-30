@@ -212,7 +212,7 @@ Was Ordo sich vor dem Verschieben zu einem Film gemerkt hat (Stelle, Gesehen-Mar
 in den Tresor und kommt mit dem Film an seinen alten Platz zurück. Läuft der Film gerade, etwa als Ton im Hintergrund,
 spielt der nächste; nach dem letzten schließt sich der Player.
 
-Beim Verschieben in den Tresor entfernt Ordo den Film auch nach einer Umbenennung aus offenen Warteschlangen. Das gilt auch für Bild-in-Bild und die Wiedergabe auf dem Fernseher.
+Beim Verschieben in den Tresor entfernt Ordo den Film auch nach einer Umbenennung aus offenen Warteschlangen. Das gilt auch für Bild-in-Bild und die Wiedergabe auf dem Fernseher. Ist der ursprüngliche Pfad inzwischen neu belegt, prüft Ordo beim Verschieben in den Tresor sowohl diesen Pfad als auch den neuen Namen des Films.
 
 ## Gerätetest
 

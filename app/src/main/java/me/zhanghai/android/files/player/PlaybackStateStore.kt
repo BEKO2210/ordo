@@ -33,14 +33,16 @@ class PlaybackStateStore(context: Context) {
         preferences.edit { putString(KEY_QUEUE, encodeQueue(paths)) }
     }
 
-    /** Like queue saves, serialized on the main thread. Most moves in a file job do not concern the queue. */
+    /** Return the paths written, so the player's last-save check compares against the renamed queue. */
     @MainThread
-    internal fun follow(from: String, to: String) {
-        val raw = preferences.getString(KEY_QUEUE, null) ?: return
-        if (from.substringAfterLast('/') !in raw) return
-        val paths = decodeQueue(raw) ?: return
+    internal fun follow(from: String, to: String): List<String>? {
+        val raw = preferences.getString(KEY_QUEUE, null) ?: return null
+        if (from.substringAfterLast('/') !in raw) return null
+        val paths = decodeQueue(raw) ?: return null
         val renamed = paths.map { (Renamed.of(it, from, to) as? Renamed.To)?.name ?: it }
-        if (paths != renamed) writeQueue(renamed)
+        if (paths == renamed) return null
+        writeQueue(renamed)
+        return renamed
     }
 
     fun writePosition(index: Int, positionMs: Long) {

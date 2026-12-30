@@ -465,6 +465,73 @@ class AudioPlaybackServiceTest {
     private fun File.mediaId() = Paths.get(path).toUri().toString()
 
     @Test
+    fun vaultRenameBackRemovesTheSongFromLiveAndSavedQueues() {
+        val player = startService().player
+        val a = tempFile()
+        val b = tempFile()
+        val next = tempFile().mediaId()
+        player.setMediaItems(listOf(item(a.mediaId()), item(next)))
+        idle()
+        TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        TextMemory.moved(Paths.get(b.path), Paths.get(a.path))
+        goIntoTheVault(a)
+        assertEquals(1, player.mediaItemCount)
+        assertEquals(next, player.currentMediaItem!!.mediaId)
+        assertEquals(listOf(next), store.read()!!.paths)
+    }
+
+    @Test
+    fun vaultRenameReusedPathCannotHideAQueuedSong() {
+        val player = startService().player
+        val a = tempFile()
+        val b = tempFile()
+        val next = tempFile().mediaId()
+        player.setMediaItems(listOf(item(a.mediaId()), item(next)))
+        idle()
+        TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        player.addMediaItem(item(a.mediaId()))
+        idle()
+        goIntoTheVault(a)
+        assertEquals(1, player.mediaItemCount)
+        assertEquals(next, player.currentMediaItem!!.mediaId)
+        assertEquals(listOf(next), store.read()!!.paths)
+    }
+
+    @Test
+    fun vaultRenameNewQueueAtTheSamePathDoesNotInheritTheOldName() {
+        val player = startService().player
+        val a = tempFile()
+        val b = tempFile()
+        val next = tempFile().mediaId()
+        player.setMediaItem(item(a.mediaId()))
+        idle()
+        TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        player.setMediaItems(listOf(item(a.mediaId()), item(next)))
+        idle()
+        goIntoTheVault(b)
+        assertEquals(2, player.mediaItemCount)
+        assertEquals(a.mediaId(), player.currentMediaItem!!.mediaId)
+        assertEquals(listOf(a.mediaId(), next), store.read()!!.paths)
+    }
+
+    @Test
+    fun vaultRenameReplacingTheOnlySongAlsoUpdatesTheSavedPath() {
+        val player = startService().player
+        val a = tempFile()
+        val b = tempFile()
+        player.setMediaItem(item(a.mediaId()))
+        idle()
+        TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        assertEquals(listOf(b.mediaId()), store.read()!!.paths)
+        // The new item has the same ID, even the list of IDs is unchanged.
+        player.setMediaItem(item(a.mediaId()))
+        idle()
+        goIntoTheVault(b)
+        assertEquals(a.mediaId(), player.currentMediaItem?.mediaId)
+        assertEquals(listOf(a.mediaId()), store.read()?.paths)
+    }
+
+    @Test
     fun vaultMoveAlsoRemovesARenamedTrackFromUndo() {
         val session = startService()
         val song = tempFile()

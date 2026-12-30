@@ -200,7 +200,8 @@ class ImageViewerActivity : AppActivity() {
 
         internal fun forget(paths: Set<String>) {
             for (viewer in viewers.toList()) {
-                if (viewer.pictures.none { viewer.mediaWindow.names.current(it) in paths }) continue
+                val ids = viewer.mediaWindow.names.matching(paths)
+                if (viewer.pictures.none { it in ids }) continue
                 viewer.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 viewer.window.decorView.visibility = View.INVISIBLE
                 viewer.finish()

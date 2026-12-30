@@ -209,7 +209,7 @@ What Ordo remembered about a film before the move (position, watched mark, subti
 encrypted and comes back with the film to its old place. If the film is playing, for example as
 sound in the background, the next one follows; after the last one the player closes.
 
-Moving a film to the vault removes it from open queues even after a rename in Ordo. This also applies to picture-in-picture and casting to a TV.
+Moving a film to the vault removes it from open queues even after a rename in Ordo. This also applies to picture-in-picture and casting to a TV. If the original path has been reused, Ordo checks both that path and the film’s new name when moving a file to the vault.
 
 ## Device test
 
