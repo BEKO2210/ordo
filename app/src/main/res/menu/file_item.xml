@@ -69,4 +69,10 @@
     <item
         android:id="@+id/action_folder_color"
         android:title="@string/settings_folder_color_title" />
+    <item
+        android:id="@+id/action_hide_from_view"
+        android:title="@string/file_list_action_hide_from_view" />
+    <item
+        android:id="@+id/action_unhide_from_view"
+        android:title="@string/file_list_action_unhide_from_view" />
 </menu>

@@ -277,6 +277,12 @@
     <string name="file_list_action_navigate_up">向上</string>
     <string name="file_list_action_navigate_to">前往</string>
     <string name="file_list_action_show_hidden_files">顯示隱藏檔案</string>
+    <string name="file_list_action_hide_from_view">從清單中隱藏</string>
+    <string name="file_list_action_unhide_from_view">重新顯示在清單中</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="other">已從清單中隱藏 %1$,d 個項目</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">隱藏清單已滿（5,000 個項目）。未隱藏任何內容。</string>
     <string name="file_list_action_copy_path">複製路徑</string>
     <string name="file_list_action_open_in_terminal">在終端中開啟</string>
     <string name="file_list_action_add_bookmark">加入書籤</string>
@@ -1077,6 +1083,7 @@
     <string name="audio_player_seek_back">−10 秒</string>
     <string name="audio_player_seek_forward">+10 秒</string>
     <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Bit-perfect 播放時速度已關閉</string>
     <string name="audio_player_external_refused">Ordo 只播放其他應用程式共享的音訊。</string>
     <string name="audio_player_error">無法播放這首歌曲。</string>
     <string name="audio_player_connection_error">無法開啟播放器。</string>

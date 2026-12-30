@@ -1133,6 +1133,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s dari %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Kecepatan nonaktif saat pemutaran bit-perfect</string>
     <string name="audio_player_external_refused">Ordo hanya memutar audio yang dibagikan dari aplikasi lain.</string>
     <string name="audio_player_error">Lagu ini tidak dapat diputar.</string>
     <string name="audio_player_connection_error">Pemutar tidak dapat dibuka.</string>
@@ -1994,6 +1995,13 @@
         <item quantity="other">%1$,d item tersembunyi</item>
     </plurals>
     <string name="file_list_empty_hidden_only">Hanya ada item tersembunyi</string>
+    <string name="file_list_action_hide_from_view">Sembunyikan dari daftar</string>
+    <string name="file_list_action_unhide_from_view">Tampilkan lagi di daftar</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d item disembunyikan dari daftar</item>
+        <item quantity="other">%1$,d item disembunyikan dari daftar</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">Daftar sembunyi penuh (5.000 entri). Tidak ada yang disembunyikan.</string>
     <string name="music_tag_discard">Buang perubahan yang belum disimpan pada info lagu?</string>
     <string name="music_tag_changed">Ada lagu yang berubah. Salin perubahan Anda, lalu buka kembali lagu tersebut dan coba lagi.</string>
     <string name="backup_failed_target_gone">File cadangan tidak ditemukan, kosong, atau telah berubah. Periksa tujuan dan coba lagi.</string>

@@ -319,6 +319,13 @@
     <string name="file_list_action_navigate_to">Go to</string>
     <string name="file_list_navigate_to_title" translatable="false">@string/file_list_action_navigate_to</string>
     <string name="file_list_action_show_hidden_files">Show hidden files</string>
+    <string name="file_list_action_hide_from_view">Hide from list</string>
+    <string name="file_list_action_unhide_from_view">Show in list again</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d item hidden from the list</item>
+        <item quantity="other">%1$,d items hidden from the list</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">The hide list is full (5,000 entries). Nothing was hidden.</string>
     <string name="file_list_action_copy_path">Copy path</string>
     <string name="file_list_action_open_in_terminal">Open in terminal</string>
     <string name="file_list_action_add_bookmark">Add bookmark</string>
@@ -1284,6 +1291,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s of %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Speed is off in bit-perfect playback</string>
     <string name="audio_player_external_refused">Ordo plays only shared audio from other apps.</string>
     <string name="audio_player_error">This song couldn’t be played.</string>
     <string name="audio_player_connection_error">The player couldn’t be opened.</string>

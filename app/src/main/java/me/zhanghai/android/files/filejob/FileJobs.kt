@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.ai.CommandRunner
 
 import android.app.PendingIntent
@@ -41,6 +42,7 @@ import java.io.OutputStream
 import java.net.SocketTimeoutException
 import java.security.DigestInputStream
 import java.security.MessageDigest
+import java.time.Instant
 import java.nio.channels.Channels
 import java.nio.charset.StandardCharsets
 import java8.nio.channels.FileChannel
@@ -216,6 +218,8 @@ import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveException
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.LinuxPath
+import me.zhanghai.android.files.provider.linux.syscall.Syscall
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import java.util.concurrent.atomic.AtomicBoolean
 
 fun FileJob.getString(@StringRes stringRes: Int): String {
@@ -1610,8 +1614,13 @@ private fun FileJob.delete(
             }
             FolderColors.duringFileOperation {
                 path.delete()
-                if (movedTo != null) FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
-                else FolderColors.delete(path)
+                if (movedTo != null) {
+                    FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
+                    HiddenFromView.finishDirectoryMove(path, movedTo, targetCreated)
+                } else {
+                    FolderColors.delete(path)
+                    HiddenFromView.delete(path)
+                }
             }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
@@ -1875,6 +1884,7 @@ private fun FileJob.moveAtomically(source: Path, target: Path) {
     FolderColors.duringFileOperation {
         source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
         FolderColors.move(source, target)
+        HiddenFromView.move(source, target)
     }
 }
 
@@ -2018,6 +2028,8 @@ private fun FileJob.copyOrMove(
                 FolderColors.duringFileOperation {
                     source.moveTo(target, *options.toTypedArray())
                     FolderColors.move(source, target)
+                    // A picture whose edit could not follow stays where it is, and stays hidden there.
+                    if (!ImageFileUnits.wasRetained(source)) HiddenFromView.move(source, target)
                 }
             }
             transferInfo.incrementTransferredFileCount()
@@ -3087,43 +3099,78 @@ class WriteFileJob(
     override fun run() {
         var successful = false
         try {
-            successful = write(file, content, externalFileStorageRoots, loadedContentDigest, ::mayOverwrite)
+            successful = write(file, content, externalFileStorageRoots, loadedStamp, loadedContentDigest)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
     }
+}
 
-    private fun mayOverwrite(): Boolean {
-        if (loadedStamp != null && file.writeStamp() != loadedStamp) return confirmOverwriteChanged(file)
-        val digest = loadedContentDigest ?: return true
-        val current = if (externalFileStorageRoots == null) {
-            file.newInputStream().use { it.writeDigest() }
-        } else {
-            openExternalTextDescriptor(file.toString(), OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0).use {
-                validateExternalTextDescriptor(it, externalFileStorageRoots, "source")
-                ParcelFileDescriptor.AutoCloseInputStream(it).use { input -> input.writeDigest() }
+/** A confirmation authorizes only the version we saw. Unwind the reservation before asking. */
+internal data class WriteVersion(
+    val stamp: Pair<FileTime, Long>?, val digest: ByteString?, val missing: Boolean = false
+) {
+    class Changed(val current: WriteVersion) : IOException()
+
+    fun check(file: Path, allowLateMetadata: Boolean = false) {
+        val current = try {
+            FreshFileAttributes.read {
+                val time = if (stamp != null || missing) file.readWriteStamp() else null
+                val bytes = if (digest != null || missing || time != stamp) {
+                    file.newInputStream().use { it.writeDigest() }
+                } else null
+                // If the file grew beyond the digest limit, a confirmation still needs a stamp.
+                WriteVersion(if (bytes == null && time == null) file.readWriteStamp() else time, bytes)
             }
+        } catch (_: NoSuchFileException) {
+            WriteVersion(null, null, missing = true)
         }
-        return digest.contentEquals(current) || confirmOverwriteChanged(file)
+        if (allowLateMetadata && digest != null && digest == current.digest) return
+        if (this != current) throw Changed(current)
+    }
+
+    fun checkExternal(source: String, storageRoots: List<String>) {
+        val current = try {
+            openExternalTextDescriptor(source, OsConstants.O_RDONLY or OsConstants.O_NOFOLLOW, 0).use { fd ->
+                validateExternalTextDescriptor(fd, storageRoots, "source")
+                // Read the timestamp and bytes from the same validated descriptor, including on API 24.
+                val stat = Syscall.stat("/proc/self/fd/${fd.fd}".toByteString())
+                val time = FileTime.from(Instant.ofEpochSecond(stat.st_mtim.tv_sec, stat.st_mtim.tv_nsec)) to stat.st_size
+                val bytes = if (digest != null || missing || time != stamp) {
+                    ParcelFileDescriptor.AutoCloseInputStream(fd).use { it.writeDigest() }
+                } else null
+                WriteVersion(time.takeIf { stamp != null || missing || bytes == null }, bytes)
+            }
+        } catch (e: SyscallException) {
+            throw e.toFileSystemException(source)
+        } catch (e: IOException) {
+            if ((e.cause as? ErrnoException)?.errno != OsConstants.ENOENT) throw e
+            WriteVersion(null, null, missing = true)
+        }
+        if (this != current) throw Changed(current)
     }
 }
+
+private fun Path.readWriteStamp() =
+    readAttributes(BasicFileAttributes::class.java).let { it.lastModifiedTime() to it.size() }
 
 /** Modification time and size, to notice a file changed by another app; null when unreadable. */
 internal fun Path.writeStamp(): Pair<FileTime, Long>? =
     try {
-        readAttributes(BasicFileAttributes::class.java).let { it.lastModifiedTime() to it.size() }
+        readWriteStamp()
     } catch (e: Exception) {
         null
     }
 
 // Do not rely on provider sizes: zero can mean unknown. Read at most one byte beyond the editor limit.
-private fun InputStream.writeDigest(): ByteArray? {
+private fun InputStream.writeDigest(): ByteString? {
     val digest = MessageDigest.getInstance("SHA-256")
     val buffer = ByteArray(8192)
     var remaining = 1024 * 1024 + 1
     while (remaining > 0) {
+        if (Thread.interrupted()) throw InterruptedIOException()
         val count = read(buffer, 0, minOf(buffer.size, remaining))
-        if (count < 0) return digest.digest()
+        if (count < 0) return digest.digest().toByteString()
         digest.update(buffer, 0, count)
         remaining -= count
     }
@@ -3166,7 +3213,9 @@ internal fun writeReplacing(writeTemp: () -> Unit, commit: () -> Unit, cleanup: 
  * refuses new files may still hold a writable file: that one is written in place ([inPlaceWrites]).
  */
 @Throws(IOException::class)
-internal fun writeLocalReplacing(file: Path, content: ByteArray, writeTo: (Path) -> Unit) {
+internal fun writeLocalReplacing(
+    file: Path, content: ByteArray, expected: WriteVersion? = null, writeTo: (Path) -> Unit
+) {
     var target = file
     var links = 0
     // shortcut: at most 40 links, as the kernel follows; a longer chain replaces the 40th link.
@@ -3181,7 +3230,7 @@ internal fun writeLocalReplacing(file: Path, content: ByteArray, writeTo: (Path)
     try {
         inPlaceWrites.withTarget(target) {
             inPlaceWrites.recoverTarget(target)
-            writeThrough(temp, target, content, writeTo)
+            writeThrough(temp, target, content, expected, writeTo)
         }
     } finally {
         if (temp.exists(LinkOption.NOFOLLOW_LINKS)) partFileJournal?.release(journalPath)
@@ -3189,12 +3238,15 @@ internal fun writeLocalReplacing(file: Path, content: ByteArray, writeTo: (Path)
     }
 }
 
-private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: (Path) -> Unit) {
+private fun writeThrough(
+    temp: Path, target: Path, content: ByteArray, expected: WriteVersion?, writeTo: (Path) -> Unit
+) {
     val before = FileSnapshot.existing(target)
+    expected?.check(target)
     try {
         temp.createFile()
     } catch (e: AccessDeniedException) {
-        inPlaceWrites.write(target, content, writeTo)
+        inPlaceWrites.write(target, content, { expected?.check(target) }, writeTo)
         return
     }
     writeReplacing(
@@ -3211,6 +3263,7 @@ private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: 
         },
         {
             val options = arrayOf(StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            expected?.check(target)
             if (!FileSnapshot.unchanged(target, before)) throw FileInUseException(target.toString())
             ImageFileUnits.transfer(temp, target, true, options) {
                 LinuxCopyMove.withNameLock {
@@ -3231,22 +3284,22 @@ private fun writeThrough(temp: Path, target: Path, content: ByteArray, writeTo: 
  */
 @Throws(IOException::class)
 internal fun writeForeignReplacing(
-    file: Path, content: ByteArray, loadedContentDigest: ByteArray? = null, writeTo: (Path) -> Unit
+    file: Path, content: ByteArray, expected: WriteVersion? = null, writeTo: (Path) -> Unit
 ) =
     inPlaceWrites.withTarget(file) {
         inPlaceWrites.recoverTarget(file)
         val before = FileSnapshot.existing(file)
+        expected?.check(file)
         var createdPart: Path? = null
         try {
             CopyPublication(file) {
                 verifyWrittenPart(checkNotNull(createdPart), content)
                 CopyPublication.confirmSize(file, content.size.toLong()) { verifyWrittenPart(file, content) }
-                if (before == null || loadedContentDigest == null) {
+                expected?.check(file, allowLateMetadata = true)
+                if (before == null || expected?.digest == null) {
                     if (!FileSnapshot.unchanged(file, before)) throw FileInUseException(file.toString())
                 } else CopyPublication.confirm(before.checkWritten(file) {
-                    if (!loadedContentDigest.contentEquals(file.newInputStream().use { it.writeDigest() })) {
-                        throw FileInUseException(file.toString())
-                    }
+                    expected.check(file, allowLateMetadata = true)
                 })
             }.run {
                 ForeignCopyMove.copyReplacing(file, CopyOptions(true, false, false, false, PROGRESS_INTERVAL_MILLIS, null)) {
@@ -3265,10 +3318,10 @@ internal fun writeForeignReplacing(
             }
         } catch (e: AccessDeniedException) {
             if (createdPart != null) throw e
-            inPlaceWrites.write(file, content, writeTo)
+            inPlaceWrites.write(file, content, { expected?.check(file) }, writeTo)
         } catch (e: UnsupportedOperationException) {
             if (createdPart != null) throw e
-            inPlaceWrites.write(file, content, writeTo)
+            inPlaceWrites.write(file, content, { expected?.check(file) }, writeTo)
         }
     }
 
@@ -3296,9 +3349,11 @@ private fun FileJob.write(
     file: Path,
     content: ByteArray,
     externalFileStorageRoots: List<String>?,
-    loadedContentDigest: ByteArray?,
-    mayOverwrite: () -> Boolean
+    loadedStamp: Pair<FileTime, Long>?,
+    loadedContentDigest: ByteArray?
 ): Boolean {
+    var expected = if (loadedStamp == null && loadedContentDigest == null) null
+        else WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
         addToSize(content.size.toLong())
@@ -3308,7 +3363,6 @@ private fun FileJob.write(
         retry = false
         val transferInfo = TransferInfo(scanInfo, file)
         try {
-            if (!mayOverwrite()) return false
             val writeTo = { path: Path ->
                 path.newOutputStream().use { outputStream ->
                     ByteArrayInputStream(content).copyTo(outputStream, PROGRESS_INTERVAL_MILLIS) {
@@ -3320,12 +3374,18 @@ private fun FileJob.write(
                 }
             }
             if (externalFileStorageRoots != null) {
-                writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo)
+                inPlaceWrites.withTarget(file) {
+                    writeExternalTextFile(file, content, externalFileStorageRoots, transferInfo, expected)
+                }
             } else if (file.isLinuxPath) {
-                writeLocalReplacing(file, content, writeTo)
+                writeLocalReplacing(file, content, expected, writeTo)
             } else {
-                writeForeignReplacing(file, content, loadedContentDigest, writeTo)
+                writeForeignReplacing(file, content, expected, writeTo)
             }
+        } catch (e: WriteVersion.Changed) {
+            if (!confirmOverwriteChanged(file)) return false
+            expected = e.current
+            retry = true
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
@@ -3364,7 +3424,8 @@ private fun FileJob.writeExternalTextFile(
     file: Path,
     content: ByteArray,
     storageRoots: List<String>,
-    transferInfo: TransferInfo
+    transferInfo: TransferInfo,
+    expected: WriteVersion?
 ) {
     val parent = file.parent ?: throw IOException("External text file has no parent")
     val fileName = file.fileName.toString()
@@ -3383,6 +3444,8 @@ private fun FileJob.writeExternalTextFile(
         }
         validateExternalTextDescriptor(directory, storageRoots, "directory", true)
         val directoryPath = "/proc/self/fd/${directory.fd}"
+        val source = "$directoryPath/$fileName"
+        expected?.checkExternal(source, storageRoots)
         val tempName = "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}"
         val tempPath = "$directoryPath/$tempName"
         // Under its path as the next process finds it, which knows nothing of this descriptor.
@@ -3419,6 +3482,7 @@ private fun FileJob.writeExternalTextFile(
                     }
                 }
             }
+            expected?.checkExternal(source, storageRoots)
             try {
                 LinuxCopyMove.withNameLock { Os.rename(tempPath, "$directoryPath/$fileName") }
             } catch (e: ErrnoException) {

@@ -586,7 +586,7 @@
                         android:layout_height="@dimen/klang_picture_height_tall"
                         android:layout_marginTop="@dimen/klang_space_sm"
                         android:layout_marginBottom="@dimen/klang_space_sm" />
-                    <!-- Three and two: five tempos never squeeze into one row of a phone. -->
+                    <!-- Three, three and two: eight tempos never squeeze into one row of a phone. -->
                     <com.google.android.material.button.MaterialButtonToggleGroup
                         android:id="@+id/speedGroup"
                         android:layout_width="match_parent"
@@ -628,6 +628,32 @@
                             android:layout_weight="1" />
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/speedOption4"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption5"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                    <com.google.android.material.button.MaterialButtonToggleGroup
+                        android:id="@+id/speedGroupMore2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/klang_space_xs"
+                        android:spacing="@dimen/klang_space_xs"
+                        app:innerCornerSize="@dimen/klang_space_md">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption6"
+                            style="@style/Widget.Ordo.Klang.Segment"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/speedOption7"
                             style="@style/Widget.Ordo.Klang.Segment"
                             android:layout_width="0dp"
                             android:layout_height="match_parent"

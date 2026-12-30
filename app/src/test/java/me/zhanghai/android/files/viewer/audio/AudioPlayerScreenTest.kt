@@ -149,4 +149,37 @@ class AudioPlayerScreenTest {
         assertNotNull(sleep)
         assertTrue(sleep.childCount > 0)
     }
+
+    @Test
+    fun theSoundSheetOffersAndStoresThreeTimes() {
+        val saved = AudioSettingsStore.read()
+        try {
+            val activity = launch(AudioPlayerActivity.withSoundSheet(intent(), sleepTimer = false))
+            val view = activity.soundSheet().requireView()
+            val option = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.speedOption7)
+            option.performClick()
+            idle()
+            assertEquals(3f, AudioSettingsStore.read().speed, 0f)
+            assertTrue(option.isChecked)
+        } finally {
+            AudioSettingsStore.write(saved)
+        }
+    }
+
+    @Test
+    fun anotherSettingDoesNotOverwriteASpeedChangedMeanwhile() {
+        val saved = AudioSettingsStore.read()
+        try {
+            val activity = launch(AudioPlayerActivity.withSoundSheet(intent(), sleepTimer = false))
+            val view = activity.soundSheet().requireView()
+            AudioSettingsStore.write(AudioSettingsStore.read().copy(speed = 2.5f))
+
+            view.findViewById<CompoundButton>(R.id.equalizerEnabled).performClick()
+            idle()
+
+            assertEquals(2.5f, AudioSettingsStore.read().speed, 0f)
+        } finally {
+            AudioSettingsStore.write(saved)
+        }
+    }
 }

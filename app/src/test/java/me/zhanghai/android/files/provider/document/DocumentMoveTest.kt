@@ -21,11 +21,13 @@ import io.mockk.unmockkObject
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.security.MessageDigest
 import java8.nio.file.Path
 import java8.nio.file.StandardCopyOption
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.filejob.writeForeignReplacing
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.FileSnapshot
@@ -36,6 +38,7 @@ import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.newOutputStream
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.testing.startJournalsAgain
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -607,6 +610,27 @@ class DocumentMoveTest {
         }
         path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
         assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "new!"), state())
+    }
+
+    @Test
+    fun savingTextRechecksTheDocumentWithOnlyTheLoadedDigest() {
+        val target = File(root, "b/song.txt")
+        val digest = MessageDigest.getInstance("SHA-256").digest(target.readBytes())
+        val expected = WriteVersion(null, digest.toByteString())
+        val content = "new".toByteArray()
+        provider.unknownSize = true
+        mockkObject(NioUtilsCompat) {
+            every { NioUtilsCompat.newFileChannel(any(), any(), any()) } answers {
+                ParcelFileDescriptor.AutoCloseOutputStream(firstArg<ParcelFileDescriptor>()).channel
+            }
+            assertThrows(WriteVersion.Changed::class.java) {
+                writeForeignReplacing(path("b/song.txt"), content, expected) { part ->
+                    part.newOutputStream().use { it.write(content) }
+                    target.writeText("ext")
+                }
+            }
+        }
+        assertEquals(mapOf("a/song.txt" to "new", "b/song.txt" to "ext"), state())
     }
 
     @Test

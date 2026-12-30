@@ -14,11 +14,18 @@ import org.junit.rules.TemporaryFolder
 import me.zhanghai.android.files.trash.Trash
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import me.zhanghai.android.files.testing.useRobolectricApplication
 
+@RunWith(RobolectricTestRunner::class)
 class FileListSearchVisibilityTest {
     @get:Rule val folder = TemporaryFolder()
     private val fs = NioTestFileSystem()
+
+    @Before fun setUp() = useRobolectricApplication()
 
     @Test
     fun bothSearchesRespectTheChosenRootAndSkipNestedTrash() {
