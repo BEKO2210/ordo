@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">编辑器停止响应。请检查下方文本，然后重新保存。</string>
+    <string name="text_editor_find">查找和替换</string>
+    <string name="text_editor_find_hint">查找</string>
+    <string name="text_editor_replace_hint">替换为</string>
+    <string name="text_editor_replace_all">全部替换</string>
+    <string name="text_editor_match_case">区分大小写</string>
+    <string name="text_editor_whole_word">全字匹配</string>
+    <string name="text_editor_next_match">下一个匹配项</string>
+    <string name="text_editor_previous_match">上一个匹配项</string>
+    <string name="text_editor_no_match">无匹配项</string>
+    <string name="text_editor_bad_expression">此表达式无效</string>
+    <string name="text_editor_go_to_line">转到行</string>
+    <string name="text_editor_line">行</string>
+    <string name="text_editor_line_numbers">行号</string>
+    <string name="text_editor_wrap">自动换行</string>
+    <string name="text_editor_text_size">文字大小</string>
+    <string name="text_editor_indent">增加缩进</string>
+    <string name="text_editor_outdent">减少缩进</string>
+    <string name="text_editor_draft_lost">此窗口中未保存的文本已不在。它已在另一个窗口中保存或舍弃，或者未能保留。请先检查文件再继续。</string>
+    <string name="text_editor_preview">预览</string>
+    <string name="text_editor_write">编辑文本</string>
+    <string name="text_editor_beside">文本与预览并排显示</string>
+    <string name="text_editor_bold">粗体</string>
+    <string name="text_editor_heading">标题</string>
+    <string name="text_editor_list">列表</string>
+    <string name="text_editor_task">任务</string>
+    <string name="text_editor_link">链接</string>
+    <string name="text_editor_table">表格</string>
+    <string name="text_editor_open_link">打开此链接？</string>
+    <string name="text_editor_draft_back">未保存的更改已恢复</string>
+    <string name="text_editor_draft_ask">此文件有未保存的文本，文件在那之后可能已更改。无论选择哪一项，都不会删除任何内容：文本可在 Ordo Text 的“未保存”中找到。</string>
+    <string name="text_editor_draft_show">查看文本</string>
+    <string name="text_editor_draft_file">当前文件</string>
+    <string name="text_editor_draft_more">此文件还有其他未保存的文本，可在 Ordo Text 的“未保存”中找到。</string>
+    <string name="text_editor_draft_failed">未能保留你未保存的文本。请在离开前保存文件。</string>
+    <string name="text_editor_draft_older">你最后输入的内容未能保留：这是未保存文本的较早版本。</string>
+    <string name="text_editor_size_limit">Ordo Text 最多保存 1 MB 的文本，此文本已接近或超过该大小。内容没有丢失：请缩短文本，或将一部分移到另一个文件。</string>
+    <string name="text_editor_draft_not_its">不属于此文件</string>
+    <string name="text_editor_drafts_left">还需确认的其他文本：%1$d</string>
+    <string name="text_editor_draft_undeleted">未能删除未保存的文本。它仍在“未保存”中。</string>
+    <string name="text_home_notes">笔记</string>
+    <string name="text_home_code">代码和数据</string>
+    <string name="text_home_logs">日志</string>
+    <string name="text_home_all">全部</string>
+    <string name="text_home_folders">文件夹</string>
+    <string name="text_home_edited">最近编辑</string>
+    <string name="text_home_line">第 %1$s 行</string>
+    <string name="text_home_access">请允许访问存储空间，以便 Ordo 找到你的文本。</string>
+    <string name="text_home_empty">此设备上还没有文本。点按加号写一篇。</string>
+    <string name="text_home_search_hint">搜索名称和正文</string>
+    <string name="text_home_new">新建文本</string>
+    <string name="text_home_new_name">新笔记</string>
+    <string name="text_home_discard_message">已写但未保存的内容将会丢失。文件本身保持不变。</string>
+    <string name="navigation_text_subtitle">笔记和代码</string>
+    <string name="launcher_text_summary">在应用列表中拥有独立图标，直达你的文本</string>
+    <string name="settings_text_writing">书写</string>
+    <string name="settings_text_wrap_summary">关闭：长行会向侧边延伸</string>
+    <string name="settings_text_remember">记住编辑过的文本</string>
+    <string name="settings_text_remember_summary">“最近编辑”会带你回到上次所在的行。隐藏文件和保险库中的文件永远不会出现在那里。</string>
+    <plurals name="text_home_count">
+        <item quantity="other">%d 个文本</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text 中有属于或可能属于此文件的未保存文本。请先保存或舍弃，然后重试。</string>
+    <string name="text_editor_link_unseen">此链接不会打开：其地址隐藏了去向。</string>
+    <string name="text_editor_link_host">前往 %1$s</string>
+</resources>

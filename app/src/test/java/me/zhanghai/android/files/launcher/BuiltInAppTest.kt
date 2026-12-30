@@ -26,9 +26,9 @@ class BuiltInAppTest {
 
     @Test
     fun musicAndVideoAreReadyAndTheOthersAreAnnounced() {
-        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO, BuiltInApp.IMAGES), BuiltInApp.available)
+        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO, BuiltInApp.IMAGES, BuiltInApp.TEXT), BuiltInApp.available)
         assertEquals(
-            listOf(BuiltInApp.PDF, BuiltInApp.NOTES),
+            listOf(BuiltInApp.PDF),
             BuiltInApp.entries.filter { !it.isAvailable }
         )
     }
@@ -81,11 +81,12 @@ class BuiltInAppTest {
     }
 
     @Test
-    fun theGalleryAppIsOnlyReachableThroughItsLauncherAliases() {
+    fun theGalleryAndTextAppsAreOnlyReachableThroughTheirLauncherAliases() {
         // Exported, any app could open Ordo Bilder even with it switched off (#411); its aliases are exported.
-        val activity = manifest.children("activity")
-            .single { it.attr("name") == "me.zhanghai.android.files.gallery.ImagesLauncherActivity" }
-        assertEquals("false", activity.attr("exported"))
+        for (name in listOf("gallery.ImagesLauncherActivity", "viewer.text.home.TextLauncherActivity")) {
+            val activity = manifest.children("activity").single { it.attr("name") == "me.zhanghai.android.files.$name" }
+            assertEquals(name, "false", activity.attr("exported"))
+        }
     }
 
     @Test
@@ -164,7 +165,9 @@ class BuiltInAppTest {
     @Test
     fun everyAliasLabelIsAStringOfItsApp() {
         val strings = File("src/main/res/values/settings_ordo_strings.xml").readText()
-        for (app in BuiltInApp.entries) {
+        // Ordo Text has one name in every language, so it is no text to translate.
+        assertTrue("ordo_text_title\"" in File("src/main/res/values/donottranslate_text_editor.xml").readText())
+        for (app in BuiltInApp.entries - BuiltInApp.TEXT) {
             assertTrue(app.name, Regex("""name="launcher_${app.name.lowercase()}_label"""").containsMatchIn(strings))
         }
     }

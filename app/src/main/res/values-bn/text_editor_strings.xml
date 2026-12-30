@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">এডিটর সাড়া দেওয়া বন্ধ করেছে। নিচে আপনার টেক্সট দেখে নিন, তারপর আবার সেভ করুন।</string>
+    <string name="text_editor_find">খুঁজুন ও প্রতিস্থাপন করুন</string>
+    <string name="text_editor_find_hint">খুঁজুন</string>
+    <string name="text_editor_replace_hint">যা দিয়ে প্রতিস্থাপন</string>
+    <string name="text_editor_replace_all">সব প্রতিস্থাপন করুন</string>
+    <string name="text_editor_match_case">বড়-ছোট হাতের অক্ষর মেলান</string>
+    <string name="text_editor_whole_word">সম্পূর্ণ শব্দ</string>
+    <string name="text_editor_next_match">পরের মিল</string>
+    <string name="text_editor_previous_match">আগের মিল</string>
+    <string name="text_editor_no_match">কোনো মিল নেই</string>
+    <string name="text_editor_bad_expression">এই এক্সপ্রেশনটি সঠিক নয়</string>
+    <string name="text_editor_go_to_line">লাইনে যান</string>
+    <string name="text_editor_line">লাইন</string>
+    <string name="text_editor_line_numbers">লাইন নম্বর</string>
+    <string name="text_editor_wrap">লাইন ভাঁজ করুন</string>
+    <string name="text_editor_text_size">টেক্সটের আকার</string>
+    <string name="text_editor_indent">ইনডেন্ট বাড়ান</string>
+    <string name="text_editor_outdent">ইনডেন্ট কমান</string>
+    <string name="text_editor_draft_lost">এই উইন্ডোর অসংরক্ষিত টেক্সট আর নেই। সেটি অন্য উইন্ডোতে সংরক্ষণ বা বাতিল করা হয়েছে, অথবা রাখা যায়নি। এগোনোর আগে ফাইলটি দেখে নিন।</string>
+    <string name="text_editor_preview">প্রিভিউ</string>
+    <string name="text_editor_write">টেক্সট সম্পাদনা করুন</string>
+    <string name="text_editor_beside">টেক্সট ও প্রিভিউ পাশাপাশি</string>
+    <string name="text_editor_bold">বোল্ড</string>
+    <string name="text_editor_heading">শিরোনাম</string>
+    <string name="text_editor_list">তালিকা</string>
+    <string name="text_editor_task">কাজ</string>
+    <string name="text_editor_link">লিংক</string>
+    <string name="text_editor_table">টেবিল</string>
+    <string name="text_editor_open_link">এই লিংকটি খুলবেন?</string>
+    <string name="text_editor_draft_back">আপনার অসংরক্ষিত পরিবর্তনগুলো ফিরে এসেছে</string>
+    <string name="text_editor_draft_ask">এই ফাইলের অসংরক্ষিত টেক্সট আছে, আর ফাইলটি তারপর বদলে গিয়ে থাকতে পারে। আপনি যা-ই বেছে নিন, কিছুই মোছা হবে না: টেক্সটটি Ordo Text-এ “সংরক্ষিত হয়নি”-এর নিচে পাবেন।</string>
+    <string name="text_editor_draft_show">টেক্সট দেখুন</string>
+    <string name="text_editor_draft_file">বর্তমান ফাইল</string>
+    <string name="text_editor_draft_more">এই ফাইলের আরও অসংরক্ষিত টেক্সট আছে। সেটি Ordo Text-এ “সংরক্ষিত হয়নি”-এর নিচে পাবেন।</string>
+    <string name="text_editor_draft_failed">আপনার অসংরক্ষিত টেক্সট নিরাপদে রাখা যায়নি। বের হওয়ার আগে ফাইলটি সংরক্ষণ করুন।</string>
+    <string name="text_editor_draft_older">আপনি শেষে যা লিখেছেন তা রাখা যায়নি: এটি আপনার অসংরক্ষিত টেক্সটের পুরোনো সংস্করণ।</string>
+    <string name="text_editor_size_limit">Ordo Text সর্বোচ্চ 1 MB টেক্সট সংরক্ষণ করে, আর এটি প্রায় ততটাই বড় বা তার চেয়ে বড়। কিছুই হারায়নি: এটি ছোট করুন বা কিছু অংশ অন্য ফাইলে সরান।</string>
+    <string name="text_editor_draft_not_its">এই ফাইলের নয়</string>
+    <string name="text_editor_drafts_left">জিজ্ঞাসা করার মতো আরও টেক্সট: %1$d</string>
+    <string name="text_editor_draft_undeleted">অসংরক্ষিত টেক্সট মোছা যায়নি। এটি “সংরক্ষিত হয়নি”-এর নিচে থাকবে।</string>
+    <string name="text_home_notes">নোট</string>
+    <string name="text_home_code">কোড ও ডেটা</string>
+    <string name="text_home_logs">লগ</string>
+    <string name="text_home_all">সব</string>
+    <string name="text_home_folders">ফোল্ডার</string>
+    <string name="text_home_edited">সম্প্রতি সম্পাদিত</string>
+    <string name="text_home_line">লাইন %1$s</string>
+    <string name="text_home_access">স্টোরেজে প্রবেশের অনুমতি দিন, যাতে Ordo আপনার টেক্সট খুঁজে পায়।</string>
+    <string name="text_home_empty">এই ডিভাইসে এখনো কোনো টেক্সট নেই। একটি লিখতে প্লাসে ট্যাপ করুন।</string>
+    <string name="text_home_search_hint">নাম ও টেক্সটে খুঁজুন</string>
+    <string name="text_home_new">নতুন টেক্সট</string>
+    <string name="text_home_new_name">নতুন নোট</string>
+    <string name="text_home_discard_message">যা লিখেছেন কিন্তু সংরক্ষণ করেননি তা হারিয়ে যাবে। ফাইলটি যেমন আছে তেমনই থাকবে।</string>
+    <string name="navigation_text_subtitle">নোট ও কোড</string>
+    <string name="launcher_text_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার টেক্সটে</string>
+    <string name="settings_text_writing">লেখা</string>
+    <string name="settings_text_wrap_summary">বন্ধ: লম্বা লাইন পাশের দিকে চলতে থাকে</string>
+    <string name="settings_text_remember">সম্পাদিত টেক্সট মনে রাখুন</string>
+    <string name="settings_text_remember_summary">“সম্প্রতি সম্পাদিত” আপনাকে ছেড়ে যাওয়া লাইনে ফিরিয়ে নেয়। লুকানো ফাইল ও ভল্টের ফাইল সেখানে কখনো দেখা যায় না।</string>
+    <plurals name="text_home_count">
+        <item quantity="one">%dটি টেক্সট</item>
+        <item quantity="other">%dটি টেক্সট</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text-এ অসংরক্ষিত টেক্সট আছে যা এই ফাইলের বা এই ফাইলের হতে পারে। সেটি সংরক্ষণ বা বাতিল করে আবার চেষ্টা করুন।</string>
+    <string name="text_editor_link_unseen">এই লিংকটি খোলা হবে না: এর ঠিকানা গন্তব্য আড়াল করছে।</string>
+    <string name="text_editor_link_host">গন্তব্য: %1$s</string>
+</resources>

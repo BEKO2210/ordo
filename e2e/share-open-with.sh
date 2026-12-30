@@ -10,7 +10,7 @@
 #      picker's default (Download), compare the MD5 of the saved copy with the original.
 #   2. The same for an entry inside a ZIP (open the ZIP in the list, select the entry, Share): the saved copy must
 #      match the entry.
-#   3. "Open with" on a .txt file, choose "Text editor": it opens, a word is typed, Save, the file on disk has it.
+#   3. "Open with" on a .txt file, choose "Ordo Text": it opens, a word is typed, Save, the file on disk has it.
 #   4. OpenFileActivity (its documented OPEN_FILE entry) with a file on shared storage opens the right viewer; with a
 #      file in Ordo's data folder (also via "..") no viewer opens.
 #   5. WebDAV: SKIP, no server in this harness.
@@ -80,10 +80,12 @@ open_dir() {
 }
 # The row's own menu button: the one whose centre lies inside the row of the file name.
 row_menu() {
-    local y1 y2 bx1 by1 bx2 by2
-    read -r _ y1 _ y2 < <(ui bounds "$1" nameText | head -1)
+    local x1 y1 y2 bx1 by1 bx2 by2
+    read -r x1 y1 _ y2 < <(ui bounds "$1" nameText | head -1)
     [ -n "${y2:-}" ] || return 1
     while read -r bx1 by1 bx2 by2; do
+        # A tablet shows two files side by side: the button right of the name, not the neighbour's on the left.
+        [ "$bx1" -gt "$x1" ] || continue
         if [ $(((by1 + by2) / 2)) -ge "$y1" ] && [ $(((by1 + by2) / 2)) -le "$y2" ]; then
             a shell input tap $(((bx1 + bx2) / 2)) $(((by1 + by2) / 2)); sleep 1
             return 0
@@ -135,7 +137,7 @@ open_dir
 check_or_abort "3: the row's menu opens" row_menu "$NOTE"
 check_or_abort "3: the menu offers Open with" ui tap "Öffnen mit|Open with"
 check_or_abort "3: the sheet opens" eventually 10 sheet_open
-check_or_abort "3: the sheet offers Ordo's Text editor" pick_own "Textbearbeitung|Text editor" open_note_with
+check_or_abort "3: the sheet offers Ordo Text" pick_own "Ordo Text" open_note_with
 check_or_abort "3: the text editor opens" wait_on viewer.text.TextEditorActivity 10
 guard
 check_or_abort "3: the editor shows its text field" ui wait textEdit 8

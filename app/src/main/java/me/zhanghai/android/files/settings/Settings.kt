@@ -450,6 +450,18 @@ object Settings {
         )
 
     /** The PDF viewer's switch: one choice for all PDFs, whatever the app's own theme is. */
+    val TEXT_EDITOR_LINE_NUMBERS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_text_editor_line_numbers, R.bool.pref_default_value_true)
+
+    val TEXT_EDITOR_WRAP: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_text_editor_wrap, R.bool.pref_default_value_true)
+
+    val TEXT_REMEMBER_EDITED: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_text_remember_edited, R.bool.pref_default_value_true)
+
+    val TEXT_EDITOR_TEXT_SIZE: SettingLiveData<Int> =
+        IntegerSettingLiveData(R.string.pref_key_text_editor_text_size, R.integer.pref_default_value_text_editor_text_size)
+
     val PDF_DARK_PAGES: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_pdf_dark_pages, R.bool.pref_default_value_false)
 

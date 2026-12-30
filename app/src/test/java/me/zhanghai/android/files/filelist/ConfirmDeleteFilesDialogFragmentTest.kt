@@ -5,16 +5,23 @@
 
 package me.zhanghai.android.files.filelist
 
+import android.Manifest
 import android.content.DialogInterface
+import android.os.Environment
 import android.os.Looper
 import android.os.Parcel
 import android.os.Parcelable
+import android.os.Process
+import android.os.storage.StorageManager
 import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import java.io.File
 import java.text.Collator
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
 import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileTime
@@ -23,6 +30,9 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
@@ -33,18 +43,33 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.StorageVolumeBuilder
 
 /** Delete confirmation: one/many messages, trash vs permanent buttons, and the listener arguments. */
 @RunWith(RobolectricTestRunner::class)
 class ConfirmDeleteFilesDialogFragmentTest {
     private lateinit var controller: ActivityController<AppCompatActivity>
+
+    /** Below Android 13 the volume list registers its receiver with this permission. */
+    @get:Rule
+    val receiverPermission = object : ExternalResource() {
+        override fun before() = RuntimeEnvironment.getApplication().let {
+            shadowOf(it).grantPermissions(
+                "${it.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+        }
+    }
 
     @Before
     fun setUp() {
@@ -60,6 +85,9 @@ class ConfirmDeleteFilesDialogFragmentTest {
             controller.pause().stop().destroy()
         }
         Host.last = null
+        VolumeAccess.canWrite = File::canWrite
+        shadowOf(storageManager).resetStorageVolumeList()
+        reloadVolumes()
         Settings.TRASH_ENABLED.putValue(false)
         Settings.TRASH_OFFER_PERMANENT.putValue(true)
     }
@@ -88,6 +116,64 @@ class ConfirmDeleteFilesDialogFragmentTest {
     private fun AlertDialog.click(which: Int) {
         getButton(which).performClick()
         idle()
+    }
+
+    private val storageManager get() = RuntimeEnvironment.getApplication().getSystemService(StorageManager::class.java)
+
+    private fun reloadVolumes() {
+        StorageVolumeListLiveData::class.java.getDeclaredMethod("loadValue").apply { isAccessible = true }
+            .invoke(StorageVolumeListLiveData)
+    }
+
+    /** Inserts a card; the threads that looked at it on disk end up in the returned list, true for the main one. */
+    private fun insertCard(canWrite: () -> Boolean): List<Boolean> {
+        val looks = Collections.synchronizedList(mutableListOf<Boolean>())
+        VolumeAccess.canWrite = {
+            looks += Looper.myLooper() == Looper.getMainLooper()
+            canWrite()
+        }
+        shadowOf(storageManager).addStorageVolume(
+            StorageVolumeBuilder(
+                "public:179,1", File("/storage/1234-5678"), "SD card", Process.myUserHandle(), Environment.MEDIA_MOUNTED
+            ).setIsPrimary(false).setIsRemovable(true).setFsUuid("1234-5678").build()
+        )
+        reloadVolumes()
+        return looks
+    }
+
+    /** A card is slow to answer: up to 379 ms on an emulator (30.12.2026). */
+    @Test
+    @Config(sdk = [24, 28, 29])
+    fun aCardIsNeverLookedAtOnTheMainThread() {
+        Settings.TRASH_ENABLED.putValue(true)
+        val looks = insertCard { false }
+        val dialog = show(fileItem("/storage/1234-5678/DCIM/a.jpg"))
+        assertTrue(dialog.message(), dialog.message().endsWith(dialog.context.getString(R.string.trash_not_supported_message)))
+        controller.recreate()
+        idle()
+        val again = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals(dialog.message(), again.message())
+        again.click(DialogInterface.BUTTON_POSITIVE)
+        assertEquals(true, Host.last!!.second)
+        idleMainUntil { looks.isNotEmpty() }
+        assertEquals(emptyList<Boolean>(), looks.filter { it })
+    }
+
+    /** Until the answer is there the question must not promise a trash; a card Ordo can write to gets one then. */
+    @Test
+    @Config(sdk = [24, 28, 29])
+    fun aCardGetsItsTrashOnlyOnceItIsKnownToBeWritable() {
+        Settings.TRASH_ENABLED.putValue(true)
+        val answer = CountDownLatch(1)
+        insertCard { answer.await(); true }
+        val paths = listOf(Paths.get("/storage/1234-5678/DCIM/a.jpg"))
+        assertEquals(DeleteOffer.PERMANENT, Trash.deleteOffer(paths))
+        answer.countDown()
+        idleMainUntil { Trash.deleteOffer(paths) == DeleteOffer.TRASH_OR_PERMANENT }
+        // Another drive comes or goes: what was promised for this one stays true.
+        VolumeAccess.canWrite = { false }
+        reloadVolumes()
+        assertEquals(DeleteOffer.TRASH_OR_PERMANENT, Trash.deleteOffer(paths))
     }
 
     @Test

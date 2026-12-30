@@ -358,6 +358,10 @@ class FileJobService : Service() {
             startJob(CreateFileJob(path, createDirectory), context)
         }
 
+        fun writeLink(link: Path, target: Path, replace: Boolean, context: Context) {
+            startJob(WriteLinkJob(link, target, replace), context)
+        }
+
         fun delete(
             paths: List<Path>, context: Context, permanently: Boolean = false,
             finished: ((CommandRunner.Journal) -> Unit)? = null
@@ -517,9 +521,10 @@ class FileJobService : Service() {
             context: Context,
             loadedStamp: Pair<FileTime, Long>? = null,
             loadedContentDigest: ByteArray? = null,
+            chosen: WriteVersion? = null,
             listener: ((Boolean) -> Unit)? = null
         ) {
-            startJob(WriteFileJob(file, content, listener, null, loadedStamp, loadedContentDigest), context)
+            startJob(WriteFileJob(file, content, listener, null, loadedStamp, loadedContentDigest, chosen), context)
         }
 
         fun writeExternalText(

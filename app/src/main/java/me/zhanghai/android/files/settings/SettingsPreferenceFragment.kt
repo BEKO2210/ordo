@@ -65,6 +65,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundRules.PipAvailability
+import me.zhanghai.android.files.viewer.text.TextPlaceStore
 
 open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
     private var localePreference: LocalePreference? = null
@@ -102,6 +103,13 @@ open class SettingsPreferenceFragment : PreferenceFragmentCompat() {
         }
         if (section == SettingsActivity.SECTION_VIDEO) bindVideo()
         if (section == SettingsActivity.SECTION_PICTURES) bindHiddenAlbums()
+        if (section == SettingsActivity.SECTION_TEXT) {
+            preferenceScreen.findPreference<Preference>(getString(R.string.pref_key_text_remember_edited))
+                ?.setOnPreferenceChangeListener { _, remembers ->
+                    if (remembers == false) TextPlaceStore(requireContext()).clear()
+                    true
+                }
+        }
         if (section == SettingsActivity.SECTION_APPEARANCE) {
             bindHome()
             preferenceScreen.findPreference<Preference>("tour")?.setOnPreferenceClickListener {

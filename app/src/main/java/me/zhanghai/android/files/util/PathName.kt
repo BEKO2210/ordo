@@ -84,6 +84,25 @@ private val String.isValidFileName: Boolean
 val String.isValidNewFileName: Boolean
     get() = isValidFileName && toByteArray(Charsets.UTF_8).size <= 255
 
+/**
+ * A name or place from a stranger for a question that depends on it. Signs that turn the direction, break the line or
+ * cannot be seen become a visible one, what stands around it cannot reorder it, and a long one is cut in the middle:
+ * its ending always shows.
+ */
+fun String.undisguised(maxLength: Int = 100): String {
+    val signs = codePoints().toArray().map {
+        when (Character.getType(it).toByte()) {
+            Character.CONTROL, Character.FORMAT, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR ->
+                // Joiners only shape letters and emoji.
+                if (it == 0x200C || it == 0x200D) it else 0xFFFD
+            else -> it
+        }
+    }
+    val shown = if (signs.size <= maxLength) signs
+        else signs.take(maxLength / 2) + '…'.code + signs.takeLast(maxLength / 2)
+    return "\u2066" + shown.joinToString("") { String(Character.toChars(it)) } + "\u2069"
+}
+
 /** As much of the start as fits into [limit] bytes of UTF-8, never half a character. */
 fun String.utf8Prefix(limit: Int): String {
     var end = 0

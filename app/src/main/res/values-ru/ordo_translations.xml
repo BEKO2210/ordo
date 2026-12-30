@@ -600,7 +600,6 @@
     <string name="navigation_app_subtitle">Плеер и медиатека</string>
     <string name="launcher_images_label">Ordo Изображения</string>
     <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_notes_label">Заметки</string>
     <string name="launcher_music_summary">Отдельный значок в списке приложений — сразу к вашей медиатеке</string>
     <string name="launcher_video_summary">Отдельный значок в списке приложений — сразу ко всем вашим видео</string>
     <string name="launcher_images_summary">Отдельный значок в списке приложений — сразу к вашим изображениям и редактору</string>
@@ -748,6 +747,7 @@
         <item>@string/launcher_music_label</item>
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Предлагать отправить отчёт о сбое</string>
     <string name="settings_offer_crash_reports_summary">Если Ordo неожиданно закроется, один раз предложить отправить отчёт по эл. почте. Без вашего нажатия ничего не отправляется.</string>
@@ -2024,4 +2024,17 @@
     <string name="ftp_password_copied">Пароль скопирован</string>
     <string name="ftp_password_unavailable">Не удалось прочитать пароль FTP. Повторите попытку позже или задайте новый пароль.</string>
     <string name="server_credentials_not_saved">Не удалось безопасно сохранить настройки сервера. При перезапуске приложения изменения могут быть потеряны.</string>
+    <string name="file_list_action_create_link">Ссылка</string>
+    <string name="file_create_link_title">Новая ссылка</string>
+    <string name="file_list_title_link_target">Цель ссылки</string>
+    <string name="link_target_not_allowed">Ссылка не может вести туда.</string>
+    <string name="link_missing_title">Цель не найдена</string>
+    <string name="link_missing_message">Папки или файла, на которые ведёт эта ссылка, нет на месте. Возможно, их переместили, переименовали или удалили.</string>
+    <string name="link_unreachable_title">Сервер недоступен</string>
+    <string name="link_unreachable_message">Сервер, на который ведёт эта ссылка, сейчас не отвечает. Попробуйте позже или выберите новую цель.</string>
+    <string name="link_broken_title">Не удаётся открыть ссылку</string>
+    <string name="link_broken_message">Эта ссылка повреждена или ведёт туда, что Ordo не открывает по ссылкам.</string>
+    <string name="link_choose_target">Выбрать новую цель</string>
+    <string name="link_confirm_title">Открыть этот файл?</string>
+    <string name="link_confirm_message_format">Эта ссылка ведёт к файлу, который откроется в другом приложении или в установщике.\n\nФайл: %1$s\nРасположение: %2$s</string>
 </resources>

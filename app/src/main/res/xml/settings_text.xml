@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Ordo Text's settings (the menu of its first page). Text size and wrapping of one text are in the editor's own menu, too. -->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/settings_text_writing">
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_editor_line_numbers"
+            android:icon="@drawable/settings_port_icon_white_24dp"
+            android:title="@string/text_editor_line_numbers"
+            android:defaultValue="@bool/pref_default_value_true" />
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_editor_wrap"
+            android:icon="@drawable/settings_ellipsize_icon_white_24dp"
+            android:title="@string/text_editor_wrap"
+            android:summary="@string/settings_text_wrap_summary"
+            android:defaultValue="@bool/pref_default_value_true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/ordo_text_title">
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_text_remember_edited"
+            android:icon="@drawable/edit_line_icon_24dp"
+            android:title="@string/settings_text_remember"
+            android:summary="@string/settings_text_remember_summary"
+            android:defaultValue="@bool/pref_default_value_true" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -554,7 +554,6 @@
     <string name="save_as_title">名前を付けて保存</string>
     <string name="save_as_error">ファイルを保存中にエラーが発生しました</string>
     <string name="save_as_success_format">「%1$s」は「%2$s」に保存されました</string>
-    <string name="text_editor_title">テキストエディター</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">保存しました</string>

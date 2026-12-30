@@ -86,7 +86,7 @@ check "back stays on the home screen" on home.HomeActivity
 
 # Ordo's own apps come first (21.11.), then storages and folders that differ per device; the nine tools at the end
 # are fixed. The screen comes from the title: a short list used to treat its last rows as these tools.
-apps=(viewer.audio.MusicLauncherActivity viewer.video.VideoLauncherActivity gallery.ImagesLauncherActivity)
+apps=(viewer.audio.MusicLauncherActivity viewer.video.VideoLauncherActivity gallery.ImagesLauncherActivity viewer.text.home.TextLauncherActivity)
 tools=(apps.AppsActivity analysis.AnalysisActivity trash.TrashActivity vault.VaultActivity backup.BackupActivity
     ftpserver.FtpServerActivity settings.SettingsActivity about.AboutActivity legal.LegalActivity)
 tool_titles=("Apps" "Speicher analysieren|Analyse storage" "Papierkorb|Trash" "Tresor|Vault" "Sicherung|Backup"
@@ -117,8 +117,9 @@ tool_screen() {
     return 1
 }
 check "the menu lists the apps, a storage and the nine tools" menu_complete
-check "Ordo Musik, Ordo Video and Ordo Bilder come first" test "${entries[0]:-}|${entries[1]:-}|${entries[2]:-}" = \
-    "Ordo Musik|Ordo Video|Ordo Bilder" -o "${entries[0]:-}|${entries[1]:-}|${entries[2]:-}" = "Ordo Music|Ordo Video|Ordo Images"
+first=$(IFS='|'; echo "${entries[*]:0:4}")
+check "Ordo Musik, Ordo Video, Ordo Bilder and Ordo Text come first" test "$first" = "Ordo Musik|Ordo Video|Ordo Bilder|Ordo Text" -o \
+    "$first" = "Ordo Music|Ordo Video|Ordo Images|Ordo Text"
 for i in "${!entries[@]}"; do
     entry=${entries[$i]}
     if screen=$(tool_screen "$entry"); then :

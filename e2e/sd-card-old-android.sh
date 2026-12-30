@@ -13,12 +13,20 @@ export E2E_FAST=0
 SDK=$(a shell getprop ro.build.version.sdk | tr -d '\r')
 is_emulator && [ "${SDK:-0}" -ge 24 ] && [ "$SDK" -le 29 ] || { echo "SKIP needs an emulator with Android 7 to 10 (API ${SDK:-?})"; exit 0; }
 # Before Android 10 dumpsys has another name for it, which ui.py does not know either: it taps after our own guard.
-top() { a shell "dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity'" | grep -o 'com[^ }]*'; }
+# Between two screens it names none for a moment.
+top() {
+    local t
+    for _ in 1 2 3 4 5 6; do
+        t=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity'" | grep -o 'com[^ }]*') && break
+        sleep 0.5
+    done
+    echo "$t"
+}
 export E2E_TAP_ANY=1
 tap() { guard; ui tap "$@" >/dev/null; }
 
 INNER=/storage/emulated/0/ordo-e2e-card
-SD="SD-Karte|SD card"
+SD="SD-Karte|SD card|SDCARD" # SDCARD: the name of the card an emulator starts with
 ROOT="Root-Zugriff|root access"
 TITLE="Zugriff auf diesen Speicher erlauben|Allow access to this storage"
 virtual=0
@@ -30,6 +38,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Below the folders the system makes on a new card it may be off the screen.
+card_folder() { for _ in 1 2 3 4 5; do ui wait ordo-e2e-card 4 >/dev/null 2>&1 && return; swipe_up; done; return 1; }
 card_id() { a shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" { print $3; exit }'; }
 if [ -z "$(card_id)" ] && [ "$SDK" -ge 26 ]; then
     virtual=1
@@ -55,13 +65,18 @@ gone() { ! a shell "ls -A $CARD" | tr -d '\r' | grep -Fxq "$1"; }
 a shell pm clear "$PKG" >/dev/null
 a shell pm grant "$PKG" android.permission.READ_EXTERNAL_STORAGE
 a shell pm grant "$PKG" android.permission.WRITE_EXTERNAL_STORAGE
-launch
+# After cleared data the welcome pages come a moment after the home screen.
+open_app; eventually 15 on home.OnboardingActivity; ui wait skipButton 20 >/dev/null; skip_onboarding || exit 1; guard
 
 # 1. Opening and reading: no root, no question.
-for _ in 1 2 3 4 5 6; do ui has "$SD" && break; swipe_up; done
-check_or_abort "the home screen shows the card" ui has "$SD"
-tap "$SD"
-check_or_abort "the card opens from the home screen" ui wait ordo-e2e-card 10
+# The storage card names it in one line with its size: "of 536 MB · SD card".
+row=
+for _ in 1 2 3 4 5 6; do row=$(ui texts | grep -E "($SD)\|storageOf" | head -1 | cut -d'|' -f1); [ -n "$row" ] && break; swipe_up; done
+check_or_abort "the home screen shows the card" test -n "$row"
+tap "$row"
+# The home screen is still filling after the first start: a row that moves away under the finger is tapped again.
+wait_on filelist.FileListActivity 6 || { echo "INFO the first tap opened nothing"; tap "$row"; }
+check_or_abort "the card opens from the home screen" card_folder
 check "nothing about root" eval '! ui texts | grep -qE "$ROOT"'
 tap ordo-e2e-card
 check_or_abort "its folder opens" ui wait old.txt 10
@@ -99,15 +114,17 @@ check "no second question" eventually 15 gone second.txt
 open_dir "$INNER"
 check_or_abort "the internal folder opens" ui wait old.txt 10
 ui longtap old.txt >/dev/null; sleep 1
-tap "Kopieren|Copy"; sleep 1
-tap menuButton || tap "Navigationsmenü öffnen|Open navigation drawer"; sleep 1
+tap selectionCopyButton; sleep 1
+# By its label: menuButton is the "more" button of every row here.
+tap "Navigationsmenü öffnen|Open navigation drawer"; sleep 1
 check_or_abort "the side menu lists the card" ui tap "$SD" titleText
-check_or_abort "the card opens for pasting" ui wait ordo-e2e-card 10
+check_or_abort "the card opens for pasting" card_folder
 tap ordo-e2e-card; ui wait action_paste 10 >/dev/null
 tap action_paste
 check_or_abort "a file of that name is there: Ordo asks" ui wait targetNameText 15
 tap button1
 check "the old file is replaced by the new one" eventually 20 on_card old.txt new
 check "no part or backup file is left" eval '! a shell "ls -A $CARD" | grep -q ordo-'
+[ "$FAILS" = 0 ] || { echo "INFO left on the card:"; a shell "cd $CARD && ls -lA && for f in .[!.]* *; do [ -f \"\$f\" ] && echo \"\$f: \$(cat \"\$f\")\"; done"; }
 check "the source is still there" eval '[ "$(a shell "cat $INNER/old.txt" | tr -d "\r")" = new ]'
 finish

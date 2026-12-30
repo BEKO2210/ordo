@@ -65,6 +65,7 @@ import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.design.dressTexts
 import me.zhanghai.android.files.provider.common.partFileJournal
 import me.zhanghai.android.files.ui.glideSheetHeight
+import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.util.ScreenInFront
 import me.zhanghai.android.files.util.UNDO_MILLIS
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -1265,20 +1266,12 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         root, cameraNamed = CommandPipeline.cameraNamed(outcome, root),
         trash = { file -> trashFile(file) { true } },
         checkedTrash = ::trashFile,
-        untrash = { entry ->
-            val trashed = File(entry.handle.toString())
-            val trashRoot = Trash.rootOf(entry.original.path)
-            trashRoot != null && Trash.withClaim(trashed) {
-                Paths.get(trashed.path).moveTo(Paths.get(entry.original.path),
-                    java8.nio.file.LinkOption.NOFOLLOW_LINKS, java8.nio.file.StandardCopyOption.ATOMIC_MOVE)
-                if (trashed.exists()) throw java.io.IOException("Cannot restore $trashed")
-                Trash.removeInfo(File(Trash.infoDir(trashRoot), trashed.name + Trash.INFO_SUFFIX))
-            }
-        },
+        untrash = { entry -> Trash.putBack(File(entry.handle.toString()), entry.original) },
         partFiles = partFileJournal,
         trashEnabled = { Trash.isEnabled },
         transfer = me.zhanghai.android.files.editor.image.ImageFileUnits::transferLocal,
-        deleteFile = me.zhanghai.android.files.editor.image.ImageFileUnits::deleteLocal
+        deleteFile = me.zhanghai.android.files.editor.image.ImageFileUnits::deleteLocal,
+        onMoved = { from, to -> TextMemory.moved(Paths.get(from.path), Paths.get(to.path)) }
     )
 
     /** Tells the media index about old and new places, so galleries and players stay right. */

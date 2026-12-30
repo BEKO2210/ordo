@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">エディターが応答しなくなりました。テキストを確認してから、もう一度保存してください。</string>
+    <string name="text_editor_find">検索と置換</string>
+    <string name="text_editor_find_hint">検索</string>
+    <string name="text_editor_replace_hint">置換後の文字列</string>
+    <string name="text_editor_replace_all">すべて置換</string>
+    <string name="text_editor_match_case">大文字と小文字を区別</string>
+    <string name="text_editor_whole_word">単語全体</string>
+    <string name="text_editor_next_match">次の一致</string>
+    <string name="text_editor_previous_match">前の一致</string>
+    <string name="text_editor_no_match">一致なし</string>
+    <string name="text_editor_bad_expression">この正規表現は無効です</string>
+    <string name="text_editor_go_to_line">行に移動</string>
+    <string name="text_editor_line">行</string>
+    <string name="text_editor_line_numbers">行番号</string>
+    <string name="text_editor_wrap">行を折り返す</string>
+    <string name="text_editor_text_size">文字サイズ</string>
+    <string name="text_editor_indent">インデント</string>
+    <string name="text_editor_outdent">インデント解除</string>
+    <string name="text_editor_draft_lost">このウィンドウの保存していないテキストはもうありません。別のウィンドウで保存または破棄されたか、控えておけませんでした。続ける前にファイルを確認してください。</string>
+    <string name="text_editor_preview">プレビュー</string>
+    <string name="text_editor_write">テキストを編集</string>
+    <string name="text_editor_beside">テキストとプレビューを並べて表示</string>
+    <string name="text_editor_bold">太字</string>
+    <string name="text_editor_heading">見出し</string>
+    <string name="text_editor_list">リスト</string>
+    <string name="text_editor_task">タスク</string>
+    <string name="text_editor_link">リンク</string>
+    <string name="text_editor_table">表</string>
+    <string name="text_editor_open_link">このリンクを開きますか？</string>
+    <string name="text_editor_draft_back">保存していない変更が戻りました</string>
+    <string name="text_editor_draft_ask">このファイルには保存していないテキストがあり、その後ファイルが変更された可能性があります。どちらを選んでも何も削除されません。テキストは Ordo Text の「未保存」にあります。</string>
+    <string name="text_editor_draft_show">テキストを表示</string>
+    <string name="text_editor_draft_file">現在のファイル</string>
+    <string name="text_editor_draft_more">このファイルには、保存していないテキストがほかにもあります。Ordo Text の「未保存」にあります。</string>
+    <string name="text_editor_draft_failed">保存していないテキストを控えておけませんでした。閉じる前にファイルを保存してください。</string>
+    <string name="text_editor_draft_older">最後に入力した内容を控えておけませんでした。これは保存していないテキストの古い版です。</string>
+    <string name="text_editor_size_limit">Ordo Text が保存できるテキストは 1 MB までです。このテキストはそれに近いか、すでに超えています。失われたものはありません。短くするか、一部を別のファイルに移してください。</string>
+    <string name="text_editor_draft_not_its">このファイルではない</string>
+    <string name="text_editor_drafts_left">このほかに確認するテキスト: %1$d</string>
+    <string name="text_editor_draft_undeleted">保存していないテキストを削除できませんでした。「未保存」に残ります。</string>
+    <string name="text_home_notes">メモ</string>
+    <string name="text_home_code">コードとデータ</string>
+    <string name="text_home_logs">ログ</string>
+    <string name="text_home_all">すべて</string>
+    <string name="text_home_folders">フォルダー</string>
+    <string name="text_home_edited">最近編集したもの</string>
+    <string name="text_home_line">%1$s 行目</string>
+    <string name="text_home_access">Ordo がテキストを見つけられるように、ストレージへのアクセスを許可してください。</string>
+    <string name="text_home_empty">この端末にはまだテキストがありません。プラスをタップして書き始めましょう。</string>
+    <string name="text_home_search_hint">名前と本文を検索</string>
+    <string name="text_home_new">新しいテキスト</string>
+    <string name="text_home_new_name">新しいメモ</string>
+    <string name="text_home_discard_message">書いたまま保存していない内容は失われます。ファイル自体はそのまま残ります。</string>
+    <string name="navigation_text_subtitle">メモとコード</string>
+    <string name="launcher_text_summary">アプリ一覧に専用アイコンを追加し、テキストを直接開けます</string>
+    <string name="settings_text_writing">書く</string>
+    <string name="settings_text_wrap_summary">オフ：長い行は横に続きます</string>
+    <string name="settings_text_remember">編集したテキストを記憶</string>
+    <string name="settings_text_remember_summary">「最近編集したもの」から、前にいた行に戻れます。隠しファイルと保管庫のファイルは表示されません。</string>
+    <plurals name="text_home_count">
+        <item quantity="other">%d 件のテキスト</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text に、このファイルのもの、またはその可能性がある保存していないテキストがあります。保存するか破棄してから、もう一度お試しください。</string>
+    <string name="text_editor_link_unseen">このリンクは開きません。アドレスが行き先を隠しています。</string>
+    <string name="text_editor_link_host">行き先：%1$s</string>
+</resources>

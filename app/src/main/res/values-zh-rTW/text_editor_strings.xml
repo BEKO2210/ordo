@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The text editor's page and its bars (viewer/text). -->
+<resources>
+    <string name="text_editor_page_lost">編輯器停止回應。請檢查下方文字，然後重新儲存。</string>
+    <string name="text_editor_find">尋找與取代</string>
+    <string name="text_editor_find_hint">尋找</string>
+    <string name="text_editor_replace_hint">取代為</string>
+    <string name="text_editor_replace_all">全部取代</string>
+    <string name="text_editor_match_case">區分大小寫</string>
+    <string name="text_editor_whole_word">全字拼寫須相符</string>
+    <string name="text_editor_next_match">下一個相符項目</string>
+    <string name="text_editor_previous_match">上一個相符項目</string>
+    <string name="text_editor_no_match">沒有相符項目</string>
+    <string name="text_editor_bad_expression">此運算式無效</string>
+    <string name="text_editor_go_to_line">前往行</string>
+    <string name="text_editor_line">行</string>
+    <string name="text_editor_line_numbers">行號</string>
+    <string name="text_editor_wrap">自動換行</string>
+    <string name="text_editor_text_size">文字大小</string>
+    <string name="text_editor_indent">增加縮排</string>
+    <string name="text_editor_outdent">減少縮排</string>
+    <string name="text_editor_draft_lost">此視窗中未儲存的文字已不在。它已在另一個視窗中儲存或捨棄，或者無法保留。請先檢查檔案再繼續。</string>
+    <string name="text_editor_preview">預覽</string>
+    <string name="text_editor_write">編輯文字</string>
+    <string name="text_editor_beside">文字與預覽並排顯示</string>
+    <string name="text_editor_bold">粗體</string>
+    <string name="text_editor_heading">標題</string>
+    <string name="text_editor_list">清單</string>
+    <string name="text_editor_task">工作</string>
+    <string name="text_editor_link">連結</string>
+    <string name="text_editor_table">表格</string>
+    <string name="text_editor_open_link">要開啟此連結嗎？</string>
+    <string name="text_editor_draft_back">未儲存的變更已還原</string>
+    <string name="text_editor_draft_ask">此檔案有未儲存的文字，檔案在那之後可能已變更。無論選擇哪一項，都不會刪除任何內容：文字可在 Ordo Text 的「未儲存」中找到。</string>
+    <string name="text_editor_draft_show">檢視文字</string>
+    <string name="text_editor_draft_file">目前的檔案</string>
+    <string name="text_editor_draft_more">此檔案還有其他未儲存的文字，可在 Ordo Text 的「未儲存」中找到。</string>
+    <string name="text_editor_draft_failed">無法保留你尚未儲存的文字。請在離開前儲存檔案。</string>
+    <string name="text_editor_draft_older">你最後輸入的內容無法保留：這是未儲存文字的較舊版本。</string>
+    <string name="text_editor_size_limit">Ordo Text 最多儲存 1 MB 的文字，此文字已接近或超過該大小。內容沒有遺失：請縮短文字，或將一部分移到另一個檔案。</string>
+    <string name="text_editor_draft_not_its">不屬於此檔案</string>
+    <string name="text_editor_drafts_left">還需確認的其他文字：%1$d</string>
+    <string name="text_editor_draft_undeleted">無法刪除未儲存的文字。它仍在「未儲存」中。</string>
+    <string name="text_home_notes">筆記</string>
+    <string name="text_home_code">程式碼和資料</string>
+    <string name="text_home_logs">記錄檔</string>
+    <string name="text_home_all">全部</string>
+    <string name="text_home_folders">資料夾</string>
+    <string name="text_home_edited">最近編輯</string>
+    <string name="text_home_line">第 %1$s 行</string>
+    <string name="text_home_access">請允許存取儲存空間，讓 Ordo 找到你的文字。</string>
+    <string name="text_home_empty">此裝置上還沒有文字。點一下加號寫一篇。</string>
+    <string name="text_home_search_hint">搜尋名稱和內文</string>
+    <string name="text_home_new">新增文字</string>
+    <string name="text_home_new_name">新筆記</string>
+    <string name="text_home_discard_message">已寫但未儲存的內容將會遺失。檔案本身維持不變。</string>
+    <string name="navigation_text_subtitle">筆記和程式碼</string>
+    <string name="launcher_text_summary">在應用程式清單中擁有獨立圖示，直達你的文字</string>
+    <string name="settings_text_writing">書寫</string>
+    <string name="settings_text_wrap_summary">關閉：長行會向側邊延伸</string>
+    <string name="settings_text_remember">記住編輯過的文字</string>
+    <string name="settings_text_remember_summary">「最近編輯」會帶你回到上次所在的行。隱藏檔案和保險庫中的檔案永遠不會出現在那裡。</string>
+    <plurals name="text_home_count">
+        <item quantity="other">%d 個文字</item>
+    </plurals>
+    <string name="file_job_reason_unsaved_text">Ordo Text 中有屬於或可能屬於此檔案的未儲存文字。請先儲存或捨棄，然後重試。</string>
+    <string name="text_editor_link_unseen">此連結不會開啟：其位址隱藏了去向。</string>
+    <string name="text_editor_link_host">前往 %1$s</string>
+</resources>

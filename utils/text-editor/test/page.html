@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The built page driven over its port like the app does (test/page.sh). The mirror here follows TextEditorPage.kt. -->
+<html>
+<head><meta charset="utf-8"><title>page</title></head>
+<body>
+<script>
+// An Android page out of sight: no frame ever comes, and typing goes through an EditContext.
+const frames = []
+if (location.search.startsWith("?android")) {
+  Object.defineProperty(navigator, "userAgent", { value:
+    "Mozilla/5.0 (Linux; Android 16; Pixel 11; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36" })
+  window.requestAnimationFrame = run => frames.push(run)
+  window.cancelAnimationFrame = id => { delete frames[id - 1] }
+  window.EditContext = location.search == "?android-context" ? class extends EventTarget {
+    constructor(options) { super(); Object.assign(this, options); EditContext.last = this }
+    updateText(from, to, text) { this.text = this.text.slice(0, from) + text + this.text.slice(to) }
+    updateSelection(start, end) { this.selectionStart = start; this.selectionEnd = end }
+    updateControlBounds() {}
+    updateSelectionBounds() {}
+    updateCharacterBounds() {}
+    attachedElements() { return [] }
+  } : undefined
+}
+</script>
+<script src="editor.js"></script>
+<script>
+const failures = [], messages = []
+let mirror = "", selection = [], step = 0
+const channel = new MessageChannel()
+onerror = message => failures.push("error: " + message)
+const post = message => channel.port1.postMessage(JSON.stringify(message))
+const waiting = []
+channel.port1.onmessage = ({ data }) => {
+  const message = JSON.parse(data)
+  messages.push(message)
+  if (message.type == "change") {
+    for (const [from, to, text] of message.changes) mirror = mirror.slice(0, from) + text + mirror.slice(to)
+    if (mirror.length != message.length) failures.push(`length ${mirror.length}, not ${message.length}`)
+  } else if (message.type == "text") mirror = message.text
+  else if (message.type == "state") selection = message.selection
+  for (let i = waiting.length - 1; i >= 0; i--) if (waiting[i].type == message.type) waiting.splice(i, 1)[0].done(message)
+}
+const next = type => new Promise(done => waiting.push({ type, done }))
+const equal = (what, actual, expected) => {
+  if (JSON.stringify(actual) != JSON.stringify(expected)) failures.push(`${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(expected)}`)
+}
+const look = { label: "a.txt", prose: false, readOnly: false, numbers: true, wrap: false, size: 14, top: 13, edge: 13, left: 30, right: 24, rtl: false,
+  colors: { text: "#000000ff" } }
+let generation = 0
+async function open(text, more = {}, at = [0, 0]) {
+  mirror = text
+  post({ type: "open", generation: ++generation, text, selection: at, nonce: "n", look: { ...look, ...more } })
+  const opened = await next("opened")
+  equal("opened", [opened.text, opened.generation], [text, generation])
+}
+// The preview is a frame without scripts; what is tapped in it is told to the page around it.
+const inside = selector => [...document.querySelector("iframe").contentDocument.querySelectorAll(selector)]
+const tap = element => element.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+const act = (name, argument) => post({ type: "do", name, argument })
+async function read(expected) {
+  post({ type: "read", id: ++step })
+  const { id, text } = await next("read")
+  equal("id", id, step)
+  equal("read", text, expected)
+  equal("mirror", mirror, expected)
+}
+const evil = `# Zum Start!
+<script>top.failures.push("script")<\/script><img src=x onerror="top.failures.push('onerror')">
+<svg onload="top.failures.push('svg')"><style>*{display:none}</style></svg><math><mtext><table><mglyph><style><img src onerror=top.failures.push('mxss')>
+</style></mglyph></table></mtext></math>
+
+<iframe src="https://example.org"></iframe><object data="x"></object><embed src="x"><base href="https://example.org/"><meta http-equiv="refresh" content="0;url=https://example.org">
+<form action="https://example.org"><input name="password"><input type=image src="https://example.org/i"><button>x</button></form><link rel=stylesheet href="https://example.org/s">
+<p style="background:url(https://example.org/p)" id="body" background="https://example.org/b">p</p><video src="https://example.org/v" autoplay></video>
+
+![fern](https://example.org/a.png) ![daten](data:image/png;base64,AAAA) ![hoch](../../geheim.png) ![wurzel](/etc/a.png) ![datei](file:///sdcard/a.png)
+![kodiert](%2e%2e/geheim.png) ![rueck](..%5cgeheim.png) ![gut](bild%201.png) ![auch gut](./unter/b.png "Titel") ![prot](//example.org/a.png)
+
+[js](javascript:top.failures.push%28'js'%29) [vb](vbscript:x) [daten](data:text/html,x) [datei](file:///sdcard/x) [app](intent://x#Intent;end) [tief](JaVaScRiPt:alert%281%29)
+<https://example.org/x> [hoch](#zum-start) <a href="jav&#x09;ascript:top.failures.push('tab')">tab</a>
+
+- [ ] echt
+`
+const search = (query, jump = true) => post({ type: "find", query: { search: "", replace: "", ...query }, jump })
+
+async function run() {
+  await open("eins\r\nzwei\nzwei\r\n", {}, [6, 6])
+  act("insert", "(")
+  await read("eins\r\n(zwei\nzwei\r\n")
+  act("undo")
+  await read("eins\r\nzwei\nzwei\r\n")
+  act("redo")
+  act("undo")
+
+  equal("code is not corrected by the keyboard", document.getElementById("textEdit").getAttribute("autocorrect"), "off")
+
+  search({ search: "ZWEI", replace: "2" })
+  let found = await next("found")
+  equal("found", [found.valid, found.index, found.count, found.more], [true, 1, 2, false])
+  equal("the match is selected", selection, [6, 10])
+  act("next")
+  found = await next("found")
+  equal("next", [found.index, selection], [2, [11, 15]])
+  act("previous")
+  act("replace")
+  await read("eins\r\n2\nzwei\r\n")
+  search({ search: "ZWEI", caseSensitive: true })
+  equal("case", (await next("found")).count, 0)
+  search({ search: "zwe", wholeWord: true })
+  equal("word", (await next("found")).count, 0)
+  search({ search: "[", regexp: true })
+  equal("a broken expression", (await next("found")).valid, false)
+  search({ search: "(ei)(n)", regexp: true, replace: "$2$1" })
+  await next("found")
+  act("replaceAll")
+  await read("neis\r\n2\nzwei\r\n")
+  search({ search: ".", replace: "$1\\n" })
+  equal("a point is a point", (await next("found")).count, 0)
+  post({ type: "find", query: null })
+
+  // More places than are reported one by one; line endings stay.
+  await open("ab\r\n".repeat(150) + "ab\n")
+  search({ search: "b", replace: "c" })
+  await next("found")
+  act("replaceAll")
+  await read("ac\r\n".repeat(150) + "ac\n")
+  act("undo")
+  await read("ab\r\n".repeat(150) + "ab\n")
+
+  await open("a\n\tb\n")
+  act("line", 2)
+  act("indent")
+  await read("a\n\t\tb\n")
+  act("line", 99)
+  await read("a\n\t\tb\n")
+  equal("the last line", selection, [6, 6])
+  await open("a\n  b\n")
+  act("indent")
+  await read("  a\n  b\n")
+
+  await open("\ufeffa\n")
+  equal("no sign for the byte order mark", document.querySelectorAll(".cm-specialChar").length, 0)
+
+  // What a file is written in has its colours, and nothing is written into it that was not typed.
+  const color = word => {
+    const span = [...document.querySelectorAll(".cm-line span")].find(span => span.textContent == word)
+    return span && getComputedStyle(span).color
+  }
+  const inks = { keyword: "rgb(1, 2, 3)", string: "rgb(4, 5, 6)", comment: "rgb(7, 8, 9)" }
+  await open("val a = \"x\" // y\n", { label: "a.kt", colors: inks })
+  equal("Kotlin", ["val", "\"x\"", "// y"].map(color), Object.values(inks))
+  await open("<b", { label: "a.html" }, [2, 2])
+  act("insert", ">")
+  await read("<b>")
+  // Android takes settings and notes for the same plain text; the page knows better by the name.
+  const notes = () => document.getElementById("textEdit").getAttribute("autocorrect")
+  await open("a=b", { label: "a.properties", prose: true })
+  equal("settings are not corrected", notes(), "off")
+  await open("# a", { label: "a.md", prose: false })
+  equal("Markdown is", notes(), "on")
+
+  // Markdown: the bar, the preview and back. The text, the cursor and what can be undone stay.
+  const md = { label: "a.md", prose: true }
+  await open("Milch\r\nBrot\r\n", md, [7, 7])
+  act("tasks")
+  act("bold")
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  const at = selection
+  equal("no preview yet", document.querySelector("iframe"), null)
+  post({ type: "look", look: { ...look, ...md, view: "read" } })
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  const frame = document.querySelector("iframe")
+  equal("no script runs in the preview", frame.getAttribute("sandbox"), "allow-same-origin")
+  const sides = () => ["--left", "--right"].map(name => frame.contentDocument.documentElement.style.getPropertyValue(name))
+  equal("the preview keeps out of the back gesture", sides(), ["43px", "37px"])
+  equal("the text is away", document.querySelector(".cm-editor").parentNode.style.display, "none")
+  equal("the preview", inside("li.task strong").map(e => e.textContent), ["Brot"])
+  tap(inside("li.task strong")[0])
+  await read("Milch\r\n- [x] **Brot**\r\n")
+  equal("ticked", inside("input").map(e => e.checked), [true])
+  tap(inside("input")[0])
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  post({ type: "look", look: { ...look, ...md, view: "write" } })
+  await read("Milch\r\n- [ ] **Brot**\r\n")
+  equal("the cursor", selection, at)
+  equal("the preview is away", frame.style.display, "none")
+  for (let i = 0; i < 4; i++) act("undo")
+  await read("Milch\r\nBrot\r\n")
+  post({ type: "look", look: { ...look, ...md, view: "both" } })
+  act("line", 1)
+  act("heading")
+  await read("# Milch\r\nBrot\r\n")
+  await new Promise(done => setTimeout(done, 700))
+  equal("beside the text", sides(), ["13px", "37px"])
+  equal("the preview beside follows", inside("h1").map(e => e.textContent), ["Milch"])
+  // Another name: no Markdown any more.
+  post({ type: "look", look: { ...look, label: "a.txt", prose: true, view: "both" } })
+  await read("# Milch\r\nBrot\r\n")
+  equal("only Markdown has a preview", frame.style.display, "none")
+  await open("- [ ] a\n- [x] b\n", { ...md, view: "read", readOnly: true })
+  tap(inside("li.task")[0])
+  await read("- [ ] a\n- [x] b\n")
+
+  // The text has changed under the preview: a tap means what was read there, not what stands in its place by now.
+  await open("- [ ] Milch\n- [ ] Brot\n", { ...md, view: "both" })
+  post({ type: "replace", id: ++step, expected: mirror, text: "- [ ] Brot\n- [ ] Milch\n" })
+  await next("read")
+  equal("the preview is still the old one", inside("li.task").map(e => e.textContent.trim()), ["Milch", "Brot"])
+  tap(inside("li.task")[0])
+  await read("- [ ] Brot\n- [ ] Milch\n")
+  await new Promise(done => setTimeout(done, 700))
+  tap(inside("li.task")[1])
+  await read("- [ ] Brot\n- [x] Milch\n")
+
+  // A picture is loaded once for all that is typed, until the app says that one may be gone.
+  await open("![a](a.png)\n", { ...md, view: "both" })
+  const [image] = inside("img")
+  await new Promise(done => setTimeout(done, 200))
+  act("insert", "x")
+  await read("x![a](a.png)\n")
+  await new Promise(done => setTimeout(done, 700))
+  equal("the same picture", inside("img")[0] === image, true)
+  post({ type: "pictures" })
+  await read("x![a](a.png)\n")
+  equal("asked for anew", [inside("img").length, inside("img")[0] !== image, inside("img")[0].src !== image.src], [1, true, true])
+  post({ type: "look", look: { ...look, ...md, view: "write" } })
+  post({ type: "pictures" })
+  await read("x![a](a.png)\n")
+  equal("nor kept out of sight", inside("img").length, 0)
+
+  // A box that is no task of the text: which one was tapped cannot be told any more, so nothing is written.
+  const confused = "- <input type=checkbox data-task> no task\n- [ ] a\n- [ ] b\n"
+  await open(confused, { ...md, view: "read" })
+  equal("one box too many", inside("input").length, 3)
+  tap(inside("li.task")[1])
+  await read(confused)
+  // What cannot be made is shown as it is written.
+  const { contentDocument } = document.querySelector("iframe"), { createElement } = contentDocument
+  contentDocument.createElement = () => { throw new Error("no") }
+  await open("# a **b**\n", { ...md, view: "read" })
+  contentDocument.createElement = createElement
+  equal("plain text instead", inside("body")[0].textContent, "# a **b**\n")
+  await read("# a **b**\n")
+
+  // An address that does not read as it is: neither shown nor followed, but said.
+  for (const sign of ["\u202e", "\u200b", "\u2066", "\u00ad", "\u2028", "&#9;", "\\\\"]) {
+    await open(`<a href="https://good.example.com${sign}@evil.example.com">x</a>\n`, { ...md, view: "read" })
+    equal("no address with " + escape(sign), inside("a[href]").length, 0)
+    tap(inside("a")[0])
+    equal("told without the address", (await next("link")).address, "")
+  }
+  messages.length = 0
+
+  // A file made to break the grammars still opens and takes a key.
+  for (const [label, text] of [["a.sh", "$" + "(".repeat(20000)], ["a.kt", "$" + "/*".repeat(20000)], ["a.yml", "- ".repeat(20000)],
+    ["a.json", "[".repeat(20000)], ["a.md", "`${".repeat(20000)], ["a.md", "[".repeat(9000) + "\n"]]) {
+    await open(text, { label })
+    act("insert", "x")
+    await read("x" + text)
+  }
+
+  // A file from a stranger. Nothing of it runs, loads or leaves; what is not tapped is not followed.
+  await open(evil, { ...md, view: "read" })
+  equal("elements", inside("script, style:not([nonce]), iframe, object, embed, form, link, meta, base, svg, math, video, audio, source, button, textarea")
+    .map(e => e.outerHTML), [])
+  const kept = inside("body *")
+  equal("attributes", kept.flatMap(e => [...e.attributes].map(a => a.name))
+    .filter(name => /^on|^style$|^id$|^name$|^srcset|^formaction|^xlink|^background$/i.test(name)), [])
+  equal("pictures", inside("img").map(e => e.getAttribute("src").replace(/\?.*/, "")),
+    ["x", "bild%201.png", "unter%2Fb.png"].map(name => location.origin + "/picture/" + name))
+  equal("links", inside("a[href]").map(e => e.getAttribute("href")), ["https://example.org/x", "#zum-start"])
+  equal("tasks of the file only", inside("input").length, 1)
+  equal("before a tap", messages.filter(m => m.type == "link"), [])
+  tap(inside("a[href]")[1])
+  tap(inside("a:not([href])")[0])
+  tap(inside("a[href]")[0])
+  equal("a link that is tapped", (await next("link")).address, "https://example.org/x")
+  equal("one tap, one link", messages.filter(m => m.type == "link").length, 1)
+  await read(evil)
+  await open(">".repeat(2e5) + "a", { ...md, view: "read" })
+  equal("too deep to be made", inside("body")[0].textContent.endsWith("a"), true)
+
+  // Typing into the middle of the largest files the app opens.
+  const large = { "a.kt": "fun f(a: Int) = \"x$a\" // y\n", "a.json": "{\"a\": [1, true, \"b\"]},\n", "a.md": "# a\n\nText **b** `c`\n\n",
+    "a.css": "a { color: red }\n", "a.txt": "Zeile mit Text\n", "b.json": "{\"a\":[1,true,\"b\"]}," }
+  for (const [label, line] of Object.entries(large)) {
+    await open(line.repeat(1e6 / line.length), { label, prose: label == "a.txt" }, [5e5, 5e5])
+    const times = []
+    for (let i = 0; i < 9; i++) {
+      const start = performance.now()
+      act("insert", "x")
+      await next("change")
+      times.push(performance.now() - start)
+      await new Promise(done => setTimeout(done, 20))
+    }
+    const middle = times.sort((a, b) => a - b)[4]
+    messages.push({ type: "time", label, middle: Math.round(middle), most: Math.round(times[8]) })
+    if (middle > 100) failures.push(`a key in ${label} takes ${middle} ms`)
+  }
+
+  // Left and right of the text is where the back gesture starts; the numbers lie in it.
+  const edges = () => ["--gutter", "--left", "--right"].map(name => document.documentElement.style.getPropertyValue(name))
+  await open("a", { numbers: true })
+  equal("beside numbers", edges(), ["30px", "13px", "37px"])
+  await open("a", { numbers: false })
+  equal("without numbers", edges(), ["30px", "43px", "37px"])
+  await open("a", { numbers: true, prose: true, rtl: true })
+  equal("numbers on the right", edges(), ["24px", "43px", "13px"])
+
+  // The text is never HTML, and what may not be changed is not.
+  const nasty = "<img src=x onerror=\"failures.push('ran')\"><script>failures.push('ran')<\/script>\r\n</pre>"
+  await open(nasty, { readOnly: true, prose: true })
+  equal("no element of the file's", document.querySelectorAll("img, .cm-editor script").length, 0)
+  equal("a note is corrected by the keyboard", document.getElementById("textEdit").getAttribute("autocorrect"), "on")
+  equal("read only", document.getElementById("textEdit").getAttribute("contenteditable"), "false")
+  search({ search: "img", replace: "x" })
+  await next("found")
+  act("replaceAll")
+  await read(nasty)
+  // A question about a text that is gone gets no answer, least of all one from the new text.
+  await open("alt")
+  post({ type: "read", id: 77 })
+  await open("neu")
+  await read("neu")
+  equal("answers", messages.filter(m => m.type == "read" && m.id == 77).map(m => m.text + m.generation), ["alt" + (generation - 1)])
+
+  // A lossy save: the page takes over what was written, but only if nobody has typed since.
+  await open("a€\r\nb€\n")
+  post({ type: "replace", id: ++step, expected: "a€\r\nb€\n", text: "a?\r\nb?\n" })
+  equal("replaced", (await next("read")).text, "a?\r\nb?\n")
+  equal("told as a change", mirror, "a?\r\nb?\n")
+  act("undo")
+  await read("a€\r\nb€\n")
+  post({ type: "replace", id: ++step, expected: "something else", text: "x" })
+  equal("typed since", (await next("read")).text, "a€\r\nb€\n")
+
+  // A file dropped on the page is not read.
+  const drop = Object.assign(new Event("drop", { bubbles: true, cancelable: true }),
+    { dataTransfer: { files: [new Blob(["secret"])], getData: () => "" } })
+  document.getElementById("textEdit").dispatchEvent(drop)
+  equal("a dropped file is refused", drop.defaultPrevented, true)
+  await new Promise(done => setTimeout(done, 200))
+  await read("a€\r\nb€\n")
+  await open(nasty, { readOnly: true, prose: true })
+  post({ type: "look", look: { ...look, wrap: true, numbers: false } })
+  await read(nasty)
+}
+// What an Android keyboard does, with no frame to wait for (docs/TEXT-EDITOR-SECURITY.md).
+async function runAndroid() {
+  const field = () => document.getElementById("textEdit")
+  if (location.search == "?android-context") {
+    await open("abc", {}, [3, 3])
+    await open("XYZ")
+    const context = EditContext.last
+    equal("the keyboard's text", [context.text, context.selectionStart, context.selectionEnd], ["XYZ", 0, 0])
+    context.dispatchEvent(Object.assign(new Event("textupdate"),
+      { text: "!", updateRangeStart: 0, updateRangeEnd: 0, selectionStart: 1, selectionEnd: 1 }))
+    await read("!XYZ")
+    return
+  }
+  await open("ab", {}, [2, 2])
+  field().dispatchEvent(Object.assign(new Event("beforeinput", { bubbles: true, cancelable: true }), { inputType: "deleteContentBackward" }))
+  equal("the key waits for a frame", mirror, "ab")
+  await read("a")
+}
+(location.search.startsWith("?android") ? runAndroid() : run()).catch(e => failures.push("" + e)).then(() => { document.body.dataset.times = JSON.stringify(messages.filter(m => m.type == "time")); document.title = failures.length ? "FAIL " + failures.join("; ") : "PASS" })
+setTimeout(() => { if (document.title == "page") document.title = "FAIL no answer after " + JSON.stringify(messages.slice(-1)) + failures }, 30000)
+
+const connect = new Event("message")
+Object.defineProperty(connect, "ports", { value: [channel.port2] })
+dispatchEvent(connect)
+</script>
+</body>
+</html>

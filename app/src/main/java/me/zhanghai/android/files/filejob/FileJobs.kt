@@ -113,6 +113,7 @@ import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
+import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -132,6 +133,7 @@ import me.zhanghai.android.files.provider.common.PosixPrincipal
 import me.zhanghai.android.files.provider.common.PosixUser
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.ReadOnlyFileSystemException
+import me.zhanghai.android.files.provider.common.UnsavedTextException
 import me.zhanghai.android.files.provider.common.UserActionRequiredException
 import me.zhanghai.android.files.provider.common.asByteStringListPath
 import me.zhanghai.android.files.provider.common.copyTo
@@ -211,6 +213,9 @@ import me.zhanghai.android.files.vault.vaultEditValues
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.TextMemory
+import me.zhanghai.android.files.viewer.text.nameOf
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
@@ -1385,21 +1390,59 @@ private fun FileJob.copy(
 class CreateFileJob(private val path: Path, private val createDirectory: Boolean) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
-        create(writable(path), createDirectory)
+        val path = writable(path)
+        create(path) { if (createDirectory) path.createDirectory() else path.createFile() }
+    }
+}
+
+/** Makes the link file [link] to [target], or with [replace] gives an intact one a new target. */
+class WriteLinkJob(private val link: Path, private val target: Path, private val replace: Boolean) : FileJob() {
+    @Throws(IOException::class)
+    override fun run() {
+        val file = writable(link)
+        val (title, message) = if (replace) {
+            R.string.file_job_write_error_title to R.string.file_job_write_error_message_format
+        } else R.string.file_job_create_error_title to R.string.file_job_create_error_message_format
+        create(file, title, message) {
+            val before = if (replace) FileSnapshot.existing(file) else null
+            // For the user it is gone: what has this name now is not the link any more.
+            if (replace && OrdoLink.read(link) == null) throw NoSuchFileException(link.toString())
+            val content = File.createTempFile("link", null, service.cacheDir)
+            try {
+                content.writeBytes(OrdoLink.format(target))
+                // Takes the name only with the whole content on the disk, and without [replace] only when it is free. Under
+                // the name lock once more: another app may have put a file of its own there since it was read.
+                CopyPublication(file) {
+                    if (replace && !FileSnapshot.unchanged(file, before)) throw NoSuchFileException(link.toString())
+                }.run {
+                    if (file is LinuxPath) {
+                        LinuxCopyMove.copy(
+                            content.path.toByteString(), file.toByteString(),
+                            CopyOptions(replace, false, false, true, PROGRESS_INTERVAL_MILLIS, null), sync = true
+                        )
+                    } else {
+                        val options = if (replace) arrayOf(StandardCopyOption.REPLACE_EXISTING) else emptyArray()
+                        ForeignCopyMove.copy(Paths.get(content.path), file, *options, sync = true)
+                    }
+                }
+            } finally {
+                content.delete()
+            }
+            if (file is LinuxPath) LinuxCopyMove.syncDirectoryOf(file.toString())
+        }
     }
 }
 
 @Throws(IOException::class)
-private fun FileJob.create(path: Path, createDirectory: Boolean) {
+private fun FileJob.create(
+    path: Path, @StringRes title: Int = R.string.file_job_create_error_title,
+    @StringRes message: Int = R.string.file_job_create_error_message_format, make: () -> Unit
+) {
     var retry: Boolean
     do {
         retry = false
         try {
-            if (createDirectory) {
-                path.createDirectory()
-            } else {
-                path.createFile()
-            }
+            make()
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
             e.printStackTrace()
@@ -1411,9 +1454,9 @@ private fun FileJob.create(path: Path, createDirectory: Boolean) {
                 }
             }
             val result = showErrorDialog(
-                getString(R.string.file_job_create_error_title),
+                getString(title),
                 getString(
-                    R.string.file_job_create_error_message_format, getFileName(path), e.toUserMessage(service)
+                    message, getFileName(path), e.toUserMessage(service)
                 ),
                 getReadOnlyFileStore(path, e),
                 false,
@@ -1642,6 +1685,7 @@ private fun FileJob.delete(
                     FolderColors.delete(path)
                     HiddenFromView.delete(path)
                 }
+                if (movedTo != null) TextMemory.moved(path, movedTo) else TextMemory.deleted(path)
             }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
@@ -1909,6 +1953,7 @@ private fun FileJob.moveAtomically(source: Path, target: Path) {
     FolderColors.duringFileOperation {
         source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
         FolderColors.move(source, target)
+        TextMemory.moved(source, target)
         HiddenFromView.move(source, target)
     }
 }
@@ -2053,6 +2098,7 @@ private fun FileJob.copyOrMove(
                 FolderColors.duringFileOperation {
                     source.moveTo(target, *options.toTypedArray())
                     FolderColors.move(source, target)
+                    TextMemory.moved(source, target)
                     // A picture whose edit could not follow stays where it is, and stays hidden there.
                     if (!ImageFileUnits.wasRetained(source)) HiddenFromView.move(source, target)
                 }
@@ -3111,7 +3157,9 @@ class WriteFileJob(
     /** [writeStamp] of the file when it was read; another one means it changed since. */
     private val loadedStamp: Pair<FileTime, Long>? = null,
     /** When mtime is missing or unreliable, same-length edits are caught by comparing bytes. */
-    private val loadedContentDigest: ByteArray? = null
+    private val loadedContentDigest: ByteArray? = null,
+    /** "Save as": what stood under the name when it was chosen. */
+    private val chosen: WriteVersion? = null
 ) : FileJob() {
     override val namesVaultFiles: Boolean
         get() = VaultProvider.isVault(file)
@@ -3125,9 +3173,11 @@ class WriteFileJob(
         var successful = false
         try {
             val target = if (externalFileStorageRoots == null) writable(file) else file
+            val version = chosen ?: WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
+                .takeIf { loadedStamp != null || loadedContentDigest != null }
             // The system names the time less exactly than the direct path did; the content tells a change as well.
-            val stamp = loadedStamp.takeIf { target === file || loadedContentDigest == null }
-            successful = write(target, content, externalFileStorageRoots, stamp, loadedContentDigest)
+            val expected = if (target === file || version?.digest == null) version else version.copy(stamp = null)
+            successful = write(target, content, externalFileStorageRoots, expected)
         } finally {
             listener?.let { mainExecutor.execute { it(successful) } }
         }
@@ -3135,10 +3185,16 @@ class WriteFileJob(
 }
 
 /** A confirmation authorizes only the version we saw. Unwind the reservation before asking. */
-internal data class WriteVersion(
+data class WriteVersion(
     val stamp: Pair<FileTime, Long>?, val digest: ByteString?, val missing: Boolean = false
 ) {
     class Changed(val current: WriteVersion) : IOException()
+
+    companion object {
+        /** The file [seen] in a list, with what it holds. Of one that is too large nothing can be told: then it is asked about again. */
+        internal fun of(file: Path, seen: Pair<FileTime, Long>): WriteVersion =
+            WriteVersion(seen, (if (file.writeStamp() == seen) file.newInputStream().use { it.writeDigest() } else null) ?: ByteString.EMPTY)
+    }
 
     fun check(file: Path, allowLateMetadata: Boolean = false) {
         val current = try {
@@ -3377,11 +3433,9 @@ private fun FileJob.write(
     file: Path,
     content: ByteArray,
     externalFileStorageRoots: List<String>?,
-    loadedStamp: Pair<FileTime, Long>?,
-    loadedContentDigest: ByteArray?
+    expectedVersion: WriteVersion?
 ): Boolean {
-    var expected = if (loadedStamp == null && loadedContentDigest == null) null
-        else WriteVersion(loadedStamp, loadedContentDigest?.toByteString())
+    var expected = expectedVersion
     val scanInfo = ScanInfo().apply {
         incrementFileCount()
         addToSize(content.size.toLong())
@@ -3691,23 +3745,27 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
         // Asked before anything is copied; the traces belong to the direct path, so only the delete takes the other.
         paths.forEach { writable(it) }
         val snapshot = VaultTraceSnapshot(paths)
+        val notIts = mutableSetOf<String>()
         for ((index, path) in paths.withIndex()) {
             postNotification(
                 getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
-            moveToVault(path, snapshot, batch)
+            moveToVault(path, snapshot, batch, notIts)
             throwIfInterrupted()
         }
     }
 
     @Throws(IOException::class)
-    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch) {
+    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch, notItsForAll: MutableSet<String>) {
+        var notIts = notItsForAll.toSet()
         while (true) {
             try {
+                val traces = VaultTraces(path, snapshot, notIts)
+                // First, so that nothing of it is left outside whenever the process ends.
+                inPlaceWrites.takeKept(path, { nameOf(it) == nameOf(path) }) { Vault.store.add(recoveredName(path), it) }
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val state = FileSnapshot.read(path)
-                val traces = VaultTraces(path, snapshot)
                 var entry: VaultEntry? = null
                 try {
                     path.newInputStream().use {
@@ -3728,7 +3786,7 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     // The original stays, so the copy must go or the file would exist twice. But a server may have
                     // deleted the original although its answer was lost: then this copy is the only one. A file that
                     // changed meanwhile is not the one that was copied, and the old version is only here.
-                    if (e !is NoSuchFileException && e !is FileInUseException
+                    if (e !is NoSuchFileException && (e !is FileInUseException || e is UnsavedTextException)
                         && path.exists(LinkOption.NOFOLLOW_LINKS)) {
                         entry?.let { Vault.store.delete(it) }
                     }
@@ -3739,6 +3797,24 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
                 batch.flush()
                 logVaultError(e)
+                if (e is UnsavedTextException) {
+                    // One at a time: what is said about this one says nothing of the others.
+                    val draft = e.drafts.first()
+                    val message = listOf(
+                        getString(R.string.file_job_vault_error_message_format, getFileName(path), e.toUserMessage(service)),
+                        TextEditorActivity.describe(draft, path),
+                        if (e.drafts.size > 1) getString(R.string.text_editor_drafts_left, e.drafts.size - 1) else ""
+                    ).filter { it.isNotEmpty() }.joinToString("\n\n")
+                    val answer = showErrorDialog(
+                        getString(R.string.file_job_vault_error_title), message, null, true, getString(R.string.text_editor_draft_show),
+                        getString(R.string.text_editor_draft_not_its), getString(R.string.skip), vaultErrorNotificationText(e)
+                    )
+                    if (answer.action == FileJobErrorAction.POSITIVE) TextEditorActivity.showUnsaved(service, path, draft)
+                    if (answer.action != FileJobErrorAction.NEGATIVE) return
+                    notIts = notIts + draft
+                    if (answer.isAll) notItsForAll += draft
+                    continue
+                }
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
                     getString(
@@ -3761,6 +3837,13 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
             }
         }
     }
+}
+
+/** Beside [path] once it is taken out again: "note (Original).txt". */
+private fun recoveredName(path: Path): String {
+    val name = path.fileName.toString()
+    val dot = name.lastIndexOf('.').takeIf { it > 0 } ?: name.length
+    return path.resolveSibling(name.substring(0, dot) + " (Original)" + name.substring(dot)).toString()
 }
 
 class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>) : FileJob() {

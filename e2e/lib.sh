@@ -256,7 +256,7 @@ debug_findings() {
     if ! log=$(a logcat -d -v threadtime ${LOG_START:+-T "$LOG_START"} -s StrictMode:D LeakCanary:D 2>&1); then
         echo "logcat could not be read: $log"; return 1
     fi
-    python3 "$HERE/logcheck.py" <<<"$log" || { echo "logcheck.py failed"; return 1; }
+    python3 "$HERE/logcheck.py" $(is_emulator && echo --emulator) <<<"$log" || { echo "logcheck.py failed"; return 1; }
 }
 
 # LeakCanary checks for retained objects 5 s after the app leaves the screen and only then starts its heap analysis.
@@ -437,14 +437,17 @@ media_wait() {
 # own button must still be there afterwards, else the dialog is gone and that is said on stderr. Where the OK button is
 # visible above the keyboard (a tablet), tapping it straight away needs no ime_off at all.
 # ime_window_hidden: the input method window is known to be gone (mInputShown can stay true after the keyboard went,
-# and the Back then cancelled the dialog: rename-file, Tab S9 Ultra). Unknown (no such window, no flag) counts as shown.
+# and the Back then cancelled the dialog: rename-file, Tab S9 Ultra). Its surface can outlive it, so that says something only
+# where there is no isVisible. Unknown (no such window, no flag) counts as shown.
 ime_window_hidden() {
     a shell dumpsys window windows | tr -d '\r' | awk '
         /Window #[0-9]+ .*InputMethod/ { inime = 1; next }
         /Window #[0-9]+ / { inime = 0 }
-        inime && /isVisible=true|mHasSurface=true/ { vis = 1 }
-        inime && /isVisible=false|mHasSurface=false/ { hid = 1 }
-        END { exit !(hid && !vis) }'
+        inime && /isVisible=true/ { vis = 1 }
+        inime && /isVisible=false/ { hid = 1 }
+        inime && /mHasSurface=true/ { surface = 1 }
+        inime && /mHasSurface=false/ { none = 1 }
+        END { if (!vis && !hid) { vis = surface; hid = none } exit !(hid && !vis) }'
 }
 ime_off() {
     a shell dumpsys input_method | grep -q "mInputShown=true" || return 0
@@ -459,6 +462,17 @@ open_dir() {
     a shell am start -W -a android.intent.action.VIEW -d "file://$1" -t inode/directory \
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
+}
+# hidden_files [on|off]: whether the file list shows hidden files, or sets that. The list of a folder is opened for it. What a test sets it puts back in its
+# trap: a test that stops half-way must not leave the device changed.
+HIDDEN_FILES="Versteckte Dateien anzeigen|Show hidden files"
+hidden_files() {
+    local is=off
+    open_dir /storage/emulated/0
+    ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$HIDDEN_FILES" 6 >/dev/null || { echo unknown; return 1; }
+    ui checked "$HIDDEN_FILES" && is=on
+    [ -z "${1:-}" ] && { back; echo $is; return 0; }
+    if [ "$is" = "$1" ]; then back; else ui tap "$HIDDEN_FILES" >/dev/null; sleep 1; fi
 }
 # find_row NAME: the row on screen, scrolled to in either direction (the sort order is whatever the device has).
 find_row() {
@@ -577,10 +591,19 @@ for i, name in enumerate(names, 1):
 
 # Night rule (20.11.2026, a test device was heard): every suite starts with media at 0 or does not start at all.
 # Volume keys first (on the W90 and the Pixel `cmd media_session volume --set` was unreliable), then --set as a fallback.
-media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+'; }
+# Before Android 10 `cmd media_session` answers nothing. `media` does from Android 8 on, and dumpsys on Android 7.
+media_volume() {
+    local v; v=$(a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
+    [ -n "$v" ] || v=$(a shell media volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
+    # "   Current: 2 (speaker): 5, 40000000 (default): 11"; without an entry for the speaker the default counts.
+    [ -n "$v" ] || v=$(a shell dumpsys audio | awk '/- STREAM_MUSIC:/ { m = 1 }
+        m && /Current:/ { if (!match($0, /\(speaker\): [0-9]+/)) match($0, /\(default\): [0-9]+/)
+            print substr($0, RSTART + 11, RLENGTH - 11); exit }')
+    echo "$v"
+}
 # Already at 0: nothing to press (25 key presses cost 5 s per suite on the Tab S9, more on slower devices).
 [ "$(media_volume)" = 0 ] || a shell 'for i in $(seq 25); do input keyevent KEYCODE_VOLUME_DOWN; done'
-[ "$(media_volume)" = 0 ] || a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
+[ "$(media_volume)" = 0 ] || a shell 'cmd media_session volume --stream 3 --set 0; media volume --stream 3 --set 0' >/dev/null 2>&1
 [ "$(media_volume)" = 0 ] || { echo "ABORT: media volume is $(media_volume), not 0"; exit 2; }
 
 # ---- The system's share sheet and "Open with" chooser.

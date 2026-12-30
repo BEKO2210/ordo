@@ -32,6 +32,7 @@ import me.zhanghai.android.files.util.withNameSuffix
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.DeletedFiles
 import me.zhanghai.android.files.vault.hasVideoThumbnail
+import me.zhanghai.android.files.viewer.text.TextMemory
 
 class TrashEntry(
     val id: String,
@@ -242,6 +243,8 @@ object Trash {
                 }
                 throw e
             }
+            // It can come back from there; until then it is not listed (TextLibrary).
+            TextMemory.moved(path, trashPath)
             // The file is in the trash now: a folder colour that fails to follow must not cost its restore record.
             try {
                 FolderColors.move(path, trashPath)
@@ -251,6 +254,17 @@ object Trash {
             }
         }
         return entry
+    }
+
+    /** Undoes [moveToTrash] where nothing has the old name; false when something else is at work on [trashed]. */
+    fun putBack(trashed: File, original: File): Boolean {
+        val root = rootOf(original.path) ?: return false
+        return withClaim(trashed) {
+            Paths.get(trashed.path).moveTo(Paths.get(original.path), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
+            if (trashed.exists()) throw IOException("Cannot restore $trashed")
+            TextMemory.moved(Paths.get(trashed.path), Paths.get(original.path))
+            removeInfo(File(infoDir(root), trashed.name + INFO_SUFFIX))
+        }
     }
 
     /** Trashed files with no record or an invalid one; emptying the trash removes them too. */
@@ -471,6 +485,7 @@ object Trash {
                         val removedPath = Paths.get(entry.file.path)
                         FolderColors.delete(removedPath)
                         HiddenFromView.delete(removedPath)
+                        TextMemory.deleted(removedPath)
                         removeInfo(entry.infoFile)
                     }
                 }
@@ -488,6 +503,7 @@ object Trash {
                         val removedPath = Paths.get(orphan.path)
                         FolderColors.delete(removedPath)
                         HiddenFromView.delete(removedPath)
+                        TextMemory.deleted(removedPath)
                     }
                 }
             }

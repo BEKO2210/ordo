@@ -51,7 +51,7 @@
             android:visibility="gone"
             app:drawableTopCompat="@drawable/error_icon_240dp" />
 
-        <!-- TODO: Use a WebView for large amount of text. -->
+        <!-- The plain field. With the page below it stays hidden and holds the text (TextEditorPage). -->
         <me.zhanghai.android.fastscroll.FastScrollNestedScrollView
             android:id="@+id/scrollView"
             android:layout_width="match_parent"
@@ -72,5 +72,41 @@
                 <requestFocus />
             </me.zhanghai.android.files.ui.ScrollingChildEditText>
         </me.zhanghai.android.fastscroll.FastScrollNestedScrollView>
+
+        <LinearLayout
+            android:id="@+id/pagePane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/findBar"
+                layout="@layout/text_editor_find_bar" />
+
+            <FrameLayout
+                android:id="@+id/pageFrame"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Code reads from left to right, and a bracket would turn around otherwise. -->
+            <HorizontalScrollView
+                android:id="@+id/keyBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fillViewport="true"
+                android:layoutDirection="ltr"
+                android:scrollbars="none"
+                android:textDirection="ltr">
+
+                <LinearLayout
+                    android:id="@+id/keyRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:minHeight="@dimen/text_editor_key" />
+            </HorizontalScrollView>
+        </LinearLayout>
     </me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

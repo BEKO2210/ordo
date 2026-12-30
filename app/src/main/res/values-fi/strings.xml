@@ -472,7 +472,6 @@
     <string name="navigation_edit_bookmark_directory_path">Polku</string>
     <string name="image_viewer_title">Kuvan katselija</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
-    <string name="text_editor_title">Tekstieditori</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Tallennettu</string>

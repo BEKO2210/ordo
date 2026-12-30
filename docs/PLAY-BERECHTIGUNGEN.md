@@ -78,7 +78,7 @@ LeakCanary deklariert außerdem `WRITE_EXTERNAL_STORAGE` und `POST_NOTIFICATIONS
 | Komponente | Filter |
 | --- | --- |
 | `home.HomeActivity` | `MAIN` / `LEANBACK_LAUNCHER` |
-| `launcher.HomeAlias`, `launcher.MusicAlias`, `launcher.VideoAlias`, `launcher.ImagesAlias` und je Farbe `HomeTeal`, `MusicTeal`, `VideoTeal`, `ImagesTeal`, `HomeGreen`, `MusicGreen`, `VideoGreen`, `ImagesGreen`, `HomeAmber`, `MusicAmber`, `VideoAmber`, `ImagesAmber`, `HomeRed`, `MusicRed`, `VideoRed`, `ImagesRed`, `HomePink`, `MusicPink`, `VideoPink`, `ImagesPink`, `HomeViolet`, `MusicViolet`, `VideoViolet`, `ImagesViolet`, `HomeGraphite`, `MusicGraphite`, `VideoGraphite`, `ImagesGraphite` (`activity-alias`) | `MAIN` / `LAUNCHER`. Eingeschaltet ist nur die gewählte Farbe. Im Manifest ist `HomeAlias` an, die übrigen Aliase stehen mit `android:enabled="false"` |
+| `launcher.HomeAlias`, `launcher.MusicAlias`, `launcher.VideoAlias`, `launcher.ImagesAlias`, `launcher.TextAlias` und je Farbe `HomeTeal`, `MusicTeal`, `VideoTeal`, `ImagesTeal`, `TextTeal`, `HomeGreen`, `MusicGreen`, `VideoGreen`, `ImagesGreen`, `TextGreen`, `HomeAmber`, `MusicAmber`, `VideoAmber`, `ImagesAmber`, `TextAmber`, `HomeRed`, `MusicRed`, `VideoRed`, `ImagesRed`, `TextRed`, `HomePink`, `MusicPink`, `VideoPink`, `ImagesPink`, `TextPink`, `HomeViolet`, `MusicViolet`, `VideoViolet`, `ImagesViolet`, `TextViolet`, `HomeGraphite`, `MusicGraphite`, `VideoGraphite`, `ImagesGraphite`, `TextGraphite` (`activity-alias`) | `MAIN` / `LAUNCHER`. Eingeschaltet ist nur die gewählte Farbe. Im Manifest ist `HomeAlias` an, die übrigen Aliase stehen mit `android:enabled="false"` |
 | `filelist.FileListActivity` | `VIEW` für Ordner-MIME-Typen und Archive, `GET_CONTENT`, `OPEN_DOCUMENT`, `CREATE_DOCUMENT`, `me.zhanghai.android.files.intent.action.VIEW_DOWNLOADS`. Zusätzlich `android:visibleToInstantApps="true"` |
 | `filelist.OpenFileActivity` | `me.zhanghai.android.files.intent.action.OPEN_FILE` |
 | `ftpserver.FtpServerActivity` | `me.zhanghai.android.files.intent.action.MANAGE_FTP_SERVER`, `android.service.quicksettings.action.QS_TILE_PREFERENCES` |
@@ -91,6 +91,7 @@ LeakCanary deklariert außerdem `WRITE_EXTERNAL_STORAGE` und `POST_NOTIFICATIONS
 | `viewer.audio.AudioPlayerActivity` | `VIEW` `audio/*` |
 | `viewer.audio.MusicLauncherActivity` | kein Filter. Ziel der Musik-Aliase; Ordo Musik als eigener Eintrag |
 | `gallery.ImagesLauncherActivity` | kein Filter. Ziel der Bilder-Aliase; Ordo Bilder als eigener Eintrag mit eigener Aufgabe |
+| `viewer.text.home.TextLauncherActivity` | nicht exportiert. Ziel der Text-Aliase; Ordo Text als eigener Eintrag mit eigener Aufgabe |
 | `viewer.video.VideoLauncherActivity` | kein Filter. Ziel der Video-Aliase; Ordo Video als eigener Eintrag |
 | `player.AudioPlaybackService` | `androidx.media3.session.MediaSessionService`, Typ `mediaPlayback` |
 | `player.OrdoMediaButtonReceiver` | `MEDIA_BUTTON`, damit Headset- und Medientasten den Player erreichen |

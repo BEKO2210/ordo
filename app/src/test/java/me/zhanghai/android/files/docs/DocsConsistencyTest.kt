@@ -42,6 +42,14 @@ class DocsConsistencyTest {
             aiDoc.contains("**Qwen3.5-4B $quant** (gewählt"))
     }
 
+    // Google Play refuses a longer one, and with it the whole upload.
+    @Test
+    fun releaseNotesFitGooglePlay() {
+        val notes = File(repo, "fastlane/metadata/android").walk().filter { it.name == "default.txt" }.toList()
+        assertTrue(notes.isNotEmpty())
+        notes.forEach { assertTrue("$it has more than 500 characters", it.readText().length <= 500) }
+    }
+
     @Test
     fun readmeStatesTheRealRequirements() {
         assertTrue("README must state min RAM", readme.contains("at least ${DeviceMemory.boxGigabytes(CommandModel.minRam)} GB RAM"))

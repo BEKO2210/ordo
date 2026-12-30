@@ -15,12 +15,16 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java8.nio.file.Path
+import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 
@@ -103,6 +107,9 @@ class FileListActivity : AppActivity() {
             createViewIntent(path.parent ?: path)
                 .putExtra(EXTRA_FOCUS_PATH, path.toUri().toString())
 
+        /** Opens the link file [link] from outside of a list, as a tap in its folder does. */
+        fun createOpenLinkIntent(link: Path): Intent = createShowInFolderIntent(link).putExtra(EXTRA_OPEN_LINK, true)
+
         fun createCategoryIntent(category: HomeCategory): Intent =
             own(FileListActivity::class.createIntent())
                 .putExtra(EXTRA_HOME_CATEGORY, category.name)
@@ -118,11 +125,20 @@ class FileListActivity : AppActivity() {
         /** Marks an intent as Ordo's own start; see [FileListOrigin]. */
         fun own(intent: Intent): Intent = FileListOrigin.stamp(intent)
 
+        // Only to Ordo itself.
+        internal const val EXTRA_REPLACED_TIME = "me.zhanghai.android.files.extra.REPLACED_TIME"
+        internal const val EXTRA_REPLACED_SIZE = "me.zhanghai.android.files.extra.REPLACED_SIZE"
+        internal const val EXTRA_REPLACED_DIGEST = "me.zhanghai.android.files.extra.REPLACED_DIGEST"
+
         const val EXTRA_SEARCH = "me.zhanghai.android.files.extra.SEARCH"
 
         const val EXTRA_SHOW_TOKEN = "me.zhanghai.android.files.extra.SHOW_TOKEN"
 
         const val EXTRA_HOME_CATEGORY = "me.zhanghai.android.files.extra.HOME_CATEGORY"
+
+        const val ACTION_PICK_LINK_TARGET = "me.zhanghai.android.files.intent.action.PICK_LINK_TARGET"
+
+        const val EXTRA_OPEN_LINK = "me.zhanghai.android.files.extra.OPEN_LINK"
 
         const val EXTRA_FOCUS_PATH = "me.zhanghai.android.files.extra.FOCUS_PATH"
     }
@@ -152,6 +168,32 @@ class FileListActivity : AppActivity() {
                     input.second?.let { putExtra(Intent.EXTRA_TITLE, it) }
                     input.third?.let { extraPath = it }
                 }
+
+        override fun parseResult(resultCode: Int, intent: Intent?): Path? =
+            if (resultCode == RESULT_OK) intent?.extraPath else null
+    }
+
+    /** The name chosen for a file, and what the file there was when its replacement was agreed to: null if there was none in the list. */
+    class NewFile(val path: Path, val replaced: WriteVersion?)
+
+    class SaveAsContract : ActivityResultContract<Triple<MimeType, String?, Path?>, NewFile?>() {
+        private val base = CreateFileContract()
+
+        override fun createIntent(context: Context, input: Triple<MimeType, String?, Path?>): Intent = base.createIntent(context, input)
+
+        override fun parseResult(resultCode: Int, intent: Intent?): NewFile? = base.parseResult(resultCode, intent)?.let { path ->
+            NewFile(path, intent!!.getStringExtra(EXTRA_REPLACED_TIME)?.let {
+                WriteVersion(
+                    FileTime.from(Instant.parse(it)) to intent.getLongExtra(EXTRA_REPLACED_SIZE, 0),
+                    (intent.getByteArrayExtra(EXTRA_REPLACED_DIGEST) ?: byteArrayOf()).toByteString()
+                )
+            })
+        }
+    }
+
+    class PickLinkTargetContract : ActivityResultContract<Path, Path?>() {
+        override fun createIntent(context: Context, input: Path): Intent =
+            own(FileListActivity::class.createIntent()).setAction(ACTION_PICK_LINK_TARGET).apply { extraPath = input }
 
         override fun parseResult(resultCode: Int, intent: Intent?): Path? =
             if (resultCode == RESULT_OK) intent?.extraPath else null

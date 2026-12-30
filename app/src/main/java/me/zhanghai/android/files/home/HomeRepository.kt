@@ -146,6 +146,13 @@ class HomeRepository(private val context: Context) {
             .map { Paths.get(it.data) }
             .toList()
 
+    /** The files of the index that [keep] wants by name and type and that are still there, newest first. */
+    fun loadFiles(keep: (name: String, mimeType: String?) -> Boolean): List<IndexedFile> =
+        dropMissing(queryRows { keep(it.name, it.mimeType) }).sortedByDescending { it.modified }
+            .map { IndexedFile(it.data, it.name, it.mimeType, it.size, it.modified * 1000) }
+
+    class IndexedFile(val path: String, val name: String, val mimeType: String?, val size: Long, val modifiedMs: Long)
+
     private fun queryRows(newestLimit: Int? = null, keep: (MediaRow) -> Boolean): List<MediaRow> =
         rows(newestLimit, keep).toList().distinctBy { it.data }
 

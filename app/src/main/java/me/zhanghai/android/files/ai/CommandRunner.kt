@@ -39,7 +39,9 @@ class CommandRunner internal constructor(
     },
     private val fileKey: (File) -> Any? = CommandFiles::fileKey,
     private val transfer: ((File, File, Boolean, () -> Unit) -> Unit)? = null,
-    private val deleteFile: (File) -> Boolean = File::delete
+    private val deleteFile: (File) -> Boolean = File::delete,
+    /** Told of every file that has a new place, undo included. */
+    private val onMoved: (from: File, to: File) -> Unit = { _, _ -> }
 ) {
     /** A file this command placed somewhere, as it was right after, to recognise it on undo. */
     data class Placed(val from: File, val to: File, val seen: CommandFiles.Seen)
@@ -261,10 +263,12 @@ class CommandRunner internal constructor(
     }
 
     internal fun moveTo(from: File, target: File): Boolean = try {
-        if (transfer == null) moveFile(from, target) else {
+        val isMoved = if (transfer == null) moveFile(from, target) else {
             transfer.invoke(from, target, true) { if (!moveFile(from, target)) throw IOException("Cannot move $from") }
             !from.exists()
         }
+        if (isMoved) onMoved(from, target)
+        isMoved
     } catch (e: IOException) {
         if (e is InterruptedIOException && e.isJobCancel()) throw e
         e.printStackTrace()

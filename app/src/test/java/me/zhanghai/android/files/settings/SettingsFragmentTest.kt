@@ -149,9 +149,9 @@ class SettingsFragmentTest {
             val fragment = preferenceFragment()
             val tiles = fragment.preferenceScreen
                 .findPreference<Preference>(activity.getString(R.string.pref_key_home_hidden_tiles))!!
-            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 12, 14), tiles.summary.toString())
+            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 12, 15), tiles.summary.toString())
             Settings.HOME_EXTRA_TILES.putValue(emptySet())
-            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 11, 14), tiles.summary.toString())
+            assertEquals(activity.getString(R.string.settings_home_tiles_summary, 11, 15), tiles.summary.toString())
 
             // A double tap opens each dialog once.
             val customize = fragment.preferenceScreen

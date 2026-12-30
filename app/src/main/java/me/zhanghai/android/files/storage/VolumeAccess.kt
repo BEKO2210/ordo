@@ -5,11 +5,16 @@
 
 package me.zhanghai.android.files.storage
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.AsyncTask
 import android.os.Build
 import android.os.Environment
+import android.os.Looper
 import android.os.storage.StorageVolume
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java8.nio.file.Path
 import java8.nio.file.Paths
@@ -19,6 +24,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.contentResolver
+import me.zhanghai.android.files.compat.checkSelfPermissionCompat
 import me.zhanghai.android.files.compat.getDescriptionCompat
 import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathFileCompat
@@ -46,6 +52,35 @@ import me.zhanghai.android.files.util.valueCompat
  * [writablePath]. From Android 11 on, all-files access covers every volume.
  */
 object VolumeAccess {
+    /** Tests look at the thread it runs on. */
+    internal var canWrite: (File) -> Boolean = File::canWrite
+
+    /** Whether Ordo can write to a volume itself, by its folder. Stays until the volume goes, as what a question promised. */
+    private val writable = ConcurrentHashMap<File, Boolean>()
+
+    /** The mounted volumes are [volumes] now: looks at the new ones in the background, a card can take its time. */
+    fun onVolumesChanged(volumes: List<StorageVolume>) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+        val directories = volumes.filter { !it.isPrimaryCompat && it.stateCompat == Environment.MEDIA_MOUNTED }
+            .map { it.pathFileCompat }
+        writable.keys.retainAll(directories.toSet())
+        directories.filterNot(writable::containsKey).forEach { AsyncTask.THREAD_POOL_EXECUTOR.execute { isWritable(it) } }
+    }
+
+    /** Not known yet on the main thread counts as no: then nothing promises a trash the volume may not have. */
+    private fun isWritable(directory: File): Boolean {
+        writable[directory]?.let { return it }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            AsyncTask.THREAD_POOL_EXECUTOR.execute { isWritable(directory) }
+            return false
+        }
+        val isWritable = canWrite(directory)
+        // Without the storage permission the answer is no and changes with it.
+        if (application.checkSelfPermissionCompat(Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+            PackageManager.PERMISSION_GRANTED) return isWritable
+        return writable.putIfAbsent(directory, isWritable) ?: isWritable
+    }
+
     /** The volume [path] lies on when Ordo can only change it through the system; null for every other path. */
     fun volumeOf(path: Path): StorageVolume? {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || !path.isLinuxPath ||
@@ -55,7 +90,7 @@ object VolumeAccess {
             .find { !it.isPrimaryCompat && file.startsWith(it.pathFileCompat) } ?: return null
         val directory = volume.pathFileCompat
         return volume.takeIf {
-            it.uuidCompat != null && it.stateCompat == Environment.MEDIA_MOUNTED && !directory.canWrite() &&
+            it.uuidCompat != null && it.stateCompat == Environment.MEDIA_MOUNTED && !isWritable(directory) &&
                 OWN_DIRECTORIES.none { own -> file.startsWith(File(directory, "$own/${application.packageName}")) }
         }
     }
@@ -95,7 +130,7 @@ object VolumeAccess {
             return writablePath(path)
         } catch (e: VolumeAccessRequiredException) {
             var userAction: UserAction? = null
-            suspendCoroutine<Boolean> { continuation ->
+            val isGranted = suspendCoroutine<Boolean> { continuation ->
                 // A question can be on screen twice, see BackgroundActivityStarter.
                 val answered = AtomicBoolean()
                 val action = e.getUserAction(object : Continuation<Boolean> {
@@ -111,6 +146,8 @@ object VolumeAccess {
                 )
             }
             userAction?.let { BackgroundActivityStarter.cancel(it.intent) }
+            // "Cancel" is about this change, even if another job got the permission meanwhile.
+            if (!isGranted) throw e
             return writablePath(path)
         }
     }

@@ -200,6 +200,7 @@ class FileListAdapter(
                 !file.attributes.isDirectory &&
                     pickOptions.mimeTypes.any { it.match(file.mimeType) }
             PickOptions.Mode.OPEN_DIRECTORY -> file.attributes.isDirectory
+            PickOptions.Mode.LINK_TARGET -> !file.attributes.isDirectory
         }
     }
 
@@ -653,7 +654,9 @@ class FileListAdapter(
             }
         }
         holder.badgeImage.apply {
-            val badgeIconRes = if (file.attributesNoFollowLinks.isSymbolicLink) {
+            val badgeIconRes = if (file.isOrdoLink) {
+                R.drawable.symbolic_link_badge_icon_18dp
+            } else if (file.attributesNoFollowLinks.isSymbolicLink) {
                 if (file.isSymbolicLinkBroken) {
                     R.drawable.error_badge_icon_18dp
                 } else {

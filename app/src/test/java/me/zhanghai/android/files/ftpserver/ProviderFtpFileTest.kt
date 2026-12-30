@@ -39,6 +39,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
+import org.junit.Before
+import org.junit.After
+import me.zhanghai.android.files.viewer.text.TextMemory
+import io.mockk.unmockkObject
+import io.mockk.mockkObject
+import io.mockk.every
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -61,6 +67,20 @@ class ProviderFtpFileTest {
 
     @get:Rule
     val folder = TemporaryFolder()
+
+    /** What is remembered of texts needs an app, which there is none of here. */
+    private val moved = mutableListOf<Pair<Path, Path>>()
+    private val deleted = mutableListOf<Path>()
+
+    @Before
+    fun setUpTexts() {
+        mockkObject(TextMemory)
+        every { TextMemory.deleted(any()) } answers { deleted.add(firstArg<Path>()); Unit }
+        every { TextMemory.moved(any(), any()) } answers { moved += firstArg<Path>() to secondArg<Path>() }
+    }
+
+    @After
+    fun tearDownTexts() = unmockkObject(TextMemory)
 
     private fun file(path: Path, root: Path, writable: Boolean = true): ProviderFtpFile {
         val user = BaseUser().apply {
@@ -93,9 +113,11 @@ class ProviderFtpFileTest {
 
         val target = file(directoryPath.resolve("target.bin"), root)
         assertTrue(source.move(target))
+        assertEquals("unsaved text goes along", listOf(directoryPath.resolve("source.bin") to directoryPath.resolve("target.bin")), moved)
         assertFalse(source.doesExist())
         assertTrue(target.doesExist())
         assertTrue(target.delete())
+        assertEquals("nothing is remembered of it", listOf(directoryPath.resolve("target.bin")), deleted)
         assertTrue(directory.delete())
     }
 

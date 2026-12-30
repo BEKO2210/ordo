@@ -42,12 +42,16 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.WriteVersion
+import me.zhanghai.android.files.filejob.writeStamp
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
 import me.zhanghai.android.files.testing.idleMainUntil
@@ -790,6 +794,333 @@ class FileListFragmentTest {
         assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, picker.action)
         assertEquals(nio(rootDir), picker.extraPath)
         assertEquals(nio(rootDir), viewModel.currentPath)
+    }
+
+    // Link files (#617). What they may lead to: OrdoLinkTest.
+
+    /** The list of these tests is no local one to Ordo, so what only that may do is switched on. */
+    private fun withLinks(test: () -> Unit) {
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        mockkObject(OrdoLink)
+        every { OrdoLink.isAllowed(any(), any()) } returns true
+        try {
+            test()
+        } finally {
+            unmockkObject(OrdoLink)
+        }
+    }
+
+    private fun linkFile(name: String, target: File) =
+        File(rootDir, name).apply {
+            writeText("ordo-link 1\n${URI(SCHEME, "", target.absolutePath, null).toASCIIString()}\n")
+        }
+
+    private fun speedDialIds() =
+        fragment.requireView().findViewById<com.leinardi.android.speeddial.SpeedDialView>(R.id.speedDialView).actionItems.map { it.id }
+
+    private fun latestDialog(): AlertDialog {
+        idleMainUntil { (ShadowDialog.getLatestDialog() as? AlertDialog)?.isShowing == true }
+        return ShadowDialog.getLatestDialog() as AlertDialog
+    }
+
+    private fun AlertDialog.message() = findViewById<TextView>(android.R.id.message)!!.text.toString()
+
+    @Test
+    fun aLinkIsOfferedOnlyWhereItCanBeWritten() {
+        launch()
+        assertFalse("not on a server", R.id.action_create_link in speedDialIds())
+        assertTrue(R.id.action_create_file in speedDialIds())
+        controller.pause().stop().destroy()
+        withLinks {
+            launch()
+            assertEquals(
+                listOf(R.id.action_create_directory, R.id.action_create_file, R.id.action_create_link), speedDialIds()
+            )
+        }
+    }
+
+    private fun aNewLinkAsksWhereToAndForItsName() = withLinks {
+        val target = file("target.txt")
+        launch()
+        val speedDial = fragment.requireView().findViewById<com.leinardi.android.speeddial.SpeedDialView>(R.id.speedDialView)
+        speedDial.open(false)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(speedDial.findViewById<View>(R.id.action_create_link).findViewById<View>(
+            com.leinardi.android.speeddial.R.id.sd_fab).performClick())
+        shadowOf(Looper.getMainLooper()).idle()
+        val request = shadowOf(activity).nextStartedActivityForResult!!
+        assertEquals(FileListActivity.ACTION_PICK_LINK_TARGET, request.intent.action)
+        assertEquals(nio(rootDir), request.intent.extraPath)
+        // The picker covers the list, which dies with the process meanwhile.
+        val state = Bundle()
+        controller.pause().saveInstanceState(state).stop().destroy()
+        controller = Robolectric.buildActivity(FileListActivity::class.java, activity.intent).setup(state)
+        awaitList()
+        activity.activityResultRegistry.dispatchResult(
+            request.requestCode, Activity.RESULT_OK, Intent().apply { extraPath = nio(target) }
+        )
+        idleMainUntil { childDialogs().singleOrNull()?.dialog?.isShowing == true }
+        val dialog = childDialogs().single().requireDialog() as AlertDialog
+        val edit = dialog.findViewById<TextView>(R.id.nameEdit)!!
+        assertEquals("target.txt.ordolink", edit.text.toString())
+        val jobs = mutableListOf<List<Any>>()
+        mockkObject(FileJobService.Companion)
+        try {
+            every { FileJobService.writeLink(any(), any(), any(), any()) } answers {
+                jobs += listOf(firstArg<Path>(), secondArg<Path>(), thirdArg<Boolean>())
+            }
+            // The ending makes it a link: it comes back when somebody takes it away.
+            edit.text = "mine"
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+        } finally {
+            unmockkObject(FileJobService.Companion)
+        }
+        assertEquals(listOf(listOf(nio(File(rootDir, "mine.ordolink")), nio(target), false)), jobs)
+    }
+
+    @Test
+    fun aNewLinkAsksWhereToAndForItsNameInTheClassicDesign() = aNewLinkAsksWhereToAndForItsName()
+
+    @Test
+    fun aNewLinkAsksWhereToAndForItsNameInTheNewDesign() = inTheNewDesign { aNewLinkAsksWhereToAndForItsName() }
+
+    @Test
+    fun theProposedNameCanBeTakenAsItIs() = withLinks {
+        launch()
+        val target = nio(folder("Docs"))
+        CreateLinkDialogFragment.show(nio(rootDir), target, "Docs.ordolink", fragment)
+        shadowOf(Looper.getMainLooper()).idle()
+        (childDialogs().single().requireDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(
+            FileJobService::class.java.name, shadowOf(activity.application).nextStartedService?.component?.className
+        )
+        resetFileJobService()
+    }
+
+    @Test
+    fun theLinkTargetPickerTakesAFileByATapAndTheOpenFolder() {
+        val target = file("target.txt")
+        val request = FileListActivity.PickLinkTargetContract().createIntent(RuntimeEnvironment.getApplication(), nio(rootDir))
+        launch(request)
+        assertTrue(row("target.txt").performClick())
+        assertEquals(nio(target), shadowOf(activity).resultIntent.extraPath)
+        controller.pause().stop().destroy()
+        launch(FileListActivity.PickLinkTargetContract().createIntent(RuntimeEnvironment.getApplication(), nio(rootDir)))
+        bottomAction(R.id.action_open)
+        assertEquals(nio(rootDir), shadowOf(activity).resultIntent.extraPath)
+    }
+
+    /** The activity is exported: another app must not get the picker under this name. */
+    @Test
+    fun anotherAppCannotOpenTheLinkTargetPicker() {
+        launch(
+            Intent(RuntimeEnvironment.getApplication(), FileListActivity::class.java)
+                .setAction(FileListActivity.ACTION_PICK_LINK_TARGET), expectSuccess = false
+        )
+        assertEquals(null, viewModel.pickOptions)
+    }
+
+    @Test
+    fun aTapOnALinkOpensTheFolderOnTopSoThatBackReturns() = withLinks {
+        linkFile("a.ordolink", folder("Docs"))
+        launch()
+        // Twice, before the first has found its target.
+        repeat(2) { assertTrue(row("a.ordolink").performClick()) }
+        val opened = startedActivity()
+        assertEquals(FileListActivity::class.java.name, opened.component!!.className)
+        assertEquals(nio(File(rootDir, "Docs")), opened.extraPath)
+        settle()
+        assertEquals("opened once", null, shadowOf(activity).nextStartedActivity)
+        assertEquals(nio(rootDir), viewModel.currentPath)
+        assertTrue(!activity.isFinishing)
+    }
+
+    @Test
+    fun aLinkToAFileOpensTheFileItself() = withLinks {
+        linkFile("a.ordolink", file("note.txt"))
+        launch()
+        assertTrue(row("a.ordolink").performClick())
+        assertEquals(nio(File(rootDir, "note.txt")), startedActivity().extraPath)
+    }
+
+    /** From "Recent": the list opens and follows the link, once. */
+    @Test
+    fun aLinkFromOutsideTheListIsFollowedLikeATap() = withLinks {
+        val link = linkFile("a.ordolink", folder("Docs"))
+        launch(FileListActivity.createOpenLinkIntent(nio(link)))
+        assertEquals(nio(File(rootDir, "Docs")), startedActivity().extraPath)
+        controller.recreate()
+        awaitList()
+        settle()
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        controller.pause().stop().destroy()
+        // Another app may name the extra, but not start this.
+        launch(Intent(FileListActivity.createOpenLinkIntent(nio(link))).apply { removeExtra(FileListOrigin.EXTRA) }, false)
+        settle()
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+    }
+
+    /** A link may come from a stranger: another app gets its target only after a yes, and then to read only. */
+    @Test
+    fun aLinkToAFileForAnotherAppAsksFirstAndGrantsReadingOnly() = withLinks {
+        linkFile("a.ordolink", file("data.xyz", dir = folder("Docs")))
+        launch()
+        assertTrue(row("a.ordolink").performClick())
+        val refused = latestDialog()
+        assertEquals(
+            string(
+                R.string.link_confirm_message_format, "\u2066data.xyz\u2069",
+                "\u2066${nio(File(rootDir, "Docs")).toUserFriendlyString()}\u2069"
+            ),
+            refused.message()
+        )
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        refused.getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
+        settle()
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+
+        assertTrue(row("a.ordolink").performClick())
+        idleMainUntil { ShadowDialog.getLatestDialog() !== refused }
+        latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        val opened = startedActivity()
+        assertEquals(null, opened.component)
+        assertEquals(nio(File(rootDir, "Docs/data.xyz")).fileProviderUri, opened.data)
+        val grants = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        assertEquals(Intent.FLAG_GRANT_READ_URI_PERMISSION, opened.flags and grants)
+    }
+
+    /** Written the other way round "\u202Efdp.apk" reads "kpa.pdf", and a line break makes up a second place. */
+    @Test
+    fun theQuestionCannotBeDisguisedByTheName() = withLinks {
+        linkFile("a.ordolink", file("rechnung\u202Efdp\nOrt: hier.apk", dir = folder("Do\u2067cs\nX")))
+        launch()
+        assertTrue(row("a.ordolink").performClick())
+        val message = latestDialog().message()
+        assertEquals(string(R.string.link_confirm_message_format, "", "").lines().size, message.lines().size)
+        assertTrue(message, "\u2066rechnung\uFFFDfdp\uFFFDOrt: hier.apk\u2069" in message)
+        assertTrue(message, "Do\uFFFDcs\uFFFDX\u2069" in message)
+        assertFalse(message, '\u202E' in message || '\u2067' in message)
+    }
+
+    /** Also a kind Ordo has a viewer for, when the user hands it to other apps. */
+    @Test
+    fun aLinkToAKindHandedToOtherAppsAsksToo() = withLinks {
+        linkFile("a.ordolink", file("note.txt"))
+        launch()
+        mockkObject(OpenWith)
+        try {
+            every { OpenWith.handsOver(any(), any(), any()) } returns true
+            assertTrue(row("a.ordolink").performClick())
+            latestDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+            val opened = startedActivity()
+            assertEquals(null, opened.component)
+            assertEquals(0, opened.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        } finally {
+            unmockkObject(OpenWith)
+        }
+    }
+
+    @Test
+    fun whatOrdoShowsItselfOpensFromALinkWithoutAQuestion() = withLinks {
+        val names = listOf("a.jpg", "a.mp3", "a.mp4", "a.pdf", "a.txt")
+        names.forEach { linkFile("$it.ordolink", file(it, dir = File(rootDir, "Docs").apply { mkdirs() })) }
+        launch()
+        for (name in names) {
+            idleMainUntil { row("$name.ordolink").performClick(); shadowOf(activity).peekNextStartedActivity() != null }
+            val opened = startedActivity()
+            assertEquals(name, activity.packageName, opened.component?.packageName)
+            settle()
+        }
+        assertEquals(null, ShadowDialog.getLatestDialog())
+    }
+
+    /** The installer comes after the question, and a link does not get around what a tap on the app itself asks. */
+    @Test
+    fun aLinkToAnAppAsksFirstWhateverTheSettingSays() = withLinks {
+        linkFile("a.ordolink", file("app.apk"))
+        val old = Settings.OPEN_APK_DEFAULT_ACTION.valueCompat
+        try {
+            launch()
+            for (action in listOf(OpenApkDefaultAction.INSTALL, OpenApkDefaultAction.ASK)) {
+                Settings.OPEN_APK_DEFAULT_ACTION.putValue(action)
+                val before = ShadowDialog.getLatestDialog()
+                assertTrue(row("a.ordolink").performClick())
+                idleMainUntil { ShadowDialog.getLatestDialog() !== before }
+                val dialog = latestDialog()
+                assertTrue(dialog.message(), "app.apk" in dialog.message())
+                assertEquals(null, shadowOf(activity).nextStartedActivity)
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+                if (action == OpenApkDefaultAction.INSTALL) {
+                    assertEquals(Intent.ACTION_INSTALL_PACKAGE, startedActivity().action)
+                } else {
+                    idleMainUntil { childDialogs().isNotEmpty() }
+                    assertEquals(OpenApkDialogFragment::class.java, childDialogs().single().javaClass)
+                    assertEquals(null, shadowOf(activity).nextStartedActivity)
+                }
+            }
+        } finally {
+            Settings.OPEN_APK_DEFAULT_ACTION.putValue(old)
+        }
+    }
+
+    @Test
+    fun aMissingTargetIsSaidAndCanBeChosenAnew() = withLinks {
+        linkFile("a.ordolink", File(rootDir, "gone.txt"))
+        val target = file("new.txt")
+        launch()
+        assertTrue(row("a.ordolink").performClick())
+        val dialog = latestDialog()
+        assertEquals(string(R.string.link_missing_message), dialog.message())
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val request = shadowOf(activity).nextStartedActivityForResult!!
+        assertEquals(FileListActivity.ACTION_PICK_LINK_TARGET, request.intent.action)
+        val jobs = mutableListOf<List<Any>>()
+        mockkObject(FileJobService.Companion)
+        try {
+            every { FileJobService.writeLink(any(), any(), any(), any()) } answers {
+                jobs += listOf(firstArg<Path>(), secondArg<Path>(), thirdArg<Boolean>())
+            }
+            shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().apply { extraPath = nio(target) })
+            idleMainUntil { jobs.isNotEmpty() }
+        } finally {
+            unmockkObject(FileJobService.Companion)
+        }
+        assertEquals(listOf(listOf(nio(File(rootDir, "a.ordolink")), nio(target), true)), jobs)
+    }
+
+    @Test
+    fun aLinkThatIsNotAllowedSaysSoAndOffersNoNewTarget() = withLinks {
+        linkFile("a.ordolink", file("note.txt"))
+        launch()
+        every { OrdoLink.isAllowed(any(), any()) } returns false
+        assertTrue(row("a.ordolink").performClick())
+        val dialog = latestDialog()
+        assertEquals(string(R.string.link_broken_message), dialog.message())
+        assertEquals("", dialog.getButton(AlertDialog.BUTTON_NEGATIVE).text.toString())
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+    }
+
+    @Test
+    fun aTargetThatIsNotAllowedIsRefusedWhenItIsPicked() = withLinks {
+        launch()
+        every { OrdoLink.isAllowed(any(), any()) } answers {
+            assertFalse("not on the main thread", Looper.getMainLooper().isCurrentThread)
+            false
+        }
+        fragment.requireView().findViewById<com.leinardi.android.speeddial.SpeedDialView>(R.id.speedDialView).open(false)
+        shadowOf(Looper.getMainLooper()).idle()
+        fragment.requireView().findViewById<View>(R.id.action_create_link)
+            .findViewById<View>(com.leinardi.android.speeddial.R.id.sd_fab).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val request = shadowOf(activity).nextStartedActivityForResult!!
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().apply { extraPath = nio(rootDir) })
+        idleMainUntil { org.robolectric.shadows.ShadowToast.getTextOfLatestToast() != null }
+        assertEquals(string(R.string.link_target_not_allowed), org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+        assertTrue(childDialogs().isEmpty())
     }
 
     // Selection
@@ -1581,6 +1912,26 @@ class FileListFragmentTest {
         assertTrue(activity.isFinishing)
         assertEquals(nio(File(rootDir, "report.txt")), shadowOf(activity).resultIntent.extraPath)
         assertNotNull(shadowOf(activity).resultIntent.data)
+        val chosen = FileListActivity.SaveAsContract().parseResult(Activity.RESULT_OK, shadowOf(activity).resultIntent)!!
+        assertEquals("there was none in the list", null, chosen.replaced)
+    }
+
+    /** "Save as" gets to know which version the user agreed to replace, whatever has become of the file since. */
+    @Test
+    fun aReplacedFileIsHandedOverAsItWasInTheList() {
+        val file = file("a.txt")
+        val seen = nio(file).writeStamp()
+        launch(pickIntent(Intent.ACTION_CREATE_DOCUMENT, "text/plain").putExtra(Intent.EXTRA_TITLE, "a.txt"))
+        bottomAction(R.id.action_create)
+        idleMainUntil { childDialogs().isNotEmpty() }
+        Thread.sleep(200)
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(file.readBytes()).toByteString()
+        file.appendText("newer")
+        (childDialogs().single().requireDialog() as androidx.appcompat.app.AlertDialog)
+            .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        idleMainUntil { shadowOf(activity).resultIntent != null }
+        val chosen = FileListActivity.SaveAsContract().parseResult(Activity.RESULT_OK, shadowOf(activity).resultIntent)!!
+        assertEquals(nio(file) to WriteVersion(seen, digest), chosen.path to chosen.replaced)
     }
 
     companion object {

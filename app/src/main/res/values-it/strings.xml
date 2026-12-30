@@ -614,7 +614,6 @@
     <string name="save_as_title">Salva come</string>
     <string name="save_as_error">Errore durante il salvataggio del file</string>
     <string name="save_as_success_format">\"%1$s\" è stato salvato in \"%2$s\"</string>
-    <string name="text_editor_title">Editor di testo</string>
     <string name="text_editor_title_format">%1$s</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Salvato</string>

@@ -32,8 +32,8 @@ enum class BuiltInApp(val aliasPrefix: String?, @StringRes val labelRes: Int, @D
     MUSIC("me.zhanghai.android.files.launcher.Music", R.string.launcher_music_label, R.drawable.audio_icon_white_24dp),
     VIDEO("me.zhanghai.android.files.launcher.Video", R.string.launcher_video_label, R.drawable.video_icon_white_24dp),
     IMAGES("me.zhanghai.android.files.launcher.Images", R.string.launcher_images_label, R.drawable.image_icon_white_24dp),
-    PDF(null, R.string.launcher_pdf_label, R.drawable.document_icon_white_24dp),
-    NOTES(null, R.string.launcher_notes_label, R.drawable.text_file_icon_white_24dp);
+    TEXT("me.zhanghai.android.files.launcher.Text", R.string.ordo_text_title, R.drawable.text_file_icon_white_24dp),
+    PDF(null, R.string.launcher_pdf_label, R.drawable.document_icon_white_24dp);
 
     val isAvailable: Boolean
         get() = aliasPrefix != null
@@ -170,6 +170,16 @@ object LauncherIcons {
             IconColor.PINK -> R.mipmap.ic_launcher_images_pink
             IconColor.VIOLET -> R.mipmap.ic_launcher_images_violet
             IconColor.GRAPHITE -> R.mipmap.ic_launcher_images_graphite
+        }
+        "me.zhanghai.android.files.launcher.Text" -> when (color) {
+            IconColor.BLUE -> R.mipmap.ic_launcher_text
+            IconColor.TEAL -> R.mipmap.ic_launcher_text_teal
+            IconColor.GREEN -> R.mipmap.ic_launcher_text_green
+            IconColor.AMBER -> R.mipmap.ic_launcher_text_amber
+            IconColor.RED -> R.mipmap.ic_launcher_text_red
+            IconColor.PINK -> R.mipmap.ic_launcher_text_pink
+            IconColor.VIOLET -> R.mipmap.ic_launcher_text_violet
+            IconColor.GRAPHITE -> R.mipmap.ic_launcher_text_graphite
         }
         "me.zhanghai.android.files.launcher.Video" -> when (color) {
             IconColor.BLUE -> R.mipmap.ic_launcher_video
