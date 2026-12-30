@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">제작: %1$s</string>
+    <string name="about_developer_role">개발자 · GitHub</string>
+    <string name="ai_open">Ordo에 명령하기</string>
+    <string name="ai_title">Ordo에 무엇을 시킬까요?</string>
+    <string name="ai_subtitle">명령을 입력하거나 말해 주세요. Ordo는 변경하기 전에 모든 작업을 보여 줍니다.</string>
+    <string name="ai_hint">예: MP3s from Download to Music</string>
+    <string name="ai_send">보내기</string>
+    <string-array name="ai_thinking">
+        <item>명령 확인 중…</item>
+        <item>작업 계획 중…</item>
+        <item>거의 완료되었습니다…</item>
+    </string-array>
+    <string name="ai_finding_files">파일 찾는 중…</string>
+    <string name="ai_action_move">이동</string>
+    <string name="ai_action_copy">복사</string>
+    <string name="ai_action_delete">휴지통으로 이동</string>
+    <string name="ai_action_organize">정리</string>
+    <string name="ai_route_from_to">%1$s에서 %2$s로</string>
+    <string name="ai_route_from">%1$s에서</string>
+    <string name="ai_route_by_type">%1$s을(를) 유형별 폴더로 정리</string>
+    <string name="ai_route_by_month">%1$s을(를) 월별 폴더로 정리</string>
+    <string name="ai_internal_storage">내부 저장소</string>
+    <string name="ai_note_trash">휴지통으로 이동하며 %d일 동안 복원할 수 있습니다.</string>
+    <string name="ai_note_trash_never">휴지통으로 이동하며 휴지통을 비울 때까지 보관됩니다.</string>
+    <string name="ai_note_new_folder">“%s” 폴더가 생성됩니다.</string>
+    <string name="ai_edit">변경</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">이름에 “%s” 포함</string>
+    <string name="ai_filter_larger">%1$d %2$s 초과</string>
+    <string name="ai_filter_duplicates">중복 파일만(원본 유지)</string>
+    <string name="ai_large_delete_text">%1$s에서 휴지통으로 이동할 파일의 총 용량은 %2$s입니다. 삭제할 양이 많으니 원하는 작업인지 확인하세요.</string>
+    <string name="ai_kind_audio">오디오</string>
+    <string name="ai_kind_video">동영상</string>
+    <string name="ai_kind_image">사진</string>
+    <string name="ai_kind_document">문서</string>
+    <string name="ai_kind_archive">압축 파일</string>
+    <string name="ai_kind_other">기타</string>
+    <string name="ai_ask_source">어느 폴더인가요?</string>
+    <string name="ai_ask_destination">파일을 어디에 넣을까요?</string>
+    <string name="ai_ask_text">폴더를 선택하거나 명령에 추가하세요.</string>
+    <string name="ai_refused_unsupported_title">Ordo는 아직 이 작업을 할 수 없습니다</string>
+    <string name="ai_refused_unsupported_text">Ordo는 파일을 이동, 복사, 정리하거나 휴지통으로 보낼 수 있습니다.</string>
+    <string name="ai_refused_delete_title">삭제 의사를 확인해야 합니다</string>
+    <string name="ai_refused_delete_text">파일을 삭제하려면 “Delete …”와 같이 명확하게 명령하세요.</string>
+    <string name="ai_refused_protected_title">보호된 폴더입니다</string>
+    <string name="ai_refused_protected_text">시스템 폴더, 숨김 폴더, 카메라 사진은 보호됩니다. 카메라 사진이 대상이라면 카메라를 명령에 명시하세요.</string>
+    <string name="ai_refused_trash_off_title">휴지통이 꺼져 있습니다</string>
+    <string name="ai_refused_trash_off_text">Ordo는 파일을 휴지통으로 보내는 방식으로만 삭제합니다. 먼저 설정에서 휴지통을 켜세요.</string>
+    <string name="ai_no_files_title">일치하는 파일 없음</string>
+    <string name="ai_no_files_text">%s에 명령과 일치하는 파일이 없습니다.</string>
+    <string name="ai_undo">실행 취소</string>
+    <string name="ai_setup_title">Ordo AI 설정</string>
+    <string name="ai_setup_subtitle">자유롭게 명령하세요. Ordo가 작업 계획을 만들고 확인을 요청합니다.</string>
+    <string name="ai_setup_privacy">모든 작업은 휴대전화에서 실행됩니다. 파일과 명령은 기기 외부로 전송되지 않습니다.</string>
+    <string name="ai_check_ram">메모리: %1$s (필요: %2$s)</string>
+    <string name="ai_check_space">여유 공간: %1$s (필요: %2$s)</string>
+    <string name="ai_needs_more_memory">기기의 메모리(RAM)는 %1$s이며 최소 %2$s가 필요합니다.</string>
+    <string name="ai_needs_instead">Ordo에서는 AI 없이도 파일 검색, 분류, 정리를 할 수 있습니다.</string>
+    <string name="ai_needs_free_memory">현재 여유 메모리는 %1$s이며 AI에 약 %2$s가 필요합니다. 다른 앱을 닫고 다시 시도하세요.</string>
+    <string name="ai_check_device_ok">64비트 프로세서</string>
+    <string name="ai_check_device_bad">64비트 프로세서 필요</string>
+    <string name="ai_check_device_old">더 최신 프로세서 필요</string>
+    <string name="ai_setup_download">Wi-Fi로 AI 다운로드(%s)</string>
+    <string name="ai_setup_not_enough">이 휴대전화에서는 Ordo AI를 실행할 수 없습니다</string>
+    <string name="ai_setup_retry">다운로드 다시 시도</string>
+    <string name="ai_download_progress">%1$s / %2$s · %3$d %% · 백그라운드에서도 계속 진행</string>
+    <string name="ai_download_paused">일시중지됨 · 연결 대기 중</string>
+    <string name="ai_download_failed">다운로드가 중단되었습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="ai_verifying">다운로드 확인 중…</string>
+    <string name="ai_verify_failed">다운로드한 파일이 손상되어 삭제되었습니다. 다시 시도하세요.</string>
+    <string name="ai_ready">준비되었습니다. 첫 명령을 입력하세요.</string>
+    <string name="ai_starting">AI 시작 중…</string>
+    <string name="ai_start_failed_title">AI를 시작할 수 없습니다</string>
+    <string name="ai_start_failed_text">다른 앱을 닫아 메모리를 확보하고 다시 시도하세요.</string>
+    <string name="ai_retry">다시 시도</string>
+    <string name="ai_phase_download">2/3단계 · 다운로드</string>
+    <string name="ai_phase_verify">3/3단계 · 안전 확인</string>
+    <string name="ai_phase_ready">준비 완료</string>
+    <string name="ai_download_progress_rate">%1$s / %2$s · %3$s/s · %4$s 남음</string>
+    <string name="ai_download_starting">연결 중…</string>
+    <string name="ai_running">Ordo가 계획을 실행하고 있습니다…</string>
+    <string name="ai_interrupted_title">마지막 명령이 중단됨</string>
+    <string name="ai_interrupted_text">일부 파일이 이미 이동되거나 복사되었을 수 있습니다. 명령을 다시 실행하기 전에 폴더를 확인하세요.</string>
+    <string name="ai_ask_which">이름이 같은 폴더가 여러 개 있습니다. 어느 폴더인가요?</string>
+    <string name="ai_check_passed">충족</string>
+    <string name="ai_check_failed">미충족</string>
+    <string name="ai_download_no_space">저장 공간이 부족합니다. 공간을 확보한 후 다시 시도하세요.</string>
+    <string name="ai_download_waiting_wifi">Wi-Fi 연결 대기 중</string>
+    <string name="ai_mobile_data">모바일 데이터로 다운로드</string>
+    <string name="ai_remove_title">AI 모델 삭제</string>
+    <string name="ai_remove_text">%s의 공간이 확보됩니다. 언제든지 다시 다운로드할 수 있습니다.</string>
+    <string name="ai_remove_confirm">삭제</string>
+    <string name="ai_removed">AI 모델 삭제 완료</string>
+    <string name="ai_show_files">파일</string>
+    <string name="ai_show_extension">%s 파일</string>
+    <string name="ai_show_larger">%1$d %2$s 초과</string>
+    <string name="ai_show_today">오늘</string>
+    <string name="ai_show_named">이름이 “%s”인 항목</string>
+    <string name="ai_show_word">“%s” 포함</string>
+    <string name="ai_show_in">%s 내</string>
+    <string name="ai_show_largest_first">용량이 큰 순</string>
+    <string name="ai_show_newest_first">최신순</string>
+    <string name="ai_show_text_note">현재 PDF 및 Office 파일은 이름으로만 검색할 수 있습니다.</string>
+    <string name="ai_show_capped">파일이 너무 많아 Ordo가 검색을 중단했습니다. 일부 결과만 표시됩니다.</string>
+    <string name="ai_hint_title">Ordo가 아직 알 수 없는 정보입니다</string>
+    <string name="ai_hint_opened">파일을 마지막으로 연 시점은 알 수 없습니다. 한 달 동안 변경되지 않은 파일을 표시할 수 있습니다.</string>
+    <string name="ai_hint_opened_action">변경되지 않은 파일 보기</string>
+    <string name="ai_hint_work">어떤 파일이 업무용인지 알 수 없습니다. 회사 이름처럼 파일 이름이나 내용에 포함된 단어를 알려 주세요.</string>
+    <string name="ai_hint_conversation">아직 이전 명령을 기억하지 못합니다. 어떤 파일인지 정확히 알려 주세요.</string>
+    <string name="ai_hint_searched">검색 기록을 저장하지 않습니다. 파일 이름에 포함된 단어를 알려 주세요.</string>
+    <string name="ai_hint_habit">아직 사용 습관을 학습하지 못합니다. 유형별, 월별 등 정리 방법을 알려 주세요.</string>
+    <string name="ai_hint_dismiss">탭하여 새 명령 입력</string>
+    <string name="ai_filter_word">“%s” 포함</string>
+    <string name="ai_filter_today">오늘 변경됨</string>
+    <string name="ai_net_ask_title">추가 확인</string>
+    <string name="ai_net_ask_refine">위의 명령을 수정하여 다시 보내 주세요.</string>
+    <string name="ai_net_ask_model">어떤 파일인가요? 폴더나 기간 등을 알려 주세요.</string>
+    <string name="ai_net_ask_no_source">어느 폴더를 사용할까요? “from Download”처럼 폴더를 지정해 주세요.</string>
+    <string name="ai_net_ask_no_dest">파일을 어디로 보낼까요? “to Documents”처럼 폴더를 지정해 주세요.</string>
+    <string name="ai_net_ask_ambiguous_folder">일치하는 폴더가 여러 개 있습니다. %1$s 중 어느 폴더인가요?</string>
+    <string name="ai_net_ask_unknown_folder">“%1$s” 폴더를 찾을 수 없습니다. 정확한 이름을 알려 주세요.</string>
+    <string name="ai_net_ask_uncovered">“%1$s”의 뜻은 무엇인가요? 파일 이름에 포함된 단어라면 “with %1$s in the name”이라고 입력하세요.</string>
+    <string name="ai_net_ask_no_reading">“%1$s”에 해당하는 파일을 찾을 수 없습니다. 파일 이름에 포함된 단어인가요? 아니라면 폴더나 기간을 알려 주세요.</string>
+    <string name="ai_net_ask_without">%1$s 제외하고 계속</string>
+    <string name="ai_net_left_out">%1$s을(를) 제외했습니다. 파일을 확인하세요.</string>
+    <string name="ai_net_ask_exception">그대로 둘 파일이 있나요? “Delete all PDFs in Download except Invoice”처럼 “except”를 사용해야 합니다.</string>
+    <string name="ai_net_ask_vague_time">“%1$s”의 기준을 “older than a year”처럼 구체적으로 알려 주세요.</string>
+    <string name="ai_net_ask_vague_size">“%1$s”의 기준을 “larger than 100 MB”처럼 구체적으로 알려 주세요.</string>
+    <string name="ai_net_refuse_memory">이전 명령이나 검색을 기억하지 못합니다. 어떤 파일인지 정확히 알려 주세요.</string>
+    <string name="ai_net_refuse_archive">아직 파일을 압축하거나 압축을 풀 수 없습니다.</string>
+    <string name="ai_net_refuse_convert">파일을 변환하거나 병합할 수 없습니다.</string>
+    <string name="ai_net_refuse_rename">아직 명령으로 이름을 바꿀 수 없습니다. 파일을 길게 누르고 “이름 바꾸기”를 선택하세요.</string>
+    <string name="ai_net_refuse_share">명령으로 파일을 공유하거나 보낼 수 없습니다. 파일을 길게 누르고 “공유”를 선택하세요.</string>
+    <string name="ai_net_refuse_open">명령으로 파일을 열거나 재생하거나 인쇄할 수 없습니다. 파일을 보여 드릴 수 있으니 표시된 파일을 탭하세요.</string>
+    <string name="ai_net_refuse_restore">명령으로 파일을 복원할 수 없습니다. 삭제한 파일은 휴지통에 있으며, 그곳에서 복원할 수 있습니다.</string>
+    <string name="ai_net_refuse_edit">파일을 편집할 수 없습니다.</string>
+    <string name="ai_show_between">%1$s~%2$s</string>
+    <string name="ai_show_since">%1$s 이후</string>
+    <string name="ai_show_until">%1$s까지</string>
+    <string name="ai_show_min_size">%1$s 이상</string>
+    <string name="ai_show_max_size">최대 %1$s</string>
+    <string name="ai_show_terms">“%1$s” 포함</string>
+    <string name="ai_show_without">%1$s 제외</string>
+    <string name="ai_show_oldest_first">오래된 순</string>
+    <string name="ai_show_smallest_first">용량이 작은 순</string>
+    <string name="ai_download_not_published">AI 명령어 추가 기능은 아직 사용할 수 없습니다. 향후 업데이트에서 제공됩니다.</string>
+    <string name="ai_net_none">Ordo는 파일을 찾아 표시하거나 이동, 복사, 정리할 수 있으며 휴지통으로 옮길 수도 있습니다.</string>
+    <string name="ai_net_quoted">“%1$s”</string>
+    <string name="ai_net_dropped">%1$s을(를) 모두 포함하는 파일이 없어 %2$s만 검색했습니다.</string>
+    <string name="ai_net_dropped_all">%1$s에 해당하는 파일이 없어 나머지 검색 결과를 표시합니다.</string>
+    <string name="ai_net_count_warning">요청한 개수는 %1$d개지만 %2$d개를 찾았습니다. 목록을 자세히 확인하세요.</string>
+    <string name="ai_net_and">" 및 "</string>
+    <string name="analysis_usage_title">저장소</string>
+    <string name="analysis_usage_subtitle">%2$s 중 %1$s</string>
+    <string name="analysis_usage_center_label">사용 중</string>
+    <string name="analysis_kind_image">이미지</string>
+    <string name="analysis_kind_audio">오디오</string>
+    <string name="analysis_kind_document">문서</string>
+    <string name="analysis_kind_video">동영상</string>
+    <string name="analysis_kind_apps">APK 파일</string>
+    <string name="analysis_kind_other">기타 파일</string>
+    <string name="analysis_kind_system">시스템 및 앱 데이터</string>
+    <string name="analysis_kind_free">여유 공간</string>
+    <string name="analysis_cleanup_title">정리 가능 공간</string>
+    <string name="analysis_cleanup_headline">안전하게 확보 가능한 공간 %s</string>
+    <string name="analysis_cleanup_none">정리할 항목이 없습니다. 깔끔합니다.</string>
+    <string name="analysis_cleanup_duplicates">중복 파일</string>
+    <string name="analysis_cleanup_large">대용량 파일</string>
+    <string name="analysis_cleanup_old">6개월간 변경되지 않은 파일</string>
+    <string name="analysis_cleanup_apks">APK 파일</string>
+    <string name="analysis_cleanup_trash">휴지통</string>
+    <string name="analysis_cleanup_thumbnails">썸네일 캐시</string>
+    <string name="analysis_cleanup_thumbnails_hint">필요할 때 갤러리에서 다시 생성합니다.</string>
+    <string name="analysis_cleanup_system_trash">Android 휴지통</string>
+    <string name="analysis_cleanup_system_trash_hint">다른 앱에서 삭제한 파일이며, Android가 30일 후 영구 삭제합니다.</string>
+    <string name="analysis_cleanup_empty_folders">빈 폴더</string>
+    <string name="analysis_view">보기</string>
+    <string name="analysis_suggestions_title">추천</string>
+    <string name="analysis_suggestion_old_downloads">6개월이 지난 다운로드 파일</string>
+    <string name="analysis_suggestion_download_apks">“Download”의 APK 파일</string>
+    <string name="analysis_preview">미리보기</string>
+    <string name="analysis_treemap_title">공간 사용 현황</string>
+    <string name="analysis_treemap_subtitle">용량이 큰 폴더를 누르면 열립니다.</string>
+    <string name="analysis_growth_title">월별 추가 용량</string>
+    <string name="analysis_growth_subtitle">월평균 %1$s · 이번 달 %2$s</string>
+    <string name="analysis_kind_mine">내 파일</string>
+    <string name="analysis_cleanup_safe_none">삭제하기 전에 파일을 확인하세요.</string>
+    <string name="analysis_cleanup_review">확인할 항목</string>
+    <string name="analysis_folder_apps">앱 파일(%s)</string>
+    <string name="analysis_folder_hidden">%s (숨김)</string>
+    <string name="analysis_usage_mine_hint">직접 저장한 사진, 동영상, 음악, 다운로드 파일 등</string>
+    <string name="analysis_usage_system_hint">Android 시스템, 앱 및 앱 데이터</string>
+    <string name="analysis_usage_free_hint">새 사진, 앱 및 업데이트를 위한 공간</string>
+    <string name="analysis_open_folder">파일 목록에서 열기</string>
+    <string name="analysis_share_of_files">내 파일의 %s</string>
+    <string name="analysis_share_of_folder">%2$s 중 %1$s</string>
+    <string name="analysis_files_subtitle">원형 차트를 누르면 세부 정보가, 목록 항목을 누르면 파일이 표시됩니다.</string>
+    <string name="analysis_scan_walking">저장소 확인 중</string>
+    <string name="analysis_scan_comparing">중복 파일 검색 중</string>
+    <string name="analysis_chart_show_each">개별 보기</string>
+    <string name="analysis_chart_all_types">모든 유형</string>
+    <string name="analysis_tile_loose">폴더에 속하지 않은 파일</string>
+    <string name="analysis_tile_direct">%s 내 파일</string>
+    <string name="analysis_map_hint">타일을 눌러 세부 정보를 확인하세요.</string>
+    <string name="cast_title">TV에서 재생</string>
+    <string name="cast_searching">현재 Wi-Fi에서 TV 및 스피커 검색 중…</string>
+    <string name="cast_none_found">아직 TV를 찾지 못했습니다. 휴대전화와 TV를 같은 Wi-Fi에 연결하세요.</string>
+    <string name="cast_this_phone">이 휴대전화</string>
+    <string name="cast_this_phone_summary">여기서 재생</string>
+    <string name="cast_connecting">연결 중…</string>
+    <string name="cast_playing_here">재생 중</string>
+    <string name="cast_stop">전송 중지</string>
+    <string name="cast_chip">%1$s에서 재생 중</string>
+    <string name="cast_chip_connecting">%1$s에 연결 중…</string>
+    <string name="cast_privacy">Ordo는 재생 중인 곡과 앨범 커버(있는 경우), 제목(없으면 파일 이름), 파일에 저장된 아티스트, 앨범 및 트랙 번호를 전송합니다. 재생 중에만 전송하며, 이 TV 외에는 어디에도 보내지 않습니다.</string>
+    <string name="cast_effects_note">음향 효과는 이 휴대전화에서만 적용됩니다.</string>
+    <string name="cast_error_connect">%1$s에 연결할 수 없습니다.</string>
+    <string name="cast_error_identity">%1$s의 Cast 기기 정품 여부를 확인할 수 없어 Ordo가 연결하지 않았습니다.</string>
+    <string name="cast_changed_title">정말 %1$s인가요?</string>
+    <string name="cast_changed_message">%1$s이(가) 이전과 다른 기기로 표시됩니다. 기기를 교체하거나 초기화한 경우에만 연결하세요.</string>
+    <string name="cast_changed_connect">그래도 연결</string>
+    <string name="cast_unfamiliar">이전과 다른 기기</string>
+    <string name="cast_error_lost">%1$s 연결이 끊겼습니다. 이 휴대전화에서 음악이 일시중지되었습니다.</string>
+    <string name="music_recently_added">최근 추가</string>
+    <string name="music_playing_from">“%1$s”에서 재생 중</string>
+    <string name="music_play_on">재생 기기</string>
+    <string name="music_output_system">헤드폰, 블루투스, 스피커</string>
+    <string name="music_curve_hint">점을 잠시 누른 후 드래그하세요</string>
+    <string name="music_tone_voices">목소리</string>
+    <string name="page_settings_appearance">색상, 다크 모드, 언어</string>
+    <string name="page_settings_launcher_icons">앱 아이콘 및 색상</string>
+    <string name="page_settings_storage">위치 및 즐겨찾기</string>
+    <string name="page_settings_trash">삭제된 파일 보관 기간</string>
+    <string name="page_form_address">주소</string>
+    <string name="page_form_host">서버 주소</string>
+    <string name="page_form_sign_in_with">로그인 방법</string>
+    <string name="page_form_login">로그인</string>
+    <string name="page_form_more">더보기</string>
+    <string name="page_form_connect">연결</string>
+    <string name="page_form_save_unchecked">확인 없이 저장</string>
+    <string name="page_storages_hint">Ordo에서 열 수 있는 모든 저장소입니다. 기기, SD 카드, 가정용 NAS 등의 서버가 포함됩니다.</string>
+    <string name="page_bookmarks_hint">청구서처럼 자주 사용하는 폴더를 즐겨찾기에 추가하면 측면 메뉴에 표시됩니다.</string>
+    <string name="text_editor_unsaved">저장되지 않음</string>
+    <string name="settings_pictures_start">시작 화면</string>
+    <string name="settings_pictures_start_last">마지막 화면</string>
+    <string name="settings_pictures_size">사진 크기</string>
+    <string name="settings_pictures_size_small">작게</string>
+    <string name="settings_pictures_size_normal">보통</string>
+    <string name="settings_pictures_size_large">크게</string>
+    <string name="settings_pictures_hidden">숨긴 앨범</string>
+    <string name="settings_pictures_hide">앨범 숨기기</string>
+    <string name="settings_pictures_hidden_none">모든 앨범 표시 중</string>
+    <string name="settings_pictures_hidden_count">숨긴 앨범: %1$d개</string>
+    <string name="settings_pictures_show_again">탭하여 다시 표시</string>
+    <string name="settings_pictures_hide_hint">선택한 앨범은 타임라인과 앨범 목록에서 숨겨집니다. 사진은 삭제되지 않으며 검색, 파일 관리자 및 다른 앱에서 계속 찾을 수 있습니다.</string>
+    <string name="gallery_all_hidden">모든 앨범이 숨겨져 있습니다. 설정에서 다시 표시할 수 있습니다.</string>
+    <string name="settings_pictures_export">내보낸 사본</string>
+    <string name="settings_pictures_strip_on">사본에서 촬영 위치와 카메라 정보가 제거됩니다</string>
+    <string name="settings_pictures_strip_off">사본에 촬영 위치와 카메라 정보가 유지됩니다</string>
+    <string name="headphones_title">헤드폰</string>
+    <string name="headphones_entry_summary">꺼짐 · 가상 서라운드, 낮은 볼륨에서도 풍부한 소리, 헤드폰 보정</string>
+    <string name="headphones_open">헤드폰 설정 열기</string>
+    <string name="headphones_virtual_surround">가상 서라운드</string>
+    <string name="headphones_virtual_surround_summary">5.1 및 7.1 채널 사운드가 머릿속이 아닌 주변 스피커에서 나오는 것처럼 들립니다. 헤드폰 사용 중 Android에서 공간 음향이 적용되고 있지 않을 때만 작동합니다. 음악은 다음 곡부터 적용됩니다.</string>
+    <string name="headphones_virtual_surround_format">가상 서라운드: %1$s 사운드가 주변 스피커에서 나오는 것처럼 들립니다</string>
+    <string name="headphones_calibration_title">헤드폰 소리가 얼마나 큰가요?</string>
+    <string name="headphones_calibration_summary">“낮은 볼륨에서도 풍부한 소리”를 헤드폰에 맞게 조정합니다. 낮은 볼륨에서도 소리가 크다면 “더 큼”을 선택하세요.</string>
+    <string name="headphones_calibration_quieter">더 작음</string>
+    <string name="headphones_calibration_normal">보통</string>
+    <string name="headphones_calibration_louder">더 큼</string>
+    <string name="headphones_correction_title">헤드폰 보정</string>
+    <string name="headphones_correction_summary">AutoEq 측정 데이터를 기반으로 헤드폰 모델의 음색을 균형 있게 보정합니다. 헤드폰이 연결되어 있을 때만 작동합니다.</string>
+    <string name="headphones_correction_search">모델 검색(예: HD 650)</string>
+    <string name="headphones_correction_off">보정 끄기</string>
+    <string name="headphones_correction_state">보정: %1$s</string>
+    <string name="headphones_correction_source">측정: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, 선택됨</string>
+    <string name="headphones_correction_none">모델을 찾을 수 없습니다</string>
+    <string name="headphones_correction_more">%2$d개 중 %1$d개 표시 중입니다. 검색어를 더 입력해 범위를 좁히세요.</string>
+    <string name="headphones_correction_count">모델 %1$d개</string>
+    <string name="home_storage_open">열기</string>
+    <string name="home_storage_analyze">분석</string>
+    <string name="image_editor_title">사진 편집</string>
+    <string name="image_editor_crop">자르기 및 회전</string>
+    <string name="image_editor_crop_tool">자르기</string>
+    <string name="image_editor_light">밝기</string>
+    <string name="image_editor_color">색상</string>
+    <string name="image_editor_heal">잡티 제거</string>
+    <string name="image_editor_heal_description">제거할 부분을 브러시로 칠하세요.</string>
+    <string name="image_editor_heal_limit_reached">최대 64곳까지 보정할 수 있습니다.</string>
+    <string name="image_editor_curves">곡선</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">필터</string>
+    <string name="image_editor_strength">강도</string>
+    <string name="image_editor_import_lut">가져오기</string>
+    <string name="image_editor_lut_import_error">이 .cube 필터를 가져올 수 없습니다.</string>
+    <string name="image_editor_brush_point_budget_reached">브러시 획을 더 추가할 수 없습니다.</string>
+    <string name="image_editor_look_warm">따뜻한 톤</string>
+    <string name="image_editor_look_cool">차가운 톤</string>
+    <string name="image_editor_look_faded">바랜 색감</string>
+    <string name="image_editor_look_contrast">대비+</string>
+    <string name="image_editor_look_mono">흑백</string>
+    <string name="image_editor_look_film">필름</string>
+    <string name="image_editor_look_none">없음</string>
+    <string name="image_editor_save_look">필터 저장</string>
+    <string name="image_editor_look_name">이름</string>
+    <string name="image_editor_look_saved">필터를 저장했습니다.</string>
+    <string name="image_editor_look_save_error">필터를 저장할 수 없습니다.</string>
+    <string name="image_editor_look_options">이름 바꾸기 또는 삭제</string>
+    <string name="image_editor_look_delete_confirm">“%1$s” 필터를 삭제하시겠습니까?</string>
+    <string name="image_editor_exposure">노출</string>
+    <string name="image_editor_contrast">대비</string>
+    <string name="image_editor_levels">레벨</string>
+    <string name="image_editor_temperature">색온도</string>
+    <string name="image_editor_tint">색조</string>
+    <string name="image_editor_saturation">채도</string>
+    <string name="image_editor_vibrance">생동감</string>
+    <string name="image_editor_hue">색상</string>
+    <string name="image_editor_lightness">명도</string>
+    <string name="image_editor_straighten">수평 맞추기</string>
+    <string name="image_editor_rotate">90° 회전</string>
+    <string name="image_editor_flip">뒤집기</string>
+    <string name="image_editor_free">자유</string>
+    <string name="image_editor_original">원본</string>
+    <string name="image_editor_compare">편집 전후 비교</string>
+    <string name="image_editor_edited">편집본</string>
+    <string name="image_editor_undo">실행 취소</string>
+    <string name="image_editor_redo">다시 실행</string>
+    <string name="image_editor_reset_all">모두 초기화</string>
+    <string name="image_editor_panel_bottom">하단 패널</string>
+    <string name="image_editor_tools">도구</string>
+    <string name="image_editor_export_copy">사본 내보내기</string>
+    <string name="image_editor_leave_title">변경사항을 저장하시겠습니까?</string>
+    <string name="image_editor_cancel">취소</string>
+    <string name="image_editor_open">열기</string>
+    <string name="image_editor_exporting">이미지 내보내는 중</string>
+    <string name="image_export_format">형식</string>
+    <string name="image_export_auto">자동(PNG 및 투명 이미지는 PNG, 그 외에는 JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">크기</string>
+    <string name="image_export_original_size">원본 크기</string>
+    <string name="image_export_long_edge_4096">긴 쪽 4096 px</string>
+    <string name="image_export_long_edge_2048">긴 쪽 2048 px</string>
+    <string name="image_export_long_edge_1080">긴 쪽 1080 px</string>
+    <string name="image_export_strip_metadata">위치 및 카메라 정보 제거</string>
+    <string name="image_editor_exported">사본을 내보냈습니다.</string>
+    <string name="image_editor_error">이미지를 편집할 수 없습니다.</string>
+    <string name="image_editor_source_missing">이미지가 더 이상 존재하지 않습니다. 변경사항은 편집 화면에 남아 있지만 저장할 수 없습니다.</string>
+    <string name="image_editor_decrease">%1$s 줄이기</string>
+    <string name="image_editor_increase">%1$s 늘리기</string>
+    <string name="image_editor_hsl_range">%1$d° 색상 범위</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">저장된 일부 편집 내용을 표시할 수 없습니다.</string>
+    <string name="image_recipe_copy">설정 복사</string>
+    <string name="image_recipe_paste">설정 붙여넣기</string>
+    <string name="image_recipe_include_crop_rotation">자르기 및 회전 적용</string>
+    <string name="image_recipe_export_copies">사본으로도 내보내기</string>
+    <string name="image_recipe_paste_dialog_title">설정 붙여넣기</string>
+    <string name="image_recipe_copied">설정을 복사했습니다.</string>
+    <string name="image_recipe_copy_error">설정을 복사할 수 없습니다.</string>
+    <string name="image_recipe_batch_progress_title">이미지 설정 적용 중</string>
+    <string name="image_recipe_batch_progress_format">이미지 %1$d/%2$d개</string>
+    <string name="image_recipe_batch_result_title">이미지 설정을 적용했습니다.</string>
+    <string name="image_recipe_batch_result_summary">완료 %1$d개, 건너뜀 %2$d개, 실패 %3$d개</string>
+    <string name="image_recipe_read_error">이미지를 읽을 수 없습니다.</string>
+    <string name="image_recipe_decode_error">이미지를 열 수 없습니다.</string>
+    <string name="image_recipe_saved_unreadable">저장된 편집 내용을 읽을 수 없습니다.</string>
+    <string name="image_editor_draft_unreadable">저장하지 않은 일부 변경사항을 복원할 수 없습니다.</string>
+    <string name="image_recipe_export_failed">설정 적용 완료, 사본 내보내기 실패: %1$s</string>
+    <string name="image_editor_highlights">밝은 영역</string>
+    <string name="image_editor_shadows">어두운 영역</string>
+    <string name="image_editor_whites">흰색 계열</string>
+    <string name="image_editor_blacks">검은색 계열</string>
+    <string name="image_editor_effects">효과</string>
+    <string name="image_editor_vignette">비네팅</string>
+    <string name="image_editor_grain">입자</string>
+    <string name="image_editor_sharpen">선명도</string>
+    <string name="image_editor_vignette_midpoint">중간점</string>
+    <string name="image_editor_vignette_feather">경계 부드러움</string>
+    <string name="image_editor_grain_size">입자 크기</string>
+    <string name="image_editor_sharpen_radius">반경</string>
+    <string name="image_editor_sharpen_masking">마스킹</string>
+    <string name="image_editor_detail">세부 묘사</string>
+    <string name="image_editor_noise_luminance">노이즈 감소</string>
+    <string name="image_editor_noise_color">색상 노이즈 감소</string>
+    <string name="image_editor_grading">색상 보정</string>
+    <string name="image_editor_midtones">중간톤</string>
+    <string name="image_editor_grading_balance">균형</string>
+    <string name="image_editor_grading_blend">혼합</string>
+    <string name="image_editor_clarity">명료도</string>
+    <string name="image_editor_texture">질감</string>
+    <string name="image_editor_dehaze">안개 제거</string>
+    <string name="image_editor_whole_picture">전체 이미지</string>
+    <string name="image_editor_layer_opacity">불투명도</string>
+    <string name="image_editor_layer_hide">숨기기</string>
+    <string name="image_editor_layer_show">표시</string>
+    <string name="image_editor_layer_hidden">숨김</string>
+    <string name="image_editor_layer_up">위로 이동</string>
+    <string name="image_editor_layer_down">아래로 이동</string>
+    <string name="image_editor_auto">자동</string>
+    <string name="image_editor_histogram">히스토그램</string>
+    <string name="image_editor_highlights_clipped">밝은 영역 클리핑: %1$s</string>
+    <string name="image_editor_shadows_clipped">어두운 영역 클리핑: %1$s</string>
+    <string name="image_viewer_share_which">어떤 버전을 공유할까요?</string>
+    <string name="image_viewer_share_preparing">편집된 이미지 준비 중</string>
+    <string name="image_viewer_share_edited_error">편집된 이미지를 공유하지 못했습니다.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">탭하여 선택</string>
+    <string name="image_editor_ai_subject">피사체 찾기</string>
+    <string name="image_editor_ai_erase">개체 제거</string>
+    <string name="image_editor_ai_upscale">4배 확대</string>
+    <string name="image_editor_ai_tap_hint">남길 부분을 탭하세요. 탭할 때마다 선택 영역이 추가됩니다.</string>
+    <string name="image_editor_ai_subject_hint">이미지의 주요 피사체를 찾습니다.</string>
+    <string name="image_editor_ai_quick_instead">이 기기에서는 대신 빠른 버전이 실행됩니다.</string>
+    <string name="image_editor_ai_erase_hint">제거할 부분을 칠하세요.</string>
+    <string name="image_editor_ai_quality">최고 화질</string>
+    <string name="image_editor_ai_upscale_hint">이미지를 4배 확대합니다. 최대 3,200만 화소까지 지원합니다.</string>
+    <string name="image_editor_ai_save_cutout">오려내기</string>
+    <string name="image_editor_ai_clear">선택 해제</string>
+    <string name="image_editor_ai_erase_run">제거</string>
+    <string name="image_editor_ai_upscale_run">확대</string>
+    <string name="image_editor_ai_saving_cutout">오려내는 중</string>
+    <string name="image_editor_ai_failed">AI 작업을 완료하지 못했습니다. 이미지는 변경되지 않았습니다.</string>
+    <string name="image_editor_object_removed">개체 제거 완료</string>
+    <string name="image_editor_background_removed">배경 제거 완료</string>
+    <string name="image_editor_cut_out">피사체 오려내기 완료</string>
+    <string name="image_editor_enlarged">이미지 확대 완료</string>
+    <string name="image_editor_save_new_picture">새 이미지로 저장합니다. 원본은 그대로 유지됩니다.</string>
+    <string name="image_editor_picture_saved">새 이미지로 저장했습니다. 원본은 그대로 유지됩니다.</string>
+    <string name="image_editor_selection_empty">선택한 영역 없음</string>
+    <string name="image_editor_selection_ready">영역 선택 완료</string>
+    <string name="image_editor_ai_erasing">개체 제거 중</string>
+    <string name="image_editor_ai_upscaling">확대 중</string>
+    <string name="image_editor_ai_unsupported">이미지 AI 기능에는 64비트 기기가 필요합니다.</string>
+    <string name="image_editor_ai_download">다운로드 (%1$s)</string>
+    <string name="image_editor_ai_download_text">모델(%1$s)을 한 번 다운로드하면 기기에서 실행됩니다. 이미지는 외부로 전송되지 않습니다.</string>
+    <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
+    <string name="image_editor_ai_download_not_found">현재 모델을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="image_editor_ai_remove_models">AI 모델 삭제 (%1$s)</string>
+    <string name="image_viewer_details">세부정보</string>
+    <string name="image_viewer_details_lens">렌즈</string>
+    <string name="image_viewer_details_exposure">노출</string>
+    <string name="image_viewer_details_show_on_map">지도에서 보기</string>
+    <string name="image_export_too_large">이미지가 너무 커서 원본 크기로 내보낼 수 없습니다. 더 작은 크기를 선택하세요.</string>
+    <string name="image_editor_ai_studio">AI 도구</string>
+    <string name="image_editor_ai_studio_text">모든 작업을 기기에서 처리합니다</string>
+    <string name="image_editor_ai_card_cutout">배경 제거</string>
+    <string name="image_editor_ai_card_cutout_text">피사체만 남기기</string>
+    <string name="image_editor_ai_card_erase_text">제거할 부분 칠하기</string>
+    <string name="image_editor_ai_card_upscale_text">더 높은 해상도와 선명도</string>
+    <string name="image_editor_ai_card_auto">자동 보정</string>
+    <string name="image_editor_ai_card_auto_text">밝기 및 대비</string>
+    <string name="image_editor_ai_card_heal_text">한 번 탭하면 완료</string>
+    <string name="image_editor_ai_card_download">%1$s 최초 1회 다운로드</string>
+    <string name="image_editor_reset_value">값 초기화</string>
+    <string name="image_editor_ai_card_tap">오려내기</string>
+    <string name="image_editor_ai_mobile_data">모바일 데이터로 다운로드</string>
+    <string name="image_editor_ai_card_tap_text">남길 부분 탭하기</string>
+    <string name="image_editor_show_clipping">클리핑 표시</string>
+    <string name="image_editor_crop_corner_top_left">자르기 영역 왼쪽 위 모서리</string>
+    <string name="image_editor_crop_corner_top_right">자르기 영역 오른쪽 위 모서리</string>
+    <string name="image_editor_crop_corner_bottom_right">자르기 영역 오른쪽 아래 모서리</string>
+    <string name="image_editor_crop_corner_bottom_left">자르기 영역 왼쪽 아래 모서리</string>
+    <string name="image_editor_crop_edge_top">자르기 영역 위쪽 가장자리</string>
+    <string name="image_editor_crop_edge_right">자르기 영역 오른쪽 가장자리</string>
+    <string name="image_editor_crop_edge_bottom">자르기 영역 아래쪽 가장자리</string>
+    <string name="image_editor_crop_edge_left">자르기 영역 왼쪽 가장자리</string>
+    <string name="image_editor_crop_move">자르기 영역 이동</string>
+    <string name="image_editor_before">편집 전</string>
+    <string name="image_editor_after">편집 후</string>
+    <string name="image_editor_hue_red">빨강</string>
+    <string name="image_editor_hue_orange">주황</string>
+    <string name="image_editor_hue_lime">연두</string>
+    <string name="image_editor_hue_green">초록</string>
+    <string name="image_editor_hue_cyan">청록</string>
+    <string name="image_editor_hue_blue">파랑</string>
+    <string name="image_editor_hue_violet">보라</string>
+    <string name="image_editor_hue_pink">분홍</string>
+    <string name="image_editor_tool_filter">필터</string>
+    <string name="image_editor_tool_spots">잡티 제거</string>
+    <string name="image_editor_tool_part">부분 보정</string>
+    <string name="image_editor_tool_colors">색상</string>
+    <string name="image_editor_tool_tint">색조</string>
+    <string name="image_editor_hint_erase">지울 부분을 칠하세요</string>
+    <string name="image_editor_hint_tap">남길 부분을 탭하세요</string>
+    <string name="image_editor_hint_heal">잡티를 탭하세요</string>
+    <string name="image_editor_hint_curves">선을 위로 당기면 밝아지고 아래로 당기면 어두워집니다</string>
+    <string name="image_editor_hint_area">드래그하여 이동하고 점을 당겨 크기를 조절하세요</string>
+    <string name="image_editor_hint_area_brush">변경할 부분을 칠하세요</string>
+    <string name="image_editor_ai_quality_slow">최고 화질 (시간이 더 걸림)</string>
+    <string name="image_editor_ai_finding">피사체 찾는 중…</string>
+    <string name="image_editor_area_title">어느 부분을 변경할까요?</string>
+    <string name="image_editor_area_gradient">그라데이션</string>
+    <string name="image_editor_area_gradient_example">예: 하늘</string>
+    <string name="image_editor_area_circle">원형</string>
+    <string name="image_editor_area_circle_example">예: 얼굴</string>
+    <string name="image_editor_area_brush_example">직접 칠하기</string>
+    <string name="image_editor_area_more">영역 추가</string>
+    <string name="image_editor_area_show">영역 표시</string>
+    <string name="image_editor_channel_all">전체</string>
+    <string name="image_editor_turn">회전</string>
+    <string name="image_editor_save_copy">사본 저장</string>
+    <string name="legal_title">법적 고지 및 개인정보 보호</string>
+    <string name="legal_imprint_title">법적 고지</string>
+    <string name="legal_privacy_title">개인정보 처리방침</string>
+    <string-array name="legal_imprint_titles">
+        <item>제공자 (독일 DDG 제5조)</item>
+        <item>연락처</item>
+        <item>콘텐츠 책임자</item>
+        <item>오픈 소스 및 책임</item>
+        <item>분쟁 해결</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nGermany</item>
+        <item>이메일: belkis.aslani@gmail.com\n전화: +49 176 81462526</item>
+        <item>Belkis Aslani, 주소는 위와 같습니다.</item>
+        <item>Ordo는 무료 오픈 소스 앱입니다. GNU 일반 공중 사용 허가서(GPL) 버전 3 이상에 따라 배포됩니다. 법률이 허용하는 범위에서 어떠한 보증도 제공하지 않습니다.\n\n소스 코드: https://github.com/BEKO2210/ordo\n\nOrdo는 Hai Zhang의 “Material Files”를 기반으로 합니다.</item>
+        <item>개발자는 소비자 분쟁 조정 기관의 분쟁 해결 절차에 참여하지 않으며 참여할 의무도 없습니다.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>요약</item>
+        <item>개인정보 처리 책임자</item>
+        <item>권한</item>
+        <item>기기 내 데이터</item>
+        <item>금고</item>
+        <item>백업</item>
+        <item>개인 서버</item>
+        <item>AI 명령</item>
+        <item>Google Play</item>
+        <item>웹사이트</item>
+        <item>이메일 문의</item>
+        <item>사용자의 권리</item>
+        <item>최종 수정일</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo에는 광고, 추적, 이용 분석 기능이 없으며 사용자의 파일을 개발자에게 전송하지 않습니다. TV에서 파일을 재생하거나 직접 설정한 서버로 전송하거나 내장 FTP 서버를 켜 두는 경우를 제외하면 파일은 기기에만 남습니다. Ordo는 스스로 네트워크에 연결하지 않으며 사용자가 요청할 때만 연결합니다. 직접 설정한 서버에 연결하거나, 내장 FTP 서버를 켜 둔 동안 같은 네트워크의 다른 기기가 파일을 가져갈 수 있도록 하거나, Wi-Fi에서 컴퓨터를 찾을 때 홈 네트워크의 각 주소에 공유 폴더가 있는지 확인하거나, TV에서 재생 기능을 열 때 Wi-Fi에서 TV를 찾습니다. TV를 선택한 후에만 해당 TV로 음악 또는 동영상, 커버 이미지 또는 자막, 제목을 전송합니다. 음악 파일에 아티스트, 앨범, 트랙 번호 정보가 있으면 함께 전송합니다. 파일에 제목이 없으면 파일 이름을 제목으로 사용합니다. 다른 파일은 전송하지 않습니다. 파일 전송은 암호화되지 않으며 홈 네트워크 내에서만 이루어집니다. AI 명령을 설정하면 언어 모델을 한 번 다운로드합니다. 동영상 플레이어의 대사 분리 플러스에서 ‘다운로드’를 탭하면 소형 음성 모델도 한 번 다운로드합니다. 음성 모델을 다운로드할 때 Android가 추가하는 Android 버전과 휴대전화 모델 등의 연결 정보도 전송되며 서버에서 사용자의 IP 주소를 확인할 수 있습니다. 앱 평가, 공유 또는 의견 보내기를 탭하면 Ordo가 스토어, 공유 창 또는 GitHub 페이지를 엽니다. 의견에는 앱 버전, 휴대전화 제조사와 모델, Android 버전이 미리 포함되며 파일 이름은 포함되지 않습니다. 위치 정보가 있는 사진이나 동영상에서 ‘주소 표시’를 탭하면 기기의 주소 조회 서비스에 요청합니다.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nGermany\n이메일: belkis.aslani@gmail.com</item>
+        <item>Ordo는 파일 관리자에 필요한 권한만 요청합니다.\n\n• 모든 파일 접근: 파일 표시, 복사, 이동, 이름 바꾸기 및 삭제.\n• 설치된 앱 조회: 앱 목록을 표시하고 적절한 앱으로 파일을 열기.\n• 앱 설치 및 제거: 사용자가 Ordo에서 직접 시작할 때만 실행.\n• 인터넷 및 Wi-Fi 상태: 직접 설정한 서버, 내장 FTP 서버, Wi-Fi 내 컴퓨터 검색, TV에서 재생, AI 모델의 최초 다운로드 및 동영상 플레이어의 선택적 음성 모델에 사용.\n• 알림 및 백그라운드 서비스: 오래 걸리는 작업을 계속 실행하고 진행 상황을 표시합니다. 같은 유형의 서비스로 음악 재생, 동영상 화면을 벗어난 후의 소리 재생, FTP 서버 실행을 유지합니다.\n• 오디오 설정: 음악을 변경 없이 USB 오디오 기기로 출력합니다.\n• 지문 또는 화면 잠금: Android가 인증을 수행하고 Ordo는 성공 여부만 확인합니다.\n• 바로가기: 사용자가 홈 화면에 추가할 때만 사용합니다.</item>
+        <item>Ordo는 설정, 즐겨찾기, 직접 설정한 서버의 로그인 정보를 기기에만 저장합니다. 삭제된 파일은 같은 저장소의 “.OrdoTrash” 폴더에 일반적으로 30일 동안 보관됩니다.\n\nOrdo는 이러한 데이터를 개발자나 제3자에게 전송하지 않습니다. Ordo는 Android 백업 대상에서 제외됩니다. 설정, 로그인 정보 및 금고는 Google 계정에 백업되거나 기기 이전 시 새 휴대전화로 전송되지 않습니다.\n\nOrdo를 제거하면 Android가 기기의 앱 데이터를 삭제합니다.\n\n위치 정보가 있는 사진이나 동영상의 속성에서는 처음에 좌표만 표시합니다. ‘주소 표시’를 탭할 때만 주소를 조회합니다. 이때 Ordo는 기기의 주소 조회 서비스에 요청하며, 해당 서비스는 일반적으로 Google에 좌표를 전송합니다. Ordo 자체는 좌표를 저장하거나 전송하지 않습니다.</item>
+        <item>Ordo는 금고의 파일을 AES-256으로 암호화하고 앱의 보호된 저장소에 보관합니다. 암호화 키는 기기의 키 저장소에만 보관되며 외부로 전송되지 않습니다.\n\n파일을 금고로 이동하면 Ordo는 금고 외부의 재생 기록, 재생목록 항목 및 캐시된 미리보기를 제거할 때까지 기존 위치를 암호화하여 기억합니다. 도중에 앱이 종료되면 다음 실행 시 작업을 계속합니다.\n\n중요: Ordo를 제거하거나 앱 데이터를 삭제하면 금고의 파일이 영구적으로 손실됩니다. 먼저 금고에서 파일을 꺼내거나 백업하세요.</item>
+        <item>백업은 USB 드라이브 등 사용자가 선택한 위치에 저장되는 ZIP 파일입니다. 원하는 경우 비밀번호로 암호화할 수 있습니다(AES-256). Ordo는 비밀번호를 저장하지 않습니다.\n\nGoogle Drive와 같은 클라우드 저장소를 선택하면 해당 제공업체의 앱이 파일을 전송합니다. 이 경우 제공업체의 개인정보 처리방침이 적용됩니다.</item>
+        <item>서버(FTP, SFTP, SMB 또는 WebDAV)를 설정하면 Ordo가 해당 서버에 직접 연결합니다. 서버 운영자는 사용자의 IP 주소와 전송하는 파일을 확인할 수 있습니다. FTP, 암호화되지 않은 웹 주소로 입력한 WebDAV 서버 및 SMB는 암호화 없이 작동할 수 있습니다. 제3자는 관여하지 않습니다.\n\n내장 FTP 서버는 사용자가 켜 둔 동안에만 실행됩니다. 서버가 켜져 있으면 같은 네트워크의 다른 기기에서 파일을 가져갈 수 있으며 전송은 암호화되지 않습니다.\n\nWi-Fi에서 컴퓨터를 검색하면 Ordo는 홈 네트워크의 각 주소에 공유 폴더가 있는지 확인합니다. 검색 중에는 파일을 전송하지 않습니다. 검색 관련 정보는 개발자에게 전송되지 않습니다.\n\nTV에서 재생 기능을 열면 Ordo는 Wi-Fi에서 TV를 검색하며 이 단계에서는 TV에 연결하지 않습니다. TV를 선택하면 해당 TV로 재생 중인 음악 또는 동영상, 커버 이미지 또는 자막, 제목이 전송됩니다. 음악 파일에 아티스트, 앨범 및 트랙 번호 정보가 있으면 함께 전송됩니다. 파일에 제목이 없으면 파일 이름을 제목으로 사용합니다. 다른 파일은 전송되지 않으며, 재생 중에만 선택한 TV로 전송됩니다. 음량을 변경하면 해당 정보도 TV로 전송됩니다. 파일 전송은 홈 네트워크 내에서만 이루어지며 암호화되지 않습니다. 이러한 정보는 개발자에게 전송되지 않습니다.</item>
+        <item>AI 명령은 사용자가 설정할 때까지 비활성화되어 있습니다. 설정하면 Ordo는 Android의 다운로드 서비스를 통해 Hugging Face(Hugging Face, Inc., 미국)에서 언어 모델 Qwen3.5-4B(약 2.6 GB) 또는 메모리가 적은 휴대전화용으로 Ordo가 자체 학습시킨 소형 모델 Qwen3.5-2B(약 1.2 GB)를 한 번 다운로드합니다. Hugging Face는 파일을 제공하기 위해 사용자의 IP 주소를 확인합니다(GDPR 제6조 제1항 (f)호). https://huggingface.co/privacy\n\nOrdo 자체는 지정된 파일, 다운로드 제목 “Ordo KI”, 모바일 데이터 사용 허용 여부 및 기기 내 폴더를 지정합니다. 사용자의 파일 이름, 명령 또는 계정 정보는 추가하지 않습니다. Android 다운로드 서비스는 자체 연결 정보를 추가하며 Ordo는 이를 설정하지 않습니다. 이후 AI는 기기에서만 실행됩니다. 사용자의 명령과 파일 이름은 기기 외부로 전송되지 않습니다. AI 창에서 언제든지 모델을 제거할 수 있습니다.\n\n이미지 편집기의 AI 도구도 같은 방식으로 작동하며 사용자가 이용할 때까지 비활성화되어 있습니다. 각 기능을 처음 사용하고 확인하면 Hugging Face의 Ordo 자체 모델 저장소에서 해당 모델을 한 번 다운로드합니다. 사용자의 이미지는 업로드되지 않으며 모델은 기기에서만 실행됩니다. AI 도구에서 언제든지 모델을 제거할 수 있습니다.\n\n동영상 플레이어의 대사 분리 플러스는 ‘다운로드’를 탭하고 확인할 때까지 비활성화되어 있습니다. 확인하면 Ordo는 GitHub(GitHub, Inc., 미국)에서 소형 음성 모델(약 8 MB)을 한 번 다운로드합니다. GitHub는 파일을 제공하기 위해 사용자의 IP 주소를 확인합니다(GDPR 제6조 제1항 (f)호). https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo는 지정된 파일을 요청합니다. 사용자의 파일 이름, 명령 또는 계정 정보는 추가하지 않습니다. Android는 Android 버전과 휴대전화 모델을 비롯한 일반적인 연결 정보를 추가합니다. GitHub가 요청을 다른 서버로 리디렉션하면 Ordo는 이를 따릅니다. 이때 어느 서버에서 응답하는지는 측정하지 않았습니다. 이후 모델은 기기에서만 실행됩니다.</item>
+        <item>Google Play에서 Ordo를 다운로드하면 Google은 자체 정책에 따라 데이터를 처리합니다. https://policies.google.com/privacy\n\nGoogle은 설치 건수와 Android에서 허용한 비정상 종료 보고서 등 요약된 정보만 개발자에게 제공합니다. 이를 통해 개인을 식별할 수 없습니다.</item>
+        <item>Ordo 웹사이트는 GitHub Pages(GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)에서 호스팅됩니다. 웹사이트에 접속하면 GitHub는 사이트 제공 및 보호를 위해 IP 주소 등의 기술 데이터를 처리합니다. 법적 근거는 GDPR 제6조 제1항 (f)호입니다. GitHub는 미국에서도 데이터를 처리하며 EU-미국 데이터 프라이버시 프레임워크와 표준 계약 조항을 근거로 합니다.\n\n이 사이트는 쿠키를 설정하지 않으며 다른 제공업체의 리소스를 불러오지 않습니다.\n\n자세히 보기: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>개발자에게 이메일을 보내면 답변을 위해 사용자의 이메일 주소와 메시지를 처리합니다(GDPR 제6조 제1항 (f)호). 문의 처리가 완료되면 해당 정보를 삭제합니다. 개발자의 이메일 서비스 제공업체는 스위스의 Proton AG입니다.\n\nOrdo가 예기치 않게 종료되면 다음 실행 시 비정상 종료 보고서를 보낼지 한 번 묻습니다. ‘보내기’를 탭할 때만 보고서가 포함된 상태로 이메일 앱이 열립니다. 보고서에는 앱 버전, 휴대전화 모델, Android 버전, 발생 시각 및 기술적 오류 정보가 포함되며 파일은 포함되지 않습니다. 전송 전에 보고서를 확인할 수 있습니다. 파일 이름이 포함될 수 있는 오류 메시지는 제외되며, 사용자가 전송 여부를 결정하면 Ordo가 보고서를 삭제합니다. 설정에서 이 확인 기능을 끄면 대기 중인 보고서를 삭제하고 새 보고서를 저장하지 않습니다.</item>
+        <item>사용자는 열람권(GDPR 제15조), 정정권(제16조), 삭제권(제17조), 처리 제한권(제18조), 데이터 이동권(제20조) 및 처리에 대한 이의 제기권(제21조)을 갖습니다. 이러한 권리를 행사하려면 개발자에게 이메일을 보내세요.\n\n감독 기관에 진정을 제기할 수도 있습니다(GDPR 제77조). 개발자의 관할 감독 기관은 바덴뷔르템베르크주 개인정보 보호 및 정보 자유 담당관입니다. https://www.baden-wuerttemberg.datenschutz.de\n\nOrdo는 개발자에게 데이터를 전송하지 않으므로 개발자는 앱을 통해 수집된 사용자의 데이터를 보유하지 않습니다.</item>
+        <item>2026년 12월 6일. 앱이 변경되면 이 내용을 업데이트합니다. 독일어 원문이 법적 효력을 갖습니다.</item>
+    </string-array>
+    <string name="onboarding_skip">건너뛰기</string>
+    <string name="onboarding_next">다음</string>
+    <string name="onboarding_start">시작하기</string>
+    <string name="onboarding_allow">액세스 허용</string>
+    <string name="onboarding_page">%1$d/%2$d 페이지</string>
+    <string name="onboarding_welcome_title">Ordo에 오신 것을 환영합니다</string>
+    <string name="onboarding_access_title">파일 액세스</string>
+    <string name="onboarding_access_done">액세스가 허용되었습니다. 준비가 끝났습니다.</string>
+    <string name="tour_welcome_text">파일을 아름답고 깔끔하게 정리하세요.</string>
+    <string name="tour_look_title">원하는 스타일을 선택하세요</string>
+    <string name="tour_look_text">설정에서 언제든 바꿀 수 있습니다.</string>
+    <string name="tour_pictures_title">더 빛나는 사진</string>
+    <string name="tour_pictures_text">한 번 탭해 밝기와 색상을 조절하고 필터를 적용하세요. 원본은 그대로 유지됩니다.</string>
+    <string name="tour_before">변경 전</string>
+    <string name="tour_after">변경 후</string>
+    <string name="tour_music_title">나만의 음악, 나만의 사운드</string>
+    <string name="tour_music_text">이퀄라이저와 가사로 음악을 즐기세요.</string>
+    <string name="tour_command_title">원하는 작업을 말해 보세요</string>
+    <string name="tour_command_text">Ordo가 작업 계획을 먼저 보여 주고, 승인하면 시작합니다.</string>
+    <string name="tour_command_note">메모리가 12 GB인 휴대전화가 필요하며, 2.6 GB를 한 번 다운로드해야 합니다.</string>
+    <string name="tour_vault_title">비공개 파일은 안전하게</string>
+    <string name="tour_vault_text">금고는 파일을 암호화하며 화면 잠금 인증으로만 열 수 있습니다.</string>
+    <string name="tour_access_why">Ordo에서 파일을 표시하고 정리하며 보호하려면 액세스 권한이 필요합니다.</string>
+    <string name="tour_access_private">모든 데이터는 휴대전화에만 남습니다. 계정, 광고, 추적이 없습니다.</string>
+    <string name="tour_access_row">모든 파일 관리 권한 허용</string>
+    <string name="tour_access_switch">Android 설정 화면이 열리면 스위치를 켜고 돌아오세요.</string>
+    <string name="tour_access_dialog">Android에서 한 번만 권한을 요청합니다.</string>
+    <string name="tour_access_denied">액세스 권한이 없으면 Ordo에서 파일을 표시할 수 없습니다. 언제든 허용할 수 있습니다.</string>
+    <string name="tour_ready_title">준비 완료</string>
+    <string name="tour_ready_text">Ordo를 즐겨 보세요.</string>
+    <string name="settings_tour_title">둘러보기</string>
+    <string name="settings_tour_summary">30초 만에 Ordo 둘러보기</string>
+    <string name="settings_group_general">일반</string>
+    <string name="settings_group_files">파일</string>
+    <string name="settings_group_more">더보기</string>
+    <string name="settings_section_appearance">화면 스타일</string>
+    <string name="settings_section_appearance_summary">강조 색상, 다크 모드, 검색창, 애니메이션, 언어</string>
+    <string name="settings_section_ai">AI 도우미</string>
+    <string name="settings_section_ai_summary">속도 및 온디바이스 언어 모델</string>
+    <string name="settings_section_files">파일 및 보기</string>
+    <string name="settings_section_files_summary">시작 화면, 파일 이름, 압축 파일, APK</string>
+    <string name="settings_section_storage">저장소 및 폴더</string>
+    <string name="settings_section_storage_summary">저장소 목록, 기본 폴더, 즐겨찾기</string>
+    <string name="settings_section_trash_summary">삭제한 파일을 일정 기간 보관합니다</string>
+    <string name="settings_link_ftp_server_summary">Wi-Fi로 파일 공유</string>
+    <string name="settings_link_legal_summary">개인정보 처리방침 및 라이선스</string>
+    <string name="settings_about_summary">버전 %1$s</string>
+    <string name="settings_wallpaper_colors_title">배경화면 색상</string>
+    <string name="settings_wallpaper_colors_summary">Ordo의 색상 대신 배경화면의 색상을 사용합니다</string>
+    <string name="settings_accent_title">강조 색상</string>
+    <string-array name="settings_accent_entries">
+        <item>오로라</item>
+        <item>하늘색</item>
+        <item>파란색</item>
+        <item>보라색</item>
+        <item>자홍색</item>
+        <item>분홍색</item>
+        <item>루비색</item>
+        <item>주황색</item>
+        <item>호박색</item>
+        <item>라임색</item>
+        <item>민트색</item>
+        <item>청록색</item>
+    </string-array>
+    <string name="settings_accent_custom_title">맞춤 색상</string>
+    <string name="settings_accent_custom_summary">원하는 색상을 강조 색상으로 선택합니다</string>
+    <string name="settings_accent_custom_note">Ordo가 글자를 읽기 쉽도록 밝기를 조절합니다.</string>
+    <string name="settings_accent_custom_hex">16진수 색상 코드</string>
+    <string name="settings_accent_custom_hex_helper">6자리, 예: #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">6자리를 입력하세요(0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">색상 적용</string>
+    <string name="settings_accent_custom_swatch">%1$s, 색상 조합 %2$d/%3$d</string>
+    <string name="settings_accent_custom_source">Combo\u00A0Studio의 색상 조합</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>빨간색</item>
+        <item>주황색</item>
+        <item>노란색</item>
+        <item>라임색</item>
+        <item>초록색</item>
+        <item>청록색</item>
+        <item>시안색</item>
+        <item>파란색</item>
+        <item>남색</item>
+        <item>보라색</item>
+        <item>자홍색</item>
+        <item>분홍색</item>
+    </string-array>
+    <string name="settings_design_title">디자인</string>
+    <string-array name="settings_design_entries">
+        <item>새 디자인 – 다채롭고 보기 쉬움</item>
+        <item>클래식 – 차분하고 깔끔함</item>
+    </string-array>
+    <string name="settings_home_header_position_title">홈 화면 검색창</string>
+    <string name="settings_home_customize_summary">섹션 순서 변경, 표시 또는 숨기기</string>
+    <string name="settings_home_tiles_title">홈 화면 타일</string>
+    <string name="settings_home_tiles_summary">%2$d개 중 %1$d개 표시</string>
+    <string name="settings_home_tiles_keep_one">홈 화면에 타일을 하나 이상 남겨야 합니다</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>상단</item>
+        <item>하단 – 엄지손가락이 닿는 위치</item>
+    </string-array>
+    <string name="settings_motion_title">애니메이션</string>
+    <string-array name="settings_motion_entries">
+        <item>전체 – 모든 효과</item>
+        <item>간소화 – 전환 효과만</item>
+        <item>끄기</item>
+    </string-array>
+    <string name="settings_ai_speed_title">속도</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>터보 – 가장 빠름, 준비 상태를 오래 유지</item>
+        <item>균형</item>
+        <item>저속 – 느리지만 발열 감소</item>
+    </string-array>
+    <string name="settings_ai_model_title">온디바이스 언어 모델</string>
+    <string name="settings_ai_model_ready">준비 완료 · 기기에 %1$s 저장됨</string>
+    <string name="settings_ai_model_missing">설정이 필요합니다. 탭하여 설정하세요</string>
+    <string name="settings_ai_model_downloading">다운로드 중 … %1$d %%</string>
+    <string name="settings_ai_model_verifying">다운로드 확인 중 …</string>
+    <string name="settings_ai_model_failed">설정이 중단되었습니다. 탭하여 다시 시도하세요</string>
+    <string name="settings_ai_privacy_summary">Ordo는 이 기기에서 명령을 처리합니다. 외부로 전송하지 않습니다.</string>
+    <string name="settings_section_launcher_icons">내장 앱</string>
+    <string name="settings_section_launcher_icons_summary">내장 앱의 개별 아이콘 및 아이콘 색상</string>
+    <string name="launcher_icons_info">Ordo는 아이콘을 자동으로 활성화하지 않습니다.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">플레이어 및 라이브러리</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">앱 목록의 전용 아이콘에서 음악 라이브러리로 바로 이동</string>
+    <string name="launcher_video_summary">앱 목록의 전용 아이콘에서 모든 동영상으로 바로 이동</string>
+    <string name="launcher_images_summary">앱 목록의 전용 아이콘에서 사진과 편집기로 바로 이동</string>
+    <string name="launcher_coming_soon">앱이 준비되는 대로 출시됩니다</string>
+    <string name="launcher_soon_title">출시 예정</string>
+    <string name="launcher_icon_enabled_message">“%1$s” 아이콘을 켰습니다. 런처에 아이콘이 표시되기까지 잠시 걸릴 수 있습니다.</string>
+    <string name="launcher_icon_disabled_message">“%1$s” 아이콘을 껐습니다. 런처가 새로고침되면 아이콘이 사라집니다.</string>
+    <string name="launcher_icon_failed">아이콘을 변경하지 못했습니다.</string>
+    <string name="launcher_colors_title">아이콘 색상</string>
+    <string name="launcher_color_description">아이콘 색상 %1$s</string>
+    <string name="launcher_color_off_summary">아이콘을 켜면 적용됩니다</string>
+    <string name="launcher_color_pending_summary">Ordo를 나가면 적용됩니다</string>
+    <string name="launcher_color_changed_message">“%1$s”의 아이콘 색상이 %2$s(으)로 변경되었습니다. 홈 화면에 반영되기까지 잠시 걸릴 수 있으며, 일부 홈 화면에서는 아이콘을 다시 배치해야 합니다.</string>
+    <string name="launcher_color_saved_message">저장했습니다. “%1$s” 아이콘을 켜면 %2$s 색상이 적용됩니다.</string>
+    <string name="launcher_color_blue">파란색</string>
+    <string name="launcher_color_teal">청록색</string>
+    <string name="launcher_color_green">초록색</string>
+    <string name="launcher_color_amber">호박색</string>
+    <string name="launcher_color_red">빨간색</string>
+    <string name="launcher_color_pink">분홍색</string>
+    <string name="launcher_color_violet">보라색</string>
+    <string name="launcher_color_graphite">짙은 회색</string>
+    <string name="launcher_music_start_title">음악</string>
+    <string name="music_tab_songs">곡</string>
+    <string name="music_tab_albums">앨범</string>
+    <string name="music_tab_artists">아티스트</string>
+    <string name="music_tab_folders">폴더</string>
+    <string name="music_shuffle_all">전체 셔플 (%1$d)</string>
+    <string name="music_shuffle">셔플</string>
+    <string name="music_unknown_album">알 수 없는 앨범</string>
+    <string name="music_search_hint">음악 검색</string>
+    <string name="music_empty">아직 음악이 없습니다. Music 또는 Download 등의 폴더에 음악을 넣으면 여기에 표시됩니다.</string>
+    <string name="music_no_results">“%1$s” 검색 결과가 없습니다</string>
+    <string name="music_access_message">Ordo에서 음악을 찾을 수 있도록 저장소 접근을 허용하세요.</string>
+    <string name="music_play_next">다음에 재생</string>
+    <string name="music_add_to_queue">재생 대기열에 추가</string>
+    <string name="music_show_file">폴더에서 보기</string>
+    <string name="music_more_options">%1$s 추가 옵션</string>
+    <string name="music_has_lyrics">가사 있음</string>
+    <string name="music_added_next">다음에 재생됩니다</string>
+    <string name="music_added_to_queue">재생 대기열에 추가했습니다</string>
+    <string name="music_nav_library">라이브러리</string>
+    <string name="music_nav_recent">최근 재생</string>
+    <string name="music_nav_most">자주 재생한 곡</string>
+    <string name="music_nav_files">파일 관리자로 이동</string>
+    <string name="music_history_empty">아직 재생 기록이 없습니다. 음악을 재생하면 여기에 표시됩니다.</string>
+    <string name="music_edit_tags">정보 편집</string>
+    <string name="music_edit_tags_all">전체 편집</string>
+    <string name="music_tag_change_cover">앨범 커버 변경</string>
+    <string name="music_tag_remove_cover">제거</string>
+    <string name="music_tag_edit_copy">사본 편집</string>
+    <string name="music_tag_save">저장</string>
+    <string name="music_tag_title">제목</string>
+    <string name="music_tag_artist">아티스트</string>
+    <string name="music_tag_album">앨범</string>
+    <string name="music_tag_album_artist">앨범 아티스트</string>
+    <string name="music_tag_track">트랙</string>
+    <string name="music_tag_track_total">/</string>
+    <string name="music_tag_disc">디스크</string>
+    <string name="music_tag_year">연도</string>
+    <string name="music_tag_genre">장르</string>
+    <string name="music_tag_lyrics">가사</string>
+    <string name="music_tag_several">여러 값</string>
+    <string name="music_tag_error_year">네 자리 숫자(예: 2026)</string>
+    <string name="music_tag_error_number">1~999 사이의 숫자</string>
+    <string name="music_tag_error_track">전체 트랙 수를 초과합니다</string>
+    <string name="music_tag_readonly_format">Ordo는 아직 %1$s 파일의 정보 편집을 지원하지 않아 여기서는 볼 수만 있습니다. MP3, FLAC, Ogg Vorbis 및 M4A는 편집할 수 있습니다.</string>
+    <string name="music_tag_readonly_storage">현재 위치에서 이 파일을 변경할 권한이 없습니다(예: 접근 권한이 없는 SD 카드 또는 보호된 폴더). Music 폴더에 사본을 만들어 편집할 수 있습니다.</string>
+    <string name="music_tag_readonly_android">음악 정보를 편집하려면 Android 8 이상이 필요합니다.</string>
+    <string name="music_tag_preview_title">변경 사항을 저장하시겠습니까?</string>
+    <string name="music_tag_preview_files">파일 %1$d개</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">비어 있음</string>
+    <string name="music_tag_preview_cover_new">앨범 커버: 새 이미지</string>
+    <string name="music_tag_preview_cover_removed">앨범 커버: 제거됨</string>
+    <string name="music_tag_nothing_changed">변경 사항이 없습니다.</string>
+    <string name="music_tag_saving">저장 중…</string>
+    <string name="music_tag_saved">정보를 저장했습니다</string>
+    <string name="music_tag_undo">실행 취소</string>
+    <string name="music_tag_undone">이전 정보로 복원했습니다</string>
+    <string name="music_tag_failed">저장하지 못했습니다. 파일은 변경되지 않았습니다: %1$s</string>
+    <string name="music_tag_restore_error">백업을 복원하지 못했습니다</string>
+    <string name="music_tag_cover_too_large">이미지가 10 MB보다 큽니다. 더 작은 이미지를 선택하세요.</string>
+    <string name="music_tag_read_failed">Ordo에서 파일 정보를 읽지 못했습니다.</string>
+    <string name="music_nav_favorites">즐겨찾기</string>
+    <string name="music_nav_playlists">재생목록</string>
+    <string name="music_favorite_add">즐겨찾기에 추가</string>
+    <string name="music_favorite_remove">즐겨찾기에서 제거</string>
+    <string name="music_favorite_added">즐겨찾기에 추가했습니다</string>
+    <string name="music_favorite_removed">즐겨찾기에서 제거했습니다</string>
+    <string name="music_playlist_add">재생목록에 추가…</string>
+    <string name="music_playlist_new">새 재생목록</string>
+    <string name="music_playlist_name">이름</string>
+    <string name="music_playlist_added">“%1$s”에 추가했습니다</string>
+    <string name="music_playlist_remove">재생목록에서 제거</string>
+    <string name="music_playlist_delete">재생목록 삭제</string>
+    <string name="music_playlist_delete_confirm">“%1$s”을(를) 삭제하시겠습니까? 음악 파일은 그대로 유지됩니다.</string>
+    <string name="music_playlist_failed">재생목록을 저장하지 못했습니다.</string>
+    <string name="music_playlists_empty">아직 재생목록이 없습니다. 곡의 ⋮ 메뉴를 사용하거나 곡을 길게 눌러 여러 곡을 선택한 후 재생목록을 만드세요.</string>
+    <string name="music_favorites_empty">아직 즐겨찾기가 없습니다. 플레이어의 하트를 누르거나 곡의 ⋮ 메뉴를 사용하세요.</string>
+    <string name="music_selection_close">선택 종료</string>
+    <string name="music_now_playing">재생 중: %1$s, %2$s. 플레이어를 엽니다</string>
+    <string name="music_mini_player_close">재생 중지</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">라이브러리</string>
+    <string name="settings_music_extra_folders_title">추가 음악 폴더</string>
+    <string name="settings_music_extra_folders_none">추가 폴더 없음</string>
+    <string name="settings_music_extra_folders_add">폴더 추가</string>
+    <string name="settings_music_extra_folders_remove">제거</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s 제거</string>
+    <string name="settings_music_extra_folders_local_only">이 기기 또는 연결된 저장 장치의 폴더를 선택하세요</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Ordo와 동일</string>
+    <string name="settings_app_accent_title">색상</string>
+    <string name="settings_music_cover_colors_title">앨범 커버 색상</string>
+    <string name="settings_music_cover_colors_on">플레이어와 미니 플레이어에 재생 중인 곡의 앨범 커버 색상을 적용합니다</string>
+    <string name="settings_music_cover_colors_off">플레이어에 아래에서 선택한 강조 색상을 적용합니다</string>
+    <string name="settings_music_preview_cover">재생 중인 곡의 앨범 커버 색상을 적용한 미니 플레이어</string>
+    <string name="settings_music_preview_accent">선택한 강조 색상을 적용한 미니 플레이어</string>
+    <string name="settings_music_icon_colors_title">Ordo Music 아이콘 색상</string>
+    <string name="settings_music_icon_colors_summary">홈 화면의 Ordo Music 전용 아이콘 색상</string>
+    <string name="settings_music_effects_title">시각 효과</string>
+    <string-array name="settings_music_effects_entries">
+        <item>최대 (배터리 사용량 약간 증가)</item>
+        <item>균형</item>
+        <item>절약 (배터리 사용량 감소)</item>
+    </string-array>
+    <string name="settings_rate_title">Ordo 평가하기</string>
+    <string name="settings_rate_summary">Google Play에서 평가하면 더 많은 사람이 Ordo를 찾을 수 있습니다</string>
+    <string name="settings_share_title">Ordo 공유</string>
+    <string name="settings_share_summary">친구에게 링크 보내기</string>
+    <string name="settings_share_text">광고와 추적 기능이 없는 무료 파일 관리자 Ordo를 사용하고 있습니다: %1$s</string>
+    <string name="settings_feedback_title">의견 보내기 또는 버그 신고</string>
+    <string name="settings_feedback_summary">GitHub에 공개되며 앱 버전과 기기 종류만 포함됩니다</string>
+    <string name="settings_feedback_body">어떤 일이 있었나요? 어떤 점을 개선하면 좋을까요?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Ordo가 마음에 드시나요? 평가를 남기면 더 많은 사람이 Ordo를 찾을 수 있습니다.</string>
+    <string name="rate_hint_action">평가하기</string>
+    <string name="settings_search_hint">설정 검색</string>
+    <string name="settings_search_empty">검색 결과 없음</string>
+    <string name="launcher_navigation_title">사이드 메뉴</string>
+    <string name="launcher_navigation_summary">사이드 메뉴에 표시할 내장 앱</string>
+    <string name="launcher_navigation_none">없음</string>
+    <string name="navigation_images_subtitle">갤러리 및 편집기</string>
+    <string name="settings_offer_crash_reports_title">오류 보고 안내</string>
+    <string name="settings_offer_crash_reports_summary">Ordo가 예기치 않게 종료되면 오류 보고서를 이메일로 보낼지 한 번 묻습니다. 직접 보내기를 눌러야 전송됩니다.</string>
+    <string name="crash_report_title">Ordo가 예기치 않게 종료되었습니다</string>
+    <string name="crash_report_message">오류 보고서를 보내시겠습니까? 앱 버전, 휴대전화 모델, Android 버전 및 오류 세부 정보가 포함되며 파일은 포함되지 않습니다. 내용을 먼저 확인할 수 있으며 이메일로 전송됩니다.</string>
+    <string name="crash_report_show">보고서 보기</string>
+    <string name="crash_report_send">보내기</string>
+    <string name="crash_report_not_now">나중에</string>
+    <string name="crash_report_never">다시 묻지 않기</string>
+    <string name="crash_report_subject">Ordo 오류 보고서</string>
+    <string name="settings_open_in_other_apps_title">다른 앱으로 열기</string>
+    <string name="settings_open_in_other_apps_hint">선택한 유형의 파일을 누르면 Android에서 지정한 앱으로 열립니다. 나머지 파일은 Ordo에서 직접 엽니다. 파일 메뉴의 “다른 앱으로 열기”에서는 항상 두 가지 방법을 선택할 수 있습니다.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>이미지</item>
+        <item>음악</item>
+        <item>동영상</item>
+        <item>PDF</item>
+        <item>텍스트 파일</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">모든 파일을 Ordo에서 열기</string>
+    <string name="settings_open_in_other_apps_some">다른 앱으로 열기: %1$s</string>
+    <string name="playlist_reorder">재생목록 순서 변경</string>
+    <string name="playlist_saved">재생목록을 저장했습니다</string>
+    <string name="playlist_deleted">재생목록을 삭제했습니다</string>
+    <string name="playlist_removed">재생목록에서 제거했습니다</string>
+    <string name="playlist_delete_confirm">“%1$s”을(를) 삭제하시겠습니까? 파일은 그대로 유지됩니다.</string>
+    <string name="playlist_empty">아직 재생목록이 없습니다.</string>
+    <string name="video_play_as_music">음악으로 재생</string>
+    <string name="video_add_to_music_playlist">음악 재생목록에 추가…</string>
+    <string name="video_no_audio">“%1$s”에 오디오 트랙이 없습니다.</string>
+    <string name="too_many_files">한 번에 처리할 파일이 너무 많습니다. 선택한 파일 수를 줄이세요.</string>
+    <string name="file_open_unavailable">이 파일은 더 이상 사용할 수 없습니다</string>
+    <string name="file_list_pick_private">Ordo의 비공개 파일은 다른 앱과 공유할 수 없습니다</string>
+    <string name="file_list_folder_gone">이 폴더는 더 이상 존재하지 않습니다</string>
+    <string name="file_job_write_notification_title">쓰는 중</string>
+    <string name="file_job_cannot_replace_type_message">파일과 폴더는 서로 대체할 수 없습니다.</string>
+    <string name="file_job_read_error_message_format">“%1$s”을(를) 읽을 수 없습니다.\n%2$s</string>
+    <string name="file_job_write_changed_title">파일 변경됨</string>
+    <string name="file_job_write_changed_message_format">파일을 연 후 다른 앱에서 “%1$s”을(를) 변경하거나 삭제했습니다. 편집한 버전으로 덮어쓰시겠습니까?</string>
+    <string name="file_share_from_background_title_format">“%1$s” 공유 준비 완료</string>
+    <string name="file_share_from_background_text">탭하여 공유</string>
+    <string name="file_list_action_create_link">링크</string>
+    <string name="file_create_link_title">새 링크</string>
+    <string name="file_list_title_link_target">링크 대상</string>
+    <string name="link_target_not_allowed">이 위치를 링크 대상으로 지정할 수 없습니다.</string>
+    <string name="link_missing_title">대상을 찾을 수 없음</string>
+    <string name="link_missing_message">링크 대상 폴더 또는 파일이 없습니다. 이동되었거나 이름이 바뀌었거나 삭제되었을 수 있습니다.</string>
+    <string name="link_unreachable_title">서버에 연결할 수 없음</string>
+    <string name="link_unreachable_message">링크 대상 서버가 응답하지 않습니다. 나중에 다시 시도하거나 새 대상을 선택하세요.</string>
+    <string name="link_broken_title">링크를 열 수 없음</string>
+    <string name="link_broken_message">링크가 손상되었거나 Ordo에서 링크로 열 수 없는 위치를 가리킵니다.</string>
+    <string name="link_choose_target">새 대상 선택</string>
+    <string name="link_confirm_title">이 파일을 여시겠습니까?</string>
+    <string name="link_confirm_message_format">이 링크는 다른 앱이나 설치 프로그램에서 열리는 파일을 가리킵니다.\n\n파일: %1$s\n위치: %2$s</string>
+    <string name="file_list_empty_hidden_only">숨겨진 항목만 있음</string>
+    <string name="file_list_action_size_small">작게</string>
+    <string name="file_list_action_size_medium">보통</string>
+    <string name="file_list_action_size_large">크게</string>
+    <string name="file_list_action_hide_from_view">목록에서 숨기기</string>
+    <string name="file_list_action_unhide_from_view">목록에 다시 표시</string>
+    <string name="file_list_hide_from_view_limit_message">숨김 목록이 가득 찼습니다(5,000개). 숨긴 항목이 없습니다.</string>
+    <string name="colour_world_title">색상의 세계</string>
+    <string name="colour_world_ordo">Ordo 색상</string>
+    <string name="colour_world_number">번호 %1$s</string>
+    <string name="colour_world_text">100만 가지 색상 중 하나입니다. 모든 색상에서 흰색 글자를 선명하게 읽을 수 있습니다.</string>
+    <string name="colour_world_shuffle">무작위 선택</string>
+    <string name="colour_world_back">이전 색상</string>
+    <string name="colour_world_apply">적용</string>
+    <string name="colour_world_enter">번호 입력</string>
+    <string name="colour_world_enter_hint">1~1,000,000, Combo Studio와 동일</string>
+    <string name="colour_world_number_description">색상의 세계 %1$s, 탭하여 번호 입력</string>
+    <string name="file_list_view_title">보기</string>
+    <string name="file_list_sort_title">정렬 기준</string>
+    <string name="file_list_sort_chip_format">정렬: %1$s</string>
+    <string name="file_list_view_chip_format">보기: %1$s</string>
+    <string name="file_list_error_title">이 폴더를 표시할 수 없습니다</string>
+    <string name="file_list_empty_title">새로운 것을 위한 공간</string>
+    <string name="file_list_empty_text">여기에 파일이나 폴더를 만들거나 파일을 옮겨 보세요.</string>
+    <string name="file_list_empty_create">파일 또는 폴더 만들기</string>
+    <string name="file_properties_media_address_show">주소 표시</string>
+    <string name="file_properties_media_address_hint">기기의 주소 검색 서비스(일반적으로 Google)를 사용합니다. 탭할 때만 좌표가 전송됩니다.</string>
+    <string name="file_properties_media_address_loading">주소 검색 중…</string>
+    <string name="file_properties_media_address_failed">현재 주소를 찾을 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
+    <string name="file_properties_media_address_unavailable">이 기기에는 주소 검색 서비스가 없습니다.</string>
+    <string name="storage_remove_title_format">“%1$s”을(를) 제거하시겠습니까?</string>
+    <string name="storage_remove_server_message">Ordo에 저장된 서버 주소와 로그인 정보가 제거됩니다. 서버의 데이터는 삭제되지 않습니다.</string>
+    <string name="storage_remove_folder_message">Ordo에 등록된 이 폴더의 정보가 제거됩니다. 폴더와 파일은 원래 위치에 그대로 남습니다.</string>
+    <string name="storage_removed_format">“%1$s” 제거됨</string>
+    <string name="storage_add_document_tree_permission_failed">이 폴더의 접근 권한을 저장할 수 없습니다.</string>
+    <string name="extract_open_with_title">압축 풀기</string>
+    <string name="extract_open_with_error">이 압축 파일을 읽을 수 없습니다</string>
+    <string name="extract_open_with_copying">압축 파일 복사 중</string>
+    <string name="extract_open_with_no_space">압축을 풀 저장 공간이 부족합니다</string>
+    <string name="text_editor_external_refused">Ordo에서는 공유 저장소의 파일이나 다른 앱에서 공유한 콘텐츠만 열 수 있습니다.</string>
+    <string name="music_tag_discard">저장하지 않은 곡 정보 변경 사항을 버리시겠습니까?</string>
+    <string name="music_tag_changed">곡 파일이 변경되었습니다. 변경한 내용을 복사한 후 곡을 다시 열고 시도하세요.</string>
+    <string name="text_editor_lossy_save_message">선택한 인코딩으로 저장할 수 없는 문자가 있습니다. 저장하면 해당 문자가 다른 문자로 바뀌어 파일이 손상될 수 있습니다.</string>
+    <string name="text_editor_encode_failed">이 인코딩으로 텍스트를 저장할 수 없습니다. 다른 인코딩을 선택하고 다시 저장하세요.</string>
+    <string name="text_editor_save_anyway">그래도 저장</string>
+    <string name="settings_show_home_on_start_title">시작 시 홈 화면 표시</string>
+    <string name="home_title">홈</string>
+    <string name="home_recent">최근 파일</string>
+    <string name="documents_root_summary">즐겨찾기</string>
+    <string name="documents_recent_summary">최근 Ordo에서 사용한 항목</string>
+    <string name="home_recent_empty">최근 파일 없음</string>
+    <string name="home_recent_file_actions">%1$s 파일 작업</string>
+    <string name="file_action_show_in_folder">폴더에서 보기</string>
+    <string name="home_recent_move">이동</string>
+    <string name="home_categories">카테고리</string>
+    <string name="home_storage">저장소</string>
+    <string name="home_quick_access">빠른 액세스</string>
+    <string name="home_quick_access_actions">%1$s 빠른 액세스 작업</string>
+    <string name="home_quick_access_remove">빠른 액세스에서 제거</string>
+    <string name="home_quick_access_removed">빠른 액세스에서 %1$s 항목을 제거했습니다. 폴더와 파일은 그대로 유지됩니다.</string>
+    <string name="home_permission_message">파일, 카테고리, 저장소 사용량을 보려면 저장소 접근을 허용하세요.</string>
+    <string name="home_permission_action">액세스 허용</string>
+    <string name="home_category_images">이미지</string>
+    <string name="home_screenshots">스크린샷</string>
+    <string name="gallery_today">오늘</string>
+    <string name="gallery_yesterday">어제</string>
+    <string name="gallery_timeline">타임라인</string>
+    <string name="gallery_albums">앨범</string>
+    <string name="gallery_memories">추억</string>
+    <string name="gallery_search_hint">이름 또는 날짜</string>
+    <string name="gallery_no_results">일치하는 사진 없음</string>
+    <string name="gallery_show_as_list">목록으로 보기</string>
+    <string name="gallery_empty">아직 사진이 없습니다.</string>
+    <string name="gallery_permission_message">사진을 보려면 저장소 접근을 허용하세요.</string>
+    <string name="gallery_load_error">사진을 불러오지 못했습니다.</string>
+    <string name="gallery_selected">선택됨</string>
+    <string name="gallery_thumbnail_unavailable">미리보기 없음</string>
+    <string name="home_category_videos">동영상</string>
+    <string name="home_category_audio">오디오</string>
+    <string name="home_category_documents">문서</string>
+    <string name="home_category_downloads">다운로드</string>
+    <string name="home_category_apks">APK</string>
+    <string name="home_category_archives">압축 파일</string>
+    <string name="home_storage_free">%1$s 남음</string>
+    <string name="home_storage_other">기타</string>
+    <string name="home_storage_used">%1$s 사용 중</string>
+    <string name="home_storage_of">전체 %1$s · %2$s</string>
+    <string name="home_storage_summary">전체 %2$s 중 %1$s 사용 중</string>
+    <string name="navigation_vault">금고</string>
+    <string name="vault_title">금고</string>
+    <string name="vault_locked_title">금고가 잠겨 있습니다.</string>
+    <string name="vault_locked_message">파일을 보려면 지문 또는 화면 잠금으로 금고의 잠금을 해제하세요.</string>
+    <string name="vault_unlock_action">금고 잠금 해제</string>
+    <string name="vault_lock_action">금고 잠그기</string>
+    <string name="vault_prompt_title">금고 잠금 해제</string>
+    <string name="vault_no_screen_lock_title">화면 잠금을 먼저 설정하세요.</string>
+    <string name="vault_no_screen_lock_message">금고는 화면 잠금으로 파일을 보호합니다. 사용하려면 PIN, 패턴 또는 지문을 설정하세요.</string>
+    <string name="vault_open_settings_action">보안 설정 열기</string>
+    <string name="vault_empty">금고에 아직 파일이 없습니다.\n파일을 보호하려면 선택한 후 “금고로 이동”을 누르세요.</string>
+    <string name="vault_notice">금고의 파일은 이 기기에만 저장됩니다. Ordo를 제거하거나 앱 데이터를 삭제하기 전에 파일을 복원하세요. 복원하지 않으면 파일이 손실됩니다.</string>
+    <string name="vault_item_description_format">추가 날짜 %1$s · %2$s\n원래 위치: %3$s</string>
+    <string name="vault_recovered_file_name">복구된 파일</string>
+    <string name="vault_item_recovered_description_format">추가 날짜 %1$s · %2$s\n이름과 원래 폴더 정보가 없습니다. 복원하면 Download 폴더에 저장됩니다.</string>
+    <string name="vault_damaged_file_name">손상된 파일</string>
+    <string name="vault_item_damaged_description_format">추가 날짜 %1$s · %2$s\n복원할 수 없으며 삭제만 가능합니다.</string>
+    <string name="vault_restore_damaged_skipped">나머지 파일을 복원하고 있습니다. 손상된 파일은 금고에 남습니다.</string>
+    <string name="vault_pdf_android7_unsupported">이 Android 버전에서는 금고의 PDF를 열 수 없습니다.</string>
+    <string name="vault_move_action">금고로 이동</string>
+    <string name="vault_move_title">금고로 이동할까요?</string>
+    <string name="vault_move_confirm_action">이동</string>
+    <string name="vault_error_message">금고를 열지 못했습니다. 기기를 다시 시작한 후 재시도하세요.</string>
+    <string name="vault_key_lost_message">재설치 또는 기기의 보안 저장소 초기화 등으로 금고의 암호화 키가 손실되었습니다. 금고의 파일을 더 이상 열 수 없습니다. 백업에 저장된 파일은 백업에서 복원할 수 있습니다.</string>
+    <string name="file_job_vault_move_notification_title">금고로 이동 중</string>
+    <string name="file_job_vault_restore_notification_title">금고에서 복원 중</string>
+    <string name="file_job_vault_error_title">금고로 이동 중 오류</string>
+    <string name="file_job_vault_error_message_format">“%1$s” 처리 중 오류가 발생했습니다.\n%2$s</string>
+    <string name="home_vault_summary_short">암호화됨</string>
+    <string name="home_cloud">클라우드</string>
+    <string name="home_cloud_summary_short">앱 열기</string>
+    <string name="home_cloud_title">클라우드 앱</string>
+    <string name="home_cloud_note">Ordo는 앱을 열기만 합니다. 클라우드의\u00A0파일에는 접근할 수 없습니다.</string>
+    <string name="home_cloud_empty">이 기기에서 클라우드 앱을 찾지 못했습니다. Ordo가 인식하는 앱은 Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive, Box입니다. 이 중 하나를 설치하면 여기에\u00A0표시됩니다.</string>
+    <string name="home_vault_summary">화면 잠금으로 보호됨</string>
+    <string name="navigation_backup">백업</string>
+    <string name="backup_title">백업</string>
+    <string name="home_backup_summary">USB 드라이브 또는 클라우드에 백업</string>
+    <string name="backup_target_title">어디에 저장할까요?</string>
+    <string name="backup_target_usb">USB 드라이브</string>
+    <string name="backup_target_usb_waiting">USB 드라이브를 연결하세요. 여기에 자동으로 표시됩니다.</string>
+    <string name="backup_target_usb_connected_format">연결됨 · %1$s 남음</string>
+    <string name="backup_target_usb_connected">연결되었습니다. 다음 단계에서 선택하세요.</string>
+    <string name="backup_target_sd">SD 카드</string>
+    <string name="backup_target_sd_summary_format">기기에 삽입됨 · %1$s 남음. 휴대전화와 따로 보관할 수 있는 USB 드라이브가 더 안전합니다.</string>
+    <string name="backup_target_other">Google Drive 또는 다른 위치</string>
+    <string name="backup_target_other_summary">다음 단계에서 저장 위치를 선택하세요.</string>
+    <string name="backup_target_usb_missing_error">USB 드라이브를 찾지 못했습니다. 드라이브를 연결하거나 다른 위치를 선택하세요.</string>
+    <string name="backup_content_title">무엇을 백업할까요?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">폴더 추가</string>
+    <string name="backup_remove_folder_format">목록에서 %1$s 제외</string>
+    <string name="backup_folder_removed">폴더를 목록에서 제외했습니다. 파일은 그대로 유지됩니다.</string>
+    <string name="backup_folder_unavailable">사용할 수 없음</string>
+    <string name="backup_folder_unavailable_error">선택한 폴더를 사용할 수 없습니다. 저장소를 다시 연결하거나 선택을 해제하세요.</string>
+    <string name="backup_folder_removed_undo">실행 취소</string>
+    <string name="backup_add_folder_error">이 폴더는 백업할 수 없습니다. 기기의 폴더를 선택하세요.</string>
+    <string name="backup_content_empty_error">폴더를 하나 이상 선택하세요.</string>
+    <string name="backup_protection_title">보호</string>
+    <string name="backup_encrypt">비밀번호로 암호화</string>
+    <string name="backup_encrypt_summary">본인만 백업을 열 수 있습니다</string>
+    <string name="backup_encrypt_vault_summary">금고를 백업하려면 필요합니다. 금고 자체의 암호화는 이 기기에만 적용됩니다. 백업에서는 이 비밀번호로만 금고를 보호합니다.</string>
+    <string name="backup_password_hint">비밀번호</string>
+    <string name="backup_password_repeat_hint">비밀번호 확인</string>
+    <string name="backup_password_short_error">비밀번호는 8자 이상이어야 합니다.</string>
+    <string name="backup_password_short_vault_error">금고를 포함하면 비밀번호는 12자 이상이어야 합니다. 이렇게 하면 비밀번호를 추측하기 훨씬 어려워집니다.</string>
+    <string name="backup_password_mismatch_error">비밀번호가 일치하지 않습니다.</string>
+    <string name="backup_password_notice">비밀번호를 꼭 기억하세요. 비밀번호 없이는 본인을 포함해 누구도 백업을 열 수 없습니다. 파일 이름은 그대로 볼 수 있습니다.</string>
+    <string name="backup_start_action">지금 백업</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">백업을 위해 금고 잠금 해제</string>
+    <string name="backup_notification_title">백업 진행 중</string>
+    <string name="backup_running_title">백업 중 …</string>
+    <string name="backup_counting">파일 수 확인 중 …</string>
+    <string name="backup_running_notice">Ordo 화면을 벗어나도 백업은 계속됩니다. 백업이 끝난 후에 USB 드라이브를 분리하세요.</string>
+    <string name="backup_cancel_action">백업 취소</string>
+    <string name="backup_done_toast">백업 완료</string>
+    <string name="backup_done_restore_hint">필요할 때 언제든 이 화면에서 백업을 복원할 수 있습니다.</string>
+    <string name="backup_done_action">완료</string>
+    <string name="backup_failed_title">백업 미완료</string>
+    <string name="backup_failed_empty">선택한 폴더에 파일이 없습니다.</string>
+    <string name="backup_failed_large">백업 크기가 4 GB를 초과합니다. 많은 USB 드라이브에서 이 크기의 파일을 저장할 수 없습니다. 폴더 수를 줄이거나 다른 저장 위치를 선택하세요.</string>
+    <string name="backup_failed_name_taken">같은 이름의 백업 또는 다른 파일이 이미 있습니다. 새 파일 이름을 지정하세요.</string>
+    <string name="backup_failed_message">USB 드라이브가 연결되어 있고 여유 공간이 충분한지 확인한 후 다시 시도하세요.</string>
+    <string name="backup_failed_space_format">저장 공간이 부족합니다. 백업에 %1$s가 필요하지만 여유 공간은 %2$s뿐입니다. 폴더 수를 줄이거나 다른 저장 위치를 선택하세요.</string>
+    <string name="backup_failed_read_format">“%1$s” 파일을 끝까지 읽지 못해 백업이 중단되었습니다. 파일을 확인하거나 해당 폴더를 제외한 후 다시 시도하세요.</string>
+    <string name="backup_failed_target_gone">백업 파일이 없거나 비어 있거나 변경되었습니다. 저장 위치를 확인하고 다시 시도하세요.</string>
+    <string name="backup_retry_action">다시 시도</string>
+    <string name="file_job_timeout_title">작업 중단</string>
+    <string name="file_job_timeout_message">Android가 백그라운드에서 6시간 동안 실행된 작업을 중단했습니다. 작업을 다시 시작하고 진행 중에는 Ordo를 열어 두세요.</string>
+    <string name="restore_section_title">백업 복원</string>
+    <string name="restore_choose_title">백업 ZIP 선택</string>
+    <string name="restore_choose_summary">Ordo가 파일을 저장하기 전에 백업을 검사하고 복원 내용을 보여 줍니다</string>
+    <string name="restore_checking_title">백업 검사 중 …</string>
+    <string name="restore_checking_message">파일을 저장하기 전에 모든 파일을 검사하고 있습니다.</string>
+    <string name="restore_password_title">비밀번호 필요</string>
+    <string name="restore_password_message">이 백업은 암호화되어 있습니다. Ordo가 백업을 검사할 수 있도록 비밀번호를 입력하세요.</string>
+    <string name="restore_password_action">백업 검사</string>
+    <string name="restore_password_empty_error">백업 비밀번호를 입력하세요.</string>
+    <string name="restore_preview_title">복원 준비 완료</string>
+    <string name="restore_preview_destination_format">파일은 %1$s 아래의 원래 폴더로 복원됩니다.</string>
+    <string name="restore_conflict_rule">기존 파일은 덮어쓰지 않습니다. 같은 경로에 내용이 동일한 파일이 있으면 건너뜁니다. 내용이 다르면 복원된 파일 이름의 확장자 앞에 “(restored)”가 추가됩니다.</string>
+    <string name="restore_without_vault_message">금고 파일을 제외한 나머지 파일을 복원하시겠습니까?</string>
+    <string name="restore_without_vault_action">금고 파일 제외 후 복원</string>
+    <string name="restore_vault_prompt_title">복원을 위해 금고 잠금 해제</string>
+    <string name="restore_confirm_action">지금 복원</string>
+    <string name="restore_choose_another_action">다른 백업 선택</string>
+    <string name="restore_cancel_action">복원 취소</string>
+    <string name="restore_running_title">복원 중 …</string>
+    <string name="restore_running_notice">Ordo 화면을 벗어나도 복원은 계속됩니다. 기존 파일은 덮어쓰지 않습니다.</string>
+    <string name="restore_notification_title">복원 진행 중</string>
+    <string name="restore_done_title">복원 완료</string>
+    <string name="restore_done_with_problems_title">복원 완료 (일부 오류 발생)</string>
+    <string name="restore_counts_format">복원 %1$d개 · 건너뜀 %2$d개 · 실패 %3$d개</string>
+    <string name="restore_done_detail">같은 경로에 내용이 동일한 기존 파일이 있어 건너뛰었습니다.</string>
+    <string name="restore_done_failed_detail">일부 파일을 저장하지 못했습니다. 여유 공간을 확인하고 다시 복원하세요.</string>
+    <string name="restore_failed_title">복원 중단</string>
+    <string name="restore_retry_password_action">비밀번호 다시 입력</string>
+    <string name="restore_error_wrong_password">입력한 비밀번호로 백업을 열 수 없습니다. 복원이 중단되었으며 이후 파일은 저장되지 않았습니다.</string>
+    <string name="restore_error_corrupt_archive">백업이 손상되었거나 불완전합니다. 복원이 중단되었으며 이후 파일은 저장되지 않았습니다.</string>
+    <string name="restore_error_unsafe_archive">이 백업에 위험할 수 있는 파일이 포함되어 있어 Ordo가 백업을 복원하지 않았습니다.</string>
+    <string name="restore_error_read_archive">Ordo가 이 백업을 읽지 못했습니다. 백업을 사용할 수 있는지 확인하고 다시 시도하세요.</string>
+    <string name="restore_error_write">파일을 복원하지 못해 복원이 중단되었습니다. 이미 복원된 파일은 그대로 유지되며 기존 파일은 덮어쓰지 않았습니다. 여유 공간을 확인하고 다시 시도하세요.</string>
+    <string name="restore_error_changed_archive">Ordo가 검사한 후 백업이 변경되었습니다. 복원이 중단되었으며 이후 파일은 저장되지 않았습니다.</string>
+    <string name="restore_error_empty">이 백업에 복원할 파일이 없습니다.</string>
+    <string name="restore_error_vault_only">이 백업에는 금고 파일만 있습니다. 금고를 다시 구성하는 데 필요한 정보가 부족해 안전하게 복원할 수 없습니다.</string>
+    <string name="restore_error_cancelled">복원이 취소되었습니다. 이미 저장된 파일은 그대로 유지됩니다.</string>
+    <string name="navigation_trash">휴지통</string>
+    <string name="trash_title">휴지통</string>
+    <string name="trash_empty">휴지통이 비어 있습니다</string>
+    <string name="trash_empty_retention_days">삭제된 파일은 휴지통에 %1$d일간 보관된 후 영구 삭제됩니다.</string>
+    <string name="trash_empty_retention_never">삭제된 파일은 휴지통을 비울 때까지 보관됩니다.</string>
+    <string name="trash_selected_format">%1$d개 선택</string>
+    <string name="trash_item_description_format">삭제일 %1$s · %2$s\n원래 위치: %3$s</string>
+    <string name="trash_restore_action">복원</string>
+    <string name="trash_move_action">휴지통으로 이동</string>
+    <string name="trash_delete_permanently_action">영구 삭제</string>
+    <string name="trash_empty_action">휴지통 비우기</string>
+    <string name="trash_move_message_one_format">“%1$s”을(를) 휴지통으로 이동할까요?</string>
+    <string name="trash_move_message_directory_format">“%1$s” 폴더와 그 안의 모든 항목을 휴지통으로 이동할까요?</string>
+    <string name="trash_move_message_directory_hidden_format">“%1$s” 폴더를 숨김 파일까지 포함하여 휴지통으로 이동할까요?</string>
+    <string name="trash_move_hidden_contents">폴더 안의 숨김 파일도 함께 이동됩니다.</string>
+    <string name="trash_not_supported_message">이 파일들은 휴지통으로 이동할 수 없어 영구 삭제됩니다.</string>
+    <string name="file_job_trash_error_title">휴지통 이동 오류</string>
+    <string name="file_job_restore_trash_error_title">복원 오류</string>
+    <string name="file_job_restore_error_message_format">“%1$s”을(를) 복원하는 중 오류가 발생했습니다.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">“%1$s”이(가) 이미 있어 “%2$s”(으)로 복원했습니다.</string>
+    <string name="settings_trash_title">휴지통</string>
+    <string name="settings_trash_enabled_title">삭제된 파일을 휴지통으로 이동</string>
+    <string name="settings_trash_enabled_summary">내부 저장소 및 SD 카드의 파일을 복원할 수 있습니다</string>
+    <string name="settings_trash_offer_permanent_title">“영구 삭제” 표시</string>
+    <string name="settings_trash_offer_permanent_summary">휴지통을 거치지 않고 삭제하는 버튼 표시</string>
+    <string name="settings_trash_retention_title">휴지통 자동 비우기</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7일 후</item>
+        <item>30일 후</item>
+        <item>90일 후</item>
+        <item>자동으로 비우지 않음</item>
+    </string-array>
+    <string name="navigation_analysis">저장소 분석</string>
+    <string name="analysis_title">저장소 분석</string>
+    <string name="analysis_tab_folders">폴더</string>
+    <string name="analysis_empty">항목이 없습니다</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d개 선택 · %2$s</string>
+    <string name="analysis_delete">삭제</string>
+    <string name="analysis_select_all_but_newest">여분의 복사본 선택</string>
+    <string name="duplicate_rule">항상 파일 하나는 남겨 둡니다.</string>
+    <string name="analysis_interrupted_deletion">정리 결과가 표시되기 전에 Ordo가 종료되었습니다. 일부 파일이 영구 삭제되었을 수 있습니다. 폴더와 휴지통을 확인하세요. 더 이상 실행 취소할 수 없습니다.</string>
+    <string name="duplicate_only">유일한 복사본 · 유지</string>
+    <string name="duplicate_kept">유지</string>
+    <string name="analysis_installed_apks">같거나 더 최신 버전이 설치된 APK</string>
+    <string name="analysis_permanent">영구 삭제</string>
+    <string name="analysis_removed">영구 삭제: %1$d개</string>
+    <string name="analysis_skipped">건너뛰었습니다. 항목이 변경되었거나 확인할 수 없습니다. 다시 분석하세요.</string>
+    <string name="analysis_trash_space">휴지통을 비워야 공간이 확보됩니다. 정리 가능 공간 › 휴지통을 여세요.</string>
+    <string name="duplicate_in">%2$s의 %1$s</string>
+    <string name="duplicate_away">제거: %1$s</string>
+    <string name="duplicate_stays">유지: %1$s</string>
+    <string name="duplicate_unsafe">그룹을 건너뛰었습니다. 파일이 없거나 변경되었거나, 내용이 동일한 별도 파일인지 확인할 수 없습니다. 다시 분석하세요.</string>
+    <string name="duplicate_failed">일부 파일을 제거하지 못했습니다.</string>
+    <string name="duplicate_which">“유지”로 표시된 파일이 남습니다.</string>
+    <string name="duplicate_remove">제거</string>
+    <string name="duplicate_permanent">이 복사본을 영구 삭제할까요?</string>
+    <string name="duplicate_trash">이 복사본을 휴지통으로 이동할까요?</string>
+    <string name="duplicate_undo_brief">실행 취소는 잠시 동안만 가능합니다.</string>
+    <string name="duplicate_space">휴지통을 비워야 공간이 확보됩니다.</string>
+    <string name="duplicate_deleted">복사본을 삭제했습니다. %2$s에 %1$s이(가) 남아 있습니다.</string>
+    <string name="analysis_trash_undo">잠시 동안 “실행 취소”로 휴지통의 파일을 복원할 수 있습니다.</string>
+    <string name="duplicate_last_warning">확인된 복사본이 마지막 한 개까지 모두 선택되었습니다. %1$s</string>
+    <string name="duplicate_checking">중복 파일 확인 중…</string>
+    <string name="analysis_cancelled">작업이 취소되었습니다.</string>
+    <string name="analysis_deleting">파일 제거 중…</string>
+    <string name="duplicate_undo_failed">일부 복사본을 복원하지 못했습니다. 폴더를 확인하세요.</string>
+    <string name="analysis_scan_failed">분석이 중단되었습니다. 저장소를 더 이상 읽을 수 없습니다.</string>
+    <string name="analysis_choose_storage">저장소 선택</string>
+    <string name="analysis_rescan">다시 분석</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s 남음</string>
+    <string name="file_list_action_search_content">파일 내용 검색</string>
+    <string name="file_list_action_search_regex">정규 표현식</string>
+    <string name="navigation_apps">앱</string>
+    <string name="apps_title">앱</string>
+    <string name="apps_empty">앱이 없습니다</string>
+    <string name="apps_search_hint">앱 검색</string>
+    <string name="apps_show_system">시스템 앱 표시</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">열기</string>
+    <string name="apps_info">앱 정보</string>
+    <string name="apps_backup">APK 저장</string>
+    <string name="apps_uninstall">앱 제거</string>
+    <string name="apps_backup_done">APK를 저장했습니다</string>
+    <string name="apps_backup_failed">APK를 저장하지 못했습니다</string>
+    <string name="file_list_paste_action_move_here">여기로 이동</string>
+    <string name="file_list_paste_action_copy_here">여기에 복사</string>
+    <string name="home_storage_internal">내부 저장소</string>
+    <string name="storage_volume_usb">USB 드라이브</string>
+    <string name="storage_volume_sd">SD 카드</string>
+    <string name="storage_access_title">이 저장소 접근 허용</string>
+    <string name="storage_access_message_format">Android가 “%1$s”을(를) 보호하므로 Ordo에 한 번만 권한을 부여해야 합니다. 다음 화면에서 “%1$s”을(를) 선택하고 “선택” 또는 “허용”을 탭하세요.</string>
+    <string name="storage_access_continue">계속</string>
+    <string name="storage_access_wrong_format">“%1$s”이(가) 선택되지 않았습니다. 메뉴에서 하위 폴더가 아닌 “%1$s” 자체를 선택하세요.</string>
+    <string name="file_action_copy_to">복사 위치 선택…</string>
+    <string name="file_action_move_to">이동 위치 선택…</string>
+    <string name="file_list_selection_more">더보기</string>
+    <string name="batch_rename_title_format">항목 %1$d개 이름 바꾸기</string>
+    <string name="batch_rename_pattern_hint">새 이름 ({n} = 번호)</string>
+    <string name="batch_rename_default_pattern">파일_{n}</string>
+    <string name="pdf_viewer_title">PDF 뷰어</string>
+    <string name="pdf_viewer_page_format">%1$d / %2$d페이지</string>
+    <string name="pdf_viewer_unavailable">이 기기에서 PDF를 안전하게 열 수 없습니다. Ordo가 파일을 열지 않았습니다.</string>
+    <string name="pdf_viewer_stopped">Ordo가 PDF 열기를 중단했습니다. 메모리나 시간이 너무 많이 필요할 수 있습니다.</string>
+    <string name="pdf_viewer_error">이 PDF를 열 수 없습니다. 파일이 손상되었거나 비밀번호로 보호되어 있을 수 있습니다.</string>
+    <string name="pdf_viewer_page_error_format">%1$d페이지를 표시할 수 없습니다. 페이지가 손상되었거나 너무 클 수 있습니다.</string>
+    <string name="pdf_viewer_go_to_page">페이지 이동</string>
+    <string name="pdf_viewer_page_label">페이지</string>
+    <string name="pdf_viewer_page_count_format">총 %1$d페이지</string>
+    <string name="pdf_viewer_page_range_error_format">1~%1$d 사이의 페이지 번호를 입력하세요.</string>
+    <string name="pdf_viewer_resume_notice_format">%1$d페이지부터 이어서 보기</string>
+    <string name="pdf_viewer_dark">어둡게</string>
+    <string name="pdf_viewer_dark_pages">페이지 어둡게</string>
+    <string name="pdf_viewer_no_text">선택할 수 있는 텍스트가 없습니다. 스캔한 페이지일 수 있습니다.</string>
+    <string name="pdf_viewer_text_error">이 페이지의 텍스트를 읽을 수 없습니다.</string>
+    <string name="pdf_viewer_find_no_text">PDF에 텍스트가 없습니다. 스캔한 문서일 수 있습니다.</string>
+    <string name="pdf_viewer_find_gaps">검색 결과가 없습니다. 일부 페이지는 검색할 수 없습니다.</string>
+    <string name="pdf_viewer_match_format">검색 결과 %1$d / %2$d</string>
+    <string name="pdf_viewer_toggle_bars">도구 모음 표시 또는 숨기기</string>
+    <string name="pdf_viewer_continuous">연속 스크롤</string>
+    <string name="pdf_viewer_outline">목차</string>
+    <string name="pdf_viewer_back_to_page_format">%1$d페이지로 돌아가기</string>
+    <string name="pdf_viewer_link_title">이 링크를 여시겠습니까?</string>
+    <string name="pdf_viewer_link_message_format">%1$s(으)로 이동합니다.\n\n전체 주소: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">이메일 앱이 열리고 수신자가 %1$s(으)로 설정됩니다.</string>
+    <string name="pdf_viewer_password_message">이 PDF는 비밀번호로 보호되어 있습니다. Ordo는 비밀번호를 저장하지 않습니다.</string>
+    <string name="pdf_viewer_password_wrong">비밀번호가 틀렸습니다. 다시 시도하세요.</string>
+    <string name="pdf_viewer_find_gave_up">검색을 중단했습니다. Ordo가 여러 페이지를 읽을 수 없었습니다.</string>
+    <string name="pdf_viewer_replaced">PDF가 변경되어 다시 불러옵니다.</string>
+    <string name="pdf_viewer_limit">처음 %1$,d페이지만 볼 수 있습니다.</string>
+    <string name="pdf_viewer_no_access">Ordo가 이 파일에 더 이상 접근할 수 없을 수 있습니다. 원래 앱에서 파일을 다시 여세요.</string>
+    <string name="home_customize_recent">최근 파일</string>
+    <string name="home_recent_view_grid">격자형</string>
+    <string name="home_recent_view_row">가로형</string>
+    <string name="home_recent_view_hidden">숨기기</string>
+    <string name="home_customize_title">홈 화면 맞춤 설정</string>
+    <string name="home_customize_hint">스위치로 섹션을 표시하거나 숨기고, 화살표로 순서를 바꾸세요. 변경 사항은 즉시 적용됩니다.</string>
+    <string name="home_customize_tiles_button">카테고리 타일 선택</string>
+    <string name="home_customize_reset_done">홈 화면을 초기화했습니다.</string>
+    <string name="home_customize_tiles">카테고리 타일</string>
+    <string name="home_customize_move_up">“%1$s” 위로 이동</string>
+    <string name="home_customize_move_down">“%1$s” 아래로 이동</string>
+    <string name="home_customize_move">“%1$s” 이동</string>
+    <string name="home_customize_moved">“%1$s” 위치: %2$d / %3$d</string>
+    <string name="home_customize_shown">표시됨</string>
+    <string name="home_customize_hidden">숨겨짐</string>
+    <string name="home_tiles_hint">체크한 타일이 홈 화면에 표시됩니다.</string>
+    <string name="home_tile_analysis">저장소 분석</string>
+    <string name="home_tile_analysis_short">분석</string>
+    <string name="home_search_hint">파일 검색</string>
+    <string name="home_show_quick_access">빠른 액세스 표시</string>
+    <string name="drag_handle_description">드래그하여 순서 변경</string>
+    <string name="audio_player_title">음악 플레이어</string>
+    <string name="audio_player_unknown_title">알 수 없는 제목</string>
+    <string name="audio_player_unknown_artist">알 수 없는 아티스트</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">재생</string>
+    <string name="audio_player_pause">일시중지</string>
+    <string name="audio_player_previous">이전</string>
+    <string name="audio_player_next">다음</string>
+    <string name="audio_player_shuffle">셔플</string>
+    <string name="audio_player_shuffle_on">셔플 켜짐</string>
+    <string name="audio_player_shuffle_off">셔플 꺼짐</string>
+    <string name="audio_player_repeat">반복</string>
+    <string name="audio_player_repeat_off">반복 안 함</string>
+    <string name="audio_player_repeat_all">전체 반복</string>
+    <string name="audio_player_repeat_one">한 곡 반복</string>
+    <string name="audio_player_position">재생 위치</string>
+    <string name="music_queue">재생 대기열</string>
+    <string name="music_queue_next">다음 재생 · %1$d</string>
+    <string name="music_queue_move_up">위로 이동</string>
+    <string name="music_queue_move_down">아래로 이동</string>
+    <string name="music_queue_remove">대기열에서 제거</string>
+    <string name="music_queue_limit">선택한 곡 중 처음 %1$d곡만 재생됩니다.</string>
+    <string name="music_queue_clear">대기열 비우기</string>
+    <string name="music_queue_cleared">대기열을 비웠습니다</string>
+    <string name="music_lyrics">가사</string>
+    <string name="music_lyrics_close">가사 닫기</string>
+    <string name="music_lyrics_jump">이 위치로 이동</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">비트 퍼펙트 재생 중에는 속도를 조절할 수 없습니다</string>
+    <string name="audio_player_external_refused">다른 앱의 오디오는 공유된 경우에만 Ordo에서 재생할 수 있습니다.</string>
+    <string name="audio_player_error">이 곡을 재생할 수 없습니다.</string>
+    <string name="audio_player_connection_error">플레이어를 열 수 없습니다.</string>
+    <string name="music_resume_notice">%1$s부터 이어서 재생합니다</string>
+    <string name="music_resume_from_start">처음부터 재생</string>
+    <string name="audio_sound_title">사운드</string>
+    <string name="audio_sound_checking">음향 효과 확인 중…</string>
+    <string name="audio_sound_equalizer">이퀄라이저</string>
+    <string name="audio_sound_curve_hint">조절점을 150 ms 동안 누른 후 드래그하세요.</string>
+    <string name="audio_sound_fine_tune">미세 조정</string>
+    <string name="audio_sound_collapsed">접힘</string>
+    <string name="audio_sound_expanded">펼쳐짐</string>
+    <string name="audio_sound_fine_tune_collapsed">미세 조정 접힘</string>
+    <string name="audio_sound_fine_tune_expanded">미세 조정 펼쳐짐</string>
+    <string name="audio_sound_off">사용 안 함</string>
+    <string name="audio_sound_pre_gain">입력 게인</string>
+    <string name="audio_sound_bass_boost">저음 강화</string>
+    <string name="audio_sound_effects_heading">음향 효과</string>
+    <string name="audio_sound_bass_summary">저음을 더욱 풍부하게 합니다</string>
+    <string name="audio_sound_strength">강도</string>
+    <string name="audio_sound_normalization_heading">음량</string>
+    <string name="audio_sound_normalization">음량 균일화</string>
+    <string name="audio_sound_normalization_summary">ReplayGain / R128 태그를 사용하며, 태그가 없는 파일은 한 번 측정합니다</string>
+    <string name="audio_sound_normalization_preamp">프리앰프</string>
+    <string name="audio_sound_playback_heading">재생</string>
+    <string name="audio_output_title">재생 기기 선택…</string>
+    <string name="audio_sound_speed">템포</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">무음 건너뛰기</string>
+    <string name="audio_sound_skip_silence_summary">소리가 작은 구간을 건너뜁니다</string>
+    <string name="audio_sound_mono">모노 오디오</string>
+    <string name="audio_sound_mono_summary">두 채널을 하나로 합칩니다</string>
+    <string name="audio_sound_balance">좌우 균형</string>
+    <string name="audio_sound_balance_recenter">중앙으로 맞추기</string>
+    <string name="audio_sound_balance_center">중앙</string>
+    <string name="audio_sound_balance_left">L %1$d %%</string>
+    <string name="audio_sound_balance_right">R %1$d %%</string>
+    <string name="audio_sound_focus_title">다른 앱에서 오디오 재생 시</string>
+    <string name="audio_sound_focus_summary">다른 앱에서 오디오를 재생할 때의 동작을 선택하세요</string>
+    <string name="audio_sound_focus_duck">Ordo 음량 낮추기</string>
+    <string name="audio_sound_focus_pause">Ordo 일시중지</string>
+    <string name="audio_sound_resume_headphones">헤드폰 연결 시 재생 재개</string>
+    <string name="audio_sound_headphones_summary">헤드폰을 연결하면 일시중지한 곡을 이어서 재생합니다</string>
+    <string name="audio_sound_bit_perfect">USB DAC 비트 퍼펙트 재생</string>
+    <string name="audio_sound_bit_perfect_summary">이 기능을 지원하는 USB DAC으로 각 곡을 변형 없이 전송합니다. 재생 중에는 음향 효과, 음량 균일화 및 리미터가&#160;꺼집니다.</string>
+    <string name="audio_sound_bypassed">USB DAC 비트 퍼펙트 재생 – 이 곡에는 사운드 설정이 적용되지 않습니다</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC에서 이 곡을 변형 없이 재생할 수 없어 모든 사운드 설정을 적용해 평소처럼 재생합니다.</string>
+    <string name="audio_output_bit_perfect_format">비트 퍼펙트 · %1$s</string>
+    <string name="audio_output_offload">오프로드</string>
+    <string name="audio_sound_sleep_heading">취침 타이머</string>
+    <string name="audio_sound_sleep_summary">설정한 시간이 지나거나 곡이 끝나면 일시중지합니다</string>
+    <string name="audio_sleep_off">사용 안 함</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">곡 종료 시</string>
+    <string name="audio_sound_decrease">%1$s 줄이기</string>
+    <string name="audio_sound_increase">%1$s 늘리기</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">이 기기에서는 이퀄라이저를 사용할 수 없습니다</string>
+    <string name="audio_preset_flat">플랫</string>
+    <string name="audio_preset_bass">저음</string>
+    <string name="audio_preset_treble">고음</string>
+    <string name="audio_preset_vocal">보컬</string>
+    <string name="audio_preset_rock">록</string>
+    <string name="audio_preset_pop">팝</string>
+    <string name="audio_preset_jazz">재즈</string>
+    <string name="audio_preset_classical">클래식</string>
+    <string name="audio_preset_night">야간</string>
+    <string name="audio_preset_custom">사용자 지정</string>
+    <string name="audio_sound_presets">프리셋</string>
+    <string name="audio_sound_status_custom">사용자 설정</string>
+    <string name="audio_sound_curve_off">이퀄라이저가 꺼져 있습니다</string>
+    <string name="audio_sound_reset">초기화</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f 데시벨</string>
+    <string name="audio_frequency_hz_spoken">%1$d 헤르츠</string>
+    <string name="audio_frequency_khz_spoken">%1$d 킬로헤르츠</string>
+    <string name="audio_sound_unavailable_row">%1$s: 이 기기에서 사용할 수 없습니다</string>
+    <string name="audio_sound_speed_hint">음높이는 그대로 유지됩니다</string>
+    <string name="audio_sound_speed_fine">미세 조정 (0.05×)</string>
+    <string name="audio_sleep_remaining">%1$d분 남음</string>
+    <string name="audio_sleep_until_end">곡이 끝날 때까지</string>
+    <string name="audio_sleep_cancel">취침 타이머 취소</string>
+    <string name="audio_sound_focus_pause_short">일시중지</string>
+    <string name="audio_sound_focus_duck_short">볼륨 낮추기</string>
+    <string name="audio_sound_balance_picture">좌우 스피커 균형</string>
+    <string name="audio_sound_crossfeed">헤드폰 공간 음향</string>
+    <string name="audio_sound_crossfeed_summary">머릿속에서 들리던 음악이 앞에서 들리게 합니다. 헤드폰 전용입니다.</string>
+    <string name="audio_sound_width">스테레오 폭</string>
+    <string name="audio_sound_width_summary">0 %는 모노, 100 %는 원본, 150 %는 넓은 음장</string>
+    <string name="audio_sound_reverb">잔향</string>
+    <string name="audio_sound_reverb_summary">공간에서 음악을 듣는 느낌을 줍니다</string>
+    <string name="audio_sound_reverb_mix">잔향 비율</string>
+    <string name="audio_reverb_room">방</string>
+    <string name="audio_reverb_studio">스튜디오</string>
+    <string name="audio_reverb_club">클럽</string>
+    <string name="audio_reverb_hall">콘서트홀</string>
+    <string name="audio_sound_warmth">아날로그 온기</string>
+    <string name="audio_sound_warmth_summary">테이프나 진공관처럼 소리의 피크를 부드럽게 다듬습니다</string>
+    <string name="audio_sound_clarity">선명도</string>
+    <string name="audio_sound_clarity_summary">과도한 증폭 없이 작은 소리의 디테일을 살립니다</string>
+    <string name="audio_sound_level">강도</string>
+    <string name="audio_sound_level_light">약하게</string>
+    <string name="audio_sound_level_medium">보통</string>
+    <string name="audio_sound_level_strong">강하게</string>
+    <string name="audio_sound_on">켜짐</string>
+    <string name="audio_sound_mono_greyed">모노 오디오 사용 중에는 꺼집니다</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">곡 종료 시</string>
+    <string name="audio_sound_highs">손실된 고음 보완</string>
+    <string name="audio_sound_highs_summary">압축률이 높은 파일에서 손실된 고음을 차단 주파수보다 높은 대역에만 약하게 추가합니다</string>
+    <string name="audio_sound_highs_found">차단 주파수 %1$.1f kHz를 감지해 그보다 높은 대역의 고음을 보완했습니다</string>
+    <string name="audio_sound_highs_none">손실된 고음이 감지되지 않아 고음을 추가하지 않습니다</string>
+    <string name="audio_sound_quiet">낮은 볼륨에서도 풍부한 소리</string>
+    <string name="audio_sound_quiet_summary">낮은 볼륨에서 저음과 고음을 부드럽게 높입니다</string>
+    <string name="audio_sound_quiet_value">현재 볼륨에서 저음 최대 +%1$d dB</string>
+    <string name="settings_folder_color_title">폴더 색상</string>
+    <string name="folder_color_theme">테마 색상</string>
+    <string name="folder_color_yellow">노란색</string>
+    <string name="folder_color_orange">주황색</string>
+    <string name="folder_color_red">빨간색</string>
+    <string name="folder_color_pink">분홍색</string>
+    <string name="folder_color_purple">보라색</string>
+    <string name="folder_color_blue">파란색</string>
+    <string name="folder_color_teal">청록색</string>
+    <string name="folder_color_green">초록색</string>
+    <string name="folder_color_lime">연두색</string>
+    <string name="folder_color_description">폴더 색상: %1$s</string>
+    <string name="folder_color_default">기본값</string>
+    <string name="image_editor_local">부분 보정</string>
+    <string name="image_editor_local_number">부분 보정 %1$d</string>
+    <string name="image_editor_linear_gradient">선형 그라데이션</string>
+    <string name="image_editor_radial_gradient">방사형 그라데이션</string>
+    <string name="image_editor_brush">브러시</string>
+    <string name="image_editor_brush_size">브러시 크기</string>
+    <string name="image_editor_softness">부드러움</string>
+    <string name="image_editor_eraser">지우개</string>
+    <string name="image_editor_show_mask">마스크 표시</string>
+    <string name="image_editor_invert">반전</string>
+    <string name="image_editor_delete_local">부분 보정 삭제</string>
+    <string name="image_editor_add_local">부분 보정 추가</string>
+    <string name="image_editor_add_local_hint">이미지의 특정 영역을 보정하려면 부분 보정을 추가하세요</string>
+    <string name="image_editor_local_deleted">부분 보정이 삭제되었습니다</string>
+    <string name="image_editor_more_local_options">부분 보정 옵션 더보기</string>
+    <string name="image_editor_paint">칠하기</string>
+    <string name="image_editor_erase">지우기</string>
+    <string name="image_editor_state_on">켜짐</string>
+    <string name="image_editor_state_off">꺼짐</string>
+    <string name="image_editor_local_pin">부분 보정 %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">부분 보정 %1$d, %2$s, 선택됨</string>
+    <string name="settings_terminal_app_title">터미널 앱</string>
+    <string name="terminal_app_ask">항상 묻기</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">항상 이 앱 사용</string>
+    <string name="terminal_chooser_open">열기</string>
+    <string name="termux_permission_title">Termux 명령 실행 허용</string>
+    <string name="termux_permission_message">Ordo가 이 폴더에서 Termux 세션을 시작하려면 권한이 필요합니다.</string>
+    <string name="termux_permission_settings_message">앱 설정에서 Ordo의 Termux 명령 실행을 허용한 후 돌아오세요.</string>
+    <string name="termux_permission_required">명령 실행 권한이 없으면 Termux를 열 수 없습니다.</string>
+    <string name="termux_error_external_apps_title">Termux가 Ordo를 차단하고 있습니다</string>
+    <string name="termux_error_external_apps_message">Termux가 아직 다른 앱의 명령 실행을 허용하지 않습니다. 이 줄을 Termux에 한 번 붙여넣은 후 다시 시도하세요.</string>
+    <string name="termux_error_storage_title">Termux에서 이 폴더를 열 수 없습니다</string>
+    <string name="termux_error_storage_message">Termux에 아직 파일 접근 권한이 없습니다. 이 명령을 Termux에 붙여넣고 접근을 허용한 후 다시 시도하세요.</string>
+    <string name="termux_error_not_installed_title">Termux를 찾을 수 없음</string>
+    <string name="termux_error_not_installed_message">F-Droid 또는 GitHub에서 Termux를 설치하세요. Play Store 버전은 너무 오래되어 Ordo와 호환되지 않습니다.</string>
+    <string name="termux_error_other_title">Termux에서 이 폴더를 열지 못했습니다</string>
+    <string name="termux_error_copy_and_open">복사 후 Termux 열기</string>
+    <string name="termux_error_get_termux">Termux 받기</string>
+    <string name="termux_error_copied">명령을 복사했습니다</string>
+    <string name="file_job_space_title">저장 공간 부족</string>
+    <string name="file_job_space_message_format">%1$s의 공간이 필요하지만 남은 공간은 %2$s뿐입니다. 파일을 삭제해 공간을 확보하거나 다른 위치를 선택하세요.</string>
+    <string name="file_job_space_try">그래도 시도</string>
+    <string name="file_job_interrupted_title_format">“%1$s”에 복사하던 중 작업이 중단되었습니다</string>
+    <string name="file_job_interrupted_message">대상 위치에 일부 파일이 없습니다. 원본을 보관하고 다시 시작하세요.</string>
+    <string name="file_job_older_version_title_format">“%1$s”의 이전 버전이 있습니다</string>
+    <string name="file_job_older_version_message_format">작업이 중단되어 같은 폴더에 이전 버전이 남아 있습니다. 이전 버전의 파일 이름은 “%1$s”입니다. 이름이 점으로 시작하는 파일은 숨김 파일 표시를 켜야 볼 수 있습니다. 두 버전을 비교한 후 필요 없는 파일을 삭제하세요.</string>
+    <string name="file_job_reason_root">Android 시스템 폴더입니다. 루트 권한이 있는 기기에서만 열 수 있습니다.</string>
+    <string name="file_job_reason_pending_replacement">Ordo가 이 파일의 교체를 안전하게 완료할 수 없습니다. 금고로 옮기기 전에 두 버전을 모두 확인하세요.</string>
+    <string name="vault_open_other_app">다른 앱에서 금고에 있는 이 파일을 읽도록 허용하시겠습니까?</string>
+    <string name="file_job_reason_in_use">다른 앱이 아직 이 파일에 데이터를 쓰고 있습니다. 작업이 끝난 후 다시 시도하세요.</string>
+    <string name="file_job_reason_name">이 위치에서는 사용할 수 없는 이름입니다. 파일 이름을 바꾼 후 다시 시도하세요.</string>
+    <string name="file_job_reason_full">저장소가 가득 찼습니다. 공간을 확보한 후 다시 시도하세요.</string>
+    <string name="file_job_reason_too_big">파일 크기가 4 GB를 초과합니다. 이 드라이브는 FAT32로 포맷되어 있어 이 크기의 파일을 저장할 수 없습니다.</string>
+    <string name="file_job_reason_drive">드라이브가 응답하지 않습니다. 연결 상태를 확인한 후 다시 시도하세요.</string>
+    <string name="file_job_reason_read_only">읽기 전용 위치이므로 저장할 수 없습니다. 다른 위치를 선택하세요.</string>
+    <string name="file_job_reason_access">이 위치에 접근할 수 없습니다. 다른 위치를 선택하거나 앱 또는 서버의 접근 권한을 확인하세요.</string>
+    <string name="file_job_reason_gone">해당 항목이 더 이상 여기에 없습니다. 파일이나 폴더가 이동되었거나 삭제되었습니다.</string>
+    <string name="file_job_reason_server_removed">Ordo에 더 이상 이 서버가 등록되어 있지 않습니다. 다시 추가한 후 열어 보세요.</string>
+    <string name="file_job_reason_connection">연결이 끊겼습니다. Wi-Fi와 서버를 확인한 후 다시 시도하세요.</string>
+    <string name="file_job_reason_unknown">작업에 실패했습니다. 다시 시도하세요.</string>
+    <string name="archive_open_text">압축을 풀지 않고 내용 확인</string>
+    <string name="archive_extract">압축 풀기</string>
+    <string name="archive_extract_text">폴더에 파일 풀기</string>
+    <string name="file_job_write_recovery_kept_format">원본 파일은 %1$s에 보관되어 있습니다. Ordo가 복원을 완료하지 못했습니다. 복사본을 복구하려면 이 폴더를 여세요.</string>
+    <string name="image_unit_incomplete">일부 사진의 편집 내용을 옮기거나 제거하지 못했습니다. 원본 파일이 남아 있을 수 있습니다. 삭제하기 전에 원본 위치와 대상 위치를 확인하세요.</string>
+    <string name="image_unit_replace_failed">기존 사진과 편집 내용을 안전하게 보관할 수 없어 교체를 중단했습니다.</string>
+    <string name="navigation_home">홈</string>
+    <string name="file_list_show_in_folder_hidden">숨겨진 파일입니다. 보려면 “숨김 파일 표시”를 켜세요.</string>
+    <string name="ftp_password_copied">비밀번호를 복사했습니다</string>
+    <string name="ftp_password_unavailable">FTP 비밀번호를 읽을 수 없습니다. 나중에 다시 시도하거나 새 비밀번호를 설정하세요.</string>
+    <string name="server_credentials_not_saved">서버 설정을 안전하게 저장하지 못했습니다. 앱을 다시 시작하면 변경 사항이 사라질 수 있습니다.</string>
+    <string name="text_editor_page_lost">편집기가 응답하지 않았습니다. 아래 텍스트를 확인한 후 다시 저장하세요.</string>
+    <string name="text_editor_find">찾기 및 바꾸기</string>
+    <string name="text_editor_find_hint">찾을 내용</string>
+    <string name="text_editor_replace_hint">바꿀 내용</string>
+    <string name="text_editor_replace_all">모두 바꾸기</string>
+    <string name="text_editor_match_case">대소문자 구분</string>
+    <string name="text_editor_whole_word">단어 전체 일치</string>
+    <string name="text_editor_next_match">다음 일치 항목</string>
+    <string name="text_editor_previous_match">이전 일치 항목</string>
+    <string name="text_editor_no_match">일치하는 항목 없음</string>
+    <string name="text_editor_bad_expression">올바르지 않은 검색식입니다</string>
+    <string name="text_editor_go_to_line">줄 이동</string>
+    <string name="text_editor_line">줄</string>
+    <string name="text_editor_line_numbers">줄 번호</string>
+    <string name="text_editor_wrap">자동 줄바꿈</string>
+    <string name="text_editor_text_size">글자 크기</string>
+    <string name="text_editor_indent">들여쓰기</string>
+    <string name="text_editor_outdent">내어쓰기</string>
+    <string name="text_editor_draft_lost">이 창에서 저장하지 않은 텍스트가 사라졌습니다. 다른 창에서 저장하거나 버렸거나, 텍스트를 보관하지 못한 경우입니다. 계속하기 전에 파일을 확인하세요.</string>
+    <string name="text_editor_plain">텍스트</string>
+    <string name="text_editor_formatted">서식 보기</string>
+    <string name="text_editor_beside">텍스트와 서식 나란히 보기</string>
+    <string name="text_editor_italic">기울임꼴</string>
+    <string name="text_editor_quote">인용문</string>
+    <string name="text_editor_rule">구분선</string>
+    <string name="text_editor_code_block">코드 블록</string>
+    <string name="text_editor_brackets">괄호</string>
+    <string name="text_editor_comment">주석</string>
+    <string name="text_editor_signs">문자</string>
+    <string name="text_editor_bigger">크게</string>
+    <string name="text_editor_smaller">작게</string>
+    <string name="text_editor_wrong">이 부분에 문제가 있습니다</string>
+    <string name="text_editor_bracket_open">짝이 되는 닫는 괄호가 없습니다</string>
+    <string name="text_editor_bracket_close">이 괄호는 짝이 맞지 않습니다</string>
+    <string name="text_editor_tag_open">종료 태그 &lt;/%1$s&gt;가 없습니다</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt;에 해당하는 시작 태그가 없습니다</string>
+    <string name="text_editor_rows_more">여기에는 처음 2,000줄만 표시됩니다. “텍스트”에서 전체 내용을 확인할 수 있습니다.</string>
+    <string name="text_editor_bold">굵게</string>
+    <string name="text_editor_heading">제목</string>
+    <string name="text_editor_list">목록</string>
+    <string name="text_editor_task">할 일</string>
+    <string name="text_editor_link">링크</string>
+    <string name="text_editor_table">표</string>
+    <string name="text_editor_open_link">이 링크를 여시겠습니까?</string>
+    <string name="text_editor_draft_back">저장하지 않은 변경 사항을 복원했습니다</string>
+    <string name="text_editor_draft_ask">이 파일에 저장하지 않은 텍스트가 있으며, 그사이 파일이 변경되었을 수 있습니다. 어떤 항목을 선택해도 삭제되는 내용은 없습니다. Ordo Text의 “저장되지 않음”에서 텍스트를 확인할 수 있습니다.</string>
+    <string name="text_editor_draft_show">저장하지 않은 텍스트 보기</string>
+    <string name="text_editor_draft_file">현재 파일</string>
+    <string name="text_editor_draft_more">이 파일에 저장하지 않은 텍스트가 더 있습니다. Ordo Text의 “저장되지 않음”에서 확인할 수 있습니다.</string>
+    <string name="text_editor_draft_failed">저장하지 않은 텍스트를 안전하게 보관하지 못했습니다. 나가기 전에 파일을 저장하세요.</string>
+    <string name="text_editor_draft_older">마지막으로 입력한 내용을 보관하지 못했습니다. 저장하지 않은 텍스트의 이전 버전입니다.</string>
+    <string name="text_editor_size_limit">Ordo Text는 최대 1 MB의 텍스트를 저장할 수 있으며, 현재 텍스트의 크기가 한도에 가깝거나 한도를 초과합니다. 손실된 내용은 없습니다. 내용을 줄이거나 일부를 다른 파일로 옮기세요.</string>
+    <string name="text_editor_draft_not_its">다른 파일의 텍스트</string>
+    <string name="text_editor_drafts_left">추가 확인이 필요한 텍스트: %1$d개</string>
+    <string name="text_editor_draft_undeleted">저장하지 않은 텍스트를 삭제하지 못했습니다. “저장되지 않음”에 남아 있습니다.</string>
+    <string name="text_home_notes">메모</string>
+    <string name="text_home_code">코드</string>
+    <string name="text_home_code_contents">코드, 데이터 및 로그</string>
+    <string name="text_open_ordo">Ordo 열기</string>
+    <string name="text_home_no_notes">아직 메모가 없습니다</string>
+    <string name="text_home_no_code">코드, 데이터 파일 또는 로그가 없습니다</string>
+    <string name="text_home_no_folders">텍스트가 있는 폴더가 없습니다</string>
+    <string name="text_home_all">전체</string>
+    <string name="text_home_all_texts">모든 텍스트</string>
+    <string name="text_home_show_all">모두 보기</string>
+    <string name="text_home_less">접기</string>
+    <string name="text_home_descending">내림차순</string>
+    <string name="text_home_folders">폴더</string>
+    <string name="text_home_edited">최근 편집</string>
+    <string name="text_home_line">%1$s번째 줄</string>
+    <string name="text_home_access">Ordo에서 텍스트를 찾을 수 있도록 저장소 접근을 허용하세요.</string>
+    <string name="text_home_empty">이 기기에 아직 텍스트가 없습니다. +를 눌러 작성하세요.</string>
+    <string name="text_home_search_hint">이름 및 내용 검색</string>
+    <string name="text_home_new">새 텍스트</string>
+    <string name="text_home_new_name">새 메모</string>
+    <string name="text_home_discard_message">작성 후 저장하지 않은 내용이 사라집니다. 파일 자체는 그대로 유지됩니다.</string>
+    <string name="navigation_text_subtitle">메모 및 코드</string>
+    <string name="launcher_text_summary">앱 목록의 별도 아이콘으로 텍스트에 바로 접근</string>
+    <string name="settings_text_wrap_summary">사용 안 함: 긴 줄을 가로로 이어서 표시</string>
+    <string name="settings_text_remember">편집한 텍스트 기억</string>
+    <string name="settings_text_remember_summary">“최근 편집”에서 마지막으로 보던 줄로 돌아갈 수 있습니다. 숨김 파일과 금고에 있는 파일은 목록에 표시되지 않습니다.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text에 저장하지 않은 텍스트가 있습니다. 이 파일에 속하는 텍스트이거나 그럴 가능성이 있습니다. 저장하거나 버린 후 다시 시도하세요.</string>
+    <string name="text_editor_link_unseen">주소만으로는 어디로 연결되는지 알 수 없어 이 링크를 열지 않습니다.</string>
+    <string name="text_editor_link_host">%1$s(으)로 이동</string>
+    <string name="trash_undo_action">실행 취소</string>
+    <string name="video_settings_background">백그라운드 재생</string>
+    <string-array name="video_settings_background_entries">
+        <item>사용 안 함</item>
+        <item>소리만</item>
+    </string-array>
+    <string name="video_settings_pip">화면 속 화면</string>
+    <string name="video_settings_pip_summary">동영상 재생 중 홈 화면으로 이동하면 작은 창에서 계속 재생합니다</string>
+    <string name="video_settings_back_pip">뒤로 가기 시 작은 창에서 계속 재생</string>
+    <string name="video_settings_back_pip_summary">동영상 재생 중 뒤로 가면 작은 창에서 계속 재생합니다</string>
+    <string name="video_settings_back_pip_unsupported">이 기기는 화면 속 화면을 지원하지 않습니다</string>
+    <string name="video_settings_back_pip_denied">시스템 설정에서 Ordo의 화면 속 화면이 꺼져 있습니다</string>
+    <string name="video_background_channel">동영상 재생</string>
+    <string name="video_player_pip">화면 속 화면</string>
+    <string name="video_player_sleep_timer">취침 타이머</string>
+    <string name="video_sleep_off">사용 안 함</string>
+    <string name="video_sleep_minutes_format">%1$d분</string>
+    <string name="video_sleep_end_of_video">동영상 종료 시</string>
+    <string name="video_sleep_remaining_format">%1$d분 후 재생 중지</string>
+    <string name="video_sleep_remaining_end">이 동영상이 끝나면 재생 중지</string>
+    <string name="video_sleep_set_format">%1$d분 후 동영상 재생을 중지합니다.</string>
+    <string name="video_sleep_set_end">이 동영상이 끝나면 재생을 중지합니다.</string>
+    <string name="video_sleep_cancelled">취침 타이머를 껐습니다.</string>
+    <string name="video_library_series">시리즈</string>
+    <string name="video_library_films">영화</string>
+    <string name="video_library_recent">최근 추가</string>
+    <string name="video_library_season_format">시즌 %1$d</string>
+    <string name="video_library_episode_format">에피소드 %1$d</string>
+    <string name="video_library_next_episode_format">다음 재생 · S%1$d E%2$d</string>
+    <string name="video_library_next_episode_description_format">다음 에피소드: 시즌 %1$d, 에피소드 %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">시청 완료</string>
+    <string name="video_library_unwatched">미시청</string>
+    <string name="video_library_unwatched_only">미시청만</string>
+    <string name="video_library_search">검색</string>
+    <string name="video_library_search_hint">동영상, 폴더, 시리즈</string>
+    <string name="video_library_results">검색 결과</string>
+    <string name="video_library_no_results">검색 조건에 맞는 동영상이 없습니다.</string>
+    <string name="video_library_no_unwatched">여기에 있는 동영상을 모두 시청했습니다.</string>
+    <string name="video_library_select">선택</string>
+    <string name="video_library_vault_title">금고 동영상</string>
+    <string name="video_library_deselect">선택 해제</string>
+    <string name="video_library_selected">선택됨</string>
+    <string name="video_library_close_selection">선택 모드 닫기</string>
+    <string name="video_library_play_selection">재생</string>
+    <string name="video_library_mark_watched">시청 완료로 표시</string>
+    <string name="video_library_mark_unwatched">미시청으로 표시</string>
+    <string name="video_library_share">공유</string>
+    <string name="video_library_trash">휴지통으로 이동</string>
+    <string name="video_library_delete">삭제</string>
+    <string name="video_library_trash_message">Ordo 휴지통에서 복원할 수 있습니다.</string>
+    <string name="video_library_delete_message">휴지통이 꺼져 있어 삭제를 취소하거나 복원할 수 없습니다.</string>
+    <string name="video_look_also_started">시청을 시작한 다른 동영상</string>
+    <string name="video_look_lock">잠금</string>
+    <string name="video_look_rotate">회전</string>
+    <string name="video_look_voices_summary">음악과 소음보다 음성을 크게 재생합니다</string>
+    <string name="video_look_voices_state">음성이 더 잘 들립니다</string>
+    <string name="video_look_understand_summary">음성을 강조하고 큰 소리를 줄입니다. 자막도 도움이 됩니다.</string>
+    <string name="video_look_level_measured">이 영화는 음량을 측정해 고르게 조절한 상태입니다</string>
+    <string name="video_look_curve_hint">지점을 길게 누른 후 위아래로 드래그하세요</string>
+    <string name="video_look_isolate_summary">휴대전화에서 음성을 음악 및 소음과 분리하고 나머지 소리를 줄입니다. 음악 감상에는 적합하지 않으며 영화용 기능입니다.</string>
+    <string name="video_network_buffering_format">불러오는 중… %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">연결이 끊겼습니다. 다시 연결하는 중…</string>
+    <string name="video_network_error_unreachable">서버에 연결할 수 없습니다. 네트워크가 복구되면 Ordo가 다시 시도합니다.</string>
+    <string name="video_network_error_missing">서버에 이 동영상이 더 이상 없습니다.</string>
+    <string name="video_library_network">네트워크</string>
+    <string name="video_library_network_empty">즐겨찾기에 추가한 서버 폴더에 동영상이 없습니다.</string>
+    <string name="video_cast_privacy">Ordo는 이 동영상과 제목, 자막(있는 경우)을 선택한 TV에만 전송합니다. 재생 중에만 전송합니다.</string>
+    <string name="video_cast_no_screen">%1$s에 화면이 없습니다. TV를 선택하세요.</string>
+    <string name="video_cast_format_unsupported">TV에서는 %1$s 동영상을 재생할 수 없습니다. MP4, WebM, MKV를 지원합니다.</string>
+    <string name="video_cast_error_format">TV에서 이 동영상을 재생할 수 없습니다. 다른 형식을 사용하거나 여기에서 시청하세요.</string>
+    <string name="video_cast_error_lost">%1$s 연결이 끊겼습니다. 여기에서 동영상을 일시중지했습니다.</string>
+    <string name="video_cast_watch_here">이 휴대전화에서 시청</string>
+    <string name="video_cast_loading">TV에서 불러오는 중…</string>
+    <string name="video_cast_paused">일시중지됨</string>
+    <string name="video_cast_subtitles">자막</string>
+    <string name="video_cast_volume_format">음량 %1$d %%</string>
+    <string name="video_cast_volume_down">음량 줄이기</string>
+    <string name="video_cast_volume_up">음량 높이기</string>
+    <string name="video_cast_continues_here">%1$s 여기에서 동영상을 계속 재생합니다.</string>
+    <string name="video_settings_cat_picture">화면</string>
+    <string name="video_settings_frame_rate">프레임 속도 일치</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>끄기</item>
+        <item>끊김 없이 전환할 수 있을 때만</item>
+        <item>항상(화면이 잠시 어두워질 수 있음)</item>
+    </string-array>
+    <string name="video_settings_picture">화질 개선</string>
+    <string-array name="video_settings_picture_entries">
+        <item>끄기</item>
+        <item>균형</item>
+        <item>최대</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR 표시</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>자동</item>
+        <item>끄기(Android에서 변환)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR(Ordo에서 이 화면에 맞게 변환): 측정된 최대 밝기 %2$s nits, 목표 %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR(Ordo에서 이 화면에 맞게 변환): 최대 밝기 측정 중, 목표 %2$s nits</string>
+    <string name="video_signal_stages_hdr">HDR에서 SDR로만 변환(BT.2408 Annex 5 곡선, 장면별 최대 밝기 측정)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android에서 SDR로 변환: Ordo의 변환 속도가 너무 느림(프레임당 %2$s ms, 한도 %3$s ms)</string>
+    <string name="video_hdr_slow_notice">이 기기에서 HDR 변환 속도가 너무 느려 Android에서 동영상을 변환합니다.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">화질 개선</string>
+    <string name="video_picture_on">화질 개선 켜짐</string>
+    <string name="video_picture_off">화질 개선 꺼짐</string>
+    <string name="video_picture_on_idle_format">화질 개선 켜짐(미적용: %1$s)</string>
+    <string name="video_picture_too_slow_notice">이 기기의 처리 성능이 부족해 이 동영상의 화질 개선을 일시중지했습니다.</string>
+    <string name="video_software_slow_notice">이 동영상은 소프트웨어로 디코딩되며 이 기기에서 끊길 수 있습니다.</string>
+    <string name="video_picture_off_no_video">아직 영상 없음</string>
+    <string name="video_picture_off_hdr">HDR 동영상</string>
+    <string name="video_picture_off_drm">보호된 동영상</string>
+    <string name="video_picture_off_software">소프트웨어 디코딩에 모든 처리 자원 필요</string>
+    <string name="video_picture_off_setting">설정에서 꺼짐</string>
+    <string name="video_picture_off_switched">꺼짐</string>
+    <string name="video_picture_off_too_slow">기기 처리 성능 부족</string>
+    <string name="video_picture_off_not_smaller">동영상 해상도가 화면 해상도 이상</string>
+    <string name="video_picture_off_failed">그래픽 칩에서 처리할 수 없습니다</string>
+    <string name="video_signal_title">신호 경로</string>
+    <string name="video_signal_picture">화면</string>
+    <string name="video_signal_sound">소리</string>
+    <string name="video_signal_decoder">디코더</string>
+    <string name="video_signal_codec">형식</string>
+    <string name="video_signal_resolution">해상도</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">프레임 속도</string>
+    <string name="video_signal_enhancement">화질 개선</string>
+    <string name="video_signal_dropped">누락된 프레임</string>
+    <string name="video_signal_result">결과</string>
+    <string name="video_signal_sound_stages">오디오 처리 단계</string>
+    <string name="video_signal_output">출력</string>
+    <string name="video_signal_sample_rate">샘플링 주파수</string>
+    <string name="video_signal_channels">채널</string>
+    <string name="video_signal_hardware_format">하드웨어 · %1$s</string>
+    <string name="video_signal_software_format">소프트웨어, 배터리 더 많이 소모 · %1$s</string>
+    <string name="video_signal_ffmpeg_format">칩이 이 형식을 지원하지 않아 소프트웨어 디코딩(FFmpeg) 사용 · %1$s</string>
+    <string name="video_signal_passthrough">없음: 스트림을 변경 없이 기기로 전달</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, 화면에서 크기 조정</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s, Lanczos 3 적용</string>
+    <string name="video_signal_resolution_same_format">%1$s, 픽셀 1:1</string>
+    <string name="video_signal_sdr">아니요(SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, 화면에 직접 표시</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android가 이 화면에 맞게 SDR로 변환(톤 매핑)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · 화면 %2$s Hz · 동기화: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">알 수 없음 · 화면 %1$s Hz · 동기화: %2$s</string>
+    <string name="video_signal_stages_balanced">업스케일링(Lanczos 3), 선명도 향상(CAS), 밴딩 제거, 디더링 · 균형</string>
+    <string name="video_signal_stages_max">업스케일링(Lanczos 3), 선명도 향상(CAS), 밴딩 제거, 디더링 · 최대</string>
+    <string name="video_signal_off_format">꺼짐: %1$s</string>
+    <string name="video_signal_untouched">변경 없음</string>
+    <string name="video_signal_changed_format">변경됨: %1$s</string>
+    <string name="video_signal_change_enhanced">화질 개선</string>
+    <string name="video_signal_change_tone_mapped">HDR을 SDR로 변환</string>
+    <string name="video_signal_change_stages">오디오 처리</string>
+    <string name="video_signal_change_speed">재생 속도</string>
+    <string name="video_signal_change_resampled">샘플링 주파수 변환</string>
+    <string name="video_signal_change_downmixed">다운믹싱</string>
+    <string name="video_signal_change_spatialized">공간 음향</string>
+    <string name="video_signal_none">없음</string>
+    <string name="video_signal_speed_format">재생 속도 %1$s, 음높이 유지</string>
+    <string name="video_signal_rate_same_format">%1$s, 변경 없음</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s(변환됨)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → 시스템 공간 음향</string>
+    <string name="video_signal_device_speaker">휴대전화 스피커</string>
+    <string name="video_signal_device_wired">유선 헤드폰</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB 오디오</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">기타 기기</string>
+    <string name="video_signal_bit_perfect">비트 퍼펙트</string>
+    <string name="video_signal_offload">오프로드(오디오 칩에서 디코딩)</string>
+    <string name="video_signal_waiting">재생 대기 중</string>
+    <string name="video_info_signal_path">신호 경로</string>
+    <string name="video_settings_ambient_gamma">주변 조명에 맞춰 감마 조정(실험적)</string>
+    <string name="video_settings_ambient_gamma_summary">화질 개선 기능이 작동할 때만 밝은 환경에서 중간톤의 밝기를 높입니다(ITU-R BT.2390).</string>
+    <string name="video_signal_pacing">프레임 표시 간격</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s · %2$s Hz: 전체 프레임 중 %5$s에서 %3$d:%4$d 풀다운, 긴 표시 간격 %6$s(예상 %7$s, %8$d개 프레임)</string>
+    <string name="video_signal_pacing_measuring">측정 중…</string>
+    <string name="video_signal_ambient">주변 조도</string>
+    <string name="video_signal_ambient_format">%1$s lx → 감마 %2$s(기준 %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, 화질 개선 기능이 작동할 때만 적용</string>
+    <string name="video_picture_adjust_menu">화면 조정</string>
+    <string name="video_picture_adjust_title">화면</string>
+    <string name="video_picture_adjust_brightness">밝기</string>
+    <string name="video_picture_adjust_contrast">대비</string>
+    <string name="video_picture_adjust_saturation">채도</string>
+    <string name="video_picture_adjust_temperature">색온도</string>
+    <string name="video_picture_adjust_sharpness">선명도</string>
+    <string name="video_picture_adjust_less_format">%1$s 낮추기</string>
+    <string name="video_picture_adjust_more_format">%1$s 높이기</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">초기화</string>
+    <string name="video_picture_adjust_unavailable">HDR 또는 보호된 동영상은 조정할 수 없습니다.</string>
+    <string name="video_picture_adjust_not_remembered">변경 사항은 현재 재생에 적용되지만 이 동영상에 저장되지 않습니다.</string>
+    <string name="video_picture_deinterlace">디인터레이싱</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>자동</item>
+        <item>켜짐</item>
+        <item>꺼짐</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">이 동영상은 인터레이스 방식입니다. 자동 모드에서는 인터레이스를 제거합니다.</string>
+    <string name="video_picture_deinterlace_detected_progressive">이 동영상은 순차 주사 방식입니다. 자동 모드에서는 그대로 재생합니다.</string>
+    <string name="video_picture_deinterlace_detected_unknown">파일에 인터레이스 정보가 없습니다. 움직이는 장면에 빗살 무늬가 보이면 켜세요.</string>
+    <string name="video_settings_upscaler">업스케일링</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>표준(Lanczos)</item>
+        <item>Detail plus: 영화용</item>
+        <item>Detail plus: 만화용</item>
+        <item>자동</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Detail plus는 1.5배 확대부터 기기 내에서만 작동합니다. 처리 속도가 너무 느리면 Lanczos로 전환됩니다.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3은 모든 기기에서 선명하고 빠르게 확대합니다.</item>
+        <item>소형 신경망으로 영화와 시리즈의 세부 묘사를 복원합니다. 배터리를 더 많이 사용합니다.</item>
+        <item>깔끔한 윤곽선과 균일한 색상 영역에 적합한 신경망입니다. 배터리를 더 많이 사용합니다.</item>
+        <item>동영상별로 선택합니다. 기기 성능이 충분하면 Detail plus(애니메이션에는 만화용)를 사용하고, 성능이 부족하면 Lanczos를 사용합니다.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">이 기기에서 동영상을 충분히 빠르게 처리할 수 없어 Detail plus를 일시중지했습니다. Lanczos로 확대합니다.</string>
+    <string name="video_signal_upscaler">업스케일링</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s 적용 후 Lanczos 3</string>
+    <string name="video_signal_upscaler_film">영화용 (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">만화용 (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus는 1.5배 확대부터 적용)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (이 기기에서 Detail plus 처리 속도가 너무 느림)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detail plus에는 부동 소수점 텍스처를 지원하는 OpenGL ES 3 필요)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms 여유</string>
+    <string name="video_signal_upscaler_auto_measuring">시간 측정 중</string>
+    <string name="video_signal_upscaler_auto_film_format">자동: Detail plus 영화용 (%1$s → %2$s, %3$s)</string>
+    <string name="video_signal_upscaler_auto_anime_format">자동: Detail plus 만화용 (애니메이션 감지, %1$s → %2$s, %3$s)</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">자동: Detail plus 영화용 (애니메이션이 감지되었으나 만화용 신경망의 처리 속도가 너무 느림, %1$s → %2$s, %3$s)</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">자동: Lanczos 3 (백그라운드에서 Detail plus 성능 측정 중)</string>
+    <string name="video_signal_upscaler_auto_slow_format">자동: Lanczos 3 (Detail plus에 %1$s ms 필요, 목표 %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">자동: Lanczos 3 (Detail plus 처리 속도가 너무 느림)</string>
+    <string name="video_signal_upscaler_auto_small_format">자동: Lanczos 3 (확대 배율이 %1$s×에 불과함)</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">자동: Lanczos 3 (HDR 또는 복사 방지 적용, 또는 화질 개선 꺼짐)</string>
+    <string name="video_signal_upscaler_auto_unsupported">자동: Lanczos 3 (기기에서 부동 소수점 텍스처를 지원하는 OpenGL ES 3 미지원)</string>
+    <string name="video_meter_title">성능 측정</string>
+    <string name="video_meter_off">꺼져 있습니다. 탭하여 측정을 시작하세요.</string>
+    <string name="video_meter_on">측정 중입니다. 탭하여 중지하세요.</string>
+    <string name="video_meter_expanded">펼쳐짐</string>
+    <string name="video_meter_collapsed">접힘</string>
+    <string name="video_meter_timer">시간 측정</string>
+    <string name="video_meter_timer_gpu">GPU 타이머 (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">glFinish를 이용한 CPU 시간 측정 (기기에 GPU 타이머 없음)</string>
+    <string name="video_meter_timer_none">실행 중인 영상 처리 단계 없음</string>
+    <string name="video_meter_gpu">프레임당 GPU 처리 시간 (평균 · 최대)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">화질 개선</string>
+    <string name="video_meter_no_gpu">아직 측정값 없음</string>
+    <string name="video_meter_dropped">시작 이후 누락된 프레임</string>
+    <string name="video_meter_headroom">발열 여유도</string>
+    <string name="video_meter_headroom_format">%1$s (1.00에서 기기 성능 제한)</string>
+    <string name="video_meter_headroom_unknown">Android 11 필요</string>
+    <string name="video_meter_audio">버퍼당 오디오 처리 시간 (평균 · 최대)</string>
+    <string name="video_meter_audio_idle">최근 1초간 버퍼 없음</string>
+    <string name="video_meter_underruns">오디오 버퍼 언더런</string>
+    <string name="video_meter_duration">측정 경과 시간</string>
+    <string name="video_meter_share">CSV로 공유</string>
+    <string name="video_player_title">동영상 플레이어</string>
+    <string name="video_player_back">뒤로</string>
+    <string name="video_player_play">재생</string>
+    <string name="video_player_pause">일시중지</string>
+    <string name="video_player_rewind">10초 뒤로</string>
+    <string name="video_player_forward">10초 앞으로</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">재생 위치</string>
+    <string name="video_player_progress_format">%1$s / %2$s</string>
+    <string name="video_player_show_remaining">남은 시간 표시</string>
+    <string name="video_player_show_elapsed">경과 시간 표시</string>
+    <string name="video_player_show_controls">재생 컨트롤 표시</string>
+    <string name="video_player_previous">이전 동영상</string>
+    <string name="video_player_next">다음 동영상</string>
+    <string name="video_player_speed">속도</string>
+    <string name="video_player_speed_title">재생 속도</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">화면 비율</string>
+    <string name="video_player_resize_fit">화면에 맞추기</string>
+    <string name="video_player_resize_fill">화면 채우기</string>
+    <string name="video_player_resize_stretch">늘이기</string>
+    <string name="video_player_rotate">화면 회전</string>
+    <string name="video_player_lock">재생 컨트롤 잠금</string>
+    <string name="video_player_locked">잠김</string>
+    <string name="video_player_unlock">잠금 해제</string>
+    <string name="video_player_unlock_hint">길게 눌러 잠금 해제</string>
+    <string name="video_player_resume_format">%1$s부터 이어서 재생</string>
+    <string name="video_player_open_with">다른 앱으로 열기</string>
+    <string name="video_player_file_info">동영상 정보</string>
+    <string name="video_player_external_refused">Ordo는 다른 앱에서 공유한 동영상만 재생합니다.</string>
+    <string name="video_player_error_format">Ordo에서 재생할 수 없는 동영상 형식입니다.</string>
+    <string name="video_player_error_damaged">파일이 손상되었거나 불완전한 것 같습니다.</string>
+    <string name="video_player_error_read">Ordo에서 이 파일을 읽을 수 없습니다.</string>
+    <string name="video_player_error">이 동영상을 재생할 수 없습니다.</string>
+    <string name="video_player_brightness_format">밝기 %1$d %%</string>
+    <string name="video_player_volume_format">볼륨 %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">반복 재생</string>
+    <string name="video_player_repeat_stop">재생 후 정지</string>
+    <string name="video_player_repeat_one">현재 동영상 반복</string>
+    <string name="video_player_repeat_next">다음 동영상 자동 재생</string>
+    <string name="video_player_watch_again">다시 보기</string>
+    <string name="video_player_error_device_format">이 기기에서는 이 동영상 형식(%1$s)을 재생할 수 없습니다.</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">이 기기는 %1$s 오디오 트랙을 지원하지 않습니다.</string>
+    <string name="video_player_audio_switched_format">이 기기는 %1$s 오디오 트랙을 지원하지 않습니다. 다른 오디오 트랙을 재생 중입니다.</string>
+    <string name="video_settings_cat_playback">재생</string>
+    <string name="video_settings_cat_gestures">제스처</string>
+    <string name="video_settings_cat_sound">소리</string>
+    <string name="video_settings_cat_library">라이브러리</string>
+    <string name="video_settings_cat_privacy">개인정보 보호</string>
+    <string name="video_settings_end">재생 종료 시</string>
+    <string name="video_settings_resume">이어 보기</string>
+    <string name="video_settings_speed">기본 재생 속도</string>
+    <string name="video_settings_jump">두 번 탭하여 이동할 시간</string>
+    <string name="video_settings_resize">재생 시작 시 화면 맞춤 방식</string>
+    <string name="video_settings_orientation">화면 방향</string>
+    <string name="video_settings_keep_screen_on">화면 켜짐 유지</string>
+    <string name="video_settings_keep_screen_on_summary">동영상 재생 중</string>
+    <string name="video_settings_g_brightness">밀어서 밝기 조절</string>
+    <string name="video_settings_g_brightness_summary">화면 왼쪽에서 위아래로 밀기</string>
+    <string name="video_settings_g_volume">밀어서 음량 조절</string>
+    <string name="video_settings_g_volume_summary">화면 오른쪽에서 위아래로 밀기</string>
+    <string name="video_settings_g_seek">밀어서 재생 위치 이동</string>
+    <string name="video_settings_g_seek_summary">좌우로 밀고 손을 떼면 이동</string>
+    <string name="video_settings_g_double_tap">두 번 탭하여 이동</string>
+    <string name="video_settings_g_double_tap_summary">왼쪽은 뒤로, 오른쪽은 앞으로 이동</string>
+    <string name="video_settings_g_hold">길게 눌러 빠르게 재생</string>
+    <string name="video_settings_g_hold_summary">화면을 누르고 있는 동안 빠르게 재생</string>
+    <string name="video_settings_hold_speed">길게 누를 때 재생 속도</string>
+    <string name="video_settings_remember_brightness">밝기 기억</string>
+    <string name="video_settings_remember_brightness_summary">다음 동영상에 마지막으로 조절한 밝기 적용</string>
+    <string name="video_settings_audio_language">선호 오디오 언어</string>
+    <string name="video_settings_sort">정렬 기준</string>
+    <string name="video_settings_view">보기</string>
+    <string name="video_settings_show_continue">‘이어 보기’ 표시</string>
+    <string name="video_settings_show_continue_summary">라이브러리 상단에 표시</string>
+    <string name="video_settings_camera_names">촬영 동영상 이름을 읽기 쉽게 표시</string>
+    <string name="video_settings_camera_names_summary">‘VID_20261118_141941’을 날짜와 시간으로 표시</string>
+    <string name="video_settings_hidden_folders">숨긴 폴더</string>
+    <string name="video_settings_hidden_folders_none">없음</string>
+    <string name="video_settings_clear_history">‘이어 보기’ 기록 삭제</string>
+    <string name="video_settings_clear_history_summary">모든 동영상의 마지막 재생 위치 삭제</string>
+    <string name="video_settings_clear_history_confirm">모든 동영상의 마지막 재생 위치를 삭제할까요?</string>
+    <string name="video_settings_clear_history_action">삭제</string>
+    <string name="video_settings_clear_history_done">‘이어 보기’ 기록이 없습니다.</string>
+    <string name="video_settings_no_history">재생 위치 기억 안 함</string>
+    <string name="video_settings_no_history_summary">항상 처음부터 재생</string>
+    <string-array name="video_settings_end_entries">
+        <item>재생 후 정지</item>
+        <item>현재 동영상 반복</item>
+        <item>다음 동영상 자동 재생</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>이어 볼지 묻기</item>
+        <item>항상 자동으로 이어 보기</item>
+        <item>이어 보지 않음</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (보통)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5초</item>
+        <item>10초</item>
+        <item>15초</item>
+        <item>30초</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>화면에 맞추기</item>
+        <item>화면 채우기</item>
+        <item>늘려서 채우기</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>동영상 방향에 맞춤</item>
+        <item>시스템 설정 따르기</item>
+        <item>항상 가로 모드</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>기기 언어</item>
+        <item>원어</item>
+        <item>독일어</item>
+        <item>영어</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>최신순</item>
+        <item>이름</item>
+        <item>크기</item>
+        <item>재생 시간</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>격자</item>
+        <item>목록</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d초 뒤로</string>
+    <string name="video_player_seek_ahead_n">%1$d초 앞으로</string>
+    <string name="video_info_title">동영상 정보</string>
+    <string name="video_info_name">제목</string>
+    <string name="video_info_file_name">파일 이름</string>
+    <string name="video_info_duration">재생 시간</string>
+    <string name="video_info_resolution">해상도</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">동영상 코덱</string>
+    <string name="video_info_bitrate">비트 전송률</string>
+    <string name="video_info_audio">오디오 트랙</string>
+    <string name="video_info_subtitles">자막</string>
+    <string name="video_info_size">크기</string>
+    <string name="video_info_folder">폴더</string>
+    <string name="video_info_recorded">촬영 일시</string>
+    <string name="video_info_yes">예</string>
+    <string name="video_info_no">아니요</string>
+    <string name="video_info_none">없음</string>
+    <string name="video_info_copied">복사했습니다.</string>
+    <string name="video_info_not_playable">이 기기에서 재생 불가</string>
+    <string name="video_info_all_details">전체 파일 정보</string>
+    <string name="video_library_continue">이어 보기</string>
+    <string name="video_library_all">전체</string>
+    <string name="video_library_all_videos">모든 동영상</string>
+    <string name="video_library_folders">폴더</string>
+    <string name="video_library_left_format">%1$s 남음</string>
+    <string name="video_library_empty">동영상이 없습니다. Movies, DCIM, Download 등의 폴더에 동영상을 넣으면 여기에 표시됩니다.</string>
+    <string name="video_library_access_message">Ordo가 동영상을 찾을 수 있도록 저장소 접근을 허용하세요.</string>
+    <string name="video_more_button">옵션 더보기</string>
+    <string name="video_more_title">더보기</string>
+    <string name="video_more_picture_sound">화면 및 소리</string>
+    <string name="video_more_playback">재생</string>
+    <string name="video_more_file">파일</string>
+    <string name="video_seek_chapters">챕터</string>
+    <string name="video_seek_chapter_untitled">챕터 %1$d</string>
+    <string name="video_seek_chapter_current">현재 재생 중</string>
+    <string name="video_seek_frame_mode">프레임 단위 재생</string>
+    <string name="video_seek_frame_back">이전 프레임</string>
+    <string name="video_seek_frame_ahead">다음 프레임</string>
+    <string name="video_seek_frame_close">프레임 단위 재생 종료</string>
+    <string name="video_seek_frame_format">프레임 %1$d</string>
+    <string name="video_seek_ab_set_a">반복 시작점 설정(A)</string>
+    <string name="video_seek_ab_set_b">반복 종료점 설정(B)</string>
+    <string name="video_seek_ab_clear">A-B 구간 반복 종료</string>
+    <string name="video_seek_ab_a_format">A: %1$s. 이제 B를 설정하세요.</string>
+    <string name="video_seek_ab_looping_format">%1$s – %2$s 반복 중</string>
+    <string name="video_seek_ab_cleared">A-B 구간 반복 종료됨</string>
+    <string name="video_seek_ab_too_short">B를 A에서 조금 더 멀리 설정하세요.</string>
+    <string name="video_seek_snapshot">프레임 저장</string>
+    <string name="video_seek_snapshot_saved">Pictures/Ordo에 프레임을 저장했습니다.</string>
+    <string name="video_seek_snapshot_open">열기</string>
+    <string name="video_seek_snapshot_failed">프레임을 저장하지 못했습니다.</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">확대 비율 %1$s. 탭하여 초기화하세요.</string>
+    <string name="video_sound_menu">소리</string>
+    <string name="video_sound_own_settings">동영상에만 적용되며 음악 소리 설정은 유지됩니다.</string>
+    <string name="video_sound_dialog">대사 강조</string>
+    <string name="video_sound_dialog_summary">음악과 소음보다 음성을 10 LU(약하게) 또는 15 LU(강하게) 높입니다.</string>
+    <string name="video_sound_dialog_light">약하게 · 10 LU</string>
+    <string name="video_sound_dialog_strong">강하게 · 15 LU</string>
+    <string name="video_sound_dialog_state">현재 음성이 다른 소리보다 %1$s LU 큽니다(이전: %2$s LU).</string>
+    <string name="video_sound_understand">대사 또렷하게 듣기</string>
+    <string name="video_sound_understand_summary">한 번의 탭으로 음성을 다른 소리보다 15 LU 높이고 야간 모드를 켭니다. 자막도 도움이 됩니다.</string>
+    <string name="loudness_target_original">원본 · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">이동 중 · −16 LUFS</string>
+    <string name="video_sound_level_measured">목표 %1$s LUFS · 현재 동영상 %2$s LUFS</string>
+    <string name="video_sound_night">야간 모드</string>
+    <string name="video_sound_night_summary">큰 소리는 줄이고 조용한 대사는 더 크게 들려줍니다.</string>
+    <string name="video_sound_bass_summary">작은 스피커의 저음을 강화합니다.</string>
+    <string name="video_sound_surround_format">Ordo 믹스: %1$s 사운드를 두 스피커에 맞게 믹싱하고 음성을 선명하게 유지합니다.</string>
+    <string name="video_sound_spatial_held_back_format">Ordo 믹스: 대사 강조, 야간 모드 또는 모노가 켜져 있으면 시스템 공간 음향 대신 Ordo에서 %1$s 사운드를 믹싱합니다.</string>
+    <string name="video_sound_spatial_format">시스템 공간 음향: %1$s 사운드를 그대로 Android에 전달합니다.</string>
+    <string name="video_sound_level">음량 균일화</string>
+    <string name="video_sound_level_summary">각 동영상의 음량을 백그라운드에서 한 번 측정하여 비슷한 음량으로 재생합니다.</string>
+    <string name="video_audio_track_menu">오디오 트랙</string>
+    <string name="video_audio_track_title">오디오 트랙</string>
+    <string name="video_audio_track_unknown_language">트랙 %1$d</string>
+    <string name="video_audio_track_channels">%1$d채널</string>
+    <string name="video_audio_track_unplayable">이 기기에서 재생할 수 없음</string>
+    <string name="video_audio_track_none">이 동영상에는 오디오 트랙이 없습니다.</string>
+    <string name="video_audio_sync">오디오 동기화</string>
+    <string name="video_audio_sync_summary">입 모양과 음성이 맞지 않으면 소리의 재생 시점을 50 ms 단위로 조절하세요. Ordo는 블루투스 헤드폰 등 출력 장치별로 설정을 기억합니다.</string>
+    <string name="video_audio_sync_zero">동기화됨 (0 ms)</string>
+    <string name="video_audio_sync_later">소리 %1$d ms 늦게</string>
+    <string name="video_audio_sync_earlier">소리 %1$d ms 앞당김</string>
+    <string name="video_audio_sync_earlier_button">소리 앞당기기</string>
+    <string name="video_audio_sync_later_button">소리 늦추기</string>
+    <string name="video_audio_sync_device">적용 대상: %1$s</string>
+    <string name="video_audio_sync_speaker">기기 스피커</string>
+    <string name="video_audio_sync_unknown_device">현재 출력 장치</string>
+    <string name="video_audio_sync_reset">초기화</string>
+    <string name="video_sound_balance_left_button">왼쪽으로</string>
+    <string name="video_sound_balance_right_button">오른쪽으로</string>
+    <string name="video_signal_stage_downmix">Ordo 스테레오 믹스</string>
+    <string name="video_sound_isolate">대사 분리 플러스</string>
+    <string name="video_sound_isolate_summary">기기의 음성 모델로 음악과 효과음에서 음성을 분리하고 나머지 소리를 9\u00A0dB 낮춥니다. 영화 감상용이며 음악 감상에는 적합하지 않습니다.</string>
+    <string name="video_sound_isolate_downloading">모델 다운로드 중… %1$d %%</string>
+    <string name="video_sound_isolate_failed">모델을 다운로드하지 못했습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="video_sound_isolate_idle">48 kHz 오디오에만 적용됩니다. 이 동영상은 원래 소리로 재생됩니다.</string>
+    <string name="video_sound_isolate_note">기본적으로 꺼져 있습니다. 처음 켤 때 Ordo가 확인을 요청한 후 GitHub에서 모델(8\u00A0MB, DeepFilterNet3, MIT 또는 Apache 2.0)을 한 번 다운로드합니다. 이후에는 오프라인으로 작동합니다.</string>
+    <string name="video_sound_isolate_confirm_title">음성 모델을 다운로드할까요?</string>
+    <string name="video_sound_isolate_confirm_message">대사 분리 플러스에는 DeepFilterNet3 모델(8\u00A0MB, MIT 또는 Apache 2.0)이 필요합니다. Ordo가 GitHub에서 한 번 다운로드하면 이후에는 이 기기에서 오프라인으로 작동합니다. ‘대사 강조’와 함께 사용할 수 있습니다.</string>
+    <string name="video_sound_isolate_confirm_load">다운로드</string>
+    <string name="video_subtitles_title">자막</string>
+    <string name="video_subtitles_off">끄기</string>
+    <string name="video_subtitles_load">자막 불러오기…</string>
+    <string name="video_subtitles_forced">강제 표시</string>
+    <string name="video_subtitles_track_format">트랙 %1$d</string>
+    <string name="video_subtitles_delay">자막 타이밍</string>
+    <string name="video_subtitles_earlier_format">%1$s 앞당기기</string>
+    <string name="video_subtitles_later_format">%1$s 늦추기</string>
+    <string name="video_subtitles_delay_text_only">텍스트 자막만 타이밍을 조정할 수 있습니다.</string>
+    <string name="video_subtitles_charset">문자 인코딩</string>
+    <string name="video_subtitles_charset_auto_format">자동 (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>서유럽어 (Windows-1252)</item>
+        <item>서유럽어 (ISO-8859-15)</item>
+        <item>중앙유럽어 (Windows-1250)</item>
+        <item>키릴 문자 (Windows-1251)</item>
+        <item>그리스어 (Windows-1253)</item>
+        <item>튀르키예어 (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">크기</string>
+    <string name="video_subtitles_size_smaller">작게</string>
+    <string name="video_subtitles_size_larger">크게</string>
+    <string name="video_subtitles_style">자막 스타일</string>
+    <string name="video_subtitles_style_system">시스템 설정 따르기</string>
+    <string name="video_subtitles_style_system_summary">Android 자막 설정 (접근성 › 자막)</string>
+    <string name="video_subtitles_style_file">파일 스타일 사용</string>
+    <string name="video_subtitles_style_file_summary">ASS 및 SSA 파일의 색상, 글꼴, 크기를 유지합니다.</string>
+    <string name="video_subtitles_style_reset">스타일 초기화</string>
+    <string name="video_subtitles_preview_text">쾰른에서 인사를 전합니다.\n자막이 이렇게 표시됩니다.</string>
+    <string name="video_subtitles_preview_description">밝은 화면과 어두운 화면에서의 자막 미리보기</string>
+    <string name="video_subtitles_font">글꼴</string>
+    <string-array name="video_subtitles_font_names">
+        <item>기본</item>
+        <item>중간 굵기</item>
+        <item>좁은 글꼴</item>
+        <item>세리프</item>
+    </string-array>
+    <string name="video_subtitles_position">높이</string>
+    <string name="video_subtitles_position_summary">영상 하단에서 자막까지의 거리</string>
+    <string name="video_subtitles_position_lower">아래로</string>
+    <string name="video_subtitles_position_higher">위로</string>
+    <string name="video_subtitles_background">테두리 효과</string>
+    <string-array name="video_subtitles_background_names">
+        <item>외곽선</item>
+        <item>그림자</item>
+        <item>배경 상자</item>
+    </string-array>
+    <string name="video_subtitles_color">색상</string>
+    <string-array name="video_subtitles_color_names">
+        <item>흰색</item>
+        <item>노란색</item>
+        <item>청록색</item>
+        <item>초록색</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">이미지 자막이므로 크기와 색상 설정이 적용되지 않습니다.</string>
+    <string name="video_subtitles_not_subtitle">자막 파일(SRT, VTT, ASS, SSA 또는 TTML)이 아닙니다.</string>
+    <string name="video_subtitles_read_error">자막을 읽을 수 없습니다.</string>
+    <string name="video_subtitles_too_large">자막 파일이 너무 큽니다.</string>
+    <string name="video_settings_cat_subtitles">자막</string>
+    <string name="video_settings_subtitle_language">선호 자막 언어</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>기기 언어</item>
+        <item>독일어</item>
+        <item>영어</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">자막 자동 표시</string>
+    <string name="video_settings_subtitles_auto_summary">음성이 다른 언어인 경우 선호 언어의 자막을 표시합니다. 같은 폴더의 자막 파일을 우선 사용하고, 없으면 영상에 포함된 자막을 사용합니다.</string>
+    <string name="video_settings_subtitle_reading">자막 읽기 보조</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>사용 안 함</item>
+        <item>보통 (초당 17자)</item>
+        <item>느리게 (초당 13자)</item>
+        <item>빠르게 (초당 20자)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">자막이 빠르면 잠시 느리게 재생</string>
+    <string name="video_settings_subtitle_slow_down_summary">자막 한 줄의 표시 속도가 읽기 보조 설정을 초과하면 영상이 0.9× 속도로 재생됩니다. 음높이는 유지됩니다.</string>
+    <string name="video_settings_subtitle_sounds">소리 설명 표시</string>
+    <string name="video_settings_subtitle_sounds_summary">자막 파일의 [음악], (문이 쾅 닫히는 소리) 등</string>
+    <string name="video_settings_subtitle_speaker_colors">화자 이름에 색상 적용</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">ANNA:와 같은 화자 이름마다 노란색, 청록색, 초록색 중 서로 다른 색상을 지정합니다.</string>
+</resources>

@@ -1,0 +1,2285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Geliştiren: %1$s</string>
+    <string name="about_developer_role">Geliştirici · GitHub</string>
+    <string name="ai_open">Ordo’ya komut verin</string>
+    <string name="ai_title">Ordo ne yapsın?</string>
+    <string name="ai_subtitle">Komutunuzu yazın veya sesli söyleyin. Ordo, herhangi bir değişiklik yapmadan önce tüm işlemleri gösterir.</string>
+    <string name="ai_hint">Örn. MP3s from Download to Music</string>
+    <string name="ai_send">Gönder</string>
+    <string-array name="ai_thinking">
+        <item>Komutunuz okunuyor…</item>
+        <item>Adımlar planlanıyor…</item>
+        <item>Neredeyse hazır…</item>
+    </string-array>
+    <string name="ai_finding_files">Dosyalar aranıyor…</string>
+    <string name="ai_action_move">Taşı</string>
+    <string name="ai_action_copy">Kopyala</string>
+    <string name="ai_action_delete">Çöp Kutusuna taşı</string>
+    <string name="ai_action_organize">Düzenle</string>
+    <string name="ai_route_from_to">%1$s → %2$s</string>
+    <string name="ai_route_from">Kaynak: %1$s</string>
+    <string name="ai_route_by_type">%1$s içeriğini türüne göre klasörlere ayır</string>
+    <string name="ai_route_by_month">%1$s içeriğini aya göre klasörlere ayır</string>
+    <string name="ai_internal_storage">Dahili depolama</string>
+    <string name="ai_note_trash">Çöp Kutusuna taşınır ve %d gün boyunca geri yüklenebilir.</string>
+    <string name="ai_note_trash_never">Çöp Kutusuna taşınır ve siz boşaltana kadar orada kalır.</string>
+    <string name="ai_note_new_folder">“%s” klasörü oluşturulacak.</string>
+    <string name="ai_edit">Değiştir</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Adında “%s” geçenler</string>
+    <string name="ai_filter_larger">%1$d %2$s üzeri</string>
+    <string name="ai_filter_duplicates">Yalnızca fazladan kopyalar (orijinal dosya kalır)</string>
+    <string name="ai_large_delete_text">Kaynak: %1$s · Toplam: %2$s. Çok fazla veri silinecek. Bunu yapmak istediğinizden emin olun.</string>
+    <string name="ai_kind_audio">Ses</string>
+    <string name="ai_kind_video">Videolar</string>
+    <string name="ai_kind_image">Resimler</string>
+    <string name="ai_kind_document">Belgeler</string>
+    <string name="ai_kind_archive">Arşivler</string>
+    <string name="ai_kind_other">Diğer</string>
+    <string name="ai_ask_source">Hangi klasörü kastediyorsunuz?</string>
+    <string name="ai_ask_destination">Dosyalar nereye gitsin?</string>
+    <string name="ai_ask_text">Bir klasör seçin veya komutunuza ekleyin.</string>
+    <string name="ai_refused_unsupported_title">Ordo bunu henüz yapamıyor</string>
+    <string name="ai_refused_unsupported_text">Ordo dosyaları taşıyabilir, kopyalayabilir, düzenleyebilir ve Çöp Kutusuna taşıyabilir.</string>
+    <string name="ai_refused_delete_title">Önce emin olalım</string>
+    <string name="ai_refused_delete_text">Dosyaları silmek mi istiyorsunuz? Lütfen bunu açıkça belirtin. Örn. “Delete …”.</string>
+    <string name="ai_refused_protected_title">Bu klasör korumalı</string>
+    <string name="ai_refused_protected_text">Sistem klasörlerine, gizli klasörlere ve kamerayla çektiğiniz fotoğraflara dokunulmaz. Kamera fotoğraflarını kastediyorsanız komutunuzda kamerayı belirtin.</string>
+    <string name="ai_refused_trash_off_title">Çöp Kutusu kapalı</string>
+    <string name="ai_refused_trash_off_text">Ordo dosyaları yalnızca Çöp Kutusuna taşıyarak siler. Önce Ayarlar’dan Çöp Kutusunu açın.</string>
+    <string name="ai_no_files_title">Eşleşen dosya yok</string>
+    <string name="ai_no_files_text">%s içinde komutunuza uyan dosya yok.</string>
+    <string name="ai_undo">Geri al</string>
+    <string name="ai_setup_title">Ordo AI kurulumu</string>
+    <string name="ai_setup_subtitle">Kendi sözcüklerinizle komut verin. Ordo, onayınıza sunmak üzere bir işlem planı hazırlar.</string>
+    <string name="ai_setup_privacy">Tamamen telefonunuzda çalışır. Dosyalarınız ve komutlarınız cihazınızdan çıkmaz.</string>
+    <string name="ai_check_ram">Bellek: %1$s (gereken: %2$s)</string>
+    <string name="ai_check_space">Boş alan: %1$s (gereken: %2$s)</string>
+    <string name="ai_needs_more_memory">Cihazınızda %1$s RAM var, ancak en az %2$s gerekiyor.</string>
+    <string name="ai_needs_instead">Ordo’da yapay zekâ olmadan da dosyaları bulabilir, düzenleyebilir ve temizleyebilirsiniz.</string>
+    <string name="ai_needs_free_memory">Şu anda yalnızca %1$s boş bellek var. Yapay zekâ için yaklaşık %2$s gerekiyor. Diğer uygulamaları kapatıp tekrar deneyin.</string>
+    <string name="ai_check_device_ok">64 bit işlemci</string>
+    <string name="ai_check_device_bad">64 bit işlemci gerekiyor</string>
+    <string name="ai_check_device_old">Daha yeni bir işlemci gerekiyor</string>
+    <string name="ai_setup_download">Wi-Fi üzerinden yapay zekâyı indir (%s)</string>
+    <string name="ai_setup_not_enough">Ordo AI bu telefonda çalıştırılamıyor.</string>
+    <string name="ai_setup_retry">İndirmeyi tekrar dene</string>
+    <string name="ai_download_progress">%1$s / %2$s · %3$d %% · Arka planda devam ediyor</string>
+    <string name="ai_download_paused">Duraklatıldı – bağlantı bekleniyor</string>
+    <string name="ai_download_failed">İndirme durdu. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="ai_verifying">İndirme kontrol ediliyor…</string>
+    <string name="ai_verify_failed">İndirilen dosya bozuk olduğu için silindi. Lütfen tekrar deneyin.</string>
+    <string name="ai_ready">Hazır. İlk komutunuzu verin.</string>
+    <string name="ai_starting">Yapay zekâ başlatılıyor…</string>
+    <string name="ai_start_failed_title">Yapay zekâ başlatılamadı</string>
+    <string name="ai_start_failed_text">Bellekte yer açmak için diğer uygulamaları kapatıp tekrar deneyin.</string>
+    <string name="ai_retry">Tekrar dene</string>
+    <string name="ai_phase_download">Adım 2 / 3 · İndirme</string>
+    <string name="ai_phase_verify">Adım 3 / 3 · Güvenlik kontrolü</string>
+    <string name="ai_phase_ready">Hazır</string>
+    <string name="ai_download_progress_rate">%1$s / %2$s · %3$s/sn · %4$s kaldı</string>
+    <string name="ai_download_starting">Bağlanıyor…</string>
+    <string name="ai_running">Ordo planı uyguluyor…</string>
+    <string name="ai_interrupted_title">Son komut yarıda kesildi</string>
+    <string name="ai_interrupted_text">Bazı dosyalar taşınmış veya kopyalanmış olabilir. Yeniden komut vermeden önce klasörleri kontrol edin.</string>
+    <string name="ai_ask_which">Bu adda birden fazla klasör var. Hangisi?</string>
+    <string name="ai_check_passed">sağlandı</string>
+    <string name="ai_check_failed">sağlanmadı</string>
+    <string name="ai_download_no_space">Yeterli boş alan yok. Yer açıp tekrar deneyin.</string>
+    <string name="ai_download_waiting_wifi">Wi-Fi bekleniyor</string>
+    <string name="ai_mobile_data">Mobil veriyle indir</string>
+    <string name="ai_remove_title">Yapay zekâ modelini kaldır</string>
+    <string name="ai_remove_text">%s yer açılır. Modeli istediğiniz zaman tekrar indirebilirsiniz.</string>
+    <string name="ai_remove_confirm">Kaldır</string>
+    <string name="ai_removed">Yapay zekâ modeli kaldırıldı</string>
+    <string name="ai_show_files">Dosyalar</string>
+    <string name="ai_show_extension">%s dosyaları</string>
+    <string name="ai_show_larger">%1$d %2$s üzeri</string>
+    <string name="ai_show_today">bugüne ait</string>
+    <string name="ai_show_named">“%s” adlı</string>
+    <string name="ai_show_word">“%s” içeren</string>
+    <string name="ai_show_in">%s içinde</string>
+    <string name="ai_show_largest_first">en büyükten başlayarak</string>
+    <string name="ai_show_newest_first">en yeni dosyalar önce</string>
+    <string name="ai_show_text_note">Şimdilik PDF ve Office dosyaları yalnızca ada göre aranır.</string>
+    <string name="ai_show_capped">Çok fazla dosya var. Ordo aramayı erken durdurdu ve sonuçların yalnızca bir kısmını gösteriyor.</string>
+    <string name="ai_hint_title">Ordo bunu henüz bilemez</string>
+    <string name="ai_hint_opened">Bir dosyayı en son ne zaman açtığınızı göremiyorum. Bir aydır değişmeyen dosyaları gösterebilirim.</string>
+    <string name="ai_hint_opened_action">Değişmeyen dosyaları göster</string>
+    <string name="ai_hint_work">Hangi dosyaların işle ilgili olduğunu bilmiyorum. Dosya adında veya içeriğinde geçen bir kelime belirtin, örneğin şirket adı.</string>
+    <string name="ai_hint_conversation">Önceki komutları henüz hatırlamıyorum. Hangi dosyaları kastettiğinizi açıkça belirtin.</string>
+    <string name="ai_hint_searched">Arama geçmişi tutmuyorum. Dosya adında geçen bir kelime belirtin.</string>
+    <string name="ai_hint_habit">Alışkanlıklarınızı henüz öğrenemiyorum. Nasıl sıralayacağımı belirtin, örneğin türe veya aya göre.</string>
+    <string name="ai_hint_dismiss">Yeni komut yazmak için dokunun</string>
+    <string name="ai_filter_word">“%s” içeriyor</string>
+    <string name="ai_filter_today">Bugün değiştirildi</string>
+    <string name="ai_net_ask_title">Kısa bir soru</string>
+    <string name="ai_net_ask_refine">Yukarıdaki komutunuzu değiştirip tekrar gönderin.</string>
+    <string name="ai_net_ask_model">Hangi dosyaları kastediyorsunuz? Örneğin klasörü veya bir zaman aralığını belirtin.</string>
+    <string name="ai_net_ask_no_source">Hangi klasörü kullanayım? Klasörü belirtin, örneğin “from Download”.</string>
+    <string name="ai_net_ask_no_dest">Dosyalar nereye gitsin? Klasörü belirtin, örneğin “to Documents”.</string>
+    <string name="ai_net_ask_ambiguous_folder">Birden fazla klasör eşleşiyor: %1$s. Hangisini kastediyorsunuz?</string>
+    <string name="ai_net_ask_unknown_folder">“%1$s” adlı bir klasör bulamıyorum. Tam adı nedir?</string>
+    <string name="ai_net_ask_uncovered">“%1$s” ile neyi kastediyorsunuz? Dosya adında geçiyorsa “with %1$s in the name” yazın.</string>
+    <string name="ai_net_ask_no_reading">“%1$s” için dosya bulamıyorum. Dosya adında mı geçiyor? Değilse klasörü veya bir zaman aralığını belirtin.</string>
+    <string name="ai_net_ask_without">%1$s olmadan devam et</string>
+    <string name="ai_net_left_out">%1$s kapsam dışında bırakıldı. Lütfen dosyaları kontrol edin.</string>
+    <string name="ai_net_ask_exception">Bazı dosyalar olduğu gibi mi kalsın? Bunun için “except” ifadesini kullanmanız gerekiyor, örneğin “Delete all PDFs in Download except Invoice”.</string>
+    <string name="ai_net_ask_vague_time">“%1$s” sizin için ne anlama geliyor? Daha açık belirtin, örneğin “older than a year”.</string>
+    <string name="ai_net_ask_vague_size">“%1$s” sizin için ne kadar büyük? Örneğin “larger than 100 MB”.</string>
+    <string name="ai_net_refuse_memory">Önceki komutları veya aramaları hatırlamıyorum. Lütfen hangi dosyaları kastettiğinizi açıkça belirtin.</string>
+    <string name="ai_net_refuse_archive">Dosyaları henüz sıkıştıramıyorum veya arşivden çıkaramıyorum.</string>
+    <string name="ai_net_refuse_convert">Dosyaları dönüştüremiyorum veya birleştiremiyorum.</string>
+    <string name="ai_net_refuse_rename">Komutla henüz yeniden adlandıramıyorum. Dosyaya dokunup basılı tutun ve “Yeniden adlandır” seçeneğini seçin.</string>
+    <string name="ai_net_refuse_share">Komutla paylaşamıyorum veya gönderemiyorum. Dosyaya dokunup basılı tutun ve “Paylaş” seçeneğini seçin.</string>
+    <string name="ai_net_refuse_open">Komutla dosya açamıyorum, oynatamıyorum veya yazdıramıyorum. Dosyayı gösterebilirim. Ardından dosyaya dokunmanız yeterli.</string>
+    <string name="ai_net_refuse_restore">Komutla dosya geri yükleyemiyorum. Sildiğiniz dosyalar Çöp Kutusunda. Oradan geri yükleyebilirsiniz.</string>
+    <string name="ai_net_refuse_edit">Dosyaları düzenleyemiyorum.</string>
+    <string name="ai_show_between">%1$s – %2$s arası</string>
+    <string name="ai_show_since">%1$s tarihinden beri</string>
+    <string name="ai_show_until">%1$s tarihine kadar</string>
+    <string name="ai_show_min_size">en az %1$s</string>
+    <string name="ai_show_max_size">en fazla %1$s</string>
+    <string name="ai_show_terms">“%1$s” içeren</string>
+    <string name="ai_show_without">%1$s hariç</string>
+    <string name="ai_show_oldest_first">en eski dosyalar önce</string>
+    <string name="ai_show_smallest_first">en küçükten başlayarak</string>
+    <string name="ai_download_not_published">Yapay zekâ komutları eklentisi henüz kullanılamıyor. Gelecek bir güncellemeyle sunulacak.</string>
+    <string name="ai_net_none">Ordo dosyaları bulabilir, gösterebilir, taşıyabilir, kopyalayabilir, düzenleyebilir ve Çöp Kutusuna taşıyabilir.</string>
+    <string name="ai_net_quoted">“%1$s”</string>
+    <string name="ai_net_dropped">%1$s birlikte arandığında sonuç çıkmadı. Bu yüzden yalnızca %2$s aradım.</string>
+    <string name="ai_net_dropped_all">%1$s için sonuç bulunamadığından diğer tüm eşleşmeler gösteriliyor.</string>
+    <string name="ai_net_count_warning">%1$d dediniz, ancak %2$d bulundu. Lütfen listeyi dikkatlice kontrol edin.</string>
+    <string name="ai_net_and">" ve "</string>
+    <string name="analysis_usage_title">Depolama</string>
+    <string name="analysis_usage_subtitle">%1$s / %2$s</string>
+    <string name="analysis_usage_center_label">kullanılan</string>
+    <string name="analysis_kind_image">Resimler</string>
+    <string name="analysis_kind_audio">Ses dosyaları</string>
+    <string name="analysis_kind_document">Belgeler</string>
+    <string name="analysis_kind_video">Videolar</string>
+    <string name="analysis_kind_apps">APK dosyaları</string>
+    <string name="analysis_kind_other">Diğer dosyalar</string>
+    <string name="analysis_kind_system">Sistem ve uygulama verileri</string>
+    <string name="analysis_kind_free">Boş</string>
+    <string name="analysis_cleanup_title">Temizlenebilir alan</string>
+    <string name="analysis_cleanup_headline">%s güvenle boşaltılabilir</string>
+    <string name="analysis_cleanup_none">Temizlenecek bir şey yok, her şey düzenli.</string>
+    <string name="analysis_cleanup_duplicates">Yinelenen dosyalar</string>
+    <string name="analysis_cleanup_large">Büyük dosyalar</string>
+    <string name="analysis_cleanup_old">6 aydır değişmeyenler</string>
+    <string name="analysis_cleanup_apks">APK dosyaları</string>
+    <string name="analysis_cleanup_trash">Çöp Kutusu</string>
+    <string name="analysis_cleanup_thumbnails">Küçük resim önbelleği</string>
+    <string name="analysis_cleanup_thumbnails_hint">Galeriniz gerektiğinde bunları yeniden oluşturur</string>
+    <string name="analysis_cleanup_system_trash">Android Çöp Kutusu</string>
+    <string name="analysis_cleanup_system_trash_hint">Diğer uygulamalarda silinen dosyaları Android 30 gün sonra temizler</string>
+    <string name="analysis_cleanup_empty_folders">Boş klasörler</string>
+    <string name="analysis_view">Görüntüle</string>
+    <string name="analysis_suggestions_title">Öneriler</string>
+    <string name="analysis_suggestion_old_downloads">6 aydan daha önce indirilen dosyalar</string>
+    <string name="analysis_suggestion_download_apks">“Download” klasöründeki APK dosyaları</string>
+    <string name="analysis_preview">Önizleme</string>
+    <string name="analysis_treemap_title">Alanı neler kaplıyor?</string>
+    <string name="analysis_treemap_subtitle">En büyük klasörler – açmak için birine dokunun</string>
+    <string name="analysis_growth_title">Aylık yeni veriler</string>
+    <string name="analysis_growth_subtitle">Aylık ortalama %1$s · Bu ay %2$s</string>
+    <string name="analysis_kind_mine">Dosyalarınız</string>
+    <string name="analysis_cleanup_safe_none">Silmeden önce bu dosyaları inceleyin.</string>
+    <string name="analysis_cleanup_review">Göz atmaya değer</string>
+    <string name="analysis_folder_apps">Uygulama dosyaları (%s)</string>
+    <string name="analysis_folder_hidden">%s (gizli)</string>
+    <string name="analysis_usage_mine_hint">Fotoğraflar, videolar, müzik, indirilenler ve sakladığınız diğer dosyalar</string>
+    <string name="analysis_usage_system_hint">Android, uygulamalarınız ve uygulama verileri</string>
+    <string name="analysis_usage_free_hint">Yeni fotoğraflar, uygulamalar ve güncellemeler için alan</string>
+    <string name="analysis_open_folder">Dosya listesinde aç</string>
+    <string name="analysis_share_of_files">Dosyalarınızın %s kadarı</string>
+    <string name="analysis_share_of_folder">%1$s / %2$s</string>
+    <string name="analysis_files_subtitle">Ayrıntılar için halkaya, dosyalar için ilgili satıra dokunun</string>
+    <string name="analysis_scan_walking">Depolama taranıyor</string>
+    <string name="analysis_scan_comparing">Yinelenen dosyalar aranıyor</string>
+    <string name="analysis_chart_show_each">Ayrı ayrı göster</string>
+    <string name="analysis_chart_all_types">Tüm türler</string>
+    <string name="analysis_tile_loose">Alt klasörlerde olmayan dosyalar</string>
+    <string name="analysis_tile_direct">%s içindeki dosyalar</string>
+    <string name="analysis_map_hint">Ayrıntılar için bir karoya dokunun</string>
+    <string name="cast_title">TV’de oynat</string>
+    <string name="cast_searching">Bu Wi-Fi ağındaki TV’ler ve hoparlörler aranıyor…</string>
+    <string name="cast_none_found">Henüz TV bulunamadı. Telefonunuz ve TV’niz aynı Wi-Fi ağına bağlı olmalıdır.</string>
+    <string name="cast_this_phone">Bu telefon</string>
+    <string name="cast_this_phone_summary">Burada oynatılır</string>
+    <string name="cast_connecting">Bağlanıyor…</string>
+    <string name="cast_playing_here">Şu anda oynatılıyor</string>
+    <string name="cast_stop">Aktarımı durdur</string>
+    <string name="cast_chip">Oynatılıyor (%1$s)</string>
+    <string name="cast_chip_connecting">%1$s ile bağlantı kuruluyor…</string>
+    <string name="cast_privacy">Ordo bu TV’ye çalan parçayı, varsa kapak görselini ve parça adını (yoksa dosya adını) gönderir. Dosyada varsa sanatçı, albüm ve parça numarası da gönderilir. Bunların tümü yalnızca bu TV’ye ve oynatma sırasında gönderilir.</string>
+    <string name="cast_effects_note">Ses efektleri yalnızca bu telefonda çalışır.</string>
+    <string name="cast_error_connect">%1$s ile bağlantı kurulamadı.</string>
+    <string name="cast_error_identity">%1$s gerçek bir Cast cihazı olduğunu doğrulayamadığı için Ordo bağlanmadı.</string>
+    <string name="cast_changed_title">Bu gerçekten %1$s mi?</string>
+    <string name="cast_changed_message">%1$s önceki bağlantıdakinden farklı bir cihaz olarak görünüyor. Yalnızca cihazı değiştirdiyseniz veya sıfırladıysanız bağlanın.</string>
+    <string name="cast_changed_connect">Yine de bağlan</string>
+    <string name="cast_unfamiliar">Öncekinden farklı bir cihaz</string>
+    <string name="cast_error_lost">%1$s ile bağlantı kesildi. Müziğiniz bu cihazda duraklatıldı.</string>
+    <string name="music_recently_added">Son eklenenler</string>
+    <string name="music_playing_from">Kaynak: “%1$s”</string>
+    <string name="music_play_on">Oynatma cihazı</string>
+    <string name="music_output_system">Kulaklık, Bluetooth, hoparlör</string>
+    <string name="music_curve_hint">Bir noktaya kısa süre basılı tutup sürükleyin</string>
+    <string name="music_tone_voices">Vokaller</string>
+    <string name="page_settings_appearance">Renkler, koyu mod, dil</string>
+    <string name="page_settings_launcher_icons">Uygulama simgeleri ve renkleri</string>
+    <string name="page_settings_storage">Konumlar ve yer işaretleri</string>
+    <string name="page_settings_trash">Silinen dosyaların saklanma süresi</string>
+    <string name="page_form_address">Adres</string>
+    <string name="page_form_host">Sunucu adresi</string>
+    <string name="page_form_sign_in_with">Oturum açma yöntemi</string>
+    <string name="page_form_login">Oturum açma</string>
+    <string name="page_form_more">Diğer</string>
+    <string name="page_form_connect">Bağlan</string>
+    <string name="page_form_save_unchecked">Kontrol etmeden kaydet</string>
+    <string name="page_storages_hint">Ordo’nun erişebildiği tüm konumlar burada: cihazınız, SD kartlar ve evinizdeki NAS gibi sunucular.</string>
+    <string name="page_bookmarks_hint">Faturalar gibi sık kullandığınız klasörler yan menüde görünür.</string>
+    <string name="text_editor_unsaved">Kaydedilmedi</string>
+    <string name="settings_pictures_start">Başlangıç görünümü</string>
+    <string name="settings_pictures_start_last">Son bıraktığınız gibi</string>
+    <string name="settings_pictures_size">Görsel boyutu</string>
+    <string name="settings_pictures_size_small">Küçük</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Büyük</string>
+    <string name="settings_pictures_hidden">Gizli albümler</string>
+    <string name="settings_pictures_hide">Albümleri gizle</string>
+    <string name="settings_pictures_hidden_none">Tüm albümler gösteriliyor</string>
+    <string name="settings_pictures_hidden_count">Gizli: %1$d</string>
+    <string name="settings_pictures_show_again">Tekrar göstermek için dokunun</string>
+    <string name="settings_pictures_hide_hint">İşaretli albümler zaman çizelgesinde ve albüm listesinde gösterilmez. Hiçbir şey silinmez. Görseller aramada, dosya yöneticisinde ve diğer uygulamalarda bulunabilir.</string>
+    <string name="gallery_all_hidden">Tüm albümler gizli. Ayarlardan tekrar gösterebilirsiniz.</string>
+    <string name="settings_pictures_export">Dışa aktarılan kopyalar</string>
+    <string name="settings_pictures_strip_on">Kopya, çekim konumunu ve kamera bilgilerini içermez</string>
+    <string name="settings_pictures_strip_off">Kopya, konum ve kamera bilgilerini korur</string>
+    <string name="headphones_title">Kulaklık</string>
+    <string name="headphones_entry_summary">Kapalı · Sanal çevresel ses, düşük seste dolgunluk, kulaklık düzeltmesi</string>
+    <string name="headphones_open">Kulaklık ayarlarını aç</string>
+    <string name="headphones_virtual_surround">Sanal çevresel ses</string>
+    <string name="headphones_virtual_surround_summary">5.1 ve 7.1 ses, etrafınızda hoparlörler varmış gibi duyulur. Yalnızca kulaklıkla ve Android’in uzamsal ses özelliği etkin değilken çalışır. Müzikte sonraki parçadan itibaren uygulanır.</string>
+    <string name="headphones_virtual_surround_format">Sanal çevresel ses: %1$s ses, etrafınızdaki hoparlörlerden geliyormuş gibi duyulur</string>
+    <string name="headphones_calibration_title">Kulaklığınız ne kadar yüksek ses veriyor?</string>
+    <string name="headphones_calibration_summary">“Düşük seste dolgunluk” özelliğini kulaklığınıza uyarlar. Düşük ses düzeyinde bile yüksek ses veriyorsa “Daha yüksek” seçeneğini seçin.</string>
+    <string name="headphones_calibration_quieter">Daha düşük</string>
+    <string name="headphones_calibration_normal">Normal</string>
+    <string name="headphones_calibration_louder">Daha yüksek</string>
+    <string name="headphones_correction_title">Kulaklık düzeltmesi</string>
+    <string name="headphones_correction_summary">AutoEq ölçümlerine göre kulaklığınızın sesini dengeler. Yalnızca kulaklık bağlıyken çalışır.</string>
+    <string name="headphones_correction_search">Model ara, ör. HD 650</string>
+    <string name="headphones_correction_off">Düzeltmeyi kapat</string>
+    <string name="headphones_correction_state">Düzeltme: %1$s</string>
+    <string name="headphones_correction_source">Ölçüm kaynağı: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, seçili</string>
+    <string name="headphones_correction_none">Model bulunamadı</string>
+    <string name="headphones_correction_more">%2$d modelden %1$d tanesi gösteriliyor. Aramayı daraltmak için yazmaya devam edin.</string>
+    <string name="headphones_correction_count">%1$d model</string>
+    <string name="home_storage_open">Aç</string>
+    <string name="home_storage_analyze">Analiz et</string>
+    <string name="image_editor_title">Görseli düzenle</string>
+    <string name="image_editor_crop">Kırp ve döndür</string>
+    <string name="image_editor_crop_tool">Kırp</string>
+    <string name="image_editor_light">Işık</string>
+    <string name="image_editor_color">Renk</string>
+    <string name="image_editor_heal">Onar</string>
+    <string name="image_editor_heal_description">Kaldırmak istediğiniz lekenin üzerini boyayın</string>
+    <string name="image_editor_heal_limit_reached">En fazla 64 leke giderilebilir.</string>
+    <string name="image_editor_curves">Eğriler</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Görünümler</string>
+    <string name="image_editor_strength">Yoğunluk</string>
+    <string name="image_editor_import_lut">İçe aktar</string>
+    <string name="image_editor_lut_import_error">Bu .cube görünümü içe aktarılamadı.</string>
+    <string name="image_editor_brush_point_budget_reached">Fırça darbesi sınırına ulaşıldı.</string>
+    <string name="image_editor_look_warm">Sıcak</string>
+    <string name="image_editor_look_cool">Soğuk</string>
+    <string name="image_editor_look_faded">Soluk</string>
+    <string name="image_editor_look_contrast">Kontrast+</string>
+    <string name="image_editor_look_mono">Siyah beyaz</string>
+    <string name="image_editor_look_film">Film</string>
+    <string name="image_editor_look_none">Yok</string>
+    <string name="image_editor_save_look">Görünümü kaydet</string>
+    <string name="image_editor_look_name">Ad</string>
+    <string name="image_editor_look_saved">Görünüm kaydedildi</string>
+    <string name="image_editor_look_save_error">Görünüm kaydedilemedi.</string>
+    <string name="image_editor_look_options">Yeniden adlandır veya sil</string>
+    <string name="image_editor_look_delete_confirm">“%1$s” görünümü silinsin mi?</string>
+    <string name="image_editor_exposure">Pozlama</string>
+    <string name="image_editor_contrast">Kontrast</string>
+    <string name="image_editor_levels">Düzeyler</string>
+    <string name="image_editor_temperature">Renk sıcaklığı</string>
+    <string name="image_editor_tint">Renk tonu dengesi</string>
+    <string name="image_editor_saturation">Doygunluk</string>
+    <string name="image_editor_vibrance">Canlılık</string>
+    <string name="image_editor_hue">Renk tonu</string>
+    <string name="image_editor_lightness">Açıklık</string>
+    <string name="image_editor_straighten">Hizala</string>
+    <string name="image_editor_rotate">90° döndür</string>
+    <string name="image_editor_flip">Yansıt</string>
+    <string name="image_editor_free">Serbest</string>
+    <string name="image_editor_original">Orijinal</string>
+    <string name="image_editor_compare">Önceki ve sonraki hâli karşılaştır</string>
+    <string name="image_editor_edited">Düzenlenmiş</string>
+    <string name="image_editor_undo">Geri al</string>
+    <string name="image_editor_redo">Yinele</string>
+    <string name="image_editor_reset_all">Tümünü sıfırla</string>
+    <string name="image_editor_panel_bottom">Panel altta</string>
+    <string name="image_editor_tools">Araçlar</string>
+    <string name="image_editor_export_copy">Kopyasını dışa aktar</string>
+    <string name="image_editor_leave_title">Değişiklikler kaydedilsin mi?</string>
+    <string name="image_editor_cancel">İptal</string>
+    <string name="image_editor_open">Aç</string>
+    <string name="image_editor_exporting">Görsel dışa aktarılıyor</string>
+    <string name="image_export_format">Biçim</string>
+    <string name="image_export_auto">Otomatik (PNG ve şeffaf görseller için PNG, diğerleri için JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Boyut</string>
+    <string name="image_export_original_size">Orijinal boyut</string>
+    <string name="image_export_long_edge_4096">Uzun kenar 4096 px</string>
+    <string name="image_export_long_edge_2048">Uzun kenar 2048 px</string>
+    <string name="image_export_long_edge_1080">Uzun kenar 1080 px</string>
+    <string name="image_export_strip_metadata">Konum ve kamera bilgilerini kaldır</string>
+    <string name="image_editor_exported">Kopya dışa aktarıldı</string>
+    <string name="image_editor_error">Görsel düzenlenemedi.</string>
+    <string name="image_editor_source_missing">Görsel artık mevcut değil. Değişiklikleriniz düzenleyicide kalır ancak kaydedilemez.</string>
+    <string name="image_editor_decrease">%1$s değerini azalt</string>
+    <string name="image_editor_increase">%1$s değerini artır</string>
+    <string name="image_editor_hsl_range">%1$d° renk tonu aralığı</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Kaydedilen bazı düzenlemeler gösterilemiyor.</string>
+    <string name="image_recipe_copy">Ayarları kopyala</string>
+    <string name="image_recipe_paste">Ayarları yapıştır</string>
+    <string name="image_recipe_include_crop_rotation">Kırpma ve döndürmeyi uygula</string>
+    <string name="image_recipe_export_copies">Ayrıca kopya olarak dışa aktar</string>
+    <string name="image_recipe_paste_dialog_title">Ayarları yapıştır</string>
+    <string name="image_recipe_copied">Ayarlar kopyalandı</string>
+    <string name="image_recipe_copy_error">Ayarlar kopyalanamadı</string>
+    <string name="image_recipe_batch_progress_title">Görsel ayarları uygulanıyor</string>
+    <string name="image_recipe_batch_progress_format">%1$d / %2$d görsel</string>
+    <string name="image_recipe_batch_result_title">Görsel ayarları uygulandı</string>
+    <string name="image_recipe_batch_result_summary">%1$d tamamlandı, %2$d atlandı, %3$d başarısız</string>
+    <string name="image_recipe_read_error">Görsel okunamıyor</string>
+    <string name="image_recipe_decode_error">Görsel açılamıyor</string>
+    <string name="image_recipe_saved_unreadable">Kaydedilen düzenleme okunamıyor</string>
+    <string name="image_editor_draft_unreadable">Kaydedilmemiş bazı değişiklikler geri yüklenemedi.</string>
+    <string name="image_recipe_export_failed">Ayarlar uygulandı, kopya dışa aktarılamadı: %1$s</string>
+    <string name="image_editor_highlights">Açık tonlar</string>
+    <string name="image_editor_shadows">Gölgeler</string>
+    <string name="image_editor_whites">Beyazlar</string>
+    <string name="image_editor_blacks">Siyahlar</string>
+    <string name="image_editor_effects">Efektler</string>
+    <string name="image_editor_vignette">Vinyet</string>
+    <string name="image_editor_grain">Gren</string>
+    <string name="image_editor_sharpen">Keskinleştir</string>
+    <string name="image_editor_vignette_midpoint">Orta nokta</string>
+    <string name="image_editor_vignette_feather">Yumuşak geçiş</string>
+    <string name="image_editor_grain_size">Gren boyutu</string>
+    <string name="image_editor_sharpen_radius">Yarıçap</string>
+    <string name="image_editor_sharpen_masking">Maskeleme</string>
+    <string name="image_editor_detail">Ayrıntı</string>
+    <string name="image_editor_noise_luminance">Gürültüyü azalt</string>
+    <string name="image_editor_noise_color">Renk gürültüsünü azalt</string>
+    <string name="image_editor_grading">Renk derecelendirme</string>
+    <string name="image_editor_midtones">Orta tonlar</string>
+    <string name="image_editor_grading_balance">Denge</string>
+    <string name="image_editor_grading_blend">Harmanlama</string>
+    <string name="image_editor_clarity">Netlik</string>
+    <string name="image_editor_texture">Doku</string>
+    <string name="image_editor_dehaze">Sis giderme</string>
+    <string name="image_editor_whole_picture">Tüm görsel</string>
+    <string name="image_editor_layer_opacity">Opaklık</string>
+    <string name="image_editor_layer_hide">Gizle</string>
+    <string name="image_editor_layer_show">Göster</string>
+    <string name="image_editor_layer_hidden">Gizli</string>
+    <string name="image_editor_layer_up">Yukarı taşı</string>
+    <string name="image_editor_layer_down">Aşağı taşı</string>
+    <string name="image_editor_auto">Otomatik</string>
+    <string name="image_editor_histogram">Histogram</string>
+    <string name="image_editor_highlights_clipped">Kırpılan açık tonlar: %1$s</string>
+    <string name="image_editor_shadows_clipped">Kırpılan gölgeler: %1$s</string>
+    <string name="image_viewer_share_which">Hangi sürümü paylaşmak istersiniz?</string>
+    <string name="image_viewer_share_preparing">Düzenlenen görsel hazırlanıyor</string>
+    <string name="image_viewer_share_edited_error">Düzenlenen görsel paylaşılamadı.</string>
+    <string name="image_editor_ai">Yapay zekâ</string>
+    <string name="image_editor_ai_tap">Dokunarak seç</string>
+    <string name="image_editor_ai_subject">Ana nesneyi bul</string>
+    <string name="image_editor_ai_erase">Nesneyi kaldır</string>
+    <string name="image_editor_ai_upscale">4× büyüt</string>
+    <string name="image_editor_ai_tap_hint">Korumak istediğiniz alana dokunun. Her dokunuş seçimi genişletir.</string>
+    <string name="image_editor_ai_subject_hint">Görseldeki ana nesneyi bulur.</string>
+    <string name="image_editor_ai_quick_instead">Bu cihazda hızlı sürüm kullanılır.</string>
+    <string name="image_editor_ai_erase_hint">Kaldırmak istediğiniz alanı boyayın.</string>
+    <string name="image_editor_ai_quality">En iyi kalite</string>
+    <string name="image_editor_ai_upscale_hint">Görseli 32 megapiksele kadar 4× büyütür.</string>
+    <string name="image_editor_ai_save_cutout">Kesip çıkar</string>
+    <string name="image_editor_ai_clear">Temizle</string>
+    <string name="image_editor_ai_erase_run">Kaldır</string>
+    <string name="image_editor_ai_upscale_run">Çözünürlüğü artır</string>
+    <string name="image_editor_ai_saving_cutout">Kesilip çıkarılıyor</string>
+    <string name="image_editor_ai_failed">Yapay zekâ aracı işlemi tamamlayamadı. Görseliniz değişmedi.</string>
+    <string name="image_editor_object_removed">Nesne kaldırıldı</string>
+    <string name="image_editor_background_removed">Arka plan kaldırıldı</string>
+    <string name="image_editor_cut_out">Ana nesne kesilip çıkarıldı</string>
+    <string name="image_editor_enlarged">Görsel büyütüldü</string>
+    <string name="image_editor_save_new_picture">Yeni bir görsel kaydeder. Orijinal görsel değişmez.</string>
+    <string name="image_editor_picture_saved">Yeni görsel olarak kaydedildi. Orijinal görseliniz değişmedi.</string>
+    <string name="image_editor_selection_empty">Henüz seçim yapılmadı</string>
+    <string name="image_editor_selection_ready">Alan seçildi</string>
+    <string name="image_editor_ai_erasing">Nesne kaldırılıyor</string>
+    <string name="image_editor_ai_upscaling">Çözünürlük artırılıyor</string>
+    <string name="image_editor_ai_unsupported">Görseller için yapay zekâ araçları 64 bitlik bir cihaz gerektirir.</string>
+    <string name="image_editor_ai_download">İndir (%1$s)</string>
+    <string name="image_editor_ai_download_text">Model (%1$s) bir kez indirilir ve ardından bu cihazda çalışır. Görseliniz hiçbir zaman cihazınızın dışına çıkmaz.</string>
+    <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
+    <string name="image_editor_ai_download_not_found">Model şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="image_editor_ai_remove_models">Yapay zekâ modellerini kaldır (%1$s)</string>
+    <string name="image_viewer_details">Ayrıntılar</string>
+    <string name="image_viewer_details_lens">Objektif</string>
+    <string name="image_viewer_details_exposure">Pozlama</string>
+    <string name="image_viewer_details_show_on_map">Haritada göster</string>
+    <string name="image_export_too_large">Görsel, orijinal boyutunda dışa aktarılamayacak kadar büyük. Daha küçük bir boyut seçin.</string>
+    <string name="image_editor_ai_studio">Yapay zekâ araçları</string>
+    <string name="image_editor_ai_studio_text">Tüm işlemler cihazınızda gerçekleşir</string>
+    <string name="image_editor_ai_card_cutout">Arka planı kaldır</string>
+    <string name="image_editor_ai_card_cutout_text">Yalnızca ana nesne kalır</string>
+    <string name="image_editor_ai_card_erase_text">Üzerini boyayın</string>
+    <string name="image_editor_ai_card_upscale_text">Daha fazla piksel, daha fazla ayrıntı</string>
+    <string name="image_editor_ai_card_auto">Otomatik iyileştir</string>
+    <string name="image_editor_ai_card_auto_text">Işık ve kontrast</string>
+    <string name="image_editor_ai_card_heal_text">Tek dokunuş yeterli</string>
+    <string name="image_editor_ai_card_download">Bir kez %1$s indirir</string>
+    <string name="image_editor_reset_value">Değeri sıfırla</string>
+    <string name="image_editor_ai_card_tap">Kesip çıkar</string>
+    <string name="image_editor_ai_mobile_data">Mobil veriyle indir</string>
+    <string name="image_editor_ai_card_tap_text">Kalmasını istediğiniz alana dokunun</string>
+    <string name="image_editor_show_clipping">Ton kırpılmasını göster</string>
+    <string name="image_editor_crop_corner_top_left">Kırpma çerçevesinin sol üst köşesi</string>
+    <string name="image_editor_crop_corner_top_right">Kırpma çerçevesinin sağ üst köşesi</string>
+    <string name="image_editor_crop_corner_bottom_right">Kırpma çerçevesinin sağ alt köşesi</string>
+    <string name="image_editor_crop_corner_bottom_left">Kırpma çerçevesinin sol alt köşesi</string>
+    <string name="image_editor_crop_edge_top">Kırpma çerçevesinin üst kenarı</string>
+    <string name="image_editor_crop_edge_right">Kırpma çerçevesinin sağ kenarı</string>
+    <string name="image_editor_crop_edge_bottom">Kırpma çerçevesinin alt kenarı</string>
+    <string name="image_editor_crop_edge_left">Kırpma çerçevesinin sol kenarı</string>
+    <string name="image_editor_crop_move">Kırpma çerçevesini taşı</string>
+    <string name="image_editor_before">Önce</string>
+    <string name="image_editor_after">Sonra</string>
+    <string name="image_editor_hue_red">Kırmızı</string>
+    <string name="image_editor_hue_orange">Turuncu</string>
+    <string name="image_editor_hue_lime">Sarımsı yeşil</string>
+    <string name="image_editor_hue_green">Yeşil</string>
+    <string name="image_editor_hue_cyan">Camgöbeği</string>
+    <string name="image_editor_hue_blue">Mavi</string>
+    <string name="image_editor_hue_violet">Mor</string>
+    <string name="image_editor_hue_pink">Pembe</string>
+    <string name="image_editor_tool_filter">Filtreler</string>
+    <string name="image_editor_tool_spots">Lekeleri gider</string>
+    <string name="image_editor_tool_part">Belirli bir alan</string>
+    <string name="image_editor_tool_colors">Renkler</string>
+    <string name="image_editor_tool_tint">Renk tonu</string>
+    <string name="image_editor_hint_erase">Kaldırılacak alanı boyayın</string>
+    <string name="image_editor_hint_tap">Kalmasını istediğiniz yere dokunun</string>
+    <string name="image_editor_hint_heal">Lekeye dokunun</string>
+    <string name="image_editor_hint_curves">Çizgiyi yukarı çekerek aydınlatın, aşağı çekerek koyulaştırın.</string>
+    <string name="image_editor_hint_area">Taşımak için sürükleyin, boyutlandırmak için noktayı çekin</string>
+    <string name="image_editor_hint_area_brush">Değiştirmek istediğiniz alanı boyayın</string>
+    <string name="image_editor_ai_quality_slow">En iyi kalite (daha uzun sürer)</string>
+    <string name="image_editor_ai_finding">Ana nesne aranıyor …</string>
+    <string name="image_editor_area_title">Hangi alanı değiştirmek istiyorsunuz?</string>
+    <string name="image_editor_area_gradient">Geçiş</string>
+    <string name="image_editor_area_gradient_example">ör. gökyüzü</string>
+    <string name="image_editor_area_circle">Daire</string>
+    <string name="image_editor_area_circle_example">ör. yüz</string>
+    <string name="image_editor_area_brush_example">kendiniz boyayın</string>
+    <string name="image_editor_area_more">Başka bir alan</string>
+    <string name="image_editor_area_show">Alanı göster</string>
+    <string name="image_editor_channel_all">Tümü</string>
+    <string name="image_editor_turn">Döndür</string>
+    <string name="image_editor_save_copy">Kopyasını kaydet</string>
+    <string name="legal_title">Yasal bildirim ve gizlilik</string>
+    <string name="legal_imprint_title">Yasal bildirim</string>
+    <string name="legal_privacy_title">Gizlilik politikası</string>
+    <string-array name="legal_imprint_titles">
+        <item>Hizmet sağlayıcı (Almanya, DDG § 5)</item>
+        <item>İletişim</item>
+        <item>İçerikten sorumlu kişi</item>
+        <item>Açık kaynak ve sorumluluk</item>
+        <item>Uyuşmazlık çözümü</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAlmanya</item>
+        <item>E-posta: belkis.aslani@gmail.com\nTelefon: +49 176 81462526</item>
+        <item>Belkis Aslani, adresi yukarıda belirtilmiştir.</item>
+        <item>Ordo ücretsiz ve açık kaynaklıdır. Uygulama, GNU Genel Kamu Lisansı (sürüm 3 veya sonrası) kapsamında lisanslanmıştır. Yasanın izin verdiği ölçüde garantisiz olarak sunulur.\n\nKaynak kodu: https://github.com/BEKO2210/ordo\n\nOrdo, Hai Zhang tarafından geliştirilen “Material Files” uygulamasını temel alır.</item>
+        <item>Tüketici hakem heyeti nezdindeki uyuşmazlık çözüm süreçlerine katılmıyorum ve katılmakla yükümlü değilim.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Kısaca</item>
+        <item>Veri sorumlusu</item>
+        <item>İzinler</item>
+        <item>Cihazınızdaki veriler</item>
+        <item>Kasa</item>
+        <item>Yedekleme</item>
+        <item>Kendi sunucularınız</item>
+        <item>Yapay zekâ komutları</item>
+        <item>Google Play</item>
+        <item>Web sitesi</item>
+        <item>E-posta ile iletişim</item>
+        <item>Haklarınız</item>
+        <item>Son güncelleme</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo reklam, izleme veya analiz içermez ve dosyalarınızı bana göndermez. Dosyalarınız yalnızca TV’de oynattığınızda, kurduğunuz bir sunucuya gönderdiğinizde veya yerleşik FTP sunucusunu açık bıraktığınızda cihazınızın dışına çıkar. Ordo kendiliğinden ağ bağlantısı kurmaz. Yalnızca isteğiniz üzerine bağlantı kurar: kurduğunuz bir sunucuya bağlanırken, yerleşik FTP sunucusunu açık tuttuğunuz sürece ağınızdaki başka bir cihazın dosya alabilmesi için, Wi-Fi ağınızdaki bilgisayarları ararken ev ağınızdaki her adreste paylaşılan bir klasör olup olmadığını sorgulamak için, “TV’de oynat” seçeneğini açtığınızda Wi-Fi ağınızda TV aramak ve ancak bir TV seçtikten sonra şarkıyı veya videoyu, kapak görselini veya altyazılarını ve başlığını o TV’ye göndermek için (şarkılarda dosyada mevcutsa sanatçı, albüm ve parça numarası da gönderilir. Dosyada başlık yoksa dosya adı kullanılır. Başka dosya gönderilmez). Dosya aktarımı şifrelenmez ve ev ağınızla sınırlıdır. Yapay zekâ komutlarını ayarlarsanız dil modelini, video oynatıcıdaki “Gelişmiş diyalog ayırma” bölümünde “İndir”e dokunursanız küçük bir konuşma modelini birer kez indirir. Konuşma modeli indirilirken Android’in eklediği bağlantı bilgileri, Android sürümü ve telefon modeli de gönderilir. Sunucu IP adresinizi görür. Uygulamayı değerlendirmek, paylaşmak veya geri bildirim göndermek için dokunduğunuzda Ordo mağazayı, paylaşım panelini veya bir GitHub sayfasını açar. Geri bildirime uygulama sürümü, telefonun markası ve modeli ile Android sürümü önceden eklenir. Dosya adları eklenmez. Konum bilgisi içeren bir fotoğraf veya videoda “Adresi göster”e dokunursanız Ordo cihazınızın adres hizmetine başvurur.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAlmanya\nE-posta: belkis.aslani@gmail.com</item>
+        <item>Ordo yalnızca bir dosya yöneticisinin ihtiyaç duyduğu izinleri ister:\n\n• Tüm dosyalara erişim: Dosyaları gösterme, kopyalama, taşıma, yeniden adlandırma ve silme.\n• Yüklü uygulamaları görme: Uygulama listesini gösterme ve dosyaları uygun uygulamayla açma.\n• Uygulama yükleme ve kaldırma: Yalnızca işlemi Ordo’da başlattığınızda.\n• İnternet ve Wi-Fi durumu: Kurduğunuz sunucular, yerleşik FTP sunucusu, Wi-Fi ağınızdaki bilgisayarları arama, TV’de oynatma, yapay zekâ modelinin bir defalık indirilmesi ve video oynatıcıdaki isteğe bağlı konuşma modeli için.\n• Bildirimler ve arka plan hizmeti: Uzun işlemlerin devam etmesini ve ilerlemenin gösterilmesini sağlar. Aynı tür hizmet müziğin çalmaya devam etmesini, videodan ayrıldığınızda sesinin sürmesini ve FTP sunucusunun çalışmasını sağlar.\n• Ses ayarları: Müziğin USB ses cihazına değiştirilmeden aktarılabilmesi için.\n• Parmak izi veya ekran kilidi: Doğrulamayı Android yapar. Ordo yalnızca başarılı olup olmadığını öğrenir.\n• Kısayollar: Yalnızca Ana ekrana kısayol eklediğinizde.</item>
+        <item>Ordo verileri yalnızca cihazınızda saklar: ayarlarınız, yer işaretleriniz ve kurduğunuz sunucuların oturum açma bilgileri. Silinen dosyalar genellikle 30 gün boyunca aynı depolama alanındaki “.OrdoTrash” klasöründe kalır.\n\nOrdo bu verilerin hiçbirini bana veya başka birine göndermez. Ordo, Android yedeklemesine dahil değildir. Ayarlar, oturum açma bilgileri ve Kasa hiçbir zaman Google hesabınıza veya aktarım sırasında yeni telefonunuza gönderilmez.\n\nOrdo’yu kaldırdığınızda Android, cihazdaki uygulama verilerini siler.\n\nKonum bilgisi içeren bir fotoğrafın veya videonun özelliklerinde Ordo önce yalnızca koordinatları gösterir. Adresi yalnızca “Adresi göster”e dokunduğunuzda sorgular. Ordo bu durumda cihazınızın adres hizmetine başvurur. Bu hizmet genellikle koordinatları Google’a gönderir. Ordo koordinatları saklamaz veya göndermez.</item>
+        <item>Ordo, Kasadaki dosyaları AES-256 ile şifreler ve uygulamanın korumalı depolama alanında saklar. Anahtar, cihazınızın anahtar deposunda kalır ve hiçbir zaman buradan çıkmaz.\n\nBir dosyayı Kasaya taşıdığınızda Ordo, dışarıda kalan izleri (oynatma geçmişi, oynatma listesi kayıtları ve önbellekteki önizlemeler) temizleyene kadar dosyanın eski konumunu şifreli biçimde saklar. Uygulama bu sırada kapanırsa sonraki açılışta işleme devam eder.\n\nÖnemli: Ordo’yu kaldırırsanız veya uygulama verilerini temizlerseniz Kasadaki dosyalar kaybolur. Önce dosyaları Kasadan çıkarın veya yedekleyin.</item>
+        <item>Yedekleme sonucunda seçtiğiniz konumda, örneğin bir USB sürücüsünde, bir ZIP dosyası oluşturulur. İsterseniz Ordo dosyayı parolanızla şifreler (AES-256). Ordo parolanızı saklamaz.\n\nGoogle Drive gibi bir bulut depolama hizmeti seçerseniz dosyayı o sağlayıcının uygulaması aktarır. Sağlayıcının gizlilik politikası geçerlidir.</item>
+        <item>Bir sunucu (FTP, SFTP, SMB veya WebDAV) kurduğunuzda Ordo doğrudan sunucuya bağlanır. Sunucunun işletmecisi IP adresinizi ve aktardığınız dosyaları görür. FTP, HTTP adresiyle eklediğiniz WebDAV sunucusu ve SMB şifreleme olmadan çalışabilir. Başka hiçbir taraf bu işleme dahil olmaz.\n\nYerleşik FTP sunucusu yalnızca siz açık tuttuğunuz sürece çalışır. Açıkken ağınızdaki başka bir cihaz dosya alabilir ve bu aktarım şifrelenmez.\n\nWi-Fi ağınızdaki bilgisayarları aradığınızda Ordo, ev ağınızdaki her adreste paylaşılan bir klasör olup olmadığını sorgular. Bu arama sırasında dosya gönderilmez. Bu aramaya ilişkin hiçbir bilgi bana gönderilmez.\n\n“TV’de oynat” seçeneğini açtığınızda Ordo, Wi-Fi ağınızda TV arar ve henüz bağlantı kurmaz. Bir TV seçtikten sonra o TV’ye oynatılan şarkı veya video, kapak görseli veya altyazıları ve başlığı gönderilir. Şarkılarda dosyada mevcutsa sanatçı, albüm ve parça numarası da gönderilir. Dosyada başlık yoksa dosya adı kullanılır. Yalnızca seçilen TV’ye, oynatma süresince gönderim yapılır. Başka dosya gönderilmez. Ses seviyesini değiştirdiğinizde bu bilgi de TV’ye gönderilir. Dosya aktarımı ev ağınızla sınırlıdır ve şifrelenmez. Bu işlemlere ilişkin hiçbir bilgi bana gönderilmez.</item>
+        <item>Yapay zekâ komutları siz ayarlayana kadar kapalıdır. Ordo, ayarladığınızda Android’in indirme hizmeti aracılığıyla Hugging Face’ten (Hugging Face, Inc., ABD) Qwen3.5-4B dil modelini (yaklaşık 2,6 GB) veya belleği daha az olan telefonlarda Ordo’nun kendi eğitimiyle hazırlanan daha küçük Qwen3.5-2B modelini (yaklaşık 1,2 GB) bir kez indirir. Hugging Face, dosyayı iletmek için IP adresinizi görür (GDPR md. 6(1)(f)): https://huggingface.co/privacy\n\nOrdo yalnızca indirilecek belirli dosyayı, “Ordo KI” indirme başlığını, mobil veriye izin verilip verilmediğini ve cihazınızdaki hedef klasörü belirtir. Dosya adlarınızı, komutlarınızı veya hesap bilgilerinizi eklemez. Android’in indirme hizmeti kendi bağlantı bilgilerini ekler. Bu bilgileri Ordo belirlemez. İndirme sonrasında yapay zekâ yalnızca cihazınızda çalışır. Komutlarınız ve dosya adlarınız hiçbir zaman cihazınızın dışına çıkmaz. Modeli yapay zekâ panelinden dilediğiniz zaman kaldırabilirsiniz.\n\nGörsel düzenleyicideki yapay zekâ aracı da aynı şekilde çalışır ve siz kullanana kadar kapalıdır. Aracın her bir modeli, ilgili özelliği ilk kez kullanıp onayladığınızda Ordo’nun Hugging Face üzerindeki kendi model deposundan bir kez indirilir. Görselleriniz hiçbir zaman internete yüklenmez. Modeller yalnızca cihazınızda çalışır. Modelleri yapay zekâ aracından dilediğiniz zaman kaldırabilirsiniz.\n\nVideo oynatıcıdaki “Gelişmiş diyalog ayırma”, “İndir”e dokunup onaylayana kadar kapalıdır. Ordo daha sonra GitHub’dan (GitHub, Inc., ABD) küçük bir konuşma modelini (yaklaşık 8 MB) bir kez indirir. GitHub, dosyayı iletmek için IP adresinizi görür (GDPR md. 6(1)(f)): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo bu belirli dosyayı ister. Dosya adlarınızı, komutlarınızı veya hesap bilgilerinizi eklemez. Android, kendi standart bağlantı bilgilerini, Android sürümünü ve telefon modelini ekler. GitHub isteği başka bir sunucuya yönlendirebilir ve Ordo bu yönlendirmeyi izler. Bu durumda hangi sunucunun yanıt verdiği tespit edilmemiştir. İndirme sonrasında model yalnızca cihazınızda çalışır.</item>
+        <item>Ordo’yu Google Play’den indirdiğinizde Google, verileri kendi kurallarına göre işler: https://policies.google.com/privacy\n\nGoogle bana yalnızca yükleme sayıları ve Android’de izin verdiyseniz çökme raporları gibi özet bilgiler sunar. Bu bilgilerden kimsenin kimliğini belirleyemem.</item>
+        <item>Ordo’nun web sitesi GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, ABD) üzerinde barındırılır. Siteyi açtığınızda GitHub, siteyi sunmak ve korumak için IP adresiniz gibi teknik verileri işler. Hukuki dayanak GDPR md. 6(1)(f) hükmüdür. GitHub, verileri ABD’de de işler ve AB-ABD Veri Gizliliği Çerçevesi ile standart sözleşme maddelerine dayanır.\n\nSite çerez kullanmaz ve başka sağlayıcılardan içerik yüklemez.\n\nDaha fazla bilgi: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Bana e-posta gönderdiğinizde yanıt verebilmek için e-posta adresinizi ve mesajınızı işlerim (GDPR md. 6(1)(f)). Talebiniz sonuçlandığında bunları silerim. E-posta sağlayıcım İsviçre merkezli Proton AG’dir.\n\nOrdo beklenmedik şekilde kapandıysa sonraki açılışta bir kez çökme raporu göndermek isteyip istemediğinizi sorar. Yalnızca “Gönder”e dokunduğunuzda e-posta uygulamanız raporla birlikte açılır. Raporda uygulama sürümü, telefon modeli, Android sürümü, olayın zamanı ve teknik hata ayrıntıları bulunur. Dosyalar eklenmez. Raporu önceden okuyabilirsiniz. Dosya adları içerebilecek hata mesajları rapora dahil edilmez. Ordo kararınızı verdiğinizde raporu siler. Bu soruyu Ayarlar’dan kapatırsanız Ordo bekleyen raporları siler ve yeni rapor kaydetmez.</item>
+        <item>Verilerinize erişme (GDPR md. 15), düzeltme (md. 16), silme (md. 17), işlemenin kısıtlanmasını isteme (md. 18), veri taşınabilirliği (md. 20) ve itiraz etme (md. 21) haklarına sahipsiniz. Bu haklarınızı kullanmak için bana e-posta gönderin.\n\nBir denetim makamına da şikâyette bulunabilirsiniz (GDPR md. 77). Benim için yetkili makam Baden-Württemberg Eyaleti Veri Koruma ve Bilgi Edinme Özgürlüğü Komiserliğidir: https://www.baden-wuerttemberg.datenschutz.de\n\nOrdo bana veri göndermediği için uygulama üzerinden elde edilmiş hiçbir kişisel veriniz bende bulunmaz.</item>
+        <item>6 Aralık 2026. Uygulama değiştikçe bu metni güncelliyorum. Almanca sürüm hukuken bağlayıcıdır.</item>
+    </string-array>
+    <string name="onboarding_skip">Atla</string>
+    <string name="onboarding_next">İleri</string>
+    <string name="onboarding_start">Başlayalım</string>
+    <string name="onboarding_allow">Erişime izin ver</string>
+    <string name="onboarding_page">Sayfa %1$d / %2$d</string>
+    <string name="onboarding_welcome_title">Ordo’ya hoş geldiniz</string>
+    <string name="onboarding_access_title">Dosyalarınıza erişim</string>
+    <string name="onboarding_access_done">Erişim izni verildi. Her şey hazır.</string>
+    <string name="tour_welcome_text">Dosyalarınız, şık ve düzenli.</string>
+    <string name="tour_look_title">Görünümünüzü seçin</string>
+    <string name="tour_look_text">Ayarlar’dan istediğiniz zaman değiştirebilirsiniz.</string>
+    <string name="tour_pictures_title">Işıldayan fotoğraflar</string>
+    <string name="tour_pictures_text">Tek dokunuşla ışık, renk ve görünümler. Orijinal fotoğrafınız değişmez.</string>
+    <string name="tour_before">Önce</string>
+    <string name="tour_after">Sonra</string>
+    <string name="tour_music_title">Müziğiniz, size özel ses</string>
+    <string name="tour_music_text">Şarkılarınızı ekolayzır ve şarkı sözleriyle dinleyin.</string>
+    <string name="tour_command_title">Ne istediğinizi söyleyin</string>
+    <string name="tour_command_text">Ordo önce işlem planını gösterir, onayınızla başlar.</string>
+    <string name="tour_command_note">12 GB RAM bulunan bir telefon ve tek seferlik 2,6 GB indirme gerektirir.</string>
+    <string name="tour_vault_title">Özeliniz size kalsın</string>
+    <string name="tour_vault_text">Kasa, dosyalarınızı şifreler ve yalnızca ekran kilidinizle açılır.</string>
+    <string name="tour_access_why">Ordo’nun dosyalarınızı göstermek, sıralamak ve korumak için erişim iznine ihtiyacı var.</string>
+    <string name="tour_access_private">Her şey telefonunuzda kalır. Hesap, reklam ve takip yok.</string>
+    <string name="tour_access_row">Tüm dosyaları yönetmeye izin ver</string>
+    <string name="tour_access_switch">Android bir sayfa açar. Anahtarı etkinleştirip geri dönün.</string>
+    <string name="tour_access_dialog">Android bir kez izin ister.</string>
+    <string name="tour_access_denied">Erişim izni olmadan Ordo dosyalarınızı gösteremez. İstediğiniz zaman izin verebilirsiniz.</string>
+    <string name="tour_ready_title">Her şey hazır</string>
+    <string name="tour_ready_text">Ordo’yu keyifle kullanın.</string>
+    <string name="settings_tour_title">Tanıtımı izle</string>
+    <string name="settings_tour_summary">Yarım dakikada Ordo’yu keşfedin</string>
+    <string name="settings_group_general">Genel</string>
+    <string name="settings_group_files">Dosyalar</string>
+    <string name="settings_group_more">Diğer</string>
+    <string name="settings_section_appearance">Görünüm</string>
+    <string name="settings_section_appearance_summary">Vurgu rengi, koyu mod, arama çubuğu, animasyonlar, dil</string>
+    <string name="settings_section_ai">Yapay zekâ asistanı</string>
+    <string name="settings_section_ai_summary">Hız ve cihazdaki dil modeli</string>
+    <string name="settings_section_files">Dosyalar ve görünüm</string>
+    <string name="settings_section_files_summary">Başlangıç ekranı, dosya adları, arşivler, APK’lar</string>
+    <string name="settings_section_storage">Depolama ve klasörler</string>
+    <string name="settings_section_storage_summary">Depolama listesi, standart klasörler, yer işaretleri</string>
+    <string name="settings_section_trash_summary">Silinen dosyaları bir süre saklayın</string>
+    <string name="settings_link_ftp_server_summary">Wi-Fi ağınız üzerinden dosya paylaşın</string>
+    <string name="settings_link_legal_summary">Gizlilik politikası ve lisanslar</string>
+    <string name="settings_about_summary">Sürüm %1$s</string>
+    <string name="settings_wallpaper_colors_title">Duvar kâğıdı renkleri</string>
+    <string name="settings_wallpaper_colors_summary">Ordo’nun renkleri yerine duvar kâğıdınızın renklerini kullanın</string>
+    <string name="settings_accent_title">Vurgu rengi</string>
+    <string-array name="settings_accent_entries">
+        <item>Kutup ışıkları</item>
+        <item>Gök mavisi</item>
+        <item>Mavi</item>
+        <item>Mor</item>
+        <item>Fuşya</item>
+        <item>Pembe</item>
+        <item>Yakut</item>
+        <item>Turuncu</item>
+        <item>Kehribar</item>
+        <item>Limon yeşili</item>
+        <item>Nane yeşili</item>
+        <item>Turkuaz</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Özel renk</string>
+    <string name="settings_accent_custom_summary">İstediğiniz rengi vurgu rengi olarak\u00A0seçin</string>
+    <string name="settings_accent_custom_note">Ordo, metnin rahat okunması için parlaklığı\u00A0ayarlar.</string>
+    <string name="settings_accent_custom_hex">Hex kodu</string>
+    <string name="settings_accent_custom_hex_helper">Altı karakter, örneğin\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Altı karakter girin (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Rengi kullan</string>
+    <string name="settings_accent_custom_swatch">%1$s, renk çifti %2$d / %3$d</string>
+    <string name="settings_accent_custom_source">Combo\u00A0Studio’nun renk çiftleri</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Kırmızı</item>
+        <item>Turuncu</item>
+        <item>Sarı</item>
+        <item>Limon yeşili</item>
+        <item>Yeşil</item>
+        <item>Camgöbeği yeşili</item>
+        <item>Camgöbeği</item>
+        <item>Mavi</item>
+        <item>İndigo</item>
+        <item>Mor</item>
+        <item>Macenta</item>
+        <item>Pembe</item>
+    </string-array>
+    <string name="settings_design_title">Tasarım</string>
+    <string-array name="settings_design_entries">
+        <item>Yeni – renkli ve anlaşılır</item>
+        <item>Klasik – sakin ve sade</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Ana ekran arama çubuğu</string>
+    <string name="settings_home_customize_summary">Bölümleri sıralayın, gösterin veya gizleyin</string>
+    <string name="settings_home_tiles_title">Ana ekran karoları</string>
+    <string name="settings_home_tiles_summary">%1$d / %2$d gösteriliyor</string>
+    <string name="settings_home_tiles_keep_one">Ana ekranda en az bir karo kalır</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Üstte</item>
+        <item>Altta – başparmağınızın erişiminde</item>
+    </string-array>
+    <string name="settings_motion_title">Animasyonlar</string>
+    <string-array name="settings_motion_entries">
+        <item>Tam – tüm efektler</item>
+        <item>Hafif – yalnızca geçişler</item>
+        <item>Kapalı</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Hız</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – en hızlı, daha uzun süre hazır</item>
+        <item>Dengeli</item>
+        <item>Yavaş – telefonu daha serin tutar</item>
+    </string-array>
+    <string name="settings_ai_model_title">Cihazdaki dil modeli</string>
+    <string name="settings_ai_model_ready">Hazır · Bu cihazda %1$s</string>
+    <string name="settings_ai_model_missing">Henüz kurulmadı. Kurmak için dokunun</string>
+    <string name="settings_ai_model_downloading">İndiriliyor … %1$d %%</string>
+    <string name="settings_ai_model_verifying">İndirme doğrulanıyor …</string>
+    <string name="settings_ai_model_failed">Kurulum durdu. Tekrar denemek için dokunun</string>
+    <string name="settings_ai_privacy_summary">Ordo, komutlarınızı bu cihazda işler. Komutlarınız hiçbir yere gönderilmez.</string>
+    <string name="settings_section_launcher_icons">Yerleşik uygulamalar</string>
+    <string name="settings_section_launcher_icons_summary">Yerleşik uygulamalar için ayrı simgeler ve simge renkleri</string>
+    <string name="launcher_icons_info">Ordo hiçbir simgeyi kendiliğinden etkinleştirmez.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Oynatıcı ve kitaplık</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Uygulama listenizdeki ayrı simgesiyle doğrudan müzik kitaplığınıza erişin</string>
+    <string name="launcher_video_summary">Uygulama listenizdeki ayrı simgesiyle doğrudan tüm videolarınıza erişin</string>
+    <string name="launcher_images_summary">Uygulama listenizdeki ayrı simgesiyle doğrudan resimlerinize ve düzenleyiciye erişin</string>
+    <string name="launcher_coming_soon">Uygulama hazır olur olmaz kullanıma sunulacak</string>
+    <string name="launcher_soon_title">Çok yakında</string>
+    <string name="launcher_icon_enabled_message">“%1$s” etkinleştirildi. Simgenin görünmesi biraz zaman alabilir.</string>
+    <string name="launcher_icon_disabled_message">“%1$s” devre dışı bırakıldı. Başlatıcınız yenilendiğinde simge kaybolur.</string>
+    <string name="launcher_icon_failed">Simge değiştirilemedi.</string>
+    <string name="launcher_colors_title">Simge renkleri</string>
+    <string name="launcher_color_description">Simge rengi: %1$s</string>
+    <string name="launcher_color_off_summary">Simgeyi etkinleştirdiğinizde uygulanır</string>
+    <string name="launcher_color_pending_summary">Ordo uygulamasından çıktığınızda değişir</string>
+    <string name="launcher_color_changed_message">“%1$s” simgesinin yeni rengi %2$s. Ana ekranın güncellenmesi biraz zaman alabilir. Bazı ana ekranlarda simgeyi yeniden eklemeniz gerekebilir.</string>
+    <string name="launcher_color_saved_message">Kaydedildi. “%1$s” etkinleştirildiğinde simge rengi %2$s olacak.</string>
+    <string name="launcher_color_blue">Mavi</string>
+    <string name="launcher_color_teal">Turkuaz</string>
+    <string name="launcher_color_green">Yeşil</string>
+    <string name="launcher_color_amber">Kehribar</string>
+    <string name="launcher_color_red">Kırmızı</string>
+    <string name="launcher_color_pink">Pembe</string>
+    <string name="launcher_color_violet">Mor</string>
+    <string name="launcher_color_graphite">Grafit</string>
+    <string name="launcher_music_start_title">Müzik</string>
+    <string name="music_tab_songs">Şarkılar</string>
+    <string name="music_tab_albums">Albümler</string>
+    <string name="music_tab_artists">Sanatçılar</string>
+    <string name="music_tab_folders">Klasörler</string>
+    <string name="music_shuffle_all">Tümünü karışık çal (%1$d)</string>
+    <string name="music_shuffle">Karışık çal</string>
+    <string name="music_unknown_album">Bilinmeyen albüm</string>
+    <string name="music_search_hint">Müzik ara</string>
+    <string name="music_empty">Henüz müzik bulunamadı. Şarkılarınızı Music veya Download gibi bir klasöre koyduğunuzda burada görünürler.</string>
+    <string name="music_no_results">“%1$s” için sonuç bulunamadı</string>
+    <string name="music_access_message">Ordo uygulamasının müziklerinizi bulabilmesi için depolama erişimine izin verin.</string>
+    <string name="music_play_next">Sıradaki olarak çal</string>
+    <string name="music_add_to_queue">Sıraya ekle</string>
+    <string name="music_show_file">Klasörde göster</string>
+    <string name="music_more_options">%1$s için diğer seçenekler</string>
+    <string name="music_has_lyrics">Şarkı sözleri mevcut</string>
+    <string name="music_added_next">Bir sonraki şarkı olarak çalınacak</string>
+    <string name="music_added_to_queue">Sıraya eklendi</string>
+    <string name="music_nav_library">Kitaplık</string>
+    <string name="music_nav_recent">Son çalınanlar</string>
+    <string name="music_nav_most">En çok çalınanlar</string>
+    <string name="music_nav_files">Dosya yöneticisine git</string>
+    <string name="music_history_empty">Henüz hiçbir şey çalınmadı. Dinledikleriniz burada görünür.</string>
+    <string name="music_edit_tags">Bilgileri düzenle</string>
+    <string name="music_edit_tags_all">Tümünü düzenle</string>
+    <string name="music_tag_change_cover">Kapağı değiştir</string>
+    <string name="music_tag_remove_cover">Kaldır</string>
+    <string name="music_tag_edit_copy">Kopyasını düzenle</string>
+    <string name="music_tag_save">Kaydet</string>
+    <string name="music_tag_title">Başlık</string>
+    <string name="music_tag_artist">Sanatçı</string>
+    <string name="music_tag_album">Albüm</string>
+    <string name="music_tag_album_artist">Albüm sanatçısı</string>
+    <string name="music_tag_track">Parça</string>
+    <string name="music_tag_track_total">/</string>
+    <string name="music_tag_disc">Disk</string>
+    <string name="music_tag_year">Yıl</string>
+    <string name="music_tag_genre">Tür</string>
+    <string name="music_tag_lyrics">Şarkı sözleri</string>
+    <string name="music_tag_several">Birden fazla değer</string>
+    <string name="music_tag_error_year">Dört basamaklı, ör. 2026</string>
+    <string name="music_tag_error_number">1 ile 999 arasında bir sayı</string>
+    <string name="music_tag_error_track">Toplam parça sayısından büyük</string>
+    <string name="music_tag_readonly_format">Ordo henüz %1$s dosyalarının bilgilerini değiştiremiyor. Burada yalnızca görüntüleyebilirsiniz. MP3, FLAC, Ogg Vorbis ve M4A dosyalarını düzenleyebilirsiniz.</string>
+    <string name="music_tag_readonly_storage">Ordo uygulamasının bu dosyayı bulunduğu konumda değiştirme izni yok (örneğin erişim izni olmayan bir SD kartta veya korumalı bir klasörde). Music klasöründe bir kopyasını düzenleyebilirsiniz.</string>
+    <string name="music_tag_readonly_android">Müzik bilgilerini düzenlemek için Android 8 veya üzeri gerekir.</string>
+    <string name="music_tag_preview_title">Değişiklikler kaydedilsin mi?</string>
+    <string name="music_tag_preview_files">%1$d dosyada</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">boş</string>
+    <string name="music_tag_preview_cover_new">Kapak: yeni görsel</string>
+    <string name="music_tag_preview_cover_removed">Kapak: kaldırıldı</string>
+    <string name="music_tag_nothing_changed">Hiçbir değişiklik yapılmadı.</string>
+    <string name="music_tag_saving">Kaydediliyor…</string>
+    <string name="music_tag_saved">Bilgiler kaydedildi</string>
+    <string name="music_tag_undo">Geri al</string>
+    <string name="music_tag_undone">Önceki bilgiler geri yüklendi</string>
+    <string name="music_tag_failed">Kaydedilemedi, dosya değişmedi: %1$s</string>
+    <string name="music_tag_restore_error">Yedek geri yüklenemedi</string>
+    <string name="music_tag_cover_too_large">Bu görsel 10 MB’tan büyük. Daha küçük bir görsel seçin.</string>
+    <string name="music_tag_read_failed">Ordo bu dosyanın bilgilerini okuyamadı.</string>
+    <string name="music_nav_favorites">Favoriler</string>
+    <string name="music_nav_playlists">Çalma listeleri</string>
+    <string name="music_favorite_add">Favorilere ekle</string>
+    <string name="music_favorite_remove">Favorilerden kaldır</string>
+    <string name="music_favorite_added">Favorilere eklendi</string>
+    <string name="music_favorite_removed">Favorilerden kaldırıldı</string>
+    <string name="music_playlist_add">Çalma listesine ekle…</string>
+    <string name="music_playlist_new">Yeni çalma listesi</string>
+    <string name="music_playlist_name">Ad</string>
+    <string name="music_playlist_added">“%1$s” listesine eklendi</string>
+    <string name="music_playlist_remove">Çalma listesinden kaldır</string>
+    <string name="music_playlist_delete">Çalma listesini sil</string>
+    <string name="music_playlist_delete_confirm">“%1$s” silinsin mi? Şarkılar silinmez.</string>
+    <string name="music_playlist_failed">Çalma listesi kaydedilemedi.</string>
+    <string name="music_playlists_empty">Henüz çalma listesi yok. Liste oluşturmak için bir şarkının ⋮ menüsünü kullanın veya bir şarkıya uzun basarak birden fazla şarkı seçin.</string>
+    <string name="music_favorites_empty">Henüz favori yok. Oynatıcıdaki kalbe dokunun veya şarkının ⋮ menüsünü kullanın.</string>
+    <string name="music_selection_close">Seçimi bitir</string>
+    <string name="music_now_playing">Şu an çalıyor: %1$s, %2$s. Oynatıcıyı açar</string>
+    <string name="music_mini_player_close">Oynatmayı durdur</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Kitaplık</string>
+    <string name="settings_music_extra_folders_title">Ek müzik klasörleri</string>
+    <string name="settings_music_extra_folders_none">Ek klasör yok</string>
+    <string name="settings_music_extra_folders_add">Klasör ekle</string>
+    <string name="settings_music_extra_folders_remove">Kaldır</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s klasörünü kaldır</string>
+    <string name="settings_music_extra_folders_local_only">Bu cihazdan veya bağlı bir depolama aygıtından klasör seçin</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Ordo ile aynı</string>
+    <string name="settings_app_accent_title">Renk</string>
+    <string name="settings_music_cover_colors_title">Kapak renkleri</string>
+    <string name="settings_music_cover_colors_on">Oynatıcı ve mini oynatıcı, çalan şarkının kapak rengini kullanır</string>
+    <string name="settings_music_cover_colors_off">Oynatıcı, aşağıda seçilen vurgu rengini kullanır</string>
+    <string name="settings_music_preview_cover">Çalan şarkının kapak renkleriyle mini oynatıcı</string>
+    <string name="settings_music_preview_accent">Seçilen vurgu rengiyle mini oynatıcı</string>
+    <string name="settings_music_icon_colors_title">Ordo Music simgesinin rengi</string>
+    <string name="settings_music_icon_colors_summary">Kendi ana ekran simgesinin rengi</string>
+    <string name="settings_music_effects_title">Görsel efektler</string>
+    <string-array name="settings_music_effects_entries">
+        <item>En yüksek (biraz daha fazla pil tüketimi)</item>
+        <item>Dengeli</item>
+        <item>Tasarruflu (düşük pil tüketimi)</item>
+    </string-array>
+    <string name="settings_rate_title">Ordo’yu değerlendir</string>
+    <string name="settings_rate_summary">Google Play’de değerlendirin, başkalarının Ordo’yu bulmasına yardımcı olun</string>
+    <string name="settings_share_title">Ordo’yu paylaş</string>
+    <string name="settings_share_summary">Bağlantıyı arkadaşlarınıza gönderin</string>
+    <string name="settings_share_text">Reklamsız ve kullanıcı takibi yapmayan ücretsiz dosya yöneticisi Ordo’yu kullanıyorum: %1$s</string>
+    <string name="settings_feedback_title">Geri bildirim gönder veya hata bildir</string>
+    <string name="settings_feedback_summary">GitHub’da herkese açık olarak paylaşılır. Yalnızca uygulama sürümü ve cihaz türü eklenir.</string>
+    <string name="settings_feedback_body">Ne oldu veya ne olmasını istersiniz?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Ordo’yu beğendiniz mi? Puanınız, başkalarının Ordo’yu bulmasına yardımcı olur.</string>
+    <string name="rate_hint_action">Değerlendir</string>
+    <string name="settings_search_hint">Ayarlarda ara</string>
+    <string name="settings_search_empty">Ayar\u00A0bulunamadı</string>
+    <string name="launcher_navigation_title">Yan menüde</string>
+    <string name="launcher_navigation_summary">Yan menüde gösterilecek yerleşik uygulamalar</string>
+    <string name="launcher_navigation_none">Hiçbiri</string>
+    <string name="navigation_images_subtitle">Galeri ve düzenleyici</string>
+    <string name="settings_offer_crash_reports_title">Çökme raporu göndermeyi öner</string>
+    <string name="settings_offer_crash_reports_summary">Ordo beklenmedik şekilde kapandığında e-postayla rapor göndermek isteyip istemediğinizi bir kez sorar. Siz dokunmadan hiçbir şey gönderilmez.</string>
+    <string name="crash_report_title">Ordo beklenmedik şekilde kapandı</string>
+    <string name="crash_report_message">Rapor gönderilsin mi? Raporda uygulama sürümü, telefon modeli, Android sürümü ve hata ayrıntıları bulunur. Dosyalarınız rapora eklenmez. Raporu önceden okuyabilirsiniz. E-postayla gönderilir.</string>
+    <string name="crash_report_show">Raporu göster</string>
+    <string name="crash_report_send">Gönder</string>
+    <string name="crash_report_not_now">Şimdi değil</string>
+    <string name="crash_report_never">Bir daha sorma</string>
+    <string name="crash_report_subject">Ordo çökme raporu</string>
+    <string name="settings_open_in_other_apps_title">Diğer uygulamalarla aç</string>
+    <string name="settings_open_in_other_apps_hint">İşaretli türdeki dosyalara dokunduğunuzda Android’de seçtiğiniz uygulama açılır. Diğer dosyaları Ordo açar. Dosya menüsündeki “Birlikte aç” her zaman iki seçeneği de sunar.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Görseller</item>
+        <item>Müzik</item>
+        <item>Videolar</item>
+        <item>PDF’ler</item>
+        <item>Metin dosyaları</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Tüm dosyaları Ordo açar</string>
+    <string name="settings_open_in_other_apps_some">Diğer uygulamalarla açılanlar: %1$s</string>
+    <string name="playlist_reorder">Çalma listesini yeniden sırala</string>
+    <string name="playlist_saved">Çalma listesi kaydedildi</string>
+    <string name="playlist_deleted">Çalma listesi silindi</string>
+    <string name="playlist_removed">Çalma listesinden kaldırıldı</string>
+    <string name="playlist_delete_confirm">“%1$s” silinsin mi? Dosyalar silinmez.</string>
+    <string name="playlist_empty">Henüz çalma listesi yok.</string>
+    <string name="video_play_as_music">Müzik olarak çal</string>
+    <string name="video_add_to_music_playlist">Müzik çalma listesine ekle…</string>
+    <string name="video_no_audio">“%1$s” dosyasında ses parçası yok.</string>
+    <string name="open_navigation_drawer">Yan menüyü aç</string>
+    <string name="system_default">Sistem varsayılanı</string>
+    <string name="too_many_files">Tek seferde çok fazla dosya seçtiniz. Daha az dosya seçin.</string>
+    <string name="file_open_unavailable">Bu dosya artık kullanılamıyor</string>
+    <string name="file_list_pick_private">Ordo’nun özel dosyaları diğer uygulamalarla paylaşılamaz</string>
+    <string name="file_list_folder_gone">Bu klasör artık mevcut değil</string>
+    <string name="notification_permission_rationale_message">Uygulamanın dosya işlemleri hakkında bildirim gönderebilmesi için izin gerekiyor. Açılacak sistem penceresinde “İzin ver”e dokunun.</string>
+    <string name="notification_permission_permanently_denied_message">Uygulamanın dosya işlemleri hakkında bildirim gönderebilmesi için izin gerekiyor. Sistem ayarlarından “Bildirimler” iznini verin.</string>
+    <string name="file_action_archive_password_title">Parola gerekli</string>
+    <string name="file_action_archive_password_message_format">“%1$s” parola korumalı.</string>
+    <string name="file_action_archive_password_error_empty">Parola boş olamaz</string>
+    <string name="file_job_write_notification_title">Yazılıyor</string>
+    <string name="file_job_cannot_replace_type_message">Dosya klasörün, klasör de dosyanın yerini alamaz.</string>
+    <string name="file_job_read_error_message_format">“%1$s” okunamıyor.\n%2$s</string>
+    <string name="file_job_write_changed_title">Dosya değişti</string>
+    <string name="file_job_write_changed_message_format">Başka bir uygulama “%1$s” dosyasını açıldıktan sonra değiştirdi veya kaldırdı. Düzenlenen sürümle değiştirilsin mi?</string>
+    <string name="file_share_from_background_title_format">“%1$s” paylaşılmaya hazır</string>
+    <string name="file_share_from_background_text">Paylaşmak için dokunun</string>
+    <string name="file_replace_message_format">“%1$s” değiştirilsin mi?</string>
+    <string name="file_create_archive_password">Parola (isteğe bağlı)</string>
+    <string name="file_list_action_create_link">Bağlantı</string>
+    <string name="file_create_link_title">Yeni bağlantı</string>
+    <string name="file_list_title_link_target">Bağlantı hedefi</string>
+    <string name="link_target_not_allowed">Buraya bağlantı oluşturulamaz.</string>
+    <string name="link_missing_title">Hedef bulunamadı</string>
+    <string name="link_missing_message">Bu bağlantının hedefindeki klasör veya dosya bulunamadı. Taşınmış, yeniden adlandırılmış veya silinmiş olabilir.</string>
+    <string name="link_unreachable_title">Sunucuya ulaşılamıyor</string>
+    <string name="link_unreachable_message">Bu bağlantının yönlendirdiği sunucu şu anda yanıt vermiyor. Daha sonra tekrar deneyin veya yeni bir hedef seçin.</string>
+    <string name="link_broken_title">Bağlantı açılamıyor</string>
+    <string name="link_broken_message">Bu bağlantı bozuk veya Ordo’nun bağlantılar üzerinden açamadığı bir konumu gösteriyor.</string>
+    <string name="link_choose_target">Yeni hedef seçin</string>
+    <string name="link_confirm_title">Bu dosya açılsın mı?</string>
+    <string name="link_confirm_message_format">Bu bağlantı, başka bir uygulamada veya yükleyicide açılan bir dosyaya yönlendiriyor.\n\nDosya: %1$s\nKonum: %2$s</string>
+    <string name="file_list_title_create_file">Dosyayı kaydet</string>
+    <string name="file_list_empty_hidden_only">Yalnızca gizli öğeler var</string>
+    <string name="file_list_path_error_empty">Dosya yolu boş olamaz</string>
+    <string name="file_list_path_error_invalid">Geçersiz dosya yolu</string>
+    <string name="file_list_action_view_sort">Görünüm ve sıralama</string>
+    <string name="file_list_action_view_list">Liste</string>
+    <string name="file_list_action_view_grid">Izgara</string>
+    <string name="file_list_action_size_small">Küçük</string>
+    <string name="file_list_action_size_medium">Orta</string>
+    <string name="file_list_action_size_large">Büyük</string>
+    <string name="file_list_action_view_sort_path_specific">Yalnızca bu klasör için</string>
+    <string name="file_list_action_navigate_to">Git</string>
+    <string name="file_list_action_hide_from_view">Listede gizle</string>
+    <string name="file_list_action_unhide_from_view">Listede tekrar göster</string>
+    <string name="file_list_hide_from_view_limit_message">Gizlenenler listesi dolu (5.000 öğe). Hiçbir öğe gizlenmedi.</string>
+    <string name="file_list_select_title_format">%1$,d öğe seçildi</string>
+    <string name="file_list_create_file_name_hint">Dosya adı</string>
+    <string name="file_list_open_current_directory_format">“%1$s” klasörünü seç</string>
+    <string name="colour_world_title">Renk dünyası</string>
+    <string name="colour_world_ordo">Ordo renkleri</string>
+    <string name="colour_world_number">No. %1$s</string>
+    <string name="colour_world_text">1.000.000 seçenekten biri. Beyaz metin hepsinde okunabilir.</string>
+    <string name="colour_world_shuffle">Karıştır</string>
+    <string name="colour_world_back">Öncekine dön</string>
+    <string name="colour_world_apply">Bunu kullan</string>
+    <string name="colour_world_enter">Bir sayı girin</string>
+    <string name="colour_world_enter_hint">Combo Studio’daki gibi 1 ile 1.000.000 arası</string>
+    <string name="colour_world_number_description">%1$s numaralı renk dünyası, sayı girmek için dokunun</string>
+    <string name="file_list_view_title">Görünüm</string>
+    <string name="file_list_sort_title">Sıralama ölçütü</string>
+    <string name="file_list_sort_chip_format">Sıralama: %1$s</string>
+    <string name="file_list_view_chip_format">Görünüm: %1$s</string>
+    <string name="file_list_error_title">Bu klasör görüntülenemiyor</string>
+    <string name="file_list_empty_title">Yeniliklere yer var</string>
+    <string name="file_list_empty_text">Burada bir dosya veya klasör oluşturun ya da bu klasöre dosya taşıyın.</string>
+    <string name="file_list_empty_create">Dosya veya klasör oluştur</string>
+    <string name="file_properties_permission">İzinler</string>
+    <string name="file_properties_permission_owner">Sahip</string>
+    <string name="file_properties_permission_group">Grup</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">Sahibi değiştir</string>
+    <string name="file_properties_permission_set_group_title">Grubu değiştir</string>
+    <string name="file_properties_permission_set_principal_filter_hint">Ad veya kimlik girin</string>
+    <string name="file_properties_permission_set_principal_system">Sistem</string>
+    <string name="file_properties_permission_mode">İzin modu</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">İzinleri değiştir</string>
+    <string name="file_properties_permission_set_mode_others">Diğerleri</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>Okuma</item>
+        <item>Yazma</item>
+        <item>Çalıştırma</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>Okuma</item>
+        <item>Yazma</item>
+        <item>Arama</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">Özel</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>setuid</item>
+        <item>setgid</item>
+        <item>Sticky bit</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">İçindeki dosyalara “Çalıştırma” izni ekleme</string>
+    <string name="file_properties_permission_selinux_context">SELinux bağlamı</string>
+    <string name="file_properties_permission_set_selinux_context_title">SELinux bağlamını değiştir</string>
+    <string name="file_properties_permission_set_selinux_context_restore">Geri yükle</string>
+    <string name="file_properties_permission_recursive">İçindeki dosyalara da uygula</string>
+    <string name="file_properties_media_address_show">Adresi göster</string>
+    <string name="file_properties_media_address_hint">Cihazınızın adres hizmetini kullanır. Bu hizmet genellikle Google tarafından sağlanır. Koordinatlar yalnızca dokunduğunuzda gönderilir.</string>
+    <string name="file_properties_media_address_loading">Adres aranıyor…</string>
+    <string name="file_properties_media_address_failed">Şu anda adres bulunamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="file_properties_media_address_unavailable">Bu cihazda adres hizmeti yok.</string>
+    <string name="file_properties_checksum">Sağlama toplamları</string>
+    <string name="file_properties_checksum_compare">Karşılaştır</string>
+    <string name="file_properties_checksum_compare_placeholder">Herhangi bir sağlama toplamı</string>
+    <string name="file_properties_checksum_compare_match_format">%1$s sağlama toplamıyla eşleşiyor</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">%1$s sağlama toplamının başlangıcıyla eşleşiyor</string>
+    <string name="file_properties_checksum_compare_no_match">Eşleşen sağlama toplamı bulunamadı</string>
+    <string name="storage_remove_title_format">“%1$s” kaldırılsın mı?</string>
+    <string name="storage_remove_server_message">Ordo, adresi ve oturum açma bilgilerini unutur. Sunucudan hiçbir şey silinmez.</string>
+    <string name="storage_remove_folder_message">Ordo bu klasörü listeden kaldırır. Klasör ve içindeki dosyalar yerinde kalır.</string>
+    <string name="storage_removed_format">“%1$s” kaldırıldı</string>
+    <string name="storage_add_storage_webdav_server">WebDAV sunucusu</string>
+    <string name="storage_add_external_storage_shortcut_title">Harici depolama kısayolu ekle</string>
+    <string name="storage_edit_external_storage_shortcut_title">Harici depolama kısayolunu düzenle</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Depolama birimi</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Bir depolama birimi girin</string>
+    <string name="storage_edit_external_storage_shortcut_path">Yol</string>
+    <string name="storage_add_document_tree_permission_failed">Bu klasöre erişim izni kaydedilemedi.</string>
+    <string name="storage_edit_sftp_server_private_key_password">Özel anahtar parolası</string>
+    <string name="storage_edit_sftp_server_private_key_password_placeholder">Boş bırakılabilir</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Geçersiz özel anahtar parolası</string>
+    <string name="storage_edit_webdav_server_title_edit">WebDAV sunucusunu düzenle</string>
+    <string name="storage_edit_webdav_server_title_add">WebDAV sunucusu ekle</string>
+    <string name="storage_edit_webdav_server_host">Ana makine adı</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Ana makine adını girin</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Geçersiz ana makine adı</string>
+    <string name="storage_edit_webdav_server_port">Bağlantı noktası</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">Geçersiz bağlantı noktası</string>
+    <string name="storage_edit_webdav_server_path">Yol</string>
+    <string name="storage_edit_webdav_server_path_placeholder">Boş bırakılabilir</string>
+    <string name="storage_edit_webdav_server_name">Ad</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Ana makine adını kullanın</string>
+    <string name="storage_edit_webdav_server_protocol">Protokol</string>
+    <string name="storage_edit_webdav_server_authentication_type">Kimlik doğrulama</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Parola</item>
+        <item>Erişim belirteci</item>
+        <item>Yok</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_username">Kullanıcı adı</string>
+    <string name="storage_edit_webdav_server_username_error_empty">Kullanıcı adını girin</string>
+    <string name="storage_edit_webdav_server_password">Parola</string>
+    <string name="storage_edit_webdav_server_access_token">Erişim belirteci</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Erişim belirtecini girin</string>
+    <string name="storage_edit_webdav_server_connect_and_add">Bağlan ve ekle</string>
+    <string name="storage_edit_webdav_server_add">Ekle</string>
+    <string name="extract_open_with_title">Arşivden çıkar</string>
+    <string name="extract_open_with_error">Bu arşiv okunamıyor</string>
+    <string name="extract_open_with_copying">Arşiv kopyalanıyor</string>
+    <string name="extract_open_with_no_space">Arşivin içeriğini çıkarmak için yeterli boş alan yok</string>
+    <string name="save_as_title">Farklı kaydet</string>
+    <string name="save_as_error">Dosya kaydedilirken hata oluştu</string>
+    <string name="save_as_success_format">“%1$s”, “%2$s” konumuna kaydedildi</string>
+    <string name="text_editor_external_refused">Ordo yalnızca paylaşılan depolamadaki dosyaları veya başka bir uygulamanın paylaştığı içeriği açar.</string>
+    <string name="music_tag_discard">Şarkı bilgilerindeki kaydedilmemiş değişiklikler atılsın mı?</string>
+    <string name="music_tag_changed">Bir şarkı değişti. Değişikliklerinizi kopyalayın, ardından şarkıyı yeniden açıp tekrar deneyin.</string>
+    <string name="text_editor_lossy_save_message">Bu dosyadaki bazı karakterler seçilen kodlamayla kaydedilemez. Kaydederseniz bu karakterler değiştirilir ve dosya bozulabilir.</string>
+    <string name="text_editor_encode_failed">Metin bu kodlamayla kaydedilemiyor. Başka bir kodlama seçip tekrar kaydedin.</string>
+    <string name="text_editor_save_anyway">Yine de kaydet</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">Yerel IP adresi bilinmiyor</string>
+    <string name="ftp_server_add_tile_title">Hızlı Ayarlara ekle</string>
+    <string name="ftp_server_add_tile_result_added">“FTP sunucusu” Hızlı Ayarlara eklendi</string>
+    <string name="ftp_server_add_tile_result_already_added">“FTP sunucusu” zaten Hızlı Ayarlarda</string>
+    <string name="ftp_server_add_tile_result_error">“FTP sunucusu” Hızlı Ayarlara eklenirken hata oluştu</string>
+    <string name="settings_locale_title">Dil</string>
+    <string name="settings_show_home_on_start_title">Başlangıçta ana ekranı göster</string>
+    <string name="home_title">Ana ekran</string>
+    <string name="home_recent">Son kullanılan dosyalar</string>
+    <string name="documents_root_summary">Yer işaretleriniz</string>
+    <string name="documents_recent_summary">Ordo’da son kullanılanlar</string>
+    <string name="home_recent_empty">Son kullanılan dosya yok</string>
+    <string name="home_recent_file_actions">%1$s için dosya işlemleri</string>
+    <string name="file_action_show_in_folder">Klasörde göster</string>
+    <string name="home_recent_move">Taşı</string>
+    <string name="home_categories">Kategoriler</string>
+    <string name="home_storage">Depolama</string>
+    <string name="home_quick_access">Hızlı erişim</string>
+    <string name="home_quick_access_actions">%1$s için hızlı erişim işlemleri</string>
+    <string name="home_quick_access_remove">Hızlı erişimden kaldır</string>
+    <string name="home_quick_access_removed">%1$s hızlı erişimden kaldırıldı. Klasör ve içindeki dosyalar değişmedi.</string>
+    <string name="home_permission_message">Dosyalarınızı, kategorileri ve depolama kullanımını görmek için depolama erişimine izin verin.</string>
+    <string name="home_permission_action">Erişime izin ver</string>
+    <string name="home_category_images">Görseller</string>
+    <string name="home_screenshots">Ekran görüntüleri</string>
+    <string name="gallery_today">Bugün</string>
+    <string name="gallery_yesterday">Dün</string>
+    <string name="gallery_timeline">Zaman çizelgesi</string>
+    <string name="gallery_albums">Albümler</string>
+    <string name="gallery_memories">Anılar</string>
+    <string name="gallery_search_hint">Ad veya tarih</string>
+    <string name="gallery_no_results">Eşleşen görsel yok</string>
+    <string name="gallery_show_as_list">Liste olarak göster</string>
+    <string name="gallery_empty">Henüz görsel yok</string>
+    <string name="gallery_permission_message">Görsellerinizi görmek için depolama erişimine izin verin.</string>
+    <string name="gallery_load_error">Görseller yüklenemedi.</string>
+    <string name="gallery_selected">Seçildi</string>
+    <string name="gallery_thumbnail_unavailable">Önizleme yok</string>
+    <string name="home_category_videos">Videolar</string>
+    <string name="home_category_audio">Ses dosyaları</string>
+    <string name="home_category_documents">Belgeler</string>
+    <string name="home_category_downloads">İndirilenler</string>
+    <string name="home_category_apks">APK dosyaları</string>
+    <string name="home_category_archives">Arşivler</string>
+    <string name="home_storage_free">%1$s boş</string>
+    <string name="home_storage_other">Diğer</string>
+    <string name="home_storage_used">%1$s kullanılıyor</string>
+    <string name="home_storage_of">Toplam %1$s · %2$s</string>
+    <string name="home_storage_summary">%2$s alanın %1$s kadarı kullanılıyor</string>
+    <string name="navigation_vault">Kasa</string>
+    <string name="vault_title">Kasa</string>
+    <string name="vault_locked_title">Kasa kilitli</string>
+    <string name="vault_locked_message">Dosyalarınızı görmek için parmak izinizle veya ekran kilidinizle kasanın kilidini açın.</string>
+    <string name="vault_unlock_action">Kasanın kilidini aç</string>
+    <string name="vault_lock_action">Kasayı kilitle</string>
+    <string name="vault_prompt_title">Kasanın kilidini aç</string>
+    <string name="vault_no_screen_lock_title">Önce ekran kilidi ayarlayın</string>
+    <string name="vault_no_screen_lock_message">Kasa, dosyalarınızı ekran kilidinizle korur. Kasayı kullanmak için PIN, desen veya parmak izi ayarlayın.</string>
+    <string name="vault_open_settings_action">Güvenlik ayarlarını aç</string>
+    <string name="vault_empty">Kasada henüz dosya yok.\nDosyaları korumak için seçip “Kasaya taşı” seçeneğine dokunun.</string>
+    <string name="vault_notice">Kasadaki dosyalar yalnızca bu cihazda saklanır. Ordo\'yu kaldırmadan veya uygulama verilerini temizlemeden önce dosyaları geri yükleyin. Aksi takdirde dosyalar kaybolur.</string>
+    <string name="vault_item_description_format">Eklenme: %1$s · %2$s\nKaynak: %3$s</string>
+    <string name="vault_recovered_file_name">Kurtarılan dosya</string>
+    <string name="vault_item_recovered_description_format">Eklenme: %1$s · %2$s\nDosya adı ve klasör bilgisi eksik. Geri yüklendiğinde Download klasörüne kaydedilir.</string>
+    <string name="vault_damaged_file_name">Hasarlı dosya</string>
+    <string name="vault_item_damaged_description_format">Eklenme: %1$s · %2$s\nGeri yüklenemiyor. Bu dosyayı yalnızca silebilirsiniz.</string>
+    <string name="vault_restore_damaged_skipped">Diğer dosyalar geri yükleniyor. Hasarlı dosyalar kasada kalır.</string>
+    <string name="vault_pdf_android7_unsupported">Kasadaki PDF dosyaları bu Android sürümünde açılamıyor.</string>
+    <string name="vault_move_action">Kasaya taşı</string>
+    <string name="vault_move_title">Kasaya taşınsın mı?</string>
+    <string name="vault_move_confirm_action">Taşı</string>
+    <string name="vault_error_message">Kasa açılamadı. Cihazınızı yeniden başlatıp tekrar deneyin.</string>
+    <string name="vault_key_lost_message">Bu kasanın şifreleme anahtarı kaybolmuş. Bu durum, örneğin uygulamanın yeniden yüklenmesi veya cihazın güvenli depolama alanının sıfırlanması sonucu oluşabilir. Kasadaki dosyalar artık açılamaz. Yedeklenen dosyaları yedekten geri yükleyebilirsiniz.</string>
+    <string name="file_job_vault_move_notification_title">Kasaya taşınıyor</string>
+    <string name="file_job_vault_restore_notification_title">Kasadan geri yükleniyor</string>
+    <string name="file_job_vault_error_title">Kasaya taşıma hatası</string>
+    <string name="file_job_vault_error_message_format">“%1$s” ile ilgili bir hata oluştu.\n%2$s</string>
+    <string name="home_vault_summary_short">Şifreli</string>
+    <string name="home_cloud">Bulut</string>
+    <string name="home_cloud_summary_short">Uygulamaları aç</string>
+    <string name="home_cloud_title">Bulut uygulamaları</string>
+    <string name="home_cloud_note">Ordo yalnızca uygulamayı açar. Buluttaki dosyalarınızı\u00A0göremez.</string>
+    <string name="home_cloud_empty">Ordo bu cihazda bulut uygulaması bulamadı. Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive ve Box uygulamalarını tanır. Bunlardan birini yüklediğinizde burada\u00A0görünür.</string>
+    <string name="home_vault_summary">Ekran kilidinizle korunur</string>
+    <string name="navigation_backup">Yedekleme</string>
+    <string name="backup_title">Yedekleme</string>
+    <string name="home_backup_summary">USB sürücüsüne veya buluta yedekleyin</string>
+    <string name="backup_target_title">Nereye kaydedilsin?</string>
+    <string name="backup_target_usb">USB sürücüsü</string>
+    <string name="backup_target_usb_waiting">Bir USB sürücüsü takın. Otomatik olarak burada görünür.</string>
+    <string name="backup_target_usb_connected_format">Bağlı · %1$s boş</string>
+    <string name="backup_target_usb_connected">Bağlı. Sonraki adımda seçin.</string>
+    <string name="backup_target_sd">SD kart</string>
+    <string name="backup_target_sd_summary_format">Bu cihazda · %1$s boş. USB sürücüsü telefondan ayrı saklandığı için daha güvenlidir.</string>
+    <string name="backup_target_other">Google Drive veya başka bir konum</string>
+    <string name="backup_target_other_summary">Sonraki adımda konumu seçin</string>
+    <string name="backup_target_usb_missing_error">Henüz USB sürücüsü bulunamadı. Sürücüyü takın veya başka bir konum seçin.</string>
+    <string name="backup_content_title">Neler yedeklensin?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Klasör ekle</string>
+    <string name="backup_remove_folder_format">%1$s klasörünü listeden kaldır</string>
+    <string name="backup_folder_removed">Klasör listeden kaldırıldı. Dosyaları olduğu gibi duruyor.</string>
+    <string name="backup_folder_unavailable">Kullanılamıyor</string>
+    <string name="backup_folder_unavailable_error">Seçilen bir klasöre erişilemiyor. Depolama birimini yeniden bağlayın veya klasörün seçimini kaldırın.</string>
+    <string name="backup_folder_removed_undo">Geri al</string>
+    <string name="backup_add_folder_error">Bu klasör yedeklenemiyor. Cihazınızdan bir klasör seçin.</string>
+    <string name="backup_content_empty_error">En az bir klasör seçin.</string>
+    <string name="backup_protection_title">Koruma</string>
+    <string name="backup_encrypt">Parolayla şifrele</string>
+    <string name="backup_encrypt_summary">Yedeği yalnızca siz açabilirsiniz</string>
+    <string name="backup_encrypt_vault_summary">Kasa için gerekli: Kasanın kendi şifrelemesi bu cihazda kalır. Yedekte kasayı yalnızca bu parola korur.</string>
+    <string name="backup_password_hint">Parola</string>
+    <string name="backup_password_repeat_hint">Parolayı tekrar girin</string>
+    <string name="backup_password_short_error">Parola en az 8 karakter olmalıdır.</string>
+    <string name="backup_password_short_vault_error">Kasa da yedekleniyorsa parola en az 12 karakter olmalıdır. Bu, parolanın tahmin edilmesini çok daha zorlaştırır.</string>
+    <string name="backup_password_mismatch_error">Parolalar eşleşmiyor.</string>
+    <string name="backup_password_notice">Parolanızı unutmayın. Parola olmadan siz dahil kimse yedeği açamaz. Dosya adları okunabilir durumda kalır.</string>
+    <string name="backup_start_action">Şimdi yedekle</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Yedekleme için kasanın kilidini açın</string>
+    <string name="backup_notification_title">Yedekleme sürüyor</string>
+    <string name="backup_running_title">Yedekleniyor …</string>
+    <string name="backup_counting">Dosyalar sayılıyor …</string>
+    <string name="backup_running_notice">Ordo’dan ayrıldığınızda yedekleme devam eder. USB sürücüsünü yalnızca yedekleme tamamlandığında çıkarın.</string>
+    <string name="backup_cancel_action">Yedeklemeyi iptal et</string>
+    <string name="backup_done_toast">Yedekleme tamamlandı</string>
+    <string name="backup_done_restore_hint">Bu yedeği gerektiğinde bu ekrandan geri yükleyebilirsiniz.</string>
+    <string name="backup_done_action">Bitti</string>
+    <string name="backup_failed_title">Yedekleme tamamlanamadı</string>
+    <string name="backup_failed_empty">Seçilen klasörlerde dosya yok.</string>
+    <string name="backup_failed_large">Yedek 4 GB’tan büyük. Birçok USB sürücüsü bu boyuttaki dosyaları depolayamaz. Daha az klasör veya başka bir konum seçin.</string>
+    <string name="backup_failed_name_taken">Bu adda bir yedek veya başka bir dosya zaten var. Lütfen yeni bir dosya adı seçin.</string>
+    <string name="backup_failed_message">USB sürücüsünün hâlâ bağlı olduğunu ve yeterli boş alanı bulunduğunu kontrol edin. Ardından tekrar deneyin.</string>
+    <string name="backup_failed_space_format">Yeterli boş alan yok. Yedekleme için %1$s gerekiyor, ancak yalnızca %2$s boş alan var. Daha az klasör veya başka bir konum seçin.</string>
+    <string name="backup_failed_read_format">“%1$s” dosyası tamamen okunamadığı için yedekleme durduruldu. Dosyayı kontrol edin veya bulunduğu klasörü yedekleme dışında bırakıp tekrar deneyin.</string>
+    <string name="backup_failed_target_gone">Yedek dosyası bulunamıyor, boş veya değiştirilmiş. Hedef konumu kontrol edip tekrar deneyin.</string>
+    <string name="backup_retry_action">Tekrar dene</string>
+    <string name="file_job_timeout_title">İşlem durduruldu</string>
+    <string name="file_job_timeout_message">Android, arka planda 6 saat süren işlemi durdurdu. İşlemi yeniden başlatın ve bu sırada Ordo’yu açık tutun.</string>
+    <string name="restore_section_title">Yedeği geri yükle</string>
+    <string name="restore_choose_title">Yedek ZIP dosyasını seç</string>
+    <string name="restore_choose_summary">Ordo yedeği kontrol eder ve herhangi bir dosyayı yazmadan önce ne yapılacağını gösterir</string>
+    <string name="restore_checking_title">Yedek kontrol ediliyor …</string>
+    <string name="restore_checking_message">Herhangi bir dosya yazılmadan önce tüm dosyalar kontrol ediliyor.</string>
+    <string name="restore_password_title">Parola gerekli</string>
+    <string name="restore_password_message">Bu yedek şifrelenmiş. Ordo’nun yedeği kontrol edebilmesi için parolasını girin.</string>
+    <string name="restore_password_action">Yedeği kontrol et</string>
+    <string name="restore_password_empty_error">Yedek parolasını girin.</string>
+    <string name="restore_preview_title">Geri yüklemeye hazır</string>
+    <string name="restore_preview_destination_format">Dosyalar %1$s altındaki eski klasörlerine geri yüklenir.</string>
+    <string name="restore_conflict_rule">Mevcut dosyaların üzerine asla yazılmaz. Aynı konumda aynı içeriğe sahip dosya varsa atlanır. İçerik farklıysa geri yüklenen dosyanın uzantısından önce “(restored)” eklenir.</string>
+    <string name="restore_without_vault_message">Kasa dosyaları hariç diğer dosyalar geri yüklensin mi?</string>
+    <string name="restore_without_vault_action">Kasa hariç geri yükle</string>
+    <string name="restore_vault_prompt_title">Geri yükleme için kasanın kilidini açın</string>
+    <string name="restore_confirm_action">Şimdi geri yükle</string>
+    <string name="restore_choose_another_action">Başka bir yedek seç</string>
+    <string name="restore_cancel_action">Geri yüklemeyi iptal et</string>
+    <string name="restore_running_title">Geri yükleniyor …</string>
+    <string name="restore_running_notice">Ordo’dan ayrıldığınızda geri yükleme devam eder. Mevcut dosyaların üzerine yazılmaz.</string>
+    <string name="restore_notification_title">Geri yükleme sürüyor</string>
+    <string name="restore_done_title">Geri yükleme tamamlandı</string>
+    <string name="restore_done_with_problems_title">Geri yükleme tamamlandı, ancak sorunlar oluştu</string>
+    <string name="restore_counts_format">%1$d geri yüklendi · %2$d atlandı · %3$d başarısız</string>
+    <string name="restore_done_detail">Atlanan dosyalar aynı konumda aynı içerikle zaten vardı.</string>
+    <string name="restore_done_failed_detail">Bazı dosyalar yazılamadı. Boş alanı kontrol edip geri yüklemeyi tekrar deneyin.</string>
+    <string name="restore_failed_title">Geri yükleme durduruldu</string>
+    <string name="restore_retry_password_action">Parolayı tekrar gir</string>
+    <string name="restore_error_wrong_password">Yedek bu parolayla açılamadı. Geri yükleme durduruldu ve başka dosya yazılmadı.</string>
+    <string name="restore_error_corrupt_archive">Yedek bozuk veya eksik. Geri yükleme durduruldu ve başka dosya yazılmadı.</string>
+    <string name="restore_error_unsafe_archive">Bu yedek güvenli olmayabilecek bir dosya içerdiği için Ordo yedeği geri yüklemedi.</string>
+    <string name="restore_error_read_archive">Ordo bu yedeği okuyamadı. Yedeğin hâlâ erişilebilir olduğunu kontrol edip tekrar deneyin.</string>
+    <string name="restore_error_write">Bir dosya geri yüklenemedi. Geri yükleme durduruldu. Geri yüklenen dosyalar yerinde duruyor ve mevcut dosyaların üzerine yazılmadı. Boş alanı kontrol edip tekrar deneyin.</string>
+    <string name="restore_error_changed_archive">Yedek, Ordo kontrol ettikten sonra değişti. Geri yükleme durduruldu ve başka dosya yazılmadı.</string>
+    <string name="restore_error_empty">Bu yedekte geri yüklenecek dosya yok.</string>
+    <string name="restore_error_vault_only">Bu yedek yalnızca kasa dosyaları içeriyor. Kasayı yeniden oluşturmak için yeterli bilgi içermediğinden dosyalar güvenli bir şekilde geri yüklenemiyor.</string>
+    <string name="restore_error_cancelled">Geri yükleme iptal edildi. Yazılmış dosyalar yerinde kalır.</string>
+    <string name="navigation_trash">Çöp Kutusu</string>
+    <string name="trash_title">Çöp Kutusu</string>
+    <string name="trash_empty">Çöp Kutusu boş</string>
+    <string name="trash_empty_retention_days">Silinen dosyalar burada %1$d gün kalır, ardından kalıcı olarak silinir.</string>
+    <string name="trash_empty_retention_never">Silinen dosyalar Çöp Kutusunu boşaltana kadar burada kalır.</string>
+    <string name="trash_selected_format">%1$d seçildi</string>
+    <string name="trash_item_description_format">Silinme: %1$s · %2$s\nKaynak: %3$s</string>
+    <string name="trash_restore_action">Geri yükle</string>
+    <string name="trash_move_action">Çöp Kutusuna taşı</string>
+    <string name="trash_delete_permanently_action">Kalıcı olarak sil</string>
+    <string name="trash_empty_action">Çöp Kutusunu boşalt</string>
+    <string name="trash_move_message_one_format">“%1$s” Çöp Kutusuna taşınsın mı?</string>
+    <string name="trash_move_message_directory_format">“%1$s” klasörü ve içeriği Çöp Kutusuna taşınsın mı?</string>
+    <string name="trash_move_message_directory_hidden_format">“%1$s” klasörü gizli dosyalar dahil Çöp Kutusuna taşınsın mı?</string>
+    <string name="trash_move_hidden_contents">Klasörlerdeki gizli dosyalar da taşınır.</string>
+    <string name="trash_not_supported_message">Bu dosyalar Çöp Kutusuna taşınamaz ve kalıcı olarak silinecek.</string>
+    <string name="file_job_trash_error_title">Çöp Kutusuna taşıma hatası</string>
+    <string name="file_job_restore_trash_error_title">Geri yükleme hatası</string>
+    <string name="file_job_restore_error_message_format">“%1$s” geri yüklenirken hata oluştu.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">“%1$s” burada zaten var. “%2$s” adıyla geri yüklendi.</string>
+    <string name="settings_trash_title">Çöp Kutusu</string>
+    <string name="settings_trash_enabled_title">Silinen dosyaları Çöp Kutusuna taşı</string>
+    <string name="settings_trash_enabled_summary">Dahili depolamadaki ve SD kartlardaki dosyalar geri yüklenebilir</string>
+    <string name="settings_trash_offer_permanent_title">“Kalıcı olarak sil” seçeneğini göster</string>
+    <string name="settings_trash_offer_permanent_summary">Çöp Kutusuna taşımadan silme düğmesini göster</string>
+    <string name="settings_trash_retention_title">Çöp Kutusunu otomatik boşalt</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7 gün sonra</item>
+        <item>30 gün sonra</item>
+        <item>90 gün sonra</item>
+        <item>Asla</item>
+    </string-array>
+    <string name="navigation_analysis">Depolamayı analiz et</string>
+    <string name="analysis_title">Depolamayı analiz et</string>
+    <string name="analysis_tab_folders">Klasörler</string>
+    <string name="analysis_empty">Burada bir şey bulunamadı</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d seçildi · %2$s</string>
+    <string name="analysis_delete">Sil</string>
+    <string name="analysis_select_all_but_newest">Fazladan kopyaları seç</string>
+    <string name="duplicate_rule">Bir kopya her zaman kalır.</string>
+    <string name="analysis_interrupted_deletion">Ordo, temizleme sonucunu gösteremeden kapandı. Bazı dosyalar kalıcı olarak silinmiş olabilir. Klasörleri ve Çöp Kutusunu kontrol edin. “Geri al” seçeneği artık kullanılamıyor.</string>
+    <string name="duplicate_only">Tek kopya korundu</string>
+    <string name="duplicate_kept">Tut</string>
+    <string name="analysis_installed_apks">Aynı veya daha yeni sürümü yüklü APK’lar</string>
+    <string name="analysis_permanent">kalıcı silme</string>
+    <string name="analysis_removed">Kalıcı olarak silinen: %1$d</string>
+    <string name="analysis_skipped">Atlandı. Öğe değişmiş veya doğrulanamamış. Yeniden tarayın.</string>
+    <string name="analysis_trash_space">Yalnızca Çöp Kutusunu boşalttığınızda yer açılır. Temizlenebilir alan › Çöp Kutusu bölümünü açın.</string>
+    <string name="duplicate_in">%2$s içinde %1$s</string>
+    <string name="duplicate_away">Kaldır: %1$s</string>
+    <string name="duplicate_stays">Tut: %1$s</string>
+    <string name="duplicate_unsafe">Grup atlandı. Bir dosya eksik ya da değişmiş veya dosyanın ayrı ve birebir aynı bir kopya olduğu doğrulanamıyor. Yeniden tarayın.</string>
+    <string name="duplicate_failed">Bazı dosyalar kaldırılamadı.</string>
+    <string name="duplicate_which">“Tut” etiketi hangi kopyanın kalacağını gösterir.</string>
+    <string name="duplicate_remove">Kaldır</string>
+    <string name="duplicate_permanent">Bu kopya kalıcı olarak silinsin mi?</string>
+    <string name="duplicate_trash">Bu kopya Çöp Kutusuna taşınsın mı?</string>
+    <string name="duplicate_undo_brief">“Geri al” yalnızca kısa bir süre kullanılabilir.</string>
+    <string name="duplicate_space">Yalnızca Çöp Kutusunu boşalttığınızda yer açılır.</string>
+    <string name="duplicate_deleted">Kopya silindi. %1$s, %2$s içinde kalır.</string>
+    <string name="analysis_trash_undo">Çöp Kutusundaki dosyaları geri yüklemek için “Geri al” seçeneğini kısa bir süre kullanabilirsiniz.</string>
+    <string name="duplicate_last_warning">Seçiminiz son kopya dahil bilinen tüm kopyaları içeriyor. %1$s</string>
+    <string name="duplicate_checking">Kopyalar kontrol ediliyor…</string>
+    <string name="analysis_cancelled">İşlem iptal edildi.</string>
+    <string name="analysis_deleting">Dosyalar kaldırılıyor…</string>
+    <string name="duplicate_undo_failed">Bazı kopyalar geri yüklenemedi. Klasörleri kontrol edin.</string>
+    <string name="analysis_scan_failed">Analiz durduruldu: Depolama alanı artık okunamıyor.</string>
+    <string name="analysis_choose_storage">Depolama alanı seç</string>
+    <string name="analysis_rescan">Yeniden tara</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s kaldı</string>
+    <string name="file_list_action_search_content">Dosya içeriğinde ara</string>
+    <string name="file_list_action_search_regex">Düzenli ifade</string>
+    <string name="navigation_apps">Uygulamalar</string>
+    <string name="apps_title">Uygulamalar</string>
+    <string name="apps_empty">Uygulama bulunamadı</string>
+    <string name="apps_search_hint">Uygulama ara</string>
+    <string name="apps_show_system">Sistem uygulamalarını göster</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Aç</string>
+    <string name="apps_info">Uygulama bilgileri</string>
+    <string name="apps_backup">APK kaydet</string>
+    <string name="apps_uninstall">Kaldır</string>
+    <string name="apps_backup_done">APK kaydedildi</string>
+    <string name="apps_backup_failed">APK kaydedilemedi</string>
+    <string name="file_list_paste_action_move_here">Buraya taşı</string>
+    <string name="file_list_paste_action_copy_here">Buraya kopyala</string>
+    <string name="home_storage_internal">Dahili depolama</string>
+    <string name="storage_volume_usb">USB sürücüsü</string>
+    <string name="storage_volume_sd">SD kart</string>
+    <string name="storage_access_title">Bu depolama alanına erişim izni verin</string>
+    <string name="storage_access_message_format">Android “%1$s” alanını koruduğu için Ordo’ya bir kez erişim izni vermeniz gerekiyor. Sonraki ekranda “%1$s” alanını seçin ve “Seç” veya “İzin ver” düğmesine dokunun.</string>
+    <string name="storage_access_continue">Devam et</string>
+    <string name="storage_access_wrong_format">Seçtiğiniz alan “%1$s” değil. Menüden bir alt klasör yerine doğrudan “%1$s” alanını seçin.</string>
+    <string name="file_action_copy_to">Şuraya kopyala…</string>
+    <string name="file_action_move_to">Şuraya taşı…</string>
+    <string name="file_list_selection_more">Diğer</string>
+    <string name="batch_rename_title_format">%1$d öğeyi yeniden adlandır</string>
+    <string name="batch_rename_pattern_hint">Yeni ad ({n} = sayı)</string>
+    <string name="batch_rename_default_pattern">Dosya_{n}</string>
+    <string name="pdf_viewer_title">PDF görüntüleyici</string>
+    <string name="pdf_viewer_page_format">Sayfa %1$d / %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo bu cihazda PDF dosyalarını güvenli bir şekilde açamıyor. Dosya açılmadı.</string>
+    <string name="pdf_viewer_stopped">Ordo bu PDF dosyasını açmayı durdurdu. İşlem çok fazla bellek veya zaman gerektiriyor olabilir.</string>
+    <string name="pdf_viewer_error">Bu PDF açılamıyor. Dosya bozuk veya parola korumalı olabilir.</string>
+    <string name="pdf_viewer_page_error_format">%1$d. sayfa gösterilemiyor. Sayfa bozuk veya çok büyük olabilir.</string>
+    <string name="pdf_viewer_go_to_page">Sayfaya git</string>
+    <string name="pdf_viewer_page_label">Sayfa</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">1 ile %1$d arasında bir sayfa numarası girin.</string>
+    <string name="pdf_viewer_resume_notice_format">%1$d. sayfadan devam ediliyor</string>
+    <string name="pdf_viewer_dark">Koyu</string>
+    <string name="pdf_viewer_dark_pages">Koyu sayfalar</string>
+    <string name="pdf_viewer_no_text">Bu sayfada seçilebilir metin yok. Taranmış olabilir.</string>
+    <string name="pdf_viewer_text_error">Bu sayfanın metni okunamıyor.</string>
+    <string name="pdf_viewer_find_no_text">Bu PDF dosyasında metin yok. Taranmış olabilir.</string>
+    <string name="pdf_viewer_find_gaps">Bulunamadı. Bazı sayfalarda arama yapılamıyor.</string>
+    <string name="pdf_viewer_match_format">Eşleşme %1$d / %2$d</string>
+    <string name="pdf_viewer_toggle_bars">çubuğu göster veya gizle</string>
+    <string name="pdf_viewer_continuous">Sürekli kaydır</string>
+    <string name="pdf_viewer_outline">İçindekiler</string>
+    <string name="pdf_viewer_back_to_page_format">%1$d. sayfaya dön</string>
+    <string name="pdf_viewer_link_title">Bu bağlantı açılsın mı?</string>
+    <string name="pdf_viewer_link_message_format">Bu bağlantı %1$s adresine yönlendirir.\n\nTam adres: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">E-posta uygulamanızda alıcısı %1$s olan yeni bir ileti açılır.</string>
+    <string name="pdf_viewer_password_message">Bu PDF parola korumalı. Ordo parolayı kaydetmez.</string>
+    <string name="pdf_viewer_password_wrong">Parola yanlış. Tekrar deneyin.</string>
+    <string name="pdf_viewer_find_gave_up">Arama durduruldu. Ordo birkaç sayfayı okuyamadı.</string>
+    <string name="pdf_viewer_replaced">PDF dosyası değişti. Yeniden yükleniyor.</string>
+    <string name="pdf_viewer_limit">Yalnızca ilk %1$,d sayfa görüntülenebilir.</string>
+    <string name="pdf_viewer_no_access">Ordo artık bu dosyayı okuyamıyor olabilir. Dosyayı geldiği uygulamadan tekrar açın.</string>
+    <string name="home_customize_recent">Son dosyalar</string>
+    <string name="home_recent_view_grid">Izgara</string>
+    <string name="home_recent_view_row">Yatay</string>
+    <string name="home_recent_view_hidden">Gizle</string>
+    <string name="home_customize_title">Ana ekranı özelleştir</string>
+    <string name="home_customize_hint">Anahtarlarla bölümleri gösterin veya gizleyin, oklarla sıralamayı değiştirin. Değişiklikler hemen uygulanır.</string>
+    <string name="home_customize_tiles_button">Kategori karolarını seç</string>
+    <string name="home_customize_reset_done">Ana ekran sıfırlandı</string>
+    <string name="home_customize_tiles">Kategori karoları</string>
+    <string name="home_customize_move_up">“%1$s” öğesini yukarı taşı</string>
+    <string name="home_customize_move_down">“%1$s” öğesini aşağı taşı</string>
+    <string name="home_customize_move">“%1$s” öğesini taşı</string>
+    <string name="home_customize_moved">“%1$s” artık %3$d öğe arasında %2$d. sırada</string>
+    <string name="home_customize_shown">gösteriliyor</string>
+    <string name="home_customize_hidden">gizli</string>
+    <string name="home_tiles_hint">İşaretli karolar ana ekranda gösterilir.</string>
+    <string name="home_tile_analysis">Depolama analizi</string>
+    <string name="home_tile_analysis_short">Analiz</string>
+    <string name="home_search_hint">Dosyalarda ara</string>
+    <string name="home_show_quick_access">Hızlı erişimi göster</string>
+    <string name="drag_handle_description">Sıralamak için sürükleyin</string>
+    <string name="audio_player_title">Müzik çalar</string>
+    <string name="audio_player_unknown_title">Bilinmeyen parça</string>
+    <string name="audio_player_unknown_artist">Bilinmeyen sanatçı</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Oynat</string>
+    <string name="audio_player_pause">Duraklat</string>
+    <string name="audio_player_previous">Önceki</string>
+    <string name="audio_player_next">Sonraki</string>
+    <string name="audio_player_shuffle">Karışık çal</string>
+    <string name="audio_player_shuffle_on">Karışık çalma açık</string>
+    <string name="audio_player_shuffle_off">Karışık çalma kapalı</string>
+    <string name="audio_player_repeat">Tekrarla</string>
+    <string name="audio_player_repeat_off">Tekrarlama kapalı</string>
+    <string name="audio_player_repeat_all">Tümünü tekrarla</string>
+    <string name="audio_player_repeat_one">Bu şarkıyı tekrarla</string>
+    <string name="audio_player_position">Konum</string>
+    <string name="music_queue">Çalma sırası</string>
+    <string name="music_queue_next">Sıradakiler · %1$d</string>
+    <string name="music_queue_move_up">Yukarı taşı</string>
+    <string name="music_queue_move_down">Aşağı taşı</string>
+    <string name="music_queue_remove">Çalma sırasından kaldır</string>
+    <string name="music_queue_limit">Seçilen şarkılardan yalnızca ilk %1$d tanesi çalınacak.</string>
+    <string name="music_queue_clear">Çalma sırasını temizle</string>
+    <string name="music_queue_cleared">Çalma sırası temizlendi</string>
+    <string name="music_lyrics">Şarkı sözleri</string>
+    <string name="music_lyrics_close">Şarkı sözlerini kapat</string>
+    <string name="music_lyrics_jump">Buraya atla</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Bit-perfect çalmada hız ayarı kapalı</string>
+    <string name="audio_player_external_refused">Ordo yalnızca diğer uygulamalardan paylaşılan sesleri çalar.</string>
+    <string name="audio_player_error">Bu şarkı çalınamadı.</string>
+    <string name="audio_player_connection_error">Oynatıcı açılamadı.</string>
+    <string name="music_resume_notice">%1$s konumundan devam ediyor</string>
+    <string name="music_resume_from_start">Baştan</string>
+    <string name="audio_sound_title">Ses</string>
+    <string name="audio_sound_checking">Ses efektleri kontrol ediliyor…</string>
+    <string name="audio_sound_equalizer">Ekolayzır</string>
+    <string name="audio_sound_curve_hint">Bir kontrol noktasını 150 ms basılı tutun, ardından sürükleyin.</string>
+    <string name="audio_sound_fine_tune">İnce ayar</string>
+    <string name="audio_sound_collapsed">Daraltıldı</string>
+    <string name="audio_sound_expanded">Genişletildi</string>
+    <string name="audio_sound_fine_tune_collapsed">İnce ayar daraltıldı</string>
+    <string name="audio_sound_fine_tune_expanded">İnce ayar genişletildi</string>
+    <string name="audio_sound_off">Kapalı</string>
+    <string name="audio_sound_pre_gain">Ön kazanç</string>
+    <string name="audio_sound_bass_boost">Bas güçlendirme</string>
+    <string name="audio_sound_effects_heading">Efektler</string>
+    <string name="audio_sound_bass_summary">Düşük frekansları güçlendirir</string>
+    <string name="audio_sound_strength">Yoğunluk</string>
+    <string name="audio_sound_normalization_heading">Ses düzeyi</string>
+    <string name="audio_sound_normalization">Ses düzeyini eşitle</string>
+    <string name="audio_sound_normalization_summary">ReplayGain / R128 etiketleri kullanılır, etiketsiz dosyalar bir kez ölçülür</string>
+    <string name="audio_sound_normalization_preamp">Ön yükseltme</string>
+    <string name="audio_sound_playback_heading">Oynatma</string>
+    <string name="audio_output_title">Şu cihazda çal…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Sessiz bölümleri atla</string>
+    <string name="audio_sound_skip_silence_summary">Düşük sesli bölümleri atlar</string>
+    <string name="audio_sound_mono">Mono ses</string>
+    <string name="audio_sound_mono_summary">İki kanalı birleştirir</string>
+    <string name="audio_sound_balance">Denge</string>
+    <string name="audio_sound_balance_recenter">Ortala</string>
+    <string name="audio_sound_balance_center">Orta</string>
+    <string name="audio_sound_balance_left">Sol %1$d %%</string>
+    <string name="audio_sound_balance_right">Sağ %1$d %%</string>
+    <string name="audio_sound_focus_title">Diğer uygulamalar ses çaldığında</string>
+    <string name="audio_sound_focus_summary">Başka bir uygulama ses çaldığında ne yapılacağını seçin</string>
+    <string name="audio_sound_focus_duck">Ordo’nun sesini azalt</string>
+    <string name="audio_sound_focus_pause">Ordo’yu duraklat</string>
+    <string name="audio_sound_resume_headphones">Kulaklık bağlandığında devam et</string>
+    <string name="audio_sound_headphones_summary">Kulaklık bağlandığında duraklatılan oynatmayı sürdürür</string>
+    <string name="audio_sound_bit_perfect">USB DAC ile Bit-perfect</string>
+    <string name="audio_sound_bit_perfect_summary">Her şarkıyı değiştirmeden bu özelliği destekleyen bir USB DAC’ye iletir. Bu sırada ses efektleri, ses düzeyi eşitleme ve sınırlayıcı&#160;kapalıdır.</string>
+    <string name="audio_sound_bypassed">USB DAC ile Bit-perfect – bu şarkıda ses ayarları devre dışı</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC bu şarkıyı değiştirmeden çalamadığı için şarkı tüm ses ayarlarıyla normal şekilde çalınır.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Donanımsal oynatma</string>
+    <string name="audio_sound_sleep_heading">Uyku zamanlayıcısı</string>
+    <string name="audio_sound_sleep_summary">Belirli bir süre sonra veya şarkı sonunda duraklat</string>
+    <string name="audio_sleep_off">Kapalı</string>
+    <string name="audio_sleep_minutes">%1$d dk</string>
+    <string name="audio_sleep_end_track">Şarkı sonunda</string>
+    <string name="audio_sound_decrease">%1$s değerini azalt</string>
+    <string name="audio_sound_increase">%1$s değerini artır</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Bu cihazda ekolayzır kullanılamıyor</string>
+    <string name="audio_preset_flat">Düz</string>
+    <string name="audio_preset_bass">Bas</string>
+    <string name="audio_preset_treble">Tiz</string>
+    <string name="audio_preset_vocal">Vokal</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Caz</string>
+    <string name="audio_preset_classical">Klasik</string>
+    <string name="audio_preset_night">Gece</string>
+    <string name="audio_preset_custom">Özel</string>
+    <string name="audio_sound_presets">Hazır ayarlar</string>
+    <string name="audio_sound_status_custom">Özel ayar</string>
+    <string name="audio_sound_curve_off">Ekolayzır kapalı</string>
+    <string name="audio_sound_reset">Sıfırla</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f desibel</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertz</string>
+    <string name="audio_frequency_khz_spoken">%1$d kilohertz</string>
+    <string name="audio_sound_unavailable_row">%1$s: Bu cihazda kullanılamıyor</string>
+    <string name="audio_sound_speed_hint">Ses perdesi değişmez</string>
+    <string name="audio_sound_speed_fine">İnce ayar (0.05×)</string>
+    <string name="audio_sleep_remaining">%1$d dk kaldı</string>
+    <string name="audio_sleep_until_end">Parça bitene kadar</string>
+    <string name="audio_sleep_cancel">Uyku zamanlayıcısını iptal et</string>
+    <string name="audio_sound_focus_pause_short">Duraklat</string>
+    <string name="audio_sound_focus_duck_short">Sesi kıs</string>
+    <string name="audio_sound_balance_picture">Denge: Sol hoparlörden sağ hoparlöre</string>
+    <string name="audio_sound_crossfeed">Kulaklıkta oda etkisi</string>
+    <string name="audio_sound_crossfeed_summary">Müziğin başınızın içinden değil, önünüzden geliyormuş gibi duyulmasını sağlar. Yalnızca kulaklıkla çalışır.</string>
+    <string name="audio_sound_width">Stereo genişliği</string>
+    <string name="audio_sound_width_summary">%0 mono, %100 orijinal, %150 geniş</string>
+    <string name="audio_sound_reverb">Yankı</string>
+    <string name="audio_sound_reverb_summary">Müziğe oda akustiği kazandırır</string>
+    <string name="audio_sound_reverb_mix">Yankı oranı</string>
+    <string name="audio_reverb_room">Oda</string>
+    <string name="audio_reverb_studio">Stüdyo</string>
+    <string name="audio_reverb_club">Kulüp</string>
+    <string name="audio_reverb_hall">Konser salonu</string>
+    <string name="audio_sound_warmth">Analog ses sıcaklığı</string>
+    <string name="audio_sound_warmth_summary">Teyp veya lambalı amplifikatörlerde olduğu gibi sesin tepe noktalarını hafifçe yumuşatır</string>
+    <string name="audio_sound_clarity">Berraklık</string>
+    <string name="audio_sound_clarity_summary">Sesi bozmadan düşük seviyeli ayrıntıları öne çıkarır</string>
+    <string name="audio_sound_level">Seviye</string>
+    <string name="audio_sound_level_light">Hafif</string>
+    <string name="audio_sound_level_medium">Orta</string>
+    <string name="audio_sound_level_strong">Güçlü</string>
+    <string name="audio_sound_on">Açık</string>
+    <string name="audio_sound_mono_greyed">Mono ses açıkken devre dışı</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%%%1$d</string>
+    <string name="audio_sleep_end_track_short">Parça sonu</string>
+    <string name="audio_sound_highs">Eksik tizleri tamamla</string>
+    <string name="audio_sound_highs_summary">Yüksek oranda sıkıştırılmış dosyalarda yalnızca kesim frekansının üzerindeki eksik tizleri düşük seviyede tamamlar</string>
+    <string name="audio_sound_highs_found">%1$.1f kHz kesim frekansı algılandı, üzerindeki tizler tamamlandı</string>
+    <string name="audio_sound_highs_none">Eksik tiz algılanmadı, ekleme yapılmadı</string>
+    <string name="audio_sound_quiet">Düşük seste dolgunluk</string>
+    <string name="audio_sound_quiet_summary">Düşük ses seviyesinde bas ve tizleri hafifçe artırır</string>
+    <string name="audio_sound_quiet_value">Bu ses seviyesinde en fazla +%1$d dB bas artışı</string>
+    <string name="settings_folder_color_title">Klasör rengi</string>
+    <string name="folder_color_theme">Tema rengi</string>
+    <string name="folder_color_yellow">Sarı</string>
+    <string name="folder_color_orange">Turuncu</string>
+    <string name="folder_color_red">Kırmızı</string>
+    <string name="folder_color_pink">Pembe</string>
+    <string name="folder_color_purple">Mor</string>
+    <string name="folder_color_blue">Mavi</string>
+    <string name="folder_color_teal">Turkuaz</string>
+    <string name="folder_color_green">Yeşil</string>
+    <string name="folder_color_lime">Limon yeşili</string>
+    <string name="folder_color_description">Klasör rengi: %1$s</string>
+    <string name="folder_color_default">Varsayılan</string>
+    <string name="image_editor_local">Bölgesel</string>
+    <string name="image_editor_local_number">Bölgesel %1$d</string>
+    <string name="image_editor_linear_gradient">Doğrusal gradyan</string>
+    <string name="image_editor_radial_gradient">Radyal gradyan</string>
+    <string name="image_editor_brush">Fırça</string>
+    <string name="image_editor_brush_size">Fırça boyutu</string>
+    <string name="image_editor_softness">Yumuşaklık</string>
+    <string name="image_editor_eraser">Silgi</string>
+    <string name="image_editor_show_mask">Maskeyi göster</string>
+    <string name="image_editor_invert">Tersine çevir</string>
+    <string name="image_editor_delete_local">Bölgesel ayarı sil</string>
+    <string name="image_editor_add_local">Bölgesel ayar ekle</string>
+    <string name="image_editor_add_local_hint">Görselin belirli alanlarını düzenlemek için bölgesel ayar ekleyin</string>
+    <string name="image_editor_local_deleted">Bölgesel ayar silindi</string>
+    <string name="image_editor_more_local_options">Diğer bölgesel ayar seçenekleri</string>
+    <string name="image_editor_paint">Boya</string>
+    <string name="image_editor_erase">Sil</string>
+    <string name="image_editor_state_on">Açık</string>
+    <string name="image_editor_state_off">Kapalı</string>
+    <string name="image_editor_local_pin">Bölgesel %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Bölgesel %1$d, %2$s, seçili</string>
+    <string name="settings_terminal_app_title">Terminal uygulaması</string>
+    <string name="terminal_app_ask">Her seferinde sor</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Her zaman bu uygulamayı kullan</string>
+    <string name="terminal_chooser_open">Aç</string>
+    <string name="termux_permission_title">Termux komutlarına izin ver</string>
+    <string name="termux_permission_message">Ordo’nun bu klasörde Termux oturumu başlatabilmesi için izin gerekiyor.</string>
+    <string name="termux_permission_settings_message">Uygulama ayarlarında Ordo\'nun Termux komutlarını çalıştırmasına izin verin ve buraya dönün.</string>
+    <string name="termux_permission_required">Komut çalıştırma izni olmadan Termux açılamaz.</string>
+    <string name="termux_error_external_apps_title">Termux, Ordo\'yu engelliyor</string>
+    <string name="termux_error_external_apps_message">Termux henüz diğer uygulamalardan gelen komutları kabul etmiyor. Bu satırı bir kez Termux\'a yapıştırıp tekrar deneyin.</string>
+    <string name="termux_error_storage_title">Termux bu klasörü açamıyor</string>
+    <string name="termux_error_storage_message">Termux henüz dosyalarınıza erişemiyor. Bu komutu Termux\'a yapıştırın, erişim izni verin ve tekrar deneyin.</string>
+    <string name="termux_error_not_installed_title">Termux bulunamadı</string>
+    <string name="termux_error_not_installed_message">Termux\'u F-Droid veya GitHub üzerinden yükleyin. Play Store sürümü Ordo ile çalışamayacak kadar eski.</string>
+    <string name="termux_error_other_title">Termux bu klasörü açamadı</string>
+    <string name="termux_error_copy_and_open">Kopyala ve Termux\'u aç</string>
+    <string name="termux_error_get_termux">Termux\'u edin</string>
+    <string name="termux_error_copied">Komut kopyalandı</string>
+    <string name="file_job_space_title">Yetersiz alan</string>
+    <string name="file_job_space_message_format">%1$s gerekiyor, ancak yalnızca %2$s boş alan var. Önce yer açın veya başka bir konum seçin.</string>
+    <string name="file_job_space_try">Yine de dene</string>
+    <string name="file_job_interrupted_title_format">“%1$s” konumuna kopyalama yarıda kesildi</string>
+    <string name="file_job_interrupted_message">Hedefte bazı dosyalar eksik. Orijinal dosyaları saklayıp işlemi yeniden başlatın.</string>
+    <string name="file_job_older_version_title_format">“%1$s” için daha eski bir sürüm var</string>
+    <string name="file_job_older_version_message_format">İşlem yarıda kaldığı için eski sürüm aynı klasörde “%1$s” adıyla kaldı. Adı noktayla başlayan dosyaları görmek için “Gizli dosyaları göster” seçeneğini açın. İki sürümü karşılaştırıp ihtiyacınız olmayanı silin.</string>
+    <string name="file_job_reason_root">Bu klasör Android sistemine ait. Yalnızca root erişimi olan bir cihazda açılabilir.</string>
+    <string name="file_job_reason_pending_replacement">Ordo bu dosyayı yenisiyle güvenli bir şekilde değiştiremiyor. Kasaya taşımadan önce iki sürümü de kontrol edin.</string>
+    <string name="vault_open_other_app">Başka bir uygulamanın Kasadaki bu dosyayı okumasına izin verilsin mi?</string>
+    <string name="file_job_reason_in_use">Başka bir uygulama hâlâ bu dosyaya veri yazıyor. İşlem bitince tekrar deneyin.</string>
+    <string name="file_job_reason_name">Bu ad burada kullanılamıyor. Dosyayı yeniden adlandırıp tekrar deneyin.</string>
+    <string name="file_job_reason_full">Depolama alanı dolu. Biraz yer açıp tekrar deneyin.</string>
+    <string name="file_job_reason_too_big">Dosya 4 GB\'tan büyük. Bu sürücü FAT32 biçiminde olduğu için bu büyüklükteki dosyaları barındıramaz.</string>
+    <string name="file_job_reason_drive">Sürücü yanıt vermiyor. Hâlâ takılı olduğundan emin olup tekrar deneyin.</string>
+    <string name="file_job_reason_read_only">Bu konum salt okunur olduğu için buraya hiçbir şey kaydedilemez. Başka bir konum seçin.</string>
+    <string name="file_job_reason_access">Buraya erişim izni yok. Başka bir konum seçin veya uygulamanın ya da sunucunun izinlerini kontrol edin.</string>
+    <string name="file_job_reason_gone">Artık bu konumda bulunmuyor. Dosya veya klasör bu sırada taşınmış ya da silinmiş.</string>
+    <string name="file_job_reason_server_removed">Bu sunucu artık Ordo\'da kayıtlı değil. Açmak için yeniden ekleyin.</string>
+    <string name="file_job_reason_connection">Bağlantı kesildi. Wi-Fi bağlantısını ve sunucuyu kontrol edip tekrar deneyin.</string>
+    <string name="file_job_reason_unknown">İşlem başarısız oldu. Tekrar deneyin.</string>
+    <string name="archive_open_text">Dosyaları çıkarmadan arşivin içeriğini görüntüleyin</string>
+    <string name="archive_extract">Çıkar</string>
+    <string name="archive_extract_text">Dosyaları bir klasöre çıkarın</string>
+    <string name="file_job_write_recovery_kept_format">Orijinal dosya %1$s konumunda saklandı. Ordo geri yükleme işlemini tamamlayamadı. Kopyayı kurtarmak için bu klasörü açın.</string>
+    <string name="image_unit_incomplete">Bazı resim düzenlemeleri aktarılamadı veya kaldırılamadı. Kaynak dosyalar saklanmış olabilir. Herhangi bir şeyi silmeden önce kaynak ve hedefi kontrol edin.</string>
+    <string name="image_unit_replace_failed">Mevcut resim ve düzenlemeleri güvenli şekilde saklanamadı. Değiştirme işlemi durduruldu.</string>
+    <string name="navigation_home">Ana ekran</string>
+    <string name="file_list_show_in_folder_hidden">Bu dosya gizli. Görmek için “Gizli dosyaları göster” seçeneğini açın.</string>
+    <string name="ftp_password_copied">Parola kopyalandı</string>
+    <string name="ftp_password_unavailable">FTP parolası okunamadı. Daha sonra tekrar deneyin veya yeni bir parola belirleyin.</string>
+    <string name="server_credentials_not_saved">Sunucu ayarları güvenli şekilde kaydedilemedi. Uygulamayı yeniden başlattığınızda değişiklikler kaybolabilir.</string>
+    <string name="text_editor_page_lost">Düzenleyici yanıt vermiyor. Aşağıdaki metninizi kontrol edip tekrar kaydedin.</string>
+    <string name="text_editor_find">Bul ve değiştir</string>
+    <string name="text_editor_find_hint">Bul</string>
+    <string name="text_editor_replace_hint">Yeni metin</string>
+    <string name="text_editor_replace_all">Tümünü değiştir</string>
+    <string name="text_editor_match_case">Büyük/küçük harfe duyarlı</string>
+    <string name="text_editor_whole_word">Tam sözcük</string>
+    <string name="text_editor_next_match">Sonraki eşleşme</string>
+    <string name="text_editor_previous_match">Önceki eşleşme</string>
+    <string name="text_editor_no_match">Eşleşme yok</string>
+    <string name="text_editor_bad_expression">Bu ifade geçersiz</string>
+    <string name="text_editor_go_to_line">Satıra git</string>
+    <string name="text_editor_line">Satır</string>
+    <string name="text_editor_line_numbers">Satır numaraları</string>
+    <string name="text_editor_wrap">Satırları kaydır</string>
+    <string name="text_editor_text_size">Metin boyutu</string>
+    <string name="text_editor_indent">Girintiyi artır</string>
+    <string name="text_editor_outdent">Girintiyi azalt</string>
+    <string name="text_editor_draft_lost">Bu penceredeki kaydedilmemiş metin artık yok. Başka bir pencerede kaydedilmiş, atılmış veya burada saklanamamış olabilir. Devam etmeden önce dosyayı kontrol edin.</string>
+    <string name="text_editor_plain">Metin</string>
+    <string name="text_editor_formatted">Biçimlendirilmiş</string>
+    <string name="text_editor_beside">Metin ve biçimlendirilmiş görünüm yan yana</string>
+    <string name="text_editor_italic">İtalik</string>
+    <string name="text_editor_quote">Alıntı</string>
+    <string name="text_editor_rule">Ayırıcı</string>
+    <string name="text_editor_code_block">Kod bloğu</string>
+    <string name="text_editor_brackets">Parantezler</string>
+    <string name="text_editor_comment">Yorum</string>
+    <string name="text_editor_signs">Karakterler</string>
+    <string name="text_editor_bigger">Büyüt</string>
+    <string name="text_editor_smaller">Küçült</string>
+    <string name="text_editor_wrong">Burada bir sorun var</string>
+    <string name="text_editor_bracket_open">Bu parantezin kapanışı eksik</string>
+    <string name="text_editor_bracket_close">Bu parantez burada yanlış kullanılmış</string>
+    <string name="text_editor_tag_open">&lt;/%1$s&gt; kapanış etiketi eksik</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt; için açılış etiketi yok</string>
+    <string name="text_editor_rows_more">Burada yalnızca ilk 2.000 satır gösterilir. Tümünü “Metin” bölümünde bulabilirsiniz.</string>
+    <string name="text_editor_bold">Kalın</string>
+    <string name="text_editor_heading">Başlık</string>
+    <string name="text_editor_list">Liste</string>
+    <string name="text_editor_task">Görev</string>
+    <string name="text_editor_link">Bağlantı</string>
+    <string name="text_editor_table">Tablo</string>
+    <string name="text_editor_open_link">Bu bağlantı açılsın mı?</string>
+    <string name="text_editor_draft_back">Kaydedilmemiş değişiklikleriniz geri getirildi</string>
+    <string name="text_editor_draft_ask">Bu dosyaya ait kaydedilmemiş metin var. Dosya o zamandan beri değişmiş olabilir. Ne seçerseniz seçin hiçbir şey silinmez. Metni Ordo Text uygulamasında “Kaydedilmedi” bölümünde bulabilirsiniz.</string>
+    <string name="text_editor_draft_show">Kaydedilmemiş metni göster</string>
+    <string name="text_editor_draft_file">Mevcut dosya</string>
+    <string name="text_editor_draft_more">Bu dosyaya ait başka kaydedilmemiş metinler de var. Bunları Ordo Text uygulamasında “Kaydedilmedi” bölümünde bulabilirsiniz.</string>
+    <string name="text_editor_draft_failed">Kaydedilmemiş metniniz güvenli bir şekilde saklanamadı. Çıkmadan önce dosyayı kaydedin.</string>
+    <string name="text_editor_draft_older">Son yazdıklarınız saklanamadı. Bu, kaydedilmemiş metninizin daha eski bir sürümü.</string>
+    <string name="text_editor_size_limit">Ordo Text en fazla 1 MB boyutundaki metinleri kaydeder. Bu metin sınıra yakın veya sınırı aşıyor. Hiçbir şey kaybolmadı. Metni kısaltın veya bir bölümünü başka bir dosyaya taşıyın.</string>
+    <string name="text_editor_draft_not_its">Başka bir yere ait</string>
+    <string name="text_editor_drafts_left">Seçim bekleyen diğer metinler: %1$d</string>
+    <string name="text_editor_draft_undeleted">Kaydedilmemiş metin silinemedi. “Kaydedilmedi” bölümünde kalır.</string>
+    <string name="text_home_notes">Notlar</string>
+    <string name="text_home_code">Kod</string>
+    <string name="text_home_code_contents">Kod, veriler ve günlükler</string>
+    <string name="text_open_ordo">Ordo uygulamasını aç</string>
+    <string name="text_home_no_notes">Henüz not yok</string>
+    <string name="text_home_no_code">Kod, veri dosyası veya günlük yok</string>
+    <string name="text_home_no_folders">Metin içeren klasör yok</string>
+    <string name="text_home_all">Tümü</string>
+    <string name="text_home_all_texts">Tüm metinler</string>
+    <string name="text_home_show_all">Tümünü göster</string>
+    <string name="text_home_less">Daha az göster</string>
+    <string name="text_home_descending">Azalan</string>
+    <string name="text_home_folders">Klasörler</string>
+    <string name="text_home_edited">Son düzenlenenler</string>
+    <string name="text_home_line">Satır %1$s</string>
+    <string name="text_home_access">Ordo uygulamasının metinlerinizi bulabilmesi için depolama erişimine izin verin.</string>
+    <string name="text_home_empty">Bu cihazda henüz metin yok. Yazmak için artı simgesine dokunun.</string>
+    <string name="text_home_search_hint">Adlarda ve metinlerde ara</string>
+    <string name="text_home_new">Yeni metin</string>
+    <string name="text_home_new_name">Yeni not</string>
+    <string name="text_home_discard_message">Kaydetmediğiniz yazılar kaybolacak. Dosyanın kendisi olduğu gibi kalacak.</string>
+    <string name="navigation_text_subtitle">Notlar ve kod</string>
+    <string name="launcher_text_summary">Uygulama listenizde metinlerinize doğrudan erişim sağlayan ayrı bir simge</string>
+    <string name="settings_text_wrap_summary">Kapalı: Uzun satırlar ekranın dışına taşar</string>
+    <string name="settings_text_remember">Düzenlenen metinleri hatırla</string>
+    <string name="settings_text_remember_summary">“Son düzenlenenler” ile kaldığınız satıra dönebilirsiniz. Gizli dosyalar ve Kasadaki dosyalar hiçbir zaman listelenmez.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text uygulamasında bu dosyaya ait olan veya olabilecek kaydedilmemiş metin var. Metni kaydedin veya atın, ardından tekrar deneyin.</string>
+    <string name="text_editor_link_unseen">Bu bağlantı açılmadı: Adresinden nereye yönlendirdiği anlaşılmıyor.</string>
+    <string name="text_editor_link_host">%1$s adresine yönlendirir</string>
+    <string name="trash_undo_action">Geri al</string>
+    <string name="video_settings_background">Arka planda oynatmaya devam et</string>
+    <string-array name="video_settings_background_entries">
+        <item>Kapalı</item>
+        <item>Yalnızca ses</item>
+    </string-array>
+    <string name="video_settings_pip">Resim içinde resim</string>
+    <string name="video_settings_pip_summary">Video oynatılırken Ana ekrana dönüldüğünde video küçük bir pencerede oynamaya devam eder</string>
+    <string name="video_settings_back_pip">Geri dönüldüğünde küçük pencerede oynat</string>
+    <string name="video_settings_back_pip_summary">Video oynatılırken geri dönüldüğünde video küçük bir pencerede oynamaya devam eder</string>
+    <string name="video_settings_back_pip_unsupported">Kullanılamıyor: Bu cihaz resim içinde resim özelliğini desteklemiyor</string>
+    <string name="video_settings_back_pip_denied">Kullanılamıyor: Sistem ayarlarında Ordo için resim içinde resim kapalı</string>
+    <string name="video_background_channel">Video oynatma</string>
+    <string name="video_player_pip">Resim içinde resim</string>
+    <string name="video_player_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="video_sleep_off">Kapalı</string>
+    <string name="video_sleep_minutes_format">%1$d dk</string>
+    <string name="video_sleep_end_of_video">Video sonu</string>
+    <string name="video_sleep_remaining_format">%1$d dk sonra durur</string>
+    <string name="video_sleep_remaining_end">Bu video bitince durur</string>
+    <string name="video_sleep_set_format">Video %1$d dk sonra duracak.</string>
+    <string name="video_sleep_set_end">Video bitince duracak.</string>
+    <string name="video_sleep_cancelled">Uyku zamanlayıcısı kapalı.</string>
+    <string name="video_library_series">Diziler</string>
+    <string name="video_library_films">Filmler</string>
+    <string name="video_library_recent">Son eklenenler</string>
+    <string name="video_library_season_format">%1$d. sezon</string>
+    <string name="video_library_episode_format">%1$d. bölüm</string>
+    <string name="video_library_next_episode_format">Sıradaki · S%1$d B%2$d</string>
+    <string name="video_library_next_episode_description_format">Sıradaki bölüm: %1$d. sezon, %2$d. bölüm</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">İzlendi</string>
+    <string name="video_library_unwatched">İzlenmedi</string>
+    <string name="video_library_unwatched_only">Yalnızca izlenmeyenler</string>
+    <string name="video_library_search">Ara</string>
+    <string name="video_library_search_hint">Videolar, klasörler, diziler</string>
+    <string name="video_library_results">Sonuçlar</string>
+    <string name="video_library_no_results">Aramanıza uygun video bulunamadı.</string>
+    <string name="video_library_no_unwatched">Buradaki tüm videoları izlediniz.</string>
+    <string name="video_library_select">Seç</string>
+    <string name="video_library_vault_title">Kasadaki video</string>
+    <string name="video_library_deselect">Seçimi kaldır</string>
+    <string name="video_library_selected">Seçili</string>
+    <string name="video_library_close_selection">Seçim modunu kapat</string>
+    <string name="video_library_play_selection">Oynat</string>
+    <string name="video_library_mark_watched">İzlendi olarak işaretle</string>
+    <string name="video_library_mark_unwatched">İzlenmedi olarak işaretle</string>
+    <string name="video_library_share">Paylaş</string>
+    <string name="video_library_trash">Çöp Kutusuna taşı</string>
+    <string name="video_library_delete">Sil</string>
+    <string name="video_library_trash_message">Videoları Ordo’nun Çöp Kutusundan geri yükleyebilirsiniz.</string>
+    <string name="video_library_delete_message">Çöp Kutusu kapalı olduğundan bu işlem geri alınamaz.</string>
+    <string name="video_look_also_started">İzlemeye başladığınız diğer videolar</string>
+    <string name="video_look_lock">Kilitle</string>
+    <string name="video_look_rotate">Döndür</string>
+    <string name="video_look_voices_summary">Konuşma seslerini müzik ve gürültüye göre yükseltir</string>
+    <string name="video_look_voices_state">Konuşmalar artık daha net duyuluyor</string>
+    <string name="video_look_understand_summary">Konuşmaları belirginleştirir ve yüksek sesli sahneleri yumuşatır. Altyazılar da yardımcı olur.</string>
+    <string name="video_look_level_measured">Bu filmin ses düzeyi ölçülüp dengelendi</string>
+    <string name="video_look_curve_hint">Bir noktayı basılı tutup yukarı veya aşağı sürükleyin</string>
+    <string name="video_look_isolate_summary">Telefonunuzda konuşmaları müzik ve gürültüden ayırır, diğer sesleri kısar. Film izlemek için uygundur, müzik dinlemek için değil.</string>
+    <string name="video_network_buffering_format">Yükleniyor … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Bağlantı kesildi. Yeniden bağlanılıyor …</string>
+    <string name="video_network_error_unreachable">Sunucuya ulaşılamıyor. Ağ bağlantısı düzelince Ordo tekrar deneyecek.</string>
+    <string name="video_network_error_missing">Bu video artık sunucuda bulunmuyor.</string>
+    <string name="video_library_network">Ağ</string>
+    <string name="video_library_network_empty">Yer işaretlerine eklediğiniz sunucu klasörlerinde video yok.</string>
+    <string name="video_cast_privacy">Ordo bu videoyu, varsa altyazılarını ve başlığını yalnızca bu TV’ye ve sadece oynatma sırasında gönderir.</string>
+    <string name="video_cast_no_screen">%1$s cihazının ekranı yok. Bir TV seçin.</string>
+    <string name="video_cast_format_unsupported">TV’ler %1$s videolarını oynatamaz. MP4, WebM ve MKV desteklenir.</string>
+    <string name="video_cast_error_format">TV bu videoyu oynatamıyor. Başka bir biçim deneyin veya burada izleyin.</string>
+    <string name="video_cast_error_lost">%1$s ile bağlantı kesildi. Video burada duraklatıldı.</string>
+    <string name="video_cast_watch_here">Bu telefonda izle</string>
+    <string name="video_cast_loading">TV’de yükleniyor …</string>
+    <string name="video_cast_paused">Duraklatıldı</string>
+    <string name="video_cast_subtitles">Altyazılar</string>
+    <string name="video_cast_volume_format">Ses düzeyi %1$d %%</string>
+    <string name="video_cast_volume_down">Sesi kıs</string>
+    <string name="video_cast_volume_up">Sesi aç</string>
+    <string name="video_cast_continues_here">%1$s Video burada oynamaya devam ediyor.</string>
+    <string name="video_settings_cat_picture">Görüntü</string>
+    <string name="video_settings_frame_rate">Kare hızını eşleştir</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Kapalı</item>
+        <item>Yalnızca kesintisiz geçişlerde</item>
+        <item>Her zaman (ekran kısa süre kararabilir)</item>
+    </string-array>
+    <string name="video_settings_picture">Görüntü iyileştirme</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Kapalı</item>
+        <item>Dengeli</item>
+        <item>En yüksek</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR görüntüleme</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Otomatik</item>
+        <item>Kapalı (Android dönüştürür)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → Ordo bu ekran için SDR’ye dönüştürüyor: ölçülen tepe parlaklığı %2$s nits, hedef %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → Ordo bu ekran için SDR’ye dönüştürüyor: tepe parlaklığı ölçülüyor, hedef %2$s nits</string>
+    <string name="video_signal_stages_hdr">Yalnızca HDR’den SDR’ye dönüşüm (BT.2408 Ek 5 eğrisi, tepe parlaklığı sahne başına ölçülür)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android SDR’ye dönüştürüyor: Ordo’nun dönüşümü çok yavaş kaldı (kare başına %2$s ms, sınır %3$s ms)</string>
+    <string name="video_hdr_slow_notice">HDR dönüşümü bu cihazda çok yavaş. Videoyu Android dönüştürüyor.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Görüntü iyileştirme</string>
+    <string name="video_picture_on">Görüntü iyileştirme açık</string>
+    <string name="video_picture_off">Görüntü iyileştirme kapalı</string>
+    <string name="video_picture_on_idle_format">Görüntü iyileştirme açık, burada uygulanmıyor: %1$s</string>
+    <string name="video_picture_too_slow_notice">Görüntü iyileştirme duraklatıldı: cihaz bu videoda yeterli hıza ulaşamıyor.</string>
+    <string name="video_software_slow_notice">Bu video yazılımla çözümleniyor ve bu cihazda takılabilir.</string>
+    <string name="video_picture_off_no_video">henüz görüntü yok</string>
+    <string name="video_picture_off_hdr">HDR video</string>
+    <string name="video_picture_off_drm">korumalı video</string>
+    <string name="video_picture_off_software">yazılımla kod çözme tüm işlem gücünü gerektiriyor</string>
+    <string name="video_picture_off_setting">ayarlardan kapatıldı</string>
+    <string name="video_picture_off_switched">kapatıldı</string>
+    <string name="video_picture_off_too_slow">cihaz yeterince hızlı çalışamadı</string>
+    <string name="video_picture_off_not_smaller">video çözünürlüğü ekran çözünürlüğünden düşük değil</string>
+    <string name="video_picture_off_failed">grafik işlemcisi bunu çalıştıramadı</string>
+    <string name="video_signal_title">Sinyal yolu</string>
+    <string name="video_signal_picture">Görüntü</string>
+    <string name="video_signal_sound">Ses</string>
+    <string name="video_signal_decoder">Kod çözücü</string>
+    <string name="video_signal_codec">Biçim</string>
+    <string name="video_signal_resolution">Çözünürlük</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Kare hızı</string>
+    <string name="video_signal_enhancement">İyileştirme</string>
+    <string name="video_signal_dropped">Atlanan kareler</string>
+    <string name="video_signal_result">Sonuç</string>
+    <string name="video_signal_sound_stages">Ses işleme aşamaları</string>
+    <string name="video_signal_output">Çıkış</string>
+    <string name="video_signal_sample_rate">Örnekleme hızı</string>
+    <string name="video_signal_channels">Kanallar</string>
+    <string name="video_signal_hardware_format">Donanım · %1$s</string>
+    <string name="video_signal_software_format">Yazılım, daha fazla pil tüketir · %1$s</string>
+    <string name="video_signal_ffmpeg_format">İşlemci bu biçimi oynatamadığı için yazılımla kod çözme (FFmpeg) · %1$s</string>
+    <string name="video_signal_passthrough">Yok: akış cihaza değiştirilmeden iletilir</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, ekran tarafından ölçeklendirildi</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s, Lanczos 3 ile</string>
+    <string name="video_signal_resolution_same_format">%1$s, bire bir piksel eşlemesi</string>
+    <string name="video_signal_sdr">Yok (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, ekranda doğrudan gösteriliyor</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android bu ekran için SDR biçimine dönüştürüyor (ton eşleme)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · ekran %2$s Hz · eşleşme: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">bilinmiyor · ekran %1$s Hz · eşleşme: %2$s</string>
+    <string name="video_signal_stages_balanced">Çözünürlük yükseltme (Lanczos 3), keskinleştirme (CAS), renk bantlarını giderme, renk taklidi (dithering) · dengeli</string>
+    <string name="video_signal_stages_max">Çözünürlük yükseltme (Lanczos 3), keskinleştirme (CAS), renk bantlarını giderme, renk taklidi (dithering) · en yüksek</string>
+    <string name="video_signal_off_format">Kapalı: %1$s</string>
+    <string name="video_signal_untouched">Değiştirilmedi</string>
+    <string name="video_signal_changed_format">Değiştirildi: %1$s</string>
+    <string name="video_signal_change_enhanced">görüntü iyileştirme</string>
+    <string name="video_signal_change_tone_mapped">HDR, SDR biçimine dönüştürüldü</string>
+    <string name="video_signal_change_stages">ses işleme aşamaları</string>
+    <string name="video_signal_change_speed">hız</string>
+    <string name="video_signal_change_resampled">örnekleme hızı dönüştürüldü</string>
+    <string name="video_signal_change_downmixed">kanal sayısı azaltıldı</string>
+    <string name="video_signal_change_spatialized">uzamsal ses</string>
+    <string name="video_signal_none">Yok</string>
+    <string name="video_signal_speed_format">Hız %1$s, ses perdesi korundu</string>
+    <string name="video_signal_rate_same_format">%1$s, değişmedi</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (dönüştürüldü)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → sistemin uzamsal sesi</string>
+    <string name="video_signal_device_speaker">Telefon hoparlörü</string>
+    <string name="video_signal_device_wired">Kablolu kulaklık</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB ses çıkışı</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Diğer cihaz</string>
+    <string name="video_signal_bit_perfect">bit-perfect</string>
+    <string name="video_signal_offload">donanıma aktarma (kod çözme ses işlemcisinde yapılır)</string>
+    <string name="video_signal_waiting">Oynatma bekleniyor</string>
+    <string name="video_info_signal_path">Sinyal yolu</string>
+    <string name="video_settings_ambient_gamma">Gamayı ortam ışığına uyarla (deneysel)</string>
+    <string name="video_settings_ambient_gamma_summary">Yalnızca görüntü iyileştirme etkinken aydınlık ortamlarda orta tonları açar (ITU-R BT.2390)</string>
+    <string name="video_signal_pacing">Kare zamanlaması</string>
+    <string name="video_signal_pacing_pulldown_format">%2$s Hz ekranda %1$s: karelerin %5$s kadarında %3$d:%4$d pulldown, uzun kare oranı %6$s (beklenen %7$s, %8$d kare)</string>
+    <string name="video_signal_pacing_measuring">Ölçülüyor …</string>
+    <string name="video_signal_ambient">Ortam ışığı</string>
+    <string name="video_signal_ambient_format">%1$s lx → gama %2$s (referans %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, yalnızca görüntü iyileştirme etkinken çalışır</string>
+    <string name="video_picture_adjust_menu">Görüntüyü ayarla</string>
+    <string name="video_picture_adjust_title">Görüntü</string>
+    <string name="video_picture_adjust_brightness">Parlaklık</string>
+    <string name="video_picture_adjust_contrast">Kontrast</string>
+    <string name="video_picture_adjust_saturation">Doygunluk</string>
+    <string name="video_picture_adjust_temperature">Renk sıcaklığı</string>
+    <string name="video_picture_adjust_sharpness">Keskinlik</string>
+    <string name="video_picture_adjust_less_format">%1$s azalt</string>
+    <string name="video_picture_adjust_more_format">%1$s artır</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Sıfırla</string>
+    <string name="video_picture_adjust_unavailable">HDR veya korumalı videolarda kullanılamaz.</string>
+    <string name="video_picture_adjust_not_remembered">Değişiklikler hemen uygulanır ancak bu video için kaydedilmez.</string>
+    <string name="video_picture_deinterlace">Geçmeli taramayı gider</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Otomatik</item>
+        <item>Açık</item>
+        <item>Kapalı</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Bu video geçmeli taramalı. Otomatik mod geçmeli taramayı giderir.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Bu video tam karelerden oluşuyor. Otomatik mod kareleri değiştirmez.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Dosyada geçmeli tarama bilgisi yok. Hareket sırasında tarak izleri görürseniz etkinleştirin.</string>
+    <string name="video_settings_upscaler">Çözünürlük yükseltme</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standart (Lanczos)</item>
+        <item>Ek ayrıntı: Film</item>
+        <item>Ek ayrıntı: Animasyon</item>
+        <item>Otomatik</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Ek ayrıntı yalnızca cihazda ve 1,5× veya üzeri büyütmede çalışır. Çok yavaş kalırsa Lanczos devreye girer.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3, her cihazda hızlı ve net büyütme sağlar.</item>
+        <item>Küçük bir sinir ağı, film ve dizilerdeki ince ayrıntıları geri kazandırır. Daha fazla pil tüketir.</item>
+        <item>Net çizgiler ve düz renkler için bir sinir ağı kullanır. Daha fazla pil tüketir.</item>
+        <item>Her video için seçim yapar: Cihaz yeterince hızlıysa Ek ayrıntı, animelerde animasyon modu, aksi halde Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Ek ayrıntı duraklatıldı: Cihaz bu videoyu yeterince hızlı işleyemiyor. Çözünürlük Lanczos ile yükseltiliyor.</string>
+    <string name="video_signal_upscaler">Çözünürlük yükseltme</string>
+    <string name="video_signal_upscaler_detail_format">Ek ayrıntı %1$s, ardından Lanczos 3</string>
+    <string name="video_signal_upscaler_film">film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">animasyon (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Ek ayrıntı 1,5× büyütmeden itibaren)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Ek ayrıntı bu cihazda çok yavaş kaldı)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Ek ayrıntı, kayan noktalı doku destekli OpenGL ES 3 gerektirir)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms kullanılabilir</string>
+    <string name="video_signal_upscaler_auto_measuring">süre ölçülüyor</string>
+    <string name="video_signal_upscaler_auto_film_format">Otomatik: Ek ayrıntı film modu (%1$s → %2$s ve %3$s nedeniyle)</string>
+    <string name="video_signal_upscaler_auto_anime_format">Otomatik: Ek ayrıntı animasyon modu (anime algılandı, %1$s → %2$s ve %3$s)</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Otomatik: Ek ayrıntı film modu (anime algılandı ancak animasyon ağı bu cihazda çok yavaş, %1$s → %2$s ve %3$s)</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Otomatik: Ek ayrıntı performansı arka planda ölçülürken Lanczos 3</string>
+    <string name="video_signal_upscaler_auto_slow_format">Otomatik: Lanczos 3 (Ek ayrıntı bu durumda %1$s ms gerektirir, hedef %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Otomatik: Lanczos 3 (Ek ayrıntı bu durumda çok yavaş kaldı)</string>
+    <string name="video_signal_upscaler_auto_small_format">Otomatik: Lanczos 3 (yalnızca %1$s× büyütme yapılıyor)</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Otomatik: Lanczos 3 (video HDR veya kopya korumalı ya da görüntü iyileştirme kapalı)</string>
+    <string name="video_signal_upscaler_auto_unsupported">Otomatik: Lanczos 3 (cihazda kayan noktalı doku destekli OpenGL ES 3 yok)</string>
+    <string name="video_meter_title">Ölçümler</string>
+    <string name="video_meter_off">Kapalı. Ölçümü başlatmak için dokunun.</string>
+    <string name="video_meter_on">Ölçülüyor. Durdurmak için dokunun.</string>
+    <string name="video_meter_expanded">genişletildi</string>
+    <string name="video_meter_collapsed">daraltıldı</string>
+    <string name="video_meter_timer">Süre ölçümü</string>
+    <string name="video_meter_timer_gpu">GPU zamanlayıcısı (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">glFinish ile CPU üzerinden süre ölçümü (bu cihazda GPU zamanlayıcısı yok)</string>
+    <string name="video_meter_timer_none">Hiçbir görüntü işleme aşaması çalışmıyor</string>
+    <string name="video_meter_gpu">Kare başına GPU süresi (ortalama · en yüksek)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Ek ayrıntı</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">İyileştirme</string>
+    <string name="video_meter_no_gpu">Henüz veri yok</string>
+    <string name="video_meter_dropped">Başlangıçtan beri atlanan kareler</string>
+    <string name="video_meter_headroom">Termal sınır payı</string>
+    <string name="video_meter_headroom_format">%1$s (cihaz 1.00 değerinde performansı kısıtlar)</string>
+    <string name="video_meter_headroom_unknown">Android 11 gerekli</string>
+    <string name="video_meter_audio">Arabellek başına ses işleme süresi (ortalama · en yüksek)</string>
+    <string name="video_meter_audio_idle">Son saniyede arabellek işlenmedi</string>
+    <string name="video_meter_underruns">Ses arabelleğinin boş kalma sayısı</string>
+    <string name="video_meter_duration">Ölçüm süresi</string>
+    <string name="video_meter_share">CSV olarak paylaş</string>
+    <string name="video_player_title">Video oynatıcı</string>
+    <string name="video_player_back">Geri</string>
+    <string name="video_player_play">Oynat</string>
+    <string name="video_player_pause">Duraklat</string>
+    <string name="video_player_rewind">10 saniye geri</string>
+    <string name="video_player_forward">10 saniye ileri</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Oynatma konumu</string>
+    <string name="video_player_progress_format">%1$s / %2$s</string>
+    <string name="video_player_show_remaining">Kalan süreyi göster</string>
+    <string name="video_player_show_elapsed">Geçen süreyi göster</string>
+    <string name="video_player_show_controls">Kontrolleri göster</string>
+    <string name="video_player_previous">Önceki video</string>
+    <string name="video_player_next">Sonraki video</string>
+    <string name="video_player_speed">Hız</string>
+    <string name="video_player_speed_title">Oynatma hızı</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Görüntü biçimi</string>
+    <string name="video_player_resize_fit">Sığdır</string>
+    <string name="video_player_resize_fill">Doldur</string>
+    <string name="video_player_resize_stretch">Esnet</string>
+    <string name="video_player_rotate">Ekranı döndür</string>
+    <string name="video_player_lock">Kontrolleri kilitle</string>
+    <string name="video_player_locked">Kilitli</string>
+    <string name="video_player_unlock">Kilidi aç</string>
+    <string name="video_player_unlock_hint">Kilidi açmak için basılı tutun</string>
+    <string name="video_player_resume_format">%1$s konumundan devam et</string>
+    <string name="video_player_open_with">Başka uygulamayla aç</string>
+    <string name="video_player_file_info">Video bilgileri</string>
+    <string name="video_player_external_refused">Ordo yalnızca diğer uygulamalardan paylaşılan videoları oynatır.</string>
+    <string name="video_player_error_format">Ordo bu video biçimini oynatamıyor.</string>
+    <string name="video_player_error_damaged">Bu dosya hasarlı veya eksik görünüyor.</string>
+    <string name="video_player_error_read">Ordo bu dosyayı okuyamıyor.</string>
+    <string name="video_player_error">Bu video oynatılamadı.</string>
+    <string name="video_player_brightness_format">Parlaklık %1$d %%</string>
+    <string name="video_player_volume_format">Ses %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Tekrarla</string>
+    <string name="video_player_repeat_stop">Video bitince dur</string>
+    <string name="video_player_repeat_one">Bu videoyu tekrarla</string>
+    <string name="video_player_repeat_next">Sonraki videoyu otomatik oynat</string>
+    <string name="video_player_watch_again">Tekrar izle</string>
+    <string name="video_player_error_device_format">Bu cihaz, bu video biçimini (%1$s) oynatamıyor.</string>
+    <string name="video_player_ten_bit_format">%1$s 10 bit</string>
+    <string name="video_player_audio_unsupported_format">%1$s ses parçası bu cihazda desteklenmiyor.</string>
+    <string name="video_player_audio_switched_format">%1$s ses parçası bu cihazda desteklenmiyor. Başka bir ses parçası oynatılıyor.</string>
+    <string name="video_settings_cat_playback">Oynatma</string>
+    <string name="video_settings_cat_gestures">Hareketler</string>
+    <string name="video_settings_cat_sound">Ses</string>
+    <string name="video_settings_cat_library">Kitaplık</string>
+    <string name="video_settings_cat_privacy">Gizlilik</string>
+    <string name="video_settings_end">Video bitince</string>
+    <string name="video_settings_resume">Kaldığı yerden devam etme</string>
+    <string name="video_settings_speed">Varsayılan hız</string>
+    <string name="video_settings_jump">Çift dokunarak atlama</string>
+    <string name="video_settings_resize">Başlangıçtaki görüntü biçimi</string>
+    <string name="video_settings_orientation">Ekran yönü</string>
+    <string name="video_settings_keep_screen_on">Ekranı açık tut</string>
+    <string name="video_settings_keep_screen_on_summary">Video oynatılırken</string>
+    <string name="video_settings_g_brightness">Kaydırarak parlaklığı ayarla</string>
+    <string name="video_settings_g_brightness_summary">Sol yarıda yukarı ve aşağı kaydırın</string>
+    <string name="video_settings_g_volume">Kaydırarak sesi ayarla</string>
+    <string name="video_settings_g_volume_summary">Sağ yarıda yukarı ve aşağı kaydırın</string>
+    <string name="video_settings_g_seek">Kaydırarak ileri veya geri sar</string>
+    <string name="video_settings_g_seek_summary">Yatay kaydırın. Parmağınızı kaldırınca oynatma konumu değişir.</string>
+    <string name="video_settings_g_double_tap">Çift dokunarak atla</string>
+    <string name="video_settings_g_double_tap_summary">Sol taraf geri, sağ taraf ileri</string>
+    <string name="video_settings_g_hold">Basılı tutarak hızlandır</string>
+    <string name="video_settings_g_hold_summary">Görüntüye basılı tuttuğunuz sürece daha hızlı oynatılır</string>
+    <string name="video_settings_hold_speed">Basılı tutarken oynatma hızı</string>
+    <string name="video_settings_remember_brightness">Parlaklığı hatırla</string>
+    <string name="video_settings_remember_brightness_summary">Sonraki video, kaydırarak ayarladığınız son parlaklıkla başlar</string>
+    <string name="video_settings_audio_language">Tercih edilen ses dili</string>
+    <string name="video_settings_sort">Sıralama ölçütü</string>
+    <string name="video_settings_view">Görünüm</string>
+    <string name="video_settings_show_continue">“İzlemeye devam et” bölümünü göster</string>
+    <string name="video_settings_show_continue_summary">Kitaplığın üst kısmında</string>
+    <string name="video_settings_camera_names">Anlaşılır kamera dosyası adları</string>
+    <string name="video_settings_camera_names_summary">“VID_20261118_141941” tarih ve saat olarak gösterilir</string>
+    <string name="video_settings_hidden_folders">Gizli klasörler</string>
+    <string name="video_settings_hidden_folders_none">Yok</string>
+    <string name="video_settings_clear_history">“İzlemeye devam et” bölümünü temizle</string>
+    <string name="video_settings_clear_history_summary">Tüm videolarda kaldığınız yerleri unut</string>
+    <string name="video_settings_clear_history_confirm">Tüm videolarda kaldığınız yerler unutulsun mu?</string>
+    <string name="video_settings_clear_history_action">Temizle</string>
+    <string name="video_settings_clear_history_done">“İzlemeye devam et” bölümü boş.</string>
+    <string name="video_settings_no_history">Kaldığınız yeri hatırlama</string>
+    <string name="video_settings_no_history_summary">Videolar her zaman baştan oynatılır</string>
+    <string-array name="video_settings_end_entries">
+        <item>Video bitince dur</item>
+        <item>Bu videoyu tekrarla</item>
+        <item>Sonraki videoyu otomatik oynat</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Sor</item>
+        <item>Her zaman otomatik</item>
+        <item>Hiçbir zaman</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Sığdır</item>
+        <item>Doldur</item>
+        <item>Esnet</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Videoya göre</item>
+        <item>Sisteme göre</item>
+        <item>Her zaman yatay</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Cihaz dili</item>
+        <item>Orijinal dil</item>
+        <item>Almanca</item>
+        <item>İngilizce</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>En yeni</item>
+        <item>Ad</item>
+        <item>Boyut</item>
+        <item>Süre</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Izgara</item>
+        <item>Liste</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d saniye geri</string>
+    <string name="video_player_seek_ahead_n">%1$d saniye ileri</string>
+    <string name="video_info_title">Video bilgileri</string>
+    <string name="video_info_name">Başlık</string>
+    <string name="video_info_file_name">Dosya adı</string>
+    <string name="video_info_duration">Süre</string>
+    <string name="video_info_resolution">Çözünürlük</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Video kodeği</string>
+    <string name="video_info_bitrate">Bit hızı</string>
+    <string name="video_info_audio">Ses parçaları</string>
+    <string name="video_info_subtitles">Altyazılar</string>
+    <string name="video_info_size">Boyut</string>
+    <string name="video_info_folder">Klasör</string>
+    <string name="video_info_recorded">Kayıt tarihi</string>
+    <string name="video_info_yes">Evet</string>
+    <string name="video_info_no">Hayır</string>
+    <string name="video_info_none">Yok</string>
+    <string name="video_info_copied">Kopyalandı</string>
+    <string name="video_info_not_playable">bu cihazda oynatılamaz</string>
+    <string name="video_info_all_details">Tüm dosya ayrıntıları</string>
+    <string name="video_library_continue">İzlemeye devam et</string>
+    <string name="video_library_all">Tümü</string>
+    <string name="video_library_all_videos">Tüm videolar</string>
+    <string name="video_library_folders">Klasörler</string>
+    <string name="video_library_left_format">%1$s kaldı</string>
+    <string name="video_library_empty">Henüz video bulunamadı. Videolarınızı Movies, DCIM veya Download gibi bir klasöre koyduğunuzda burada görünürler.</string>
+    <string name="video_library_access_message">Ordo’nun videolarınızı bulabilmesi için depolama erişimine izin verin.</string>
+    <string name="video_more_button">Diğer seçenekler</string>
+    <string name="video_more_title">Diğer</string>
+    <string name="video_more_picture_sound">Görüntü ve ses</string>
+    <string name="video_more_playback">Oynatma</string>
+    <string name="video_more_file">Dosya</string>
+    <string name="video_seek_chapters">Bölümler</string>
+    <string name="video_seek_chapter_untitled">Bölüm %1$d</string>
+    <string name="video_seek_chapter_current">Şu an oynatılıyor</string>
+    <string name="video_seek_frame_mode">Kare kare oynatma</string>
+    <string name="video_seek_frame_back">Önceki kare</string>
+    <string name="video_seek_frame_ahead">Sonraki kare</string>
+    <string name="video_seek_frame_close">Kare kare oynatmayı bitir</string>
+    <string name="video_seek_frame_format">Kare %1$d</string>
+    <string name="video_seek_ab_set_a">Döngü başlangıcını ayarla (A)</string>
+    <string name="video_seek_ab_set_b">Döngü sonunu ayarla (B)</string>
+    <string name="video_seek_ab_clear">A-B döngüsünü bitir</string>
+    <string name="video_seek_ab_a_format">A noktası: %1$s. Şimdi B noktasını ayarlayın.</string>
+    <string name="video_seek_ab_looping_format">%1$s – %2$s arası tekrarlanıyor</string>
+    <string name="video_seek_ab_cleared">A-B döngüsü sona erdi</string>
+    <string name="video_seek_ab_too_short">B noktasını A noktasından biraz daha uzağa taşıyın</string>
+    <string name="video_seek_snapshot">Kareyi kaydet</string>
+    <string name="video_seek_snapshot_saved">Kare Pictures/Ordo klasörüne kaydedildi</string>
+    <string name="video_seek_snapshot_open">Aç</string>
+    <string name="video_seek_snapshot_failed">Kare kaydedilemedi</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Yakınlaştırma: %1$s. Sıfırlamak için dokunun.</string>
+    <string name="video_sound_menu">Ses</string>
+    <string name="video_sound_own_settings">Yalnızca videolar için geçerlidir; müzik ses ayarlarınız değişmez</string>
+    <string name="video_sound_dialog">Net diyalog</string>
+    <string name="video_sound_dialog_summary">Konuşmaları müzik ve gürültünün 10 LU (Hafif) veya 15 LU (Güçlü) üzerine çıkarır</string>
+    <string name="video_sound_dialog_light">Hafif · 10 LU</string>
+    <string name="video_sound_dialog_strong">Güçlü · 15 LU</string>
+    <string name="video_sound_dialog_state">Konuşmalar diğer seslerin %1$s LU üzerinde (önceden: %2$s LU)</string>
+    <string name="video_sound_understand">Diyalogları daha iyi duyun</string>
+    <string name="video_sound_understand_summary">Tek dokunuşla konuşmaları diğer seslerin 15 LU üzerine çıkarır ve gece modunu açar. Altyazılar da yardımcı olur.</string>
+    <string name="loudness_target_original">Orijinal · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Hareket hâlinde · −16 LUFS</string>
+    <string name="video_sound_level_measured">Hedef %1$s LUFS · bu film %2$s LUFS</string>
+    <string name="video_sound_night">Gece modu</string>
+    <string name="video_sound_night_summary">Yüksek sesli sahneleri kısar, kısık sesli konuşmaların sesini yükseltir</string>
+    <string name="video_sound_bass_summary">Küçük hoparlörler için daha güçlü bas</string>
+    <string name="video_sound_surround_format">Ordo miksajı: %1$s ses, konuşmaların netliği korunarak iki hoparlöre uyarlanır</string>
+    <string name="video_sound_spatial_held_back_format">Ordo miksajı: Net diyalog, gece modu veya mono açıkken %1$s ses için sistemin uzamsal sesi yerine Ordo miksajı kullanılır</string>
+    <string name="video_sound_spatial_format">Sistem uzamsal sesi: %1$s ses, değiştirilmeden Android’e iletilir</string>
+    <string name="video_sound_level">Ses seviyesini eşitle</string>
+    <string name="video_sound_level_summary">Her filmin ses düzeyini arka planda bir kez ölçer ve filmler arasındaki ses farkını dengeler</string>
+    <string name="video_audio_track_menu">Ses parçası</string>
+    <string name="video_audio_track_title">Ses parçası</string>
+    <string name="video_audio_track_unknown_language">Parça %1$d</string>
+    <string name="video_audio_track_channels">%1$d kanal</string>
+    <string name="video_audio_track_unplayable">bu cihazda oynatılamaz</string>
+    <string name="video_audio_track_none">Bu videoda ses parçası yok.</string>
+    <string name="video_audio_sync">Ses senkronizasyonu</string>
+    <string name="video_audio_sync_summary">Dudak hareketleri ve ses uyuşmuyorsa sesi 50 ms’lik adımlarla kaydırın. Ordo, Bluetooth kulaklığınız gibi her ses çıkışı için ayarı hatırlar.</string>
+    <string name="video_audio_sync_zero">Senkronize (0 ms)</string>
+    <string name="video_audio_sync_later">Ses %1$d ms sonra</string>
+    <string name="video_audio_sync_earlier">Ses %1$d ms önce</string>
+    <string name="video_audio_sync_earlier_button">Sesi öne al</string>
+    <string name="video_audio_sync_later_button">Sesi geciktir</string>
+    <string name="video_audio_sync_device">Geçerli olduğu çıkış: %1$s</string>
+    <string name="video_audio_sync_speaker">cihaz hoparlörü</string>
+    <string name="video_audio_sync_unknown_device">bu ses çıkışı</string>
+    <string name="video_audio_sync_reset">Sıfırla</string>
+    <string name="video_sound_balance_left_button">Daha sola</string>
+    <string name="video_sound_balance_right_button">Daha sağa</string>
+    <string name="video_signal_stage_downmix">Ordo ile stereoya indirgeme</string>
+    <string name="video_sound_isolate">Gelişmiş diyalog ayırma</string>
+    <string name="video_sound_isolate_summary">Cihazdaki konuşma modeli, konuşmaları müzik ve efektlerden ayırarak diğer sesleri 9\u00A0dB azaltır. Filmler için kullanın, müzik için kullanmayın.</string>
+    <string name="video_sound_isolate_downloading">Model indiriliyor… %1$d %%</string>
+    <string name="video_sound_isolate_failed">Model indirilemedi. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="video_sound_isolate_idle">Yalnızca 48 kHz sesle çalışır. Bu film ses değişikliği olmadan oynatılır.</string>
+    <string name="video_sound_isolate_note">Varsayılan olarak kapalıdır. İlk açtığınızda Ordo, modeli GitHub’dan bir kez indirmek için izin ister (8\u00A0MB, DeepFilterNet3, MIT veya Apache 2.0). Ardından çevrimdışı çalışır.</string>
+    <string name="video_sound_isolate_confirm_title">Konuşma modeli indirilsin mi?</string>
+    <string name="video_sound_isolate_confirm_message">Gelişmiş diyalog ayırma için DeepFilterNet3 modeli gerekir (8\u00A0MB, MIT veya Apache 2.0). Ordo, modeli GitHub’dan bir kez indirir. Ardından bu cihazda çevrimdışı çalışır. Net diyalog ile birlikte kullanılabilir.</string>
+    <string name="video_sound_isolate_confirm_load">İndir</string>
+    <string name="video_subtitles_title">Altyazılar</string>
+    <string name="video_subtitles_off">Kapalı</string>
+    <string name="video_subtitles_load">Altyazı yükle…</string>
+    <string name="video_subtitles_forced">zorunlu</string>
+    <string name="video_subtitles_track_format">Parça %1$d</string>
+    <string name="video_subtitles_delay">Gecikme</string>
+    <string name="video_subtitles_earlier_format">%1$s daha erken göster</string>
+    <string name="video_subtitles_later_format">%1$s daha geç göster</string>
+    <string name="video_subtitles_delay_text_only">Zamanlama yalnızca metin tabanlı altyazılarda ayarlanabilir.</string>
+    <string name="video_subtitles_charset">Karakter kodlaması</string>
+    <string name="video_subtitles_charset_auto_format">Otomatik (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Batı Avrupa (Windows-1252)</item>
+        <item>Batı Avrupa (ISO-8859-15)</item>
+        <item>Orta Avrupa (Windows-1250)</item>
+        <item>Kiril (Windows-1251)</item>
+        <item>Yunanca (Windows-1253)</item>
+        <item>Türkçe (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Boyut</string>
+    <string name="video_subtitles_size_smaller">Daha küçük</string>
+    <string name="video_subtitles_size_larger">Daha büyük</string>
+    <string name="video_subtitles_style">Altyazı stili</string>
+    <string name="video_subtitles_style_system">Sistemle aynı</string>
+    <string name="video_subtitles_style_system_summary">Android altyazı ayarları (Erişilebilirlik › Altyazılar)</string>
+    <string name="video_subtitles_style_file">Dosyanın kendi stili</string>
+    <string name="video_subtitles_style_file_summary">ASS ve SSA dosyalarının kendi renkleri, yazı tipleri ve boyutları korunur</string>
+    <string name="video_subtitles_style_reset">Stili sıfırla</string>
+    <string name="video_subtitles_preview_text">Köln’den selamlar –\naltyazılar böyle görünür.</string>
+    <string name="video_subtitles_preview_description">Açık ve koyu görüntülerde altyazı önizlemesi</string>
+    <string name="video_subtitles_font">Yazı tipi</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Standart</item>
+        <item>Orta kalınlıkta</item>
+        <item>Dar</item>
+        <item>Tırnaklı</item>
+    </string-array>
+    <string name="video_subtitles_position">Yükseklik</string>
+    <string name="video_subtitles_position_summary">Görüntünün alt kenarına uzaklık</string>
+    <string name="video_subtitles_position_lower">Daha aşağı</string>
+    <string name="video_subtitles_position_higher">Daha yukarı</string>
+    <string name="video_subtitles_background">Kenar</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Dış çizgi</item>
+        <item>Gölge</item>
+        <item>Kutu</item>
+    </string-array>
+    <string name="video_subtitles_color">Renk</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Beyaz</item>
+        <item>Sarı</item>
+        <item>Camgöbeği</item>
+        <item>Yeşil</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Bu altyazı parçası görsellerden oluştuğu için boyut ve renk ayarlarından etkilenmez.</string>
+    <string name="video_subtitles_not_subtitle">Bu dosya bir altyazı dosyası değil (SRT, VTT, ASS, SSA veya TTML).</string>
+    <string name="video_subtitles_read_error">Altyazılar okunamadı.</string>
+    <string name="video_subtitles_too_large">Altyazı dosyası çok büyük.</string>
+    <string name="video_settings_cat_subtitles">Altyazılar</string>
+    <string name="video_settings_subtitle_language">Tercih edilen altyazı dili</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Cihaz dili</item>
+        <item>Almanca</item>
+        <item>İngilizce</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Otomatik altyazı</string>
+    <string name="video_settings_subtitles_auto_summary">Ses başka bir dildeyse kendi dilinizdeki altyazılar açılır. Önce videoyla aynı klasördeki dosya, ardından videoya gömülü altyazı parçası kullanılır.</string>
+    <string name="video_settings_subtitle_reading">Okuma yardımı</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Kapalı</item>
+        <item>Normal (saniyede 17 karakter)</item>
+        <item>Yavaş (saniyede 13 karakter)</item>
+        <item>Hızlı (saniyede 20 karakter)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Hızlı altyazılarda kısa süreli yavaşlat</string>
+    <string name="video_settings_subtitle_slow_down_summary">Altyazı satırı okuma yardımı için belirlenen hızı aştığında video 0,9× hızda oynatılır. Ses perdesi değişmez.</string>
+    <string name="video_settings_subtitle_sounds">Ses açıklamalarını göster</string>
+    <string name="video_settings_subtitle_sounds_summary">Altyazı dosyalarındaki [MÜZİK] veya (KAPI ÇARPMASI) gibi açıklamalar</string>
+    <string name="video_settings_subtitle_speaker_colors">Konuşmacı adlarını renklendir</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">ANNA: gibi her konuşmacı adı ayrı bir renkte gösterilir (sarı, camgöbeği, yeşil)</string>
+</resources>
