@@ -745,10 +745,12 @@ open class PdfReadingTest {
     @Test fun theQuestionIsGoneBeforeThePasswordIsTried() {
         document.password = "geheim"
         launchLocked()
+        val question = controllers.last().get().supportFragmentManager.findFragmentByTag("pdf_password")!!
         val dialog = passwordDialog
         dialog.findViewById<EditText>(R.id.passwordEdit)!!.setText("falsch")
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
-        assertEquals(null, controllers.last().get().supportFragmentManager.findFragmentByTag("pdf_password"))
+        // The next one can be there already.
+        assertFalse(question.isAdded)
     }
 
     @Test fun withoutThePasswordTheScreenCloses() {
