@@ -5,11 +5,13 @@
 #include <jni.h>
 #include <limits.h>
 #include <math.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #include "fpdf_formfill.h"
+#include "fpdf_text.h"
 #include "fpdfview.h"
 
 #define PDF(name) Java_me_zhanghai_android_files_viewer_pdf_PdfiumNative_##name
@@ -111,6 +113,46 @@ JNIEXPORT jboolean JNICALL PDF(draw)(JNIEnv *env, jobject self, jlong handle, jo
     FPDFBitmap_Destroy(bitmap);
     closePage(d);
     return JNI_TRUE;
+}
+
+static uint16_t clamp(int value) { return value < 0 ? 0 : value > UINT16_MAX ? UINT16_MAX : value; }
+
+// The characters of a page as shown, for `room` UTF-16 units: first all units, then left, top, right and bottom of
+// each in 1/65535 of the page. Returns how many units there are, or -1 when the page cannot be read.
+JNIEXPORT jint JNICALL PDF(text)(JNIEnv *env, jobject self, jlong handle, jint index, jobject out, jint room) {
+    Doc *d = doc(handle);
+    uint16_t *units = (*env)->GetDirectBufferAddress(env, out);
+    if (!units || room <= 0 || (*env)->GetDirectBufferCapacity(env, out) / 10 < room) return -1;
+    uint16_t *box = units + room;
+    closePage(d);
+    FPDF_PAGE page = FPDF_LoadPage(d->document, index);
+    if (!page) return -1;
+    FPDF_TEXTPAGE text = FPDFText_LoadPage(page);
+    const int count = text ? FPDFText_CountChars(text) : -1;
+    int used = count < 0 ? -1 : 0;
+    for (int i = 0; i < count && used < room; i++) {
+        // A word divided at the end of a line comes as one, with this sign instead of the hyphen and the line break.
+        const unsigned c = FPDFText_IsHyphen(text, i) == 1 ? 0xAD : FPDFText_GetUnicode(text, i);
+        // A sign without a meaning cannot be copied or found.
+        if ((c < ' ' && c != '\t' && c != '\n' && c != '\r') || c > 0x10FFFF) continue;
+        const int wide = c > 0xFFFF;
+        if (used + wide >= room) break;
+        FS_RECTF r = {0, 0, 0, 0};
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        if (FPDFText_GetLooseCharBox(text, i, &r) && r.left != r.right &&
+            !(FPDF_PageToDevice(page, 0, 0, UINT16_MAX, UINT16_MAX, 0, r.left, r.top, &x0, &y0) &&
+              FPDF_PageToDevice(page, 0, 0, UINT16_MAX, UINT16_MAX, 0, r.right, r.bottom, &x1, &y1))) x0 = x1 = 0;
+        for (int k = 0; k <= wide; k++, used++) {
+            units[used] = !wide ? c : k ? 0xDC00 | (c & 0x3FF) : 0xD800 | (c - 0x10000) >> 10;
+            box[4 * used] = clamp(x0 < x1 ? x0 : x1);
+            box[4 * used + 1] = clamp(y0 < y1 ? y0 : y1);
+            box[4 * used + 2] = clamp(x0 < x1 ? x1 : x0);
+            box[4 * used + 3] = clamp(y0 < y1 ? y1 : y0);
+        }
+    }
+    if (text) FPDFText_ClosePage(text);
+    FPDF_ClosePage(page);
+    return used;
 }
 
 JNIEXPORT void JNICALL PDF(close)(JNIEnv *env, jobject self, jlong handle) {

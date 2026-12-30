@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.viewer.pdf
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.ResultReceiver
@@ -176,6 +177,7 @@ internal open class FakePdfLink : IPdfService.Stub(), PdfLink {
     override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) {
         error("no pixels expected")
     }
+    override fun text(index: Int, memory: Bundle, reply: ResultReceiver) = reply.send(PDF_INVALID, null)
     override fun release(reply: ResultReceiver) = reply.send(1, null)
     override fun abort() { aborted = true }
     override fun close() { closed = true }
@@ -186,21 +188,59 @@ private class FakePdfEngine : PdfEngine {
     override fun open(file: ParcelFileDescriptor): Int { opened = true; return 1 }
     override fun pageSize(index: Int) = 10 to 20
     override fun draw(pixels: ByteBuffer, width: Int, height: Int, color: Int) = Unit
+    override fun text(index: Int, out: ByteBuffer) = 0
     override fun close() = Unit
 }
 
-// Robolectric cannot start an isolated service: a document of [count] pages behind the same protocol, none of them drawn.
-internal fun useFakePdfService(onPage: (Int) -> Unit = {}, count: () -> Int = { 120 }) {
+// Robolectric cannot start an isolated service: a document of [count] pages behind the same protocol. Those with a [picture] are
+// drawn, and those with a [text] can be read.
+internal fun useFakePdfService(
+    onPage: (Int) -> Unit = {}, text: (Int) -> String? = { null }, picture: (Int) -> Bitmap? = { null }, count: () -> Int = { 120 }
+) {
     val link = object : FakePdfLink() {
+        private var page: Bitmap? = null
         override fun open(file: ParcelFileDescriptor, preview: Boolean, reply: ResultReceiver) = reply.send(count(), null)
         override fun pageSize(index: Int, preview: Boolean, reply: ResultReceiver) {
             onPage(index)
-            reply.send(PDF_INVALID, null)
+            page = picture(index) ?: return reply.send(PDF_INVALID, null)
+            reply.send(page!!.width, Bundle().apply { putInt("height", page!!.height) })
+        }
+        @Suppress("DEPRECATION")
+        override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) {
+            val data = checkNotNull(pixels.getParcelable<SharedMemory>("memory")).mapReadWrite()
+            Bitmap.createScaledBitmap(page!!, width, height, true).copyPixelsToBuffer(data)
+            SharedMemory.unmap(data)
+            reply.send(1, null)
+        }
+        @Suppress("DEPRECATION")
+        override fun text(index: Int, memory: Bundle, reply: ResultReceiver) {
+            val chars = text(index) ?: return reply.send(PDF_INVALID, null)
+            // In-process the memory is the client's own: only the view of it goes.
+            val data = checkNotNull(memory.getParcelable<SharedMemory>("memory")).mapReadWrite()
+            fakeText(chars, data)
+            SharedMemory.unmap(data)
+            reply.send(chars.length + 1, null)
         }
     }
     val client = PdfClient(PdfMarks(RuntimeEnvironment.getApplication())) { link }
     io.mockk.mockkObject(PdfClient.Companion)
     io.mockk.every { PdfClient.get(any()) } returns client
+}
+
+/** What ordopdf.c writes: every line of [chars] on a row of its own, see [fakeBox]. */
+internal fun fakeText(chars: String, out: ByteBuffer) {
+    val units = out.order(java.nio.ByteOrder.nativeOrder()).asCharBuffer()
+    units.put(chars)
+    units.position(PDF_MAX_CHARS)
+    chars.indices.forEach { i -> fakeBox(chars, i).forEach { units.put((it * 65535).toInt().toChar()) } }
+}
+
+/** 40 characters fit into a row, 20 rows onto a page; a line break has no width. */
+internal fun fakeBox(chars: String, index: Int): List<Float> {
+    val line = chars.substring(0, index).count { it == '\n' }
+    val column = index - (chars.lastIndexOf('\n', index - 1) + 1)
+    val left = 0.1f + column * 0.02f
+    return listOf(left, 0.1f + line * 0.04f, left + if (chars[index] == '\n') 0f else 0.02f, 0.135f + line * 0.04f)
 }
 
 internal fun resetFakePdfService() = io.mockk.unmockkObject(PdfClient.Companion)

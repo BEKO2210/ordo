@@ -25,6 +25,8 @@ internal interface PdfEngine : Closeable {
     fun pageSize(index: Int): Pair<Int, Int>
     /** RGBA; the page measured last. */
     fun draw(pixels: ByteBuffer, width: Int, height: Int, color: Int)
+    /** Fills [PDF_TEXT_BYTES], see [PdfText.read]; the number of characters. */
+    fun text(index: Int, out: ByteBuffer): Int
 }
 
 internal class PdfWorker(val engine: PdfEngine, private val guard: (Int) -> PdfLimits?) {
@@ -140,9 +142,13 @@ class PdfService : Service() {
 
         override fun draw(pixels: Bundle, width: Int, height: Int, color: Int, preview: Boolean, reply: ResultReceiver) =
             runJob("draw", preview, reply, bytes = pixelBytes(width, height)) {
-                writePixels(pixels, width, height) { worker.engine.draw(it, width, height, color) }
+                writeShared(pixels, pixelBytes(width, height)) { worker.engine.draw(it, width, height, color) }
                 1
             }
+
+        override fun text(index: Int, memory: Bundle, reply: ResultReceiver) = runJob("text", false, reply) {
+            writeShared(memory, PDF_TEXT_BYTES) { worker.engine.text(index, it) } + 1
+        }
 
         override fun release(reply: ResultReceiver) = runJob("release", false, reply) {
             worker.engine.close()

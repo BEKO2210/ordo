@@ -211,6 +211,16 @@ internal class PdfClient(
         }
     }
 
+    /** Without a mark: those are for previews, which only draw. */
+    @Synchronized
+    fun text(pages: PdfPages, index: Int): PdfText {
+        select(pages, false)
+        var count = 0
+        return readShared(PDF_TEXT_BYTES, { memory -> count = request(false) { text(index, memory, it) }.first - 1 }) {
+            PdfText.read(count, it)
+        }
+    }
+
     @Synchronized
     fun preview(
         key: String, index: Int, color: Int, input: () -> ParcelFileDescriptor,

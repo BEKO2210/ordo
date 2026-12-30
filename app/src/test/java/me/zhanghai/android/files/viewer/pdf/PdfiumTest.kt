@@ -86,7 +86,62 @@ class PdfiumTest {
         assertEquals(0L, PdfiumNative.open(-1))
     }
 
+    private fun text(document: Long, page: Int): PdfText {
+        val out = ByteBuffer.allocateDirect(PDF_TEXT_BYTES)
+        return PdfText.read(PdfiumNative.text(document, page, out, PDF_MAX_CHARS), out)
+    }
+
+    @Test fun theBoxesLieAroundTheLettersOnUprightAndTurnedPages() = open(
+        pdf(page(HELLO, FONT), page(HELLO, "$FONT /Rotate 90"), page(HELLO, "$FONT /CropBox [0 100 100 200]"))
+    ) {
+        for (page in 0..2) {
+            val (width, height) = size(it, page).let { (w, h) -> w * 4 to h * 4 }
+            val pixel = draw(it, width, height)
+            val text = text(it, page)
+            assertEquals("page $page", "HHH HHH", text.chars)
+            val shown = PixelBoxes(text, width, height)
+            for (y in 0 until height) for (x in 0 until width) if (pixel(x, y) != "ffffffff") {
+                assertTrue("page $page: ink at $x, $y is in no box", shown.contains(x, y))
+            }
+            for (i in text.chars.indices) if (text.chars[i] != ' ') {
+                assertTrue("page $page: box $i is empty", shown.pixels(i).any { (x, y) -> pixel(x, y) != "ffffffff" })
+            }
+        }
+    }
+
+    @Test fun aWordDividedAtTheEndOfALineIsOneWord() =
+        open(pdf(page("BT /F 12 Tf 10 150 Td (wonder-) Tj 0 -14 Td (ful day) Tj ET", FONT))) {
+            val text = text(it, 0)
+            assertEquals("wonderful day", text.plain())
+            assertEquals(1, text.find("Wonderful", 10).size)
+        }
+
+    @Test fun textStaysWithinItsRoomAndAPageWithoutAnyHasNone() = open(pdf(page(HELLO, FONT), page(RED_TOP_LEFT))) {
+        val out = ByteBuffer.allocateDirect(3 * 10)
+        assertEquals(3, PdfiumNative.text(it, 0, out, 3))
+        assertEquals(-1, PdfiumNative.text(it, 0, out, 4))
+        assertEquals(-1, PdfiumNative.text(it, 0, out, 0))
+        assertEquals(-1, PdfiumNative.text(it, 2, out, 3))
+        assertTrue(text(it, 1).isBlank)
+        // Reading the text of a page leaves none open to draw.
+        size(it, 0)
+        text(it, 1)
+        assertFalse(PdfiumNative.draw(it, ByteBuffer.allocateDirect(800), 10, 20, -1))
+    }
+
+    /** Boxes without RectF, which plain Java does not have. */
+    private class PixelBoxes(private val text: PdfText, private val width: Int, private val height: Int) {
+        fun pixels(i: Int): List<Pair<Int, Int>> = edges(i).let { (l, t, r, b) -> (t..b).flatMap { y -> (l..r).map { x -> x to y } } }
+        fun contains(x: Int, y: Int) = text.chars.indices.any { i -> edges(i).let { (l, t, r, b) -> x in l..r && y in t..b } }
+        private fun edges(i: Int) = text.edges(i).let { (l, t, r, b) ->
+            listOf((l * width).toInt() - 1, (t * height).toInt() - 1, (r * width).toInt() + 1, (b * height).toInt() + 1)
+                .mapIndexed { k, v -> v.coerceIn(0, (if (k % 2 == 0) width else height) - 1) }
+        }
+    }
+
     private companion object {
+        const val HELLO = "BT /F 12 Tf 10 150 Td (HHH HHH) Tj ET"
+        const val FONT = "/Resources << /Font << /F << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >>"
         const val RED_TOP_LEFT = "1 0 0 rg 0 150 50 50 re f"
         const val FIELD = "/Type /Annot /Subtype /Widget /FT /Tx /T (a) /V (WWWW) /DA (/Helv 24 Tf 0 g) /Rect [10 10 90 50]"
         val FORM = pdf(

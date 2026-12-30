@@ -25,14 +25,16 @@ internal fun pixelBytes(width: Int, height: Int): Int {
     return width * height * 4
 }
 
-internal fun readPixels(width: Int, height: Int, draw: (Bundle) -> Unit): Bitmap {
-    val bytes = pixelBytes(width, height)
-    fun read(buffer: ByteBuffer) = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
-        it.copyPixelsFromBuffer(buffer)
+internal fun readPixels(width: Int, height: Int, draw: (Bundle) -> Unit): Bitmap =
+    readShared(pixelBytes(width, height), draw) { buffer ->
+        Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { it.copyPixelsFromBuffer(buffer) }
     }
+
+/** Lets [write] fill [bytes] of memory that the app has made, and reads them. */
+internal fun <T> readShared(bytes: Int, write: (Bundle) -> Unit, read: (ByteBuffer) -> T): T {
     if (Build.VERSION.SDK_INT >= 27) {
         return SharedMemory.create(null, bytes).use { memory ->
-            draw(Bundle().apply { putParcelable("memory", memory) })
+            write(Bundle().apply { putParcelable("memory", memory) })
             val buffer = memory.mapReadOnly()
             try { read(buffer) } finally { SharedMemory.unmap(buffer) }
         }
@@ -42,28 +44,25 @@ internal fun readPixels(width: Int, height: Int, draw: (Bundle) -> Unit): Bitmap
         // Only on 24-26, before hidden API restrictions. Fail closed if this device lacks the method.
         val raw = MemoryFile::class.java.getMethod("getFileDescriptor").invoke(memory) as FileDescriptor
         return ParcelFileDescriptor.dup(raw).use {
-            draw(Bundle().apply { putParcelable("fd", it) })
-            mapped(it, bytes, false, ::read)
+            write(Bundle().apply { putParcelable("fd", it) })
+            mapped(it, bytes, false, read)
         }
     } finally {
         memory.close()
     }
 }
 
+/** The other side of [readShared]. */
 @Suppress("DEPRECATION")
-internal fun writePixels(pixels: Bundle, width: Int, height: Int, draw: (ByteBuffer) -> Unit) {
-    val bytes = pixelBytes(width, height)
+internal fun <T> writeShared(shared: Bundle, bytes: Int, write: (ByteBuffer) -> T): T {
     if (Build.VERSION.SDK_INT >= 27) {
-        checkNotNull(pixels.getParcelable<SharedMemory>("memory")).use {
+        return checkNotNull(shared.getParcelable<SharedMemory>("memory")).use {
             check(it.size == bytes)
             val buffer = it.mapReadWrite()
-            try { draw(buffer) } finally { SharedMemory.unmap(buffer) }
-        }
-    } else {
-        checkNotNull(pixels.getParcelable<ParcelFileDescriptor>("fd")).use {
-            mapped(it, bytes, true, draw)
+            try { write(buffer) } finally { SharedMemory.unmap(buffer) }
         }
     }
+    return checkNotNull(shared.getParcelable<ParcelFileDescriptor>("fd")).use { mapped(it, bytes, true, write) }
 }
 
 private fun <T> mapped(fd: ParcelFileDescriptor, bytes: Int, write: Boolean, block: (ByteBuffer) -> T): T {
