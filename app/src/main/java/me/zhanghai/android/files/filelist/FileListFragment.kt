@@ -118,6 +118,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
@@ -3055,6 +3056,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     OrdoLink.Result.NotAllowed -> showLinkDialog(R.string.link_broken_title, R.string.link_broken_message)
                 }
             }
+            // The other screen takes a moment to come up, and until then taps still land here.
+            if (result is OrdoLink.Result.Found && !asksFirst(result.file)) delay(LINK_OPENING_MILLIS)
         }
     }
 
@@ -3064,7 +3067,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             startActivity(FileListActivity.createViewIntent(file.path))
             return
         }
-        if (!leavesOrdo(file)) {
+        if (!asksFirst(file)) {
             openFile(file)
             return
         }
@@ -3084,6 +3087,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
+
+    private fun asksFirst(file: FileItem): Boolean = !file.attributes.isDirectory && leavesOrdo(file)
 
     /** Whether a tap on [file] ends in another app or the installer, not in one of Ordo's own screens. */
     private fun leavesOrdo(file: FileItem): Boolean = when {
@@ -3315,6 +3320,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     companion object {
         private const val LIST_TWO_COLUMNS_MIN_WIDTH_DP = 720
+        private const val LINK_OPENING_MILLIS = 500L
         private const val TERMUX_ERROR_WAIT_MILLIS = 1_500L
         private const val TERMUX_ALLOW_EXTERNAL_APPS_COMMAND =
             "mkdir -p ~/.termux && echo \"allow-external-apps = true\" >> " +
