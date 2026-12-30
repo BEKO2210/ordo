@@ -2,11 +2,20 @@ name: Android CI
 
 on:
   pull_request:
-  # Fills the caches. A pull request only reads them, and GitHub only lets it read caches of its base branch and of
+  # Fills the caches. All other runs only read them, and GitHub only lets them read caches of their base branch and of
   # main, so each of these branches needs its own run.
   push:
     branches: [main, 'integrate/**']
+  # Checks any branch without a pull request. With `tests`, only those run, in one job:
+  #   gh workflow run android.yml --ref <branch> -f tests='*FileListFragmentTest *Pdf*' [-f apk=true]
   workflow_dispatch:
+    inputs:
+      tests:
+        description: 'Only these unit tests: Gradle --tests filters, separated by spaces (empty: the whole CI)'
+        type: string
+      apk:
+        description: 'With a filter: build the debug APK too'
+        type: boolean
 
 permissions:
   contents: read
@@ -32,16 +41,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          ONLY_TESTS: ${{ inputs.tests }}
+          APK: ${{ inputs.apk }}
         run: |
           app=true tests=true files=
+          [ -z "$ONLY_TESTS" ] || app=$APK tests=false
           if [ -n "$PR" ]; then
             files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
               --jq '.[] | .filename, (.previous_filename // empty)') || files=
           fi
           if [ -n "$files" ] && [ "$(wc -l <<<"$files")" -lt 3000 ]; then
             # Device tests, store listing, docs and helper scripts are not in the app. The two native build
-            # scripts and the 16 KB check under utils/ are (the build runs them).
-            if ! awk '!/^(e2e|fastlane|docs)\/|^utils\/|\.md$/ || /^utils\/(ffmpeg-audio\/|deepfilter\/|check-16k\.sh$)/' <<<"$files" | grep -q .; then
+            # scripts, the 16 KB check and the scripts that split and join the tests under utils/ count as the app.
+            if ! awk '!/^(e2e|fastlane|docs)\/|^utils\/|\.md$/ || /^utils\/(ffmpeg-audio\/|deepfilter\/|check-16k\.sh$|test-shards\.py$|coverage-(merge|check)\.py$)/' <<<"$files" | grep -q .; then
               app=false
               # DocsConsistencyTest reads README*.md and docs/.
               grep -Eq '^docs/|\.md$' <<<"$files" || tests=false
@@ -74,12 +86,12 @@ jobs:
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          cache-read-only: ${{ github.event_name != 'push' }}
       - name: Install the NDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'ndk;30.0.16248370' > /dev/null
 
       # Both native libraries only change with their build script (pinned commit SHAs inside) and their sources, so
-      # the cache key is the hash of exactly the inputs of the Gradle tasks. Pull requests never save a cache.
+      # the cache key is the hash of exactly the inputs of the Gradle tasks. Only pushes save a cache.
       - name: FFmpeg decoders from the cache
         id: ffmpeg
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -91,7 +103,7 @@ jobs:
         if: steps.ffmpeg.outputs.cache-hit != 'true'
         run: ./gradlew :ffmpeg:buildFfmpegAudio
       - name: Save FFmpeg decoders to the cache
-        if: steps.ffmpeg.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        if: steps.ffmpeg.outputs.cache-hit != 'true' && github.event_name == 'push'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ffmpeg/build/ffmpeg-audio
@@ -107,7 +119,7 @@ jobs:
         if: steps.deepfilter.outputs.cache-hit != 'true'
         run: ./gradlew :app:buildDeepFilter
       - name: Save DeepFilterNet library to the cache
-        if: steps.deepfilter.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        if: steps.deepfilter.outputs.cache-hit != 'true' && github.event_name == 'push'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: app/build/deepfilter
@@ -131,9 +143,141 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 10
 
-  test:
+  # Compiles once for all parts of the test run and lists every test in the compiled classes.
+  compile:
     needs: changes
     if: needs.changes.outputs.tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: test
+        with:
+          cache-read-only: ${{ github.event_name != 'push' }}
+      # The dry run executes no test. It also brings everything the parts need into the Gradle cache.
+      - name: Compile and list the tests
+        run: ./gradlew --build-cache testDebugUnitTest --test-dry-run --rerun :app:koverXmlReportDebug $SKIP_NATIVE
+      - name: Split the tests
+        run: |
+          python3 utils/test-shards.py plan app/build/test-results 8 handoff/plan
+          cp -r ~/.gradle/caches/build-cache-1 handoff/build-cache
+      - name: Hand over the compiled classes and the plan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-handoff
+          path: handoff
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+
+  # One part of the unit tests. The number of parts is also in "Split the tests" above; the check in `test` fails when
+  # the two differ.
+  tests:
+    needs: compile
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up JDK 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: test
+        with:
+          cache-read-only: true
+      - name: Get the compiled classes and the plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-handoff
+          path: handoff
+      - name: Unit tests
+        env:
+          PART: ${{ matrix.part }}
+        # --rerun: several tests read files Gradle does not know as inputs (README, docs/, res/), so a result from
+        # the build cache could be one for other files. Compiling still comes from the cache.
+        run: |
+          mkdir -p ~/.gradle/caches/build-cache-1
+          cp -r handoff/build-cache/. ~/.gradle/caches/build-cache-1/
+          mapfile -t classes < "handoff/plan/$PART.txt"
+          ./gradlew --build-cache :app:testDebugUnitTest --rerun "${classes[@]/#/--tests=}" :app:koverXmlReportDebug $SKIP_NATIVE
+      - name: Hand over the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.part }}
+          path: |
+            app/build/test-results
+            app/build/reports/kover/debug/report.xml
+          retention-days: 3
+          overwrite: true
+
+  # Joins the parts: every test ran exactly once, the total number, the coverage of all parts together.
+  test:
+    needs: [compile, tests]
+    if: ${{ !cancelled() && needs.compile.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get the plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: test-handoff
+          path: handoff
+      - name: Get the results of all parts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: test-results-*
+          path: parts
+
+      # A green job does not say how many tests ran. The per-release quality report (utils/quality-report.py, #449)
+      # reads this line from the log of the release commit, so no other job may print one.
+      - name: Count the tests that ran
+        run: python3 utils/quality-report.py --count-tests parts | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every test ran exactly once
+        run: python3 utils/test-shards.py check handoff/plan parts
+
+      # A part with a failed test has no coverage report, and `build` is red already.
+      - name: Coverage lower bounds
+        if: needs.tests.result == 'success'
+        run: |
+          cp parts/test-results-1/reports/kover/debug/report.xml coverage.xml
+          for report in parts/*/reports/kover/debug/report.xml; do
+            python3 utils/coverage-merge.py coverage.xml "$report" coverage.xml > /dev/null
+          done
+          python3 utils/coverage-check.py coverage.xml
+
+      # Which lines no test reaches: the place to look before writing a test for a package under its goal (#298).
+      - name: Upload the coverage report
+        if: always() && needs.tests.result == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage.xml
+          path: coverage.xml
+          retention-days: 10
+
+  # Only the tests asked for by hand (workflow_dispatch with `tests`). No coverage bounds: they hold for all tests.
+  filtered:
+    if: inputs.tests != ''
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -146,34 +290,27 @@ jobs:
           java-version: '21'
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        env:
+          GRADLE_BUILD_ACTION_CACHE_KEY_JOB: test
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
-      - name: Unit tests
-        # --rerun: several tests read files Gradle does not know as inputs (README, docs/, res/), so a result from
-        # the build cache could be one for other files. Compiling still comes from the cache.
-        run: ./gradlew --build-cache testDebugUnitTest :app:koverXmlReportDebug --rerun $SKIP_NATIVE
-
-      # A green job does not say how many tests ran. The per-release quality report (utils/quality-report.py, #449)
-      # reads this line from the log of the release commit.
+          cache-read-only: true
+      - name: Unit tests that match the filter
+        env:
+          ONLY_TESTS: ${{ inputs.tests }}
+        run: |
+          read -ra filters <<< "$ONLY_TESTS"
+          [ ${#filters[@]} -gt 0 ] || { echo "::error::No test filter"; exit 1; }
+          for filter in "${filters[@]}"; do
+            [[ $filter =~ ^[A-Za-z0-9_.*$]+$ ]] || { echo "::error::Not a test filter"; exit 1; }
+          done
+          ./gradlew --build-cache :app:testDebugUnitTest --rerun "${filters[@]/#/--tests=}" $SKIP_NATIVE
       - name: Count the tests that ran
         if: always()
         run: python3 utils/quality-report.py --count-tests app/build/test-results | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Coverage lower bounds
-        run: python3 utils/coverage-check.py
-
-      # Which lines no test reaches: the place to look before writing a test for a package under its goal (#298).
-      - name: Upload the coverage report
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: coverage.xml
-          path: app/build/reports/kover/debug/report.xml
-          retention-days: 10
-
   lint:
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: needs.changes.outputs.app == 'true' && !inputs.tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -187,13 +324,15 @@ jobs:
       - name: Set up Gradle (with cache)
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
-          cache-read-only: ${{ github.event_name == 'pull_request' }}
+          cache-read-only: ${{ github.event_name != 'push' }}
       - name: Lint
         run: ./gradlew --build-cache lintVitalRelease $SKIP_NATIVE
 
   # The one check that auto-merge watches. Green only when every job above passed or was left out on purpose.
+  # A run with a test filter must not count as that check for its commit, so there it has another name.
   build:
-    needs: [changes, assemble, test, lint]
+    name: ${{ inputs.tests && 'filtered-build' || 'build' }}
+    needs: [changes, assemble, compile, tests, test, filtered, lint]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -207,9 +346,11 @@ jobs:
           git ls-files -z '*.sh' | xargs -0 -n1 bash -n
           git ls-files -z '*.py' | xargs -0 python3 -m py_compile
           e2e/selftest.sh
+          python3 utils/test-shards.py --self-test
+          python3 utils/coverage-merge.py --self-check
       - name: All jobs passed
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "changes, assemble, test, lint: $RESULTS"
+          echo "changes, assemble, compile, tests, test, filtered, lint: $RESULTS"
           case " $RESULTS " in *' failure '*|*' cancelled '*) exit 1 ;; esac
