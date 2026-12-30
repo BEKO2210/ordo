@@ -59,9 +59,11 @@ a shell pm grant "$PKG" android.permission.WRITE_EXTERNAL_STORAGE
 open_app; eventually 15 on home.OnboardingActivity; skip_onboarding; guard
 
 # 1. Opening and reading: no root, no question.
-for _ in 1 2 3 4 5 6; do ui has "$SD" && break; swipe_up; done
-check_or_abort "the home screen shows the card" ui has "$SD"
-tap "$SD"
+# The storage card names it in one line with its size: "of 536 MB · SD card".
+row=
+for _ in 1 2 3 4 5 6; do row=$(ui texts | grep -E "($SD)\|storageOf" | head -1 | cut -d'|' -f1); [ -n "$row" ] && break; swipe_up; done
+check_or_abort "the home screen shows the card" test -n "$row"
+tap "$row"
 check_or_abort "the card opens from the home screen" ui wait ordo-e2e-card 10
 check "nothing about root" eval '! ui texts | grep -qE "$ROOT"'
 tap ordo-e2e-card

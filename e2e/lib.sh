@@ -581,7 +581,10 @@ for i, name in enumerate(names, 1):
 media_volume() {
     local v; v=$(a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
     [ -n "$v" ] || v=$(a shell media volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+')
-    [ -n "$v" ] || v=$(a shell dumpsys audio | tr -d '\r' | awk '/- STREAM_MUSIC:/ { m = 1 } m && /Current:/ { sub(/.*Current:/, ""); if (match($0, /\(speaker\): [0-9]+/)) $0 = substr($0, RSTART + 11, RLENGTH - 11); print $1 + 0; exit }')
+    # "   Current: 2 (speaker): 5, 40000000 (default): 11"; without an entry for the speaker the default counts.
+    [ -n "$v" ] || v=$(a shell dumpsys audio | awk '/- STREAM_MUSIC:/ { m = 1 }
+        m && /Current:/ { if (!match($0, /\(speaker\): [0-9]+/)) match($0, /\(default\): [0-9]+/)
+            print substr($0, RSTART + 11, RLENGTH - 11); exit }')
     echo "$v"
 }
 # Already at 0: nothing to press (25 key presses cost 5 s per suite on the Tab S9, more on slower devices).
