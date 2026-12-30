@@ -51,8 +51,10 @@ fun useRobolectricApplication() {
     runCatching { FileSystemProvider.installDefaultProvider(LinuxFileSystemProvider) }
     // Also loads the volume list on the main thread as AppInitializers does: first touched by a job on a worker thread
     // (BackupJob -> LinuxPath.isRootRequired), its init fails and the object stays broken for every later test of the
-    // sandbox. Older SDK sandboxes (e.g. @Config(sdk = [32])) cannot build it at all; tests there do not reach storage
-    // volumes.
+    // sandbox. Below Android 13 androidx wants a permission of the app's own for it, which the installer grants on a phone:
+    // without it the first test of such a sandbox broke the volume list for all that followed.
+    shadowOf(RuntimeEnvironment.getApplication())
+        .grantPermissions("${RuntimeEnvironment.getApplication().packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
     runCatching { addPrimaryStorageVolume() }
     // The same for the settings, which the app also touches on the main thread first.
     runCatching { me.zhanghai.android.files.settings.Settings.FILE_LIST_SHOW_HIDDEN_FILES }
