@@ -288,6 +288,9 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#624 Ordo 1\.4\.2](https://github.com/BEKO2210/ordo/pull/624)
+- [\#625 CI: device tests from e2e/ on GitHub's emulators, started by hand](https://github.com/BEKO2210/ordo/pull/625)
+- [\#623 CI: run the unit tests in parallel, and check a branch without a pull request](https://github.com/BEKO2210/ordo/pull/623)
 - [\#622 Ordo 1\.4\.1: hide files, a speed button for music, safer saving](https://github.com/BEKO2210/ordo/pull/622)
 - [\#614 Website and README: Ordo 1\.4\.0 is out](https://github.com/BEKO2210/ordo/pull/614)
 
