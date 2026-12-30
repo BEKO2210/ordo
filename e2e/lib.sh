@@ -577,7 +577,13 @@ for i, name in enumerate(names, 1):
 
 # Night rule (20.11.2026, a test device was heard): every suite starts with media at 0 or does not start at all.
 # Volume keys first (on the W90 and the Pixel `cmd media_session volume --set` was unreliable), then --set as a fallback.
-media_volume() { a shell cmd media_session volume --stream 3 --get 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+'; }
+# Before Android 10 `cmd media_session` answers nothing; `media` does.
+media_volume() {
+    local c
+    for c in "cmd media_session" media; do
+        a shell "$c volume --stream 3 --get" 2>/dev/null | grep -oE 'volume is [0-9]+' | grep -oE '[0-9]+' && return
+    done
+}
 # Already at 0: nothing to press (25 key presses cost 5 s per suite on the Tab S9, more on slower devices).
 [ "$(media_volume)" = 0 ] || a shell 'for i in $(seq 25); do input keyevent KEYCODE_VOLUME_DOWN; done'
 [ "$(media_volume)" = 0 ] || a shell cmd media_session volume --stream 3 --set 0 >/dev/null 2>&1
