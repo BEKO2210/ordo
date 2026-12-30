@@ -4,7 +4,7 @@
 
 Unter „Weiterlesen“ öffnet ein Tipp die zuletzt gelesene PDF an der gemerkten Stelle. Die Karte zeigt die Seite und den Lesefortschritt. Unter „Alle PDFs“ erkennst du angeheftete Dateien an der Stecknadel. Über „Mehr“ oder die Einstellungen wechselst du zwischen Raster und Liste. Mit Vorschauen startet Ordo PDF im Raster mit Seitenzahlen, ohne Vorschauen in der Liste. „Angeheftet“, „Zuletzt“ und „Ordner“ führen direkt zu diesen Ansichten. Die Suche findet Dateinamen. Halte eine PDF gedrückt, um weitere auszuwählen. Du kannst sie verschieben, kopieren, teilen oder löschen. Unter „Mehr“ kannst du sie anheften, loslösen oder in den Tresor verschieben. Du kannst Dateien auch ausblenden und mehrere PDFs aus demselben Ordner zusammen umbenennen. Nach dem Verschieben in den Papierkorb kannst du den Schritt rückgängig machen.
 
-Ordo PDF nutzt das Dateiverzeichnis von Android. Versteckte Dateien, Papierkorb und Tresor bleiben außen vor. Beim Verschieben in den Tresor entfernt Ordo Vorschau, Lesestand, Verlauf und Markierung aus Ordo PDF.
+Ordo PDF nutzt das Dateiverzeichnis von Android. Versteckte Dateien, Papierkorb und Tresor bleiben außen vor. Vor dem Verschieben in den Tresor zeigt Ordo die Anzahl der ausgewählten PDFs. Sind Bildschirmfotos im Fenster gesperrt, gilt das auch für die Rückfrage. Beim Verschieben in den Tresor entfernt Ordo Vorschau, Lesestand, Verlauf und Markierung aus Ordo PDF.
 
 Die Vorschau der ersten Seite entsteht in einem eigenen isolierten Dienst. Ordo hält sie nur im Arbeitsspeicher und leert den Zwischenspeicher bei Speicherdruck. Bei zu großen, gesperrten oder beschädigten PDFs bleibt das PDF-Symbol. Auf Geräten, die Android als speicherarm einstuft, ist die Vorschau anfangs aus.
 

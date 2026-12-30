@@ -43,6 +43,9 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultSession
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
+import me.zhanghai.android.files.viewer.pdf.home.PdfHomeFragment
+import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
+import me.zhanghai.android.files.viewer.pdf.home.PdfVaultMoveDialogFragment
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -577,7 +580,10 @@ open class PdfReadingTest {
         assertEquals(4, activity.pager.currentItem)
     }
 
-    /** A dialog that is added to the viewer has to be opened here too, or the list of them does not fit any more. */
+    private fun pdfSources() = java.io.File("src/main/java/me/zhanghai/android/files/viewer/pdf")
+        .walkTopDown().onFail { _, error -> throw error }.filter { it.isFile }.toList()
+
+    /** All dialogs under viewer/pdf, including the home page, must be opened here. */
     @Test fun everyDialogOfAVaultPdfStaysOutOfScreenshots() {
         val opened = mapOf<String, (PdfViewerActivity) -> Unit>(
             "GoToPageDialogFragment" to { it.findViewById<View>(R.id.toolbar).performClick() },
@@ -585,14 +591,35 @@ open class PdfReadingTest {
             "PdfLinkDialogFragment" to { activity -> activity.page().run { tap(on(0.3f, 0.51f)) } },
             "PdfPasswordDialogFragment" to { PdfPasswordDialogFragment.show(false, it) }
         )
-        val sources = java.io.File("src/main/java/me/zhanghai/android/files/viewer/pdf").listFiles()!!.map { it.readText() }
-        val declared = sources.flatMap { source -> Regex("class (\\w+)[^{]*DialogFragment\\(\\)").findAll(source).map { it.groupValues[1] } }
-        assertEquals(declared.toSet(), opened.keys)
+        val sources = pdfSources().associateWith { it.readText() }
+        val declared = sources.values.flatMap { source -> Regex("class (\\w+)[^{]*DialogFragment\\(\\)").findAll(source).map { it.groupValues[1] } }
+        assertEquals(declared.toSet(), opened.keys + PdfVaultMoveDialogFragment::class.java.simpleName)
         // A loose builder would bypass PdfDialogSecrecy. The page dialog delegates construction to NameDialogFragment.
         val createsDialog = Regex("""(?:AlertDialogBuilder|AlertDialog\.Builder|super\.onCreateDialog)\(""")
-        for (source in sources) {
-            assertEquals("a dialog outside of onCreateDialog", Regex("fun onCreateDialog\\(").findAll(source).count(),
+        for ((file, source) in sources) {
+            assertEquals("a dialog outside of onCreateDialog in $file", Regex("fun onCreateDialog\\(").findAll(source).count(),
                 createsDialog.findAll(source).count())
+        }
+        // The home page never lists vault files. Exercise its own child dialog with both window flags.
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("emulated")
+        for (secure in listOf(true, false)) {
+            val controller = Robolectric.buildActivity(PdfLauncherActivity::class.java).setup()
+            try {
+                val activity = controller.get()
+                val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+                activity.window.setFlags(if (secure) flag else 0, flag)
+                val home = activity.supportFragmentManager.fragments.filterIsInstance<PdfHomeFragment>().single()
+                home.confirmVaultMove(listOf(java8.nio.file.Paths.get(temp.root.path, "Haus.pdf")))
+                val owner = home.childFragmentManager.fragments.filterIsInstance<PdfVaultMoveDialogFragment>().single()
+                val dialog = owner.requireDialog()
+                assertTrue(dialog.isShowing)
+                assertEquals(secure, dialog.window!!.attributes.flags and flag != 0)
+                dialog.cancel()
+                idle()
+                assertEquals(0, home.vaultMoveCount)
+            } finally {
+                controller.pause().stop().destroy()
+            }
         }
 
         io.mockk.mockkStatic(::shouldSecureViewer)
@@ -754,12 +781,13 @@ open class PdfReadingTest {
     }
 
     @Test fun nothingIsPrintedAboutADocumentInARelease() {
-        for (file in java.io.File("src/main/java/me/zhanghai/android/files/viewer/pdf").listFiles()!!) {
-            assertFalse(file.name, "printStackTrace" in file.readText())
+        for (file in pdfSources()) {
+            val lines = file.readLines()
+            assertFalse(file.path, lines.any { "printStackTrace" in it })
             // Every line of the log belongs to debug builds.
-            file.readLines().forEachIndexed { i, line ->
+            lines.forEachIndexed { i, line ->
                 if (Regex("Log\\.[iwed]\\(").containsMatchIn(line)) {
-                    assertTrue("${file.name}:${i + 1}", file.readLines().subList((i - 2).coerceAtLeast(0), i + 1).any { "BuildConfig.DEBUG" in it })
+                    assertTrue("$file:${i + 1}", lines.subList((i - 2).coerceAtLeast(0), i + 1).any { "BuildConfig.DEBUG" in it })
                 }
             }
         }
@@ -1097,15 +1125,15 @@ open class PdfReadingTest {
     /** Each such page starts the isolated process anew; a document can have 65,000 of them. */
     @Test fun aSearchThatOnlyEndsTheProcessGivesUpAndSaysSo() {
         val asked = java.util.Collections.synchronizedList(mutableListOf<Int>())
-        texts = { asked += it; STOPS_THE_PROCESS }
+        // Only text requests count. Drawing page zero can call texts(0) after open() returns.
+        document.textFailure = { asked += it; PDF_STOPPED }
         val activity = open()
-        // The pictures of the pages ask for their text as well.
-        asked.clear()
         activity.search("Haus")
         assertEquals(activity.getString(R.string.pdf_viewer_find_gave_up), activity.count)
         assertEquals(listOf(0, 1, 2), asked.toList())
         // What was found before stays.
-        texts = { if (it == 0) "Haus" else STOPS_THE_PROCESS }
+        texts = { "Haus" }
+        document.textFailure = { if (it == 0) null else PDF_STOPPED }
         val next = open()
         next.search("Haus")
         assertEquals("1/1+\n" + next.getString(R.string.pdf_viewer_find_gave_up), next.count)

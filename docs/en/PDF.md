@@ -4,7 +4,7 @@ Open **Ordo PDF** from the side menu. It has its own card in Recents. Use the ti
 
 The Continue reading card shows your page and progress. Tap it to pick up where you left off. Pins mark documents in All PDFs. Switch between grid and list using More or Settings. The initial view is a grid with page counts when previews are on and a list when previews are off. Pinned, Recent and Folders take you straight to those views. Search looks at file names. Press and hold a PDF to select several files. You can move, copy, share or delete them. Under More you can pin, unpin or move them to the vault. You can also hide files and rename several PDFs from the same folder together. You can undo a move to the trash.
 
-Ordo PDF uses Android’s file index. It leaves out hidden files, trash and the vault. Moving a file into the vault removes its preview, reading position, history and pin from Ordo PDF.
+Ordo PDF uses Android’s file index. It leaves out hidden files, trash and the vault. Before moving PDFs to the vault, Ordo shows how many you selected. The confirmation dialog uses the same screenshot protection as the window behind it. Moving a file into the vault removes its preview, reading position, history and pin from Ordo PDF.
 
 A separate isolated service draws first-page previews. Ordo caches them only in memory and clears the cache under memory pressure. Oversized, locked and damaged PDFs keep the PDF icon. Previews start off on devices Android classifies as low on RAM.
 

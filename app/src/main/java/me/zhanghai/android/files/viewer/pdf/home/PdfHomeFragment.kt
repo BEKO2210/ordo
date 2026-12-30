@@ -1,6 +1,8 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.pdf.home
 
+import android.app.Dialog
+import android.content.DialogInterface
 import android.database.ContentObserver
 import android.os.Bundle
 import android.os.Handler
@@ -15,6 +17,7 @@ import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -69,6 +72,7 @@ import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getQuantityString
+import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.withChooser
@@ -91,6 +95,7 @@ internal class PdfHomeState : ViewModel() {
     var sort = FileSortOptions(FileSortOptions.By.LAST_MODIFIED, FileSortOptions.Order.DESCENDING, false)
     val selected = linkedSetOf<String>()
     var transfer: Pair<Boolean, List<Path>>? = null
+    var vaultMove = emptyList<Path>()
     var namesInFolder = emptyList<String>()
     val trashUndo = TrashUndo { PdfShelf.changed() }
 }
@@ -425,15 +430,25 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
                         R.plurals.file_list_hide_from_view_message_format, paths.size, paths.size
                     ), UNDO_DURATION_MILLIS).setAction(R.string.trash_undo_action) { HiddenFromView.remove(paths) }.show()
                 }
-                R.id.action_move_to_vault -> MaterialAlertDialogBuilder(requireContext())
-                    .setTitle(R.string.vault_move_title)
-                    .setMessage(requireContext().getQuantityString(R.plurals.vault_move_message_format, paths.size, paths.size))
-                    .setPositiveButton(R.string.vault_move_confirm_action) { _, _ ->
-                        checked(paths) { FileJobService.moveToVault(paths, requireContext()) }
-                    }.setNegativeButton(android.R.string.cancel, null).show()
+                R.id.action_move_to_vault -> confirmVaultMove(paths)
                 else -> withItems(action, paths)
             }
         }
+    }
+
+    internal val vaultMoveCount get() = state.vaultMove.size
+
+    internal fun confirmVaultMove(paths: List<Path>) {
+        // The file check can return after the activity saved its state.
+        if (childFragmentManager.isStateSaved || state.vaultMove.isNotEmpty()) return
+        state.vaultMove = paths
+        PdfVaultMoveDialogFragment().showOnce(this)
+    }
+
+    internal fun finishVaultMove(confirmed: Boolean) {
+        val paths = state.vaultMove
+        state.vaultMove = emptyList()
+        if (confirmed && paths.isNotEmpty()) checked(paths) { FileJobService.moveToVault(paths, requireContext()) }
     }
 
     private fun withItems(action: Int, paths: List<Path>) {
@@ -477,5 +492,31 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
                 for ((file, name) in changes) FileJobService.rename(file.path, name, requireContext())
             }
         }
+    }
+}
+
+/** Only the count is shown. The paths stay in the home page's ViewModel across rotation. */
+class PdfVaultMoveDialogFragment : AppCompatDialogFragment() {
+    private val home get() = requireParentFragment() as PdfHomeFragment
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val count = home.vaultMoveCount
+        return MaterialAlertDialogBuilder(requireContext(), theme)
+            .setTitle(R.string.vault_move_title)
+            .setMessage(requireContext().getQuantityString(R.plurals.vault_move_message_format, count, count))
+            .setPositiveButton(R.string.vault_move_confirm_action) { _, _ -> home.finishVaultMove(true) }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> home.finishVaultMove(false) }
+            .create()
+    }
+
+    override fun onCancel(dialog: DialogInterface) {
+        home.finishVaultMove(false)
+        super.onCancel(dialog)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The process was stopped and there is no selection to confirm.
+        if (home.vaultMoveCount == 0) dismiss()
     }
 }

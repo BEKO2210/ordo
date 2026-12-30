@@ -13,12 +13,14 @@ import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
+import me.zhanghai.android.files.viewer.pdf.PdfDialogSecrecy
 
 /** Ordo PDF as its own app on the home screen, like Ordo Music, Video and Images: the launcher aliases point here. */
 class PdfLauncherActivity : AppActivity(), PageActivity, AppAccentActivity {
     override val appAccent get() = Settings.PDF_ACCENT
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        supportFragmentManager.registerFragmentLifecycleCallbacks(PdfDialogSecrecy(), true)
         super.onCreate(savedInstanceState)
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
