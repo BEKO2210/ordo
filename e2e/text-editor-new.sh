@@ -6,7 +6,8 @@
 # line numbers and wrapping, the phone turned and the process ended with unsaved text, HTML in a file, a file of nearly 1 MB, and
 # the preview of a Markdown file.
 . "$(dirname "$0")/lib.sh" "$@"
-DIR=/storage/emulated/0/ordo-e2e-text
+# A name of its own per run: Ordo keeps unsaved text of an aborted run and would rightly ask about it.
+DIR=/storage/emulated/0/ordo-e2e-text-$$
 EDITOR=viewer.text.TextEditorActivity
 MORE="Weitere Optionen|More options"
 FIND="Suchen und ersetzen|Find and replace"

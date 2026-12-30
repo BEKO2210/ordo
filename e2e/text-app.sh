@@ -106,7 +106,12 @@ ui tap action_save >/dev/null
 check "saved, it is in the file" eventually 8 on_disk "$WORD" e2e-notiz.md 1
 back; sleep 1.5
 check "the text is listed as last edited" eventually 8 ui has "Zuletzt bearbeitet|Last edited"
-check "and nothing as unsaved" not_listed "Nicht gespeichert|Not saved"
+# Texts that this phone keeps from elsewhere may stand under "Not saved": only this one must not.
+kept_as_unsaved() {
+    ui texts | cut -d'|' -f1 | awk '/^(Nicht gespeichert|Not saved)$/ { on = 1; next } /^(Zuletzt bearbeitet|Last edited)$/ { on = 0 } on' |
+        grep -Fxq "$1"
+}
+check "and not as unsaved" eval '! kept_as_unsaved e2e-notiz.md'
 
 ui tap "Neuer Text|New text" >/dev/null; sleep 1.5; guard
 check_or_abort "a new text asks for folder and name" ui wait action_create 8
