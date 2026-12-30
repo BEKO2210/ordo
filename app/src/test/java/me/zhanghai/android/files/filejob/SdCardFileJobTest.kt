@@ -638,7 +638,9 @@ class SdCardFileJobTest : FileJobTestBase() {
         file("DCIM/two.txt", content, card)
         val group = StorageAnalysis.duplicates(StorageAnalysis.scan(card, { false }) {}).single()
         val gone = File(card, "DCIM/two.txt")
-        val job = DuplicateFileJob(DuplicateSelection(card.path, listOf(group), setOf(gone.path)), setOf(gone.path))
+        // FAT times are too coarse to trust: the copy steps aside before the last look.
+        val selection = DuplicateSelection(card.path, listOf(group), setOf(gone.path)) { false }
+        val job = DuplicateFileJob(selection, setOf(gone.path))
         job.runJobOk()
         assertFalse(gone.exists())
         assertEquals(1, deleted.size)
