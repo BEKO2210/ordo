@@ -13,19 +13,25 @@ HEADER = re.compile(r"StrictMode: StrictMode policy violation")
 DUMPING = re.compile(r"LeakCanary: .*Dumping the heap")
 RESULT = re.compile(r"LeakCanary: .*\d+ APPLICATION LEAKS?")
 LEAKS = re.compile(r"LeakCanary: .*?(\d+) APPLICATION LEAKS?")
-DISK = re.compile(r"~duration=(\d+) ms: android\.os\.strictmode\.Disk(Read|Write)Violation")
+# Android 7 and 8 name it android.os.StrictMode$StrictModeDiskReadViolation.
+DISK = re.compile(r"~duration=(\d+) ms: android\.os\.(?:strictmode\.|StrictMode\$StrictMode)Disk(Read|Write)Violation")
 SLOW_MS = 100
+# On an emulator only (--emulator, lib.sh): the same for a disk read or write of any length while the process starts,
+# before a screen is there: in the app's own provider, and in the first load of the home screen. ~duration then is the
+# time of the whole start, which a machine without a GPU makes several times longer than a phone. Everything after that
+# (opening a folder, a dialog, a file job) keeps the limit, and every other kind of violation still fails at once.
+START = ("android.app.ActivityThread.installContentProviders(", "me.zhanghai.android.files.home.HomeViewModel.<init>(")
 # A socket without a TrafficStats tag only lacks a label in Android's per-app network statistics; every connection to
 # the user's own servers has it. Nothing is wrong on screen or on disk, so it is shown and does not fail the run.
 UNTAGGED = "android.os.strictmode.UntaggedSocketViolation"
 
 
-def findings(text):
+def findings(text, emulator=False):
     """Every finding that fails the run."""
-    return [f for f in report(text) if not f.startswith("INFO ")]
+    return [f for f in report(text, emulator) if not f.startswith("INFO ")]
 
 
-def report(text):
+def report(text, emulator=False):
     """Findings that fail the run, plus "INFO ..." lines for short disk reads/writes. Each StrictMode line names the
     first Ordo frame, so the farm log says where the violation comes from."""
     found = []
@@ -36,7 +42,8 @@ def report(text):
             where = [line.split(" StrictMode: ", 1)[-1].strip() for line in block[1:] if any(o in line for o in OURS)]
             what = " ".join(["StrictMode: " + block[0].split("policy violation", 1)[-1].lstrip(";: ").strip()] + where[:1])
             disk = DISK.search(block[0])
-            harmless = UNTAGGED in block[0] or disk and int(disk.group(1)) < SLOW_MS
+            harmless = UNTAGGED in block[0] or disk and (
+                int(disk.group(1)) < SLOW_MS or emulator and any(s in line for line in block for s in START))
             found.append("INFO " + what if harmless else what)
         block.clear()
 
@@ -71,5 +78,5 @@ def pending(text):
 if __name__ == "__main__":
     if "--pending" in sys.argv:
         sys.exit(0 if pending(sys.stdin.read()) else 1)
-    for finding in report(sys.stdin.read()):
+    for finding in report(sys.stdin.read(), "--emulator" in sys.argv):
         print(finding)

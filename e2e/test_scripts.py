@@ -142,8 +142,22 @@ class LogCheck(unittest.TestCase):
             self.assertEqual([], logcheck.findings(short), kind)
             self.assertEqual(1, sum(f.startswith("INFO ") for f in logcheck.report(short)), kind)
 
+    def test_android_7_and_8_name_a_disk_read_differently(self):
+        old = STRICT.replace("os.strictmode.DiskReadViolation", "os.StrictMode$StrictModeDiskReadViolation: policy=1 violation=2")
+        self.assertEqual(1, len(logcheck.findings(old)))
+        self.assertEqual([], logcheck.findings(old.replace("~duration=150 ms", "~duration=99 ms")))
+
     def test_disk_read_from_100_ms_fails(self):
         self.assertEqual(1, len(logcheck.findings(STRICT.replace("~duration=150 ms", "~duration=100 ms"))))
+
+    def test_only_the_start_on_an_emulator_may_read_for_long(self):
+        for frame in logcheck.START:
+            start = STRICT + "11-23 12:00:00.000  100  100 W StrictMode: \tat " + frame + "Foo.java:1)\n"
+            self.assertEqual([], logcheck.findings(start, emulator=True), frame)
+            self.assertEqual(1, len(logcheck.findings(start)), frame)
+            other = start.replace("DiskRead", "UnbufferedIo")
+            self.assertEqual(1, len(logcheck.findings(other, emulator=True)), frame)
+        self.assertEqual(1, len(logcheck.findings(STRICT, emulator=True)))
 
     def test_other_violation_fails_however_short(self):
         other = STRICT.replace("~duration=150 ms", "~duration=1 ms").replace("DiskRead", "UnbufferedIo")
