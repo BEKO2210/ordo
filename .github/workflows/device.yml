@@ -127,6 +127,8 @@ jobs:
           # Android 7 cannot make itself a virtual SD card.
           card=(); [ "$API" -gt 25 ] || card=(-c 512M)
           echo no | "$sdk/avdmanager" create avd -n test -k "$image" -d pixel_2 "${card[@]}"
+          # 800 MB by default up to Android 8: no room for a test with big files.
+          echo 'disk.dataPartition.size=4G' >> "$ANDROID_AVD_HOME/test.avd/config.ini"
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot \
             -no-metrics -memory 3072 -gpu swiftshader_indirect > "$OUT/emulator.log" 2>&1 &
           booted() { [ "$(timeout 10 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
