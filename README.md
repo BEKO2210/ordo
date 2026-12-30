@@ -69,7 +69,7 @@ A test that found a bug stays, so the same bug is noticed if it ever comes back.
 
 ### Everything has its place.
 
-Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. In a normal folder you can **hide files and folders from the list** without touching them on disk; turn on **Show hidden files** to see them faded and show them again ([details](docs/en/HIDE-ITEMS.md)). Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers.
+Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. In a normal folder you can **hide files and folders from the list** without touching them on disk; turn on **Show hidden files** to see them faded and show them again ([details](docs/en/HIDE-ITEMS.md)). Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers. A server or folder you added is removed with a long press in the side menu or from its ⋮ menu under **Settings → Storage**; nothing on the server is deleted ([details](docs/en/STORAGE-REMOVE.md)).
 
 If one editor saves a newer version of a text file, the other asks before replacing it. If the file changes again while you decide, Ordo asks again.
 

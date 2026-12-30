@@ -1323,6 +1323,11 @@
     <string name="file_job_reason_read_only">Здесь нельзя ничего сохранить: доступно только чтение. Выберите другое место.</string>
     <string name="file_job_reason_access">Доступ сюда запрещён. Выберите другое место или проверьте разрешения приложения либо сервера.</string>
     <string name="file_job_reason_gone">Этого больше нет. Файл или папка были перемещены либо удалены.</string>
+    <string name="file_job_reason_server_removed">Этого сервера больше нет в Ordo. Добавьте его снова, чтобы открыть.</string>
+    <string name="storage_remove_title_format">Убрать «%1$s» из Ordo?</string>
+    <string name="storage_remove_server_message">Ordo забудет адрес и данные для входа. На сервере ничего не удаляется.</string>
+    <string name="storage_remove_folder_message">Ordo забудет эту папку. Папка и её файлы останутся на месте.</string>
+    <string name="storage_removed_format">«%1$s» больше нет в Ordo</string>
     <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
     <string name="file_job_reason_unknown">Не получилось. Попробуйте ещё раз.</string>
     <string name="archive_open_text">Посмотреть содержимое без извлечения</string>

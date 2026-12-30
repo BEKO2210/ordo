@@ -303,8 +303,7 @@ class EditSftpServerFragment : Fragment() {
     }
 
     private fun remove() {
-        Storages.remove(args.server!!)
-        finish()
+        ConfirmRemoveStorageDialogFragment.show(args.server!!, true, this)
     }
 
     private fun getServerOrSetError(): SftpServer? {

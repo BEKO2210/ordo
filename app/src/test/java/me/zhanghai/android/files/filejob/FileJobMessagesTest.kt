@@ -50,6 +50,10 @@ class FileJobMessagesTest : FileJobTestBase() {
         assertEquals(R.string.file_job_reason_name, InvalidFileNameException("a").userMessageRes())
         assertEquals(R.string.file_job_reason_in_use, FileInUseException("a").userMessageRes())
         assertEquals(R.string.file_job_reason_connection, IOException(ConnectException()).userMessageRes())
+        // A bookmark or a running job on a server that was removed from the storages (#620).
+        for (text in listOf("No password found for u@nas", "No authentication found for u@nas")) {
+            assertEquals(R.string.file_job_reason_server_removed, IOException(IOException(text)).userMessageRes())
+        }
         val fullShare = SMBApiException(NtStatus.STATUS_DISK_FULL.value, SMB2MessageCommandCode.SMB2_WRITE, null)
         assertEquals(R.string.file_job_reason_full, IOException(fullShare).userMessageRes())
         // sshj, smbj and OkHttp.

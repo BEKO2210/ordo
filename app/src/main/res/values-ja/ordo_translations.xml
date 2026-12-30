@@ -1323,6 +1323,11 @@
     <string name="file_job_reason_read_only">この場所は読み取り専用のため保存できません。別の場所を選んでください。</string>
     <string name="file_job_reason_access">ここへのアクセスは許可されていません。別の場所を選ぶか、アプリまたはサーバーの権限を確認してください。</string>
     <string name="file_job_reason_gone">項目が見つかりません。ファイルまたはフォルダは移動または削除されました。</string>
+    <string name="file_job_reason_server_removed">このサーバーはもう Ordo にありません。開くには、もう一度追加してください。</string>
+    <string name="storage_remove_title_format">「%1$s」を取り除きますか？</string>
+    <string name="storage_remove_server_message">アドレスとログイン情報が Ordo から消えます。サーバー上のものは何も削除されません。</string>
+    <string name="storage_remove_folder_message">このフォルダが Ordo の一覧から外れます。フォルダと中のファイルはそのまま残ります。</string>
+    <string name="storage_removed_format">「%1$s」を取り除きました</string>
     <string name="file_job_reason_connection">接続が切れました。Wi-Fiとサーバーを確認してから、もう一度お試しください。</string>
     <string name="file_job_reason_unknown">うまくいきませんでした。もう一度お試しください。</string>
     <string name="archive_open_text">展開せずに中身を見る</string>

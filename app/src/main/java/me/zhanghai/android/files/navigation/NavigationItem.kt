@@ -8,10 +8,12 @@ package me.zhanghai.android.files.navigation
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Drawable
+import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import java8.nio.file.Path
 import me.zhanghai.android.files.compat.getDrawableCompat
+import me.zhanghai.android.files.storage.Storage
 
 abstract class NavigationItem {
     open val folderIconPath: Path? = null
@@ -44,7 +46,12 @@ abstract class NavigationItem {
 
     abstract fun onClick(listener: Listener)
 
-    open fun onLongClick(listener: Listener): Boolean = false
+    /** What a long press does, for TalkBack; null when it does nothing or needs no words of its own. */
+    @get:StringRes
+    open val longClickLabelRes: Int?
+        get() = null
+
+    open fun onLongClick(anchor: View, listener: Listener): Boolean = false
 
     interface Listener {
         val isHome: Boolean get() = false
@@ -53,6 +60,7 @@ abstract class NavigationItem {
         fun navigateTo(path: Path)
         fun navigateToRoot(path: Path)
         fun launchIntent(intent: Intent)
+        fun showStorageMenu(anchor: View, storage: Storage) {}
         fun closeNavigationDrawer()
     }
 }

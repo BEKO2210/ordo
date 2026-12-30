@@ -19,15 +19,34 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class ConnectionPoolTest {
+    private val accepted = AtomicInteger()
+    @Volatile
+    private var password: String? = "password"
+
     @Test(timeout = 30_000)
-    fun aServerWithoutMfmtKeepsItsPooledConnection() {
-        val accepted = AtomicInteger()
+    fun aServerWithoutMfmtKeepsItsPooledConnection() = withServer { path ->
+        assertThrows(IOException::class.java) {
+            Client.setLastModifiedTime(path, Instant.EPOCH)
+        }
+        Client.createDirectory(path)
+        assertEquals(1, accepted.get())
+    }
+
+    /** The connection was in use while its server was removed (#620): put back, it would open the server without a password. */
+    @Test(timeout = 30_000)
+    fun aConnectionOfARemovedServerIsNotUsedAgain() = withServer(onCommand = { if (it == "MKD") password = null }) { path ->
+        Client.createDirectory(path)
+        assertThrows(IOException::class.java) { Client.createDirectory(path) }
+        assertEquals(1, accepted.get())
+    }
+
+    private fun withServer(onCommand: (String) -> Unit = {}, block: (FtpPath) -> Unit) {
         ServerSocket(0, 5, InetAddress.getLoopbackAddress()).use { server ->
             val acceptor = thread(isDaemon = true) {
                 while (!server.isClosed) {
                     runCatching { server.accept() }.getOrNull()?.let { control ->
                         accepted.incrementAndGet()
-                        thread(isDaemon = true) { serve(control) }
+                        thread(isDaemon = true) { serve(control, onCommand) }
                     }
                 }
             }
@@ -35,15 +54,11 @@ class ConnectionPoolTest {
                 Protocol.FTP, "127.0.0.1", server.localPort, "user", Mode.PASSIVE, "UTF-8"
             )
             Client.authenticator = object : Authenticator {
-                override fun getPassword(authority: Authority) = "password"
+                override fun getPassword(authority: Authority) = password
             }
             val path = FtpFileSystemProvider.getOrNewFileSystem(authority).getPath("/folder") as FtpPath
             try {
-                assertThrows(IOException::class.java) {
-                    Client.setLastModifiedTime(path, Instant.EPOCH)
-                }
-                Client.createDirectory(path)
-                assertEquals(1, accepted.get())
+                block(path)
             } finally {
                 Client.disconnect(authority)
                 server.close()
@@ -52,12 +67,13 @@ class ConnectionPoolTest {
         }
     }
 
-    private fun serve(control: Socket) {
+    private fun serve(control: Socket, onCommand: (String) -> Unit) {
         control.use {
             val output = it.getOutputStream()
             fun send(line: String) = output.write("$line\r\n".toByteArray())
             send("220 Ready")
             for (line in it.getInputStream().bufferedReader().lineSequence()) {
+                onCommand(line.substringBefore(' ').uppercase())
                 when (line.substringBefore(' ').uppercase()) {
                     "USER" -> send("331 Password")
                     "PASS" -> send("230 Welcome")

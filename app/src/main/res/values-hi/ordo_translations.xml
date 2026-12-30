@@ -1879,6 +1879,11 @@
     <string name="file_job_reason_read_only">यहाँ कुछ भी सेव नहीं किया जा सकता, यह जगह केवल पढ़ने के लिए है। कोई दूसरी जगह चुनें।</string>
     <string name="file_job_reason_access">यहाँ एक्सेस की अनुमति नहीं है। कोई दूसरी जगह चुनें, या ऐप या सर्वर की अनुमतियाँ जाँचें।</string>
     <string name="file_job_reason_gone">यह अब वहाँ नहीं है। इस बीच फ़ाइल या फ़ोल्डर को हटा दिया गया या कहीं और ले जाया गया।</string>
+    <string name="file_job_reason_server_removed">यह सर्वर अब Ordo में नहीं है। इसे खोलने के लिए फिर से जोड़ें।</string>
+    <string name="storage_remove_title_format">“%1$s” को हटाएँ?</string>
+    <string name="storage_remove_server_message">Ordo पता और साइन-इन की जानकारी भूल जाएगा। सर्वर पर कुछ भी नहीं मिटेगा।</string>
+    <string name="storage_remove_folder_message">Ordo इस फ़ोल्डर को भूल जाएगा। फ़ोल्डर और उसकी फ़ाइलें अपनी जगह पर रहेंगी।</string>
+    <string name="storage_removed_format">“%1$s” हटाया गया</string>
     <string name="file_job_reason_connection">कनेक्शन टूट गया। Wi-Fi और सर्वर जाँचें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_unknown">यह नहीं हो पाया। फिर से कोशिश करें।</string>
     <string name="archive_open_text">एक्सट्रैक्ट किए बिना अंदर की फ़ाइलें देखें</string>

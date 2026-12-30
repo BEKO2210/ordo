@@ -9,12 +9,12 @@ import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.WindowManager
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDialogFragment
 import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
-import me.zhanghai.android.files.file.releasePersistablePermission
 import me.zhanghai.android.files.databinding.EditDocumentTreeDialogBinding
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
@@ -49,10 +49,14 @@ class EditDocumentTreeDialogFragment : AppCompatDialogFragment() {
             }
             .setPositiveButton(android.R.string.ok) { _, _ -> save() }
             .setNegativeButton(android.R.string.cancel) { dialog, _ -> dialog.cancel() }
-            .setNeutralButton(R.string.remove) { _, _ -> remove() }
+            .setNeutralButton(R.string.remove, null)
             .create()
             .apply {
                 window!!.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+                // Set here so that this dialog stays open behind the question.
+                setOnShowListener {
+                    getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { remove() }
+                }
             }
 
     private fun save() {
@@ -64,9 +68,7 @@ class EditDocumentTreeDialogFragment : AppCompatDialogFragment() {
     }
 
     private fun remove() {
-        args.documentTree.uri.releasePersistablePermission()
-        Storages.remove(args.documentTree)
-        finish()
+        ConfirmRemoveStorageDialogFragment.show(args.documentTree, true, this)
     }
 
     override fun onCancel(dialog: DialogInterface) {
