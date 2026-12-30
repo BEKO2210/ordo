@@ -15,11 +15,14 @@ import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.Size
 import androidx.annotation.StringRes
+import androidx.annotation.WorkerThread
+import androidx.core.content.edit
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.about.AboutActivity
@@ -354,6 +357,25 @@ val standardDirectories: List<StandardDirectory>
 
 private const val relativePathSeparator = ":"
 
+private const val MESSENGER_FOLDERS_KEY = "messenger_folders"
+
+// What the last look found, also one of an earlier start: the menu and the home screen begin with it, so nothing moves
+// on them later unless a messenger came or went.
+private val messengerFolders: Set<String>
+    get() = defaultSharedPreferences.getStringSet(MESSENGER_FOLDERS_KEY, null).orEmpty()
+
+/** Looks on disk which folders of messengers are there (Android 7 to 10), and tells the menu when that changed. */
+@WorkerThread
+fun findMessengerFolders() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
+    val found = DEFAULT_STANDARD_DIRECTORIES.map { it.relativePath }.filter { relativePathSeparator in it }
+        .flatMap { it.split(relativePathSeparator) }
+        .filterTo(mutableSetOf()) { JavaFile.isDirectory(getExternalStorageDirectory(it)) }
+    if (found == messengerFolders) return
+    defaultSharedPreferences.edit { putStringSet(MESSENGER_FOLDERS_KEY, found) }
+    StandardDirectoriesLiveData.reload()
+}
+
 private val defaultStandardDirectories: List<StandardDirectory>
     // HACK: Show QQ, TIM and WeChat standard directories based on whether the directory exists.
     get() =
@@ -366,8 +388,7 @@ private val defaultStandardDirectories: List<StandardDirectory>
                         null
                     } else {
                         for (relativePath in it.relativePath.split(relativePathSeparator)) {
-                            val path = getExternalStorageDirectory(relativePath)
-                            if (JavaFile.isDirectory(path)) {
+                            if (relativePath in messengerFolders) {
                                 return@mapNotNull it.copy(relativePath = relativePath)
                             }
                         }

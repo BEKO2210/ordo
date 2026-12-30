@@ -13,6 +13,7 @@ import java8.nio.file.Paths
 import java8.nio.file.attribute.BasicFileAttributes
 import android.os.Process
 import android.os.SystemClock
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -316,9 +317,13 @@ internal inline fun <T> withPartFile(directory: File, extension: String = "tmp",
     try {
         return write(part)
     } finally {
-        if (part.delete() || !part.exists()) partFileJournal?.forget(part.path) else partFileJournal?.release(part.path)
+        if (part.delete() || !part.exists() || deleteThroughSystem(part)) partFileJournal?.forget(part.path) else partFileJournal?.release(part.path)
     }
 }
+
+/** Whether [part] is gone from an SD card that only the system may change (VolumeAccess). */
+internal fun deleteThroughSystem(part: File): Boolean =
+    VolumeAccess.systemPath(Paths.get(part.path))?.let { runCatching { it.delete() }.isSuccess } == true
 
 /**
  * Before a file takes the place of another one: after a power cut its name may be on the disk without its content. Opened

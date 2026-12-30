@@ -731,7 +731,7 @@ private fun FileJob.showUserAction(exception: UserActionRequiredException): Bool
 
 /** [path] as this job can change it: asks the user when Android wants to give an SD card to Ordo itself first. */
 @Throws(InterruptedIOException::class)
-private fun FileJob.writable(path: Path): Path {
+internal fun FileJob.writable(path: Path): Path {
     while (true) {
         try {
             return VolumeAccess.writablePath(path)
@@ -3680,10 +3680,11 @@ open class RestoreTrashJob(private val entries: List<TrashEntry>) : FileJob() {
         while (true) {
             try {
                 val target = Paths.get(Trash.restoreTarget(entry.originalPath) { File(it).exists() })
-                target.parent?.createDirectories()
+                val payload = writable(Paths.get(entry.file.path))
+                target.parent?.let { writable(it).createDirectories() }
                 if (!Trash.withClaim(entry.file) {
-                    moveAtomically(Paths.get(entry.file.path), target)
-                    if (ImageFileUnits.wasRetained(Paths.get(entry.file.path))) throw IOException("Trash entry retained")
+                    moveAtomically(payload, writable(target))
+                    if (ImageFileUnits.wasRetained(payload)) throw IOException("Trash entry retained")
                     Trash.removeInfo(entry.infoFile)
                 }) throw FileInUseException(entry.file.path)
                 restoredPaths.add(target)

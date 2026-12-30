@@ -437,31 +437,51 @@ object DocumentResolver {
         intervalMillis: Long,
         listener: ((Long) -> Unit)?
     ): Uri {
-        val sourceParentUri = getDocumentUri(sourcePath.requireParent())
-        val sourceUri = getDocumentUri(sourcePath)
-        val targetParentUri = getDocumentUri(targetPath.requireParent())
-        val movedTargetUri = try {
-            // This doesn't support progress interval millis and interruption.
-            changingPlace(
-                sourceUri, sourcePath.requireParent(), targetPath.requireParent(), sourcePath.displayName!!
-            ) {
-                DocumentsContract.moveDocument(
-                    contentResolver, sourceUri, sourceParentUri, targetParentUri
-                )
+        val sourceParent = sourcePath.requireParent()
+        val targetParent = targetPath.requireParent()
+        val sourceName = sourcePath.displayName!!
+        val targetName = targetPath.displayName!!
+        // A document is moved with its name, and refused where that is taken ("Keep both"): then it travels under a
+        // name that is free in both folders.
+        val movingName = if (sourceName == targetName) sourceName else {
+            (sequenceOf(sourceName, targetName) + generateSequence(2) { it + 1 }.map { "$it $targetName" }).first {
+                (it == sourceName || !exists(sourceParent.resolve(it))) && !exists(targetParent.resolve(it))
             }
+        }
+        fun move(uri: Uri, from: Path, to: Path): Uri = changingPlace(uri, from, to, movingName) {
+            // This doesn't support progress interval millis and interruption.
+            DocumentsContract.moveDocument(contentResolver, uri, getDocumentUri(from), getDocumentUri(to))
+        }
+        fun renameIfNeeded(uri: Uri, parent: Path, from: String, to: String): Uri =
+            if (from == to) uri else rename(uri, parent, to)
+        val sourceUri = getDocumentUri(sourcePath)
+        pathDocumentIdCache -= sourcePath
+        val movingUri = renameIfNeeded(sourceUri, sourceParent, sourceName, movingName)
+        val movedUri = try {
+            move(movingUri, sourceParent, targetParent)
         } catch (e: ResolverException) {
+            try {
+                renameIfNeeded(movingUri, sourceParent, movingName, sourceName)
+            } catch (e2: ResolverException) {
+                e.addSuppressed(e2)
+                throw e
+            }
             if (moveOnly || e.cause !is UnsupportedOperationException) throw e
             return moveByCopy(sourcePath, targetPath, intervalMillis, listener)
         }
-        val sourceDisplayName = sourcePath.displayName
-        val targetDisplayName = targetPath.displayName
-        if (sourceDisplayName == targetDisplayName) {
-            listener?.invokeWithSize(movedTargetUri)
-            return movedTargetUri
+        val targetUri = try {
+            renameIfNeeded(movedUri, targetParent, movingName, targetName)
+        } catch (e: ResolverException) {
+            // Not left behind in the other folder under a name nobody chose.
+            try {
+                renameIfNeeded(move(movedUri, targetParent, sourceParent), sourceParent, movingName, sourceName)
+            } catch (e2: ResolverException) {
+                e.addSuppressed(e2)
+            }
+            throw e
         }
-        val renamedTargetUri = rename(movedTargetUri, targetPath.requireParent(), targetDisplayName!!)
-        listener?.invokeWithSize(renamedTargetUri)
-        return renamedTargetUri
+        listener?.invokeWithSize(targetUri)
+        return targetUri
     }
 
     private fun ((Long) -> Unit).invokeWithSize(uri: Uri) {

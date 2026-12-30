@@ -10,6 +10,8 @@ import java.io.IOException
 import java.security.MessageDigest
 import java.io.RandomAccessFile
 import java.util.UUID
+import java8.nio.file.Paths
+import java8.nio.file.StandardCopyOption
 import java.util.logging.Level
 import java.util.logging.Logger
 import org.jaudiotagger.audio.AudioFileIO
@@ -19,6 +21,9 @@ import org.jaudiotagger.tag.id3.valuepair.ImageFormats
 import org.jaudiotagger.tag.images.ArtworkFactory
 import org.jaudiotagger.tag.reference.ID3V2Version
 import org.jaudiotagger.tag.reference.PictureTypes
+import me.zhanghai.android.files.provider.document.isDocumentPath
+import me.zhanghai.android.files.provider.common.copyTo
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.replaceJournal
@@ -197,7 +202,7 @@ object SongTagIo {
         openStamp: SongFileStamp = SongFileStamp.capture(file),
         beforeReplace: (File) -> Unit = {}
     ): File =
-        withPartFile(file.parentFile!!, file.extension) { temp ->
+        withPartFile(partDirectory(file, backupDir), file.extension) { temp ->
             // Check the bytes once, at the last possible moment inside replace().
             openStamp.requireSize(file)
             file.copyTo(temp)
@@ -249,11 +254,15 @@ object SongTagIo {
      */
     fun restore(edit: SongEdit) {
         val file = edit.file
-        withPartFile(file.parentFile!!, file.extension) { temp ->
+        withPartFile(partDirectory(file, edit.backup.parentFile!!), file.extension) { temp ->
             edit.backup.copyTo(temp)
             replace(file, temp) { edit.requireCurrent() }
         }
     }
+
+    // The tags are written with java.io, which an SD card before Android 11 only allows for reading.
+    private fun partDirectory(file: File, own: File): File =
+        if (VolumeAccess.volumeOf(Paths.get(file.path)) == null) file.parentFile!! else own.also { it.mkdirs() }
 
     /**
      * Puts [temp] in [file]'s place. The original is renamed aside first, never overwritten by a rename: on Android's
@@ -264,6 +273,17 @@ object SongTagIo {
     private fun replace(file: File, temp: File, checkCurrent: () -> Unit) {
         temp.sync()
         checkCurrent()
+        val target = VolumeAccess.writablePath(Paths.get(file.path))
+        if (target.isDocumentPath) {
+            // A whole copy beside the song first, then the names change, and back when that fails (ForeignCopyMove).
+            try {
+                Paths.get(temp.path).copyTo(target, StandardCopyOption.REPLACE_EXISTING)
+            } catch (e: IOException) {
+                throw ReplaceException("Could not replace $file: ${e.message}", originalInPlace = file.exists())
+                    .apply { initCause(e) }
+            }
+            return
+        }
         // Recorded before it moves: when the process ends in between, the next start gives the song its name back.
         val old = File(file.parentFile, ForeignCopyMove.uniqueBackupName(file.name))
         val record = PartFileJournal.replaceRecord(file.path, old.path)

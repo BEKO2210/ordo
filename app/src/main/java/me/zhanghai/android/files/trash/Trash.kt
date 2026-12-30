@@ -16,6 +16,7 @@ import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
+import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
@@ -340,7 +341,10 @@ object Trash {
         }
 
     internal fun removeInfo(info: File) {
-        if (!info.delete() && info.exists()) ImageFileUnits.report(Paths.get(info.path), IOException("Cannot remove $info"))
+        val path = Paths.get(info.path)
+        // On an SD card before Android 11 only the system may delete it.
+        val isGone = VolumeAccess.systemPath(path)?.let { runCatching { it.delete() }.isSuccess } ?: info.delete()
+        if (!isGone && info.exists()) ImageFileUnits.report(path, IOException("Cannot remove $info"))
     }
 
     fun entries(): List<TrashEntry> = roots().flatMap { entriesIn(it) }.sortedByDescending { it.deletedAt }

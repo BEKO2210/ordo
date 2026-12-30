@@ -73,6 +73,7 @@ open_app; eventually 15 on home.OnboardingActivity; ui wait skipButton 20 >/dev/
 row=
 for _ in 1 2 3 4 5 6; do row=$(ui texts | grep -E "($SD)\|storageOf" | head -1 | cut -d'|' -f1); [ -n "$row" ] && break; swipe_up; done
 check_or_abort "the home screen shows the card" test -n "$row"
+above_search "$row" storageOf || fail "the card's row is above the search bar"
 tap "$row"
 # The home screen is still filling after the first start: a row that moves away under the finger is tapped again.
 wait_on filelist.FileListActivity 6 || { echo "INFO the first tap opened nothing"; tap "$row"; }
