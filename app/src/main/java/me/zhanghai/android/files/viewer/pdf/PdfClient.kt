@@ -112,7 +112,8 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
         died()
     }
 
-    override fun onServiceDisconnected(name: ComponentName) = binderDied()
+    // Robolectric names none, and a screen that a test left behind binds late.
+    override fun onServiceDisconnected(name: ComponentName?) = binderDied()
     override fun onNullBinding(name: ComponentName) = binderDied()
     override fun onBindingDied(name: ComponentName) = binderDied()
 
