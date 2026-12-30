@@ -64,7 +64,7 @@ def home(p):
 <h2>{t("Ein Satz für neun Fotos.", "Move nine photos in one sentence.")}</h2>
 <p>{t("Tippe oder diktiere einen Satz. Ordos KI zeigt dir die passenden Dateien. Prüfe die Liste und bestätige erst dann. Du kannst den Schritt rückgängig machen.", "Type a sentence or dictate it. Ordo’s AI shows you which files it found. Check the list before you confirm. You can undo the move.")}</p>
 {p.more("ai", t("So funktionieren KI-Befehle", "How AI commands work"))}
-<p class="small">{t("Optional. Du brauchst ein 64-Bit-Arm-Handy, mindestens 8 GB RAM und einmal 1,2 bis 2,6 GB für den Download. Danach läuft die KI offline.", "Optional. You’ll need a 64-bit Arm phone, at least 8 GB of RAM and a one-time download of 1.2 to 2.6 GB. After that, commands work offline.")} {p.link("offline", t("Alle Voraussetzungen", "Check phone requirements"))}</p>
+<p class="small">{t("Optional. Du brauchst ein 64-Bit-Arm-Handy, mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) und einmal 1,2 bis 2,6 GB für den Download. Danach läuft die KI offline.", "Optional. You’ll need a 64-bit Arm phone, at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB) and a one-time download of 1.2 to 2.6 GB. After that, commands work offline.")} {p.link("offline", t("Alle Voraussetzungen", "Check phone requirements"))}</p>
 </div><div class="simulation">{commands(bool(p.i))}{p.design_label()}</div>
 </div></section>
 <section class="wrap space photos" id="{t("bilder","photos")}">
