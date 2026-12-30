@@ -1,4 +1,5 @@
 Ordo 1.4.2:
+• KI-Befehle: Ordo wählt nie mehr Dateien aus, als du nennst, und fragt nach, wenn ein Ordner nicht eindeutig ist
 • Kategorien: Einmal zurückwischen führt zur Startseite, egal welcher Startordner eingestellt ist
 • Server und andere Speicher direkt in der Liste entfernen, mit Rückgängig. Auf dem Server wird nichts gelöscht
 • Neues Bild für das Tempo bei Musik und Video
