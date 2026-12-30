@@ -9,8 +9,9 @@
 # ends the viewer and the folder list is back. Left on page 3, the PDF opens there again and says so; "From the beginning"
 # goes to page 1, and left there it opens at page 1. "Dark" in the bar turns the paper black, also after opening again, and
 # a second tap turns it white; the switch is left off. A PDF with real text: a tap takes the bar away, another tap and Back bring
-# it back; a long press selects a word, Ctrl+C copies it, and pasted into the search it is found on all three pages, forward
-# and back. The broken file shows the error text and no page count.
+# it back; Back ends a selection, the search, then the full screen, and only then leaves; a long press selects a word, Ctrl+C copies it, and pasted into the search it is found on all three pages, forward
+# and back. The menu lays the pages below each other and back again, its contents lead to page 3, a link in the document leads to
+# page 2 and offers the way back, and a web link asks first and is cancelled. The broken file shows the error text and no page count.
 . "$(dirname "$0")/lib.sh" "$@"
 # A folder of its own for each run: Ordo remembers the page of a path, and a run that stopped on page 3 would start the next one there.
 DIR=/storage/emulated/0/ordo-e2e-pdf-$$
@@ -32,17 +33,22 @@ pages[0].save(f"{root}/e2e-pages.pdf", "PDF", save_all=True, append_images=pages
 # The word lies in the middle of the page, so that a finger in the middle of the screen meets it.
 objects = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Count 3 /Kids [3 0 R 5 0 R 7 0 R] >>"]
 for number in (1, 2, 3):
+    # On page 1 a link to page 2 across the lower part, and one to the web below it.
+    links = b"/Annots [<< /Type /Annot /Subtype /Link /Rect [60 200 535 300] /Dest [5 0 R /Fit] >> << /Type /Annot /Subtype /Link " \
+        b"/Rect [60 60 535 160] /A << /S /URI /URI (https://ordo.example/a) >> >>]" if number == 1 else b""
     words = b"BT /F 60 Tf 165 400 Td (wonderful) Tj ET BT /F 20 Tf 60 780 Td (Ordo page %d) Tj ET" % number
     objects += [
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents %d 0 R /Resources << /Font << /F << /Type /Font "
-        b"/Subtype /Type1 /BaseFont /Helvetica >> >> >> >>" % (2 + 2 * number),
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents %d 0 R %s /Resources << /Font << /F << /Type /Font "
+        b"/Subtype /Type1 /BaseFont /Helvetica >> >> >> >>" % (2 + 2 * number, links),
         b"<< /Length %d >>\nstream\n%s\nendstream" % (len(words), words),
     ]
+objects[0] = b"<< /Type /Catalog /Pages 2 0 R /Outlines 9 0 R >>"
+objects += [b"<< /First 10 0 R /Last 10 0 R /Count 1 >>", b"<< /Title (Third chapter) /Parent 9 0 R /Dest [7 0 R /Fit] >>"]
 pdf, table = b"%PDF-1.4\n", b"0000000000 65535 f \n"
 for i, body in enumerate(objects, 1):
     table += b"%010d 00000 n \n" % len(pdf)
     pdf += b"%d 0 obj\n%s\nendobj\n" % (i, body)
-pdf += b"xref\n0 9\n" + table + b"trailer\n<< /Size 9 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
+pdf += b"xref\n0 11\n" + table + b"trailer\n<< /Size 11 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % len(pdf)
 open(f"{root}/e2e-text.pdf", "wb").write(pdf)
 open(f"{root}/e2e-broken.pdf", "wb").write(b"%PDF-1.4\nthis is not a pdf\n")
 PY
@@ -164,6 +170,9 @@ back 1
 check_or_abort "and so does Back, without leaving" ui wait darkButton 4
 a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone; sleep 1
 a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2)) 900; sleep 1
+back 1
+check_or_abort "Back ends the selection first: still in the full screen" eval 'on viewer.pdf.PdfViewerActivity && bar_gone'
+a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2)) 900; sleep 1
 if [ "$(a shell getprop ro.build.version.sdk | tr -d '\r')" -ge 31 ]; then
     a shell input keycombination 113 31; sleep 1 # Ctrl+C
     back 1; ui wait darkButton 4 >/dev/null
@@ -184,8 +193,30 @@ check "the next one is on page 2" eval 'ui wait "2/3" 4 && ui wait "Seite 2 von 
 ui tap findPreviousButton >/dev/null; ui wait "1/3" 4 >/dev/null
 ui tap findPreviousButton >/dev/null
 check "before the first one comes the last" eval 'ui wait "3/3" 4 && ui wait "Seite 3 von 3|Page 3 of 3" 4'
-ui tap findCloseButton >/dev/null
-check "the search closes" eventually 4 eval '! ui has findEdit'
+ui wait darkButton 2 >/dev/null; [ -z "$(a shell dumpsys input_method | grep -o 'mInputShown=true')" ] || back 1 # the keyboard
+back 1
+check_or_abort "Back ends the search before it leaves" eval 'eventually 4 eval "! ui has findEdit" && on viewer.pdf.PdfViewerActivity'
+menu() { ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$1" 4 >/dev/null && ui tap "$1" >/dev/null; }
+menu "Inhalt|Contents"
+check "the contents list the chapter" ui wait "Third chapter" 4
+back 1
+menu "Fortlaufend scrollen|Scroll continuously"
+check "all pages lie below each other, still on page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
+for _ in 1 2 3 4 5 6; do a shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2)) $((H * 8 / 10)) 200; sleep 0.6; done
+check "scrolling up reaches page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
+menu "Fortlaufend scrollen|Scroll continuously"
+check "and back to one page at a time" ui wait "Seite 1 von 3|Page 1 of 3" 5
+a shell input tap $((W / 2)) $((H * 3 / 4)); eventually 4 bar_gone; sleep 1
+# The page is as large as it fits the whole screen now: from its size of 595 x 842 the links are where they were put.
+at_page() { python3 -I -c "w,h,y=$W,$H,$1; s=min(w/595,h/842); print(int(w/2), int(h/2+(421-y)*s))"; }
+a shell input tap $(at_page 250)
+check "a link leads to page 2 with a way back" ui wait "Zurück zu Seite 1|Back to page 1" 4
+ui tap "Zurück zu Seite 1|Back to page 1" >/dev/null; sleep 1
+a shell input tap $(at_page 110)
+check "a web link asks first and names where it leads" eval 'ui wait "Diesen Link öffnen?|Open this link?" 4 && ui texts | grep -q "ordo.example"'
+ui tap "Abbrechen|Cancel" >/dev/null
+check "Cancel stays in the document" on viewer.pdf.PdfViewerActivity
+back 1; ui wait darkButton 4 >/dev/null
 ui tap "Schließen|Close" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-broken.pdf >/dev/null

@@ -551,8 +551,11 @@ open class PdfPlaceTest {
             assertEquals(where, 0, (0 until line.layout.lineCount).sumOf { line.layout.getEllipsisCount(it) })
             assertTrue(where, line.layout.lineCount <= line.maxLines && line.bottom <= activity.toolbar.height)
             val button = activity.darkButton
-            assertEquals(where, scale > 1.3f, button.text.isEmpty())
-            assertEquals(where, scale > 1.3f, activity.findViewById<MaterialButton>(R.id.searchButton).text.isEmpty())
+            assertEquals(where, scale > 1.15f, button.text.isEmpty())
+            assertEquals(where, scale > 1.15f, activity.findViewById<MaterialButton>(R.id.searchButton).text.isEmpty())
+            // Then the menu has it.
+            assertEquals(where, scale <= 1.3f, activity.findViewById<View>(R.id.searchButton).isShown)
+            assertEquals(where, scale > 1.3f, activity.toolbar.menu.findItem(R.id.action_find).isVisible)
             assertEquals(where, activity.getString(R.string.pdf_viewer_dark_pages), button.contentDescription)
             assertEquals(where, "", layoutProblems(button.parent as ViewGroup).joinToString("\n"))
             assertTrue(where, minOf(button.width, button.height) >= 48 * activity.resources.displayMetrics.density)

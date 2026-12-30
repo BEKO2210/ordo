@@ -1095,6 +1095,14 @@
     <string name="pdf_viewer_find_gaps">Introuvable. Certaines pages ne peuvent pas être parcourues.</string>
     <string name="pdf_viewer_match_format">Résultat %1$d sur %2$d</string>
     <string name="pdf_viewer_toggle_bars">afficher ou masquer la barre</string>
+    <string name="pdf_viewer_continuous">Défilement continu</string>
+    <string name="pdf_viewer_outline">Sommaire</string>
+    <string name="pdf_viewer_back_to_page_format">Retour à la page %1$d</string>
+    <string name="pdf_viewer_link_title">Ouvrir ce lien ?</string>
+    <string name="pdf_viewer_link_message_format">Il mène à %1$s.\n\nAdresse complète : %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Il ouvre votre application de messagerie avec un message pour %1$s.</string>
+    <string name="pdf_viewer_password_message">Ce PDF est protégé par un mot de passe. Ordo n’enregistre pas le mot de passe.</string>
+    <string name="pdf_viewer_password_wrong">Mot de passe incorrect. Réessayez.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d résultat</item>
         <item quantity="many">%1$d de résultats</item>

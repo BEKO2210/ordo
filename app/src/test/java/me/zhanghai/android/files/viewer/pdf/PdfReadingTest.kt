@@ -33,6 +33,8 @@ import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.image.isVaultContentUri
+import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,11 +60,12 @@ open class PdfReadingTest {
     @get:Rule val temp = TemporaryFolder()
     private val controllers = mutableListOf<ActivityController<PdfViewerActivity>>()
     private val application: Application get() = RuntimeEnvironment.getApplication()
+    private val document = FakePdf()
     /** By page; null is one that cannot be read. */
     private var texts: (Int) -> String? = { "Seite ${it + 1}\nEin Haus am See\nund noch ein Haus" }
 
     @Before fun setUp() {
-        useFakePdfService(text = { texts(it) }, picture = ::picture) { 5 }
+        useFakePdfService(text = { texts(it) }, picture = ::picture, more = document) { 5 }
         useRobolectricApplication()
         NightModeHelper.initialize(application)
         for (authority in listOf(AUTHORITY, application.packageName + ".vault")) {
@@ -70,6 +73,7 @@ open class PdfReadingTest {
         }
         PdfViewerScreenTest.document = temp.newFile("Haus.pdf")
         Settings.PDF_DARK_PAGES.putValue(false)
+        Settings.PDF_CONTINUOUS.putValue(false)
     }
 
     @After fun tearDown() {
@@ -108,6 +112,8 @@ open class PdfReadingTest {
     private fun recreate() = controllers.last().recreate().let { shown() }
 
     private val PdfViewerActivity.pager: ViewPager2 get() = findViewById(R.id.viewPager)
+    private val PdfViewerActivity.flow: PdfFlow get() = findViewById(R.id.flow)
+    private val PdfViewerActivity.shownPage get() = if (flow.isShown) flow.page else pager.currentItem
     private val PdfViewerActivity.bars: View get() = findViewById(R.id.bars)
     private val PdfViewerActivity.findBar: View get() = findViewById(R.id.findBar)
     private val PdfViewerActivity.count: String get() = findViewById<TextView>(R.id.findCountText).text.toString()
@@ -125,14 +131,22 @@ open class PdfReadingTest {
 
     /** The page on the screen, once it is drawn. */
     private fun PdfViewerActivity.page(): PdfPageView {
-        fun view() = (pager.getChildAt(0) as RecyclerView).findViewHolderForAdapterPosition(pager.currentItem)?.itemView as PdfPageView?
+        fun view() = (if (flow.isShown) flow else pager.getChildAt(0) as RecyclerView)
+            .findViewHolderForAdapterPosition(shownPage)?.itemView as PdfPageView?
         waitFor("the page") { view()?.drawable != null }
         return view()!!
     }
 
     /** The middle of a character on the view. */
-    private fun PdfPageView.place(chars: String, index: Int) = fakeBox(chars, index).let { (l, t, r, b) ->
-        displayRect.run { left + (l + r) / 2 * width() to top + (t + b) / 2 * height() }
+    private fun PdfPageView.place(chars: String, index: Int) =
+        fakeBox(chars, index).let { (l, t, r, b) -> on((l + r) / 2, (t + b) / 2) }
+
+    private fun PdfPageView.on(x: Float, y: Float) = displayRect.run { left + x * width() to top + y * height() }
+
+    private fun PdfPageView.tap(at: Pair<Float, Float>) {
+        touch(MotionEvent.ACTION_DOWN, at)
+        touch(MotionEvent.ACTION_UP, at)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
     }
 
     private var downTime = 0L
@@ -226,7 +240,323 @@ open class PdfReadingTest {
         assertEquals(before.second, middle().second, 0.02f)
     }
 
+    @Test fun theEnlargedPlaceOutlivesARotationAndTheEndOfTheApp() {
+        val activity = open()
+        activity.goToPage(2)
+        activity.page().goTo(PdfPlace(1, 4f, 0.3f, 0.6f))
+        val next = recreate()
+        val page = next.page()
+        waitFor("the place") { page.scale > 1f }
+        val place = page.placeOn(1)!!
+        assertEquals(1, next.pager.currentItem)
+        assertEquals(4f, place.zoom, 0.01f)
+        assertEquals(0.3f, place.x, 0.01f)
+        assertEquals(0.6f, place.y, 0.01f)
+    }
+
+    @Test fun anEnlargedPageIsDrawnAgainAsFineAsTheScreenButOnlyWhatIsSeen() {
+        val activity = open()
+        val page = activity.page()
+        document.parts.clear()
+        page.goTo(PdfPlace(0, 8f, 0.5f, 0.5f))
+        waitFor("the part") { document.parts.any { it.width < it.fullWidth } }
+        val part = document.parts.last()
+        assertEquals(page.displayRect.width(), part.fullWidth.toFloat(), 1f)
+        assertTrue("$part", part.width <= page.width + 1 && part.height <= page.height + 1)
+        assertEquals(0.5f, part.place.centerX(), 0.01f)
+        assertEquals(0.5f, part.place.centerY(), 0.01f)
+        // Nothing is drawn again as long as nothing moves, and the whole page needs no part.
+        val drawn = document.parts.size
+        fun settle() = repeat(40) { idle(); Thread.sleep(5) }
+        page.placeChanged()
+        settle()
+        assertEquals(drawn, document.parts.size)
+        page.setScale(1f, false)
+        settle()
+        assertEquals(drawn, document.parts.size)
+    }
+
+    // All pages below each other
+
+    private fun openFlow(): PdfViewerActivity {
+        Settings.PDF_CONTINUOUS.putValue(true)
+        return open().also { it.page() }
+    }
+
+    private fun PdfViewerActivity.choose(item: Int) {
+        val menu = android.widget.PopupMenu(this, bars).menu
+        onCreateOptionsMenu(menu)
+        onPrepareOptionsMenu(menu)
+        onOptionsItemSelected(menu.findItem(item))
+        settleLayout(this)
+    }
+
+    private fun PdfViewerActivity.line() = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar).subtitle.toString()
+
+    @Test fun theMenuChangesBetweenOnePageAndAllBelowEachOtherAndThePageStays() {
+        RuntimeEnvironment.setQualifiers("de-sw800dp-w1280dp-h800dp-land-hdpi")
+        val activity = open()
+        activity.goToPage(3)
+        activity.choose(R.id.action_continuous)
+        waitFor("the pages below each other") { activity.flow.isShown && activity.flow.childCount > 0 }
+        settleLayout(activity)
+        assertFalse(activity.pager.isShown)
+        assertEquals(2, activity.flow.page)
+        assertEquals("Seite 3 von 5", activity.line())
+        assertEquals(activity.flow.width, activity.page().width)
+        assertEquals("not at its top", 0, activity.page().top)
+        saveScreenshot(activity, "pdf-lesen-fortlaufend-${Settings.DESIGN.valueCompat}")
+        activity.choose(R.id.action_continuous)
+        waitFor("one page") { activity.pager.isShown }
+        assertEquals(2, activity.pager.currentItem)
+        // The next document opens the way the last one was read.
+        activity.choose(R.id.action_continuous)
+        assertTrue(open().flow.isShown)
+    }
+
+    @Test fun thePageLineFollowsTheScrollingAndAPageCanBeAskedFor() {
+        val activity = openFlow()
+        assertEquals("Page 1 of 5", activity.line())
+        activity.flow.scrollBy(0, activity.page().height * 3 / 2)
+        settleLayout(activity)
+        assertEquals("Page 2 of 5".replace("2", "${activity.flow.page + 1}"), activity.line())
+        assertTrue(activity.flow.page in 1..2)
+        // Also the last ones, which never get to the top of a high screen.
+        controllers.removeAt(0).pause().stop().destroy()
+        RuntimeEnvironment.setQualifiers("w320dp-h1500dp")
+        val high = openFlow()
+        for (page in listOf(5, 1, 4)) {
+            high.goToPage(page)
+            settleLayout(high)
+            assertEquals("Page $page of 5", high.line())
+        }
+    }
+
+    @Test fun thePlaceBelowEachOtherOutlivesARotation() {
+        val activity = openFlow()
+        activity.flow.goTo(PdfPlace(3, 3f, 0.4f, 0.5f))
+        settleLayout(activity)
+        val next = recreate()
+        settleLayout(next)
+        val place = next.flow.place
+        assertEquals(3, place.page)
+        assertEquals(3f, place.zoom, 0.01f)
+        assertEquals(0.4f, place.x, 0.01f)
+        assertEquals(0.5f, place.y, 0.02f)
+        assertEquals((next.flow.width * 3f).toInt(), next.page().width)
+    }
+
+    @Test fun aDoubleTapEnlargesAllPagesAroundTheFinger() {
+        val activity = openFlow()
+        val before = activity.page().run { width to (100 - top) / height.toFloat() }
+        activity.flow.toggleZoom(100f, 100f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        settleLayout(activity)
+        val page = activity.page()
+        assertEquals(before.first * PDF_DOUBLE_TAP_ZOOM, page.width.toFloat(), 1f)
+        assertEquals(before.second, (100 - page.top) / page.height.toFloat(), 0.01f)
+        assertEquals(100 / before.first.toFloat(), (100 - page.left) / page.width.toFloat(), 0.01f)
+        // Sideways no further than the page.
+        activity.flow.scrollBy(100_000, 0)
+        assertEquals(activity.flow.width, page.right)
+        activity.flow.scrollBy(-100_000, 0)
+        assertEquals(0, page.left)
+    }
+
+    @Test fun belowEachOtherTextIsSelectedFoundAndTheSelectionRollsOn() {
+        val activity = openFlow()
+        val chars = texts(0)!!
+        activity.flow.goTo(PdfPlace(0, 6f, 0.2f, 0.1f))
+        settleLayout(activity)
+        val page = activity.page()
+        val seat = page.place(chars, 1)
+        page.longPress(seat)
+        val before = page.top
+        // At the lower edge of the screen the page comes up under the finger.
+        page.touch(MotionEvent.ACTION_MOVE, seat.first to activity.flow.height - page.top - 5f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20))
+        assertTrue("${page.top} is not above $before", page.top < before)
+        // However long it is held there, it does not leave the page.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertEquals(activity.flow.height, page.bottom, 12)
+        page.touch(MotionEvent.ACTION_UP, seat)
+        assertTrue(page.selectedRange!!.second > 5)
+        activity.search("seite 4")
+        settleLayout(activity)
+        assertEquals("1/1" to 3, activity.count to activity.flow.page)
+    }
+
+    private fun assertEquals(wanted: Int, found: Int, within: Int) = assertEquals(wanted.toFloat(), found.toFloat(), within.toFloat())
+
+    // Links and contents
+
+    private fun box(l: Float, t: Float, r: Float, b: Float) = listOf(l, t, r, b).map { (it * 65535).toInt() }
+
+    @Test fun aLinkLeadsToAPageAndBackAndTheBarStays() {
+        document.links = mapOf(0 to listOf(box(0.1f, 0.5f, 0.6f, 0.52f) + listOf(4, 0)))
+        for (isFlow in listOf(false, true)) {
+            Settings.PDF_CONTINUOUS.putValue(isFlow)
+            val activity = open()
+            val page = activity.page()
+            page.tap(page.on(0.3f, 0.51f))
+            assertEquals(3, activity.shownPage)
+            assertTrue(activity.bars.isShown)
+            activity.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
+            settleLayout(activity)
+            assertEquals(0, activity.shownPage)
+            val again = activity.page()
+            again.tap(again.on(0.3f, 0.8f))
+            assertFalse("beside the link", activity.bars.isShown)
+        }
+    }
+
+    @Test fun anAddressIsShownBeforeAnythingLeaves() {
+        val address = "https://good.example@evil.example/a"
+        document.links = mapOf(0 to listOf(box(0.1f, 0.5f, 0.6f, 0.52f) + listOf(0, address.length, address)))
+        val activity = open()
+        val page = activity.page()
+        page.tap(page.on(0.3f, 0.51f))
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(message, "leads to \u2066evil.example\u2069" in message && address in message)
+        assertEquals(null, shadowOf(activity).nextStartedActivity)
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        idle()
+        val started = shadowOf(activity).nextStartedActivity
+        assertEquals(Intent.ACTION_VIEW to address, started.action to started.dataString)
+        assertTrue(Intent.CATEGORY_BROWSABLE in started.categories)
+    }
+
+    @Test fun theContentsShowWhereOneIsAndGoThere() {
+        document.outline = listOf(listOf(0, 1, 5, "Erste"), listOf(1, 3, 6, "Zweite"), listOf(0, 0, 4, "Ohne"), listOf(0, 5, 6, "Dritte"))
+        val activity = open()
+        waitFor("the contents") { activity.outline != null }
+        activity.goToPage(4)
+        assertEquals(1, activity.headingNow(activity.outline!!))
+        activity.choose(R.id.action_outline)
+        val list = (org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog).listView
+        assertEquals(listOf(true, true, false, true), (0..3).map(list.adapter::isEnabled))
+        list.performItemClick(list.adapter.getView(3, null, list), 3, 3L)
+        idle()
+        assertEquals(4, activity.pager.currentItem)
+    }
+
+    /** A dialog that is added to the viewer has to be opened here too, or the list of them does not fit any more. */
+    @Test fun everyDialogOfAVaultPdfStaysOutOfScreenshots() {
+        val opened = mapOf<String, (PdfViewerActivity) -> Unit>(
+            "GoToPageDialogFragment" to { it.findViewById<View>(R.id.toolbar).performClick() },
+            "PdfOutlineDialogFragment" to { it.choose(R.id.action_outline) },
+            "PdfLinkDialogFragment" to { activity -> activity.page().run { tap(on(0.3f, 0.51f)) } },
+            "PdfPasswordDialogFragment" to { PdfPasswordDialogFragment.show(false, it) }
+        )
+        val sources = java.io.File("src/main/java/me/zhanghai/android/files/viewer/pdf").listFiles()!!.map { it.readText() }
+        val declared = sources.flatMap { source -> Regex("class (\\w+)[^{]*DialogFragment\\(\\)").findAll(source).map { it.groupValues[1] } }
+        assertEquals(declared.toSet(), opened.keys)
+        // One that is no fragment is not seen by PdfDialogSecrecy.
+        val loose = sources.sumOf { Regex("AlertDialogBuilder\\(").findAll(it).count() }
+        assertEquals("a dialog outside of onCreateDialog", sources.sumOf { Regex("fun onCreateDialog\\(").findAll(it).count() }, loose)
+
+        io.mockk.mockkStatic(::shouldSecureViewer)
+        // As in a release build.
+        io.mockk.every { shouldSecureViewer(any(), any(), any()) } answers {
+            secondArg<Iterable<String?>>().any { uri -> isVaultContentUri(uri, thirdArg()) }
+        }
+        try {
+            document.outline = (0..11).map { val title = "Kapitel $it mit einem Namen".repeat(1 + it % 3); listOf(it % 4, if (it == 5) 0 else 1 + it % 5, title.length, title) }
+            RuntimeEnvironment.setQualifiers("de-w360dp-h740dp-xhdpi")
+            val address = "https://ordo.example"
+            document.links = mapOf(0 to listOf(box(0.1f, 0.5f, 0.6f, 0.52f) + listOf(0, address.length, address)))
+            for (vault in listOf(true, false)) for ((name, show) in opened) {
+                val activity = open(vault)
+                waitFor("the contents") { activity.outline != null }
+                val before = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+                show(activity)
+                waitFor(name) { org.robolectric.shadows.ShadowDialog.getLatestDialog() !== before }
+                for (window in listOf(activity.window, org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!)) {
+                    val isSecure = window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0
+                    assertEquals("$name, vault $vault", vault, isSecure)
+                }
+                if (!vault) saveScreenshot(activity, "pdf-lesen-$name-${Settings.DESIGN.valueCompat}", org.robolectric.shadows.ShadowDialog.getLatestDialog().window)
+            }
+        } finally {
+            io.mockk.unmockkStatic(::shouldSecureViewer)
+        }
+    }
+
+    @Test fun thePasswordIsSecretForEveryDocumentAndNobodyFillsItIn() {
+        val activity = open()
+        PdfPasswordDialogFragment.show(false, activity)
+        idle()
+        val fragment = activity.supportFragmentManager.fragments.single { it is PdfPasswordDialogFragment }
+        assertTrue(PdfDialogSecrecy.isSecret(fragment, activity.window, isDebug = false))
+        assertFalse(PdfDialogSecrecy.isSecret(GoToPageDialogFragment(), activity.window, isDebug = false))
+        val edit = passwordDialog.findViewById<EditText>(R.id.passwordEdit)!!
+        assertEquals(View.AUTOFILL_TYPE_NONE, edit.autofillType)
+        assertFalse(edit.isSaveEnabled)
+        assertEquals(android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD, edit.inputType)
+        assertTrue(edit.imeOptions and android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0)
+    }
+
+    // A password
+
+    private val passwordDialog get() = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+
+    private fun enter(text: String) {
+        val dialog = passwordDialog
+        dialog.findViewById<EditText>(R.id.passwordEdit)!!.setText(text)
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        idle()
+    }
+
+    @Test fun aLockedDocumentAsksUntilThePasswordFitsAndKeepsItToItself() {
+        document.password = "geheim"
+        val controller = Robolectric.buildActivity(PdfViewerActivity::class.java, Intent(application, PdfViewerActivity::class.java)
+            .setData(Uri.parse("content://$AUTHORITY/Haus.pdf")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)).setup()
+        controllers += controller
+        fun field() = passwordDialog.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.passwordLayout)!!
+        waitFor("the question") { org.robolectric.shadows.ShadowDialog.getLatestDialog()?.isShowing == true }
+        assertEquals(null, field().error)
+        val first = passwordDialog
+        enter("falsch")
+        waitFor("the next question") { passwordDialog !== first && passwordDialog.isShowing }
+        assertEquals(controller.get().getString(R.string.pdf_viewer_password_wrong), field().error)
+        enter("geheim")
+        shown()
+        // A rotation does not ask again, and what Android keeps does not know it.
+        val state = android.os.Bundle().also { controller.saveInstanceState(it) }
+        val parcel = android.os.Parcel.obtain().apply { writeBundle(state) }
+        val bytes = parcel.marshall()
+        for (charset in listOf(Charsets.UTF_8, Charsets.UTF_16LE)) assertFalse("geheim" in String(bytes, charset))
+        recreate()
+        assertFalse(passwordDialog.isShowing)
+        val stored = java.io.File(application.applicationInfo.dataDir).walk().filter { it.isFile }.filter { "geheim" in it.readText() }
+        assertEquals(emptyList<java.io.File>(), stored.toList())
+    }
+
+    @Test fun withoutThePasswordTheScreenCloses() {
+        document.password = "geheim"
+        val controller = Robolectric.buildActivity(PdfViewerActivity::class.java, Intent(application, PdfViewerActivity::class.java)
+            .setData(Uri.parse("content://$AUTHORITY/Haus.pdf")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)).setup()
+        controllers += controller
+        waitFor("the question") { org.robolectric.shadows.ShadowDialog.getLatestDialog()?.isShowing == true }
+        passwordDialog.cancel()
+        idle()
+        assertTrue(controller.get().isFinishing)
+    }
+
     // Text
+
+    @Test fun theSelectionOutlivesARotation() {
+        val activity = open()
+        val page = activity.page()
+        val chars = texts(0)!!
+        page.longPress(page.place(chars, chars.indexOf("Haus")))
+        page.touch(MotionEvent.ACTION_UP, page.place(chars, chars.indexOf("Haus")))
+        val range = page.selectedRange
+        val next = recreate().page()
+        waitFor("the selection") { next.hasSelection }
+        assertEquals(range, next.selectedRange)
+    }
 
     @Test fun aLongPressTakesAWordAndMovingOnTakesMore() {
         val activity = open()

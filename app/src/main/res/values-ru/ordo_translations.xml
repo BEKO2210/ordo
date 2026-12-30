@@ -1095,6 +1095,14 @@
     <string name="pdf_viewer_find_gaps">Не найдено. На некоторых страницах поиск невозможен.</string>
     <string name="pdf_viewer_match_format">Совпадение %1$d из %2$d</string>
     <string name="pdf_viewer_toggle_bars">показать или скрыть панель</string>
+    <string name="pdf_viewer_continuous">Непрерывная прокрутка</string>
+    <string name="pdf_viewer_outline">Содержание</string>
+    <string name="pdf_viewer_back_to_page_format">Назад на страницу %1$d</string>
+    <string name="pdf_viewer_link_title">Открыть эту ссылку?</string>
+    <string name="pdf_viewer_link_message_format">Она ведёт на %1$s.\n\nПолный адрес: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Она откроет почтовое приложение с письмом для %1$s.</string>
+    <string name="pdf_viewer_password_message">Этот PDF защищён паролем. Ordo не сохраняет пароль.</string>
+    <string name="pdf_viewer_password_wrong">Неверный пароль. Повторите попытку.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d совпадение</item>
         <item quantity="few">%1$d совпадения</item>

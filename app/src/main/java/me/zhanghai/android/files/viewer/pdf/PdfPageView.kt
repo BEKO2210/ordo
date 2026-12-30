@@ -3,15 +3,18 @@ package me.zhanghai.android.files.viewer.pdf
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.view.ActionMode
+import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.Menu
 import android.view.MenuItem
@@ -29,9 +32,20 @@ import me.zhanghai.android.files.util.getDrawableByAttr
 
 /** A page: its picture, and over it what is selected and what the search has found. */
 @SuppressLint("ViewConstructor")
-internal class PdfPageView(context: Context, private val host: Host) : PhotoView(context) {
+internal class PdfPageView(
+    context: Context,
+    private val host: Host,
+    /** The page is as large as this view and moves with the [PdfFlow] it lies in; else it moves within the view. */
+    private val isInFlow: Boolean
+) : PhotoView(context) {
     interface Host {
         fun onPageTap()
+
+        /** Whether a link at this place of the page was followed. */
+        fun followLink(view: PdfPageView, x: Float, y: Float): Boolean
+
+        /** Draws the part and hands it to [showPart], unless another one is asked for before. */
+        fun askForPart(view: PdfPageView, part: PdfPart)
 
         /** Reads the page's text and hands it over if [view] still shows that page; says so when there is none. */
         fun askForText(view: PdfPageView, use: (PdfText) -> Unit)
@@ -63,10 +77,17 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     private var current: PdfHit? = null
     private val finger = PointF()
     private var isFingerDown = false
+    private var isRolling = false
+    /** Over the picture of the whole page the part that is seen, as fine as the screen. */
+    private var part: Pair<PdfPart, Bitmap>? = null
+    /** Also one that is still being drawn, or could not be. */
+    private var askedPart: PdfPart? = null
+    private val partRequest = Runnable { askForPart() }
 
     private val selectionPaint = Paint().apply {
         color = ColorUtils.setAlphaComponent(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary), 0x60)
     }
+    private val partPaint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val foundPaint = Paint().apply { color = 0x70FFD500 }
     private val currentPaint = Paint().apply { color = 0xA0FF7A00.toInt() }
     private val startHandle by lazy { context.getDrawableByAttr(android.R.attr.textSelectHandleLeft) }
@@ -75,20 +96,85 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     val hasSelection get() = selection != null
 
     init {
-        maximumScale = 6f
         isClickable = true
         isFocusable = true
-        setOnViewTapListener { _, _, _ -> performClick() }
-        setOnLongClickListener {
-            selectWordAt(finger.x, finger.y)
-            true
+        val taps = object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(event: MotionEvent) = true
+
+            override fun onSingleTapConfirmed(event: MotionEvent): Boolean {
+                val shown = shown
+                if (selection != null || shown == null || !host.followLink(this@PdfPageView, shown.x(event.x), shown.y(event.y))) performClick()
+                return true
+            }
+
+            override fun onDoubleTap(event: MotionEvent): Boolean {
+                if (isInFlow) flow?.toggleZoom(left + event.x, top + event.y)
+                else setScale(if (scale > 1.05f) 1f else PDF_DOUBLE_TAP_ZOOM, event.x, event.y, true)
+                return true
+            }
+
+            override fun onLongPress(event: MotionEvent) = selectWordAt(event.x, event.y)
+        }
+        if (isInFlow) {
+            scaleType = ScaleType.FIT_XY
+            // Without the picture view's own moving and enlarging.
+            val detector = GestureDetector(context, taps)
+            @SuppressLint("ClickableViewAccessibility")
+            setOnTouchListener { _, event -> detector.onTouchEvent(event) }
+        } else {
+            maximumScale = PDF_MAX_ZOOM
+            setOnDoubleTapListener(taps)
+            setOnLongClickListener {
+                selectWordAt(finger.x, finger.y)
+                true
+            }
         }
         // TalkBack has no place on the page to press: it takes the whole text.
         ViewCompat.addAccessibilityAction(this, context.getString(R.string.select_all)) { _, _ ->
             selectAll()
             true
         }
-        setOnMatrixChangeListener { mode?.invalidateContentRect() }
+        setOnMatrixChangeListener { placeChanged() }
+    }
+
+    private val flow get() = parent as? PdfFlow
+
+    /** Where the page is in this view. */
+    private val shown: RectF?
+        get() = if (isInFlow) RectF(0f, 0f, width.toFloat(), height.toFloat()).takeIf { drawable != null && !it.isEmpty } else displayRect
+
+    /** The page was moved or enlarged. */
+    fun placeChanged() {
+        mode?.invalidateContentRect()
+        // Only once it stands still.
+        removeCallbacks(partRequest)
+        postDelayed(partRequest, PART_DELAY_MS)
+    }
+
+    private fun askForPart() {
+        val shown = shown ?: return
+        val picture = (drawable as? BitmapDrawable)?.bitmap ?: return
+        if (shown.width() <= picture.width * 1.1f) {
+            if (part != null) invalidate()
+            part = null
+            askedPart = null
+            return
+        }
+        val seen = Rect()
+        if (!getLocalVisibleRect(seen)) return
+        val wanted = PdfPart.of(
+            RectF(shown.x(seen.left.toFloat()), shown.y(seen.top.toFloat()), shown.x(seen.right.toFloat()), shown.y(seen.bottom.toFloat())),
+            shown.width(), shown.height()
+        ) ?: return
+        if (wanted == askedPart) return
+        askedPart = wanted
+        host.askForPart(this, wanted)
+    }
+
+    fun showPart(part: PdfPart, picture: Bitmap) {
+        if (drawable == null) return
+        this.part = part to picture
+        invalidate()
     }
 
     /** Also what TalkBack and a keyboard do; the view has no listener of its own. */
@@ -102,6 +188,17 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
         firstWord = null
         select(it, 0, it.chars.length)
         showMode()
+    }
+
+    /** What is selected, to have it again after a rotation. */
+    val selectedRange get() = selection?.run { start to end }
+
+    fun select(start: Int, end: Int) = host.askForText(this) { text ->
+        val last = end.coerceAtMost(text.chars.length)
+        if (start in 0 until last) {
+            select(text, start, last)
+            showMode()
+        }
     }
 
     fun copySelection(): Boolean {
@@ -129,8 +226,7 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
 
     /** Moves an enlarged page so that this part of it can be seen. */
     fun reveal(place: RectF) {
-        val shown = displayRect ?: return
-        val target = shown.at(place)
+        val target = shown?.at(place) ?: return
         if (scale <= 1f || RectF(0f, 0f, width.toFloat(), height.toFloat()).contains(target)) return
         moveBy(width / 2f - target.centerX(), height / 2f - target.centerY())
     }
@@ -141,16 +237,19 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
         setSuppMatrix(matrix)
     }
 
+    /** Outside of a [PdfFlow]; the page is the caller's to know. */
+    fun placeOn(page: Int): PdfPlace? = shown?.let { PdfPlace(page, scale, it.x(width / 2f), it.y(height / 2f)) }
+
+    fun goTo(place: PdfPlace) {
+        setScale(place.zoom.coerceIn(minimumScale, maximumScale), false)
+        shown?.let { moveBy(width / 2f - it.left - place.x * it.width(), height / 2f - it.top - place.y * it.height()) }
+    }
+
     /** The picture view starts over with each new size; the bar comes and goes, and an enlarged page stays where it is. */
     override fun layout(l: Int, t: Int, r: Int, b: Int) {
-        val shown = displayRect.takeIf { scale > 1f && width > 0 && (r - l != width || b - t != height) }
-        val zoom = scale
-        val x = shown?.run { (this@PdfPageView.width / 2f - left) / width() }
-        val y = shown?.run { (this@PdfPageView.height / 2f - top) / height() }
+        val place = if (!isInFlow && scale > 1f && width > 0 && (r - l != width || b - t != height)) placeOn(0) else null
         super.layout(l, t, r, b)
-        if (x == null || y == null) return
-        setScale(zoom.coerceIn(minimumScale, maximumScale), false)
-        displayRect?.let { moveBy(width / 2f - it.left - x * it.width(), height / 2f - it.top - y * it.height()) }
+        place?.let(::goTo)
     }
 
     private fun RectF.at(place: RectF) = RectF(
@@ -162,7 +261,7 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     private fun RectF.aspect() = height() / width()
 
     private fun selectWordAt(x: Float, y: Float) = host.askForText(this) { text ->
-        val shown = displayRect ?: return@askForText
+        val shown = shown ?: return@askForText
         val index = text.at(shown.x(x), shown.y(y), shown.aspect())
         // Far from any text a long press means nothing.
         val near = index >= 0 && shown.at(text.box(index)).apply { inset(-dp(24), -dp(24)) }.contains(x, y)
@@ -196,7 +295,7 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
     /** The outer edge of the first or last selected character, from the top to the bottom of its row. */
     private fun edge(isStart: Boolean): RectF? {
         val selected = selection ?: return null
-        val shown = displayRect ?: return null
+        val shown = shown ?: return null
         val row = selected.rows.run { if (isStart) firstOrNull() else lastOrNull() } ?: return null
         val isLeft = isStart != isRightToLeft(selected, isStart)
         // The row of a line that runs both ways ends where it is seen to end.
@@ -240,8 +339,9 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
                 }
             }
             MotionEvent.ACTION_MOVE -> if (drag != null || firstWord != null) {
-                drag?.let { moveHandle(it, event.x + it.grab.x, event.y + it.grab.y) }
-                    ?: extendTo(event.x, event.y)
+                finger.set(event.x, event.y)
+                follow()
+                if (!isRolling) roll()
                 return true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -264,9 +364,47 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
         return super.dispatchTouchEvent(event)
     }
 
+    /** The selection goes to where the finger is. */
+    private fun follow() {
+        drag?.let { moveHandle(it, finger.x + it.grab.x, finger.y + it.grab.y) } ?: extendTo(finger.x, finger.y)
+    }
+
+    /** With the finger at the edge of the screen the page moves on under it. */
+    private fun roll() {
+        isRolling = false
+        if (drag == null && firstWord == null) return
+        val flow = flow.takeIf { isInFlow }
+        val frame: View = flow ?: this
+        val edge = dp(40)
+        fun step(at: Float, size: Int) = when {
+            at < edge -> -dp(6)
+            at > size - edge -> dp(6)
+            else -> 0f
+        }
+        val offsetX = if (flow != null) left else 0
+        val offsetY = if (flow != null) top else 0
+        val before = shown?.let { RectF(it).apply { offset(offsetX.toFloat(), offsetY.toFloat()) } } ?: return
+        // Only as far as there is more of this page: the selection does not go into the next one.
+        val x = step(offsetX + finger.x, frame.width).takeIf { if (it < 0) before.left < 0 else before.right > frame.width } ?: 0f
+        val y = step(offsetY + finger.y, frame.height).takeIf { if (it < 0) before.top < 0 else before.bottom > frame.height } ?: 0f
+        if (x == 0f && y == 0f) return
+        if (flow != null) {
+            flow.scrollBy(x.roundToInt(), y.roundToInt())
+            // The finger stays on the screen, the view moves away under it.
+            finger.offset((offsetX - left).toFloat(), (offsetY - top).toFloat())
+        } else {
+            moveBy(-x, -y)
+        }
+        val after = shown?.let { RectF(it).apply { if (flow != null) offset(left.toFloat(), top.toFloat()) } }
+        if (after == before) return
+        follow()
+        isRolling = true
+        postOnAnimation(::roll)
+    }
+
     private fun moveHandle(held: Drag, x: Float, y: Float) {
         val selected = selection ?: return
-        val shown = displayRect ?: return
+        val shown = shown ?: return
         val place = selected.text.boundary(shown.x(x), shown.y(y), shown.aspect())
         val other = if (held.isStart) selected.end else selected.start
         // Something stays selected.
@@ -278,7 +416,7 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
 
     private fun extendTo(x: Float, y: Float) {
         val selected = selection ?: return
-        val shown = displayRect ?: return
+        val shown = shown ?: return
         val first = firstWord ?: return
         val index = selected.text.at(shown.x(x), shown.y(y), shown.aspect())
         if (index < 0) return
@@ -320,7 +458,7 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
             }
 
             override fun onGetContentRect(mode: ActionMode, view: View, outRect: Rect) {
-                val shown = displayRect
+                val shown = shown
                 val area = selection?.rows?.takeIf { it.isNotEmpty() && shown != null }
                     ?.let { rows -> RectF(rows[0]).apply { rows.forEach(::union) } }?.let { shown!!.at(it) } ?: RectF()
                 area.bottom += endHandle.intrinsicHeight
@@ -333,18 +471,27 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
 
     override fun setImageDrawable(drawable: Drawable?) {
         // Another page comes into this view.
-        if (drawable == null && selection != null) clearSelection()
+        if (drawable == null) {
+            if (selection != null) clearSelection()
+            part = null
+            askedPart = null
+        }
         super.setImageDrawable(drawable)
     }
 
     override fun onDetachedFromWindow() {
         if (selection != null) clearSelection()
+        removeCallbacks(partRequest)
         super.onDetachedFromWindow()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val shown = displayRect ?: return
+        val shown = shown ?: return
+        part?.let { (part, picture) ->
+            partPaint.colorFilter = colorFilter
+            canvas.drawBitmap(picture, null, shown.at(part.place), partPaint)
+        }
         for (hit in found) {
             val paint = if (hit === current) currentPaint else foundPaint
             for (row in hit.rows) canvas.drawRect(shown.at(row), paint)
@@ -355,5 +502,9 @@ internal class PdfPageView(context: Context, private val host: Host) : PhotoView
             drawable.bounds = bounds
             drawable.draw(canvas)
         }
+    }
+
+    private companion object {
+        const val PART_DELAY_MS = 120L
     }
 }

@@ -1271,6 +1271,14 @@
     <string name="pdf_viewer_find_gaps">Not found. Some pages can’t be searched.</string>
     <string name="pdf_viewer_match_format">Match %1$d of %2$d</string>
     <string name="pdf_viewer_toggle_bars">show or hide the bar</string>
+    <string name="pdf_viewer_continuous">Scroll continuously</string>
+    <string name="pdf_viewer_outline">Contents</string>
+    <string name="pdf_viewer_back_to_page_format">Back to page %1$d</string>
+    <string name="pdf_viewer_link_title">Open this link?</string>
+    <string name="pdf_viewer_link_message_format">It leads to %1$s.\n\nFull address: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">It opens your email app with a message to %1$s.</string>
+    <string name="pdf_viewer_password_message">This PDF is password-protected. Ordo does not save the password.</string>
+    <string name="pdf_viewer_password_wrong">Wrong password. Try again.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d match</item>
         <item quantity="other">%1$d matches</item>

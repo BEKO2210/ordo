@@ -13,6 +13,7 @@ import android.content.res.ColorStateList
 import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -30,6 +31,7 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.viewModels
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.os.BundleCompat
@@ -41,6 +43,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -97,7 +100,7 @@ import me.zhanghai.android.files.viewer.image.vaultViewerTimeoutMillis
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
 // Built-in PDF viewer; PDFium draws in a process of its own (PdfService): swipe between pages, pinch to zoom.
-class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener {
+class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener, PdfPasswordDialogFragment.Listener {
     private lateinit var binding: PdfViewerActivityBinding
 
     private var pages: PdfPages? = null
@@ -128,6 +131,21 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private var search: PdfSearch? = null
 
+    /** The password of this document; a rotation keeps it, nothing writes it down. */
+    private val password by viewModels<PasswordModel>()
+
+    private var hasOutline = false
+
+    /** With the largest fonts the page line on a phone needs the room of the button. */
+    private val isSearchInMenu get() = resources.configuration.run { fontScale > 1.3f && screenWidthDp < 600 }
+
+    /** Where the pages go once they are there. */
+    private var pendingPlace: PdfPlace? = null
+    private var pendingSelection: PdfSelection? = null
+
+    private val isInFlow get() = binding.flowFrame.isVisible
+    private val pageNow get() = if (isInFlow) binding.flow.page else binding.viewPager.currentItem
+
     /** Back ends the selection, then the search, then the full screen, then leaves. */
     private val selectionBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = pageViews.forEach { it.clearSelection() }
@@ -142,6 +160,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Before the dialogs of a rotation come back.
+        supportFragmentManager.registerFragmentLifecycleCallbacks(PdfDialogSecrecy(), false)
         super.onCreate(savedInstanceState)
         // Picked in Android's list for a file Ordo handed over itself: it opens the trusted way instead (#497).
         if (savedInstanceState == null && OpenWith.takeBack(this)) return
@@ -188,7 +208,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             val navigation = windowInsets.getInsets(
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             )
-            binding.viewPager.updatePadding(
+            for (frame in listOf(binding.viewPager, binding.flowFrame)) frame.updatePadding(
                 left = navigation.left, top = if (binding.bars.isVisible) 0 else bars.top, right = navigation.right,
                 bottom = navigation.bottom
             )
@@ -207,33 +227,52 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         WindowCompat.getInsetsController(window, binding.root).systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (savedInstanceState?.getBoolean(STATE_FULLSCREEN) == true) setFullscreen(true)
+        pendingPlace = savedInstanceState?.let { BundleCompat.getParcelable(it, STATE_PLACE, PdfPlace::class.java) }
+        pendingSelection = savedInstanceState?.let { BundleCompat.getParcelable(it, STATE_SELECTION, PdfSelection::class.java) }
+        binding.flow.onPage = { page -> pages?.let { showPageLine(page, it.count) } }
+        load(savedInstanceState)
+    }
+
+    private fun load(savedInstanceState: Bundle?) {
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
                 val uri = intent.data?.takeIf { isOwnStart || isAllowedExternalUri(it) }
                     ?: throw IllegalArgumentException("Missing or refused PDF URI")
-                val result = withContext(Dispatchers.IO) { openPdf(uri).also { opened = it } }
+                val isContinuous = Settings.PDF_CONTINUOUS.valueCompat
+                val result = withContext(Dispatchers.IO) {
+                    openPdf(uri).also {
+                        opened = it
+                        if (isContinuous) it.pages.shapes
+                    }
+                }
                 // Once: after a rotation the pager itself knows its page.
                 val leftAt = rememberedPath?.takeIf { !pagesShown }
                     ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
                 binding.toolbar.title = result.title
                 pages = result.pages
                 pagesShown = true
-                binding.viewPager.adapter = PageAdapter(result.pages)
-                binding.darkButton.isVisible = true
-                binding.searchButton.isVisible = true
-                setUpSearch(result.pages, savedInstanceState)
                 binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                    override fun onPageSelected(position: Int) = showPageLine(position, result.pages.count)
+                    override fun onPageSelected(position: Int) {
+                        if (!isInFlow) showPageLine(position, result.pages.count)
+                    }
                 })
+                showPages(isContinuous, pendingPlace)
+                binding.darkButton.isVisible = true
+                binding.searchButton.isVisible = !isSearchInMenu
+                setUpSearch(result.pages, savedInstanceState)
                 if (result.pages.count > 1) offerGoToPage(result.pages.count)
                 // A document that has become shorter starts at its first page.
                 if (leftAt != null && leftAt in 1 until result.pages.count) continueAt(leftAt)
                 opened = null
+                hasOutline = withContext(Dispatchers.IO) { result.pages.outline }.isNotEmpty()
+                invalidateOptionsMenu()
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: PdfPasswordNeeded) {
+                PdfPasswordDialogFragment.show(isWrong = password.text != null, this@PdfViewerActivity)
             } catch (e: Exception) {
-                // Covers missing data, unreadable files, encrypted and broken PDFs.
+                // Covers missing data, unreadable files and broken PDFs.
                 e.printStackTrace()
                 binding.viewPager.isVisible = false
                 setFullscreen(false)
@@ -249,6 +288,50 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             } finally {
                 opened?.pages?.let { closeInBackground(it) }
             }
+        }
+    }
+
+    override fun onPassword(text: String) {
+        password.text = text
+        load(null)
+    }
+
+    /** One page at a time or all below each other, at [place]. */
+    private fun showPages(isContinuous: Boolean, place: PdfPlace?) {
+        val pages = pages ?: return
+        val at = place?.takeIf { it.page < pages.count }
+        binding.viewPager.adapter = null
+        binding.flow.adapter = null
+        binding.viewPager.isVisible = !isContinuous
+        binding.flowFrame.isVisible = isContinuous
+        if (isContinuous) {
+            pendingPlace = null
+            binding.flow.shapes = pages.shapes
+            binding.flow.adapter = PageAdapter(pages, isInFlow = true)
+            at?.let(binding.flow::goTo)
+        } else {
+            pendingPlace = at
+            binding.viewPager.adapter = PageAdapter(pages, isInFlow = false)
+            at?.let { binding.viewPager.setCurrentItem(it.page, false) }
+        }
+    }
+
+    private fun placeNow(): PdfPlace? = when {
+        pages == null -> pendingPlace
+        isInFlow -> binding.flow.place
+        else -> pendingPlace?.takeIf { it.page == pageNow } ?: shownPage?.placeOn(pageNow) ?: PdfPlace(pageNow, 1f, 0.5f, 0.5f)
+    }
+
+    private fun setContinuous(on: Boolean) {
+        Settings.PDF_CONTINUOUS.putValue(on)
+        val pages = pages ?: return
+        val place = placeNow()
+        lifecycleScope.launch {
+            if (on) withContext(Dispatchers.IO) { pages.shapes }
+            showPages(on, place)
+            // The whole page was there: as wide as the screen it begins at its top.
+            if (on && place != null && place.zoom <= 1f) goToPage(place.page + 1)
+            showPageLine(place?.page ?: 0, pages.count)
         }
     }
 
@@ -278,8 +361,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     /** Before the document is there, so that the screen does not start light. */
     private fun setUpDarkPages() {
         val button = binding.darkButton
-        // With a large font the page line needs the room of the labels.
-        if (resources.configuration.fontScale > 1.3f) for (bare in listOf(binding.searchButton, button)) {
+        // With a large font the page line needs the room of the labels, on a phone sooner.
+        if (resources.configuration.run { fontScale > if (screenWidthDp < 600) 1.15f else 1.3f }) for (bare in listOf(binding.searchButton, button)) {
             bare.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             IconLabelButton(bare).showLabel(false)
         }
@@ -290,13 +373,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             ViewCompat.setStateDescription(
                 button, getString(if (dark) R.string.audio_sound_on else R.string.audio_sound_off)
             )
-            binding.viewPager.setBackgroundColor(
-                when {
-                    dark -> ContextCompat.getColor(this, R.color.pdf_viewer_background_dark)
-                    Settings.isNewDesign -> getColorByAttr(android.R.attr.colorBackground)
-                    else -> ContextCompat.getColor(this, R.color.pdf_viewer_background)
-                }
-            )
+            val ground = when {
+                dark -> ContextCompat.getColor(this, R.color.pdf_viewer_background_dark)
+                Settings.isNewDesign -> getColorByAttr(android.R.attr.colorBackground)
+                else -> ContextCompat.getColor(this, R.color.pdf_viewer_background)
+            }
+            binding.viewPager.setBackgroundColor(ground)
+            binding.flowFrame.setBackgroundColor(ground)
             // The page itself stays as it was drawn; only the way to the screen turns light into dark, pictures too.
             pageFilter = if (dark) ColorMatrixColorFilter(DARK_PAGES) else null
             pageViews.forEach { it.colorFilter = pageFilter }
@@ -310,7 +393,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     /** The page line is a thin line of text, so the whole bar beside the close button takes the tap. */
     private fun offerGoToPage(count: Int) {
         // The bar makes its line of text only with the first text.
-        showPageLine(binding.viewPager.currentItem, count)
+        showPageLine(pageNow, count)
         val line = binding.toolbar.children.last { it is TextView } as TextView
         // A long one wraps with a large font: "120 of…" would hide how many pages there are.
         line.isSingleLine = false
@@ -324,7 +407,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         // FOCUSABLE_AUTO for clickable views is API 26+; on 24–25 the bar must be focusable for D-pad/keyboard.
         binding.toolbar.isFocusable = true
         binding.toolbar.setOnClickListener {
-            GoToPageDialogFragment.show(binding.viewPager.currentItem + 1, count, this)
+            GoToPageDialogFragment.show(pageNow + 1, count, this)
         }
         ViewCompat.replaceAccessibilityAction(
             binding.toolbar, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
@@ -349,7 +432,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private fun setUpSearch(pages: PdfPages, state: Bundle?) {
         val search = PdfSearch(
-            binding.findBar, lifecycleScope, pages, { binding.viewPager.currentItem }, ::showFound, { searchBack.isEnabled = it }
+            binding.findBar, lifecycleScope, pages, { pageNow }, ::showFound, { searchBack.isEnabled = it }
         )
         this.search = search
         state?.let { BundleCompat.getParcelable(it, STATE_SEARCH, PdfSearch.State::class.java) }?.let(search::restore)
@@ -357,10 +440,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     /** Marks what is found on the pages that are there, and goes to [hit]. */
     private fun showFound(hit: PdfHit?) {
-        if (hit != null && hit.page != binding.viewPager.currentItem) goToPage(hit.page + 1)
+        if (hit != null) {
+            if (isInFlow) hit.rows.firstOrNull()?.let { binding.flow.reveal(hit.page, it) }
+            else if (hit.page != pageNow) goToPage(hit.page + 1)
+        }
         for (view in pageViews) {
             showFound(view)
-            if (hit != null && view.tag == hit.page) hit.rows.firstOrNull()?.let(view::reveal)
+            if (hit != null && !isInFlow && view.tag == hit.page) hit.rows.firstOrNull()?.let(view::reveal)
         }
     }
 
@@ -370,14 +456,20 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         view.showFound(search.hitsOn(page), search.current)
     }
 
-    private val shownPage get() = pageViews.find { it.tag == binding.viewPager.currentItem }
+    private val shownPage get() = pageViews.find { it.tag == pageNow }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val count = pages?.count ?: return super.onKeyDown(keyCode, event)
         // The bars keep their own keys: a field its cursor, a row of buttons its arrows.
         if (binding.bars.hasFocus() && !(event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_F)) return super.onKeyDown(keyCode, event)
-        val page = binding.viewPager.currentItem
+        val page = pageNow
         val isMirrored = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        if (isInFlow) when (keyCode) {
+            KeyEvent.KEYCODE_PAGE_DOWN -> return true.also { binding.flow.turn(1) }
+            KeyEvent.KEYCODE_PAGE_UP -> return true.also { binding.flow.turn(-1) }
+            KeyEvent.KEYCODE_DPAD_DOWN -> return true.also { binding.flow.turn(1, step = true) }
+            KeyEvent.KEYCODE_DPAD_UP -> if (binding.flow.canScrollVertically(-1)) return true.also { binding.flow.turn(-1, step = true) }
+        }
         val target = when (keyCode) {
             KeyEvent.KEYCODE_PAGE_DOWN -> page + 1
             KeyEvent.KEYCODE_PAGE_UP -> page - 1
@@ -399,8 +491,32 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         return true
     }
 
+    private val partJobs = mutableMapOf<PdfPageView, Job>()
+
     private val pageHost = object : PdfPageView.Host {
         override fun onPageTap() = setFullscreen(binding.bars.isVisible)
+
+        override fun followLink(view: PdfPageView, x: Float, y: Float): Boolean {
+            val page = view.tag as? Int ?: return false
+            // A finger is wider than a line of text.
+            val roomX = dpToDimensionPixelSize(8) / view.width.toFloat()
+            val link = pages?.links(page)?.firstOrNull {
+                RectF(it.place).apply { inset(-roomX, -roomX * view.width / view.height) }.contains(x, y)
+            } ?: return false
+            if (link.page != null) jumpTo(link.page) else PdfLinkDialogFragment.show(link.address!!, this@PdfViewerActivity)
+            return true
+        }
+
+        override fun askForPart(view: PdfPageView, part: PdfPart) {
+            val page = view.tag as? Int ?: return
+            val pages = pages ?: return
+            partJobs.remove(view)?.cancel()
+            partJobs[view] = lifecycleScope.launch {
+                val job = coroutineContext[Job] ?: return@launch
+                val picture = withContext(Dispatchers.IO) { pages.render(page, part) { job.isActive } }
+                if (picture != null && view.tag == page) view.showPart(part, picture)
+            }
+        }
 
         override fun askForText(view: PdfPageView, use: (PdfText) -> Unit) {
             val page = view.tag as? Int ?: return
@@ -429,6 +545,21 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             showToast(R.string.video_info_copied)
         }
     }
+
+    /** To a page the document leads to, with a way back. */
+    internal fun jumpTo(page: Int) {
+        val from = pageNow
+        if (page == from) return
+        goToPage(page + 1)
+        resumeNotice = Snackbar.make(binding.root, getString(R.string.pdf_viewer_page_format, page + 1, pages?.count ?: 0), RESUME_NOTICE_MS)
+            .setAction(getString(R.string.pdf_viewer_back_to_page_format, from + 1)) { goToPage(from + 1) }.also { it.show() }
+    }
+
+    /** Null until it was read, for which the main thread does not wait. */
+    internal val outline: List<PdfHeading>? get() = if (hasOutline) pages?.outline else null
+
+    /** The heading one reads under, or -1. */
+    internal fun headingNow(headings: List<PdfHeading>): Int = headings.indexOfLast { it.page != null && it.page <= pageNow }
 
     // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
     private var resumeNotice: Snackbar? = null
@@ -462,7 +593,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         }
     }
 
-    override fun goToPage(page: Int) = binding.viewPager.setCurrentItem(page - 1, false)
+    override fun goToPage(page: Int) {
+        if (pages == null) pendingPlace = PdfPlace(page - 1, 1f, 0.5f, 0.5f)
+        else if (isInFlow) binding.flow.goToPage(page - 1) else binding.viewPager.setCurrentItem(page - 1, false)
+    }
 
     private fun openPdf(uri: Uri): OpenedPdf {
         val title = displayName(uri)
@@ -475,7 +609,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 pdfKey(path, attrs.size(), attrs.lastModifiedInstant.toEpochMilli())
             }.getOrNull()
         }
-        return OpenedPdf(title, PdfClient.get(this).open(fileDescriptor, key))
+        return OpenedPdf(title, PdfClient.get(this).open(fileDescriptor, key, password.text))
     }
 
     private fun displayName(uri: Uri): String {
@@ -529,7 +663,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             now = SystemClock.elapsedRealtime()
         )
         vaultInFront = false
-        if (pages != null) savePage(binding.viewPager.currentItem)
+        if (pages != null) savePage(pageNow)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -538,6 +672,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
         outState.putBoolean(STATE_FULLSCREEN, fullscreenBack.isEnabled)
+        placeNow()?.let { outState.putParcelable(STATE_PLACE, it) }
+        val selected = shownPage
+        (selected?.selectedRange?.let { (start, end) -> PdfSelection(selected.tag as Int, start, end) } ?: pendingSelection)
+            ?.let { outState.putParcelable(STATE_SELECTION, it) }
         search?.state?.let { outState.putParcelable(STATE_SEARCH, it) }
         // Keep true across a recreation that begins before openPdf finishes (pages still null).
         outState.putBoolean(STATE_PAGES_SHOWN, pagesShown || pages != null)
@@ -585,6 +723,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
         menu.findItem(R.id.action_show_in_folder)?.isVisible = pdfFolderPath() != null
+        // Read by load() before it asks for this menu again: here nothing may wait for the document.
+        menu.findItem(R.id.action_outline)?.isVisible = hasOutline
+        menu.findItem(R.id.action_find)?.isVisible = isSearchInMenu && pages != null
+        menu.findItem(R.id.action_continuous)?.run {
+            isVisible = (pages?.count ?: 0) > 1
+            isChecked = Settings.PDF_CONTINUOUS.valueCompat
+        }
         return super.onPrepareOptionsMenu(menu)
     }
 
@@ -592,6 +737,18 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         when (item.itemId) {
             R.id.action_show_in_folder -> {
                 pdfFolderPath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
+                true
+            }
+            R.id.action_find -> {
+                openSearch()
+                true
+            }
+            R.id.action_outline -> {
+                PdfOutlineDialogFragment.show(this)
+                true
+            }
+            R.id.action_continuous -> {
+                setContinuous(!item.isChecked)
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -634,16 +791,33 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
     private fun isVaultDocument(): Boolean = intent.extraPathUriStrings.any { isVaultContentUri(it, packageName) }
 
+    /** The page is there: where it was and what was selected on it come back. */
+    private fun onDrawn(view: PdfPageView, page: Int) {
+        pendingPlace?.takeIf { it.page == page }?.let {
+            pendingPlace = null
+            view.goTo(it)
+        }
+        pendingSelection?.takeIf { it.page == page }?.let {
+            pendingSelection = null
+            view.select(it.start, it.end)
+        }
+        view.placeChanged()
+    }
+
     private class OpenedPdf(val title: String, val pages: PdfPages)
 
-    private inner class PageAdapter(private val pages: PdfPages) :
+    class PasswordModel : ViewModel() {
+        var text: String? = null
+    }
+
+    private inner class PageAdapter(private val pages: PdfPages, private val isInFlow: Boolean) :
         RecyclerView.Adapter<PageAdapter.ViewHolder>() {
         override fun getItemCount(): Int = pages.count
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                PdfPageView(parent.context, pageHost).apply {
-                    layoutParams = ViewGroup.LayoutParams(
+                PdfPageView(parent.context, pageHost, isInFlow).apply {
+                    layoutParams = RecyclerView.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                     )
                     colorFilter = pageFilter
@@ -655,6 +829,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             val view = holder.view
             view.setImageDrawable(null)
             view.tag = position
+            if (isInFlow) binding.flow.fit(view, position)
             view.colorFilter = pageFilter
             pageViews += view
             showFound(view)
@@ -663,10 +838,11 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             holder.renderJob = lifecycleScope.launch {
                 val renderJob = coroutineContext[Job] ?: return@launch
                 val bitmap = withContext(Dispatchers.IO) {
-                    pages.render(position, metrics.widthPixels, metrics.heightPixels) { renderJob.isActive }
+                    pages.render(position, metrics.widthPixels, metrics.heightPixels, isInFlow) { renderJob.isActive }
                 }
                 if (renderJob.isActive && view.tag == position) {
                     view.setImageBitmap(bitmap)
+                    if (bitmap != null) onDrawn(view, position)
                     if (bitmap == null) {
                         showToast(getString(R.string.pdf_viewer_page_error_format, position + 1), Toast.LENGTH_LONG)
                     }
@@ -681,6 +857,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
             holder.renderJob?.cancel()
             holder.renderJob = null
+            partJobs.remove(holder.view)?.cancel()
             holder.view.tag = null
             holder.view.setImageDrawable(null)
             pageViews -= holder.view
@@ -721,6 +898,8 @@ private const val STATE_OWN_START = "own_start"
 private const val STATE_PAGES_SHOWN = "pages_shown"
 private const val STATE_FULLSCREEN = "fullscreen"
 private const val STATE_SEARCH = "search"
+private const val STATE_PLACE = "place"
+private const val STATE_SELECTION = "selection"
 
 private val INVERTED = floatArrayOf(
     -1f, 0f, 0f, 0f, 255f,

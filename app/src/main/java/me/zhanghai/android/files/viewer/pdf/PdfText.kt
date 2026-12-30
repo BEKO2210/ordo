@@ -2,10 +2,16 @@
 package me.zhanghai.android.files.viewer.pdf
 
 import android.graphics.RectF
+import android.os.Parcelable
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.text.BreakIterator
 import java.text.Normalizer
+import kotlinx.parcelize.Parcelize
+
+/** What is selected on a page, from 0, by the characters of [PdfText]. */
+@Parcelize
+internal class PdfSelection(val page: Int, val start: Int, val end: Int) : Parcelable
 
 /** More characters of a page than this are left out: 1 MB with their boxes, twelve times the fullest page of the ISO standard for PDF. */
 internal const val PDF_MAX_CHARS = 100_000

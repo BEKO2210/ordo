@@ -1663,6 +1663,14 @@
     <string name="pdf_viewer_find_gaps">नहीं मिला। कुछ पेजों में खोजा नहीं जा सकता।</string>
     <string name="pdf_viewer_match_format">%2$d में से मिलान %1$d</string>
     <string name="pdf_viewer_toggle_bars">बार दिखाएँ या छिपाएँ</string>
+    <string name="pdf_viewer_continuous">लगातार स्क्रोल करें</string>
+    <string name="pdf_viewer_outline">विषय-सूची</string>
+    <string name="pdf_viewer_back_to_page_format">पेज %1$d पर वापस जाएँ</string>
+    <string name="pdf_viewer_link_title">यह लिंक खोलें?</string>
+    <string name="pdf_viewer_link_message_format">यह %1$s पर ले जाता है।\n\nपूरा पता: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">यह %1$s के लिए संदेश के साथ आपका ईमेल ऐप खोलता है।</string>
+    <string name="pdf_viewer_password_message">यह PDF पासवर्ड से सुरक्षित है। Ordo पासवर्ड सेव नहीं करता।</string>
+    <string name="pdf_viewer_password_wrong">गलत पासवर्ड। फिर से कोशिश करें।</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d मिलान</item>
         <item quantity="other">%1$d मिलान</item>

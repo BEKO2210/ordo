@@ -1095,6 +1095,14 @@
     <string name="pdf_viewer_find_gaps">No se ha encontrado. No se puede buscar en algunas páginas.</string>
     <string name="pdf_viewer_match_format">Coincidencia %1$d de %2$d</string>
     <string name="pdf_viewer_toggle_bars">mostrar u ocultar la barra</string>
+    <string name="pdf_viewer_continuous">Desplazamiento continuo</string>
+    <string name="pdf_viewer_outline">Índice</string>
+    <string name="pdf_viewer_back_to_page_format">Volver a la página %1$d</string>
+    <string name="pdf_viewer_link_title">¿Abrir este enlace?</string>
+    <string name="pdf_viewer_link_message_format">Lleva a %1$s.\n\nDirección completa: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Abre tu aplicación de correo con un mensaje para %1$s.</string>
+    <string name="pdf_viewer_password_message">Este PDF está protegido con contraseña. Ordo no guarda la contraseña.</string>
+    <string name="pdf_viewer_password_wrong">Contraseña incorrecta. Inténtalo de nuevo.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d coincidencia</item>
         <item quantity="many">%1$d de coincidencias</item>

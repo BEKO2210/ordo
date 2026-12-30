@@ -1097,6 +1097,14 @@
     <string name="pdf_viewer_find_gaps">Tidak ditemukan. Beberapa halaman tidak dapat dicari.</string>
     <string name="pdf_viewer_match_format">Hasil %1$d dari %2$d</string>
     <string name="pdf_viewer_toggle_bars">tampilkan atau sembunyikan bilah</string>
+    <string name="pdf_viewer_continuous">Gulir terus-menerus</string>
+    <string name="pdf_viewer_outline">Daftar isi</string>
+    <string name="pdf_viewer_back_to_page_format">Kembali ke halaman %1$d</string>
+    <string name="pdf_viewer_link_title">Buka tautan ini?</string>
+    <string name="pdf_viewer_link_message_format">Tautan ini menuju ke %1$s.\n\nAlamat lengkap: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Tautan ini membuka aplikasi email dengan pesan untuk %1$s.</string>
+    <string name="pdf_viewer_password_message">PDF ini dilindungi kata sandi. Ordo tidak menyimpan kata sandinya.</string>
+    <string name="pdf_viewer_password_wrong">Kata sandi salah. Coba lagi.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d hasil</item>
     </plurals>

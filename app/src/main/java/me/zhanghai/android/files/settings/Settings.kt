@@ -465,6 +465,10 @@ object Settings {
     val PDF_DARK_PAGES: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_pdf_dark_pages, R.bool.pref_default_value_false)
 
+    /** The pages below each other instead of one at a time. */
+    val PDF_CONTINUOUS: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_pdf_continuous, R.bool.pref_default_value_false)
+
     val SHOW_PDF_THUMBNAIL_PRE_28: SettingLiveData<Boolean> = BooleanSettingLiveData(
         R.string.pref_key_show_pdf_thumbnail_pre_28,
         R.bool.pref_default_value_show_pdf_thumbnail_pre_28

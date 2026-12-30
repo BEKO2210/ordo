@@ -1063,6 +1063,14 @@
     <string name="pdf_viewer_find_gaps">未找到。部分页面无法搜索。</string>
     <string name="pdf_viewer_match_format">第 %1$d 个匹配项，共 %2$d 个</string>
     <string name="pdf_viewer_toggle_bars">显示或隐藏工具栏</string>
+    <string name="pdf_viewer_continuous">连续滚动</string>
+    <string name="pdf_viewer_outline">目录</string>
+    <string name="pdf_viewer_back_to_page_format">返回第 %1$d 页</string>
+    <string name="pdf_viewer_link_title">打开此链接？</string>
+    <string name="pdf_viewer_link_message_format">它指向 %1$s。\n\n完整地址：%2$s</string>
+    <string name="pdf_viewer_link_mail_format">它会打开邮件应用，并新建一封发给 %1$s 的邮件。</string>
+    <string name="pdf_viewer_password_message">此 PDF 受密码保护。Ordo 不会保存密码。</string>
+    <string name="pdf_viewer_password_wrong">密码错误，请重试。</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 个匹配项</item>
     </plurals>

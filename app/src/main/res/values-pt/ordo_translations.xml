@@ -1095,6 +1095,14 @@
     <string name="pdf_viewer_find_gaps">Não encontrado. Não é possível pesquisar em algumas páginas.</string>
     <string name="pdf_viewer_match_format">Ocorrência %1$d de %2$d</string>
     <string name="pdf_viewer_toggle_bars">mostrar ou ocultar a barra</string>
+    <string name="pdf_viewer_continuous">Rolagem contínua</string>
+    <string name="pdf_viewer_outline">Sumário</string>
+    <string name="pdf_viewer_back_to_page_format">Voltar à página %1$d</string>
+    <string name="pdf_viewer_link_title">Abrir este link?</string>
+    <string name="pdf_viewer_link_message_format">Ele leva a %1$s.\n\nEndereço completo: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Ele abre seu app de e-mail com uma mensagem para %1$s.</string>
+    <string name="pdf_viewer_password_message">Este PDF é protegido por senha. O Ordo não salva a senha.</string>
+    <string name="pdf_viewer_password_wrong">Senha incorreta. Tente novamente.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d ocorrência</item>
         <item quantity="many">%1$d de ocorrências</item>

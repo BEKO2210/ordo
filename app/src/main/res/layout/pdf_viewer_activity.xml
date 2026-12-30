@@ -102,6 +102,20 @@
         android:layout_weight="1"
         android:background="@color/pdf_viewer_background" />
 
+    <FrameLayout
+        android:id="@+id/flowFrame"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/pdf_viewer_background"
+        android:visibility="gone">
+
+        <me.zhanghai.android.files.viewer.pdf.PdfFlow
+            android:id="@+id/flow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
     <TextView
         android:id="@+id/errorText"
         android:layout_width="match_parent"

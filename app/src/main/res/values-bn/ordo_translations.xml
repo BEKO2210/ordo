@@ -1663,6 +1663,14 @@
     <string name="pdf_viewer_find_gaps">পাওয়া যায়নি। কিছু পৃষ্ঠায় খোঁজা যায় না।</string>
     <string name="pdf_viewer_match_format">%2$dটির মধ্যে %1$d নম্বর মিল</string>
     <string name="pdf_viewer_toggle_bars">বার দেখান বা লুকান</string>
+    <string name="pdf_viewer_continuous">একটানা স্ক্রল করুন</string>
+    <string name="pdf_viewer_outline">সূচিপত্র</string>
+    <string name="pdf_viewer_back_to_page_format">পৃষ্ঠা %1$d-এ ফিরে যান</string>
+    <string name="pdf_viewer_link_title">এই লিংকটি খুলবেন?</string>
+    <string name="pdf_viewer_link_message_format">এটি %1$s-এ নিয়ে যায়।\n\nসম্পূর্ণ ঠিকানা: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">এটি %1$s-কে একটি বার্তাসহ আপনার ইমেল অ্যাপ খোলে।</string>
+    <string name="pdf_viewer_password_message">এই PDF পাসওয়ার্ড দিয়ে সুরক্ষিত। Ordo পাসওয়ার্ডটি সংরক্ষণ করে না।</string>
+    <string name="pdf_viewer_password_wrong">ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$dটি মিল</item>
         <item quantity="other">%1$dটি মিল</item>

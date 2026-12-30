@@ -1095,6 +1095,14 @@
     <string name="pdf_viewer_find_gaps">見つかりません。一部のページは検索できません。</string>
     <string name="pdf_viewer_match_format">%2$d 件中 %1$d 件目</string>
     <string name="pdf_viewer_toggle_bars">バーを表示または非表示</string>
+    <string name="pdf_viewer_continuous">連続スクロール</string>
+    <string name="pdf_viewer_outline">目次</string>
+    <string name="pdf_viewer_back_to_page_format">%1$d ページに戻る</string>
+    <string name="pdf_viewer_link_title">このリンクを開きますか？</string>
+    <string name="pdf_viewer_link_message_format">リンク先：%1$s\n\n完全なアドレス：%2$s</string>
+    <string name="pdf_viewer_link_mail_format">メールアプリで %1$s 宛てのメッセージを作成します。</string>
+    <string name="pdf_viewer_password_message">この PDF はパスワードで保護されています。Ordo はパスワードを保存しません。</string>
+    <string name="pdf_viewer_password_wrong">パスワードが違います。もう一度お試しください。</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 件の一致</item>
     </plurals>
