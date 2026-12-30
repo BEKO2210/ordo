@@ -14,6 +14,7 @@ import androidx.annotation.OptIn
 import androidx.appcompat.widget.Toolbar
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.os.bundleOf
 import java8.nio.file.spi.FileSystemProvider
@@ -22,6 +23,7 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
+import io.mockk.mockk
 import java.io.File
 import java.lang.reflect.Proxy
 import java.time.Duration
@@ -29,10 +31,12 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -145,7 +149,7 @@ class AudioPlayerSessionTest {
         findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionQueue, 0)
         idle()
         val sheet = supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as PlayerQueueSheet
-        val list = (sheet.requireView() as android.view.ViewGroup).getChildAt(1) as RecyclerView
+        val list = (sheet.requireView() as android.view.ViewGroup).children.last() as RecyclerView
         list.measure(
             View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY)
@@ -258,6 +262,29 @@ class AudioPlayerSessionTest {
         waitFor("paused") { !player.playWhenReady }
         waitFor("the play button") {
             activity.findViewById<View>(R.id.playPause).contentDescription == activity.getString(R.string.audio_player_play)
+        }
+    }
+
+    /** #631: a cross named "Close" read as the end of the music; it only leads back to the list. */
+    @Test
+    fun theButtonAtTheTopLeadsBackAndTheMusicPlaysOn() {
+        val design = Settings.DESIGN.valueCompat
+        try {
+            for (name in listOf("classic", "golden")) {
+                Settings.DESIGN.putValue(name)
+                val activity = launchShared()
+                val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+                assertEquals(name, context.getString(R.string.video_player_back), toolbar.navigationContentDescription)
+                assertEquals(name, R.drawable.expand_more_icon_24dp, shadowOf(toolbar.navigationIcon).createdFromResId)
+                (0 until toolbar.childCount).map(toolbar::getChildAt)
+                    .single { it.contentDescription == toolbar.navigationContentDescription }.performClick()
+                assertTrue(name, activity.isFinishing)
+                controllers.removeAt(controllers.lastIndex).pause().stop().destroy()
+                idle()
+                assertTrue(name, service.get().onGetSession(mockk(relaxed = true)).player.isPlaying)
+            }
+        } finally {
+            Settings.DESIGN.putValue(design)
         }
     }
 

@@ -301,6 +301,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         )
         applyColors(colors)
         binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateArtworkSize() }
+        // Down, not away: the music plays on in the mini player of the list below.
         binding.toolbar.setNavigationOnClickListener { finish() }
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.actionCast) {

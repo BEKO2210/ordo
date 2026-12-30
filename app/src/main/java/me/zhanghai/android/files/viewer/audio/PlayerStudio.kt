@@ -53,8 +53,6 @@ internal class PlayerStudio(private val binding: AudioPlayerActivityBinding) {
         }
         // One entry for every place the music can go to: the sheet behind it offers the system's outputs as well.
         binding.toolbar.menu.findItem(R.id.actionOutput).isVisible = false
-        // Down, not away: the music plays on in the mini player.
-        binding.toolbar.setNavigationIcon(R.drawable.expand_more_icon_24dp)
         if (context.resources.configuration.smallestScreenWidthDp >= 600) {
             binding.artist.textSize = 22f
             for (view in listOf(binding.shuffle, binding.previous, binding.next, binding.repeat, heart)) {
