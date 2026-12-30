@@ -288,6 +288,7 @@ Issues:
 
 ## Änderungen seit v1\.4\.0
 
+- [\#638 SD cards and servers: files survive a crash or a pulled card](https://github.com/BEKO2210/ordo/pull/638)
 - [\#636 Ordo 1\.5\.2](https://github.com/BEKO2210/ordo/pull/636)
 - [\#637 Website: from which version 8 GB are enough](https://github.com/BEKO2210/ordo/pull/637)
 - [\#635 Website: the portrait edit plays by itself](https://github.com/BEKO2210/ordo/pull/635)
