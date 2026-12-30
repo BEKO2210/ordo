@@ -101,13 +101,16 @@ import java8.nio.file.Paths
 import java.net.URI
 import kotlin.math.roundToInt
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.parcelize.Parcelize
+import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.viewer.image.bindFileSharing
 import me.zhanghai.android.files.viewer.image.shareFiles
@@ -135,6 +138,7 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
+import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
@@ -1835,7 +1839,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         }
     }
 
-    private fun pickPaths(paths: LinkedHashSet<Path>, replaced: FileItem? = null) {
+    private fun pickPaths(paths: LinkedHashSet<Path>, replaced: WriteVersion? = null) {
         // The user can browse anywhere from a start folder: never hand private storage to another app.
         if (!isOwnStart && paths.any { requireContext().isAppPrivatePath(it) }) {
             showToast(R.string.file_list_pick_private)
@@ -1861,8 +1865,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             }
             addFlags(flags)
             if (replaced != null && isOwnStart) {
-                putExtra(FileListActivity.EXTRA_REPLACED_TIME, "${replaced.attributes.lastModifiedTime()}")
-                putExtra(FileListActivity.EXTRA_REPLACED_SIZE, replaced.attributes.size())
+                val (time, size) = replaced.stamp!!
+                putExtra(FileListActivity.EXTRA_REPLACED_TIME, "$time")
+                putExtra(FileListActivity.EXTRA_REPLACED_SIZE, size)
+                putExtra(FileListActivity.EXTRA_REPLACED_DIGEST, replaced.digest!!.toBytes())
             }
         }
         requireActivity().run {
@@ -2180,12 +2186,29 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 0, fileName.asFileName().baseName.length
             )
         }
+        // What stands there while the question is on the screen is what the answer is about.
+        shown = if (!isOwnStart) null else viewLifecycleOwner.lifecycleScope.async(Dispatchers.IO) {
+            val stamp = file.attributes.run { lastModifiedTime() to size() }
+            try {
+                WriteVersion.of(file.path, stamp)
+            } catch (e: IOException) {
+                WriteVersion(stamp, ByteString.EMPTY)
+            }
+        }
         ConfirmReplaceFileDialogFragment.show(file, this)
     }
 
     override fun replaceFile(file: FileItem) {
-        pickPaths(linkedSetOf(file.path), file)
+        val shown = shown
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Null after the screen was made anew: then nobody knows, and it is asked again.
+            pickPaths(
+                linkedSetOf(file.path), shown?.await() ?: WriteVersion(file.attributes.run { lastModifiedTime() to size() }, ByteString.EMPTY)
+            )
+        }
     }
+
+    private var shown: Deferred<WriteVersion>? = null
 
     private fun cutFiles(files: FileItemSet) {
         viewModel.addToPasteState(false, files)

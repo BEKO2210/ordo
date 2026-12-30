@@ -159,6 +159,7 @@ class ProviderFtpFile(
                     return false
                 }
                 path.delete()
+                TextMemory.deleted(path)
                 true
             } catch (e: IOException) {
                 e.printStackTrace()

@@ -43,6 +43,7 @@ class TextHomeViewModel : ViewModel() {
         viewModelScope.launch {
             // Its name is not shown for a moment longer.
             gone.drop(1).collect {
+                searchJob?.cancel()
                 library.value = null
                 results.value = null
                 load()

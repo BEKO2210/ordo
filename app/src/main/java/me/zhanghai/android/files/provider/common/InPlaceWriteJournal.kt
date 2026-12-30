@@ -207,15 +207,15 @@ internal class InPlaceWriteJournal(private val directory: File) {
         }
     }
 
-    /** The copies of [target] that a cut-off save left behind, each with its record. */
-    private fun keptOf(isIt: (target: String) -> Boolean): List<Pair<File, Properties>> =
-        directory.listFiles().orEmpty().filter { it.name.endsWith(".old.record") }.map { it to readRecord(it) }
-            .filter { (_, fields) -> fields.getProperty("kept") == "true" && isIt(fields.getProperty("target")) }
+    /** The copies that a cut-off save left behind, each with its record. */
+    private fun kept(): List<Pair<File, Properties>> = directory.listFiles().orEmpty().filter { it.name.endsWith(".old.record") }
+        .map { it to readRecord(it) }.filter { (_, fields) -> fields.getProperty("kept") == "true" }
 
-    /** Hands every kept copy of [target] to [take] and deletes it then: one that lay beside a file of the vault would show what is in it. */
-    fun takeKept(target: Path, take: (InputStream) -> Unit) = withTarget(target) {
+    /** Hands every kept copy of [target], known by [isIt] under any name, to [take] and deletes it then: beside a file of the vault it would show what is in it. */
+    fun takeKept(target: Path, isIt: (Path) -> Boolean, take: (InputStream) -> Unit) = withTarget(target) {
         recoverTarget(target)
-        for ((record, _) in keptOf { it == target.toJournalString() }) {
+        for ((record, fields) in kept()) {
+            if (!isIt(fields.getProperty("target").toJournalPath())) continue
             val backup = File(directory, record.name.removeSuffix(".record"))
             if (backup.exists()) FileInputStream(backup).use(take)
             finish(record, backup)
@@ -223,11 +223,11 @@ internal class InPlaceWriteJournal(private val directory: File) {
         }
     }
 
-    /** The copies kept of what was moved, a file or a folder, belong to it under its new name. */
-    fun renameKept(source: Path, target: Path) {
-        val from = source.toJournalString()
-        for ((record, fields) in keptOf { it == from || it.startsWith("$from/") }) try {
-            fields.setProperty("target", target.toJournalString() + fields.getProperty("target").removePrefix(from))
+    /** The copies kept of what was moved belong to it under its new name, which [renamed] tells; null for what was not moved. */
+    fun renameKept(renamed: (Path) -> Path?) {
+        for ((record, fields) in kept()) try {
+            val target = renamed(fields.getProperty("target").toJournalPath()) ?: continue
+            fields.setProperty("target", target.toJournalString())
             writeRecord(record, fields)
         } catch (e: IOException) {
             e.printStackTrace()

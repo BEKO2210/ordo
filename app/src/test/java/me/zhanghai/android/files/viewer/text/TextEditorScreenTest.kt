@@ -491,6 +491,7 @@ class TextEditorScreenTest {
         controllers.last().destroy()
         drafts.delete()
         aside.renameTo(drafts)
+        TextDrafts.startAgain()
 
         val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
             .also { controllers += it }.setup(state).get()

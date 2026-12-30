@@ -68,6 +68,7 @@ internal class TextEditorPage private constructor(
     private var queued: JSONObject? = null
     private var isLost = false
     private var isLeaving = false
+    private var forgetsPictures = false
 
     // Counts the openings: what was typed into a text that has been replaced since does not count.
     private var generation = 0
@@ -105,6 +106,8 @@ internal class TextEditorPage private constructor(
 
     /** A picture that the preview shows may be gone by now: all of them are asked for anew. */
     fun forgetPictures() {
+        // The preview can be there before the page has said so.
+        if (isOpening) forgetsPictures = true
         if (isOpen) post(JSONObject().put("type", "pictures"))
     }
 
@@ -226,6 +229,8 @@ internal class TextEditorPage private constructor(
             handler.removeCallbacks(timeOut)
             if (!same) return { lose("it shows another text") }
             isOpen = true
+            if (forgetsPictures) forgetPictures()
+            forgetsPictures = false
             return {
                 listener.onPageOpened()
                 finishReaders(true)

@@ -73,25 +73,37 @@ and the check for a file changed elsewhere work on it as they do without a page.
   page is asked at once, and what it tells goes into the draft. What remains: letters that are still on their way when Android ends the process within these few
   milliseconds.
 - Unsaved text outlives its window as a **draft** (`TextDrafts`, tests: `UnsavedTextTest`).
-  - One draft is one file in `text-drafts` in the app's own folder that no backup takes along: a line with the file's name, device and number, time, size and SHA-256 of what
+  - One draft is one file in `text-drafts` in the app's own folder that no backup takes along: a line with the file's address, device and number, time, size and SHA-256 of what
     was read, encoding and line, then the text as it is, with its line endings and byte order mark. It is written beside the old one, synced, and renamed over it. The
-    saved state of a window has only the draft's name, never text.
-  - A draft belongs to the window it was typed in. Only that window writes it, and saving or discarding there removes that draft and no other. A window that takes over a draft gives
-    it a name of its own, so two never write the same one.
-  - It is shown by itself only when the file still holds exactly what it was typed into, or cannot be read at all. Otherwise, or when there are several, Ordo asks; whatever the answer,
-    nothing is deleted. A draft that does not say what its file held (from Ordo 1.4.0) is asked about, and again before it replaces anything.
-  - A draft that could not be written does not count as kept: it is said at once and when one comes back, the last good one stays, and the next time it is tried again.
+    saved state of a window has only the draft's name and the time, never text.
+  - It is written three seconds after the last letter, every 15 seconds while there is no pause, and when the window is left. Where writing takes long the distance grows with it (ten times
+    the last duration). What is typed since then is lost if the process ends at once.
+  - A draft belongs to one window at a time. Only that window writes it, and only that window deletes it: after its own save was reported as done, or on "Discard". "Not saved" on the first page can discard a
+    draft that no open window has. Nothing else deletes one, not a file that holds the same, not deleting the file, not "Reload" without its question.
+  - It is shown by itself only by the window that had it, or as the only one at a file of exactly the same address, and in both cases only when the file holds exactly what it was typed into. A window whose
+    own file cannot be read shows it, too: there is nothing it would hide. In every other case Ordo asks, with the line it was left at, date and time, and where it was typed if that was somewhere
+    else. Copies, renamed files and reused numbers look like the right file; that is a reason to ask, never to act.
+  - While a draft is taken over, the window takes no letters. The draft keeps its name; what was typed before becomes a draft of its own.
+  - Kept means on the disk. What could not be written is said at once and when one comes back, and is tried again. After the end of the process an older version is shown as what it is.
   - Renaming, moving, the trash, restoring and the undo of a command go through one place (`TextMemory`), which takes open windows, drafts, "Last edited" and recovery copies along, in
-    the order of the file operations. If the process ends in between, or another app moves the file, the draft finds it by device and number or by size and SHA-256. A draft whose file is
-    nowhere stands under "Not saved" with its last name. In the trash it is not listed; deleted for good, it goes too.
+    the order of the file operations. If the process ends in between, or another app moves the file, the draft stays under "Not saved" with its last name; if nothing lies there any more, Ordo asks at a file
+    with the same number or content. In the trash it is not listed; once the file is deleted for good it is, for what was typed was not in it.
   - Drafts have no end of their own. None is part of an Android backup or a move to a new phone (`data_extraction_rules.xml`).
-- **The vault** takes no file while text of it would stay outside: unsaved text in a window or a draft, under whatever name it knows the file, and large text left by Ordo 1.4.0, of which
-  nobody knows any more whose it is (then only for texts up to 1 MB, which that editor could open). That is checked before the copy and again once the move has begun, from when on no draft is written
-  any more. The message says why and leads to the text. With the file go its entry in "Last edited", its window and its card in the overview, whose name is taken away first; the first page of Ordo Text
-  reads its lists anew, and an open preview drops its pictures and asks for them again. The copy that a cut-off save left behind (`in-place-writes`) goes into the vault as a file of its own
-  before the file itself does. What Ordo cannot reach: a small text in the saved state of a window of Ordo 1.4.0 that has not been opened since the update; Android drops it with the next restart.
+- **From Ordo 1.4.0:** text in the saved state of a window becomes a draft when the window comes back, and stays in the state until it is on the disk; with a full disk it is shown all the same. Large texts, which lay in
+  the cache without the name of their file, are listed under "Not saved".
+- **The vault** asks before it takes a file whose text may stay outside. Here Ordo guesses, towards caution: a window or a draft with the same address, number or content, one of another app or a server with the same file
+  name or content, and text of which nobody knows any more whose it is, for every file but pictures, films and music; also when the drafts cannot be read or deleted. One can look at the text or say that it belongs
+  elsewhere, for one file or for all: no move is refused for ever. That is checked before the copy and again once the move has begun, from when on no draft of the file is written any more until it ends, also by cancelling. With the file go its entry in
+  "Last edited", its window and its card in the overview, whose name is taken away first; the first page of Ordo Text reads its lists anew (what was typed into the search stays), and a preview drops its pictures and asks for them again.
+  The copy that a cut-off save left behind (`in-place-writes`) goes into the vault as a file of its own before the file itself does.
+  - What Ordo cannot reach: a small text in the saved state of a window of Ordo 1.4.0 that has not been opened since the update; a card of a window that has ended and whose file was renamed since (it holds
+    no text, but the old name); a recovery copy whose record could not be rewritten when the file was renamed, of which a notification tells; what Android keeps of a WebView's pictures or as a picture of a card.
 - "Last edited" names no file in the vault, no hidden one, none on a server or in an archive, and none that another app handed over (`mayRemember`).
-- "Save as" replaces only what was agreed to: the file as the list showed it, or none. Anything else under that name is asked about while the name is reserved, as for any save.
+- "Save as" replaces only what was agreed to: the file as it was when the question was on the screen, with its content, or none. Anything else under that name is asked about while the name is reserved, as for any save, and so
+  is every file over 1 MB, whose content is not compared.
+- **A limit that stays:** the content is compared once more right before the file is replaced. Another app that writes in the moment after that, and leaves time and size of the file as they were, is not noticed: Android has no
+  call that compares and replaces in one step.
+- Texts of up to 1 MB (1,048,576 bytes in the chosen encoding) are opened, and only such are saved. From nine tenths on that is said; a larger one is not cut off but stays as a draft.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,
   or when its process ends. Text from the vault always uses it, so that it goes into no other process.

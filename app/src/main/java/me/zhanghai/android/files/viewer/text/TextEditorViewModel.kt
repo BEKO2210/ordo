@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.text
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import android.os.Parcelable
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
@@ -53,38 +55,59 @@ import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 
-/** [findDraft] tells the name of the draft that this window shall go on with, if any. It may look at the disk. */
+/** The draft a window had when its state was saved, and when it was last to be kept. */
+class WantedDraft(val id: String, val askedAtMs: Long)
+
+/** [findDraft] tells which draft this window shall go on with, if any. It may look at the disk. */
 class TextEditorViewModel(
-    file: Path, internal var externalFileStorageRoots: List<String>?, private val keepsDrafts: Boolean, private var findDraft: (() -> String?)?
+    file: Path, internal var externalFileStorageRoots: List<String>?, private val keepsDrafts: Boolean, private var findDraft: (() -> WantedDraft?)?
 ) : ViewModel() {
     private val _file = MutableStateFlow(file)
     val file = _file.asStateFlow()
 
-    /** What this window calls its draft. No other one ever does: whoever takes over a draft gives it a name of its own. */
-    internal val ownDraft = UUID.randomUUID().toString()
+    /** The name of the draft that only this window writes and deletes. A draft that is taken over keeps its name. */
+    @Volatile
+    internal var ownDraft = UUID.randomUUID().toString()
+        private set
 
     /** The draft to come back to after the process has ended; null for none. Before [hasLooked] that is not known. */
     var draftId: String? = null
         private set
     var hasLooked = false
         private set
+    // The one it was to come back to is gone: another one is not taken for it.
+    private var hasLostDraft = false
 
-    // What is on the disk of this text, and how often that was changed.
-    private var keptText: String? = null
+    /** What Ordo 1.4.0 left in the saved state is not on the disk yet: the state stays its only place. */
+    var needsOldState = false
+        private set
+
+    // What was last asked to be kept, unless that failed.
+    private var askedText: String? = null
+    var askedAtMs = 0L
+        private set
     private var rounds = 0
+    private var hasWarnedOfSize = false
 
     /** The text could not be kept: it is nowhere but in this window. */
     var isDraftFailed = false
         private set
 
+    /** A draft is on its way into the window: until it is there nothing can be typed, and nothing is kept under its name. */
+    internal val isTaking = MutableStateFlow(false)
+
     /** Text that was left unsaved before, to be shown instead of the file. */
     internal val takenDraft = MutableStateFlow<TextDraft?>(null)
 
-    /** Text that was left unsaved but belongs to another version of the file: which one is wanted? */
-    internal val offeredDrafts = MutableStateFlow<List<TextDrafts.Entry>>(emptyList())
+    /** A draft to choose from, with the line it was left at. */
+    internal class Offer(val entry: TextDrafts.Entry, val preview: String)
+
+    /** Text that was left unsaved but may belong to another file or version: which one is wanted? */
+    internal val offeredDrafts = MutableStateFlow<List<Offer>>(emptyList())
 
     /** What else there is to say about drafts, once. */
     internal val draftNotice = MutableStateFlow<Int?>(null)
@@ -114,16 +137,18 @@ class TextEditorViewModel(
     /** What the file was when the text on the screen was read, or the draft's: saving asks if it is another one by now. */
     private var origin: TextOrigin? = null
 
-    /** Whether this window shows [place], under whatever name. Not on the main thread. */
-    internal fun isOf(place: TextPlace): Boolean {
-        val name = nameOf(file.value)
-        return origin?.named(name)?.isOf(place) ?: (name == place.name)
-    }
+    /** The file as this window knows it. Look at it on another thread. */
+    internal val known: TextOrigin
+        get() = nameOf(file.value).let { name -> origin?.named(name) ?: TextOrigin(name, null, null, 0, null) }
 
-    /** The file went from [source] to [target], or a folder it is in. In the trash it would have no name to show. */
+    // Where the file lies in the trash. The window keeps the name it had: that one says nothing.
+    private var trashedAs: String? = null
+
+    /** The file went from [source] to [target], or a folder it is in. */
     internal fun follow(source: String, target: String) {
-        val to = Renamed.of(nameOf(_file.value), source, target)
-        if (to is Renamed.To && "/${Trash.DIRECTORY_NAME}/" !in to.name) _file.value = Paths.get(URI(to.name))
+        val to = (Renamed.of(trashedAs ?: nameOf(_file.value), source, target) as? Renamed.To)?.name ?: return
+        trashedAs = to.takeIf { "/${Trash.DIRECTORY_NAME}/" in it }
+        if (trashedAs == null) _file.value = Paths.get(URI(to))
     }
 
     private suspend fun load() {
@@ -162,84 +187,125 @@ class TextEditorViewModel(
 
     private fun lookForDrafts(): List<TextDrafts.Entry> {
         val wanted = findDraft?.invoke()
-        val found = TextDrafts.find(_file.value, wanted)
+        val found = TextDrafts.find(_file.value, wanted?.id)
         val (open, free) = found.partition { isOpen(it.id) }
-        val own = free.find { it.id == wanted }
+        val own = free.find { it.id == wanted?.id }
         // It has followed its file, which a window that was not running could not.
         if (own != null) _file.value = own.file
         draftId = own?.id
+        needsOldState = own != null && !TextDrafts.isWritten(own.id)
         val file = _file.value
         if (mayRemember(file, externalFileStorageRoots)) place = TextPlaceStore(application).read(nameOf(file))
-        if (wanted != null && found.isEmpty()) draftNotice.value = R.string.text_editor_draft_lost
-        else if (open.isNotEmpty()) draftNotice.value = R.string.text_editor_draft_more
+        if (own != null && own.savedAtMs < wanted!!.askedAtMs) draftNotice.value = R.string.text_editor_draft_older
+        else if (wanted != null && found.none { it.id == wanted.id }) {
+            hasLostDraft = true
+            draftNotice.value = R.string.text_editor_draft_lost
+        } else if (open.isNotEmpty()) draftNotice.value = R.string.text_editor_draft_more
         return free
     }
 
-    /** One that was typed into exactly what the file holds now is shown at once, others only when they are asked for: nothing is chosen by itself. */
+    /**
+     * By itself only this window's own draft is shown, or the only one of a file of exactly this name, and only if it was typed into exactly what the file
+     * holds now. Anything else is asked about: a copy, a file that was replaced or renamed looks the same as the right one.
+     */
     private suspend fun offer(drafts: List<TextDrafts.Entry>, bytes: ByteArray?) {
-        // Saved, but the window was gone before it heard of it.
-        val saved = if (bytes == null) emptySet() else withContext(Dispatchers.IO) {
-            drafts.filter { it.origin.digest != origin?.digest && TextDrafts.read(it.id)?.isWhat(bytes) == true }.toSet()
-        }
-        saved.forEach { TextDrafts.forget(it.id) }
-        val left = drafts - saved
-        val draft = left.find { it.id == draftId } ?: left.singleOrNull()
-        if (draft != null && !draft.isDoubtful && (bytes == null || draft.origin.digest == origin?.digest)) {
+        val own = drafts.find { it.id == draftId }
+        val draft = own ?: drafts.singleOrNull()?.takeIf { !hasLostDraft && it.origin.name == nameOf(_file.value) }
+        // Without the file there is nothing that its own draft would hide.
+        if (draft != null && (if (bytes == null) draft === own else draft.origin.digest == origin?.digest)) {
             take(draft)
-            if (left.size > 1) draftNotice.value = R.string.text_editor_draft_more
-        } else if (left.isEmpty()) {
-            if (draftId != ownDraft) draftId = null
-        } else offeredDrafts.value = left
+            if (drafts.size > 1) draftNotice.value = R.string.text_editor_draft_more
+        } else offeredDrafts.value = withContext(Dispatchers.IO) {
+            drafts.map { Offer(it, TextDrafts.read(it.id)?.run { lineAt(text, line) }.orEmpty()) }
+        }
     }
 
-    private fun TextDraft.isWhat(bytes: ByteArray): Boolean = text == String(bytes, charsetOf(this))
-
-    private fun charsetOf(draft: TextDraft) = if (Charset.isSupported(draft.encoding)) Charset.forName(draft.encoding) else StandardCharsets.UTF_8
-
     private suspend fun take(entry: TextDrafts.Entry) {
-        val draft = withContext(Dispatchers.IO) { TextDrafts.claim(entry.id, ownDraft) }
+        isTaking.value = true
+        val before = ownDraft
+        // From here on no other window can have it.
+        val draft = if (isOpen(entry.id)) null else {
+            ownDraft = entry.id
+            withContext(Dispatchers.IO) { TextDrafts.read(entry.id) }
+        }
         if (draft == null) {
+            ownDraft = before
             draftId = null
             draftNotice.value = R.string.text_editor_draft_lost
+            isTaking.value = false
             return
         }
         draftId = ownDraft
         // Else it is written again before long, with the name the file has now.
-        keptText = draft.text.takeIf { draft.origin.name == nameOf(_file.value) }
+        askedText = draft.text.takeIf { draft.origin.name == nameOf(_file.value) && !needsOldState }
+        askedAtMs = entry.savedAtMs
         if (origin?.digest == null || draft.origin.digest != origin?.digest) origin = draft.origin
-        encoding.value = charsetOf(draft)
+        encoding.value = if (Charset.isSupported(draft.encoding)) Charset.forName(draft.encoding) else StandardCharsets.UTF_8
         place = draft.line
         takenDraft.value = draft
     }
 
-    /** The answer to [offeredDrafts]: this one, or for null the file as it is. The others stay. */
-    internal fun choose(entry: TextDrafts.Entry?) {
+    /** The draft is in the window. */
+    internal fun onDraftTaken() {
+        takenDraft.value = null
+        isTextChanged.value = true
+        isTaking.value = false
+    }
+
+    /** The answer to [offeredDrafts]: this one, or for null the file as it is. The others stay, and so does what was typed meanwhile. */
+    internal fun choose(entry: TextDrafts.Entry?, text: String, cursor: Int) {
         offeredDrafts.value = emptyList()
         draftId = null
-        if (entry != null && !isTextChanged.value) viewModelScope.launch { take(entry) }
+        if (entry == null) return
+        isTaking.value = true
+        viewModelScope.launch {
+            if (isTextChanged.value && !suspendCancellableCoroutine { done -> write(text, cursor) { done.resume(it) } }) isTaking.value = false
+            else take(entry)
+        }
     }
 
     /** Unsaved text outlives its window, whichever way that ends, until it is saved or thrown away. [cursor]: where one is in the [text]. */
     fun keep(text: String, cursor: Int) {
-        val origin = origin
-        if (!keepsDrafts || !isTextChanged.value || isDiscarded || text == keptText || origin == null) return
+        if (keepsDrafts && !isTaking.value && isTextChanged.value && !isDiscarded && text != askedText) write(text, cursor)
+    }
+
+    private fun write(text: String, cursor: Int, done: (Boolean) -> Unit = {}) {
+        val (known, charset) = known to encoding.value
         draftId = ownDraft
+        askedText = text
+        askedAtMs = System.currentTimeMillis()
         val round = ++rounds
-        val (name, encoding) = nameOf(file.value) to encoding.value.name()
+        val start = SystemClock.elapsedRealtime()
         TextDrafts.keep(ownDraft, { isKept ->
             if (round == rounds) {
-                if (isKept) keptText = text
+                keptInMs = SystemClock.elapsedRealtime() - start
                 isDraftFailed = !isKept
-                if (!isKept) application.showToast(R.string.text_editor_draft_failed, Toast.LENGTH_LONG)
+                if (isKept) needsOldState = false else {
+                    askedText = null
+                    application.showToast(R.string.text_editor_draft_failed, Toast.LENGTH_LONG)
+                }
             }
-        }) { TextDraft(origin.named(name), encoding, lineOf(text, cursor), text) }
+            done(isKept)
+        }, askedAtMs) {
+            // No character needs more than four bytes.
+            if (!hasWarnedOfSize && text.length > MAX_FILE_SIZE / 5 && text.toByteArray(charset).size > MAX_FILE_SIZE * 9 / 10) {
+                hasWarnedOfSize = true
+                draftNotice.value = R.string.text_editor_size_limit
+            }
+            TextDraft(known, charset.name(), lineOf(text, cursor), text)
+        }
     }
+
+    /** How long it took to keep the text the last time. */
+    var keptInMs = 0L
+        private set
 
     /** The text is saved or thrown away. Only this window's: another one's is not its business. */
     fun forget() {
         rounds++
-        keptText = null
+        askedText = null
         isDraftFailed = false
+        needsOldState = false
         if (draftId == ownDraft) {
             TextDrafts.forget(ownDraft)
             draftId = null
@@ -305,12 +371,12 @@ class TextEditorViewModel(
 
     fun writeFile(text: String, context: Context) = writeFile(file.value, text, context, saveAs = false)
 
-    /** [seen] is what stood under this name when it was chosen, null for nothing: anything else there by now is asked about. */
-    fun writeFileAs(path: Path, text: String, context: Context, seen: Pair<FileTime, Long>?) {
-        writeFile(path, text, context, saveAs = true, seen)
+    /** [replaced] is what the user agreed to replace, null for nothing: anything else there by now is asked about. */
+    fun writeFileAs(path: Path, text: String, context: Context, replaced: WriteVersion?) {
+        writeFile(path, text, context, saveAs = true, replaced ?: WriteVersion(null, null, missing = true))
     }
 
-    private fun writeFile(path: Path, text: String, context: Context, saveAs: Boolean, seen: Pair<FileTime, Long>? = null) {
+    private fun writeFile(path: Path, text: String, context: Context, saveAs: Boolean, chosen: WriteVersion? = null) {
         viewModelScope.launch {
             check(_writeFileState.value.isReady)
             val argument = path to text
@@ -331,15 +397,17 @@ class TextEditorViewModel(
                 _writeFileState.value = ActionState.Error(argument, e)
                 return@launch
             }
-            val chosen = try {
-                if (saveAs) withContext(Dispatchers.IO) { WriteVersion.chosen(path, seen) } else null
-            } catch (e: IOException) {
-                // It cannot be read: whether it is what was agreed to is asked by the job.
-                WriteVersion(seen, null)
+            // Else the text could not be opened again.
+            if (source.bytes.size > MAX_FILE_SIZE) {
+                _writeFileState.value = ActionState.Error(argument, TextTooLargeException())
+                return@launch
             }
             val bytes = source.bytes
             val listener: (Boolean) -> Unit = { successful ->
-                viewModelScope.launch {
+                // The window is gone, and what it left is what is saved now.
+                if (this@TextEditorViewModel !in windows) {
+                    if (successful && askedText == text && !isOpen(ownDraft)) TextDrafts.forget(ownDraft, askedAtMs)
+                } else viewModelScope.launch {
                     if (successful) {
                         loadJob?.cancel()
                         if (saveAs) {
@@ -487,6 +555,12 @@ internal fun decodeText(bytes: ByteArray, charset: Charset): Pair<String, Boolea
         // A broken platform decoder is an Error and would end the app; it is just an unreadable encoding.
         throw CharacterCodingException().apply { initCause(e) }
     }
+
+/** Such a text could be saved, but not opened again. */
+internal class TextTooLargeException : IOException()
+
+private fun lineAt(text: String, line: Int): String =
+    text.substring(lineStart(text, line)).trimStart().lineSequence().first().ifEmpty { text.trim().lineSequence().first() }.take(60)
 
 /** Counted from 0. */
 internal fun lineOf(text: String, cursor: Int): Int = lineCount(text.substring(0, cursor.coerceIn(0, text.length))) - 1

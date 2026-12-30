@@ -70,10 +70,12 @@ class ProviderFtpFileTest {
 
     /** What is remembered of texts needs an app, which there is none of here. */
     private val moved = mutableListOf<Pair<Path, Path>>()
+    private val deleted = mutableListOf<Path>()
 
     @Before
     fun setUpTexts() {
         mockkObject(TextMemory)
+        every { TextMemory.deleted(any()) } answers { deleted.add(firstArg<Path>()); Unit }
         every { TextMemory.moved(any(), any()) } answers { moved += firstArg<Path>() to secondArg<Path>() }
     }
 
@@ -115,6 +117,7 @@ class ProviderFtpFileTest {
         assertFalse(source.doesExist())
         assertTrue(target.doesExist())
         assertTrue(target.delete())
+        assertEquals("nothing is remembered of it", listOf(directoryPath.resolve("target.bin")), deleted)
         assertTrue(directory.delete())
     }
 

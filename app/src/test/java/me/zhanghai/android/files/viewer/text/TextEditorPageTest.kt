@@ -1261,12 +1261,14 @@ class TextEditorPageTest {
     fun noDraftIsKeptOnTheWayIntoTheVault() = remembering {
         val file = textFile("a.txt", "eins".toByteArray())
         val draft = TextDraft(TextOrigin(nameOf(nio(file)), null, null, 0, null), "UTF-8", 0, "zwei")
+        val kept = File(RuntimeEnvironment.getApplication().noBackupFilesDir, "text-drafts")
         repeat(50) { round ->
             TextEditorActivity.prepareVaultMove(nio(file))
             // An editor that is left right now.
             TextDrafts.keep("a") { draft }
-            assertNull(draftOf(file))
-            assertTrue("it is known all the same", TextDrafts.holds(nio(file)))
+            TextDrafts.drain()
+            assertEquals("nothing on the disk", emptyList<String>(), kept.list().orEmpty().toList())
+            assertTrue("it is known all the same", TextDrafts.holds(nio(file)).isNotEmpty())
             TextEditorActivity.finishVaultMove(nio(file), round % 2 == 0)
             assertEquals(if (round % 2 == 0) null else "zwei", draftOf(file)?.text)
             TextDrafts.forget("a")
@@ -1291,6 +1293,22 @@ class TextEditorPageTest {
             assertEquals("$moves", if (moves) 1 else 0, page.taken("pictures").size)
         }
         assertFalse(activity.isFinishing)
+    }
+
+    /** The page has built its preview, but the app has not heard of it yet. */
+    @Test
+    fun thePreviewLetsGoOfAPictureAlsoWhileItIsOpened() {
+        launch(textFile("bericht.md", "![Befund](befund.jpg)".toByteArray()))
+        val page = page()
+        page.answers = false
+        page.listen()
+        val picture = nio(textFile("befund.jpg", byteArrayOf(1)))
+        TextEditorActivity.prepareVaultMove(picture)
+        TextEditorActivity.finishVaultMove(picture, true)
+        idle()
+        page.say("opened") { put("text", page.text) }
+        idle()
+        assertEquals(1, page.taken("pictures").size)
     }
 
     /** Text that was typed into another version of the file is asked about, and stays whatever the answer is. */

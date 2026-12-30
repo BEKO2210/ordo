@@ -167,7 +167,7 @@ internal class VaultTraceBatch : Closeable {
     fun move(path: Path, traces: VaultTraces, delete: (record: () -> Unit) -> Unit) {
         var record: File? = null
         var deleted = false
-        TextEditorActivity.prepareVaultMove(path)
+        TextEditorActivity.prepareVaultMove(path, traces.notIts)
         try {
             delete { record = VaultTraceJournal.record(path, traces) }
             deleted = true

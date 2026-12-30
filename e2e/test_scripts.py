@@ -136,6 +136,18 @@ class LogCheck(unittest.TestCase):
         self.assertEqual([], logcheck.findings(text))
         self.assertEqual(1, len(logcheck.report(text)))
 
+    def test_a_context_the_webview_itself_misuses_is_info_only(self):
+        def text(caller):
+            return "\n".join("12-22 16:41:00.000  1  2 D StrictMode: " + line for line in (
+                "StrictMode policy violation: " + logcheck.CONTEXT + ": The API:ViewConfiguration needs a proper configuration.",
+                "\tat android.os.StrictMode.assertConfigurationContext(StrictMode.java:2296)",
+                "\tat android.view.ViewConfiguration.get(ViewConfiguration.java:526)", caller,
+                "\tat me.zhanghai.android.files.viewer.text.TextEditorPage$Companion.create(TextEditorPage.kt:348)"))
+        webview = text("\tat Ky0.<init>(chromium-TrichromeWebViewGoogle6432.apk-stable-541412334:8)")
+        self.assertEqual([], logcheck.findings(webview))
+        self.assertEqual(1, len(logcheck.report(webview)))
+        self.assertEqual(1, len(logcheck.findings(text("\tat com.other.View.<init>(View.kt:3)"))))
+
     def test_short_disk_read_or_write_is_info_only(self):
         for kind in ("DiskRead", "DiskWrite"):
             short = STRICT.replace("~duration=150 ms", "~duration=99 ms").replace("DiskRead", kind)

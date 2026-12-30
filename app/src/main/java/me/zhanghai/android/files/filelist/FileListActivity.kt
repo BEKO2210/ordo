@@ -21,8 +21,10 @@ import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.putArgs
 
@@ -123,6 +125,7 @@ class FileListActivity : AppActivity() {
         // Only to Ordo itself.
         internal const val EXTRA_REPLACED_TIME = "me.zhanghai.android.files.extra.REPLACED_TIME"
         internal const val EXTRA_REPLACED_SIZE = "me.zhanghai.android.files.extra.REPLACED_SIZE"
+        internal const val EXTRA_REPLACED_DIGEST = "me.zhanghai.android.files.extra.REPLACED_DIGEST"
 
         const val EXTRA_SEARCH = "me.zhanghai.android.files.extra.SEARCH"
 
@@ -164,7 +167,7 @@ class FileListActivity : AppActivity() {
     }
 
     /** The name chosen for a file, and what the file there was when its replacement was agreed to: null if there was none in the list. */
-    class NewFile(val path: Path, val replaced: Pair<FileTime, Long>?)
+    class NewFile(val path: Path, val replaced: WriteVersion?)
 
     class SaveAsContract : ActivityResultContract<Triple<MimeType, String?, Path?>, NewFile?>() {
         private val base = CreateFileContract()
@@ -173,7 +176,10 @@ class FileListActivity : AppActivity() {
 
         override fun parseResult(resultCode: Int, intent: Intent?): NewFile? = base.parseResult(resultCode, intent)?.let { path ->
             NewFile(path, intent!!.getStringExtra(EXTRA_REPLACED_TIME)?.let {
-                FileTime.from(Instant.parse(it)) to intent.getLongExtra(EXTRA_REPLACED_SIZE, 0)
+                WriteVersion(
+                    FileTime.from(Instant.parse(it)) to intent.getLongExtra(EXTRA_REPLACED_SIZE, 0),
+                    (intent.getByteArrayExtra(EXTRA_REPLACED_DIGEST) ?: byteArrayOf()).toByteString()
+                )
             })
         }
     }

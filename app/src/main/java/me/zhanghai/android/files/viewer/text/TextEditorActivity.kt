@@ -353,27 +353,29 @@ class TextEditorActivity : AppActivity(), PageActivity {
             pdfs.remove(viewer)
         }
 
-        /** Whether a window or a draft holds unsaved text of [path], under whatever name it knows the file. Not on the main thread. */
-        internal fun requireNoDraft(path: Path) {
+        /** Refuses if a window or a draft holds unsaved text that is, or may be, of [path], but for those said to be not its. Not on the main thread. */
+        internal fun requireNoDraft(path: Path, notIts: Set<String>) {
             val place = TextPlace(path)
-            if (TextEditorViewModel.windows.any { it.isTextChanged.value && it.isOf(place) } || TextDrafts.holds(path)) {
-                throw UnsavedTextException(path.toString())
-            }
+            val typed = TextEditorViewModel.windows.filter { it.isTextChanged.value && it.known.mayBe(place) }.map { it.ownDraft }
+            val drafts = typed.toSet() - notIts + TextDrafts.holds(path, notIts)
+            if (drafts.isNotEmpty()) throw UnsavedTextException(path.toString(), drafts)
         }
 
         // Called after encryption, before taking the name lock. Stop typing between the last
         // draft check and unlink. A failed unlink must leave the editor usable.
-        internal fun prepareVaultMove(path: Path) {
+        internal fun prepareVaultMove(path: Path, notIts: Set<String> = emptySet()) {
             val uri = path.toUri()
             if (!moving.add(uri)) throw FileInUseException(path.toString())
-            TextDrafts.stopKeeping(path)
+            var isPrepared = false
             try {
+                TextDrafts.stopKeeping(path, notIts)
                 val place = TextPlace(path)
-                val open = editors.filterValues { it.isOf(place) }
+                val open = editors.filterValues { it.ownDraft !in notIts && it.known.couldBe(place) }
                 if (pdfs.containsValue(uri) || open.isNotEmpty()) {
                     runBlocking(Dispatchers.Main.immediate) {
                         fun checkText() {
-                            if (open.values.any { it.isTextChanged.value }) throw UnsavedTextException(path.toString())
+                            val typed = open.values.filter { it.isTextChanged.value }.map { it.ownDraft }
+                            if (typed.isNotEmpty()) throw UnsavedTextException(path.toString(), typed.toSet())
                         }
                         checkText()
                         for (editor in open.keys) editor.cover(uri)
@@ -384,10 +386,10 @@ class TextEditorActivity : AppActivity(), PageActivity {
                     }
                 }
                 // Also of an editor that was left since the move began.
-                requireNoDraft(path)
-            } catch (e: Exception) {
-                finishVaultMove(path, false)
-                throw e
+                requireNoDraft(path, notIts)
+                isPrepared = true
+            } finally {
+                if (!isPrepared) finishVaultMove(path, false)
             }
         }
 
@@ -438,14 +440,12 @@ class TextEditorActivity : AppActivity(), PageActivity {
             }
         }
 
-        /** Where text that keeps [file] out of the vault can be saved or thrown away. */
-        internal fun showUnsaved(context: Context, file: Path) {
-            val place = TextPlace(file)
-            val window = TextEditorViewModel.windows.find { it.isTextChanged.value && it.isOf(place) }
-            val draft = TextDrafts.find(file).firstOrNull()?.id
-            if (window == null && draft == null) {
-                context.startActivitySafe(Intent(context, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } else openDocument(context, file, window?.ownDraft ?: draft)
+        /** Shows one of the [drafts] that keep [file] out of the vault: there it can be saved or thrown away. */
+        internal fun showUnsaved(context: Context, file: Path, drafts: Set<String>) {
+            val id = drafts.first()
+            val draft = TextEditorViewModel.windows.find { it.ownDraft == id }?.file?.value ?: TextDrafts.find(file, id).find { it.id == id }?.file
+            if (draft != null) openDocument(context, draft, id)
+            else context.startActivitySafe(Intent(context, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
 
         private const val EXTRA_DOCUMENT = "me.zhanghai.android.files.viewer.text.extra.DOCUMENT"

@@ -18,6 +18,16 @@ SLOW_MS = 100
 # A socket without a TrafficStats tag only lacks a label in Android's per-app network statistics; every connection to
 # the user's own servers has it. Nothing is wrong on screen or on disk, so it is shown and does not fail the run.
 UNTAGGED = "android.os.strictmode.UntaggedSocketViolation"
+# The WebView looks at the screen's configuration with the app's own context, which is no screen, whatever context it was made with
+# (S9 Ultra, 30.12.2026; also without any call of ours: Application.onConfigurationChanged, emulator API 33). Not ours to change.
+CONTEXT = "android.os.strictmode.IncorrectContextUseViolation"
+FRAME = re.compile(r"StrictMode:\s+at (\S+)")
+
+
+def webviews_own(block):
+    """True when the WebView itself is the one that uses a context it should not."""
+    callers = [line for line in block if FRAME.search(line) and not FRAME.search(line).group(1).startswith(("android.os.", "android.view."))]
+    return CONTEXT in block[0] and bool(callers) and "(chromium-" in callers[0]
 
 
 def findings(text):
@@ -36,7 +46,7 @@ def report(text):
             where = [line.split(" StrictMode: ", 1)[-1].strip() for line in block[1:] if any(o in line for o in OURS)]
             what = " ".join(["StrictMode: " + block[0].split("policy violation", 1)[-1].lstrip(";: ").strip()] + where[:1])
             disk = DISK.search(block[0])
-            harmless = UNTAGGED in block[0] or disk and int(disk.group(1)) < SLOW_MS
+            harmless = UNTAGGED in block[0] or webviews_own(block) or disk and int(disk.group(1)) < SLOW_MS
             found.append("INFO " + what if harmless else what)
         block.clear()
 

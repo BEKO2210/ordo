@@ -73,7 +73,9 @@ import okio.ByteString.Companion.toByteString
  * vault together with the file; [remove] takes away only what is in there, and only once the file itself is gone.
  * [putBackTraces] is the way back.
  */
-internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot = VaultTraceSnapshot(listOf(path))) {
+internal class VaultTraces(
+    private val path: Path, snapshot: VaultTraceSnapshot = VaultTraceSnapshot(listOf(path)), /** Drafts of texts. */ val notIts: Set<String> = emptySet()
+) {
     val kept = LinkedHashMap<String, String>()
 
     private val removals = mutableListOf<() -> Unit>()
@@ -86,7 +88,7 @@ internal class VaultTraces(private val path: Path, snapshot: VaultTraceSnapshot 
 
     init {
         // Its unsaved text would stay outside of the vault.
-        TextEditorActivity.requireNoDraft(path)
+        TextEditorActivity.requireNoDraft(path, notIts)
         attempt { kept[KEPT_TIME] = path.getLastModifiedTime().toMillis().toString() }
         snapshot.collect(path, kept, removals)
     }

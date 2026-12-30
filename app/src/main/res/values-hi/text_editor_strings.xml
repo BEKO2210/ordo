@@ -37,6 +37,10 @@
     <string name="text_editor_draft_file">मौजूदा फ़ाइल</string>
     <string name="text_editor_draft_more">इस फ़ाइल का और भी बिना सहेजा टेक्स्ट है। वह Ordo Text में “सेव नहीं हुआ” के नीचे मिलेगा।</string>
     <string name="text_editor_draft_failed">आपका बिना सहेजा टेक्स्ट सुरक्षित नहीं रखा जा सका। बाहर जाने से पहले फ़ाइल सहेजें।</string>
+    <string name="text_editor_draft_older">आपने आख़िर में जो लिखा, वह सुरक्षित नहीं रखा जा सका: यह आपके बिना सहेजे टेक्स्ट का पुराना रूप है।</string>
+    <string name="text_editor_size_limit">Ordo Text 1 MB तक के टेक्स्ट सहेजता है, और यह लगभग उतना ही बड़ा या उससे बड़ा है। कुछ भी नहीं खोया है: इसे छोटा करें या इसका कुछ हिस्सा दूसरी फ़ाइल में ले जाएँ।</string>
+    <string name="text_editor_draft_not_its">इस फ़ाइल का नहीं</string>
+    <string name="text_editor_draft_undeleted">बिना सहेजा टेक्स्ट मिटाया नहीं जा सका। वह “सेव नहीं हुआ” के नीचे बना रहेगा।</string>
     <string name="text_home_notes">नोट्स</string>
     <string name="text_home_code">कोड और डेटा</string>
     <string name="text_home_logs">लॉग</string>

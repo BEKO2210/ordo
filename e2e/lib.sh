@@ -463,6 +463,17 @@ open_dir() {
         -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
     guard
 }
+# hidden_files [on|off]: whether the file list shows hidden files, or sets that. The list of a folder is opened for it. What a test sets it puts back in its
+# trap: a test that stops half-way must not leave the device changed.
+HIDDEN_FILES="Versteckte Dateien anzeigen|Show hidden files"
+hidden_files() {
+    local is=off
+    open_dir /storage/emulated/0
+    ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$HIDDEN_FILES" 6 >/dev/null || { echo unknown; return 1; }
+    ui checked "$HIDDEN_FILES" && is=on
+    [ -z "${1:-}" ] && { back; echo $is; return 0; }
+    if [ "$is" = "$1" ]; then back; else ui tap "$HIDDEN_FILES" >/dev/null; sleep 1; fi
+}
 # find_row NAME: the row on screen, scrolled to in either direction (the sort order is whatever the device has).
 find_row() {
     local i

@@ -37,6 +37,10 @@
     <string name="text_editor_draft_file">File saat ini</string>
     <string name="text_editor_draft_more">Ada teks lain yang belum disimpan untuk file ini. Anda dapat menemukannya di Ordo Text pada “Belum disimpan”.</string>
     <string name="text_editor_draft_failed">Teks Anda yang belum disimpan tidak dapat diamankan. Simpan file sebelum keluar.</string>
+    <string name="text_editor_draft_older">Yang terakhir Anda tulis tidak dapat diamankan: ini versi lama dari teks yang belum disimpan.</string>
+    <string name="text_editor_size_limit">Ordo Text menyimpan teks hingga 1 MB, dan teks ini hampir sebesar itu atau lebih besar. Tidak ada yang hilang: persingkat atau pindahkan sebagian ke file lain.</string>
+    <string name="text_editor_draft_not_its">Bukan milik file ini</string>
+    <string name="text_editor_draft_undeleted">Teks yang belum disimpan tidak dapat dihapus. Teks itu tetap ada di “Belum disimpan”.</string>
     <string name="text_home_notes">Catatan</string>
     <string name="text_home_code">Kode dan data</string>
     <string name="text_home_logs">Log</string>

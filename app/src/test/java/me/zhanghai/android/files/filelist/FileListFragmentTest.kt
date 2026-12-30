@@ -42,7 +42,9 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.filejob.writeStamp
+import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.ai.CommandPlan
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.fileProviderUri
@@ -1593,12 +1595,15 @@ class FileListFragmentTest {
         val seen = nio(file).writeStamp()
         launch(pickIntent(Intent.ACTION_CREATE_DOCUMENT, "text/plain").putExtra(Intent.EXTRA_TITLE, "a.txt"))
         bottomAction(R.id.action_create)
+        idleMainUntil { childDialogs().isNotEmpty() }
+        Thread.sleep(200)
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(file.readBytes()).toByteString()
         file.appendText("newer")
         (childDialogs().single().requireDialog() as androidx.appcompat.app.AlertDialog)
             .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
-        shadowOf(Looper.getMainLooper()).idle()
+        idleMainUntil { shadowOf(activity).resultIntent != null }
         val chosen = FileListActivity.SaveAsContract().parseResult(Activity.RESULT_OK, shadowOf(activity).resultIntent)!!
-        assertEquals(nio(file) to seen, chosen.path to chosen.replaced)
+        assertEquals(nio(file) to WriteVersion(seen, digest), chosen.path to chosen.replaced)
     }
 
     companion object {

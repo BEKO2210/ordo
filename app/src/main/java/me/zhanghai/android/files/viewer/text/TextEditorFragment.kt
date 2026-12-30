@@ -13,7 +13,9 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Environment
+import android.os.SystemClock
 import android.text.Selection
+import android.text.format.DateUtils
 import android.text.SpannableStringBuilder
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
@@ -39,6 +41,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.core.widget.NestedScrollView
 import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -56,7 +59,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.file.formatShort
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -183,10 +185,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             launch { viewModel.textState.collect { onTextStateChanged(it) } }
             launch { viewModel.isTextChanged.collect { onIsTextChangedChanged(it) } }
             launch { viewModel.takenDraft.collect { takeDraft() } }
+            launch { viewModel.isTaking.collect { onLocked(it) } }
             launch { viewModel.offeredDrafts.collect { offerDrafts(it) } }
             launch {
                 viewModel.draftNotice.collect { notice ->
-                    if (notice == R.string.text_editor_draft_lost) {
+                    if (notice != null && notice != R.string.text_editor_draft_more) {
                         MaterialAlertDialogBuilder(requireContext()).setMessage(notice).setPositiveButton(android.R.string.ok, null).show()
                     } else if (notice != null) showToast(notice, Toast.LENGTH_LONG)
                     viewModel.draftNotice.value = null
@@ -295,6 +298,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 return@doAfterTextChanged
             }
             viewModel.isTextChanged.value = true
+            onTyped()
         }
 
         // TODO: Request storage permission if not granted.
@@ -304,13 +308,16 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
 
-        if (!viewModel.hasLooked) oldState?.let(outState::putAll)
+        if (!viewModel.hasLooked || viewModel.needsOldState) oldState?.let(outState::putAll)
         outState.putState(FileState(file, viewModel.externalFileStorageRoots))
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
         outState.putString(STATE_VIEW, viewModel.view)
         // Only its name: a text in here would be a copy that nobody can take back. What the page tells later goes into the same draft.
-        if (viewModel.hasLooked) outState.putString(STATE_DRAFT, viewModel.draftId)
+        if (viewModel.hasLooked) {
+            outState.putString(STATE_DRAFT, viewModel.draftId)
+            outState.putLong(STATE_DRAFT_ASKED, viewModel.askedAtMs)
+        }
     }
 
     private val isPageWritable: Boolean
@@ -397,6 +404,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (isPageWritable && !requireActivity().isChangingConfigurations) page!!.read(patient = true) { keep() }
     }
 
+    private var typedSince = 0L
+    private val keepSoon = Runnable {
+        typedSince = 0
+        binding.textEdit.run { viewModel.keep(text.toString(), selectionEnd) }
+    }
+
+    /** The process can end at any moment: a few seconds after the last letter, or from time to time while there is no pause; rarer where writing takes long. */
+    private fun onTyped() {
+        val now = SystemClock.uptimeMillis()
+        if (typedSince == 0L) typedSince = now
+        val rest = 10 * viewModel.keptInMs
+        val until = typedSince + maxOf(KEEP_AT_LEAST_MILLIS, rest)
+        binding.root.removeCallbacks(keepSoon)
+        binding.root.postDelayed(keepSoon, minOf(maxOf(KEEP_AFTER_MILLIS, rest), until - now).coerceAtLeast(0))
+    }
+
     private fun leavePlace(edited: Boolean) {
         val (text, cursor) = binding.textEdit.run { text.toString() to selectionEnd }
         TextPlaceStore.leave(file, edited) { lineOf(text, cursor) }
@@ -413,6 +436,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     override fun onDestroyView() {
+        binding.root.removeCallbacks(keepSoon)
         linkDialog?.dismiss()
         draftDialog?.dismiss()
         val page = page
@@ -678,9 +702,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun takeDraft() {
         if (viewModel.textState.value is DataState.Loading) return
         val draft = viewModel.takenDraft.value ?: return
-        viewModel.takenDraft.value = null
         putText(draft.text)
-        viewModel.isTextChanged.value = true
+        viewModel.onDraftTaken()
         showToast(R.string.text_editor_draft_back)
         // Without its file nothing was shown yet.
         if (!isTextShown) showText(true)
@@ -688,7 +711,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private var draftDialog: Dialog? = null
 
-    private fun offerDrafts(drafts: List<TextDrafts.Entry>) {
+    private fun offerDrafts(drafts: List<TextEditorViewModel.Offer>) {
         draftDialog?.dismiss()
         draftDialog = null
         if (drafts.isEmpty()) return
@@ -696,24 +719,39 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val choices = RadioGroup(context).apply {
             val padding = context.dpToDimensionPixelSize(21)
             setPadding(padding, padding / 2, padding, 0)
-            drafts.forEachIndexed { i, draft ->
+            drafts.forEachIndexed { i, offer ->
+                val (entry, preview) = offer.entry to offer.preview
                 addView(RadioButton(context).apply {
                     id = i + 1
                     minHeight = context.dpToDimensionPixelSize(48)
-                    text = listOf(
-                        java.time.Instant.ofEpochMilli(draft.savedAtMs).formatShort(context),
-                        getString(R.string.text_home_line, java.text.NumberFormat.getIntegerInstance().format(draft.line + 1))
-                    ).joinToString(" · ")
+                    val time = DateUtils.formatDateTime(context, entry.savedAtMs, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME)
+                    // Where it was typed, unless it was here.
+                    val from = entry.file.takeIf { nameOf(it) != nameOf(file) }?.let(::readable)
+                    text = listOfNotNull(preview.takeIf { it.isNotEmpty() }?.let { "„$it“" }, time, from).joinToString("\n")
                 })
             }
             check(1)
         }
+        fun choose(entry: TextDrafts.Entry?) = binding.textEdit.run { viewModel.choose(entry, text.toString(), selectionEnd) }
         // Neither is lost, whatever the answer.
         draftDialog = MaterialAlertDialogBuilder(context).setTitle(R.string.text_editor_unsaved).setMessage(R.string.text_editor_draft_ask)
-            .setView(choices).setCancelable(false)
-            .setPositiveButton(R.string.text_editor_draft_show) { _, _ -> viewModel.choose(drafts[choices.checkedRadioButtonId - 1]) }
-            .setNegativeButton(R.string.text_editor_draft_file) { _, _ -> viewModel.choose(null) }.show()
+            .setView(NestedScrollView(context).apply { addView(choices) }).setCancelable(false)
+            .setPositiveButton(R.string.text_editor_draft_show) { _, _ ->
+                onLocked(true)
+                // What was typed before that counts, whether the page still answers or not.
+                page?.read { choose(drafts[choices.checkedRadioButtonId - 1].entry) } ?: choose(drafts[choices.checkedRadioButtonId - 1].entry)
+            }
+            .setNegativeButton(R.string.text_editor_draft_file) { _, _ -> choose(null) }.show()
     }
+
+    /** While a draft is on its way into the window nothing can be typed that it would replace. */
+    private fun onLocked(isLocked: Boolean) {
+        this.isLocked = isLocked
+        binding.textEdit.isEnabled = !isLocked
+        page?.setLook(pageLook())
+    }
+
+    private var isLocked = false
 
     /** It was moved or renamed, or saved under another name. */
     private fun onFileChanged() {
@@ -848,7 +886,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val fileName = file.fileName?.toString().orEmpty()
         return JSONObject().put("label", fileName)
             .put("prose", isProse)
-            .put("readOnly", args.readOnly).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
+            .put("readOnly", args.readOnly || isLocked).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
             .put("numbers", Settings.TEXT_EDITOR_LINE_NUMBERS.valueCompat).put("wrap", Settings.TEXT_EDITOR_WRAP.valueCompat)
             .put("size", (field.textSize / density).toDouble()).put("top", (field.paddingTop / density).toDouble())
             .put("edge", TEXT_EDGE_DP).put("left", (gestureLeft / density).toDouble()).put("right", (gestureRight / density).toDouble())
@@ -921,7 +959,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     override fun reload() {
-        viewModel.forget()
+        // A draft on its way here has not been thrown away by anybody.
+        if (viewModel.isTaking.value) return
+        if (viewModel.isTextChanged.value) viewModel.forget()
         viewModel.isTextChanged.value = false
         viewModel.reload()
     }
@@ -1024,6 +1064,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 if (state.throwable is CoderMalfunctionError || state.throwable is java.nio.charset.CharacterCodingException) {
                     showToast(R.string.text_editor_encode_failed)
                 }
+                if (state.throwable is TextTooLargeException) {
+                    MaterialAlertDialogBuilder(requireContext()).setMessage(R.string.text_editor_size_limit)
+                        .setPositiveButton(android.R.string.ok, null).show()
+                }
                 viewModel.finishWritingFile()
             }
         }
@@ -1100,6 +1144,9 @@ private const val TEXT_EDGE_DP = 13
 /** Below, as on a phone held sideways, the keyboard would leave no line of text beside the bar. */
 private const val KEY_BAR_MIN_HEIGHT_DP = 480
 
+private const val KEEP_AFTER_MILLIS = 3_000L
+private const val KEEP_AT_LEAST_MILLIS = 15_000L
+
 private const val TEXT_SIZE_ITEM = Menu.FIRST + 1
 private val TEXT_SIZES = intArrayOf(12, 14, 16, 18, 20, 24, 28)
 
@@ -1112,6 +1159,7 @@ private val MARKDOWN_ENDINGS = setOf("md", "markdown", "mkd", "mdown")
 private const val STATE_ENCODING = "encoding"
 private const val STATE_VIEW = "view"
 private const val STATE_DRAFT = "draft"
+private const val STATE_DRAFT_ASKED = "draft_asked"
 
 // Of Ordo 1.4.0, which kept the text itself in the state, or in a file if it was large. Only read.
 private const val STATE_UNSAVED_TEXT = "unsaved_text"
@@ -1124,15 +1172,15 @@ private const val STATE_DRAFT_STAMP_SIZE = "draft_stamp_size"
  * How to find the draft a window shall go on with, by its [state] or else the one that was [asked] for; also what Ordo 1.4.0 left in the state.
  * To be called where the disk may be looked at.
  */
-private fun findDraft(state: Bundle?, asked: String?, file: Path): () -> String? = find@{
-    if (state == null) return@find asked
+private fun findDraft(state: Bundle?, asked: String?, file: Path): () -> WantedDraft? = find@{
+    if (state == null) return@find asked?.let { WantedDraft(it, 0) }
     val (text, name) = state.getString(STATE_UNSAVED_TEXT) to state.getString(STATE_UNSAVED_TEXT_FILE)
-    if (text == null && name == null) return@find state.getString(STATE_DRAFT)
+    if (text == null && name == null) return@find state.getString(STATE_DRAFT)?.let { WantedDraft(it, state.getLong(STATE_DRAFT_ASKED)) }
     val time = if (state.containsKey(STATE_DRAFT_STAMP_MILLIS)) FileTime.fromMillis(state.getLong(STATE_DRAFT_STAMP_MILLIS)) else null
     val size = state.getLong(STATE_DRAFT_STAMP_SIZE)
     val origin = TextOrigin(nameOf(file), null, time?.let { it to size }, size, state.getByteArray(STATE_DRAFT_DIGEST)?.toByteString())
     // One that is not found all the same is said to be gone.
-    TextDrafts.adopt(name, text) { TextDraft(origin, state.getString(STATE_ENCODING) ?: "UTF-8", 0, it) } ?: name ?: ""
+    WantedDraft(TextDrafts.adopt(name, text) { TextDraft(origin, state.getString(STATE_ENCODING) ?: "UTF-8", 0, it) } ?: name ?: "", 0)
 }
 
 /**

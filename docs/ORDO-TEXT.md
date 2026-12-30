@@ -10,7 +10,8 @@ Editor selbst arbeitet, steht in [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.
 
 - **Nicht gespeichert:** Texte, deren Editor ohne Speichern verlassen wurde, auch wenn ihre Karte weggewischt wurde. Ein Tipp holt sie samt Zeile zurück, langes
   Drücken bietet „Verwerfen“. Haben mehrere Fenster in dieselbe Datei geschrieben, steht jeder Text für sich da; keins ersetzt oder löscht den eines anderen.
-  Hat sich die Datei seitdem geändert, fragt Ordo, ob der Text oder die Datei gezeigt werden soll; beide bleiben.
+  Hat sich die Datei seitdem geändert oder ist nicht sicher, zu welcher Datei ein Text gehört, fragt Ordo; beide bleiben. Gesichert wird auch während des Schreibens:
+  drei Sekunden nach dem letzten Buchstaben, spätestens etwa alle 15 Sekunden.
 - **Zuletzt bearbeitet:** bis zu acht Texte, in die etwas geschrieben wurde, mit der Zeile, in der man war. Abschaltbar in den Einstellungen von Ordo Text;
   Abschalten löscht die Liste.
 - **Alle Texte**, neueste zuerst, nach Notizen, Code und Daten, Protokollen oder nach Ordnern.
@@ -22,10 +23,12 @@ Dateiliste nach Ordner und Namen; eine vorhandene Datei wird nur geöffnet, nie 
 Ordo läuft dafür nicht noch einmal durch alle Ordner. Gelesen wird im Hintergrund.
 
 **Keine Spuren:** „Zuletzt bearbeitet“ nennt keine Dateien im Tresor, keine versteckten, fremden und keine auf Servern oder in Archiven (`mayRemember`). Nicht
-gespeicherter Text wird dagegen bei jeder Datei außerhalb des Tresors aufgehoben, ohne Frist, bis er gespeichert, verworfen oder seine Datei gelöscht ist. Zieht eine
-Datei in den Tresor, verschwindet ihr Eintrag; mit nicht gespeichertem Text wird sie dort nicht aufgenommen, Ordo sagt, warum, und führt zu dem Text. Umbenennen,
-Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch offene Fenster; endgültiges Löschen löscht beides. Was die Dateiliste nicht zeigt, zeigt auch Ordo Text nicht
+gespeicherter Text wird dagegen bei jeder Datei außerhalb des Tresors aufgehoben, ohne Frist, bis er gespeichert oder verworfen ist. Zieht eine
+Datei in den Tresor, verschwindet ihr Eintrag; gibt es nicht gespeicherten Text, der zu ihr gehört oder gehören könnte, fragt Ordo vorher und führt zu dem Text. Umbenennen,
+Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch offene Fenster. Endgültiges Löschen löscht den Eintrag; der nicht gespeicherte Text bleibt unter „Nicht gespeichert“. Was die Dateiliste nicht zeigt, zeigt auch Ordo Text nicht
 (`TextLibrary.isShown`).
+
+**Größe:** Ordo Text öffnet und speichert Texte bis 1 MB und warnt vorher. Ein größerer wird nicht gekürzt, sondern bleibt unter „Nicht gespeichert“.
 
 **Mehrere Texte:** Jeder Text aus Ordo Text bekommt eine eigene Karte in der App-Übersicht; derselbe Text kommt auf seine Karte zurück. „Zurück“ führt zur
 Startseite von Ordo Text, „Startseite“ im Menü zu Ordo.

@@ -39,11 +39,17 @@ class WriteChangedFileJobTest : FileJobTestBase() {
         fun put(text: String) = file("a.txt", text).setLastModified(time)
         put("alt")
         val seen = path.writeStamp()
-        // None was there; the one that was seen; the same with another text of the same length and time; seen, but older; gone.
+        val none = WriteVersion(null, null, missing = true)
+        val chosen = WriteVersion.of(path, seen!!)
+        // None was there; the one that was seen; the same with another text of the same length and time; one that was not the one in the list; gone;
+        // one too large to be told from another.
+        val large = "x".repeat((1 shl 20) + 1)
+        put(large)
+        val chosenLarge = WriteVersion.of(path, path.writeStamp()!!)
         val cases = listOf<Triple<WriteVersion, String?, Boolean>>(
-            Triple(WriteVersion.chosen(path, null), "alt", true), Triple(WriteVersion.chosen(path, seen), "alt", false),
-            Triple(WriteVersion.chosen(path, seen), "neu", true), Triple(WriteVersion.chosen(path, java8.nio.file.attribute.FileTime.fromMillis(1) to 3), "alt", true),
-            Triple(WriteVersion.chosen(path, null), null, false)
+            Triple(none, "alt", true), Triple(chosen, "alt", false), Triple(chosen, "neu", true),
+            Triple(WriteVersion.of(path, java8.nio.file.attribute.FileTime.fromMillis(1) to 3), "alt", true), Triple(none, null, false),
+            Triple(chosenLarge, large, true)
         )
         for ((i, case) in cases.withIndex()) {
             val (chosen, now, asks) = case

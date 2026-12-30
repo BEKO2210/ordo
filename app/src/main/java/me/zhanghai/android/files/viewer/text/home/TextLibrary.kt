@@ -22,6 +22,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.text.isTextEditorType
+import me.zhanghai.android.files.viewer.text.readable
 
 enum class TextKind(@StringRes val labelRes: Int) {
     NOTES(R.string.text_home_notes),
@@ -95,8 +96,9 @@ object TextLibrary {
     /** Also of a file that is gone: what was typed is still there. */
     fun drafts(): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
-        return TextDrafts.list().filter { isShown(it.file.toString(), showHiddenFiles) }.map {
-            TextFile(it.file.toString(), kindOf(it.file.fileName.toString()), 0, it.savedAtMs, it.line, it.id, it.file)
+        return TextDrafts.list().filter { isShown(readable(it.file), showHiddenFiles) }.map {
+            val path = readable(it.file)
+            TextFile(path, kindOf(path.substringAfterLast('/')), 0, it.savedAtMs, it.line, it.id, it.file)
         }
     }
 

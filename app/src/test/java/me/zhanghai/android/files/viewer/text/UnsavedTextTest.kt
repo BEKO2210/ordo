@@ -17,6 +17,7 @@ import java.util.Properties
 import java.util.concurrent.CountDownLatch
 import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
+import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ai.CommandFiles
 import me.zhanghai.android.files.ai.CommandPlan
@@ -35,6 +36,7 @@ import me.zhanghai.android.files.filejob.ScriptedPrompts
 import me.zhanghai.android.files.filejob.writeStamp
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.inPlaceWrites
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.testing.idleMainUntil
@@ -66,6 +68,7 @@ class UnsavedTextTest : KillTestBase() {
     @Before
     fun setUpEditor() {
         NightModeHelper.initialize(application)
+        if (FileSystemProvider.installedProviders().none { it.scheme == "content" }) FileSystemProvider.installProvider(ContentFileSystemProvider)
     }
 
     @After
@@ -101,6 +104,13 @@ class UnsavedTextTest : KillTestBase() {
 
     private fun open(file: File, state: Bundle? = null) = launch(file, state).also {
         idleMainUntil { it.field?.isShown == true }
+        idle()
+    }
+
+    /** What was typed belongs to another version of the file, or to none any more: it asks. */
+    private fun openDraft(file: File, text: String) = launch(file).also { window ->
+        answer(AlertDialog.BUTTON_POSITIVE)
+        idleMainUntil { window.field?.isShown == true && window.shown == text }
         idle()
     }
 
@@ -224,8 +234,7 @@ class UnsavedTextTest : KillTestBase() {
         open(a).run { type("Apfel neu"); end() }
         open(b).run { type("Birne neu"); end() }
         assertTrue(a.delete() && b.delete())
-        val window = open(a)
-        assertEquals("Apfel neu", window.shown)
+        val window = openDraft(a, "Apfel neu")
         saveAs(window, b)
         val service = Robolectric.buildService(FileJobService::class.java).create()
         idleMainUntil { b.exists() && FileJobService.runningJobCount == 0 }
@@ -241,7 +250,7 @@ class UnsavedTextTest : KillTestBase() {
         val a = text("a.txt", "Apfel")
         open(a).run { type("Apfel neu"); end() }
         assertTrue(a.delete())
-        val window = open(a)
+        val window = openDraft(a, "Apfel neu")
         val target = text("neu.txt", "fremd")
         saveAs(window, target)
         val service = Robolectric.buildService(FileJobService::class.java).create()
@@ -349,11 +358,11 @@ class UnsavedTextTest : KillTestBase() {
         val other = open(old)
         assertEquals("ganz anders", other.shown)
         other.end()
-        // A copy of the old version could be meant just as well, so it asks here too.
-        val found = open(new)
-        assertEquals("Brief", found.shown)
-        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
-        idleMainUntil { found.shown == "Brief weiter" }
+        // It could be a copy just as well: the text stays under its last name.
+        assertEquals("Brief", open(new).shown)
+        assertEquals(listOf(old.path), listed())
+        assertTrue(old.delete())
+        openDraft(new, "Brief weiter")
     }
 
     @Test
@@ -553,7 +562,6 @@ class UnsavedTextTest : KillTestBase() {
         atEveryStep("the first one", setOf(kept(), kept("a.txt=eins")), {}) { first() }
         atEveryStep("the next one", setOf(kept("a.txt=eins"), kept("a.txt=zwei \ud83d")), ::first) { TextDrafts.keep("a", draft = draft(a, "zwei \ud83d")) }
         atEveryStep("renamed", setOf(kept("a.txt=eins"), kept("b.txt=eins")), ::first) { TextMemory.moved(a.linux, b.linux) }
-        atEveryStep("taken over", setOf(kept("a.txt=eins")), ::first) { TextDrafts.claim("a", "c") }
         atEveryStep("forgotten", setOf(kept("a.txt=eins"), kept()), ::first) { TextDrafts.forget("a") }
     }
 
@@ -571,7 +579,7 @@ class UnsavedTextTest : KillTestBase() {
         TextDrafts.startAgain()
         // Nobody knows yet whose it is: it could be this one's.
         val picture = text("bild.jpg", "x")
-        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEUTRAL) }
         MoveToVaultJob(listOf(small.linux, picture.linux)).runJobOk(prompts)
         assertEquals(1, prompts.errors.size)
         assertTrue(small.exists() && !picture.exists())
@@ -610,24 +618,37 @@ class UnsavedTextTest : KillTestBase() {
         val window = controllers.last().setup()
         idleMainUntil { window.field?.isShown == true && window.shown == "getippt" }
         idle()
-        assertFalse("it belongs to this window now", TextDrafts.list().any { it.id == draft })
+        assertEquals("it belongs to this window now", draft, window.model.ownDraft)
         window.discard()
         MoveToVaultJob(listOf(file.linux)).runJobOk()
         assertFalse(file.exists())
     }
 
+    /** The proof is the save of this very window, not that the file holds the same (k3). */
     @Test
-    fun whoSavesAndIsGoneBeforeTheEditorHearsOfItIsNotAskedAboutTheSameText() {
+    fun whoSavesAndIsGoneBeforeTheEditorHearsOfItLeavesNoDraft() {
         val file = text("a.txt", "eins")
-        open(file).run { type("eins zwei"); end() }
-        file.writeText("eins zwei")
         val window = open(file)
-        assertEquals("eins zwei", window.shown)
-        assertEquals(null, dialogText())
-        assertEquals(emptyList<String>(), listed())
+        window.type("eins zwei")
+        val gate = CountDownLatch(1)
+        val reached = CountDownLatch(1)
+        val service = Robolectric.buildService(FileJobService::class.java).create()
+        io.mockk.mockkObject(InPlaceWriteJournal.Companion) {
+            every { InPlaceWriteJournal.withReservation<Unit>(any(), any()) } answers { reached.countDown(); gate.await(); callOriginal() }
+            window.get().findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_save, 0)
+            idleMainUntil { reached.count == 0L }
+            window.end()
+            assertEquals(listOf("eins zwei"), onDisk())
+            gate.countDown()
+            idleMainUntil { FileJobService.runningJobCount == 0 }
+        }
+        assertEquals("eins zwei", file.readText())
+        service.destroy()
+        idle()
+        assertEquals(emptyList<String>(), onDisk())
     }
 
-    /** In the trash it is not listed, but it is there again with the file, also under another name; deleted for good it goes. */
+    /** In the trash it is not listed, but it is there again with the file, under another name it is asked about; deleted for good, the text stays. */
     @Test
     fun theTrashAndBack() {
         val file = text("a.txt", "eins")
@@ -647,13 +668,13 @@ class UnsavedTextTest : KillTestBase() {
         // As by another app, or when the process ended right after the move.
         assertTrue(payload.renameTo(other))
         assertEquals("it has no other name than the old one now", listOf(file.path), listed())
-        open(other).run { assertEquals("getippt", shown); type("getippt!"); end() }
+        openDraft(other, "getippt").run { type("getippt!"); end() }
         assertEquals(listOf(other.path), listed())
         Trash.entries().forEach { Trash.removeInfo(it.infoFile) }
         val again = trash(other)
         DeleteFileJob(listOf(again.linux), permanently = true).runJobOk()
         idle()
-        assertEquals(emptyList<String>(), copiesOf("getippt"))
+        assertEquals("what was typed was not deleted with it", listOf(other.path), listed())
     }
 
     /** 100 drafts and 100 moves: the folder is read once, the drafts of the other files never. */
@@ -790,6 +811,460 @@ class UnsavedTextTest : KillTestBase() {
         }
         service.destroy()
         idle()
+    }
+
+    // The findings of the second review (30.12.2026).
+
+    private val ActivityController<TextEditorActivity>.fragment get() = get().supportFragmentManager.fragments.first() as TextEditorFragment
+    private val ActivityController<TextEditorActivity>.model get() = androidx.lifecycle.ViewModelProvider(fragment)[TextEditorViewModel::class.java]
+
+    private fun answer(button: Int) {
+        idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(button).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** Holds up the worker until the function returned is called. */
+    private fun holdWorker(): () -> Unit {
+        val gate = CountDownLatch(1)
+        val worker = TextDrafts::class.java.getDeclaredField("worker").apply { isAccessible = true }.get(TextDrafts) as java.util.concurrent.ExecutorService
+        worker.execute { gate.await() }
+        return gate::countDown
+    }
+
+    /** Every text that a new process would find. */
+    private fun onDisk(): List<String> {
+        TextDrafts.startAgain()
+        return TextDrafts.list().map { TextDrafts.read(it.id)!!.text }.sorted()
+    }
+
+    private fun whileKeepingFails(block: () -> Unit) {
+        TextDrafts.drain()
+        val aside = File(keptIn.parentFile, "aside")
+        val wasThere = keptIn.exists()
+        if (wasThere) assertTrue(keptIn.renameTo(aside))
+        keptIn.writeText("no folder: nothing can be written into it")
+        block()
+        TextDrafts.drain()
+        assertTrue(keptIn.delete())
+        if (wasThere) assertTrue(aside.renameTo(keptIn))
+    }
+
+    @Test
+    fun k1_whatIsTypedWhileADraftIsTakenReplacesNothing() {
+        val file = text("a.txt", "alt")
+        open(file).run { type("unersetzlich"); end() }
+        file.writeText("heutiger Stand")
+        val window = open(file)
+        val release = holdWorker()
+        answer(AlertDialog.BUTTON_POSITIVE)
+        val types = window.field.isEnabled
+        if (types) window.field.setText("heutiger Stand mit Ergänzung")
+        window.pause().stop()
+        release()
+        // The process ends before the main thread hears of anything.
+        assertEquals(if (types) listOf("heutiger Stand mit Ergänzung", "unersetzlich") else listOf("unersetzlich"), onDisk())
+    }
+
+    /** Typed before the question came up: a draft of its own. */
+    @Test
+    fun k1_whatWasTypedBeforeTheAnswerStays() {
+        val file = text("a.txt", "alt")
+        open(file).run { type("unersetzlich"); end() }
+        file.writeText("heutiger Stand")
+        val window = open(file)
+        window.type("schon getippt")
+        answer(AlertDialog.BUTTON_POSITIVE)
+        idleMainUntil { window.shown == "unersetzlich" }
+        assertTrue(window.field.isEnabled)
+        window.end()
+        assertEquals(listOf("schon getippt", "unersetzlich"), onDisk())
+    }
+
+    @Test
+    fun k2_aCopyDoesNotTakeTheDraftOfAFileThatIsGone() {
+        val a = text("Arbeit/Vertrag.txt", "Standardvertrag")
+        val b = text("Privat/Vorlage.txt", "Standardvertrag")
+        open(a).run { type("Standardvertrag für Frau Müller"); end() }
+        assertTrue(a.delete())
+        assertEquals("Standardvertrag", open(b).shown)
+        assertEquals(listOf(a.path), listed())
+    }
+
+    @Test
+    fun k2_theNumberOfAFileIsNoProof() {
+        val b = text("b.txt", "anders")
+        TextDrafts.keep("a") { TextDraft(TextOrigin(nameOf(File(storage, "weg.txt").linux), TextPlace(b.linux).node, null, 0, null), "UTF-8", 0, "fremd") }
+        assertEquals("anders", open(b).shown)
+        mockkStatic("me.zhanghai.android.files.filejob.FileJobsKt")
+        try {
+            every { any<java8.nio.file.Path>().writeStamp() } answers { throw java.io.IOException("unreadable") }
+            val window = launch(b)
+            idleMainUntil { window.model.textState.value is me.zhanghai.android.files.util.DataState.Error }
+            idle()
+            assertTrue(window.shown, window.shown != "fremd")
+        } finally {
+            unmockkStatic("me.zhanghai.android.files.filejob.FileJobsKt")
+        }
+    }
+
+    @Test
+    fun k3_aDraftDoesNotGoBecauseAFileHoldsTheSame() {
+        val a = text("a.txt", "Entwurfsvorlage")
+        open(a).run { type("fertig"); end() }
+        assertTrue(a.renameTo(File(storage, "b.txt")))
+        a.writeText("fertig")
+        open(a).end()
+        assertEquals(listOf("fertig"), onDisk())
+    }
+
+    @Test
+    fun k4_deletingAFileLeavesTheDraftUnderNotSaved() {
+        val a = text("A/Brief.txt", "Brief")
+        open(a).run { type("Brief weiter"); end() }
+        assertTrue(a.renameTo(File(storage, "Brief.txt")))
+        a.writeText("ganz anders")
+        DeleteFileJob(listOf(a.linux), permanently = true).runJobOk()
+        idle()
+        assertFalse(a.exists())
+        assertEquals(listOf(a.path), listed())
+        assertEquals(listOf("Brief weiter"), onDisk())
+    }
+
+    @Test
+    fun h1_aMoveThatIsCancelledEarlyHoldsNothingBack() {
+        val file = text("a.txt", "eins")
+        val release = holdWorker()
+        var error: Throwable? = null
+        val job = Thread { error = runCatching { TextEditorActivity.prepareVaultMove(file.linux) }.exceptionOrNull() }.apply { start() }
+        while (job.state != Thread.State.WAITING && job.isAlive) Thread.sleep(5)
+        job.interrupt()
+        job.join(5_000)
+        release()
+        assertTrue("$error", error is java.io.InterruptedIOException)
+        TextDrafts.keep("a", draft = draft(file, "getippt"))
+        assertEquals(listOf("getippt"), onDisk())
+        TextDrafts.forget("a")
+        TextEditorActivity.prepareVaultMove(file.linux)
+        TextEditorActivity.finishVaultMove(file.linux, false)
+    }
+
+    @Test
+    fun h2_whatWaitsForTheVaultIsNotTakenForKept() {
+        val file = text("a.txt", "eins")
+        TextEditorActivity.prepareVaultMove(file.linux)
+        val told = mutableListOf<Boolean>()
+        TextDrafts.keep("a", { told += it }, draft = draft(file, "zwei"))
+        idle()
+        assertEquals("not yet", emptyList<Boolean>(), told)
+        whileKeepingFails { TextEditorActivity.finishVaultMove(file.linux, false); idle() }
+        assertEquals(listOf(false), told)
+    }
+
+    @Test
+    fun h3_theLastStateWinsAlsoWhenItIsTheOneBefore() {
+        val file = text("a.txt", "null")
+        val window = open(file)
+        window.type("eins")
+        window.leave().comeBack()
+        val release = holdWorker()
+        window.field.setText("eins zwei")
+        window.pause().stop()
+        window.comeBack()
+        window.field.setText("eins")
+        window.pause().stop()
+        release()
+        assertEquals(listOf("eins"), onDisk())
+    }
+
+    @Test
+    fun h4_anOlderStateIsNotTakenForTheLastOne() {
+        val file = text("a.txt", "null")
+        val window = open(file)
+        window.type("alt")
+        window.leave().comeBack()
+        window.type("neu und wichtig")
+        val state = Bundle()
+        Thread.sleep(5)
+        whileKeepingFails { window.pause().stop().saveInstanceState(state); idle(); window.destroy() }
+        TextDrafts.startAgain()
+        ShadowDialog.reset()
+        val again = open(file, state)
+        assertEquals("alt", again.shown)
+        assertTrue("it is said that something newer is lost", dialogText() != null)
+    }
+
+    @Test
+    fun h5_anotherDraftIsNotTakenForTheOneThatIsGone() {
+        val file = text("a.txt", "null")
+        val (first, second) = open(file) to open(file)
+        first.type("A")
+        second.type("B")
+        val state = Bundle()
+        first.pause().stop().saveInstanceState(state)
+        idle()
+        first.destroy()
+        second.end()
+        TextDrafts.list().filter { TextDrafts.read(it.id)!!.text == "A" }.forEach { TextDrafts.forget(it.id) }
+        assertEquals("null", open(file, state).shown)
+        assertEquals(listOf("B"), onDisk())
+    }
+
+    @Test
+    fun h6_reloadingLeavesADraftThatIsOnItsWay() {
+        val file = text("a.txt", "eins")
+        open(file).run { type("unersetzlich"); end() }
+        val gate = CountDownLatch(1)
+        mockkStatic("me.zhanghai.android.files.viewer.text.TextEditorViewModelKt")
+        try {
+            every { decodeText(any(), any()) } answers { gate.await(); callOriginal() }
+            val window = launch(file)
+            idleMainUntil { window.model.takenDraft.value != null }
+            window.fragment.reload()
+            TextDrafts.drain()
+            assertTrue(copiesOf("unersetzlich").isNotEmpty())
+        } finally {
+            gate.countDown()
+            unmockkStatic("me.zhanghai.android.files.viewer.text.TextEditorViewModelKt")
+        }
+    }
+
+    @Test
+    fun h7_aTextOfOrdo140IsShownAndStaysWhenTheDiskIsFull() {
+        val file = text("a.txt", "Vorlage")
+        val old = stateOf140(file, "Bitte unbedingt heute überweisen", stamp = file.linux.writeStamp()!!)
+        val state = Bundle()
+        TextDrafts.startAgain()
+        whileKeepingFails {
+            val window = open(file, old)
+            answer(AlertDialog.BUTTON_POSITIVE)
+            idleMainUntil { window.shown == "Bitte unbedingt heute überweisen" }
+            window.pause().stop().saveInstanceState(state)
+            idle()
+            window.destroy()
+        }
+        TextDrafts.startAgain()
+        val again = open(file, state)
+        answer(AlertDialog.BUTTON_POSITIVE)
+        idleMainUntil { again.shown == "Bitte unbedingt heute überweisen" }
+        again.end()
+        assertEquals(listOf("Bitte unbedingt heute überweisen"), onDisk())
+    }
+
+    @Test
+    fun h7_aLargeTextOfOrdo140ThatCannotBeMovedIsKnown() {
+        val file = text("a.txt", "eins")
+        val name = "0b1c2d3e-0000-4000-8000-000000000001.draft"
+        cachedIn.mkdirs()
+        File(cachedIn, name).writeText("groß")
+        TextDrafts.startAgain()
+        TextDrafts.onWorker {
+            DiskSteps.watch({ if (it.renameTarget != null) it.fail(java.io.IOException("No space left on device")) }) { TextDrafts.list() }
+        }
+        assertEquals(listOf("groß"), TextDrafts.list().map { TextDrafts.read(it.id)!!.text })
+        assertTrue(refusedByVault(file))
+    }
+
+    private fun refusedByVault(file: File): Boolean {
+        val prompts = ScriptedPrompts().apply { onError = { _, _ -> me.zhanghai.android.files.filejob.ErrorResult(FileJobErrorAction.NEUTRAL, false) } }
+        MoveToVaultJob(listOf(file.linux)).runJob(prompts)
+        ShadowToast.reset()
+        return prompts.errors.size == 1 && file.exists()
+    }
+
+    /** As the builds between 29. and 30.12.2026 kept it. */
+    @Test
+    fun h8_aDraftInTwoFilesBecomesOne() {
+        val file = text("a.txt", "eins")
+        val key = "ab".repeat(32)
+        keptIn.mkdirs()
+        File(keptIn, "$key.draft").writeText("getippt\nzwei")
+        File(keptIn, "$key-a.draft").writeText(org.json.JSONObject().put("path", file.path).put("time", 5L).put("encoding", "UTF-16LE").put("line", 1)
+            .put("stampMillis", 7L).put("stampSize", 4L).put("digest", TextPlace(file.linux).digest!!.base64()).toString())
+        repeat(2) {
+            TextDrafts.startAgain()
+            val entry = TextDrafts.list().single()
+            assertEquals(file.path, entry.file.toString())
+            TextDrafts.read(entry.id)!!.run { assertEquals(listOf("getippt\nzwei", "UTF-16LE", 1, TextPlace(file.linux).digest),
+                listOf(text, encoding, line, origin.digest)) }
+        }
+    }
+
+    @Test
+    fun h9_aDraftOfTheSameFileUnderAForeignAddressIsAskedAbout() {
+        val file = text("Documents/Arztbrief.txt", "Befund")
+        val other = text("Documents/Zettel.txt", "Milch")
+        val foreign = "content://com.example.documents/document/primary%3ADocuments%2FArztbrief.txt"
+        for ((size, digest) in listOf(6L to TextPlace(file.linux).digest, 3L to null)) {
+            TextDrafts.keep("a") { TextDraft(TextOrigin(foreign, null, null, size, digest), "UTF-8", 0, "Patient Müller") }
+            assertTrue(refusedByVault(file))
+            assertEquals("a", TextDrafts.list().single().id)
+        }
+        assertFalse("not every file", refusedByVault(other))
+    }
+
+    @Test
+    fun h10_aDraftThatCannotBeDeletedStaysInTheWayOfTheVault() {
+        val file = text("a.txt", "eins")
+        TextDrafts.keep("a", draft = draft(file, "Patient Müller"))
+        TextDrafts.onWorker {
+            DiskSteps.watch({ if (it.method == "io.File.delete") it.fail(java.io.IOException("I/O error")) }) { TextDrafts.forget("a") }
+        }
+        assertTrue(copiesOf("Patient Müller").isNotEmpty())
+        assertTrue(refusedByVault(file))
+        TextDrafts.forget("a")
+        assertFalse(refusedByVault(file))
+    }
+
+    @Test
+    fun h10_aFolderThatCannotBeReadIsNotEmpty() {
+        val file = text("a.txt", "eins")
+        TextDrafts.keep("a", draft = draft(file, "Patient Müller"))
+        TextDrafts.startAgain()
+        org.junit.Assume.assumeTrue(keptIn.setReadable(false) && keptIn.list() == null)
+        try {
+            assertTrue(refusedByVault(file))
+        } finally {
+            keptIn.setReadable(true)
+        }
+        assertEquals(listOf(file.path), listed())
+    }
+
+    @Test
+    fun h11_theVaultAsksAlsoWhenTheOldNameHoldsTheSameAgain() {
+        val old = text("Briefe/a.txt", "Vorlage")
+        open(old).run { type("vertraulich"); end() }
+        val new = File(card, "a.txt")
+        old.copyTo(new)
+        assertTrue(old.delete())
+        old.writeText("Vorlage")
+        assertTrue(refusedByVault(new))
+        assertEquals("but opening it shows what it is", "Vorlage", open(new).shown)
+    }
+
+    @Test
+    fun h12_theRecoveryCopyIsKnownByEveryNameOfTheFile() {
+        val file = text("geheim.txt", "Pat")
+        val journal = File(application.noBackupFilesDir, "in-place-writes").apply { mkdirs() }
+        inPlaceWrites.moveTo(journal)
+        File(journal, "save-1.old").writeText("Patient Müller")
+        File(journal, "save-1.old.record").outputStream().use {
+            Properties().apply {
+                setProperty("target", "/sdcard/geheim.txt"); setProperty("size", "15"); setProperty("time", "0")
+                setProperty("old", "15:00"); setProperty("new", "9:00"); setProperty("kept", "true")
+            }.store(it, null)
+        }
+        MoveToVaultJob(listOf(file.linux)).runJobOk()
+        assertFalse(file.exists())
+        assertEquals(emptyList<String>(), copiesOf("Patient Müller"))
+    }
+
+    @Test
+    fun h13_aNamelessTextIsAskedAboutWhateverTheFileHasBecome() {
+        cachedIn.mkdirs()
+        File(cachedIn, "0b1c2d3e-0000-4000-8000-000000000002.draft").writeText("Patient Müller")
+        TextDrafts.startAgain()
+        assertTrue(refusedByVault(text("geheim.dat", "x")))
+        assertTrue(refusedByVault(text("gross.txt", "x".repeat(1_100_000))))
+        assertFalse("a picture was never written on", refusedByVault(text("bild.jpg", "x")))
+    }
+
+    @Test
+    fun h14_aHiddenNameInAForeignAddressIsNotListed() {
+        fun keep(id: String, name: String) = TextDrafts.keep(id) { TextDraft(TextOrigin(name, null, null, 0, null), "UTF-8", 0, id) }
+        keep("a", "content://com.example.documents/document/primary%3ADocuments%2F.geheim.txt")
+        keep("b", "content://com.example.documents/document/primary%3ADocuments%2FBrief%20an%20M.txt")
+        TextDrafts.drain()
+        assertEquals(listOf("Brief an M.txt"), TextLibrary.drafts().map { it.name })
+    }
+
+    @Test
+    fun m1_twoDraftsOfTheSameLineAreToldApart() {
+        val file = text("a.txt", "Vertrag")
+        TextDrafts.keep("a", draft = draft(file, "Vertrag genehmigt"))
+        TextDrafts.keep("b", draft = draft(file, "Vertrag abgelehnt"))
+        val window = open(file)
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        fun buttons(view: android.view.View): List<android.widget.RadioButton> = when (view) {
+            is android.widget.RadioButton -> listOf(view)
+            is android.view.ViewGroup -> (0 until view.childCount).flatMap { buttons(view.getChildAt(it)) }
+            else -> emptyList()
+        }
+        val choices = buttons(dialog.window!!.decorView)
+        assertEquals(2, choices.size)
+        val wanted = choices.single { "Vertrag genehmigt" in it.text }
+        wanted.isChecked = true
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        idleMainUntil { window.shown == "Vertrag genehmigt" }
+    }
+
+    @Test
+    fun m2_anOpenWindowFollowsItsFileOutOfTheTrashUnderAnotherName() {
+        val file = text("a.txt", "eins")
+        val window = open(file)
+        DeleteFileJob(listOf(file.linux)).runJobOk()
+        file.writeText("eine andere")
+        me.zhanghai.android.files.filejob.RestoreTrashJob(Trash.entries()).runJob(ScriptedPrompts())
+        ShadowToast.reset()
+        val restored = storage.listFiles()!!.single { it.isFile && it.readText() == "eins" }
+        assertTrue(restored.name, restored.name != "a.txt")
+        assertEquals(restored.path, window.model.file.value.toString())
+    }
+
+    /** Nobody leaves the window: the process could end at any moment. */
+    @Test
+    fun whatIsTypedIsKeptWhileItIsTyped() {
+        val window = open(text("a.txt", "eins"))
+        window.field.setText("eine Zeile")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(4))
+        assertEquals(listOf("eine Zeile"), onDisk())
+        // Without a pause it is kept, too, from time to time.
+        for (i in 1..20) {
+            window.field.setText("Zeile $i")
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        }
+        val kept = onDisk().single()
+        assertTrue(kept, kept.removePrefix("Zeile ").toInt() >= 5)
+    }
+
+    /** What can be saved can be opened again, and nothing is cut off. */
+    @Test
+    fun savingAndOpeningHaveTheSameLimit() {
+        for ((unit, fits) in listOf("a" to true, "ä" to true, "a" to false, "ä" to false)) {
+            val bytes = unit.toByteArray().size
+            val file = text("$unit$fits.txt", "eins")
+            val typed = unit.repeat((1 shl 20) / bytes) + if (fits) "" else "a"
+            val window = open(file)
+            window.field.setText(typed)
+            window.trySave()
+            if (fits) {
+                assertEquals(1L shl 20, file.length())
+                window.end()
+                assertTrue(open(file).shown == typed)
+            } else {
+                assertEquals("eins", file.readText())
+                assertTrue(window.shown == typed)
+                assertTrue("it is said", dialogText() != null)
+                window.end()
+                assertTrue(onDisk().single() == typed)
+            }
+            ShadowDialog.reset()
+            discardListed()
+        }
+    }
+
+    /** "Not its": the draft stays where it is, and the file goes into the vault. */
+    @Test
+    fun theVaultLetsOneSayThatATextBelongsElsewhere() {
+        val files = listOf("a", "b").map { text("$it.txt", "Vorlage") }
+        val other = text("c.txt", "Vorlage")
+        open(other).run { type("getippt"); end() }
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE, all = true) }
+        MoveToVaultJob(files.map { it.linux }).runJobOk(prompts)
+        assertEquals("asked once for all", 1, prompts.errors.size)
+        assertTrue(files.none { it.exists() })
+        assertEquals(2, me.zhanghai.android.files.vault.Vault.store.entries().size)
+        assertEquals(listOf("getippt"), onDisk())
     }
 
     private companion object {

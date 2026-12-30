@@ -15,8 +15,10 @@ tmp=$(mktemp -d)
 FILES="e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt e2e-neu.txt"
 scan() { a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$1" >/dev/null 2>&1; }
 cleanup() {
+    [ "${hidden0:-off}" = on ] && hidden_files on
     a shell am force-stop "$PKG"
-    [ -n "${SWITCHED_ON:-}" ] && text_switch
+    # Only if it is on by now: the switch turns to the other side.
+    [ -n "${SWITCHED_ON:-}" ] && [ -n "$(text_alias)" ] && text_switch
     a shell "rm -rf $DIR"; local f; for f in $FILES; do scan "$DIR/$f"; done
     rm -rf "$tmp"
 }
@@ -27,7 +29,10 @@ printf 'ok\n' > "$tmp/e2e-geraet.log"
 printf 'geheim ordoE2Einnen\n' > "$tmp/.e2e-geheim.txt"
 a shell "rm -rf $DIR; mkdir -p $DIR"
 for f in e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt; do push_checked "$tmp/$f" "$DIR/$f" || exit 3; scan "$DIR/$f"; done
-wake; grant; a logcat -b crash -c; a shell am force-stop "$PKG"
+wake; grant; a logcat -b crash -c
+hidden0=$(hidden_files) || { fail "whether hidden files are shown can be read"; exit 1; }
+hidden_files off
+a shell am force-stop "$PKG"
 
 # The first page is not exported: it is started through its launcher alias, which exists only while the icon is on.
 text_alias() {
@@ -71,8 +76,10 @@ type_text ordoE2Einnen; sleep 1
 check "a word inside a text finds it" eventually 60 ui has e2e-notiz.md
 check "the others are not found" not_listed e2e-programm.kt
 check "nor the hidden one that has the word" not_listed .e2e-geheim.txt
-ime_off; back; sleep 1
-ui has e2e-programm.kt || back
+ime_off
+# Back closes the search, unless it only took the keyboard away. Without the search it would leave the app (Tab S9 Ultra, 30.12.2026).
+for _ in 1 2 3; do ui has search_src_text || break; back; sleep 1; done
+check_or_abort "the list is back after the search" eventually 8 ui has e2e-programm.kt
 
 open_row() { ui tap "$1" nameText >/dev/null; check_or_abort "$1 opens" eventually 8 on $EDITOR; ui wait textEdit 15 >/dev/null; guard; }
 open_row e2e-notiz.md

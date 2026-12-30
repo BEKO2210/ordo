@@ -797,7 +797,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             }
             controller.pause().stop()
             try {
-                val prompts = skipErrors()
+                val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEUTRAL) }
                 moveToVault(text, prompts = prompts)
                 VaultSession.lock()
                 shadowOf(Looper.getMainLooper()).idle()

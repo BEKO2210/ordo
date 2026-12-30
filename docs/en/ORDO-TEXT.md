@@ -10,7 +10,8 @@ default). Built like Ordo Images: `launcher.TextAlias` and seven colours, target
 
 - **Not saved:** texts whose editor was left without saving, also when their card was swiped away. A tap brings them back with their line, a long press offers
   “Discard”. If several windows have written into the same file, each text stands there by itself; none replaces or deletes that of another. If the file has changed
-  since, Ordo asks whether to show the text or the file; both stay.
+  since, or if it is not certain which file a text belongs to, Ordo asks; both stay. Text is also kept while one writes: three seconds after the last letter, at the latest
+  about every 15 seconds.
 - **Last edited:** up to eight texts that were written on, with the line one was in. It can be switched off in Ordo Text’s settings; that clears the list.
 - **All texts**, newest first, by notes, code and data, logs, or by folder.
 
@@ -21,9 +22,11 @@ Ordo’s file list; a file that exists is only opened, never replaced.
 walk through all folders again for it. It is read in the background.
 
 **No traces:** “Last edited” names no files in the vault, no hidden ones, none of other apps, and none on servers or in archives (`mayRemember`). Unsaved text is kept of
-every file outside the vault, without a time limit, until it is saved, thrown away, or its file is deleted. When a file moves into the vault, its entry goes; with unsaved
-text it is not taken in, Ordo says why and leads to the text. Renaming, moving, the trash and restoring in Ordo take both along, open windows too; deleting for good deletes both. What the file list does not show, Ordo Text does not show either
+every file outside the vault, without a time limit, until it is saved or thrown away. When a file moves into the vault, its entry goes; if there
+is unsaved text that is or could be its own, Ordo asks first and leads to the text. Renaming, moving, the trash and restoring in Ordo take both along, open windows too. Deleting for good deletes the entry; the unsaved text stays under “Not saved”. What the file list does not show, Ordo Text does not show either
 (`TextLibrary.isShown`).
+
+**Size:** Ordo Text opens and saves texts of up to 1 MB and warns before that. A larger one is not cut off but stays under “Not saved”.
 
 **Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo
 Text, “Home” in the menu to Ordo.

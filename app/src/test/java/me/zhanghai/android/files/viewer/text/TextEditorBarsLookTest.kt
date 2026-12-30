@@ -103,7 +103,7 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         onEach { look ->
             val file = temp.newFile()
             val name = nameOf(Paths.get(URI.create("nio-test://${file.absolutePath}")))
-            for (i in 0..1) TextDrafts.keep("$i") { TextDraft(TextOrigin(name, null, null, 0, null), "UTF-8", 40 * i, "alt $i") }
+            for (i in 0..1) TextDrafts.keep("$i") { TextDraft(TextOrigin(name, null, null, 0, null), "UTF-8", 0, if (i == 0) "Vertrag genehmigt" else "Vertrag abgelehnt, weil die Unterlagen nicht vollständig sind") }
             val activity = open(file, find = false)
             idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
             val dialog = ShadowDialog.getLatestDialog()

@@ -143,7 +143,7 @@ class TextLibraryTest {
         TextDrafts.read("a-1")!!.run { assertEquals(listOf("neu", null, null, null), listOf(this.text, origin.stamp, origin.digest, origin.node)) }
         TextDrafts.forget("a-1")
         assertNull(TextDrafts.read("a-1"))
-        assertTrue(!TextDrafts.holds(path) && TextLibrary.drafts().isEmpty())
+        assertTrue(TextDrafts.holds(path).isEmpty() && TextLibrary.drafts().isEmpty())
     }
 
     private fun remember(file: File, text: String) {
@@ -190,10 +190,9 @@ class TextLibraryTest {
         assertEquals("also with hidden files", listOf("c.txt"), TextLibrary.drafts().map { it.name })
         move(Paths.get(trash), path("alt"))
         assertEquals(before, remembered())
+        // What was typed was not in the file that was deleted.
         TextMemory.deleted(path("alt"))
-        assertEquals(mapOf(other.path to "c.txt") to setOf(other.path), remembered())
-        TextMemory.deleted(path("alt-2/c.txt"))
-        assertEquals(emptyMap<String, String>() to emptySet<String>(), remembered())
+        assertEquals(before.first to setOf(other.path), remembered())
     }
 
     /** A file that replaces another one brings its text along; the unsaved text of the replaced one is not thrown away for it. */
@@ -207,22 +206,23 @@ class TextLibraryTest {
             TextDrafts.find(Paths.get(b.path)).map { it.file.toString() to TextDrafts.read(it.id)!!.text }.sortedBy { it.second })
     }
 
-    /** Renamed by another app, the file is still known by what it is; another file with the same text is not taken for it. */
+    /** By its number or its content a file may be the one that was written on: a reason to ask before the vault, and no more when it is opened. */
     @Test
-    fun aFileRenamedOutsideOfOrdoStillHasItsUnsavedText() {
+    fun aFileThatLooksTheSameIsOnlyAskedAbout() {
         val file = file("a.txt", "geheim")
         val copy = file("copy.txt", "geheim")
         val other = file("o.txt", "anders")
         remember(file, "neu")
-        assertFalse(TextDrafts.holds(Paths.get(copy.path)))
+        fun isHeld(file: File) = TextDrafts.holds(Paths.get(file.path)).isNotEmpty()
+        fun isFound(file: File) = TextDrafts.find(Paths.get(file.path)).isNotEmpty()
+        assertEquals("a copy beside it", true to false, isHeld(copy) to isFound(copy))
+        assertEquals(emptySet<String>(), TextDrafts.holds(Paths.get(copy.path), setOf(idOf(file))))
         val renamed = File(temp.root, "b.txt")
         assertTrue(file.renameTo(renamed))
-        assertTrue("the same file", TextDrafts.holds(Paths.get(renamed.path)))
-        // Another number, as after a restart or a copy by another app: the text tells, and in doubt it is said to be it.
-        assertTrue(TextDrafts.holds(Paths.get(copy.path)))
-        assertFalse(TextDrafts.holds(Paths.get(other.path)))
+        for (file in listOf(renamed, copy)) assertEquals(true to true, isHeld(file) to isFound(file))
+        assertFalse(isHeld(other) || isFound(other))
         forget(file)
-        assertFalse(TextDrafts.holds(Paths.get(renamed.path)))
+        assertFalse(isHeld(renamed))
     }
 
     /** One pass over the index, however many other files it names; the number goes into the report, the bound is generous. */

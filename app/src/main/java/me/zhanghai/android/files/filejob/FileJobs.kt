@@ -210,6 +210,7 @@ import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextMemory
+import me.zhanghai.android.files.viewer.text.nameOf
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
@@ -3115,12 +3116,9 @@ data class WriteVersion(
     class Changed(val current: WriteVersion) : IOException()
 
     companion object {
-        /** What the user agreed to replace: the file as it was [seen] in the list, or none. Not on the main thread. */
-        fun chosen(file: Path, seen: Pair<FileTime, Long>?): WriteVersion = when {
-            seen == null -> WriteVersion(null, null, missing = true)
-            file.writeStamp() != seen -> WriteVersion(seen, null)
-            else -> WriteVersion(seen, file.newInputStream().use { it.writeDigest() })
-        }
+        /** The file [seen] in a list, with what it holds. Of one that is too large nothing can be told: then it is asked about again. */
+        internal fun of(file: Path, seen: Pair<FileTime, Long>): WriteVersion =
+            WriteVersion(seen, (if (file.writeStamp() == seen) file.newInputStream().use { it.writeDigest() } else null) ?: ByteString.EMPTY)
     }
 
     fun check(file: Path, allowLateMetadata: Boolean = false) {
@@ -3670,23 +3668,25 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
     @Throws(IOException::class)
     override fun run() = VaultTraceBatch().use { batch ->
         val snapshot = VaultTraceSnapshot(paths)
+        val notIts = mutableSetOf<String>()
         for ((index, path) in paths.withIndex()) {
             postNotification(
                 getString(R.string.file_job_vault_move_notification_title), vaultCountText(index + 1, paths.size), null,
                 null, paths.size, index, false, true
             )
-            moveToVault(path, snapshot, batch)
+            moveToVault(path, snapshot, batch, notIts)
             throwIfInterrupted()
         }
     }
 
     @Throws(IOException::class)
-    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch) {
+    private fun moveToVault(path: Path, snapshot: VaultTraceSnapshot, batch: VaultTraceBatch, notItsForAll: MutableSet<String>) {
+        var notIts: Set<String> = notItsForAll
         while (true) {
             try {
-                val traces = VaultTraces(path, snapshot)
+                val traces = VaultTraces(path, snapshot, notIts)
                 // First, so that nothing of it is left outside whenever the process ends.
-                inPlaceWrites.takeKept(path) { Vault.store.add(recoveredName(path), it) }
+                inPlaceWrites.takeKept(path, { nameOf(it) == nameOf(path) }) { Vault.store.add(recoveredName(path), it) }
                 val size = path.readAttributes(BasicFileAttributes::class.java).size()
                 val state = FileSnapshot.read(path)
                 var entry: VaultEntry? = null
@@ -3709,7 +3709,7 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     // The original stays, so the copy must go or the file would exist twice. But a server may have
                     // deleted the original although its answer was lost: then this copy is the only one. A file that
                     // changed meanwhile is not the one that was copied, and the old version is only here.
-                    if (e !is NoSuchFileException && e !is FileInUseException
+                    if (e !is NoSuchFileException && (e !is FileInUseException || e is UnsavedTextException)
                         && path.exists(LinkOption.NOFOLLOW_LINKS)) {
                         entry?.let { Vault.store.delete(it) }
                     }
@@ -3720,7 +3720,19 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
                 batch.flush()
                 logVaultError(e)
-                val isUnsaved = e is UnsavedTextException
+                if (e is UnsavedTextException) {
+                    val answer = showErrorDialog(
+                        getString(R.string.file_job_vault_error_title),
+                        getString(R.string.file_job_vault_error_message_format, getFileName(path), e.toUserMessage(service)),
+                        null, true, getString(R.string.text_editor_draft_show), getString(R.string.text_editor_draft_not_its), getString(R.string.skip),
+                        vaultErrorNotificationText(e)
+                    )
+                    if (answer.action == FileJobErrorAction.POSITIVE) TextEditorActivity.showUnsaved(service, path, e.drafts)
+                    if (answer.action != FileJobErrorAction.NEGATIVE) return
+                    notIts = notIts + e.drafts
+                    if (answer.isAll) notItsForAll += e.drafts
+                    continue
+                }
                 val result = showErrorDialog(
                     getString(R.string.file_job_vault_error_title),
                     getString(
@@ -3729,17 +3741,13 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     ),
                     null,
                     false,
-                    getString(if (isUnsaved) R.string.text_editor_draft_show else R.string.retry),
+                    getString(R.string.retry),
                     getString(R.string.skip),
                     getString(android.R.string.cancel),
                     vaultErrorNotificationText(e)
                 )
                 when (result.action) {
-                    FileJobErrorAction.POSITIVE -> {
-                        if (!isUnsaved) continue
-                        TextEditorActivity.showUnsaved(service, path)
-                        return
-                    }
+                    FileJobErrorAction.POSITIVE -> continue
                     FileJobErrorAction.NEGATIVE, FileJobErrorAction.CANCELED -> return
                     FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
                     else -> throw AssertionError(result.action)
