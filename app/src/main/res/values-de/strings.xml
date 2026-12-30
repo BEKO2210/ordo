@@ -1157,8 +1157,8 @@
     <string name="audio_player_artist_album_format">%1$s · %2$s</string>
     <string name="audio_player_play">Abspielen</string>
     <string name="audio_player_pause">Pause</string>
-    <string name="audio_player_previous">Zurück</string>
-    <string name="audio_player_next">Weiter</string>
+    <string name="audio_player_previous">Vorheriger Titel</string>
+    <string name="audio_player_next">Nächster Titel</string>
     <string name="audio_player_shuffle">Zufällige Reihenfolge</string>
     <string name="audio_player_shuffle_on">Zufällige Reihenfolge an</string>
     <string name="audio_player_shuffle_off">Zufällige Reihenfolge aus</string>

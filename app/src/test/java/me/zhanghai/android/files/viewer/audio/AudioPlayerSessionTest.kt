@@ -336,7 +336,11 @@ class AudioPlayerSessionTest {
         try {
             for (name in listOf("classic", "golden")) {
                 Settings.DESIGN.putValue(name)
-                val activity = launchShared()
+                // Both designs share a service. The previous song can still be playing while the new one loads.
+                val activity = launchShared(name)
+                val player = service.get().onGetSession(mockk(relaxed = true)).player
+                val id = song(name).toString()
+                waitFor("$name playing in the service") { player.currentMediaItem?.mediaId == id && player.isPlaying }
                 val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
                 assertEquals(name, context.getString(R.string.video_player_back), toolbar.navigationContentDescription)
                 assertEquals(name, R.drawable.expand_more_icon_24dp, shadowOf(toolbar.navigationIcon).createdFromResId)
@@ -345,7 +349,8 @@ class AudioPlayerSessionTest {
                 assertTrue(name, activity.isFinishing)
                 controllers.removeAt(controllers.lastIndex).pause().stop().destroy()
                 idle()
-                assertTrue(name, service.get().onGetSession(mockk(relaxed = true)).player.isPlaying)
+                assertEquals(name, id, player.currentMediaItem?.mediaId)
+                assertTrue(name, player.isPlaying)
             }
         } finally {
             Settings.DESIGN.putValue(design)

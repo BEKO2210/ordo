@@ -326,7 +326,8 @@ class AudioPlaybackServiceTest {
             command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
             assertEquals(paths[2], cast.currentMediaItem!!.mediaId)
             assertEquals(0L, cast.currentPosition)
-            assertEquals(paths.drop(1), store.read()!!.paths)
+            idle() // The command has returned, but Media3 still has to deliver onEvents to the store.
+            assertEquals(paths.drop(1), store.read()?.paths)
             clearQueue(session)
             paths.drop(1).forEach { AudioPlaybackService.forget(context, setOf(it), fromPlayer = false) }
             idle()
@@ -338,14 +339,30 @@ class AudioPlaybackServiceTest {
     fun aNewQueueEndsUndoEvenIfPlaybackStopsAgain() {
         val session = startService()
         session.player.setMediaItem(item("smb://nas/a.mp3"))
+        checkReplacementQueue(session)
+    }
+
+    @Test
+    fun aNewQueueOnTvEndsUndoEvenIfPlaybackStopsAgain() {
+        val session = startService()
+        val tv = PlayerTransferState.Builder().setMediaItems(listOf(item("smb://nas/a.mp3")))
+            .setCurrentMediaItemIndex(0).setCurrentPosition(0L).build()
+        onTv(session, tv, null) { checkReplacementQueue(session) }
+    }
+
+    private fun checkReplacementQueue(session: MediaSession) {
         clearQueue(session)
         assertTrue(AudioPlaybackService.canUndoClear.value!!)
-        session.player.setMediaItem(item("smb://nas/b.mp3"))
+        // No idle between these commands: onEvents will only see the empty player.
+        session.player.setMediaItem(item("smb://nas/b.mp3"), 7_000L)
         session.player.clearMediaItems()
-        command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
         assertFalse(AudioPlaybackService.canUndoClear.value!!)
+        command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
         assertEquals(0, session.player.mediaItemCount)
+        idle()
+        assertFalse(AudioPlaybackService.canUndoClear.value!!)
         assertEquals(listOf("smb://nas/b.mp3"), store.read()!!.paths)
+        assertEquals(7_000L, store.read()!!.positionMs)
     }
 
     @Test
@@ -546,6 +563,7 @@ class AudioPlaybackServiceTest {
             clearQueue(session)
             assertNull(store.read())
             command(session, AudioPlayerCommands.ACTION_UNDO_CLEAR)
+            idle()
             assertTrue(AudioPlaybackService.hasItem.value!!)
             assertEquals(order.toList(), cast.handBack().second!!.toList())
             assertEquals(paths, store.read()!!.paths)

@@ -62,7 +62,7 @@ for n in one two three; do
     ffmpeg -v error -f lavfi -i "sine=frequency=330:duration=90" -ac 2 "$tmp/ordoesel-$n.wav" || echo "FAIL ffmpeg $n"
 done
 for n in one two; do
-    ffmpeg -v error -f lavfi -i "testsrc=size=640x360:rate=25:duration=40" -f lavfi -i "sine=frequency=440:duration=40" \
+    ffmpeg -v error -f lavfi -i "testsrc=size=640x360:rate=25:duration=10" -f lavfi -i "sine=frequency=440:duration=10" \
         -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest "$tmp/ordovsel-$n.mp4" || echo "FAIL ffmpeg clip $n"
 done
 ffmpeg -v error -f lavfi -i "color=c=teal:size=640x480" -frames:v 1 "$tmp/$icon" || exit 1
@@ -95,9 +95,16 @@ if [ "$music" = 1 ]; then
     find_row ordoesel-one.wav >/dev/null; ui tap ordoesel-one.wav >/dev/null
     check_or_abort "a song from the list opens the player" wait_on $PLAYER 8
     check "it plays" playing
-    check "the button at the top is called Back" ui has "Zurück|Back"
-    ui tap "Zurück|Back" >/dev/null
-    check "it leads to the file list" wait_on filelist.FileListActivity 6
+    # Older translations also call the previous track "Back". Only tap the topmost match in the header.
+    player_back() {
+        local h left top right bottom
+        read -r _ h < <(screen_size)
+        read -r left top right bottom < <(ui bounds "Zurück|Back" | sort -nk2) || return 1
+        (( (top + bottom) / 2 < h / 4 )) || return 1
+        on "$PLAYER" && a shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
+    }
+    check_or_abort "the button at the top is called Back" player_back
+    check_or_abort "it leads to the file list" wait_on filelist.FileListActivity 6
     check "the music plays on" playing
     check "the mini player is in the list" eventually 6 ui visible miniPlayer
 
@@ -108,8 +115,9 @@ if [ "$music" = 1 ]; then
     check_or_abort "a tap adds another" eval 'ui tap ordoesel-three title && ui wait "2 ausgewählt|2 selected" 5'
     check_or_abort "Play is offered and opens the player" eval 'ui tap actionSelectionPlay && wait_on $PLAYER 8'
     check "the selection plays" playing
-    open_queue() { ui tap queueChip >/dev/null; ui wait queueClear 6 >/dev/null; }
-    check_or_abort "the queue opens with Clear queue" eval 'open_queue && ui has "Warteschlange leeren|Clear queue"'
+    open_queue() { scroll_to queueChip 3 && E2E_FAST=0 ui tap queueChip && ui wait queueClear 6; }
+    check_or_abort "the queue opens" open_queue
+    check_or_abort "it offers Clear queue" ui see "Warteschlange leeren|Clear queue" queueClear
     check "both songs are in it" eval 'ui has ordoesel-one title && ui has ordoesel-three title'
     check "the third is not" eval '! ui has ordoesel-two'
     ui tap queueClear >/dev/null
@@ -132,16 +140,27 @@ search ordovsel
 ui longtap ordovsel-one >/dev/null; ui tap ordovsel-two >/dev/null
 check_or_abort "two videos are selected" ui wait "2 ausgewählt|2 selected" 5
 ui tap actionPlaySelection >/dev/null
-check_or_abort "they play" wait_on $VIDEO 8
-media_key PAUSE 1.5
-# The controls hide after a while: a tap on the picture brings them back.
-repeat_says() {
-    ui has repeat || { read -r W H < <(screen_size); a shell input tap $((W / 2)) $((H / 5)); sleep 0.6; }
-    ui tap repeat >/dev/null && eventually 2 ui has "$1"
+check_or_abort "they play" eval 'wait_on $VIDEO 8 && playing'
+media_key PAUSE
+# The hint lasts 700 ms. Check the effect at the playlist boundary instead.
+controls() {
+    ui has repeat || { on "$VIDEO" && a shell input keyevent KEYCODE_F && ui wait repeat 5; }
 }
-check "repeat: all" repeat_says "Alle wiederholen|Repeat all"
-check "repeat: this video" repeat_says "Dieses Video wiederholen|Repeat this video"
-check "repeat: off" repeat_says "Wiederholen aus|Repeat off"
+check_or_abort "the first video has no previous video" eval 'controls && ui disabled "Vorheriges Video|Previous video"'
+check_or_abort "the player names the first clip" ui wait "ordovsel-one|ordovsel-two" 6
+if ui has ordovsel-one; then last=ordovsel-two; else last=ordovsel-one; fi
+check_or_abort "repeat all: Previous wraps to the last video" \
+    eval 'ui tap repeat && ui tap previous && ui wait "$last" 6'
+check_or_abort "repeat one: Next no longer wraps" \
+    eval 'ui tap repeat && eventually 4 ui disabled "Nächstes Video|Next video"'
+media_key PLAY
+check_or_abort "the last video plays" playing
+sleep 22 # One full 10 s clip even at the slowest setting (0.5x).
+check_or_abort "repeat one: playback continues beyond the end" eventually 3 session_playing
+media_key PAUSE
+check_or_abort "it is still the last video" eval 'controls && ui has "$last"'
+check_or_abort "repeat off: the last video ends with Watch again" \
+    eval 'ui tap repeat && a shell input keyevent KEYCODE_MEDIA_PLAY && ui wait endReplay 28'
 a shell am force-stop "$PKG"
 
 # 4. #629
@@ -191,7 +210,17 @@ elif a shell cmd package query-activities -a android.intent.action.VIEW -t image
     open_dir "$DIR"; find_row "$icon" >/dev/null
     mv_row_menu "$icon"; more_entry "Verknüpfung erstellen|Create shortcut"
     ui tap "Verknüpfung erstellen|Create shortcut" >/dev/null; sleep 2
-    pui tap "Hinzufügen|Zum Startbildschirm hinzufügen|Zum Startbildschirm|Automatisch hinzufügen|Add|Add to Home screen|Add to home screen|Add automatically" >/dev/null 2>&1
+    # On One UI "Zum Startbildschirm hinzufügen" is the title, before the actual "Hinzufügen" button.
+    add="Hinzufügen|Automatisch hinzufügen|Add|Add automatically"
+    prompt="Zum Startbildschirm hinzufügen|Zum Startbildschirm|Add to Home screen|Add to home screen"
+    asked=0
+    if ui wait "$add" 6 >/dev/null 2>&1; then
+        asked=1
+        E2E_FAST=0 pui tap "$add"
+    elif ui has "$prompt"; then
+        asked=1
+        E2E_FAST=0 pui tap "$prompt" button1
+    fi
     if eventually 6 pinned; then
         added=1
         check_or_abort "the launcher opens the test shortcut" eval 'find_icon && E2E_FAST=0 pui tap "$icon"'
@@ -205,6 +234,8 @@ elif a shell cmd package query-activities -a android.intent.action.VIEW -t image
         check "with the setting off the shortcut opens Ordo's viewer" eventually 8 on viewer.image.ImageViewerActivity
         check_or_abort "only the test icon is removed" remove_icon
         added=0
+    elif [ "$asked" = 1 ]; then
+        fail "the launcher asked but did not pin $icon"
     else
         echo "SKIP the shortcut (the launcher did not pin it)"
     fi

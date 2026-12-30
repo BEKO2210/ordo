@@ -242,6 +242,7 @@ class AudioPlaybackService : MediaSessionService() {
 
         override fun onTimelineChanged(timeline: Timeline, reason: Int) {
             if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) missingInARow = 0
+            if (activePlayer !is CastPlayer) persistReplacementQueue(timeline)
         }
 
         /** A song that was deleted, moved or renamed since it was queued does not end the music: on with the next. */
@@ -580,6 +581,10 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
     private val castPersistenceListener = object : Player.Listener {
+        override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+            if (activePlayer is CastPlayer) persistReplacementQueue(timeline)
+        }
+
         override fun onPositionDiscontinuity(
             oldPosition: Player.PositionInfo,
             newPosition: Player.PositionInfo,
@@ -837,6 +842,13 @@ class AudioPlaybackService : MediaSessionService() {
     private fun isPersistable(item: MediaItem): Boolean {
         val scheme = item.localConfiguration?.uri?.scheme
         return scheme != null && scheme != ContentResolver.SCHEME_CONTENT
+    }
+
+    // A new queue ends Undo even if stopped again before Media3 delivers the batched onEvents.
+    private fun persistReplacementQueue(timeline: Timeline) {
+        if (clearedQueue == null || timeline.isEmpty) return
+        persistQueue()
+        persistPosition()
     }
 
     private fun persistQueue() {
