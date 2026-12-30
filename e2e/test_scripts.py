@@ -504,6 +504,121 @@ def suites_of(directory):
     } - {"lib", "preflight", "selftest", "run", "farm"}
 
 
+class PdfGuardFixtures(unittest.TestCase):
+    def test_exact_stream_sizes_without_a_device(self):
+        from pathlib import Path
+        import zlib
+        source = (Path(HERE) / "pdf-guard.sh").read_text()
+        # Extract only the generator. Never run the device part of this script.
+        generator = source[source.index("def fixture"):source.index("if len(sys.argv)")]
+        env = {"zlib": zlib}
+        exec(generator, env)
+        for stage in (0, 64, 256):
+            pdf = env["fixture"](stage)
+            start = int(pdf.split(b"startxref\n")[1].splitlines()[0])
+            self.assertTrue(pdf[start:].startswith(b"xref"))
+            stream = pdf.split(b"\nstream\n")[1].split(b"\nendstream")[0]
+            decoder = zlib.decompressobj()
+            size = 0
+            while stream:
+                size += len(decoder.decompress(stream, 65536))
+                stream = decoder.unconsumed_tail
+                self.assertLessEqual(size, 256 << 20)
+            self.assertTrue(decoder.eof)
+            if stage:
+                self.assertEqual(stage << 20, size)
+            else:
+                self.assertLess(size, 1024)
+
+    def run_probe(self, stage, success=True, failure="PdfStopped", omit=False, recovery=True,
+                  peak=277092, vm_peak=7571300, recovery_peak=310000, base="431", restart=True, app_growth=0,
+                  vm=7571300, before=None):
+        import contextlib
+        import io
+        from pathlib import Path
+        from unittest.mock import Mock
+        from collections import namedtuple
+        source = (Path(HERE) / "pdf-guard.sh").read_text()
+        # Only the parser and synthetic device responses. No adb subprocess.
+        def shell(query):
+            if "wc -c" in query:
+                return "1"
+            if "pidof" in query:
+                return "431"
+            if "ps -A" in query:
+                return "USER PID OTHER\nmain 431 xx"
+            if "uptime" in query:
+                return "20.00 30.00"
+            return ""
+
+        env = dict(shell=shell, fixture=lambda stage: b"x", time=Mock(), pkg="test", run=1, files=[],
+                   re=re, sys=sys, os=os, namedtuple=namedtuple)
+        env["time"].monotonic.return_value = 0
+        exec(source[source.index("def check("):source.index('check("DEBUGGABLE"')], env)
+
+        def row(phase, pid, t=50, rss=152904, vm=7377168, hwm=None, vmax=None):
+            return (f"{phase} pid={pid} t={t} VmSize={vm} VmPeak={vmax or vm} "
+                    f"VmRSS={rss} VmHWM={hwm or rss}\n")
+
+        log = row(f"appStart-1-{stage}", 431)
+        if not omit:
+            log += row("start", 432, vmax=before) + row("openBegin", 432, vmax=before) + row("sizeEnd", 432, rss=165436, vmax=before)
+            log += row("drawBegin", 432, vmax=before) + row("draw", 432, rss=277092, vm=vm, hwm=peak, vmax=vm_peak)
+        if not success:
+            log += f"failure={failure}\n"
+        log += row("appAfter", 431, t=1200, rss=152904 + app_growth)
+        child = 433 if restart else 432
+        if restart:
+            log += row("start", child)
+        log += row("openBegin", child) + row("drawEnd", child, hwm=recovery_peak) + row("appEnd", 431)
+        log += f"done-1-{stage} first={str(success).lower()} recovered={str(recovery).lower()} t=9400"
+        env["device"] = lambda command, *args, **kwargs: log if command == "logcat" else "device"
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(("431", 0), env["probe"](stage, base, 0))
+            env["print_summary"]()
+        return output.getvalue().splitlines()[-1].split()
+
+    def test_first_a4_measurements_exclude_recovery(self):
+        self.assertEqual(["A4", "152904", "277092", "124188", "1150", "gezeichnet"],
+                         self.run_probe(0, restart=False))
+        with self.assertRaisesRegex(SystemExit, "first input"):
+            self.run_probe(0, omit=True)
+        with self.assertRaisesRegex(SystemExit, "normal page failed"):
+            self.run_probe(0, success=False)
+
+    def test_both_64_outcomes_but_only_a_confirmed_stop_for_256(self):
+        self.assertEqual("gezeichnet", self.run_probe(64, restart=False)[-1])
+        for stage in (64, 256):
+            self.assertEqual("gestoppt", self.run_probe(stage, success=False)[-1])
+            with self.assertRaisesRegex(SystemExit, "confirmed service stop"):
+                self.run_probe(stage, success=False, failure="PdfInvalid")
+            with self.assertRaisesRegex(SystemExit, "confirmed service stop"):
+                self.run_probe(stage, success=False, restart=False)
+        with self.assertRaisesRegex(SystemExit, "must stop"):
+            self.run_probe(256)
+
+    def test_address_space_from_before_the_baseline_is_no_growth(self):
+        # Galaxy A15 and S21, 2026-12-30: VmPeak stood 390 and 683 MiB above VmSize all the time.
+        fork = 7377168 + 399116
+        self.assertEqual("gezeichnet", self.run_probe(0, before=fork, vm_peak=fork, restart=False)[-1])
+        for args in (dict(vm_peak=fork + 1), dict(vm_peak=fork, vm=7377168 + 344 * 1024 + 1)):
+            with self.assertRaisesRegex(SystemExit, "address growth"):
+                self.run_probe(0, before=fork, restart=False, **args)
+
+    def test_growth_ceilings_pid_and_recovery_are_mandatory(self):
+        for success in (True, False):
+            for args, reason in [
+                (dict(peak=152904 + 280 * 1024 + 1), "RSS growth"),
+                (dict(vm_peak=7377168 + 344 * 1024 + 1), "address growth"),
+                (dict(recovery_peak=152904 + 280 * 1024 + 1), "RSS growth"),
+                (dict(base="430"), "app restarted"),
+                (dict(app_growth=16 * 1024 + 1), "app RSS grew"),
+                (dict(recovery=False), "good file"),
+            ]:
+                with self.assertRaisesRegex(SystemExit, reason):
+                    self.run_probe(64, success=success, **args)
+
+
 class RunnerLists(unittest.TestCase):
     def test_every_suite_is_in_one_list_of_run_sh(self):
         lists = run_sh_lists(open(os.path.join(HERE, "run.sh")).read())

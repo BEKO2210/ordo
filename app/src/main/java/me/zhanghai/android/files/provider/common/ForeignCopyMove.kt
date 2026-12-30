@@ -28,7 +28,10 @@ import java.io.OutputStream
 import java.io.SyncFailedException
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.ThreadLocalRandom
+import me.zhanghai.android.files.provider.document.resolver.DocumentResolver
+import me.zhanghai.android.files.storage.VolumeAccess
+import java.security.SecureRandom
+import java.util.Locale
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -173,6 +176,7 @@ internal object ForeignCopyMove {
             }
             InPlaceWriteJournal.withReservation(source) {
                 var canRollBack = false
+                var isTried = false
                 try {
                     val recycled = LinuxCopyMove.withLocalNameLock(source) {
                         val current = FileSnapshot.read(source)
@@ -185,6 +189,7 @@ internal object ForeignCopyMove {
                             else matchesMoveSource(source, sourceState, current, target, published, staged.verifiedSize)
                         canRollBack = true
                         if (!unchanged) throw FileInUseException(source.toString())
+                        isTried = true
                         source.delete()
                         null
                     }
@@ -200,7 +205,7 @@ internal object ForeignCopyMove {
                 } catch (e: Exception) {
                     if (canRollBack && targetWasFree && (e is IOException || e is UnsupportedOperationException)) {
                         removeCopyIfSafe(source, target, published, e, sourceUnchanged = {
-                            sourceState.sameIdentity(source, FileSnapshot.read(source))
+                            sourceState.isStill(source, FileSnapshot.read(source), isTried && e !is AccessDeniedException)
                         })
                     }
                     throw e
@@ -350,8 +355,8 @@ internal object ForeignCopyMove {
 
     /** Capture the published name before checking or attempting to delete the source. */
     internal fun rollbackFor(
-        source: Path, target: Path, first: FileSnapshot?, sourceUnchanged: () -> Boolean = { true },
-        read: () -> BasicFileAttributes
+        source: Path, target: Path, first: FileSnapshot?,
+        readSource: () -> FileSnapshot = { FileSnapshot.read(source) }, read: () -> BasicFileAttributes
     ): Rollback {
         transfer.remove()
         val written = first?.let { it.verifiedSize ?: throw FileInUseException(source.toString()) }
@@ -362,7 +367,9 @@ internal object ForeignCopyMove {
             published.checkIdentity(target, snapshot())
         }
         return Rollback(target, published, ::snapshot) { cause ->
-            removeCopyIfSafe(source, target, published, cause, sourceUnchanged, ::snapshot)
+            removeCopyIfSafe(source, target, published, cause, {
+                first != null && first.isStill(source, readSource(), cause !is AccessDeniedException)
+            }, ::snapshot)
         }
     }
 
@@ -370,8 +377,9 @@ internal object ForeignCopyMove {
         source: Path, target: Path, published: FileSnapshot, cause: Exception,
         sourceUnchanged: () -> Boolean = { true }, read: () -> FileSnapshot = { FileSnapshot.read(target) }
     ) {
-        // What was copied is gone, even if another file has taken its name since.
-        if (cause is NoSuchFileException || published.key == null ||
+        // What was copied is gone, even if another file has taken its name since. The URI of a document does not tell
+        // whether that happened: then both files stay.
+        if (source.isDocumentPath || cause is NoSuchFileException || published.key == null ||
             published.key is Path && published.state == null) return
         try {
             if (!FreshFileAttributes.read { source.exists(LinkOption.NOFOLLOW_LINKS) && sourceUnchanged() }) return
@@ -549,7 +557,11 @@ internal object ForeignCopyMove {
 
     private const val NAME_MAX = 255
 
-    internal fun partFile(target: Path): Path = sidecarFile(target, "part", null)
+    // Through the system two jobs can both find a name free and both get it, one as "name (1)": there each has its own.
+    private fun isSharedName(target: Path): Boolean = target.isDocumentPath || VolumeAccess.volumeOf(target) != null
+
+    internal fun partFile(target: Path): Path =
+        if (isSharedName(target)) uniquePartFile(target) else sidecarFile(target, "part", null)
 
     internal fun uniquePartFile(target: Path): Path =
         sidecarFile(target, "part", uniqueSidecarId())
@@ -568,11 +580,13 @@ internal object ForeignCopyMove {
     internal const val RESTORE_PART_PREFIX = ".ordo-restore-"
     internal const val RESTORE_PART_SUFFIX = ".part"
 
-    internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
+    internal fun backupFile(target: Path): Path =
+        if (isSharedName(target)) uniqueBackupFile(target) else sidecarFile(target, "bak", null)
 
     // A single FAT directory entry, even when the original has a long name.
     internal fun duplicateBackup(target: Path): Path =
-        target.resolveSibling("D" + uniqueSidecarId().padStart(8, '0').takeLast(7).uppercase() + ".ORD")
+        if (target.isDocumentPath) awayFile(target)
+        else target.resolveSibling("D" + uniqueSidecarId().padStart(8, '0').takeLast(7).uppercase() + ".ORD")
 
     private val DUPLICATE_BACKUP = Regex("""D[0-9A-F]{7}\.ORD""")
 
@@ -581,10 +595,22 @@ internal object ForeignCopyMove {
         path.substringAfterLast('/').let { it.startsWith(".") && ".ordo-bak" in it || DUPLICATE_BACKUP.matches(it) }
 
     internal fun uniqueBackupFile(target: Path): Path =
-        sidecarFile(target, "bak", uniqueSidecarId())
+        if (target.isDocumentPath) awayFile(target) else sidecarFile(target, "bak", uniqueSidecarId())
 
-    private fun uniqueSidecarId(): String =
-        Integer.toHexString(ThreadLocalRandom.current().nextInt())
+    /**
+     * Where the document [target] is for a moment. Chance alone makes the name, so that whatever has it later is that
+     * document, and nothing in it is an extension Android knows and would add another one to.
+     */
+    internal fun awayFile(target: Path): Path = target.resolveSibling(".ordo-bak-" + uniqueSidecarId())
+
+    /** [path] as in [isBackupFileName]. Versions before 1.5.3 had other names, which tell less. */
+    internal fun isAwayFile(path: Any): Boolean = AWAY_FILE.matches(path.toString().substringAfterLast('/'))
+
+    private val AWAY_FILE = Regex("""\.ordo-bak-[0-9a-f]{16}""")
+
+    private val random = SecureRandom()
+
+    internal fun uniqueSidecarId(): String = "%016x".format(Locale.ROOT, random.nextLong())
 
     private fun sidecarFile(target: Path, kind: String, id: String?): Path {
         val name = target.fileName?.toString()
@@ -611,7 +637,9 @@ internal object ForeignCopyMove {
     @Throws(IOException::class)
     fun copyReplacing(target: Path, copyOptions: CopyOptions, copy: (Path, CopyOptions) -> Unit) {
         try {
-            throughPart(target, FileSnapshot.existing(target)) { part -> copy(part, partOptions(copyOptions)) }
+            // Not read anew: the user agreed to replace the file that was there then.
+            val previous = if (target.isDocumentPath) replacementTarget(target) else FileSnapshot.existing(target)
+            throughPart(target, previous) { part -> copy(part, partOptions(copyOptions)) }
         } catch (e: RenameRefusedException) {
             // The old file is gone by now.
             copy(target, partOptions(copyOptions))
@@ -697,7 +725,9 @@ internal object ForeignCopyMove {
         } catch (e: FileSystemException) {
             val isRefused = e is AccessDeniedException || (e.cause as? NegativeReplyCodeException)?.isRefusal == true
             val parent = target.parent
-            if (!isRefused || target.isLinuxPath || parent == null || !target.notExists(LinkOption.NOFOLLOW_LINKS)) throw e
+            // On a card every app can rename; without it nothing is written under the real name.
+            val isStorage = target is DocumentResolver.Path && DocumentResolver.isStorage(target)
+            if (!isRefused || target.isLinuxPath || isStorage || parent == null || !target.notExists(LinkOption.NOFOLLOW_LINKS)) throw e
             renameRefused.add(parent)
             throw RenameRefusedException(target, e)
         }
@@ -830,7 +860,8 @@ internal object ForeignCopyMove {
         for (attempt in 0 until 8) {
             backup = if (attempt == 0) backupFile(target) else uniqueBackupFile(target)
             journalRecord = PartFileJournal.replaceRecord(target.toJournalString(), backup.toJournalString())
-            replaceJournal?.record(journalRecord)
+            // Without its record a document does not step aside: nobody could tell later where it belongs.
+            if (target.isDocumentPath) replaceJournal?.recordRequired(journalRecord) else replaceJournal?.record(journalRecord)
             var attempted = false
             try {
                 LinuxCopyMove.withLocalNameLock(target) {
@@ -846,20 +877,8 @@ internal object ForeignCopyMove {
             } catch (e: Exception) {
                 // Its answer may be lost while the file did step aside: then the record brings it back. A document is
                 // looked for at once: until the next start its owner would see no file at all.
-                var isBack = false
-                if (attempted && target.isDocumentPath) try {
-                    LinuxCopyMove.duringCleanup {
-                        if (target.notExists() && backup.exists()) {
-                            moveWithoutReplace(backup, target)
-                            isBack = true
-                        }
-                    }
-                } catch (e2: Exception) {
-                    replaceJournal?.release(journalRecord)
-                    throw OldFileKeptException(target, backup, e).apply { addSuppressed(e2) }
-                }
-                if (attempted && !isBack) replaceJournal?.release(journalRecord)
-                else replaceJournal?.forget(journalRecord)
+                if (attempted && target.isDocumentPath) takeBack(target, backup, journalRecord, e)
+                else if (attempted) replaceJournal?.release(journalRecord) else replaceJournal?.forget(journalRecord)
                 throw e
             }
             if (!attempted) {
@@ -881,6 +900,10 @@ internal object ForeignCopyMove {
                 withDocumentTarget(target, expected) { replace(backup) }
             } else replace(backup)
         } catch (e: Exception) {
+            if (target.isDocumentPath) {
+                takeBack(target, backup, journalRecord, e)
+                throw e
+            }
             try {
                 LinuxCopyMove.duringCleanup { moveWithoutReplace(backup, target) }
             } catch (e2: Exception) {
@@ -896,10 +919,18 @@ internal object ForeignCopyMove {
             throw e
         }
         // As LinuxCopyMove.renamePartLocked: the old file first, then its record. A record is never kept for one that
-        // could not be deleted: it would put the old file back once the new one is deleted or moved away.
+        // could not be deleted: it would put the old file back once the new one is deleted or moved away. Only a
+        // document that is still there gets a name its owner can see, with the next start.
         deleteQuietly(backup)
-        replaceJournal?.forget(journalRecord)
+        if (target.isDocumentPath && !backup.notExists()) replaceJournal?.release(journalRecord)
+        else replaceJournal?.forget(journalRecord)
         return result
+    }
+
+    private fun takeBack(target: Path, backup: Path, journalRecord: String, cause: Exception) {
+        val left = takeBack(journalRecord, target, backup) ?: return
+        if (cause !is InterruptedIOException) throw OldFileKeptException(target, backup, cause).apply { addSuppressed(left) }
+        cause.addSuppressed(left)
     }
 
     /**

@@ -16,7 +16,6 @@ import me.zhanghai.android.files.vault.VaultProvider
 import okio.BufferedSource
 import android.content.pm.ApplicationInfo
 import android.media.MediaMetadataRetriever
-import android.os.ParcelFileDescriptor
 import androidx.core.graphics.drawable.toDrawable
 import coil.ImageLoader
 import coil.decode.ImageSource
@@ -135,8 +134,7 @@ class PathAttributesFetcher(
     private val data: Pair<Path, BasicFileAttributes>,
     private val options: Options,
     private val imageLoader: ImageLoader,
-    private val appIconFetcherFactory: AppIconFetcher.Factory<Path>,
-    private val pdfPageFetcherFactory: PdfPageFetcher.Factory<Path>
+    private val appIconFetcherFactory: AppIconFetcher.Factory<Path>
 ) : Fetcher {
     override suspend fun fetch(): FetchResult? {
         // A folder the list shows as one saved app (contentSize / savedAppFolder) has base.apk; only then use its sign.
@@ -151,6 +149,8 @@ class PathAttributesFetcher(
             data
         }
         val mimeType = AndroidFileTypeDetector.getMimeType(path, attributes).asMimeType()
+        // Before even a SAF provider gets a thumbnail request.
+        if (mimeType.isPdf) return null
         if (mimeType.isVideo) {
             return VideoThumbnailFetcher(data, options).fetch()
         }
@@ -235,13 +235,6 @@ class PathAttributesFetcher(
                     )
                 }
             }
-            mimeType.isPdf && (path.isLinuxPath || path.isDocumentPath) -> {
-                try {
-                    return pdfPageFetcherFactory.create(path, options, imageLoader).fetch()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
         }
         return null
     }
@@ -263,24 +256,13 @@ class PathAttributesFetcher(
             }
         }
 
-        private val pdfPageFetcherFactory = object : PdfPageFetcher.Factory<Path>() {
-            override fun openParcelFileDescriptor(data: Path): ParcelFileDescriptor =
-                when {
-                    data.isLinuxPath ->
-                        ParcelFileDescriptor.open(data.toFile(), ParcelFileDescriptor.MODE_READ_ONLY)
-                    data.isDocumentPath ->
-                        DocumentResolver.openParcelFileDescriptor(data as DocumentResolver.Path, "r")
-                    else -> throw IllegalArgumentException(data.toString())
-                }
-        }
-
         override fun create(
             data: Pair<Path, BasicFileAttributes>,
             options: Options,
             imageLoader: ImageLoader
         ): Fetcher =
             PathAttributesFetcher(
-                data, options, imageLoader, appIconFetcherFactory, pdfPageFetcherFactory
+                data, options, imageLoader, appIconFetcherFactory
             )
     }
 }

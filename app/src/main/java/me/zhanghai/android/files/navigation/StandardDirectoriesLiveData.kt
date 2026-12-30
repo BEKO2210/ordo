@@ -15,6 +15,8 @@ object StandardDirectoriesLiveData : MediatorLiveData<List<StandardDirectory>>()
         addSource(Settings.STANDARD_DIRECTORY_SETTINGS) { loadValue() }
     }
 
+    fun reload() = postValue(standardDirectories)
+
     private fun loadValue() {
         value = standardDirectories
     }

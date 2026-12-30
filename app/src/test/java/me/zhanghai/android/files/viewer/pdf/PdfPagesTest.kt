@@ -6,13 +6,9 @@
 package me.zhanghai.android.files.viewer.pdf
 
 import android.graphics.Bitmap
-import android.graphics.Matrix
-import android.graphics.Rect
-import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkStatic
 import io.mockk.unmockkAll
 import io.mockk.verify
 import java.util.concurrent.CountDownLatch
@@ -22,44 +18,34 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Before
 import org.junit.Test
 
 class PdfPagesTest {
     private val fileDescriptor = mockk<ParcelFileDescriptor>(relaxed = true)
-    private val page = mockk<PdfRenderer.Page>(relaxed = true) {
-        every { width } returns 60
-        every { height } returns 80
+    private val bitmap = mockk<Bitmap>(relaxed = true)
+    private val client = mockk<PdfClient>(relaxed = true) {
+        every { render(any(), any(), any(), any(), any()) } returns bitmap
     }
-    private val renderer = mockk<PdfRenderer>(relaxed = true) {
-        every { pageCount } returns 3
-        every { openPage(any()) } returns page
-    }
-    private val pages = PdfPages(renderer, fileDescriptor)
-
-    @Before
-    fun setUp() {
-        mockkStatic(Bitmap::class)
-        every { Bitmap.createBitmap(any<Int>(), any<Int>(), any<Bitmap.Config>()) } returns mockk(relaxed = true)
-    }
+    private val pages = PdfPages(client, fileDescriptor, null).apply { count = 3 }
 
     @After
     fun tearDown() = unmockkAll()
 
-    /** Leaving the viewer while a page is drawn: PdfRenderer refuses to close then, which ended the app. */
+    /** Leaving the viewer while a page is drawn: closing the document under it ended the app. */
     @Test(timeout = 20_000)
     fun closingWaitsForThePageThatIsBeingDrawn() {
         val drawing = CountDownLatch(1)
         val goOn = CountDownLatch(1)
         var isPageOpen = false
-        every { renderer.openPage(0) } answers { page.also { isPageOpen = true } }
-        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } answers {
+        every { client.render(any(), any(), any(), any(), any()) } answers {
+            isPageOpen = true
             drawing.countDown()
             goOn.await()
+            isPageOpen = false
+            bitmap
         }
-        every { page.close() } answers { isPageOpen = false }
         var wasOpenAtClose: Boolean? = null
-        every { renderer.close() } answers { wasOpenAtClose = isPageOpen }
+        every { client.close(any()) } answers { wasOpenAtClose = isPageOpen }
 
         val render = thread { pages.render(0, 100, 100) }
         drawing.await()
@@ -71,18 +57,17 @@ class PdfPagesTest {
 
         assertEquals(false, wasOpenAtClose)
         assertNull("a page asked for too late", pages.render(1, 100, 100))
-        verify(exactly = 0) { renderer.openPage(1) }
+        verify(exactly = 0) { client.render(any(), 1, any(), any(), any()) }
         pages.close()
         verify(exactly = 1) { fileDescriptor.close() }
     }
 
     @Test
     fun aDamagedPageOrTooLittleMemoryIsNoReasonToEndTheApp() {
-        every { renderer.openPage(0) } throws IllegalStateException("cannot load page")
+        every { client.render(any(), 0, any(), any(), any()) } throws IllegalStateException("cannot load page")
         assertNull(pages.render(0, 100, 100))
-        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } throws OutOfMemoryError()
+        every { client.render(any(), 1, any(), any(), any()) } throws OutOfMemoryError()
         assertNull(pages.render(1, 100, 100))
-        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } returns Unit
         assertNotNull(pages.render(2, 100, 100))
         assertEquals(3, pages.count)
     }
@@ -91,9 +76,10 @@ class PdfPagesTest {
     fun aRenderThatBecameUnwantedWhileWaitingIsNotStarted() {
         val drawing = CountDownLatch(1)
         val goOn = CountDownLatch(1)
-        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } answers {
+        every { client.render(any(), any(), any(), any(), any()) } answers {
             drawing.countDown()
             goOn.await()
+            bitmap
         }
 
         val first = thread { pages.render(0, 100, 100) }
@@ -115,15 +101,13 @@ class PdfPagesTest {
         second.join()
 
         assertNull(result)
-        verify(exactly = 0) { renderer.openPage(1) }
+        verify(exactly = 0) { client.render(any(), 1, any(), any(), any()) }
     }
 
     @Test
     fun aPageThatFinishesAfterItWasCancelledGivesItsBitmapBack() {
-        val bitmap = mockk<Bitmap>(relaxed = true)
-        every { Bitmap.createBitmap(any<Int>(), any<Int>(), any<Bitmap.Config>()) } returns bitmap
         val active = AtomicBoolean(true)
-        every { page.render(any(), any<Rect>(), any<Matrix>(), any<Int>()) } answers { active.set(false) }
+        every { client.render(any(), any(), any(), any(), any()) } answers { active.set(false); bitmap }
 
         assertNull(pages.render(0, 100, 100) { active.get() })
         verify(exactly = 1) { bitmap.recycle() }

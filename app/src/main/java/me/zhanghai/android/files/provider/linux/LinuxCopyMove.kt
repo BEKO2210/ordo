@@ -18,6 +18,7 @@ import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.CopyOptions
 import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.PosixFileType
@@ -36,7 +37,6 @@ import java.io.FileDescriptor
 import java.io.IOException
 import java.io.InterruptedIOException
 import java.util.concurrent.locks.ReentrantLock
-import java.util.concurrent.ThreadLocalRandom
 
 internal object LinuxCopyMove {
     // As Android's own FileUtils.copy().
@@ -589,7 +589,7 @@ internal object LinuxCopyMove {
     internal fun partFile(target: ByteString): ByteString = partFile(target, null)
 
     internal fun uniquePartFile(target: ByteString): ByteString =
-        partFile(target, Integer.toHexString(ThreadLocalRandom.current().nextInt()).toByteString())
+        partFile(target, ForeignCopyMove.uniqueSidecarId().toByteString())
 
     private fun partFile(target: ByteString, id: ByteString?): ByteString {
         val index = target.lastIndexOf(SLASH)
@@ -610,7 +610,7 @@ internal object LinuxCopyMove {
         val index = target.lastIndexOf(SLASH)
         val directory = if (index >= 0) target.substring(0, index + 1) else ByteString.EMPTY
         val name = if (index >= 0) target.substring(index + 1) else target
-        val suffix = (".ordo-bak-" + Integer.toHexString(ThreadLocalRandom.current().nextInt())).toByteString()
+        val suffix = (".ordo-bak-" + ForeignCopyMove.uniqueSidecarId()).toByteString()
         val longName = DOT + name + suffix
         return directory + if (longName.length <= NAME_MAX) longName else suffix
     }

@@ -686,8 +686,6 @@
         <item>Ver conteúdo</item>
         <item>Perguntar o que fazer</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Mostrar miniatura para ficheiros PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Pode tornar-se instável nas versões mais antigas do Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Ler ficheiros remotos das miniaturas</string>
 
     <string name="about_title">Acerca</string>

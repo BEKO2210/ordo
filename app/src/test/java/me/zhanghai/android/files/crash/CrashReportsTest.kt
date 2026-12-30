@@ -14,6 +14,7 @@ import android.app.ApplicationExitInfo.REASON_OTHER
 import android.app.ApplicationExitInfo.REASON_USER_REQUESTED
 import me.zhanghai.android.files.crash.CrashReports.ExitInfo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -89,5 +90,14 @@ class CrashReportsTest {
             CrashReports.exitLine(exits[1].copy(timestamp = 0))
         )
         assertEquals("1970-01-01 00:00:00 UTC Memory limit", CrashReports.exitLine(exits[0].copy(timestamp = 0)))
+    }
+
+    @Test
+    fun aHelperProcessThatEndedIsNoCrashOfOrdo() {
+        val name = "com.beko2210.ordo"
+        assertTrue(CrashReports.isOrdoItself(name, name))
+        assertFalse(CrashReports.isOrdoItself("$name:pdf:me.zhanghai.android.files.viewer.pdf.PdfService", name))
+        assertFalse(CrashReports.isOrdoItself("com.google.android.webview:sandboxed_process1", name))
+        assertFalse(CrashReports.isOrdoItself(null, name))
     }
 }

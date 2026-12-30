@@ -5,6 +5,10 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import java8.nio.file.Paths
+import me.zhanghai.android.files.filejob.toUserMessage
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.storage.VolumeAccessRequiredException
 import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -241,6 +245,8 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
                     throw SongChangedException(files.first())
                 }
                 val backupDir = TagEditUndo.backupDir(getApplication())
+                // Asked before the first song changes, once for a card.
+                for (file in files) VolumeAccess.awaitWritablePath(Paths.get(file.path))
                 for (file in files) {
                     // Fingerprint our finished copy before publishing it. A later edit must never become the undo baseline.
                     lateinit var saved: SongFileStamp
@@ -273,7 +279,10 @@ internal class TagEditorWriteViewModel(application: Application) : AndroidViewMo
                 onSuccess = { TagEditorWriteState.Success(it) },
                 onFailure = {
                     if (it is SongChangedException) TagEditorWriteState.Changed
-                    else TagEditorWriteState.Failed(it.message ?: it.javaClass.simpleName)
+                    else TagEditorWriteState.Failed(
+                        if (it is VolumeAccessRequiredException) it.toUserMessage(getApplication<Application>())
+                        else it.message ?: it.javaClass.simpleName
+                    )
                 }
             ))
         }
@@ -516,7 +525,11 @@ class MusicTagEditorActivity : AppActivity(), AppAccentActivity {
             val block = withContext(Dispatchers.IO) {
                 TagEditRules.editBlock(
                     Build.VERSION.SDK_INT, files.map { it.extension },
-                    files.all { it.canWrite() && it.parentFile?.canWrite() == true }
+                    files.all {
+                        it.canWrite() && it.parentFile?.canWrite() == true ||
+                            // An SD card before Android 11: saving asks for the permission.
+                            VolumeAccess.volumeOf(Paths.get(it.path)) != null
+                    }
                 )
             }
             // Android 7 never touches jaudiotagger (it needs java.nio.file): the note, nothing else.

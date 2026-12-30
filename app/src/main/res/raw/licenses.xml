@@ -532,4 +532,79 @@
         <copyright>Copyright The Android Open Source Project</copyright>
         <license>Apache Software License 2.0</license>
     </notice>
+    <notice>
+        <name>PDFium chromium/8244 (draws PDFs; prebuilt by pdfium-binaries), under BSD-3-Clause and Apache-2.0</name>
+        <url>https://pdfium.googlesource.com/pdfium/</url>
+        <copyright>Copyright 2014 The PDFium Authors</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+    <notice>
+        <name>pdfium-binaries (build scripts and package of PDFium)</name>
+        <url>https://github.com/bblanchon/pdfium-binaries</url>
+        <copyright>Copyright 2014-2025 Benoit Blanchon</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>Abseil, cpu_features, Highway and Dragonbox (bundled by PDFium)</name>
+        <url>https://github.com/bblanchon/pdfium-binaries</url>
+        <copyright>Copyright The Abseil Authors, Google LLC, Junekey Jeon and contributors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+    <notice>
+        <name>LLVM libc, libc++, libc++abi and libunwind (bundled by PDFium), under Apache-2.0 with LLVM Exceptions</name>
+        <url>https://llvm.org</url>
+        <copyright>Copyright the LLVM Project contributors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+    <notice>
+        <name>The Rust Standard Library and its dependencies (bundled by PDFium), under Apache-2.0 or MIT</name>
+        <url>https://github.com/rust-lang/rust</url>
+        <copyright>Copyright The Rust Project contributors</copyright>
+        <license>Apache Software License 2.0</license>
+    </notice>
+    <notice>
+        <name>Brotli, fast_float, HarfBuzz, Little CMS and simdutf (bundled by PDFium)</name>
+        <url>https://github.com/bblanchon/pdfium-binaries</url>
+        <copyright>Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors; 2021 The fast_float authors; 1998-2026 Marti Maria Saguer; 2021 The simdutf authors; HarfBuzz: Google, Inc., Behdad Esfahbod, Red Hat, Inc. and others</copyright>
+        <license>MIT License</license>
+    </notice>
+    <notice>
+        <name>libyuv and Catapult (bundled by PDFium)</name>
+        <url>https://github.com/bblanchon/pdfium-binaries</url>
+        <copyright>Copyright 2011 The LibYuv Project Authors; Copyright 2015 The Chromium Authors</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+    <notice>
+        <name>OpenJPEG (bundled by PDFium)</name>
+        <url>https://www.openjpeg.org</url>
+        <copyright>Copyright (c) 2005, Herve Drolon, FreeImage Team; 2008, 2011-2012, Centre National d'Etudes Spatiales (CNES), FR; 2012, CS Systemes d'Information, France</copyright>
+        <license>BSD 2-Clause License</license>
+    </notice>
+    <notice>
+        <name>libjpeg-turbo (bundled by PDFium), under the IJG and BSD-3-Clause licenses</name>
+        <url>https://libjpeg-turbo.org</url>
+        <copyright>This software is based in part on the work of the Independent JPEG Group. Copyright (C) 1991-2020, Thomas G. Lane, Guido Vollbeding; Copyright (C) 2009-2024 D. R. Commander; Copyright (C) 2015 Viktor Szathmáry</copyright>
+        <license>BSD 3-Clause License</license>
+    </notice>
+    <!-- The licenses library does not know the next four, so their terms are named in the copyright text. -->
+    <notice>
+        <name>FreeType (bundled by PDFium)</name>
+        <url>https://freetype.org</url>
+        <copyright>Portions of this software are copyright The FreeType Project (www.freetype.org). All rights reserved. Under the FreeType License (permissive, see https://freetype.org/license.html)</copyright>
+    </notice>
+    <notice>
+        <name>Anti-Grain Geometry 2.3 (bundled by PDFium)</name>
+        <url>http://www.antigrain.com</url>
+        <copyright>Copyright (C) 2002-2005 Maxim Shemanarev. Permission to copy, use, modify, sell and distribute this software is granted provided this copyright notice appears in all copies. This software is provided "as is" without express or implied warranty, and with no claim as to its suitability for any purpose.</copyright>
+    </notice>
+    <notice>
+        <name>ICU (bundled by PDFium)</name>
+        <url>https://icu.unicode.org</url>
+        <copyright>Copyright © 2016-2025 Unicode, Inc., under the Unicode License V3 (permissive, see https://www.unicode.org/license.txt)</copyright>
+    </notice>
+    <notice>
+        <name>zlib (bundled by PDFium)</name>
+        <url>https://zlib.net</url>
+        <copyright>Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler, under the zlib License (permissive, see https://zlib.net/zlib_license.html)</copyright>
+    </notice>
 </notices>

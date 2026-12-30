@@ -9,11 +9,13 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import java.io.InterruptedIOException
 import java8.nio.channels.FileChannel
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessDeniedException
 import java8.nio.file.AccessMode
 import java8.nio.file.CopyOption
+import java8.nio.file.DirectoryNotEmptyException
 import java8.nio.file.DirectoryStream
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.FileStore
@@ -29,6 +31,12 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.provider.common.takeBack
+import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.common.toJournalString
+import me.zhanghai.android.files.provider.common.replaceJournal
+import me.zhanghai.android.files.provider.common.PartFileJournal
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.file.MimeType
@@ -133,7 +141,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         }
         val mode = openOptions.toDocumentMode()
         if (create || createNew) {
-            val exists = DocumentResolver.exists(file)
+            val exists = exists(file)
             if (createNew && exists) {
                 throw FileAlreadyExistsException(file.toString())
             }
@@ -172,7 +180,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         val openOptions = optionsSet.toOpenOptions()
         val mode = openOptions.toDocumentMode()
         if (create || createNew) {
-            val exists = DocumentResolver.exists(file)
+            val exists = exists(file)
             if (createNew && exists) {
                 throw FileAlreadyExistsException(file.toString())
             }
@@ -214,7 +222,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         }
         var pfd: ParcelFileDescriptor? = null
         if (hasCreate || hasCreateNew) {
-            val exists = DocumentResolver.exists(file)
+            val exists = exists(file)
             if (hasCreateNew && exists) {
                 throw FileAlreadyExistsException(file.toString())
             }
@@ -303,12 +311,67 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
     override fun delete(path: Path) {
         path as? DocumentPath ?: throw ProviderMismatchException(path.toString())
         try {
-            DocumentResolver.remove(path)
+            if (DocumentResolver.getMimeType(path) == MimeType.DIRECTORY.value) deleteDirectory(path)
+            else DocumentResolver.remove(path)
         } catch (e: ResolverException) {
             throw e.toFileSystemException(path.toString())
         }
         scanVolume(path, true)
     }
+
+    /**
+     * Deletes a folder only while it is empty, as every other provider does. The system deletes one with all it holds,
+     * also what another app put there a moment ago: so the folder takes a name nobody else knows first, and goes only when
+     * it is still empty then. The name is visible and recorded: after a kill the next start gives the old one back.
+     */
+    @Throws(IOException::class, ResolverException::class)
+    internal fun deleteDirectory(path: Path) {
+        path as DocumentPath
+        if (DocumentResolver.queryChildren(path).isNotEmpty()) throw DirectoryNotEmptyException(path.toString())
+        // It stepped aside for another folder: a second name would lead back to the first one only.
+        if (replaceJournal?.isAway(path.toJournalString()) == true) return DocumentResolver.remove(path)
+        val aside = ForeignCopyMove.awayFile(path) as DocumentPath
+        val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
+        replaceJournal?.recordRequired(record)
+        try {
+            DocumentResolver.rename(path, aside.displayName!!)
+        } catch (e: ResolverException) {
+            if (e.cause is UnsupportedOperationException && !DocumentResolver.isLocal(path)) {
+                // shortcut: a cloud app without rename could else delete no folder at all; it keeps the check alone.
+                replaceJournal?.forget(record)
+                DocumentResolver.remove(path)
+                return
+            }
+            // Whether it stepped aside may be unknown.
+            takeBack(record, path, aside)?.let(e::addSuppressed)
+            throw e
+        }
+        var failure: Exception = DirectoryNotEmptyException(path.toString())
+        try {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            // shortcut: a file that another app puts in between this look and the delete goes with the folder. It needs
+            // the folder open since before the rename; the system has no "delete only when empty".
+            if (DocumentResolver.queryChildren(aside).isEmpty()) {
+                DocumentResolver.remove(aside)
+                replaceJournal?.forget(record)
+                return
+            }
+        } catch (e: ResolverException) {
+            failure = e
+        } catch (e: InterruptedIOException) {
+            failure = e
+        }
+        takeBack(record, path, aside)?.let(failure::addSuppressed)
+        throw failure
+    }
+
+    @Throws(IOException::class)
+    private fun exists(file: DocumentPath): Boolean =
+        try {
+            DocumentResolver.exists(file)
+        } catch (e: ResolverException) {
+            throw e.toFileSystemException(file.toString())
+        }
 
     override fun readSymbolicLink(link: Path): Path {
         link as? DocumentPath ?: throw ProviderMismatchException(link.toString())

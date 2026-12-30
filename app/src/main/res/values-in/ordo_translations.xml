@@ -1082,6 +1082,8 @@
     <string name="batch_rename_default_pattern">Berkas_{n}</string>
     <string name="pdf_viewer_title">Penampil PDF</string>
     <string name="pdf_viewer_page_format">Halaman %1$d dari %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo tidak dapat membuka PDF dengan aman di perangkat ini. File tetap tertutup.</string>
+    <string name="pdf_viewer_stopped">Ordo berhenti membuka PDF ini. File mungkin memerlukan terlalu banyak memori atau waktu.</string>
     <string name="pdf_viewer_error">PDF ini tidak dapat dibuka. Mungkin rusak atau dilindungi sandi.</string>
     <string name="pdf_viewer_page_error_format">Halaman %1$d tidak dapat ditampilkan. Mungkin rusak atau terlalu besar.</string>
     <string name="pdf_viewer_go_to_page">Buka halaman</string>
@@ -1091,6 +1093,27 @@
     <string name="pdf_viewer_resume_notice_format">Dilanjutkan dari halaman %1$d</string>
     <string name="pdf_viewer_dark">Gelap</string>
     <string name="pdf_viewer_dark_pages">Halaman gelap</string>
+    <string name="pdf_viewer_no_text">Halaman ini tidak memiliki teks untuk dipilih. Mungkin hasil pindaian.</string>
+    <string name="pdf_viewer_text_error">Teks halaman ini tidak dapat dibaca.</string>
+    <string name="pdf_viewer_find_no_text">Tidak ada teks di PDF ini. Mungkin hasil pindaian.</string>
+    <string name="pdf_viewer_find_gaps">Tidak ditemukan. Beberapa halaman tidak dapat dicari.</string>
+    <string name="pdf_viewer_match_format">Hasil %1$d dari %2$d</string>
+    <string name="pdf_viewer_toggle_bars">tampilkan atau sembunyikan bilah</string>
+    <string name="pdf_viewer_continuous">Gulir terus-menerus</string>
+    <string name="pdf_viewer_outline">Daftar isi</string>
+    <string name="pdf_viewer_back_to_page_format">Kembali ke halaman %1$d</string>
+    <string name="pdf_viewer_link_title">Buka tautan ini?</string>
+    <string name="pdf_viewer_link_message_format">Tautan ini menuju ke %1$s.\n\nAlamat lengkap: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Tautan ini membuka aplikasi email dengan pesan untuk %1$s.</string>
+    <string name="pdf_viewer_password_message">PDF ini dilindungi kata sandi. Ordo tidak menyimpan kata sandinya.</string>
+    <string name="pdf_viewer_password_wrong">Kata sandi salah. Coba lagi.</string>
+    <string name="pdf_viewer_find_gave_up">Pencarian dihentikan. Ordo tidak dapat membaca beberapa halaman.</string>
+    <string name="pdf_viewer_replaced">PDF berubah dan sedang dimuat ulang.</string>
+    <string name="pdf_viewer_limit">Hanya %1$,d halaman pertama yang tersedia.</string>
+    <string name="pdf_viewer_no_access">Ordo tidak lagi dapat membaca file ini. Buka lagi dari aplikasi asalnya.</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="other">%1$d hasil</item>
+    </plurals>
     <string name="home_customize_recent">Berkas terbaru</string>
     <string name="home_recent_view_grid">Kisi</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1325,6 +1348,8 @@
     <string name="file_job_space_try">Tetap coba</string>
     <string name="file_job_interrupted_title_format">Penyalinan ke “%1$s” terhenti</string>
     <string name="file_job_interrupted_message">Beberapa berkas belum ada di sana. Pertahankan berkas aslinya dan mulai lagi.</string>
+    <string name="file_job_older_version_title_format">Ada versi lama dari “%1$s”</string>
+    <string name="file_job_older_version_message_format">Setelah terhenti, versi itu tertinggal di folder yang sama sebagai “%1$s”. Berkas yang diawali titik hanya terlihat jika berkas tersembunyi ditampilkan. Bandingkan keduanya dan hapus yang tidak Anda perlukan.</string>
     <string name="file_job_reason_root">Folder ini milik Android sendiri. Hanya dapat dibuka di perangkat dengan akses root.</string>
     <string name="file_job_reason_in_use">Aplikasi lain masih menulis ke berkas ini. Tunggu hingga selesai, lalu coba lagi.</string>
     <string name="file_job_reason_name">Nama ini tidak diizinkan di sana. Ganti nama berkas, lalu coba lagi.</string>

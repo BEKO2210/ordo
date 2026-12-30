@@ -693,8 +693,6 @@
         <item>Voir le contenu</item>
         <item>Demander quoi faire</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Afficher la miniature des fichiers PDF</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Pourrait rendre l’application instable sur les anciennes versions d’Android</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Lire les fichiers distants pour les vignettes</string>
 
     <string name="about_title">À propos</string>

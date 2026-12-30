@@ -742,8 +742,6 @@
         <item>Inhalt anzeigen</item>
         <item>Nachfragen</item>
     </string-array>
-    <string name="settings_show_pdf_thumbnail_pre_28_title">Miniaturansicht für PDF-Dateien anzeigen</string>
-    <string name="settings_show_pdf_thumbnail_pre_28_summary">Kann die App auf älteren Versionen von Android instabil machen</string>
     <string name="settings_read_remote_files_for_thumbnail_title">Remote-Dateien für Miniaturansichten lesen</string>
 
     <string name="home_title">Startseite</string>
@@ -1121,6 +1119,8 @@
     <string name="batch_rename_default_pattern">Datei_{n}</string>
     <string name="pdf_viewer_title">PDF-Ansicht</string>
     <string name="pdf_viewer_page_format">Seite %1$d von %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo kann PDFs auf diesem Gerät nicht sicher öffnen. Die Datei bleibt geschlossen.</string>
+    <string name="pdf_viewer_stopped">Ordo hat das Öffnen dieser PDF abgebrochen. Sie braucht vielleicht zu viel Speicher oder Zeit.</string>
     <string name="pdf_viewer_error">Diese PDF lässt sich nicht öffnen. Sie ist vielleicht beschädigt oder mit Passwort geschützt.</string>
     <string name="pdf_viewer_page_error_format">Seite %1$d lässt sich nicht anzeigen. Sie ist vielleicht beschädigt oder zu groß.</string>
     <string name="pdf_viewer_go_to_page">Gehe zu Seite</string>
@@ -1130,6 +1130,28 @@
     <string name="pdf_viewer_resume_notice_format">Weiter auf Seite %1$d</string>
     <string name="pdf_viewer_dark">Dunkel</string>
     <string name="pdf_viewer_dark_pages">Seiten dunkel</string>
+    <string name="pdf_viewer_no_text">Diese Seite hat keinen Text zum Auswählen. Sie ist vielleicht gescannt.</string>
+    <string name="pdf_viewer_text_error">Der Text dieser Seite lässt sich nicht lesen.</string>
+    <string name="pdf_viewer_find_no_text">Kein Text in dieser PDF. Sie ist vielleicht gescannt.</string>
+    <string name="pdf_viewer_find_gaps">Nicht gefunden. Einige Seiten lassen sich nicht durchsuchen.</string>
+    <string name="pdf_viewer_match_format">Treffer %1$d von %2$d</string>
+    <string name="pdf_viewer_toggle_bars">Leiste ein- oder ausblenden</string>
+    <string name="pdf_viewer_continuous">Fortlaufend scrollen</string>
+    <string name="pdf_viewer_outline">Inhalt</string>
+    <string name="pdf_viewer_back_to_page_format">Zurück zu Seite %1$d</string>
+    <string name="pdf_viewer_link_title">Diesen Link öffnen?</string>
+    <string name="pdf_viewer_link_message_format">Er führt zu %1$s.\n\nVollständige Adresse: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Er öffnet deine E-Mail-App mit einer Nachricht an %1$s.</string>
+    <string name="pdf_viewer_password_message">Diese PDF ist mit einem Passwort geschützt. Ordo speichert das Passwort nicht.</string>
+    <string name="pdf_viewer_password_wrong">Falsches Passwort. Versuche es noch einmal.</string>
+    <string name="pdf_viewer_find_gave_up">Suche abgebrochen. Ordo konnte mehrere Seiten nicht lesen.</string>
+    <string name="pdf_viewer_replaced">Die PDF wurde geändert und wird neu geladen.</string>
+    <string name="pdf_viewer_limit">Nur die ersten %1$,d Seiten sind verfügbar.</string>
+    <string name="pdf_viewer_no_access">Ordo darf diese Datei nicht mehr lesen. Öffne sie noch einmal aus der App, aus der sie kam.</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d Treffer</item>
+        <item quantity="other">%1$d Treffer</item>
+    </plurals>
     <string name="home_customize_recent">Zuletzt verwendet</string>
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Waagerecht</string>
@@ -1366,6 +1388,8 @@
     <string name="file_job_space_try">Trotzdem versuchen</string>
     <string name="file_job_interrupted_title_format">Kopieren nach „%1$s“ wurde unterbrochen</string>
     <string name="file_job_interrupted_message">Dort fehlen noch Dateien. Behalte die Originale und starte es noch einmal.</string>
+    <string name="file_job_older_version_title_format">Von „%1$s“ gibt es noch eine ältere Fassung</string>
+    <string name="file_job_older_version_message_format">Sie liegt nach einer Unterbrechung im selben Ordner als „%1$s“. Dateien mit einem Punkt am Anfang siehst du nur, wenn versteckte Dateien angezeigt werden. Vergleiche beide und lösche die, die du nicht brauchst.</string>
     <string name="file_job_reason_root">Dieser Ordner gehört zu Android selbst. Er lässt sich nur auf einem Gerät mit Root-Zugriff öffnen.</string>
     <string name="file_job_reason_in_use">Eine andere App schreibt noch in diese Datei. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
     <string name="file_job_reason_name">Dieser Name ist dort nicht erlaubt. Benenne die Datei um und versuche es dann erneut.</string>

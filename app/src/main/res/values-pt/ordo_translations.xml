@@ -1080,6 +1080,8 @@
     <string name="batch_rename_default_pattern">Arquivo_{n}</string>
     <string name="pdf_viewer_title">Visualizador de PDF</string>
     <string name="pdf_viewer_page_format">Página %1$d de %2$d</string>
+    <string name="pdf_viewer_unavailable">O Ordo não pode abrir PDFs com segurança neste dispositivo. O arquivo continua fechado.</string>
+    <string name="pdf_viewer_stopped">O Ordo interrompeu a abertura deste PDF. Ele pode exigir muita memória ou tempo.</string>
     <string name="pdf_viewer_error">Não é possível abrir este PDF. Ele pode estar danificado ou protegido por senha.</string>
     <string name="pdf_viewer_page_error_format">Não é possível exibir a página %1$d. Ela pode estar danificada ou ser muito grande.</string>
     <string name="pdf_viewer_go_to_page">Ir para a página</string>
@@ -1089,6 +1091,29 @@
     <string name="pdf_viewer_resume_notice_format">Continua na página %1$d</string>
     <string name="pdf_viewer_dark">Escuro</string>
     <string name="pdf_viewer_dark_pages">Páginas em escuro</string>
+    <string name="pdf_viewer_no_text">Esta página não tem texto para selecionar. Talvez seja uma digitalização.</string>
+    <string name="pdf_viewer_text_error">Não é possível ler o texto desta página.</string>
+    <string name="pdf_viewer_find_no_text">Este PDF não tem texto. Talvez seja uma digitalização.</string>
+    <string name="pdf_viewer_find_gaps">Não encontrado. Não é possível pesquisar em algumas páginas.</string>
+    <string name="pdf_viewer_match_format">Ocorrência %1$d de %2$d</string>
+    <string name="pdf_viewer_toggle_bars">mostrar ou ocultar a barra</string>
+    <string name="pdf_viewer_continuous">Rolagem contínua</string>
+    <string name="pdf_viewer_outline">Sumário</string>
+    <string name="pdf_viewer_back_to_page_format">Voltar à página %1$d</string>
+    <string name="pdf_viewer_link_title">Abrir este link?</string>
+    <string name="pdf_viewer_link_message_format">Ele leva a %1$s.\n\nEndereço completo: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Ele abre seu app de e-mail com uma mensagem para %1$s.</string>
+    <string name="pdf_viewer_password_message">Este PDF é protegido por senha. O Ordo não salva a senha.</string>
+    <string name="pdf_viewer_password_wrong">Senha incorreta. Tente novamente.</string>
+    <string name="pdf_viewer_find_gave_up">Pesquisa interrompida. O Ordo não conseguiu ler várias páginas.</string>
+    <string name="pdf_viewer_replaced">O PDF mudou e está sendo recarregado.</string>
+    <string name="pdf_viewer_limit">Apenas as primeiras %1$,d páginas estão disponíveis.</string>
+    <string name="pdf_viewer_no_access">O Ordo não pode mais ler este arquivo. Abra-o novamente no app de origem.</string>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d ocorrência</item>
+        <item quantity="many">%1$d de ocorrências</item>
+        <item quantity="other">%1$d ocorrências</item>
+    </plurals>
     <string name="home_customize_recent">Arquivos recentes</string>
     <string name="home_recent_view_grid">Grade</string>
     <string name="home_recent_view_row">Horizontal</string>
@@ -1323,6 +1348,8 @@
     <string name="file_job_space_try">Tentar mesmo assim</string>
     <string name="file_job_interrupted_title_format">A cópia para “%1$s” foi interrompida</string>
     <string name="file_job_interrupted_message">Faltam alguns arquivos lá. Mantenha os originais e comece novamente.</string>
+    <string name="file_job_older_version_title_format">Há uma versão mais antiga de “%1$s”</string>
+    <string name="file_job_older_version_message_format">Após uma interrupção, ela ficou na mesma pasta como “%1$s”. Arquivos que começam com um ponto só aparecem quando os arquivos ocultos são exibidos. Compare os dois e exclua o que você não precisa.</string>
     <string name="file_job_reason_root">Esta pasta pertence ao próprio Android. Ela só pode ser aberta em um dispositivo com acesso root.</string>
     <string name="file_job_reason_in_use">Outro app ainda está gravando neste arquivo. Aguarde ele terminar e tente novamente.</string>
     <string name="file_job_reason_name">Esse nome não é permitido lá. Renomeie o arquivo e tente novamente.</string>
