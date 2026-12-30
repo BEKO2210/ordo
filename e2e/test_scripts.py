@@ -142,6 +142,11 @@ class LogCheck(unittest.TestCase):
             self.assertEqual([], logcheck.findings(short), kind)
             self.assertEqual(1, sum(f.startswith("INFO ") for f in logcheck.report(short)), kind)
 
+    def test_android_7_and_8_name_a_disk_read_differently(self):
+        old = STRICT.replace("os.strictmode.DiskReadViolation", "os.StrictMode$StrictModeDiskReadViolation: policy=1 violation=2")
+        self.assertEqual(1, len(logcheck.findings(old)))
+        self.assertEqual([], logcheck.findings(old.replace("~duration=150 ms", "~duration=99 ms")))
+
     def test_disk_read_from_100_ms_fails(self):
         self.assertEqual(1, len(logcheck.findings(STRICT.replace("~duration=150 ms", "~duration=100 ms"))))
 

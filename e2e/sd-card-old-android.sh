@@ -18,7 +18,7 @@ export E2E_TAP_ANY=1
 tap() { guard; ui tap "$@" >/dev/null; }
 
 INNER=/storage/emulated/0/ordo-e2e-card
-SD="SD-Karte|SD card"
+SD="SD-Karte|SD card|SDCARD" # SDCARD: the name of the card an emulator starts with
 ROOT="Root-Zugriff|root access"
 TITLE="Zugriff auf diesen Speicher erlauben|Allow access to this storage"
 virtual=0
@@ -30,6 +30,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Below the folders the system makes on a new card it may be off the screen.
+card_folder() { for _ in 1 2 3 4 5; do ui wait ordo-e2e-card 4 >/dev/null 2>&1 && return; swipe_up; done; return 1; }
 card_id() { a shell sm list-volumes public | tr -d '\r' | awk '$2 == "mounted" { print $3; exit }'; }
 if [ -z "$(card_id)" ] && [ "$SDK" -ge 26 ]; then
     virtual=1
@@ -64,7 +66,7 @@ row=
 for _ in 1 2 3 4 5 6; do row=$(ui texts | grep -E "($SD)\|storageOf" | head -1 | cut -d'|' -f1); [ -n "$row" ] && break; swipe_up; done
 check_or_abort "the home screen shows the card" test -n "$row"
 tap "$row"
-check_or_abort "the card opens from the home screen" ui wait ordo-e2e-card 10
+check_or_abort "the card opens from the home screen" card_folder
 check "nothing about root" eval '! ui texts | grep -qE "$ROOT"'
 tap ordo-e2e-card
 check_or_abort "its folder opens" ui wait old.txt 10
@@ -102,10 +104,11 @@ check "no second question" eventually 15 gone second.txt
 open_dir "$INNER"
 check_or_abort "the internal folder opens" ui wait old.txt 10
 ui longtap old.txt >/dev/null; sleep 1
-tap "Kopieren|Copy"; sleep 1
-tap menuButton || tap "Navigationsmenü öffnen|Open navigation drawer"; sleep 1
+tap selectionCopyButton; sleep 1
+# By its label: menuButton is the "more" button of every row here.
+tap "Navigationsmenü öffnen|Open navigation drawer"; sleep 1
 check_or_abort "the side menu lists the card" ui tap "$SD" titleText
-check_or_abort "the card opens for pasting" ui wait ordo-e2e-card 10
+check_or_abort "the card opens for pasting" card_folder
 tap ordo-e2e-card; ui wait action_paste 10 >/dev/null
 tap action_paste
 check_or_abort "a file of that name is there: Ordo asks" ui wait targetNameText 15

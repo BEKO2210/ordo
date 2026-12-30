@@ -13,7 +13,8 @@ HEADER = re.compile(r"StrictMode: StrictMode policy violation")
 DUMPING = re.compile(r"LeakCanary: .*Dumping the heap")
 RESULT = re.compile(r"LeakCanary: .*\d+ APPLICATION LEAKS?")
 LEAKS = re.compile(r"LeakCanary: .*?(\d+) APPLICATION LEAKS?")
-DISK = re.compile(r"~duration=(\d+) ms: android\.os\.strictmode\.Disk(Read|Write)Violation")
+# Android 7 and 8 name it android.os.StrictMode$StrictModeDiskReadViolation.
+DISK = re.compile(r"~duration=(\d+) ms: android\.os\.(?:strictmode\.|StrictMode\$StrictMode)Disk(Read|Write)Violation")
 SLOW_MS = 100
 # A socket without a TrafficStats tag only lacks a label in Android's per-app network statistics; every connection to
 # the user's own servers has it. Nothing is wrong on screen or on disk, so it is shown and does not fail the run.
