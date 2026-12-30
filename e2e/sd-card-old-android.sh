@@ -13,7 +13,15 @@ export E2E_FAST=0
 SDK=$(a shell getprop ro.build.version.sdk | tr -d '\r')
 is_emulator && [ "${SDK:-0}" -ge 24 ] && [ "$SDK" -le 29 ] || { echo "SKIP needs an emulator with Android 7 to 10 (API ${SDK:-?})"; exit 0; }
 # Before Android 10 dumpsys has another name for it, which ui.py does not know either: it taps after our own guard.
-top() { a shell "dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity'" | grep -o 'com[^ }]*'; }
+# Between two screens it names none for a moment.
+top() {
+    local t
+    for _ in 1 2 3 4 5 6; do
+        t=$(a shell "dumpsys activity activities 2>/dev/null | grep -m1 -E 'topResumedActivity|mResumedActivity'" | grep -o 'com[^ }]*') && break
+        sleep 0.5
+    done
+    echo "$t"
+}
 export E2E_TAP_ANY=1
 tap() { guard; ui tap "$@" >/dev/null; }
 

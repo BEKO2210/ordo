@@ -5,6 +5,7 @@
 # lib.sh's finish() runs it, so a violation or a leak turns the run red. Exception (Belkis, 25.11.2026): a disk read or
 # write whose ~duration is below SLOW_MS is printed as "INFO ..." and does not fail the run. StrictMode's ~duration is
 # how long the main thread stayed busy after the violation, so a read early in a long onCreate still counts as slow.
+import os
 import re
 import sys
 
@@ -15,7 +16,7 @@ RESULT = re.compile(r"LeakCanary: .*\d+ APPLICATION LEAKS?")
 LEAKS = re.compile(r"LeakCanary: .*?(\d+) APPLICATION LEAKS?")
 # Android 7 and 8 name it android.os.StrictMode$StrictModeDiskReadViolation.
 DISK = re.compile(r"~duration=(\d+) ms: android\.os\.(?:strictmode\.|StrictMode\$StrictMode)Disk(Read|Write)Violation")
-SLOW_MS = 100
+SLOW_MS = int(os.environ.get("E2E_SLOW_MS", 100))  # higher only where the clock says nothing (device.yml)
 # A socket without a TrafficStats tag only lacks a label in Android's per-app network statistics; every connection to
 # the user's own servers has it. Nothing is wrong on screen or on disk, so it is shown and does not fail the run.
 UNTAGGED = "android.os.strictmode.UntaggedSocketViolation"
