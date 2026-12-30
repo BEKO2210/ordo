@@ -187,6 +187,21 @@ class MusicLauncherPlaylistsTest {
     }
 
     @Test
+    fun playingMoreThanAThousandSelectedSongsSaysWhereTheQueueEnds() {
+        val activity = launch()
+        activity.row("Erstes Lied").performLongClick()
+        val field = MusicLauncherActivity::class.java.getDeclaredField("selection").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST")
+        (field.get(activity) as MutableSet<String>) += List(1000) { "/storage/emulated/0/Music/song $it.mp3" }
+        activity.toolbarAction(R.id.actionSelectionPlay)
+        val started = shadowOf(activity).nextStartedActivity
+        val request = started.extras!!.keySet().firstNotNullOf { AudioQueueRequests.from(started.getStringExtra(it)) }
+        assertEquals(1000, request.paths.size)
+        assertEquals(activity.getString(R.string.music_queue_limit, 1000),
+            org.robolectric.shadows.ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
     fun aNewPlaylistFromTheSelectionOpensAndIsDeletedAgain() {
         val activity = launch()
         activity.row("Zweites Lied").performLongClick()

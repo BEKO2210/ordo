@@ -31,6 +31,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.activity.OnBackPressedCallback
@@ -91,6 +92,7 @@ import me.zhanghai.android.files.player.LongFormPositionStore
 import me.zhanghai.android.files.player.PlayHistoryStore
 import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.player.pathUriExists
+import me.zhanghai.android.files.player.AUDIO_QUEUE_SIZE_MAX
 import me.zhanghai.android.files.player.queueWindow
 import me.zhanghai.android.files.player.restorableState
 import me.zhanghai.android.files.settings.Settings
@@ -1104,6 +1106,9 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
             R.id.actionDeletePlaylist -> playlistName?.let(playlistUi::delete)
             // Always a new queue, also when the first of them plays already: these songs and no others (#632).
             R.id.actionSelectionPlay -> if (paths.isNotEmpty()) {
+                if (paths.size > AUDIO_QUEUE_SIZE_MAX) {
+                    Toast.makeText(this, getString(R.string.music_queue_limit, AUDIO_QUEUE_SIZE_MAX), Toast.LENGTH_SHORT).show()
+                }
                 startActivitySafe(playerIntent(paths, 0))
                 clearSelection()
             }

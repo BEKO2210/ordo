@@ -208,7 +208,8 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertTrue(manager.requestPinShortcut(active, null))
         assertEquals(restored.name, active.shortLabel)
         assertEquals(restored.path().toUri().toString(), active.intent!!.extraPathUri)
-        assertTrue(me.zhanghai.android.files.filelist.ShortcutTasks.isPin(active.intent!!, restored.path()))
+        assertEquals(me.zhanghai.android.files.filelist.OpenFileLaunchActivity::class.java.name,
+            active.intent!!.component!!.className)
         assertEquals("replacement", file.readText())
         moveToVault(restored)
         assertEquals(android.content.Intent.ACTION_MAIN, manager.pinnedShortcuts.single { it.id == id }.intent!!.action)

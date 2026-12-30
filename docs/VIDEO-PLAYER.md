@@ -12,8 +12,10 @@ die Videos desselben Ordners in der sichtbaren Reihenfolge, ab dem angetippten; 
 (`audioQueue`, wie beim Musik-Player). Sie reist nicht im Intent: `AudioQueueRequests` hält sie im Prozess, der Intent
 trägt nur ein Token (dieselbe Klasse wie bei der Musik, nicht verallgemeinert: kleinerer Diff). Das Token bleibt
 gültig, bis der Player sich schließt, damit eine neu aufgebaute Activity es wiederfindet; nach Prozessende bleibt nur
-das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileActivity`) öffnen eine Warteschlange mit diesem einen Video,
+das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileLaunchActivity`) öffnen eine Warteschlange mit diesem einen Video,
 oder die andere App, wenn Videos unter „Mit anderen Apps öffnen“ angehakt sind (#629).
+
+Ab Android 8 öffnet eine Verknüpfung die gewählte App mit Leserecht. Bis Android alte Verknüpfungen aktualisiert, öffnen sie wie auf Android 7 weiter in Ordo. Nach einem Prozessende bleibt auch von einer Auswahl nur das aktuelle Video. „Alle wiederholen“ wiederholt dann nur dieses Video. Gespeicherte Wiedergabelisten bleiben erhalten.
 Videos in Archiven gehen wie bisher über `FileJobService.open` an andere Apps; „Öffnen mit“ bietet weiter alle Apps an.
 
 Die Activity ist für `video/*` exportiert. Von anderen Apps spielt sie nur eine `content://`-URI mit Lese-Grant, nie

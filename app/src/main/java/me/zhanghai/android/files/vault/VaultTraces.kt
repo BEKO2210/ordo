@@ -341,8 +341,7 @@ internal fun restoreShortcuts(targets: Map<String, Path>): Unit = synchronized(S
             val target = byId[id] ?: return@mapNotNull null
             ShortcutInfo.Builder(application, pin.id)
                 .setShortLabel(target.fileName.toString())
-                .setIntent(OpenFileActivity.createIntent(target, MimeType.guessFromPath(target.toString()))
-                    .also { ShortcutTasks.markPin(it, target) })
+                .setIntent(OpenFileActivity.createShortcutIntent(target, MimeType.guessFromPath(target.toString())))
                 .build()
         }
         if (restored.isEmpty()) return@attempt

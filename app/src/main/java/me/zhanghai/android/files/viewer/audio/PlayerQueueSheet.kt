@@ -142,10 +142,33 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         }
     }
 
-    private class Cleared(val items: List<MediaItem>, val index: Int, val positionMs: Long, val isPlaying: Boolean)
+    private var clearing = false
 
-    // What "Undo" puts back; not kept over a rotation: the empty player closes then.
-    private var cleared: Cleared? = null
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        if (activity !is AudioPlayerActivity) return
+        val state = requireNotNull(view.findViewById<TextView>(R.id.queueState))
+        val button = requireNotNull(view.findViewById<MaterialButton>(R.id.queueClear))
+        AudioPlaybackService.canUndoClear.observe(viewLifecycleOwner) { available ->
+            state.isVisible = available
+            button.setText(if (available) R.string.trash_undo_action else R.string.music_queue_clear)
+        }
+        button.setOnClickListener {
+            val controller = player as? MediaController ?: return@setOnClickListener
+            if (AudioPlaybackService.canUndoClear.value == true) {
+                controller.sendCustomCommand(AudioPlayerCommands.UNDO_CLEAR, Bundle.EMPTY)
+            } else if (controller.mediaItemCount > 0) {
+                // Undo becomes available only once the fade and the clear have finished.
+                clearing = true
+                button.isEnabled = false
+                controller.sendCustomCommand(AudioPlayerCommands.CLOSE, bundleOf(AudioPlayerCommands.EXTRA_CLEAR_QUEUE to true))
+                    .addListener({
+                        clearing = false
+                        button.isEnabled = true
+                    }, ContextCompat.getMainExecutor(button.context))
+            }
+        }
+    }
 
     private fun clearRow(context: Context): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
@@ -153,6 +176,7 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         setPaddingRelative(side, 0, resources.getDimensionPixelSize(R.dimen.phi_8), 0)
         val state = TextView(context).apply {
             id = R.id.queueState
+            setText(R.string.music_queue_cleared)
             TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_MaterialComponents_Body1)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             isVisible = false
@@ -164,9 +188,6 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
             setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface))
             setText(R.string.music_queue_clear)
         }
-        button.setOnClickListener {
-            if (cleared == null) clearQueue(state, button) else putQueueBack(state, button)
-        }
         // Below each other: beside the button a large "Warteschlange" broke in the middle of the word.
         addView(state)
         addView(button, LinearLayout.LayoutParams(
@@ -174,43 +195,14 @@ class PlayerQueueSheet : BottomSheetDialogFragment() {
         ).apply { gravity = Gravity.END })
     }
 
-    private fun clearQueue(state: TextView, button: MaterialButton) {
-        val player = player as? MediaController ?: return
-        if (player.mediaItemCount == 0) return
-        cleared = Cleared(
-            (0 until player.mediaItemCount).map(player::getMediaItemAt),
-            player.currentMediaItemIndex, player.currentPosition, player.playWhenReady
-        )
-        // The music fades out first: "Undo" before its end would put songs into a queue about to be emptied.
-        button.isEnabled = false
-        player.sendCustomCommand(AudioPlayerCommands.CLOSE, bundleOf(AudioPlayerCommands.EXTRA_CLEAR_QUEUE to true))
-            .addListener({
-                state.isVisible = true
-                state.setText(R.string.music_queue_cleared)
-                button.setText(R.string.trash_undo_action)
-                button.isEnabled = true
-            }, ContextCompat.getMainExecutor(button.context))
-    }
-
-    private fun putQueueBack(state: TextView, button: MaterialButton) {
-        val before = cleared ?: return
-        val player = player ?: return
-        cleared = null
-        player.setMediaItems(
-            before.items.map { AudioPlaybackService.mediaItem(it.mediaId, it.mediaMetadata.displayTitle?.toString()) },
-            // At least 1 ms: from 0 an audiobook would go to its stored place instead.
-            before.index, before.positionMs.coerceAtLeast(1L)
-        )
-        player.prepare()
-        if (before.isPlaying) player.play()
-        state.isVisible = false
-        button.setText(R.string.music_queue_clear)
-    }
-
     override fun onDismiss(dialog: DialogInterface) {
         super.onDismiss(dialog)
-        // Nothing left to play: back to the list below, as after the last song was deleted.
-        if (cleared != null) activity?.finish()
+        val host = activity as? AudioPlayerActivity ?: return
+        if (host.isChangingConfigurations) return
+        if (clearing || AudioPlaybackService.canUndoClear.value == true || player?.mediaItemCount == 0) {
+            AudioPlaybackService.discardClearedQueue()
+            host.finish()
+        }
     }
 
     private var list: RecyclerView? = null

@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filelist
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
@@ -53,10 +54,12 @@ import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 
-class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
+/** Android 8 and later launch the pinned intent as Ordo. Only this private target may hand a shortcut on. */
+class OpenFileLaunchActivity : OpenFileActivity()
+
+open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
     private var isOwnStart = false
-    // Ordo's own shortcut of this very file, proven by its token: it may open in the app its kind was given to (#629).
-    private var isPinned = false
+    private val isPinned get() = this is OpenFileLaunchActivity
     private var pendingArchive: Path? = null
     private var openingArchive: Path? = null
     private var isArchiveDialogVisible = false
@@ -92,15 +95,6 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
             return
         }
         lifecycleScope.launch {
-            isPinned = !isOwnStart && withContext(Dispatchers.IO) {
-                ShortcutTasks.isPin(intent, path)
-            }
-            // A kind given to other apps since: Ordo's own window of the file must not come back instead.
-            val isHandedOver = isPinned && MimeType.guessFromPath(path.toString()).isHandedToOtherApps
-            if (!isOwnStart && !isHandedOver && ShortcutTasks.resume(this@OpenFileActivity, "file:${path.toUri()}")) {
-                finish()
-                return@launch
-            }
             // The type comes from the file, never from the intent: this activity is exported, and a type
             // another app names would choose which app gets the file (and whether the installer opens).
             // Everything below works on the resolved name, so a symlink swapped in afterwards changes nothing, and a
@@ -110,6 +104,14 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                     val isFile = File(canonical).isFile
                     Triple(isFile, Paths.get(canonical), if (isFile) openFileMimeType(canonical) else null)
                 }
+            }
+            // The same type decides whether to resume the old window and which viewer to open (notably for .ts).
+            // A missing file may still have an editor with unsaved changes.
+            val handedOver = isPinned && shared?.third?.isHandedToOtherApps == true
+            if (!isOwnStart && !handedOver &&
+                ShortcutTasks.resume(this@OpenFileActivity, "file:${path.toUri()}")) {
+                finish()
+                return@launch
             }
             if (shared == null) {
                 // Never close silently: a tap that does nothing looks like a broken app.
@@ -301,6 +303,10 @@ class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
                 .setAction(ACTION_OPEN_FILE)
                 .setType(mimeType.value)
                 .apply { extraPath = path }
+
+        fun createShortcutIntent(path: Path, mimeType: MimeType): Intent = createIntent(path, mimeType).apply {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) setClass(application, OpenFileLaunchActivity::class.java)
+        }
 
         /** For Ordo's own screens: stamped, so that an APK may be installed from it, see [FileListOrigin]. */
         fun createOwnIntent(path: Path, mimeType: MimeType): Intent =

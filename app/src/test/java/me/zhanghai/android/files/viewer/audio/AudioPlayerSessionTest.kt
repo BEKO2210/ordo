@@ -303,6 +303,23 @@ class AudioPlayerSessionTest {
         }
     }
 
+    @Test
+    fun undoSurvivesRotationWithTheQueueSheetOpen() {
+        val activity = launchShared("Eins")
+        activity.addSongs("Zwei")
+        activity.openQueue()
+        clickInSheet(context.getString(R.string.music_queue_clear))
+        val undo = context.getString(R.string.trash_undo_action)
+        waitFor("undo") { undo in sheetTexts() }
+        val controller = controllers.single()
+        controller.recreate()
+        val restored = controller.get()
+        waitFor("the sheet and controller") { restored.queuePlayer() != null && undo in sheetTexts() }
+        assertFalse(restored.isFinishing)
+        clickInSheet(undo)
+        waitFor("both songs playing again") { restored.player().run { mediaItemCount == 2 && isPlaying } }
+    }
+
     private fun sheetTexts(): List<String> {
         fun texts(view: View): List<String> = when (view) {
             is TextView -> listOf(view.text.toString())

@@ -21,6 +21,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.startActivitySafe
 import okio.ByteString.Companion.encodeUtf8
@@ -29,17 +31,13 @@ internal object ShortcutTasks {
     const val EXTRA_KEY = "me.zhanghai.android.files.extra.SHORTCUT_WINDOW"
     private val launchMutex = Mutex()
 
-    // A shortcut starts an exported activity, and its caller cannot be told from any other app. This reusable token,
-    // made for this folder or file and given to the launcher alone (before Android 8 by a broadcast others may hear), says
-    // that the start is Ordo's own shortcut. It resumes the folder's window, or lets the file open, to read, in the app
-    // its kind was given to. It never grants access to a folder or travels on to the document task or to another app.
+    // A legacy launcher has no caller identity. This reusable token only resumes this folder's
+    // window. It never grants access to a folder or travels on to the document task.
     private const val EXTRA_PIN = "me.zhanghai.android.files.extra.FOLDER_PIN"
     private val pins get() = application.getSharedPreferences("folder-pins", Context.MODE_PRIVATE)
-    /** Held while pinned shortcuts are read and changed: a file going into the vault must not get its old name back. */
-    val pinnedLock = Any()
     private fun pinKey(path: Path) = path.toUri().toString().encodeUtf8().sha256().hex()
 
-    fun markPin(intent: Intent, path: Path) {
+    fun markLegacyPin(intent: Intent, path: Path) {
         val key = pinKey(path)
         val token = pins.getString(key, null) ?: UUID.randomUUID().toString().also {
             pins.edit().putString(key, it).apply()
@@ -47,28 +45,31 @@ internal object ShortcutTasks {
         intent.putExtra(EXTRA_PIN, token)
     }
 
-    fun isPin(intent: Intent, path: Path): Boolean {
+    fun isLegacyPin(intent: Intent, path: Path): Boolean {
         val token = intent.getStringExtra(EXTRA_PIN) ?: return false
         return token == pins.getString(pinKey(path), null)
     }
 
+    /** Held while pinned shortcuts are read and changed: a file going into the vault must not get its old name back. */
+    val pinnedLock = Any()
+
     /**
-     * File shortcuts pinned before 1.5.2 carry no token: they get one, and until then open in Ordo as before. Asked at
-     * every start of the process, because Android may refuse an update from the background.
+     * Older shortcuts point to the exported activity. Until Android accepts the update (it may throttle
+     * background updates) they still open in Ordo. Never change a disabled shortcut.
      */
     @WorkerThread
-    fun markOldFilePins(context: Context): Unit = synchronized(pinnedLock) {
+    fun migrateFilePins(context: Context): Unit = synchronized(pinnedLock) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         try {
             val manager = context.getSystemService(ShortcutManager::class.java)
-            val marked = manager.pinnedShortcuts.mapNotNull { pin ->
+            val updates = manager.pinnedShortcuts.mapNotNull { pin ->
                 val intent = pin.intent?.takeIf { it.component?.className == OpenFileActivity::class.java.name }
                 val path = intent?.extraPath
-                if (!pin.isEnabled || path == null || isPin(intent, path)) return@mapNotNull null
+                if (!pin.isEnabled || path == null) return@mapNotNull null
                 ShortcutInfo.Builder(context, pin.id).setShortLabel(pin.shortLabel ?: path.fileName.toString())
-                    .setIntent(Intent(intent).also { markPin(it, path) }).build()
+                    .setIntent(OpenFileActivity.createShortcutIntent(path, MimeType.guessFromPath(path.toString()))).build()
             }
-            if (marked.isNotEmpty()) manager.updateShortcuts(marked)
+            if (updates.isNotEmpty()) manager.updateShortcuts(updates)
         } catch (e: IllegalStateException) {
             // The user has not unlocked the device yet.
             e.printStackTrace()

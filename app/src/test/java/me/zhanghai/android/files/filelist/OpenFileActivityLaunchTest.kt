@@ -72,8 +72,8 @@ import org.robolectric.shadows.ShadowToast
 @RunWith(RobolectricTestRunner::class)
 class OpenFileActivityLaunchTest {
     private lateinit var root: String
-    private lateinit var controller: ActivityController<OpenFileActivity>
-    private val controllers = mutableListOf<ActivityController<OpenFileActivity>>()
+    private lateinit var controller: ActivityController<out OpenFileActivity>
+    private val controllers = mutableListOf<ActivityController<out OpenFileActivity>>()
 
     private val activity: OpenFileActivity
         get() = controller.get()
@@ -113,7 +113,11 @@ class OpenFileActivityLaunchTest {
         }
 
     private fun open(intent: Intent) {
-        controller = Robolectric.buildActivity(OpenFileActivity::class.java, intent).setup()
+        controller = if (intent.component?.className == OpenFileLaunchActivity::class.java.name) {
+            Robolectric.buildActivity(OpenFileLaunchActivity::class.java, intent).setup()
+        } else {
+            Robolectric.buildActivity(OpenFileActivity::class.java, intent).setup()
+        }
         controllers += controller
     }
 
@@ -233,14 +237,14 @@ class OpenFileActivityLaunchTest {
         )
     }
 
-    /** A shortcut as the launcher keeps it; [marked] is false for one from before the token. */
-    private fun pin(file: File, marked: Boolean = true) {
+    /** A shortcut as the launcher keeps it, before or after migration. */
+    private fun pin(file: File, legacy: Boolean = false) {
         val app = RuntimeEnvironment.getApplication()
         val manager = app.getSystemService(ShortcutManager::class.java)
         shadowOf(manager).setIsRequestPinShortcutSupported(true)
         val path = Paths.get(file.path)
-        val intent = OpenFileActivity.createIntent(path, MimeType.ANY)
-        if (marked) ShortcutTasks.markPin(intent, path)
+        val intent = if (legacy) OpenFileActivity.createIntent(path, MimeType.ANY)
+            else OpenFileActivity.createShortcutIntent(path, MimeType.ANY)
         assertTrue(manager.requestPinShortcut(
             ShortcutInfo.Builder(app, fileShortcutId(path)).setShortLabel(file.name).setIntent(intent).build(), null
         ))
@@ -256,9 +260,10 @@ class OpenFileActivityLaunchTest {
     /** #629: the kind was given to other apps, the icon on the home screen still opened Ordo's viewer. */
     @Test
     @Config(sdk = [33])
-    fun aPinnedFileOpensInTheAppItsKindWasGivenToLikeATapInTheList() {
-        val file = shared("Download/pinned.jpg")
-        installViewerFor(file, "image/jpeg")
+    fun aPinnedTransportStreamUsesItsVideoViewerEvenWithAnOldWindow() {
+        val file = shared("Download/pinned.ts")
+        file.writeBytes(ByteArray(3 * 188) { if (it % 188 == 0) 0x47 else 0 })
+        installViewerFor(file, "video/mp2t")
         pin(file)
         // Its window from before the choice must not come back instead.
         val task = mockk<ActivityManager.AppTask>(relaxed = true)
@@ -270,7 +275,7 @@ class OpenFileActivityLaunchTest {
             .setAppTasks(listOf(task))
         val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
         try {
-            Settings.OPEN_IN_OTHER_APPS.putValue(setOf("IMAGES"))
+            Settings.OPEN_IN_OTHER_APPS.putValue(setOf("VIDEO"))
             tapPin(file)
             val intent = started()!!
             assertNull(intent.component)
@@ -287,47 +292,45 @@ class OpenFileActivityLaunchTest {
         }
     }
 
-    /** The activity is exported: an app that knows or guesses a pinned file's path has not shown its shortcut. */
     @Test
-    @Config(sdk = [26, 33])
-    fun aStartWithoutTheShortcutsOwnTokenStaysInOrdoEvenForAPinnedFile() {
-        val file = shared("Download/pinned.jpg")
-        val document = shared("Download/pinned.docx")
-        val other = shared("Download/other.jpg")
-        installViewerFor(file, "image/jpeg")
-        listOf(file, document, other).forEach { pin(it) }
+    @Config(sdk = [25])
+    fun aBroadcastShortcutCarriesNoProofAndCannotHandOutAFile() {
+        val file = shared("Download/legacy.docx")
         val path = Paths.get(file.path)
-        val otherToken = Intent().also { ShortcutTasks.markPin(it, Paths.get(other.path)) }
-        val tokenKey = otherToken.extras!!.keySet().single()
-        val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
-        try {
-            Settings.OPEN_IN_OTHER_APPS.putValue(setOf("IMAGES"))
-            for (token in listOf(null, "", "guessed", otherToken.getStringExtra(tokenKey))) {
-                open(OpenFileActivity.createIntent(path, MimeType.ANY).putExtra(tokenKey, token))
-                idleMainUntil { activity.isFinishing }
-                assertEquals("$token", ImageViewerActivity::class.java.name, started()!!.component!!.className)
-            }
-            openAndWait(document)
-            assertNull(started())
-            assertTrue(unavailableToastShown())
-        } finally {
-            Settings.OPEN_IN_OTHER_APPS.putValue(before)
-        }
+        val shortcut = OpenFileActivity.createShortcutIntent(path, MimeType.ANY)
+        assertEquals(OpenFileActivity::class.java.name, shortcut.component!!.className)
+        assertEquals(1, shortcut.extras!!.size())
+        assertEquals(path.toUri().toString(), shortcut.extraPathUri)
+        open(shortcut)
+        idleMainUntil { activity.isFinishing }
+        assertNull(started())
     }
 
     @Test
     @Config(sdk = [26, 33])
-    fun aShortcutFromAnOlderVersionStaysInOrdoUntilItHasItsToken() {
+    fun onlyThePrivateTargetCanHandOutAPinnedFile() {
+        val file = shared("Download/pinned.docx")
+        val app = RuntimeEnvironment.getApplication()
+        val shortcut = OpenFileActivity.createShortcutIntent(Paths.get(file.path), MimeType.ANY)
+        assertFalse(app.packageManager.getActivityInfo(shortcut.component!!, 0).exported)
+        open(shortcut.setClass(app, OpenFileActivity::class.java))
+        idleMainUntil { activity.isFinishing }
+        assertNull(started())
+    }
+
+    @Test
+    @Config(sdk = [26, 33])
+    fun aShortcutFromAnOlderVersionStaysInOrdoUntilMigrated() {
         val file = shared("Download/old.jpg")
         installViewerFor(file, "image/jpeg")
-        pin(file, marked = false)
+        pin(file, legacy = true)
         val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
         try {
             Settings.OPEN_IN_OTHER_APPS.putValue(setOf("IMAGES"))
             tapPin(file)
             assertEquals(ImageViewerActivity::class.java.name, started()!!.component!!.className)
 
-            ShortcutTasks.markOldFilePins(RuntimeEnvironment.getApplication())
+            ShortcutTasks.migrateFilePins(RuntimeEnvironment.getApplication())
             val manager = RuntimeEnvironment.getApplication().getSystemService(ShortcutManager::class.java)
             assertEquals(file.name, manager.pinnedShortcuts.single().shortLabel)
             tapPin(file)

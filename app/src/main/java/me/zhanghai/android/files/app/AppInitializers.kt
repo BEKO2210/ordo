@@ -66,7 +66,7 @@ val appInitializers = listOf(
     ::deleteUnfinishedBackup,
     ::cleanUpExtractCopies,
     ::reconcileLauncherIcon,
-    ::markOldFilePins,
+    ::migrateFilePins,
     ::putBackCutOffFiles,
     ::initializeOpenQuestions,
     ::encryptServerPasswords
@@ -89,8 +89,8 @@ private fun preloadStartPreferences() {
     }, "PreloadPreferences").start()
 }
 
-private fun markOldFilePins() {
-    AsyncTask.THREAD_POOL_EXECUTOR.execute { ShortcutTasks.markOldFilePins(application) }
+private fun migrateFilePins() {
+    AsyncTask.THREAD_POOL_EXECUTOR.execute { ShortcutTasks.migrateFilePins(application) }
 }
 
 private fun installCrashReports() {

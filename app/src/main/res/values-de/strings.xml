@@ -1172,6 +1172,7 @@
     <string name="music_queue_move_up">Nach oben</string>
     <string name="music_queue_move_down">Nach unten</string>
     <string name="music_queue_remove">Aus der Warteschlange entfernen</string>
+    <string name="music_queue_limit">Nur die ersten %1$d ausgewählten Titel werden abgespielt.</string>
     <string name="music_queue_clear">Warteschlange leeren</string>
     <string name="music_queue_cleared">Warteschlange geleert</string>
     <string name="music_lyrics">Liedtext</string>

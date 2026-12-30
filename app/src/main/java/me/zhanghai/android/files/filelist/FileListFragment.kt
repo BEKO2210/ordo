@@ -2965,7 +2965,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     // The shortcut leaves the process: it must not carry a stamp, see FileListOrigin and createLaunchIntent.
                     FileListActivity.createLaunchIntent(path)
                 } else {
-                    OpenFileActivity.createIntent(path, mimeType).also { ShortcutTasks.markPin(it, path) }
+                    OpenFileActivity.createShortcutIntent(path, mimeType)
                 }
             )
             .setIcon(

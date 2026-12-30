@@ -1,3 +1,5 @@
-Ordo 1.5.1:
-• KI-Befehle gehen jetzt auch auf Handys mit 8 GB Arbeitsspeicher, mit einem kleineren Modell, das Ordo selbst nachtrainiert hat. Es ist schneller und braucht halb so viel Platz
-• Vor jedem Download sagt Ordo, wie viel Arbeitsspeicher eine Funktion braucht und wie viel dein Handy hat
+Ordo 1.5.2:
+• Ab Android 8 öffnen Verknüpfungen auf dem Startbildschirm Dateien mit der App, die du für diese Dateiart gewählt hast.
+• In Ordo Musik kannst du nur die ausgewählten Titel abspielen. Leere die ganze Warteschlange und hol sie mit „Rückgängig“ an derselben Stelle zurück.
+• Der Pfeil nach unten bringt dich zurück zur Liste. Die Musik läuft weiter.
+• Wähle mehrere Videos aus, um sie nacheinander abzuspielen. Du kannst eines oder alle wiederholen.
