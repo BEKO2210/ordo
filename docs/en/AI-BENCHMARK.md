@@ -182,6 +182,8 @@ When the app is stuck on a word only, the question offers to go on without it (�
 
 Set A is no blind test any more; set B was scored once after that and confirms the zero. For the large model the two rules changed no result of the older 767 commands (699 right, as before).
 
+**Never wider than said (30 December 2026).** The smaller model tends to leave out every filter (“Entferne alle APKs in ordo-e2e-ai” → only “delete, Ordo E2E AI”). `CommandUnfilteredAnswerTest` therefore sends more than 2,000 German and English commands that name a kind, an ending, a time, a size, a part of the name or a number, with an answer without any filter, down the same path as the app: the preview never holds a file the command rules out. This uncovered defects that hit the large model as well and that no command in the bench had shown: “delete the text files”, “some files” and “die Datei” took the whole folder, “Dateien vor 2026” those of 2026, “up to 5 MB” everything from 5 MB on, “screenshots in Download” every picture. Now the selection is right or the app asks. The net now finds folders with a hyphen or an underscore in the name; when another folder reads the same (“Ordo E2E AI” next to “ordo-e2e-ai”), it asks until the whole path is there. All 1,006 results of the bench stayed the same.
+
 New commands go to the end of `foreign.jsonl` as lines (the ids of older commands stay the same), then `gen_cases.py`, `record.sh --append`, the benchmark and `update_baseline.py`.
 
 ### When the gate trips

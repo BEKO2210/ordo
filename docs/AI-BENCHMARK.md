@@ -308,6 +308,15 @@ Schwächen, die das Netz jetzt für beide Modelle abfängt:
 Satz A ist damit kein Blindtest mehr, Satz B wurde danach einmal gewertet und bestätigt die Null. Beim großen Modell
 änderte sich durch beide Regeln kein Ergebnis der alten 767 Befehle (699 richtig wie zuvor).
 
+**Nie weiter als gesagt (30.12.2026).** Das kleinere Modell lässt gern jeden Filter weg („Entferne alle APKs in
+ordo-e2e-ai“ → nur „löschen, Ordo E2E AI“). `CommandUnfilteredAnswerTest` schickt deshalb über 2 000 deutsche und englische
+Befehle mit Dateiart, Endung, Zeit, Größe, Namensteil oder Menge samt einer Antwort ohne jeden Filter durch denselben Weg wie
+die App: In der Vorschau steht nie eine Datei, die der Befehl ausschließt. Das deckte Fehler auf, die auch das große Modell
+trafen und die kein Befehl im Bench gezeigt hatte: „delete the text files“, „some files“, „die Datei“ nahmen den ganzen Ordner,
+„Dateien vor 2026“ die aus 2026, „up to 5 MB“ alles ab 5 MB, „Screenshots in Download“ jedes Bild. Jetzt stimmt die Auswahl,
+oder die App fragt. Ordner mit Binde- oder Unterstrich im Namen findet das Netz jetzt; liest sich ein zweiter Ordner
+genauso („Ordo E2E AI“ neben „ordo-e2e-ai“), fragt es, bis der ganze Pfad dasteht. Alle 1 006 Ergebnisse des Bench blieben gleich.
+
 Neue Befehle kommen als Zeilen in `foreign.jsonl` ans Ende (die Nummern älterer Befehle bleiben gleich), dann
 `gen_cases.py`, `record.sh --append`, Bench und `update_baseline.py`.
 
