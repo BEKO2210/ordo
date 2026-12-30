@@ -10,6 +10,7 @@ import me.zhanghai.android.files.compat.getMimeTypeFromExtensionCompat
 import me.zhanghai.android.files.provider.common.PosixFileType
 import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.asPathName
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleFiles
 
 fun MimeType.Companion.guessFromPath(path: String): MimeType {
     val fileName = path.asPathName().fileName ?: return DIRECTORY
@@ -23,12 +24,22 @@ fun MimeType.Companion.guessFromExtension(extension: String): MimeType {
         ?: GENERIC
 }
 
+/** These files can be read as text, but a tap should offer the calendar or contacts app. */
+internal val contactAndCalendarTypes = mapOf(
+    "ics" to "text/calendar", "ical" to "text/calendar", "icalendar" to "text/calendar", "ifb" to "text/calendar",
+    "vcs" to "text/x-vcalendar", "vcf" to "text/x-vcard", "vcard" to "text/vcard"
+)
+
+internal val MimeType.isContactOrCalendar: Boolean
+    get() = value.substringBefore(';') in contactAndCalendarTypes.values
+
 // @see https://android.googlesource.com/platform/external/mime-support/+/master/mime.types
 // @see https://android.googlesource.com/platform/frameworks/base/+/master/mime/java-res/android.mime.types
 // @see http://www.iana.org/assignments/media-types/media-types.xhtml
 // @see https://salsa.debian.org/debian/media-types/-/blob/master/mime.types
 // @see /usr/share/mime/packages/freedesktop.org.xml
-private val extensionToMimeTypeOverrideMap = mapOf(
+// Use the video player's subtitle types: Android's table mistakes .ass for AAC audio.
+private val extensionToMimeTypeOverrideMap = (contactAndCalendarTypes + SubtitleFiles.MIME_TYPES + mapOf(
     // Fixes
     "csv" to "text/csv", // Was "text/comma-separated-values"
     "sh" to "application/x-sh", // Was "text/x-sh"
@@ -59,7 +70,7 @@ private val extensionToMimeTypeOverrideMap = mapOf(
     "prop" to "text/plain",
     "properties" to "text/plain",
     "rc" to "text/plain"
-).mapValues { it.value.asMimeType() }
+)).mapValues { it.value.asMimeType() }
 
 fun MimeType.Companion.forSpecialPosixFileType(type: PosixFileType): MimeType? =
     specialPosixFileTypeToMimeTypeMap[type]

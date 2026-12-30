@@ -114,6 +114,7 @@ import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.filelist.OrdoLink
+import me.zhanghai.android.files.filelist.name
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -220,6 +221,7 @@ import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.allowExternalTextEditorTarget
 import me.zhanghai.android.files.viewer.text.fileUri
+import me.zhanghai.android.files.viewer.text.canOpenAsText
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.libarchive.Archive
@@ -2310,6 +2312,7 @@ class OpenFileJob(
             // An entry of an archive is a copy in Ordo's own cache: it stays in Ordo's viewers whatever the setting
             // "Open with other apps" says (#497); "Open with" hands it out as before.
             val own = !withChooser
+            val name = this.file.name
             file.fileProviderUri.createViewIntent(mimeType)
                 .apply {
                     // The same viewers as for a file outside an archive (FileListFragment.openFileWithIntent), so an
@@ -2326,7 +2329,7 @@ class OpenFileJob(
                     } else if (own && mimeType.value == "application/pdf") {
                         setClass(service, PdfViewerActivity::class.java)
                         FileListOrigin.stamp(this)
-                    } else if (own && mimeType.isTextEditorType()) {
+                    } else if (own && mimeType.isTextEditorType(name)) {
                         setClass(service, TextEditorInternalActivity::class.java)
                     }
                     if (component != null) extraPath = file
@@ -2337,7 +2340,7 @@ class OpenFileJob(
                             OpenFileAsDialogActivity::class.createIntent()
                                 .putArgs(OpenFileAsDialogFragment.Args(file))
                         )
-                        if (mimeType.isTextEditorType()) {
+                        if (mimeType.canOpenAsText(name)) {
                             initialIntents += Intent(it).apply { extraPath = file }
                                 .setClass(service, TextEditorInternalActivity::class.java)
                         }

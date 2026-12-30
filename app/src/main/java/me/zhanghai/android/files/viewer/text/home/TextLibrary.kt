@@ -14,6 +14,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.contactAndCalendarTypes
 import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.filelist.ContentSearch
 import me.zhanghai.android.files.filelist.OrdoLink
@@ -26,6 +27,7 @@ import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.readable
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleFiles
 
 enum class TextKind(@StringRes val labelRes: Int) {
     NOTES(R.string.text_home_notes),
@@ -34,13 +36,16 @@ enum class TextKind(@StringRes val labelRes: Int) {
 
     companion object {
         private val NOTE_ENDINGS = setOf("txt", "text", "md", "markdown", "mkd", "mdown")
-        // What Ordo Text colours (utils/text-editor/src/languages.js) or shows as a table of plain text; of the others Android's type decides.
+        // Code, structured text and configuration files. For other endings Android’s type decides.
         private val CODE_ENDINGS = (
-            "bash bat c cc cfg cmake conf cpp cs csproj css csv cxx dart diff editorconfig env geojson go gpx gradle groovy h hh hpp htm " +
-                "html hxx ini ino ipynb java js json json5 jsonc jsx ksh kt kts less lua mjs opml patch php phtml plist prop properties " +
-                "ps1 psm1 py pyi pyw rake rb rs sass scss service sh sql srt svelte swift tex toml ts tsv tsx vtt vue xhtml xml xsd " +
-                "xslt yaml yml zsh"
-            ).split(' ').toSet()
+            "atom bash bat c cc cfg cmake conf cpp cs csproj css csv cxx dart dic diff dockerignore editorconfig eml env geojson " +
+                "gitattributes gitconfig gitignore gitmodules go gpx gradle groovy h har hh hpp htm " +
+                "html hxx ini ino ipynb java js json json5 jsonc jsonl jsx kml ksh kt kts less lst lua mjs ndjson nfo opml patch php phtml plist pom prop properties " +
+                "ps1 psm1 py pyi pyw rake rb rs rss rst sass scss service sh sql svelte swift tex toml ts tsv tsx vue webmanifest " +
+                "xaml xhtml xml xsd xsl xslt yaml yml zsh"
+            ).split(' ').toSet() + contactAndCalendarTypes.keys + SubtitleFiles.MIME_TYPES.keys
+        private const val LOG_ENDING = "log"
+        internal val endings get() = NOTE_ENDINGS + CODE_ENDINGS + LOG_ENDING
         private val OLD_LOG = Regex("""\.log\.\d+$""")
 
         /** Null for a file that is no text to write on. [mimeType] is what the phone's index says. */
@@ -50,7 +55,7 @@ enum class TextKind(@StringRes val labelRes: Int) {
             val lower = name.lowercase()
             val ending = lower.substringAfterLast('.', "")
             return when {
-                ending == "log" || OLD_LOG.containsMatchIn(lower) -> LOGS
+                ending == LOG_ENDING || OLD_LOG.containsMatchIn(lower) -> LOGS
                 ending in NOTE_ENDINGS -> NOTES
                 ending in CODE_ENDINGS -> CODE
                 ending.isEmpty() -> null

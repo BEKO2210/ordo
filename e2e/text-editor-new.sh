@@ -19,15 +19,16 @@ trap 'rot_restore; a shell am force-stop "$PKG"; a shell "rm -rf $DIR"; rm -rf "
 python3 - "$tmp" <<'PY'
 import sys
 def write(name, data): open(f"{sys.argv[1]}/{name}", "wb").write(data)
+write("Kartenspiel.kt", b"fun main() = println(1)\n")
 write("mixed.txt", "﻿eins\r\nzwei Grüße\ndrei\rvier foo foo\r\nEnde ohne Umbruch".encode())
 write("crlf.txt", b"one\r\ntwo\r\nthree\r\n" + b"more\r\n" * 40)
 write("html.txt", b"<h1>big</h1><img src=x onerror=alert(1)><script>document.title='owned'</script>\r\n</pre>ordoE2Emarker\r\n")
 write("notes.md", b"# ordoE2E Titel\r\n\r\n![ordoE2Efern](https://example.org/a.png)\r\n\r\n[ordoE2Elink](https://example.org/ordo-e2e)\r\n\r\n"
-    b"- [ ] ordoE2Eaufgabe\r\n- [x] fertig\r\n")
+    b"- [ ] ordoE2Eaufgabe\r\n- [x] fertig\r\n" + b"\r\nAbsatz\r\n" * 60)
 write("large.txt", "".join(f"Zeile {i:05d} mit etwas Text äöü\r\n" for i in range(26000)).encode())
 PY
 a shell "rm -rf $DIR; mkdir -p $DIR"
-for f in mixed.txt crlf.txt html.txt large.txt notes.md; do push_checked "$tmp/$f" "$DIR/$f" || exit 1; done
+for f in mixed.txt crlf.txt html.txt large.txt notes.md Kartenspiel.kt; do push_checked "$tmp/$f" "$DIR/$f" || exit 1; done
 
 wake; grant; a logcat -b crash -c; rot_save
 open_text() {
@@ -50,6 +51,8 @@ b = open(sys.argv[1], "rb").read(); got = open(sys.argv[2], "rb").read()
 sys.exit(not eval(sys.argv[3]))' "$tmp/$1" "$tmp/got" "$2"
 }
 
+# A15: tapping Kotlin in the file list used to open Android's chooser.
+open_text Kartenspiel.kt
 open_text mixed.txt
 # In a plain field "Find and replace" is not offered.
 ui tap "$MORE" >/dev/null; sleep 0.7
@@ -60,6 +63,9 @@ fi
 back; sleep 0.5; guard
 ui tap textEdit >/dev/null; sleep 1.5; guard
 type_text "$WORD"; sleep 1
+# A description alone also matches "ui has". The word must be on the button.
+save_label() { ui texts | grep -iE '^(Speichern|Save)\|action_save\|' >/dev/null; }
+check "Save has a visible label" save_label
 KEYBOARD=
 if a shell dumpsys input_method | grep -q "mInputShown=true"; then
     KEYBOARD=yes
@@ -142,6 +148,10 @@ a shell input keyevent KEYCODE_HOME; sleep 1
 open_text html.txt
 check "HTML in a file is text" text_has "ordoE2Emarker"
 check "with its tags" text_has "<h1>big</h1>"
+# #612: the .html extension itself must open the source in Ordo Text.
+push_checked "$tmp/html.txt" "$DIR/page.html" || exit 1
+open_text page.html
+check "HTML source opens from the file list" text_has "ordoE2Emarker"
 
 open_text large.txt
 menu "Gehe zu Zeile|Go to line"
@@ -168,6 +178,7 @@ check "neither changes the file" same large.txt "got == $AFTER"
 # Markdown: the preview reads, a tap on a task changes one character, and what a stranger's file asks for is not done.
 a shell input keyevent KEYCODE_HOME; sleep 1
 open_text notes.md
+check "the editor shows that the file is saved" ui has "Gespeichert|Saved"
 ui tap "Formatiert|Formatted" >/dev/null; sleep 2; guard
 no_tools() { ! ui has toolBar; }
 check "nothing to write with where nothing is written" no_tools
@@ -182,4 +193,15 @@ ui tap textViewButton >/dev/null; sleep 1.5; guard
 check "back at the text" ui has textEdit
 save
 check "ticking a task changed one character" same notes.md "got == b.replace(b'[ ] ordoE2Eaufgabe', b'[x] ordoE2Eaufgabe')"
+# A15: text scrolled right up to the view switch. On wide screens the switch shares the title bar with More.
+space_below_switch() {
+    local switch_top bottom top menu_bottom
+    read -r _ switch_top _ bottom < <(ui bounds textViewButton | head -1) || return 1
+    read -r _ top _ _ < <(ui bounds textEdit | head -1) || return 1
+    [ "$top" -gt "$bottom" ] && return 0
+    read -r _ _ _ menu_bottom < <(ui bounds "$MORE" | head -1) || return 1
+    [ "$switch_top" -lt "$menu_bottom" ] && [ "$top" -eq "$bottom" ]
+}
+swipe_up
+check "the scrolled text stays below the switch" space_below_switch
 finish

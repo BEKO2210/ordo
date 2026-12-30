@@ -53,7 +53,9 @@ import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.compat.directoryCompat
 import me.zhanghai.android.files.compat.storageVolumesCompat
 import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.file.contactAndCalendarTypes
 import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.file.isContactOrCalendar
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.createOpenIntent
@@ -72,6 +74,7 @@ import me.zhanghai.android.files.viewer.image.STATE_VAULT_STOPPED_AT
 import me.zhanghai.android.files.viewer.Renamed
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
+import me.zhanghai.android.files.viewer.text.home.TextKind
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 
 class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
@@ -431,7 +434,7 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
             TextHomeViewModel.gone.update { it + 1 }
             val type = MimeType.guessFromPath(path.toString())
             if (type.isImage) mainExecutor.execute { for (editor in editors.keys) editor.fragment.forgetPictures() }
-            if (type.isTextEditorType()) removeOldCards(path)
+            if (type.canOpenAsText(path.fileName?.toString())) removeOldCards(path)
         }
 
         /** The cards of [file] whose windows ended with their process. What was typed there is a draft, so nothing is lost with them. */
@@ -519,6 +522,17 @@ internal fun Intent.withoutExportedTextEditor(context: Context): Intent =
     putExtra(
         Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(context, TextEditorActivity::class.java))
     )
+
+/** A tap leaves contacts and calendars to their apps, even when a provider reports plain text. */
+internal fun MimeType.isTextEditorType(name: String?): Boolean =
+    name.orEmpty().substringAfterLast('.', "").lowercase() !in contactAndCalendarTypes &&
+        !isContactOrCalendar && canOpenAsText(name)
+
+/** “Open with” also offers the editor for those files. A conflicting binary type (e.g. a sniffed .ts film) wins. */
+internal fun MimeType.canOpenAsText(name: String?): Boolean =
+    isTextEditorType() || isContactOrCalendar ||
+        name != null && TextKind.of(name, value) != null &&
+        (this == MimeType.GENERIC || type == "text" || this == MimeType.guessFromPath(name))
 
 internal fun MimeType.isTextEditorType(): Boolean =
     value == "text/plain" || value == "text/xml" || value == "text/javascript" ||

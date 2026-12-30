@@ -240,7 +240,10 @@ class TextEditorScreenTest {
         activity.textEdit()!!.setText("neu äöü")
         idle()
         assertEquals("*notes.txt", activity.title.toString())
-        activity.action(R.id.action_save)
+        val button = activity.menu().findItem(R.id.action_save).actionView as TextView
+        assertEquals(activity.getString(R.string.save), button.text.toString())
+        assertTrue(button.performClick())
+        idle()
         runStartedJobs { activity.title.toString() == "notes.txt" }
         assertEquals("neu äöü", file.readText())
         assertEquals(activity.getString(R.string.text_editor_save_success), ShadowToast.getTextOfLatestToast())
@@ -420,6 +423,7 @@ class TextEditorScreenTest {
         val saveItem = next.menu().findItem(R.id.action_save)
         assertTrue(saveItem.isEnabled)
         assertEquals(next.getString(R.string.save_as_title), saveItem.title)
+        assertEquals(saveItem.title, (saveItem.actionView as TextView).text.toString())
 
         next.action(R.id.action_save)
         val picker = shadowOf(next).nextStartedActivityForResult

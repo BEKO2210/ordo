@@ -23,7 +23,8 @@
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
-            android:layout_height="?actionBarSize"
+            android:layout_height="wrap_content"
+            android:minHeight="?actionBarSize"
             app:popupTheme="?actionBarPopupTheme" />
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
@@ -82,29 +83,29 @@
             android:visibility="gone">
 
             <!-- On a wide screen it stands in the title bar. -->
-            <com.google.android.material.button.MaterialButtonToggleGroup
+            <com.google.android.material.tabs.TabLayout
                 android:id="@+id/viewSwitch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
                 android:layout_marginStart="@dimen/page_margin"
                 android:layout_marginTop="@dimen/phi_8"
                 android:layout_marginEnd="@dimen/page_margin"
-                android:spacing="@dimen/klang_space_xs"
+                android:layout_marginBottom="@dimen/phi_8"
+                android:background="@drawable/music_tab_indicator"
+                android:padding="0dp"
                 android:visibility="gone"
-                app:innerCornerSize="@dimen/klang_space_md"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/textViewButton"
-                    style="@style/Widget.Ordo.TextEditor.View"
-                    android:text="@string/text_editor_plain" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/formattedViewButton"
-                    style="@style/Widget.Ordo.TextEditor.View"
-                    android:text="@string/text_editor_formatted" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+                app:tabGravity="fill"
+                app:tabIndicator="@drawable/music_tab_indicator"
+                app:tabIndicatorAnimationMode="elastic"
+                app:tabIndicatorFullWidth="true"
+                app:tabIndicatorGravity="stretch"
+                app:tabMinWidth="0dp"
+                app:tabMode="fixed"
+                app:tabPaddingEnd="@dimen/phi_8"
+                app:tabPaddingStart="@dimen/phi_8"
+                app:tabRippleColor="@null"
+                app:tabSelectedTextAppearance="@style/TextAppearance.Ordo.GallerySwitch.Selected"
+                app:tabTextAppearance="@style/TextAppearance.Ordo.GallerySwitch" />
 
             <include
                 android:id="@+id/findBar"

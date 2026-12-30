@@ -20,7 +20,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
 import androidx.core.view.descendants
 import androidx.core.view.isVisible
-import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.tabs.TabLayout
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -588,7 +588,7 @@ class TextEditorPageTest {
         idle()
     }
 
-    private fun chosenView() = view<MaterialButtonToggleGroup>(R.id.viewSwitch).run { if (isShown) findViewById<TextView>(checkedButtonId).text.toString() else null }
+    private fun chosenView() = view<TabLayout>(R.id.viewSwitch).run { if (isShown) getTabAt(selectedTabPosition)?.text?.toString() else null }
 
     @Test
     fun markdownIsWrittenAndFormattedAndSeenBoth() {

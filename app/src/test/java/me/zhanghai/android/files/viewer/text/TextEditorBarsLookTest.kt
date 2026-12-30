@@ -2,6 +2,8 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.os.Looper
@@ -19,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.descendants
 import androidx.core.view.isVisible
+import com.google.android.material.tabs.TabLayout
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkStatic
@@ -139,11 +142,13 @@ class TextEditorBarsLookTest : NewDesignScreens() {
                 val picture = "text-tools-${name.substringAfterLast('.')}-$design"
                 shoot(activity, picture, look, sound = false)
                 val dp = activity.resources.displayMetrics.density
-                assertTrue("$look", activity.findViewById<View>(R.id.toolbar).isShown)
-                if (name.endsWith(".md")) for (id in listOf(R.id.textViewButton, R.id.formattedViewButton)) activity.findViewById<TextView>(id).run {
-                    assertTrue("$look: ${width / dp} x ${height / dp}", isShown && width >= 48 * dp && height >= 47.5 * dp)
-                    assertWhole(this, "$look")
-                }
+                val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+                assertTrue("$look", toolbar.isShown)
+                assertEquals("$look", activity.getString(R.string.text_editor_unsaved), toolbar.subtitle.toString())
+                assertEquals("$look", name, toolbar.title.toString())
+                assertStateFits(toolbar, "$look")
+                if (design == "classic") assertSaveAndName(toolbar, "$look")
+                if (name.endsWith(".md")) assertSwitch(activity, "$design $look")
                 val bar = activity.findViewById<ViewGroup>(R.id.toolBar)
                 assertEquals("$look", activity.resources.configuration.screenHeightDp >= 480, bar.isShown)
                 if (!bar.isShown) return@onEach
@@ -171,6 +176,94 @@ class TextEditorBarsLookTest : NewDesignScreens() {
                 assertTrue("$look: ${page.height / dp} dp for the text", page.height >= 100 * dp)
             }
         }
+    }
+
+    @Test
+    fun editorHeaderInBothViews() {
+        for (design in listOf("classic", "golden")) {
+            Settings.DESIGN.putValue(design)
+            for ((size, look) in listOf("360" to Look.PHONE_360, "412" to Look.DARK, "tablet" to Look.TABLET)) {
+                for (mode in listOf("light", "dark")) {
+                    RuntimeEnvironment.setQualifiers(if (mode == "dark") look.qualifiers else look.qualifiers.replace("-night-", "-notnight-"))
+                    val activity = open(File(temp.newFolder(), "Reiseplan.md"), find = false)
+                    val name = "text-header-$design-$size-$mode"
+                    val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+                    for ((id, view) in listOf(R.id.textViewButton to "text", R.id.formattedViewButton to "formatted")) {
+                        val button = activity.findViewById<View>(id)
+                        button.performClick()
+                        settle(activity)
+                        saveScreenshot(activity, "$name-$view")
+                        assertTrue(name, button.isSelected)
+                        assertSwitch(activity, name)
+                        assertEquals(name, "Reiseplan.md", toolbar.title.toString())
+                        assertEquals(name, activity.getString(R.string.text_editor_save_success), toolbar.subtitle.toString())
+                    }
+                    closeAll()
+                }
+            }
+        }
+    }
+
+    private fun assertSwitch(activity: TextEditorActivity, name: String) {
+        val tabs = activity.findViewById<TabLayout>(R.id.viewSwitch)
+        val dp = tabs.resources.displayMetrics.density
+        fun bounds(view: View) = Rect().also { assertTrue(name, view.getGlobalVisibleRect(it)) }
+        val track = bounds(tabs)
+        val halves = listOf(R.id.textViewButton, R.id.formattedViewButton).map { id ->
+            val tab = tabs.findViewById<ViewGroup>(id)
+            val button = bounds(tab)
+            val label = tab.descendants.filterIsInstance<TextView>().first { it.isShown }
+            assertWhole(label, name)
+            val text = bounds(label)
+            assertTrue("$name: $text in $button", abs(button.centerX() - text.centerX()) <= 1 && abs(button.centerY() - text.centerY()) <= 1)
+            assertTrue("$name: $button", button.height() >= 47.5 * dp && button.width() >= 48 * dp)
+            button
+        }.sortedBy { it.left }
+        assertTrue("$name: $halves", abs(halves[0].width() - halves[1].width()) <= 1)
+        assertTrue(name, abs(track.centerX() - halves[0].right) <= 1)
+        assertEquals(name, halves[0].right, halves[1].left)
+        val toolbar = bounds(activity.findViewById(R.id.toolbar))
+        if (tabs.resources.configuration.screenWidthDp >= 600) {
+            assertTrue("$name: $track in $toolbar", toolbar.contains(track) && track.width() <= 320 * dp + 1)
+            assertTrue(name, abs(track.centerY() - toolbar.centerY()) <= 1)
+        } else {
+            val pane = bounds(activity.findViewById(R.id.pagePane))
+            val page = bounds(activity.findViewById(R.id.pageFrame))
+            assertEquals(name, track.left - pane.left, pane.right - track.right)
+            assertTrue(name, abs(track.left - pane.left - 16 * dp) <= 1)
+            assertEquals(name, track.top - pane.top, page.top - track.bottom)
+            assertTrue(name, abs(track.top - pane.top - 8 * dp) <= 1)
+        }
+    }
+
+    @Test
+    fun saveAndNameFitTogetherWithLargeTypeOnASmallPhone() {
+        Settings.DESIGN.putValue("classic")
+        RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers)
+        RuntimeEnvironment.setFontScale(2f)
+        val activity = open(temp.newFile("Reiseplan.md"), find = false)
+        shoot(activity, "text-save-360", Look.LARGE, sound = false)
+        val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
+        assertSaveAndName(toolbar, "360 dp")
+        assertStateFits(toolbar, "360 dp")
+        activity.findViewById<EditText>(R.id.textEdit).append("x")
+        shoot(activity, "text-save-360-unsaved", Look.LARGE, sound = false)
+        assertStateFits(toolbar, "360 dp unsaved")
+    }
+
+    private fun assertStateFits(toolbar: Toolbar, look: String) {
+        val state = toolbar.children.filterIsInstance<TextView>().last { it.text == toolbar.subtitle }
+        assertWhole(state, look)
+    }
+
+    private fun assertSaveAndName(toolbar: Toolbar, look: String) {
+        val save = toolbar.findViewById<TextView>(R.id.action_save)
+        val dp = toolbar.resources.displayMetrics.density
+        assertEquals(look, toolbar.context.getString(R.string.save), save.text.toString())
+        assertTrue(look, save.isShown && save.height >= 47.5 * dp && save.width >= 47.5 * dp)
+        assertWhole(save, look)
+        val title = toolbar.children.filterIsInstance<TextView>().first { it.text.toString() == toolbar.title.toString() }
+        assertTrue("$look: room for the name", title.isShown && title.width >= 48 * dp)
     }
 
     /** No word is parted, shortened or cut. */
@@ -252,12 +345,19 @@ class TextEditorBarsLookTest : NewDesignScreens() {
                         assertEquals("#%06xff".format(color and 0xffffff), colors.getString(key))
                     }
                     assertEquals(palette.mark, activity.findViewById<EditText>(R.id.textEdit).highlightColor)
+                    val tabs = activity.findViewById<TabLayout>(R.id.viewSwitch)
                     for (id in listOf(R.id.textViewButton, R.id.formattedViewButton)) {
-                        val button = activity.findViewById<TextView>(id)
+                        val button = tabs.findViewById<ViewGroup>(id)
                         button.performClick()
-                        val fill = button.backgroundTintList!!.getColorForState(button.drawableState, 0)
-                        assertEquals(palette.accent, fill)
-                        assertTrue(ColorUtils.calculateContrast(button.currentTextColor, fill) >= 4.5)
+                        settle(activity)
+                        val label = button.descendants.filterIsInstance<TextView>().first { it.isShown }
+                        val bitmap = Bitmap.createBitmap(tabs.width, tabs.height, Bitmap.Config.ARGB_8888)
+                        tabs.draw(Canvas(bitmap))
+                        val fill = bitmap.getPixel(button.left + button.width / 8, tabs.height / 2)
+                        bitmap.recycle()
+                        assertEquals(255, Color.alpha(fill))
+                        assertTrue(fill != palette.accent && fill != tabs.backgroundTintList!!.defaultColor)
+                        assertTrue(ColorUtils.calculateContrast(label.currentTextColor, fill) >= 4.5)
                     }
                     shoot(activity, "text-accent-$choice", look, sound = false)
                 }

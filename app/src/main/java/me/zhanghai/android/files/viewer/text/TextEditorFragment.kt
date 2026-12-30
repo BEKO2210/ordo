@@ -61,6 +61,12 @@ import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.keepHeadline
+import me.zhanghai.android.files.design.neutralRaised
+import me.zhanghai.android.files.design.pageMargin
+import me.zhanghai.android.files.design.wordTextSize
+import me.zhanghai.android.files.ui.Motion
+import me.zhanghai.android.files.ui.applyPillColors
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -100,6 +106,8 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
 import me.zhanghai.android.files.vault.VaultProvider
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.InputStream
 import java.nio.charset.CoderMalfunctionError
@@ -227,11 +235,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
             activity.dressPage(binding.toolbar, titleSp = if (resources.configuration.smallestScreenWidthDp >= 600) 22f else 17f, oneLine = true)
+            binding.toolbar.setSubtitleTextAppearance(activity, R.style.TextAppearance_Ordo_Page_Info)
+            binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
             if (Settings.isNewDesign) {
                 activity.findViewById<View>(R.id.pageBottomFade).isVisible = false
-                binding.toolbar.setSubtitleTextAppearance(activity, R.style.TextAppearance_Ordo_Page_Info)
-                binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
                 binding.toolbar.addOnLayoutChangeListener { toolbar, _, _, _, _, _, _, _, _ -> toolbar.post { showSaveButton() } }
+            } else {
+                binding.toolbar.keepHeadline(pageMargin(activity), 20f, oneLine = true)
             }
         }
         if (Settings.isNewDesign) {
@@ -261,10 +271,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
 
         palette = TextPalette(activity, activity.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground))
-        for (button in listOf(binding.textViewButton, binding.formattedViewButton)) {
-            button.backgroundTintList = palette.fills
-            button.setTextColor(palette.labels)
-        }
         // Also the native field used for vault files and without WebView.
         binding.textEdit.run {
             setTextColor(palette.ink)
@@ -323,14 +329,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         binding.pagePane.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) binding.pagePane.post { toolBar.fitPanel() }
         }
-        binding.viewSwitch.run {
-            if (isWide) {
-                binding.pagePane.removeView(this)
-                binding.toolbar.addView(this, Toolbar.LayoutParams(Gravity.END or Gravity.CENTER_VERTICAL).apply { marginEnd = context.dpToDimensionPixelSize(8) })
-            }
-            binding.textViewButton.setOnClickListener { chooseView("write") }
-            binding.formattedViewButton.setOnClickListener { chooseView("read") }
-        }
+        setUpViewSwitch()
         showView()
         if (viewModel.isFinding) findBar.restore()
         if (savedInstanceState != null) {
@@ -409,6 +408,39 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private val shownView: String
         get() = viewModel.view.takeIf { kind.hasFormat && (isWide || it != "both") } ?: "write"
 
+    private fun setUpViewSwitch() = binding.viewSwitch.run {
+        if (isWide) {
+            binding.pagePane.removeView(this)
+            val width = context.dpToDimensionPixelSize(minOf(320, resources.configuration.screenWidthDp - 360))
+            binding.toolbar.addView(this, Toolbar.LayoutParams(width, layoutParams.height, Gravity.END or Gravity.CENTER_VERTICAL).apply {
+                marginEnd = context.dpToDimensionPixelSize(8)
+            })
+        }
+        addTab(newTab().setId(R.id.textViewButton).setText(R.string.text_editor_plain))
+        addTab(newTab().setId(R.id.formattedViewButton).setText(R.string.text_editor_formatted))
+        applyPillColors()
+        // The gallery's pill on a solid track, in the chosen editor colour.
+        val track = neutralRaised(context)
+        val fill = ColorUtils.blendARGB(track, palette.accent, 0.24f)
+        backgroundTintList = ColorStateList.valueOf(track)
+        setSelectedTabIndicatorColor(fill)
+        setTabTextColors(readableOn(palette.ink, track), readableOn(palette.ink, fill))
+        addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (!Motion.full) setScrollPosition(tab.position, 0f, true)
+                // A restored view or a change to side-by-side already selected the right tab.
+                if (tab.position != shownTab) chooseView(if (tab.position == 1) "read" else "write")
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) {
+                if (shownView == "both") chooseView("write")
+            }
+        })
+    }
+
+    private val shownTab get() = if (shownView == "read") 1 else 0
+
     /** What was chosen is what the file is opened in next time. */
     private fun chooseView(view: String) {
         if (view != shownView) switchTo(view)
@@ -431,7 +463,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         // What one looks for needs its room on a phone, beside the keyboard.
         binding.viewSwitch.isVisible = kind.hasFormat && page?.isOpen == true && (isWide || !viewModel.isFinding)
         // Side by side the text is the one that is written on.
-        binding.viewSwitch.check(if (shownView == "read") R.id.formattedViewButton else R.id.textViewButton)
+        if (binding.viewSwitch.selectedTabPosition != shownTab) binding.viewSwitch.getTabAt(shownTab)?.select()
         toolBar.show(kind, hasComments)
         val hasTools = isWriting && hasToolBar && shownView != "read" && !viewModel.isFinding
         if (!hasTools) toolBar.closePanel()
@@ -553,11 +585,17 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         menuBinding = MenuBinding.inflate(menu, inflater)
         menuBinding.saveItem.isVisible = !args.readOnly
-        // A disk is a riddle to who never had one.
         if (Settings.isNewDesign) {
-            menuBinding.saveItem.icon = null
             savesFromBar = null
             showSaveButton()
+        } else if (!args.readOnly) {
+            val button = menuBinding.saveItem.setActionView(R.layout.text_editor_save).actionView as MaterialButton
+            // Like the PDF viewer, but keep the word when the two lines no longer fit.
+            if (resources.configuration.fontScale > 1.15f) {
+                button.icon = null
+                button.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(button.textSize, wordTextSize(button.context)))
+            }
+            button.setOnClickListener { menu.performIdentifierAction(R.id.action_save, 0) }
         }
     }
 
@@ -1028,21 +1066,24 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun updateTitle() {
         val fileName = viewModel.file.value.fileName.toString()
         val changed = viewModel.isTextChanged.value
-        if (Settings.isNewDesign) {
-            requireActivity().title = fileName
-            // Nothing is said while the file is read, or when it cannot be.
-            binding.toolbar.subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
+        // Keep the classic window title for the task. The toolbar has its own line for the state.
+        requireActivity().title = if (changed && !Settings.isNewDesign) getString(R.string.text_editor_title_changed_format, fileName) else fileName
+        binding.toolbar.run {
+            title = fileName
+            subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
             else getString(if (changed) R.string.text_editor_unsaved else R.string.text_editor_save_success)
-            showSaveButton()
-            return
+            // Keep the state smaller than the name, even beside Save with a large system font.
+            children.filterIsInstance<TextView>().lastOrNull { it.text == subtitle }?.let { label ->
+                val max = wordTextSize(context).roundToInt()
+                val min = context.dpToDimensionPixelSize(11)
+                if (max > min && TextViewCompat.getAutoSizeTextType(label) == TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
+                    label.setTextSize(TypedValue.COMPLEX_UNIT_PX, max.toFloat())
+                    label.setHorizontallyScrolling(false)
+                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(label, min, max, 1, TypedValue.COMPLEX_UNIT_PX)
+                }
+            }
         }
-        requireActivity().title = getString(
-            if (changed) {
-                R.string.text_editor_title_changed_format
-            } else {
-                R.string.text_editor_title_format
-            }, fileName
-        )
+        if (Settings.isNewDesign) showSaveButton()
     }
 
     /** "Save" stands beside the name once there is something to save; until then it is among the other actions. */
@@ -1211,6 +1252,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         menuBinding.saveItem.setTitle(if (saveAs) R.string.save_as_title else R.string.save)
         menuBinding.saveItem.isEnabled =
             saveAs || canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
+        (menuBinding.saveItem.actionView as? MaterialButton)?.apply {
+            text = menuBinding.saveItem.title
+            isEnabled = menuBinding.saveItem.isEnabled
+        }
     }
 
     @Parcelize

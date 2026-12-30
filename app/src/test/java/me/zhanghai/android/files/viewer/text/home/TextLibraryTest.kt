@@ -69,6 +69,10 @@ class TextLibraryTest {
             "a.pdf" to null, "a.docx" to null, "a.jpg" to null, "a.zip" to null, "Makefile" to null, "a" to null, "" to null
         )
         for ((name, kind) in kinds) assertEquals(name, kind, TextKind.of(name, null))
+        for (name in listOf(
+            "a.ics", "a.ical", "a.vcf", "a.eml", "a.srt", "a.vtt", "a.ass", "a.ssa", "a.nfo", "a.lst", "a.dic",
+            "a.properties", ".gitignore", ".editorconfig", "a.ICALENDAR", "a.vcard", "a.vcs", "a.ifb"
+        )) assertEquals(name, TextKind.CODE, TextKind.of(name, null))
         assertEquals(TextKind.CODE, TextKind.of("a.ts", "application/typescript"))
         assertNull("a film", TextKind.of("a.ts", "video/mp2ts"))
     }

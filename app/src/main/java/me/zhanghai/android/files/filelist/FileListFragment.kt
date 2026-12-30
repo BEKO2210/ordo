@@ -246,6 +246,7 @@ import me.zhanghai.android.files.viewer.audio.miniPlayerSpace
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
+import me.zhanghai.android.files.viewer.text.canOpenAsText
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 import me.zhanghai.android.files.viewer.text.withoutExportedTextEditor
 import me.zhanghai.android.files.vault.VaultProvider
@@ -2755,7 +2756,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     if (own && mimeType.isImage) {
                         setClass(requireContext(), ImageViewerActivity::class.java)
                     }
-                    if (own && mimeType.isTextEditorType()) {
+                    if (own && mimeType.isTextEditorType(file.name)) {
                         setClass(requireContext(), TextEditorInternalActivity::class.java)
                     }
                     // The neighbours' paths are for Ordo's viewer: none of them when the tap goes to another app.
@@ -2783,7 +2784,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         )
                         // The system chooser shows only the first two extra entries (MAX_EXTRA_INITIAL_INTENTS):
                         // for a text file Ordo's editor takes Edit's place (Edit's own chooser offered the editor too).
-                        if (mimeType.isTextEditorType()) {
+                        if (mimeType.canOpenAsText(file.name)) {
                             initialIntents[0] =
                                 Intent(it).apply { extraPath = path }
                                     .setClass(requireContext(), TextEditorInternalActivity::class.java)
@@ -3095,7 +3096,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         file.mimeType.isApk ->
             !file.isListable || Settings.OPEN_APK_DEFAULT_ACTION.valueCompat != OpenApkDefaultAction.VIEW
         file.isListable -> false
-        else -> OpenWith.kindOf(file.mimeType) == null ||
+        else -> OpenWith.kindOf(file.mimeType, file.name) == null ||
             !file.path.isArchivePath && OpenWith.handsOver(requireContext(), file.path, file.mimeType)
     }
 

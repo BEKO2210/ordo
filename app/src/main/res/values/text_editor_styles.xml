@@ -62,14 +62,10 @@
         <item name="android:textColor">?android:textColorSecondary</item>
         <item name="android:textSize">14sp</item>
     </style>
-    <style name="Widget.Ordo.TextEditor.View" parent="Widget.Ordo.Klang.Segment">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minWidth">72dp</item>
-        <item name="android:maxLines">2</item>
-        <item name="android:paddingStart">@dimen/phi_13</item>
-        <item name="android:paddingEnd">@dimen/phi_13</item>
-        <item name="autoSizeTextType">none</item>
+    <item type="id" name="textViewButton" />
+    <item type="id" name="formattedViewButton" />
+    <style name="TextAppearance.Ordo.GallerySwitch.Selected">
+        <item name="android:textStyle">bold</item>
     </style>
     <style name="Widget.Ordo.TextEditor.Toggle" parent="">
         <item name="android:layout_width">wrap_content</item>

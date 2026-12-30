@@ -220,6 +220,53 @@ class OpenFileActivityLaunchTest {
         assertNull(intent.extraPathUri)
     }
 
+    @Test
+    fun pickingOrdoTextForACalendarInAndroidOpensItOnce() {
+        val file = shared("Download/meeting.ics")
+        openAndWait(file, own = true)
+        val view = started()!!
+        assertNull(view.component)
+        assertEquals("text/calendar", view.type)
+
+        val picked = Robolectric.buildActivity(
+            TextEditorActivity::class.java, view.setClass(activity, TextEditorActivity::class.java)
+        ).create()
+        try {
+            assertTrue(picked.get().isFinishing)
+            val back = shadowOf(picked.get()).nextStartedActivity
+            assertEquals(OpenFileActivity::class.java.name, back.component?.className)
+            open(back)
+            idleMainUntil { activity.isFinishing }
+            val editor = started()!!
+            assertEquals(TextEditorActivity::class.java.name, editor.component?.className)
+            assertEquals(Uri.fromFile(file.canonicalFile), editor.data)
+        } finally {
+            picked.destroy()
+        }
+    }
+
+    @Test
+    fun aTextRecognisedByNameCanStillGoToTheChosenApp() {
+        for ((name, type) in mapOf("data.csv" to "text/csv", "index.html" to "text/html")) {
+            val file = shared("Download/$name")
+            installViewerFor(file, type)
+            val before = Settings.OPEN_IN_OTHER_APPS.valueCompat
+            try {
+                Settings.OPEN_IN_OTHER_APPS.putValue(emptySet())
+                openAndWait(file, own = true)
+                assertEquals(TextEditorActivity::class.java.name, started()!!.component?.className)
+                Settings.OPEN_IN_OTHER_APPS.putValue(setOf("TEXT"))
+                openAndWait(file, own = true)
+                val external = started()!!
+                assertNull(external.component)
+                assertEquals(type, external.type)
+                assertNull(external.extraPathUri)
+            } finally {
+                Settings.OPEN_IN_OTHER_APPS.putValue(before)
+            }
+        }
+    }
+
     /** Another app opens [file]'s type when Android is asked for it. */
     @Suppress("DEPRECATION")
     private fun installViewerFor(file: File, mimeType: String) {
