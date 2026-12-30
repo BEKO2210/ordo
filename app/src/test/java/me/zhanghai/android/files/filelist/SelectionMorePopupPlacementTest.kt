@@ -16,6 +16,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.menu.MenuBuilder
 import me.zhanghai.android.files.R
 import org.junit.Assert.assertTrue
+import org.junit.Before
+import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -29,6 +31,10 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 class SelectionMorePopupPlacementTest {
+    // Settings that are first asked for without an app stay broken for every test after this one.
+    @Before
+    fun setUp() = useRobolectricApplication()
+
     @SuppressLint("RestrictedApi")
     private fun popupBottomAndBarTop(theme: Int, entries: Int): Pair<Int, Int> {
         val controller = Robolectric.buildActivity(AppCompatActivity::class.java)

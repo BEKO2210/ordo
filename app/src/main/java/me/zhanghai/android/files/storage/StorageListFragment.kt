@@ -79,6 +79,7 @@ class StorageListFragment : Fragment(), StorageListAdapter.Listener {
         binding.fab.setOnClickListener { onAddStorage() }
 
         Settings.STORAGES.observe(viewLifecycleOwner) { onStorageListChanged(it) }
+        bindStorageRemoval(binding.root, binding.fab)
     }
 
     /** A short list leaves room below it to say what belongs there; it must not run into the rows. */
@@ -123,6 +124,10 @@ class StorageListFragment : Fragment(), StorageListAdapter.Listener {
         }
         isEditing = true
         startActivitySafe(storage.createEditIntent())
+    }
+
+    override fun showStorageMenu(anchor: View, storage: Storage) {
+        showStorageMenu(anchor, storage) { editStorage(storage) }
     }
 
     override fun moveStorage(fromPosition: Int, toPosition: Int) {

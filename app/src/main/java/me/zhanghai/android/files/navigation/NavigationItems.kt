@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageVolume
+import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.Size
 import androidx.annotation.StringRes
@@ -28,6 +29,7 @@ import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathCompat
 import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
+import me.zhanghai.android.files.file.storageVolume
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.LauncherIcons
@@ -36,6 +38,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.settings.StandardDirectoryListActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
+import me.zhanghai.android.files.storage.DocumentTree
 import me.zhanghai.android.files.storage.FileSystemRoot
 import me.zhanghai.android.files.storage.Storage
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
@@ -43,7 +46,6 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.isMounted
 import me.zhanghai.android.files.util.putArgs
-import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.gallery.ImagesLauncherActivity
@@ -59,13 +61,8 @@ val navigationItems: List<NavigationItem?>
             // No divider on top when every built-in app is turned off for the menu.
             builtInAppItems.takeIf { it.isNotEmpty() }?.let { addAll(it); add(null) }
             addAll(storageItems)
-            if (Environment::class.supportsExternalStorageManager()) {
-                // Starting with R, we can get read/write access to non-primary storage volumes with
-                // MANAGE_EXTERNAL_STORAGE. However before R, we only have read-only access to them
-                // and need to use the Storage Access Framework instead, so hide them in this case
-                // to avoid confusion.
-                addAll(storageVolumeItems)
-            }
+            // Before R, the direct path is read-only and VolumeAccess asks once before the first change.
+            addAll(storageVolumeItems)
             add(AddStorageItem())
             val standardDirectoryItems = standardDirectoryItems
             if (standardDirectoryItems.isNotEmpty()) {
@@ -180,8 +177,11 @@ private class PathStorageItem(
     override fun loadSubtitle(context: Context): String? =
         storage.linuxPath?.let { loadStorageSubtitle(it, context) }
 
-    override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(storage.createEditIntent())
+    override val longClickLabelRes: Int
+        get() = R.string.video_more_button
+
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
+        listener.showStorageMenu(anchor, storage)
         return true
     }
 
@@ -212,8 +212,11 @@ private class IntentStorageItem(
         listener.closeNavigationDrawer()
     }
 
-    override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(storage.createEditIntent())
+    override val longClickLabelRes: Int
+        get() = R.string.video_more_button
+
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
+        listener.showStorageMenu(anchor, storage)
         return true
     }
 }
@@ -222,6 +225,10 @@ private val storageVolumeItems: List<NavigationItem>
     @Size(min = 0)
     get() =
         StorageVolumeListLiveData.valueCompat.filter { !it.isPrimaryCompat && it.isMounted }
+            // Added by hand as "External storage", the only way there was before R: not a second time.
+            .filterNot { volume ->
+                Settings.STORAGES.valueCompat.any { it is DocumentTree && it.uri.storageVolume == volume }
+            }
             .map { StorageVolumeItem(it) }
 
 private class StorageVolumeItem(
@@ -324,7 +331,7 @@ private class StandardDirectoryItem(
 
     override fun getTitle(context: Context): String = standardDirectory.getTitle(context)
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
         listener.launchIntent(StandardDirectoryListActivity::class.createIntent())
         return true
     }
@@ -451,7 +458,7 @@ private class BookmarkDirectoryItem(
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
         listener.launchIntent(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
                 .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))

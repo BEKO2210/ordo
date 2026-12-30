@@ -43,6 +43,8 @@ object StorageVolumeListLiveData : LiveData<List<StorageVolume>>() {
     }
 
     private fun loadValue() {
-        value = storageManager.storageVolumesCompat
+        val volumes = storageManager.storageVolumesCompat
+        value = volumes
+        VolumeAccess.onVolumesChanged(volumes)
     }
 }

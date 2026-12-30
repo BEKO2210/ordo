@@ -1066,6 +1066,10 @@
     <string name="home_storage_internal">Stockage interne</string>
     <string name="storage_volume_usb">Clé USB</string>
     <string name="storage_volume_sd">Carte SD</string>
+    <string name="storage_access_title">Autoriser l\'accès à ce stockage</string>
+    <string name="storage_access_message_format">Android protège « %1$s ». Ordo a donc besoin de votre autorisation une seule fois. Sur l\'écran suivant, choisissez « %1$s », puis appuyez sur « Sélectionner » ou « Autoriser ».</string>
+    <string name="storage_access_continue">Continuer</string>
+    <string name="storage_access_wrong_format">Ce n\'était pas « %1$s ». Dans le menu, choisissez « %1$s » même, et non un de ses dossiers.</string>
     <string name="file_action_copy_to">Copier vers…</string>
     <string name="file_action_move_to">Déplacer vers…</string>
     <string name="file_list_selection_more">Plus</string>
@@ -1323,6 +1327,11 @@
     <string name="file_job_reason_read_only">Impossible d’enregistrer ici, cet emplacement est en lecture seule. Choisissez-en un autre.</string>
     <string name="file_job_reason_access">L’accès n’est pas autorisé ici. Choisissez un autre emplacement ou vérifiez les autorisations de l’application ou du serveur.</string>
     <string name="file_job_reason_gone">Cet élément n’est plus là. Le fichier ou le dossier a été déplacé ou supprimé entre-temps.</string>
+    <string name="file_job_reason_server_removed">Ce serveur n’est plus dans Ordo. Ajoutez-le de nouveau pour l’ouvrir.</string>
+    <string name="storage_remove_title_format">Retirer « %1$s » ?</string>
+    <string name="storage_remove_server_message">Ordo oublie l’adresse et les identifiants. Rien n’est supprimé sur le serveur.</string>
+    <string name="storage_remove_folder_message">Ordo oublie ce dossier. Le dossier et ses fichiers restent où ils sont.</string>
+    <string name="storage_removed_format">« %1$s » retiré</string>
     <string name="file_job_reason_connection">La connexion a été perdue. Vérifiez le Wi-Fi et le serveur, puis réessayez.</string>
     <string name="file_job_reason_unknown">L’opération a échoué. Réessayez.</string>
     <string name="archive_open_text">Voir le contenu sans l’extraire</string>

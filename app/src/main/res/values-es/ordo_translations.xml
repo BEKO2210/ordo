@@ -1066,6 +1066,10 @@
     <string name="home_storage_internal">Almacenamiento interno</string>
     <string name="storage_volume_usb">Unidad USB</string>
     <string name="storage_volume_sd">Tarjeta SD</string>
+    <string name="storage_access_title">Permitir el acceso a este almacenamiento</string>
+    <string name="storage_access_message_format">Android protege «%1$s», por eso Ordo necesita tu permiso una vez. En la siguiente pantalla, elige «%1$s» y toca «Seleccionar» o «Permitir».</string>
+    <string name="storage_access_continue">Continuar</string>
+    <string name="storage_access_wrong_format">Eso no era «%1$s». Elige en el menú «%1$s» en sí, no una carpeta que contenga.</string>
     <string name="file_action_copy_to">Copiar a…</string>
     <string name="file_action_move_to">Mover a…</string>
     <string name="file_list_selection_more">Más</string>
@@ -1323,6 +1327,11 @@
     <string name="file_job_reason_read_only">No se puede guardar nada aquí; esta ubicación es de solo lectura. Elige otra.</string>
     <string name="file_job_reason_access">No se permite el acceso aquí. Elige otra ubicación o comprueba los permisos de la app o del servidor.</string>
     <string name="file_job_reason_gone">Ya no está ahí. El archivo o la carpeta se movió o eliminó mientras tanto.</string>
+    <string name="file_job_reason_server_removed">Este servidor ya no está en Ordo. Vuelve a añadirlo para abrirlo.</string>
+    <string name="storage_remove_title_format">¿Quitar “%1$s”?</string>
+    <string name="storage_remove_server_message">Ordo olvida la dirección y los datos de acceso. En el servidor no se elimina nada.</string>
+    <string name="storage_remove_folder_message">Ordo olvida esta carpeta. La carpeta y sus archivos se quedan donde están.</string>
+    <string name="storage_removed_format">“%1$s” se ha quitado</string>
     <string name="file_job_reason_connection">Se perdió la conexión. Comprueba la conexión Wi-Fi y el servidor e inténtalo de nuevo.</string>
     <string name="file_job_reason_unknown">No ha funcionado. Inténtalo de nuevo.</string>
     <string name="archive_open_text">Ver el contenido sin extraerlo</string>

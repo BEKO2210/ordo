@@ -24,6 +24,7 @@ import com.google.android.material.color.MaterialColors
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.tanh
@@ -60,7 +61,7 @@ class KlangPictureView @JvmOverloads constructor(
             invalidate()
         }
 
-    /** Swings per second of the speed pendulum: the playback tempo. */
+    /** How fast the sound track of [Kind.SPEED] flows by: the playback tempo. */
     var tempo = 1f
         set(value) {
             field = value
@@ -78,6 +79,10 @@ class KlangPictureView @JvmOverloads constructor(
         interpolator = FastOutSlowInInterpolator()
     }
     private var waitingForSight = false
+    // The flowing sound track: bars gone by so far, the tempo on screen (it eases to [tempo]) and the last frame.
+    private var flow = 0.0
+    private var shownTempo = Float.NaN
+    private var flowAt = 0L
     private val visibleRect = Rect()
 
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -199,7 +204,7 @@ class KlangPictureView @JvmOverloads constructor(
             Kind.CLARITY -> drawBars(canvas, left, top, right, bottom, phase, CLARITY_BARS, amount * onness)
             Kind.NORMALIZE -> drawBars(canvas, left, top, right, bottom, phase, SONG_BARS, onness)
             Kind.MONO -> drawMono(canvas, left, top, right, bottom, phase)
-            Kind.SPEED -> drawPendulum(canvas, left, top, right, bottom)
+            Kind.SPEED -> drawSoundTrack(canvas, left, top, right, bottom)
             Kind.SKIP_SILENCE -> drawSkipSilence(canvas, left, top, right, bottom, phase)
             Kind.SLEEP -> drawSleep(canvas, left, top, right, bottom, phase)
             Kind.FOCUS -> drawFocus(canvas, left, top, right, bottom, phase)
@@ -210,7 +215,10 @@ class KlangPictureView @JvmOverloads constructor(
         }
         if (loop) {
             // Only while some of the picture is on screen; scrolling it back in restarts the loop.
-            if (getLocalVisibleRect(visibleRect)) postInvalidateDelayed(FRAME_MS) else waitingForSight = true
+            if (!getLocalVisibleRect(visibleRect)) waitingForSight = true
+            // Bars that travel need every frame; the breathing pictures do not.
+            else if (kind == Kind.SPEED) postInvalidateOnAnimation()
+            else postInvalidateDelayed(FRAME_MS)
         }
     }
 
@@ -360,32 +368,39 @@ class KlangPictureView @JvmOverloads constructor(
     }
 
     /**
-     * A pendulum that swings at the playback tempo (full motion), or rests at its turning point. It hangs from a small
-     * bar inside the picture, so neither the pivot nor the bob touches the edge.
+     * A sound track that flows through the middle at the playback tempo: heard on the left, still to come on the right.
+     * Faster also means denser, as the same song takes less room. Towards the edges the bars shrink to nothing, so none
+     * is ever cut off. Without full motion it stands still.
      */
-    private fun drawPendulum(canvas: Canvas, l: Float, t: Float, r: Float, b: Float) {
+    private fun drawSoundTrack(canvas: Canvas, l: Float, t: Float, r: Float, b: Float) {
+        val now = SystemClock.uptimeMillis()
+        val seconds = (now - flowAt).coerceIn(0L, 100L) / 1_000f
+        flowAt = now
+        if (shownTempo.isNaN() || !Motion.full) shownTempo = tempo
+        else {
+            shownTempo += (tempo - shownTempo) * (seconds * 8f).coerceAtMost(1f)
+            flow += (seconds * shownTempo * BARS_PER_SECOND).toDouble()
+        }
         val cx = (l + r) / 2
-        val bob = dp(7f) + dp(3f) * amount
-        val pivotY = t + dp(8f)
-        val length = b - pivotY - bob - dp(4f)
-        val maxAngle = 35f
-        val angle = if (Motion.full) {
-            // One full swing (there and back) per beat pair: at 1× about 1 s per swing.
-            maxAngle * sin(SystemClock.uptimeMillis() / 1_000f * PI.toFloat() * tempo)
-        } else maxAngle * 0.7f
-        stroke.color = trackColor()
-        oval.set(cx - length, pivotY - length, cx + length, pivotY + length)
-        canvas.drawArc(oval, 90f - maxAngle, maxAngle * 2, false, stroke)
-        stroke.color = accent(0.6f)
-        canvas.drawLine(cx - dp(14f), pivotY, cx + dp(14f), pivotY, stroke)
-        val radians = Math.toRadians(angle.toDouble())
-        val bobX = cx + length * sin(radians).toFloat()
-        val bobY = pivotY + length * cos(radians).toFloat()
-        stroke.color = accent()
-        canvas.drawLine(cx, pivotY, bobX, bobY, stroke)
-        fill.color = accent()
-        canvas.drawCircle(cx, pivotY, dp(3.5f), fill)
-        canvas.drawCircle(bobX, bobY, bob, fill)
+        val cy = (t + b) / 2
+        val half = (r - l) / 2
+        val pitch = dp(11f) / (0.72f + 0.28f * shownTempo)
+        val tallest = (b - t) / 2
+        val reach = (half / pitch).toInt() + 1
+        val middle = floor(flow).toInt()
+        val coming = ColorUtils.setAlphaComponent(muted, (Color.alpha(accent()) * 0.55f).roundToInt())
+        for (bar in middle - reach..middle + reach + 1) {
+            val x = cx + ((bar - flow) * pitch).toFloat()
+            val away = abs(x - cx) / half
+            if (away >= 1f) continue
+            val lens = 1f - away * away
+            val width = (pitch / 2 * (lens * 3f).coerceAtMost(1f)).coerceAtLeast(dp(1f)) / 2
+            val height = (tallest * soundTrackLevel(bar) * lens).coerceAtLeast(width)
+            // The colour changes while a bar passes the middle, not from one frame to the next.
+            val heard = (0.5f - (x - cx) / pitch).coerceIn(0f, 1f)
+            fill.color = ColorUtils.blendARGB(coming, accent(), heard)
+            canvas.drawRoundRect(x - width, cy - height, x + width, cy + height, width, width, fill)
+        }
     }
 
     /** A waveform with quiet gaps that close up when silence is skipped. */
@@ -589,6 +604,8 @@ class KlangPictureView @JvmOverloads constructor(
         private const val TRANSITION_MS = 320L
         private const val LOOP_MS = 4_000L
         private const val FRAME_MS = 33L
+        /** Bars that pass the middle each second at 1×. */
+        private const val BARS_PER_SECOND = 7f
         private const val STILL_PHASE = 0.15f
         private const val DISABLED_ALPHA = 0.6f
         /** Off pictures step back, but keep at least 3 : 1 against the card. */
@@ -601,4 +618,13 @@ class KlangPictureView @JvmOverloads constructor(
         private val SONG_BARS = floatArrayOf(0.3f, 0.8f, 0.55f, 0.95f, 0.4f, 0.7f)
         private val SIDES = floatArrayOf(-1f, 1f)
     }
+}
+
+/** How tall bar [index] is, 0..1: phrases and words of speech, a little uneven, the same for the same bar every time. */
+internal fun soundTrackLevel(index: Int): Float {
+    val noise = sin(index * 12.9898) * 43758.5453
+    val uneven = noise - floor(noise)
+    val phrase = 0.55 + 0.45 * sin(index * 0.31)
+    val word = 0.5 + 0.5 * sin(index * 0.93 + 1.3 * sin(index * 0.17))
+    return (0.12 + 0.88 * phrase * (0.35 + 0.65 * word) * (0.65 + 0.35 * uneven)).toFloat()
 }

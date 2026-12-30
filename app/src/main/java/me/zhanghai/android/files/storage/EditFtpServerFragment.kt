@@ -336,9 +336,7 @@ class EditFtpServerFragment : Fragment() {
     }
 
     private fun remove() {
-        Storages.remove(args.server!!)
-        setResult(Activity.RESULT_OK)
-        finish()
+        ConfirmRemoveStorageDialogFragment.show(args.server!!, true, this)
     }
 
     private fun getServerOrSetError(): FtpServer? {

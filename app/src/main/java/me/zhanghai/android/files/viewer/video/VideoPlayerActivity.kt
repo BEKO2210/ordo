@@ -98,7 +98,6 @@ import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
-import me.zhanghai.android.files.viewer.audio.KlangPictureView
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
@@ -1487,30 +1486,17 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
 
     /**
      * Speeds as equal segments, at most three in a row, never a slider; the pitch stays (Media3's default for
-     * setPlaybackSpeed). Above them Ordo Musik's tempo pendulum swings at the chosen speed.
+     * setPlaybackSpeed). Above them Ordo Musik's sound track flows at the chosen speed.
      */
     private fun showSpeedSheet() {
         val player = player ?: return
         val speeds = VideoPrefs.SPEEDS
         val sheet = KlangSheet(this, R.drawable.audio_speed_icon_24dp, R.string.video_player_speed_title)
-        val card = sheet.card(R.drawable.audio_speed_icon_24dp, null)
-        val picture = KlangPictureView(this).apply { kind = KlangPictureView.Kind.SPEED }
-        card.addView(picture, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, resources.getDimensionPixelSize(R.dimen.klang_picture_height_tall)
-        ))
-        fun showSpeed(speed: Float) {
-            picture.tempo = speed
-            picture.setState(true, (speed - speeds.first()) / (speeds.last() - speeds.first()))
-            picture.contentDescription = formatSpeed(speed)
-        }
         // Without the reading aid's brief 0.9x: none of the speeds was marked while a fast line showed.
         val current = subtitles?.userSpeed(player.playbackParameters.speed) ?: player.playbackParameters.speed
-        showSpeed(current)
-        sheet.segments(card, speeds.map { formatSpeed(it) }, speeds.indexOfFirst { it == current }, 3) {
-            val speed = speeds[it]
+        sheet.speeds(speeds.toList(), current, { formatSpeed(it) }) { speed ->
             player.setPlaybackSpeed(speed)
             ViewCompat.setStateDescription(binding.speed, formatSpeed(speed))
-            showSpeed(speed)
             sheet.dialog.dismiss()
         }
         sheet.showVideoSheet()

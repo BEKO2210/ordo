@@ -487,6 +487,10 @@
     <string name="storage_file_system_root_title">Stammverzeichnis</string>
     <string name="storage_list_title">Speicher</string>
     <string name="storage_list_empty">Kein Speicher</string>
+    <string name="storage_remove_title_format">„%1$s“ entfernen?</string>
+    <string name="storage_remove_server_message">Ordo vergisst die Adresse und die Zugangsdaten. Auf dem Server wird nichts gelöscht.</string>
+    <string name="storage_remove_folder_message">Ordo vergisst diesen Ordner. Der Ordner und seine Dateien bleiben, wo sie sind.</string>
+    <string name="storage_removed_format">„%1$s“ entfernt</string>
     <string name="storage_add_storage_title">Speicher hinzufügen</string>
     <string name="storage_add_storage_document_tree">Externer Speicher</string>
     <string name="storage_add_storage_ftp_server">FTP-Server</string>
@@ -1089,6 +1093,10 @@
     <string name="home_storage_internal">Interner Speicher</string>
     <string name="storage_volume_usb">USB-Stick</string>
     <string name="storage_volume_sd">SD-Karte</string>
+    <string name="storage_access_title">Zugriff auf diesen Speicher erlauben</string>
+    <string name="storage_access_message_format">Android schützt „%1$s“. Ordo braucht deshalb einmal deine Erlaubnis: Wähle gleich „%1$s“ aus und tippe auf „Auswählen“ oder „Zulassen“.</string>
+    <string name="storage_access_continue">Weiter</string>
+    <string name="storage_access_wrong_format">Das war nicht „%1$s“. Wähle im Menü „%1$s“ selbst aus, keinen Ordner darauf.</string>
     <string name="file_action_copy_to">Kopieren nach…</string>
     <string name="file_action_move_to">Verschieben nach…</string>
     <plurals name="home_apps_summary">
@@ -1352,6 +1360,7 @@
     <string name="file_job_reason_read_only">Hier lässt sich nichts speichern, der Ort ist schreibgeschützt. Wähle einen anderen.</string>
     <string name="file_job_reason_access">Der Zugriff ist hier nicht erlaubt. Wähle einen anderen Ort oder prüfe die Rechte der App oder des Servers.</string>
     <string name="file_job_reason_gone">Das ist nicht mehr da. Die Datei oder der Ordner wurde inzwischen verschoben oder gelöscht.</string>
+    <string name="file_job_reason_server_removed">Dieser Server ist nicht mehr in Ordo. Füge ihn wieder hinzu, um ihn zu öffnen.</string>
     <string name="file_job_reason_connection">Die Verbindung ist abgebrochen. Prüfe WLAN und Server und versuche es dann erneut.</string>
     <string name="file_job_reason_unknown">Das hat nicht geklappt. Versuche es erneut.</string>
     <string name="archive_open_text">Inhalt ansehen, ohne zu entpacken</string>

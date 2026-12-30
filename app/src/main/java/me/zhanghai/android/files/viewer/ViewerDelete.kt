@@ -18,6 +18,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.provider.common.delete
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.trash.DeleteOffer
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.vault.VaultProvider
@@ -90,7 +91,7 @@ internal suspend fun deleteViewerFile(path: Path, permanently: Boolean) {
     withContext(NonCancellable + Dispatchers.IO) {
         if (permanently) {
             val video = hasVideoThumbnail(path)
-            path.delete()
+            VolumeAccess.awaitWritablePath(path).delete()
             // The player handles its live queue itself, including shuffle and repeat.
             DeletedFiles(fromPlayer = true).use { it.deleted(path, video) }
         } else {

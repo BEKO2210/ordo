@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.vault.DeletedFiles
 import me.zhanghai.android.files.vault.hasVideoThumbnail
 import me.zhanghai.android.files.provider.common.delete
@@ -104,7 +105,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                         trashed = Trash.moveToTrashAndClean(path)
                     } else {
                         val video = hasVideoThumbnail(path)
-                        path.delete()
+                        VolumeAccess.awaitWritablePath(path).delete()
                         DeletedFiles().use { it.deleted(path, video) }
                     }
                 }
@@ -136,9 +137,11 @@ class ImageViewerPathsViewModel : ViewModel() {
         viewModelScope.launch {
             val newPath = try {
                 withContext(NonCancellable + Dispatchers.IO) {
-                    path.resolveSibling(newName).also {
-                        path.moveTo(it, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
-                    }
+                    val writable = VolumeAccess.awaitWritablePath(path)
+                    writable.moveTo(
+                        writable.resolveSibling(newName), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE
+                    )
+                    path.resolveSibling(newName)
                 }
             } catch (e: CancellationException) {
                 throw e

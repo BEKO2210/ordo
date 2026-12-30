@@ -34,6 +34,10 @@ class AlbumListingTest {
         val pool = Client::class.java.getDeclaredField("clientPool").apply { isAccessible = true }
             .get(Client) as MutableMap<Authority, MutableList<FTPClient>>
         pool[authority] = mutableListOf(server)
+        // A connection goes back to the pool only while its server is saved.
+        Client.authenticator = object : Authenticator {
+            override fun getPassword(authority: Authority) = "password"
+        }
         try {
             val album = FtpFileSystemProvider.getOrNewFileSystem(authority).getPath("/album")
             fun row(name: String) = FTPFile().also { it.name = name; it.type = FTPFile.FILE_TYPE }

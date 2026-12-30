@@ -1,0 +1,562 @@
+/*
+ * Copyright (c) 2026 Ordo contributors
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+package me.zhanghai.android.files.filejob
+
+import android.app.Activity
+import android.app.NotificationManager
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.pm.ProviderInfo
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.Looper
+import android.os.Process
+import android.os.storage.StorageManager
+import android.provider.DocumentsContract
+import android.system.OsConstants
+import androidx.appcompat.app.AlertDialog
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import java.io.File
+import java.io.FileDescriptor
+import java.io.FileInputStream
+import java.io.FileNotFoundException
+import java.io.FileOutputStream
+import java8.nio.file.Path
+import java8.nio.file.Paths
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.compat.NioUtilsCompat
+import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.navigation.navigationItems
+import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.provider.document.DocumentMoveTest
+import me.zhanghai.android.files.provider.document.isDocumentPath
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowFolderSync
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
+import me.zhanghai.android.files.provider.linux.SyscallLog
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import me.zhanghai.android.files.provider.root.RootStrategy
+import me.zhanghai.android.files.provider.root.RootablePath
+import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.settings.HiddenFromView
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.storage.DocumentTree
+import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.storage.VolumeAccessDialogActivity
+import me.zhanghai.android.files.storage.VolumeAccessRequiredException
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.vault.Vault
+import me.zhanghai.android.files.vault.VaultSession
+import me.zhanghai.android.files.vault.clearVault
+import me.zhanghai.android.files.viewer.audio.PlaylistStore
+import me.zhanghai.android.files.viewer.deleteViewerFile
+import me.zhanghai.android.files.viewer.video.VideoResumeStore
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowMediaScannerConnection
+import org.robolectric.shadows.ShadowToast
+import org.robolectric.shadows.StorageVolumeBuilder
+
+/**
+ * An SD card on Android 7 to 10 (#619): the direct path is there to read, and every change goes through the document tree
+ * the user allows once. The card's own folder refuses the app here as on a device; the folders in it do not, so each
+ * test also looks at what the system's provider was asked to do.
+ */
+@Config(
+    sdk = [24, 28, 29], shadows = [ShadowSyscall::class, ShadowFolderSync::class],
+    instrumentedPackages = [SYSCALL_PACKAGE]
+)
+class SdCardFileJobTest : FileJobTestBase() {
+    private val context get() = RuntimeEnvironment.getApplication()
+    private lateinit var card: File
+    private lateinit var provider: DocumentMoveTest.FolderProvider
+
+    /** Below Android 13 the volume list registers its receiver with this permission, before any @Before of this class. */
+    @get:Rule
+    val receiverPermission = object : ExternalResource() {
+        override fun before() =
+            shadowOf(context).grantPermissions(
+                "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+                android.Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+    }
+
+    private val written = mutableListOf<String>()
+    private val deleted = mutableListOf<String>()
+
+    @Before
+    fun insertCard() {
+        SyscallLog.reset()
+        // Files are opened through Android's hidden java.nio classes.
+        mockkObject(NioUtilsCompat)
+        every { NioUtilsCompat.newFileChannel(any(), any(), any()) } answers {
+            val descriptor = secondArg<FileDescriptor>()
+            if (thirdArg<Int>() and OsConstants.O_ACCMODE == OsConstants.O_RDONLY) FileInputStream(descriptor).channel
+            else FileOutputStream(descriptor).channel
+        }
+        // The provider's document id of the card is also the name of its folder: see FolderProvider.fileOf().
+        val storage = dir("storage")
+        card = dir(ROOT_ID, storage)
+        provider = Robolectric.buildContentProvider(DocumentMoveTest.FolderProvider::class.java).create(
+            ProviderInfo().apply {
+                authority = AUTHORITY
+                exported = true
+                grantUriPermissions = true
+            }
+        ).get()
+        provider.root = storage
+        provider.afterOpenWrite = { written += it.name }
+        provider.onDelete = { deleted += it.name }
+        file("DCIM/old.jpg", "old", card)
+        assertTrue(card.setWritable(false))
+        assumeLocked(card.canWrite())
+        insertVolume()
+    }
+
+    private fun insertVolume() {
+        val volume = StorageVolumeBuilder("public:179,1", card, "SD card", Process.myUserHandle(), Environment.MEDIA_MOUNTED)
+            .setIsPrimary(false).setIsRemovable(true).setFsUuid(UUID).build()
+        shadowOf(context.getSystemService(StorageManager::class.java)).addStorageVolume(volume)
+        reloadVolumes()
+    }
+
+    @After
+    fun removeCard() {
+        unmockkObject(NioUtilsCompat)
+        Settings.ROOT_STRATEGY.putValue(RootStrategy.AUTOMATIC)
+        shadowOf(context.getSystemService(StorageManager::class.java)).resetStorageVolumeList()
+        reloadVolumes()
+    }
+
+    private fun reloadVolumes() {
+        StorageVolumeListLiveData::class.java.getDeclaredMethod("loadValue").apply { isAccessible = true }
+            .invoke(StorageVolumeListLiveData)
+    }
+
+    private fun allow() = context.contentResolver.takePersistableUriPermission(
+        TREE, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+    )
+
+    /** The path the home screen, the gallery and the music library use. */
+    private fun direct(path: String = ""): Path = Paths.get(File(card, path).path)
+
+    private fun question(): Intent {
+        val notifications = shadowOf(context.getSystemService(NotificationManager::class.java))
+        var intent: Intent? = null
+        idleMainUntil {
+            intent = notifications.allNotifications.firstNotNullOfOrNull { notification ->
+                notification.contentIntent?.let { shadowOf(it).savedIntent }
+                    ?.takeIf { it.component?.className == VolumeAccessDialogActivity::class.java.name }
+            }
+            intent != null
+        }
+        return intent!!
+    }
+
+    @Test
+    fun theCardNeedsNoRootAndCanBeListed() {
+        for (path in listOf(direct(), direct("DCIM"), direct("DCIM/old.jpg"))) {
+            assertFalse((path as RootablePath).isRootRequired(false, false))
+            assertFalse((path as RootablePath).isRootRequired(true, true))
+        }
+        assertEquals(listOf("DCIM"), direct().newDirectoryStream().use { it.map { path -> path.fileName.toString() } })
+        assertTrue((Paths.get("/data/system") as RootablePath).isRootRequired(false, false))
+    }
+
+    /** As a USB stick below /mnt/media_rw, which no app may even look into. */
+    @Test
+    fun aStickHiddenFromAppsNeedsNoRootEither() {
+        val storage = card.parentFile!!
+        assertTrue(storage.setExecutable(false))
+        try {
+            assertFalse((direct() as RootablePath).isRootRequired(false, false))
+            assertFalse((direct("DCIM") as RootablePath).isRootRequired(true, true))
+            assertThrows(java8.nio.file.AccessDeniedException::class.java) { direct().newDirectoryStream() }
+            allow()
+            assertTrue(VolumeAccess.systemPath(direct())!!.isDocumentPath)
+        } finally {
+            storage.setExecutable(true)
+        }
+    }
+
+    @Test
+    fun onlyTheCardGoesThroughTheSystem() {
+        assertThrows(VolumeAccessRequiredException::class.java) { VolumeAccess.writablePath(direct("DCIM")) }
+        assertNull(VolumeAccess.systemPath(direct("DCIM")))
+        allow()
+        assertTrue(VolumeAccess.writablePath(direct("DCIM/a.jpg")).isDocumentPath)
+        assertEquals("/DCIM/a.jpg", VolumeAccess.writablePath(direct("DCIM/a.jpg")).toString())
+        assertEquals("/", VolumeAccess.writablePath(direct()).toString())
+        // Ordo's own folder on the card, the internal storage and a card it may write to stay as they are.
+        val own = direct("Android/data/${context.packageName}/files/a")
+        assertEquals(own, VolumeAccess.writablePath(own))
+        val internal = Paths.get(Environment.getExternalStorageDirectory().path + "/a")
+        assertEquals(internal, VolumeAccess.writablePath(internal))
+        Settings.ROOT_STRATEGY.putValue(RootStrategy.ALWAYS)
+        assertEquals(direct("DCIM"), VolumeAccess.writablePath(direct("DCIM")))
+        Settings.ROOT_STRATEGY.putValue(RootStrategy.AUTOMATIC)
+        // What was found out stays until the card goes. Inserted again, it is looked at again.
+        card.setWritable(true)
+        shadowOf(context.getSystemService(StorageManager::class.java)).resetStorageVolumeList()
+        reloadVolumes()
+        insertVolume()
+        idleMainUntil { VolumeAccess.volumeOf(direct("DCIM")) == null }
+        assertEquals(direct("DCIM"), VolumeAccess.writablePath(direct("DCIM")))
+    }
+
+    @Test
+    @Config(sdk = [33])
+    fun fromAndroid11OnNothingChanges() {
+        assertNull(VolumeAccess.volumeOf(direct("DCIM")))
+        assertEquals(direct("DCIM"), VolumeAccess.writablePath(direct("DCIM")))
+    }
+
+    @Test
+    fun copyingFromTheCardNeedsNoPermission() {
+        val target = dir("target")
+        CopyFileJob(listOf(direct("DCIM/old.jpg")), target.path()).runJobOk()
+        assertEquals(mapOf("old.jpg" to "old"), tree(target))
+    }
+
+    @Test
+    fun copyingToTheCardWritesThroughTheSystem() {
+        allow()
+        CopyFileJob(listOf(file("new.txt", "new").path()), direct("DCIM")).runJobOk()
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old", "DCIM/new.txt" to "new"), tree(card))
+        assertTrue("$written", written.isNotEmpty())
+    }
+
+    @Test
+    fun replacingOnTheCardKeepsTheOldFileUntilTheNewOneIsWhole() {
+        allow()
+        val source = file("src/old.jpg", "new picture")
+        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE) }
+        provider.failWrites = true
+        prompts.answerErrors(FileJobErrorAction.NEGATIVE)
+        CopyFileJob(listOf(source.path()), direct("DCIM")).runJob(prompts)
+        assertEquals("old", File(card, "DCIM/old.jpg").readText())
+        provider.failWrites = false
+        CopyFileJob(listOf(source.path()), direct("DCIM")).runJobOk(prompts)
+        // The part file of the failed try is this provider's: it was made but could not be opened, so nobody but the
+        // journal knows it is Ordo's; the next start removes it.
+        assertEquals(
+            mapOf("DCIM" to "/", "DCIM/old.jpg" to "new picture"), tree(card).filterKeys { ".ordo-part" !in it }
+        )
+        // Never into the old file itself.
+        assertFalse("$written", "old.jpg" in written)
+    }
+
+    /** Android 9 renames and then throws (FileSystemProvider.renameDocument): every job must see what happened. */
+    @Test
+    fun aRenameAndroidNineReportsAsFailedIsNoFailure() {
+        allow()
+        provider.afterRename = { throw FileNotFoundException("Missing file for $it") }
+        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE) }
+        file("DCIM/sub/a.jpg", "old", card)
+        CopyFileJob(listOf(file("src/a.jpg", "new picture").path()), direct("DCIM/sub")).runJobOk(prompts)
+        assertEquals(mapOf("a.jpg" to "new picture"), tree(File(card, "DCIM/sub")))
+        RenameFileJob(direct("DCIM/sub/a.jpg"), "renamed.jpg").runJobOk()
+        RenameFileJob(direct("DCIM/sub"), "Photos").runJobOk()
+        val photos = File(card, "DCIM/Photos")
+        assertEquals(mapOf("renamed.jpg" to "new picture"), tree(photos))
+        clearVault()
+        VaultSession.unlock {}
+        try {
+            MoveToVaultJob(listOf(direct("DCIM/Photos/renamed.jpg"))).runJobOk()
+            RestoreVaultJob(Vault.store.entries()).runJobOk()
+            assertEquals(emptyList<Any>(), Vault.store.entries())
+        } finally {
+            VaultSession.lock()
+            clearVault()
+        }
+        assertEquals(mapOf("renamed.jpg" to "new picture"), tree(photos))
+        val target = dir("target")
+        MoveFileJob(listOf(direct("DCIM/Photos")), target.path()).runJobOk()
+        assertEquals(mapOf("Photos" to "/", "Photos/renamed.jpg" to "new picture"), tree(target))
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+    }
+
+    @Test
+    fun aFolderIsNotCopiedIntoItself() {
+        allow()
+        file("DCIM/sub/a.txt", "a", card)
+        val prompts = ScriptedPrompts().apply { answerErrors(FileJobErrorAction.NEGATIVE) }
+        CopyFileJob(listOf(direct("DCIM")), direct("DCIM/sub")).runJob(prompts)
+        assertEquals(1, prompts.errors.size)
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old", "DCIM/sub" to "/", "DCIM/sub/a.txt" to "a"), tree(card))
+    }
+
+    @Test
+    fun movingRenamingCreatingAndDeletingGoThroughTheSystem() {
+        allow()
+        val target = dir("target")
+        file("DCIM/move.txt", "move", card)
+        MoveFileJob(listOf(direct("DCIM/move.txt")), target.path()).runJobOk()
+        assertEquals(mapOf("move.txt" to "move"), tree(target))
+        MoveFileJob(listOf(File(target, "move.txt").path()), direct("DCIM")).runJobOk()
+        assertEquals(emptyMap<String, String>(), tree(target))
+        RenameFileJob(direct("DCIM/move.txt"), "renamed.txt").runJobOk()
+        CreateFileJob(direct("DCIM/folder"), true).runJobOk()
+        assertEquals(
+            mapOf("DCIM" to "/", "DCIM/old.jpg" to "old", "DCIM/renamed.txt" to "move", "DCIM/folder" to "/"), tree(card)
+        )
+        assertEquals(listOf("move.txt"), deleted)
+        DeleteFileJob(listOf(direct("DCIM/renamed.txt"), direct("DCIM/folder")), true).runJobOk()
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+        assertEquals(listOf("move.txt", "renamed.txt", "folder"), deleted)
+    }
+
+    @Test
+    fun savingATextReplacesItThroughTheSystem() {
+        allow()
+        val note = file("DCIM/note.txt", "before", card)
+        var saved: Boolean? = null
+        WriteFileJob(direct("DCIM/note.txt"), "after".toByteArray(), { saved = it }).runJobOk()
+        idleMainUntil { saved != null }
+        assertEquals(true, saved)
+        assertEquals("after", note.readText())
+        assertFalse("$written", "note.txt" in written)
+    }
+
+    @Test
+    fun theFirstChangeAsksAndGoesOnWithThePermission() {
+        FileJobService.copy(listOf(file("new.txt", "new").path()), direct("DCIM"), context)
+        val activity = Robolectric.buildActivity(VolumeAccessDialogActivity::class.java, question()).setup().get()
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        val continueButton = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+        continueButton.performClick()
+        var request = shadowOf(activity).nextStartedActivityForResult
+        assertEquals(
+            if (Build.VERSION.SDK_INT >= 29) Intent.ACTION_OPEN_DOCUMENT_TREE
+            else "android.os.storage.action.OPEN_EXTERNAL_DIRECTORY",
+            request.intent.action
+        )
+        // Refused, or refused for good: the dialog stays, and the next try is the file picker everywhere.
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_CANCELED, null)
+        assertTrue(dialog.isShowing)
+        continueButton.performClick()
+        request = shadowOf(activity).nextStartedActivityForResult
+        assertEquals(Intent.ACTION_OPEN_DOCUMENT_TREE, request.intent.action)
+        // Only a folder of the card is not enough.
+        val folder = DocumentsContract.buildTreeDocumentUri(AUTHORITY, "$UUID:DCIM")
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().setData(folder))
+        assertTrue(dialog.isShowing)
+        assertEquals(1, FileJobService.runningJobCount)
+        continueButton.performClick()
+        request = shadowOf(activity).nextStartedActivityForResult
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, Intent().setData(TREE))
+        assertTrue(activity.isFinishing)
+        idleMainUntil { FileJobService.runningJobCount == 0 }
+        assertEquals("new", File(card, "DCIM/new.txt").readText())
+        assertTrue(context.contentResolver.persistedUriPermissions.single().run { uri == TREE && isWritePermission })
+        // For good: the next change asks nothing.
+        ShadowToast.reset()
+        CreateFileJob(direct("DCIM/folder"), true).runJobOk()
+        assertTrue(File(card, "DCIM/folder").isDirectory)
+    }
+
+    @Test
+    fun refusingLeavesEverythingAsItWas() {
+        val source = file("new.txt", "new")
+        FileJobService.move(listOf(source.path()), direct("DCIM"), context)
+        Robolectric.buildActivity(VolumeAccessDialogActivity::class.java, question()).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { FileJobService.runningJobCount == 0 }
+        assertEquals("new", source.readText())
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+    }
+
+    /** A film in a folder of the card with everything Ordo remembers about both under the direct path. */
+    private fun rememberedFilm(name: String = "film.mp4"): File {
+        val film = file("DCIM/sub/$name", "film", card)
+        FolderColors.set(listOf(direct("DCIM/sub")), "blue")
+        HiddenFromView.add(listOf(direct("DCIM/sub/$name")))
+        idleMainUntil { FolderColors.get(direct("DCIM/sub")) != null && HiddenFromView.contains(direct("DCIM/sub/$name")) }
+        PlaylistStore.video().write(LIST, listOf(film.path))
+        resumePlaces.edit().clear().putString("${direct("DCIM/sub/$name").toUri()}|4|0", "1:2").commit()
+        return film
+    }
+
+    private val resumePlaces get() = context.getSharedPreferences(VideoResumeStore.PREFERENCES_NAME, Context.MODE_PRIVATE)
+
+    private val editStore by lazy { EditRecipeStore(File(context.noBackupFilesDir, "image-edit-recipes").toPath()) }
+
+    /** The editor cannot write beside a picture on the card, so the edit is in Ordo's own folder. */
+    private fun edited(path: String): File {
+        val picture = file(path, "picture", card)
+        val edit = editStore.privateSidecarFor(picture.toPath()).toFile()
+        edit.parentFile!!.mkdirs()
+        edit.writeText(EDIT)
+        EditRecipeStore.invalidateLookup()
+        return edit
+    }
+
+    private fun assertForgotten(film: File) {
+        assertEquals(emptyList<String>(), PlaylistStore.video().read(LIST))
+        assertEquals(emptyMap<String, Any>(), resumePlaces.all)
+        assertTrue(film.path in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    @Test
+    fun deletingAFolderForgetsEverythingAboutTheFilesInIt() {
+        allow()
+        val film = rememberedFilm()
+        val edit = edited("DCIM/sub/photo.jpg")
+        DeleteFileJob(listOf(direct("DCIM/sub")), true).runJobOk()
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+        assertForgotten(film)
+        assertFalse("the edit of the deleted picture", edit.exists())
+        idleMainUntil { FolderColors.get(direct("DCIM/sub")) == null && !HiddenFromView.contains(direct("DCIM/sub/film.mp4")) }
+    }
+
+    @Test
+    fun renamingAFolderTakesItsColourTheHiddenFilesAndTheEditsAlong() {
+        allow()
+        rememberedFilm()
+        val edit = edited("DCIM/sub/photo.jpg")
+        RenameFileJob(direct("DCIM/sub"), "new").runJobOk()
+        idleMainUntil { FolderColors.get(direct("DCIM/new")) != null && HiddenFromView.contains(direct("DCIM/new/film.mp4")) }
+        assertNull(FolderColors.get(direct("DCIM/sub")))
+        assertFalse(HiddenFromView.contains(direct("DCIM/sub/film.mp4")))
+        assertFalse(edit.exists())
+        assertEquals(EDIT, editStore.filesFor(File(card, "DCIM/new/photo.jpg").toPath()).values.single().toFile().readText())
+        assertTrue("${card.path}/DCIM/new" in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    /** A stick only the system reaches: the direct path names the edits, but nothing may be read through it. */
+    @Test
+    fun aFolderIsRenamedWhereOnlyTheSystemReachesTheFiles() {
+        allow()
+        // Any edit in Ordo's folder makes a folder rename look for those that must follow it.
+        val edit = edited("DCIM/photo.jpg")
+        file("DCIM/sub/a.jpg", "a", card)
+        SyscallLog.before = { call ->
+            if (card.path in call) throw SyscallException(call, OsConstants.EACCES)
+        }
+        RenameFileJob(direct("DCIM/sub"), "new").runJobOk()
+        assertEquals("a", File(card, "DCIM/new/a.jpg").readText())
+        assertFalse(File(card, "DCIM/sub").exists())
+        assertTrue(edit.exists())
+    }
+
+    /** Another job can get the permission while the question of this one is still open. */
+    @Test
+    fun cancelKeepsTheFileAlthoughThePermissionCameFromElsewhere() {
+        val result = CoroutineScope(Dispatchers.IO).async {
+            runCatching { deleteViewerFile(direct("DCIM/old.jpg"), true) }
+        }
+        val intent = question()
+        allow()
+        Robolectric.buildActivity(VolumeAccessDialogActivity::class.java, intent).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { result.isCompleted }
+        assertTrue(runBlocking { result.await() }.exceptionOrNull() is VolumeAccessRequiredException)
+        assertEquals("old", File(card, "DCIM/old.jpg").readText())
+        assertEquals(emptyList<String>(), deleted)
+    }
+
+    @Test
+    fun movingAndRenamingAPictureTakeItsEditAlong() {
+        allow()
+        val edit = edited("DCIM/photo.jpg")
+        RenameFileJob(direct("DCIM/photo.jpg"), "renamed.jpg").runJobOk()
+        assertFalse(edit.exists())
+        val renamed = File(card, "DCIM/renamed.jpg")
+        assertEquals(EDIT, editStore.filesFor(renamed.toPath()).values.single().toFile().readText())
+        val target = File(context.filesDir, "moved").apply { deleteRecursively(); mkdirs() }
+        MoveFileJob(listOf(direct("DCIM/renamed.jpg")), Paths.get(target.path)).runJobOk()
+        assertEquals(EDIT, editStore.filesFor(File(target, "renamed.jpg").toPath()).values.single().toFile().readText())
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+        assertTrue(renamed.path in ShadowMediaScannerConnection.getSavedPaths())
+    }
+
+    @Test
+    fun theVaultTakesAFileFromTheCardWithAllTracesAndGivesItBack() {
+        allow()
+        clearVault()
+        VaultSession.unlock {}
+        try {
+            val film = rememberedFilm()
+            val edit = edited("DCIM/photo.jpg")
+            MoveToVaultJob(listOf(direct("DCIM/sub/film.mp4"), direct("DCIM/photo.jpg"))).runJobOk()
+            assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old", "DCIM/sub" to "/"), tree(card))
+            // Here the folder itself would let Ordo delete; on a card only the system may.
+            assertEquals(listOf("film.mp4", "photo.jpg"), deleted)
+            assertForgotten(film)
+            assertFalse("the edit of the hidden picture", edit.exists())
+            RestoreVaultJob(Vault.store.entries()).runJobOk()
+            assertEquals(emptyList<Any>(), Vault.store.entries())
+            assertEquals("film", film.readText())
+            assertEquals("picture", File(card, "DCIM/photo.jpg").readText())
+            assertEquals(listOf(film.path), PlaylistStore.video().read(LIST))
+            assertEquals(
+                EDIT, editStore.filesFor(File(card, "DCIM/photo.jpg").toPath()).values.single().toFile().readText()
+            )
+        } finally {
+            VaultSession.lock()
+            clearVault()
+        }
+    }
+
+    @Test
+    fun aRefusedPermissionLeavesTheFileOutOfTheVault() {
+        clearVault()
+        FileJobService.moveToVault(listOf(direct("DCIM/old.jpg")), context)
+        Robolectric.buildActivity(VolumeAccessDialogActivity::class.java, question()).setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
+        idleMainUntil { FileJobService.runningJobCount == 0 }
+        assertEquals("old", File(card, "DCIM/old.jpg").readText())
+        assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    @Test
+    fun theSideMenuShowsTheCardOnce() {
+        fun cards() = navigationItems.count { it?.getTitle(context) == context.getString(R.string.storage_volume_sd) }
+        assertEquals(1, cards())
+        val storages = Settings.STORAGES.value!!
+        Settings.STORAGES.putValue(storages + DocumentTree(null, null, me.zhanghai.android.files.file.DocumentTreeUri(TREE)))
+        try {
+            assertEquals(1, cards())
+        } finally {
+            Settings.STORAGES.putValue(storages)
+        }
+    }
+
+    companion object {
+        private const val AUTHORITY = "com.android.externalstorage.documents"
+        private const val LIST = "sd-card-test.m3u8"
+        private const val EDIT = "{\"version\":1,\"operations\":[]}"
+        private const val UUID = "1234-5678"
+        private const val ROOT_ID = "$UUID:"
+        private val TREE: Uri = DocumentsContract.buildTreeDocumentUri(AUTHORITY, ROOT_ID)
+    }
+}

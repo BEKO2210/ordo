@@ -19,6 +19,7 @@ import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.app.mainExecutor
@@ -282,13 +283,22 @@ internal object ImageFileUnits {
             }.mapKeys { EditRecipeStore.SUFFIX + it.key }.mapValues { path.fileSystem.getPath(it.value.toString()) }
         }
         val siblings = siblings(path)
-        return endings.mapNotNull { ending ->
+        return (if (includeShadowed) emptyMap() else volumeRecipes(path)) + endings.mapNotNull { ending ->
             val name = path.fileName.toString() + ending
             if (siblings != null && name !in siblings && job.get()?.selected?.contains(path.resolveSibling(name)) != true) {
                 return@mapNotNull null
             }
             recipeBeside(path, ending)?.let { ending to it }
         }.toMap()
+    }
+
+    /** The edits of a picture on an SD card that is changed through the system: in Ordo's folder, by the direct path. */
+    private fun volumeRecipes(path: Path): Map<String, Path> {
+        val directPath = VolumeAccess.directPath(path)
+        if (directPath === path || appOrNull() == null) return emptyMap()
+        val picture = directPath.toFile().toPath()
+        return store.privateFilesFor(picture, picture).mapKeys { EditRecipeStore.SUFFIX + it.key }
+            .mapValues { Paths.get(it.value.toString()) }
     }
 
     fun companionOf(path: Path): Path? {
@@ -469,6 +479,14 @@ internal object ImageFileUnits {
             }
             val local = if (move && source.isLinuxPath && target.isLinuxPath) attributes(source) else null
             if (local?.isDirectory == true) return@withoutRecipes moveFolder(source, target, action)
+            if (move) {
+                val directSource = VolumeAccess.directPath(source)
+                val directTarget = VolumeAccess.directPath(target)
+                // Both on SD cards: the edits in Ordo's folder follow the direct path of a folder renamed by the system.
+                if (directSource !== source && directTarget !== target && attributes(source).isDirectory) {
+                    return@withoutRecipes moveFolder(source, target, action, directSource, directTarget)
+                }
+            }
             val image = isPicture(pictureName(source))
             val targetImage = isPicture(pictureName(target))
             if (!image && !targetImage) return@withoutRecipes action()
@@ -837,10 +855,12 @@ internal object ImageFileUnits {
         return true
     }
 
-    private fun moveFolder(source: Path, target: Path, action: () -> Unit) {
+    /** The files are read through [source] and [target]; the edits in Ordo's folder are found by the direct paths. */
+    private fun moveFolder(source: Path, target: Path, action: () -> Unit,
+                           directSource: Path = source, directTarget: Path = target) {
         fun checkFolders() {
-            requireFolderAvailable(source.toFile())
-            requireFolderAvailable(target.toFile())
+            requireFolderAvailable(directSource.toFile())
+            requireFolderAvailable(directTarget.toFile())
         }
         if (appOrNull() == null) return withCheckedNames { checkFolders(); action() }
         val recipes = store
@@ -852,12 +872,13 @@ internal object ImageFileUnits {
             orphans.clear()
             if (exists(target) || !sameDevice(source, target)) return
             // Include the future name: a stranded edit there must be set aside before the rename.
-            if (!recipes.mayHavePrivateFiles(source.toFile().toPath(), target.toFile().toPath())) return
+            if (!recipes.mayHavePrivateFiles(directSource.toFile().toPath(), directTarget.toFile().toPath())) return
             Files.walkFileTree(source, object : java8.nio.file.SimpleFileVisitor<Path>() {
                 override fun visitFile(file: Path, attributes: BasicFileAttributes): java8.nio.file.FileVisitResult {
                     if (attributes.isRegularFile && isPicture(file)) {
-                        val future = target.resolveForeign(source.relativize(file)).toFile().toPath()
-                        val original = file.toFile().toPath()
+                        val relative = source.relativize(file)
+                        val future = directTarget.resolveForeign(relative).toFile().toPath()
+                        val original = directSource.resolveForeign(relative).toFile().toPath()
                         try {
                             recipes.privateFilesFor(future, original).values.mapTo(orphans) { Paths.get(it.toString()) }
                             for ((ending, recipe) in recipes.privateFilesFor(original, original)) {
@@ -866,6 +887,8 @@ internal object ImageFileUnits {
                             }
                         } catch (_: java.nio.file.NoSuchFileException) {
                             // A child disappeared during the walk.
+                        } catch (_: java.nio.file.AccessDeniedException) {
+                            // Ordo cannot name an edit for a place it cannot look into: this one stays where it is.
                         }
                     }
                     return java8.nio.file.FileVisitResult.CONTINUE
@@ -907,7 +930,7 @@ internal object ImageFileUnits {
                 for ((file, snapshot) in originals) snapshot.check(file)
                 for ((to, snapshot) in staged.values) snapshot.check(to)
                 action()
-                if (staged.isNotEmpty()) finishRename(source, target, staged.keys)
+                if (staged.isNotEmpty()) finishRename(directSource, directTarget, staged.keys)
             }
         } catch (e: IOException) {
             if (exists(source)) for ((to, snapshot) in staged.values) {
@@ -926,8 +949,10 @@ internal object ImageFileUnits {
             if (hasRawName(path) || !isPicture(pictureName(path))) return action()
             locked(path.isLinuxPath) {
                 requireAvailable(path)
-                val edits = try { FreshFileAttributes.read { recipes(path, true) } }
-                catch (e: IOException) {
+                val edits = try {
+                    FreshFileAttributes.read { recipes(path, true) } +
+                        volumeRecipes(path).mapKeys { "${it.key}.shadowed" }
+                } catch (e: IOException) {
                     if (e is FileInUseException) throw e
                     report(path, e)
                     emptyMap()

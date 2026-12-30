@@ -226,6 +226,65 @@ class CommandNetPlanTest {
         )) assertEquals(text, target, (read(text, target) as? NetOutcome.Plan)?.plan?.destination)
     }
 
+    /**
+     * A target typed as a path is where the files go, whatever the model makes of it: "music/flac" shortened to "Music"
+     * would put the right files into a folder nobody named.
+     */
+    @Test
+    fun aTargetTypedAsAPathIsKeptOrAskedFor() {
+        val tree = listOf("Archiv", "Archiv/Rechnungen", "Documents", "Documents/Bank", "Documents/Rechnungen", "Download",
+            "Music", "Music/Nova Kern", "Pictures")
+        fun read(text: String, source: String, target: String, action: String = "copy") = CommandNetPlan.guarded(text,
+            """{"action":"$action","source":"$source","destination":"$target","name_contains":"","content_contains":"","group_by":""}""",
+            tree, now) { 3 }
+        for ((text, model, expected) in listOf(
+            Triple("die flac tracks von nova kern nach music/flac kopieren", "Music", "Music/flac"),
+            Triple("die flac tracks von nova kern nach music/flac kopieren", "music/flac", "Music/flac"),
+            Triple("copy the flac tracks of nova kern to Musik/flac", "Musik/flac", "Music/flac"),
+            Triple("die flac tracks von nova kern nach dokumente/bank kopieren", "Documents", "Documents/Bank"),
+            Triple("copy the flac tracks of nova kern into bank/2026", "Bank", "Documents/Bank/2026"),
+            Triple("copy the flac tracks of nova kern to /sdcard/Backup/Nova, please", "Backup", "Backup/Nova"),
+            Triple("kopiere die flac tracks von nova kern nach Dokumente/Lieder 2026", "Dokumente/Lieder 2026", "Documents/Lieder 2026"),
+            Triple("kopiere die flac tracks von nova kern nach \"Musik/Meine Besten\"", "Musik", "Music/Meine Besten")
+        )) assertEquals(text, expected, (read(text, "Nova Kern", model) as? NetOutcome.Plan)?.plan?.destination)
+        for ((text, model) in listOf(
+            // the model dropped a word of the name: which part is the folder's name is the user's to say
+            "kopiere die flac tracks von nova kern nach Dokumente/Lieder Sommer" to "Dokumente",
+            // two folders of that name, a slip in the folder above, and two targets
+            "kopiere die flac tracks von nova kern nach rechnungen/2026" to "Archiv/Rechnungen",
+            "kopiere die flac tracks von nova kern nach Documentt/2026" to "Documents",
+            "copy the flac tracks of nova kern to Music/A and to Music/B" to "Music/A"
+        )) assertTrue(text, read(text, "Nova Kern", model) is NetOutcome.Ask)
+        // a path that is the source, or no path at all, changes nothing
+        assertEquals("Documents", (read("move the pdfs from Archiv/Rechnungen to Documents", "Archiv/Rechnungen", "Documents", "move")
+            as? NetOutcome.Plan)?.plan?.destination)
+    }
+
+    /** Who asks for a new folder never gets the files put into one that is there, or a new one somewhere else. */
+    @Test
+    fun aNewFolderThatLostItsNameOrPlaceIsAskedFor() {
+        val tree = listOf("Documents", "Documents/Gehalt", "Documents/Steuer 2025", "Download", "Music")
+        fun read(text: String, target: String, source: String = "Download") = CommandNetPlan.guarded(text,
+            """{"action":"copy","source":"$source","destination":"$target","name_contains":"","content_contains":"","group_by":""}""",
+            tree, now) { 3 }
+        val under = "kopier die pdfs aus downloads in einen neuen ordner unter documents, nenn ihn Scans"
+        for ((text, target) in listOf(
+            under to "Documents", under to "Scans",
+            "copy the pdfs from downloads into a new folder inside Documents and call it Scans" to "Documents",
+            "copy the pdfs from downloads into a new subfolder of Documents" to "Documents",
+            "kopier die pdfs aus downloads in nen Unterordner 2026 im Gehalt Ordner" to "Documents/Gehalt"
+        )) assertTrue("$text -> $target", read(text, target) !is NetOutcome.Plan || (read(text, target) as NetOutcome.Plan).plan.action == "show")
+        for ((text, target) in listOf(
+            "copy the pdfs from Download to a new folder Scans" to "Scans",
+            "copy the pdfs from Download into a new folder Documents/Scans" to "Documents/Scans",
+            "copy the pdfs from Download into a new Music/Downloaded folder" to "Music/Downloaded",
+            // it is there by now, and it is the one the user named
+            "kopiere die PDFs aus Download in den neuen Ordner Steuer 2025" to "Documents/Steuer 2025"
+        )) assertEquals(text, target, (read(text, target) as? NetOutcome.Plan)?.plan?.destination)
+        // the source is the new one: nothing to make
+        assertEquals("Documents", (read("copy the pdfs from the new folder Music to Documents", "Documents", "Music") as? NetOutcome.Plan)?.plan?.destination)
+    }
+
     /** A slip in a folder's name, or the folder said with the one it lies in, is put right when the net is stuck (#522). */
     @Test
     fun aMisspeltFolderIsFound() {
