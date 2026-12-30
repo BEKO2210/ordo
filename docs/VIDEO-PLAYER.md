@@ -76,6 +76,8 @@ Knopf nicht.
   Dieses Video wiederholen (`repeat_one`) → Automatisch weiter (`playlist_play`, spielt den Ordner durch) → von vorn.
   Für alle Videos gemerkt (SharedPreferences `video_settings`), Zustand für TalkBack, kurzer Hinweis mit dem Namen. Beim
   Wiederholen eines Videos wird seine Stelle nie als „fertig“ gelöscht, auch wenn es am Ende vorbeiläuft.
+  Bei einer Wiedergabeliste und bei mehreren ausgewählten Videos (#633) schaltet die Taste Wiederholen aus → Alle
+  wiederholen → Dieses Video wiederholen; die Videos laufen dann nacheinander durch, ohne die Einstellung zu ändern.
 - **Formate, die das Gerät nicht kann:** Kann ein Decoder nicht starten, meldet Media3 oft nur „Unexpected runtime
   error“ (W90, Unisoc, Android 16, HEVC 10-Bit, 19.11.2026). Darum liest die Meldung die Ursachenkette
   (`DecoderInitializationException`, `MediaCodecDecoderException`, `MediaCodec.CodecException`) und die Videospur

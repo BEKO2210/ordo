@@ -76,6 +76,8 @@ ExoPlayer 接管（`setAudioAttributes(…, true)`，內容類型為電影），
   重複播放此影片（`repeat_one`）→ 自動播放下一個（`playlist_play`，把資料夾播完）→ 回到開頭。
   對所有影片記住（SharedPreferences `video_settings`），TalkBack 有狀態，並以名稱短暫提示。
   重複播放一部影片時，即使它播到結尾，播放位置也絕不會被當成「看完」而清掉。
+  對播放清單和多部選取的影片（#633），按鈕依序是：重複播放已關閉 → 全部重複播放 → 重複播放此影片；
+  影片會一部接一部播完，設定維持不變。
 - **裝置播不了的格式：** 解碼器無法啟動時，Media3 常常只報 “Unexpected runtime
   error”（W90、Unisoc、Android 16、HEVC 10-Bit，19.11.2026）。因此訊息會讀原因鏈
   （`DecoderInitializationException`、`MediaCodecDecoderException`、`MediaCodec.CodecException`）和視訊軌

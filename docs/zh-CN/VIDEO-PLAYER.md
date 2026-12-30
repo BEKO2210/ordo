@@ -30,6 +30,7 @@
 - **片尾**（机主意愿，19.11.2026）：默认不自动继续。画面停在最后一帧（`pauseAtEndOfMediaItems`），中间为“再看一遍”，若有则为“下一个视频”；中间按钮让位。控制栏上的前进/后退仍可手动使用。
 - **重复播放按钮**（`VideoRepeatMode`，在 `VideoFormatsTest` 中测试）：片尾停止（`repeat`，变暗）→ 重复播放此视频（`repeat_one`）→ 自动播放下一个（`playlist_play`，播完整个文件夹）→ 循环。
   对所有视频记住（SharedPreferences `video_settings`），TalkBack 有状态，短暂提示名称。重复单个视频时，即使播过片尾，其进度也不会被当作“看完”而清除。
+  对播放列表和多个所选视频（#633），按钮依次为：重复播放已关闭 → 全部循环 → 重复播放此视频；视频会依次播完，设置保持不变。
 - **设备不支持的格式：** 解码器无法启动时，Media3 往往只报 “Unexpected runtime error”（W90、Unisoc、Android 16、HEVC 10-Bit，19.11.2026）。因此提示会读原因链（`DecoderInitializationException`、`MediaCodecDecoderException`、`MediaCodec.CodecException`）和视频轨（MIME 类型、RFC-6381 codecs、位深），并准确说明“此设备无法播放该视频格式（HEVC 10-Bit）。”，附带“用其他应用打开”。
 - **无解码器的音轨**（W90 上 AC3 无声）：`onTracksChanged` 发现已选或唯一的音轨设备无法解码时，顶部会平静显示 6 s：“此设备不支持 Dolby Digital (AC3) 音轨。”（AC3、E-AC3、DTS、TrueHD、AC-4 带名称）。若有其他可播放音轨，会选中并在提示中说明。视频继续播放。自 FFmpeg 音频（下文）起，Ordo 自行解码 AC3、E-AC3、DTS、TrueHD；提示仍用于 AC-4 以及设备和 FFmpeg 都无法处理的内容。
 - **滑动手势**（阶段 4 提前，`VideoGestures`，在 `VideoGesturesTest` 中测试）：滑动须在 2× touch slop 之后才开始，且须沿明确轴向（|dy| > 2·|dx| 或反之）。左侧竖滑：仅本窗口亮度（`screenBrightness`，无需权限，至少 1 %，`onStop` 恢复系统值）；右侧竖滑：媒体音量 `setStreamVolume`，不显示系统滑块（固定音量时不可用）；高度 60 % 对应 0–100 %，0 与 100 % 有触感。横滑：预览“12:40 · +0:30”，全宽 = 2:30（mpv-android），不超过片长，松手才跳转；靠近开头向后滑会取消。静止 400 ms：松手前 2×，然后恢复先前速度。每个数值显示在提示胶囊中。与双击一样，不在系统手势区或顶部 5% 条带开始；锁定或 TalkBack 时不可用。尚不能单独关闭（计划 P4 目标 9）。

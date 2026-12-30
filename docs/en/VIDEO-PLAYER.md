@@ -75,6 +75,8 @@ such button.
   Repeat this video (`repeat_one`) → Play next automatically (`playlist_play`, plays through the folder) → from the start.
   Remembered for all videos (SharedPreferences `video_settings`), state for TalkBack, short hint with the name. When
   repeating one video, its position is never cleared as “finished”, even if it plays past the end.
+  For a playlist and for several selected videos (#633) the button goes Repeat off → Repeat all → Repeat this video;
+  the videos then play one after the other, and the setting stays as it is.
 - **Formats the device cannot handle:** If a decoder cannot start, Media3 often reports only “Unexpected runtime
   error” (W90, Unisoc, Android 16, HEVC 10-bit, 19.11.2026). So the message reads the cause chain
   (`DecoderInitializationException`, `MediaCodecDecoderException`, `MediaCodec.CodecException`) and the video track
