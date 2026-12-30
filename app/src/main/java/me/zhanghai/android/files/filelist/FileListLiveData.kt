@@ -11,6 +11,7 @@ import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItems
 import me.zhanghai.android.files.file.showsSameAs
 import me.zhanghai.android.files.filejob.PendingDeletes
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.filejob.withoutPendingDeletes
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.util.CloseableLiveData
@@ -77,6 +78,7 @@ class FileListLiveData(private val path: Path) : CloseableLiveData<Stateful<List
             value = Loading(loaded?.value)
         }
         future = (AsyncTask.THREAD_POOL_EXECUTOR as ExecutorService).submit<Unit> {
+            HiddenFromView.awaitLoadedOnWorkerThread()
             val value = try {
                 val paths = path.newDirectoryStream().use { directoryStream ->
                     // A failure while reading the folder is not caught here: half a folder must not pass as all of it.

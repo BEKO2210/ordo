@@ -812,7 +812,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         val format = NumberFormat.getInstance().apply { maximumFractionDigits = 2 }
         val buttons = listOf(
             binding.speedOption0, binding.speedOption1, binding.speedOption2,
-            binding.speedOption3, binding.speedOption4
+            binding.speedOption3, binding.speedOption4, binding.speedOption5,
+            binding.speedOption6, binding.speedOption7
         )
         buttons.forEachIndexed { index, button ->
             button.text = "${format.format(KlangMath.SPEED_OPTIONS[index])}×"
@@ -821,15 +822,18 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         val label = getString(R.string.audio_sound_speed)
         bindValueStepper(
             binding.speedStepper, label,
-            { update { copy(speed = roundSpeed((speed - 0.05f).coerceAtLeast(0.5f))) } },
-            { update { copy(speed = roundSpeed((speed + 0.05f).coerceAtMost(2f))) } }
+            { update { copy(speed = roundSpeed((speed - 0.05f).coerceAtLeast(AudioSettings.MIN_SPEED))) } },
+            { update { copy(speed = roundSpeed((speed + 0.05f).coerceAtMost(AudioSettings.MAX_SPEED))) } }
         )
         binding.speedPicture.kind = Kind.SPEED
         renderers += {
             val value = getString(R.string.audio_sound_speed_value, settings.speed)
             showStepperValue(binding.speedStepper, label, value)
             binding.speedPicture.tempo = settings.speed
-            binding.speedPicture.setState(true, (settings.speed - 0.5f) / 1.5f)
+            binding.speedPicture.setState(
+                true,
+                (settings.speed - AudioSettings.MIN_SPEED) / (AudioSettings.MAX_SPEED - AudioSettings.MIN_SPEED)
+            )
             binding.speedPicture.contentDescription = describe(R.string.audio_sound_speed, value)
             // Two rows form one choice: the checked chip comes from the setting, never from a row.
             val selected = KlangMath.speedOptionIndex(settings.speed)
@@ -945,7 +949,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     override fun updateHeadphoneSettings(transform: AudioSettings.() -> AudioSettings) = update(transform)
 
     private fun update(transform: AudioSettings.() -> AudioSettings) {
-        settings = settings.transform().sanitized()
+        settings = AudioSettingsStore.read().transform().sanitized()
         AudioSettingsStore.write(settings)
         (activity as? AudioPlayerActivity)?.applySoundSettings(::refreshStatus)
         render()
@@ -1065,6 +1069,14 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
 
     internal fun refreshStatus() {
         if (_binding != null) (activity as? AudioPlayerActivity)?.querySoundStatus(::showStatus)
+    }
+
+    internal fun refreshSettings() {
+        if (_binding == null) return
+        val stored = AudioSettingsStore.read()
+        if (stored == settings) return
+        settings = stored
+        render()
     }
 
     private fun setEnabledRecursively(view: View, enabled: Boolean) {

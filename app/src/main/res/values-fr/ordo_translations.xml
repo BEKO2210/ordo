@@ -1133,6 +1133,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s sur %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">La vitesse est désactivée en lecture bit-perfect</string>
     <string name="audio_player_external_refused">Ordo ne lit que les fichiers audio partagés par d’autres applications.</string>
     <string name="audio_player_error">Impossible de lire ce titre.</string>
     <string name="audio_player_connection_error">Impossible d’ouvrir le lecteur.</string>
@@ -1996,6 +1997,14 @@
         <item quantity="other">%1$,d éléments masqués</item>
     </plurals>
     <string name="file_list_empty_hidden_only">Uniquement des éléments masqués</string>
+    <string name="file_list_action_hide_from_view">Masquer dans la liste</string>
+    <string name="file_list_action_unhide_from_view">Afficher à nouveau dans la liste</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d élément masqué dans la liste</item>
+        <item quantity="many">%1$,d éléments masqués dans la liste</item>
+        <item quantity="other">%1$,d éléments masqués dans la liste</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">La liste des masquages est pleine (5 000 entrées). Rien n’a été masqué.</string>
     <string name="music_tag_discard">Ignorer les modifications non enregistrées des informations du morceau ?</string>
     <string name="music_tag_changed">Un morceau a changé. Copiez vos modifications, puis rouvrez le morceau et réessayez.</string>
     <string name="backup_failed_target_gone">Le fichier de sauvegarde est introuvable, vide ou modifié. Vérifiez la destination et réessayez.</string>

@@ -19,6 +19,12 @@ at run time) and every authority equal to or starting with `<package>.`, every o
 relative or dot-segment paths, failed canonicalisation, and paths outside shared storage. URIs with
 unencoded spaces or brackets in the path are quoted first; the authority is never loosened.
 
+When saving an opened text, Ordo reserves the target name before comparing the loaded timestamp,
+size and content digest where available. This also catches a save completed by another editor
+window. Ordo releases the name before asking to replace a changed file. After confirmation it
+reserves the name again and checks the version that prompted the question. A provider or another
+app can still change the file between the last check and the write.
+
 For an accepted filesystem path, reads open the file once and validate the `/proc/self/fd` target of
 that descriptor, then read at most 1 MiB + 1 byte from it. A save opens the parent directory with
 `O_RDONLY|O_DIRECTORY|O_NOFOLLOW` and validates its `/proc/self/fd` target. It then creates a
