@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2026-12-30**.
 
 ## Aktuelle Version
 
-[v1\.4\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) – Ordo 1\.4\.0 (2026-12-29)
+[v1\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.6.0) – Ordo 1\.6\.0 (2026-12-30)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.6.0) (2026-12-30) – Ordo 1\.6\.0: \*\*On Google Play for everyone since December 30, 2026\.\*\* This release also brings everything from 1\.5\.0 and 1\.5\.1\.
 - [v1\.4\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) (2026-12-29) – Ordo 1\.4\.0: Ordo 1\.4\.0:
 - [v1\.3\.10](https://github.com/BEKO2210/ordo/releases/tag/v1.3.10) (2026-12-28) – Ordo 1\.3\.10: Ordo 1\.3\.10:
 - [v1\.3\.9](https://github.com/BEKO2210/ordo/releases/tag/v1.3.9) (2026-12-28) – Ordo 1\.3\.9: Ordo 1\.3\.9:
@@ -286,24 +287,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.4\.0
+## Änderungen seit v1\.6\.0
 
-- [\#639 Ordo Text: a new look, code view and colours](https://github.com/BEKO2210/ordo/pull/639)
-- [\#643 Toolbars: one centre line, everywhere](https://github.com/BEKO2210/ordo/pull/643)
-- [\#640 PDF viewer: copy, search, full screen, contents, links, passwords](https://github.com/BEKO2210/ordo/pull/640)
-- [\#638 SD cards and servers: files survive a crash or a pulled card](https://github.com/BEKO2210/ordo/pull/638)
-- [\#636 Ordo 1\.5\.2](https://github.com/BEKO2210/ordo/pull/636)
-- [\#637 Website: from which version 8 GB are enough](https://github.com/BEKO2210/ordo/pull/637)
-- [\#635 Website: the portrait edit plays by itself](https://github.com/BEKO2210/ordo/pull/635)
-- [\#634 Links: a quick second tap opens the target once](https://github.com/BEKO2210/ordo/pull/634)
-- [\#627 Ordo 1\.5\.1](https://github.com/BEKO2210/ordo/pull/627)
-- [\#628 CI: the Play upload runs the unit tests in parallel, next to the build](https://github.com/BEKO2210/ordo/pull/628)
-- [\#626 Ordo 1\.5\.0](https://github.com/BEKO2210/ordo/pull/626)
-- [\#624 Ordo 1\.4\.2](https://github.com/BEKO2210/ordo/pull/624)
-- [\#625 CI: device tests from e2e/ on GitHub's emulators, started by hand](https://github.com/BEKO2210/ordo/pull/625)
-- [\#623 CI: run the unit tests in parallel, and check a branch without a pull request](https://github.com/BEKO2210/ordo/pull/623)
-- [\#622 Ordo 1\.4\.1: hide files, a speed button for music, safer saving](https://github.com/BEKO2210/ordo/pull/622)
-- [\#614 Website and README: Ordo 1\.4\.0 is out](https://github.com/BEKO2210/ordo/pull/614)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
