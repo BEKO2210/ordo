@@ -146,6 +146,13 @@ class PdfGuardTest {
         assertTrue(opened)
     }
 
+    @Test fun measuringTheNextPageKeepsTheBudgetOfTheDrawnOne() {
+        val asked = mutableListOf<Int>()
+        val worker = PdfWorker(AndroidPdfEngine()) { asked += it; PdfLimits(PdfMemory(80, 30), it) }
+        listOf(0, 1000, 0, 400).forEach { worker.run(it, null) { 1 } }
+        assertEquals(listOf(0, 1000, 1000, 1000), asked)
+    }
+
     @Test fun pixelCountCannotWrapOrExceedSixteenMillion() {
         assertEquals(64_000_000, pixelBytes(4000, 4000))
         assertThrows(IllegalArgumentException::class.java) { pixelBytes(-1, -1) }

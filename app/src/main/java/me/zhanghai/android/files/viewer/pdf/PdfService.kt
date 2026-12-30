@@ -60,8 +60,13 @@ internal class AndroidPdfEngine : PdfEngine {
 }
 
 internal class PdfWorker(val engine: PdfEngine, private val guard: (Int) -> PdfLimits?) {
+    private var budget = 0
+
     fun run(bytes: Int, file: ParcelFileDescriptor?, action: (PdfLimits) -> Int): Int {
-        val limits = guard(bytes)
+        // What a drawn page took is not all given back: measuring the next one with the small budget stopped the
+        // process on every second page.
+        budget = maxOf(budget, bytes)
+        val limits = guard(budget)
         if (limits == null) {
             file?.close()
             return PDF_UNAVAILABLE
