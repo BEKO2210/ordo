@@ -56,6 +56,7 @@ import me.zhanghai.android.files.navigation.navigationItems
 import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.provider.common.newDirectoryStream
 import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
+import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.document.DocumentMoveTest
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -155,7 +156,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         provider.root = storage
         provider.afterOpenWrite = { written += it.name }
         // A folder steps aside before it goes, see DocumentFileSystemProvider.deleteDirectory().
-        provider.onDelete = { deleted += if (it.name.endsWith(".ORD") && it.isDirectory) renamed.lastOrNull() ?: it.name else it.name }
+        provider.onDelete = { deleted += if ((it.name.endsWith(".ORD") || ".ordo-bak-" in it.name) && it.isDirectory) renamed.lastOrNull() ?: it.name else it.name }
         provider.afterRename = { renamed += it.name }
         file("DCIM/old.jpg", "old", card)
         assertTrue(card.setWritable(false))
@@ -803,18 +804,21 @@ class SdCardFileJobTest : FileJobTestBase() {
             else java.nio.file.Files.copy(it.toPath(), target.toPath(), java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
         }
 
+        fun delete() = copies.forEach { it.deleteRecursively() }
+
         fun putBack() = roots.zip(copies).forEach { (root, copy) ->
             root.walkTopDown().forEach { it.setWritable(true) }
             root.listFiles()!!.forEach { it.deleteRecursively() }
             copy(copy, root)
-            copy.deleteRecursively()
         }
     }
 
     /**
      * Runs [run] and puts the disk back as it was before and after every single change the system made for it: the process
      * may end at each. After the next start every one of [contents] must be there, whole, and nothing may have a name
-     * that is not in [names] (or one of them with " (2)"). [check] says what else is wrong then.
+     * that is not in [names] (or one of them with " (2)"). [check] says what else is wrong then. Then the same again, and
+     * by chance, before the next start another app puts a file or a folder at one of those names, or somebody edits a
+     * file, or the card is out: nothing may be missing then either, and what is not Ordo's stays as it is.
      */
     private fun killAtEveryChange(
         names: Set<String>, contents: Set<String>, check: (Map<String, String>) -> String? = { null }, run: () -> Unit
@@ -828,18 +832,54 @@ class SdCardFileJobTest : FileJobTestBase() {
         provider.onChange = {}
         snapshots += "end" to Snapshot(roots)
         assertTrue("Only ${snapshots.size} moments", snapshots.size > 2)
-        val all = names + names.map {
-            val dot = it.lastIndexOf('.').takeIf { dot -> dot > it.lastIndexOf('/') } ?: it.length
-            it.substring(0, dot) + " (2)" + it.substring(dot)
+        val number = Regex(""" \([23]\)(?=(\.[^./]*)?(/|$))""")
+        fun numbered(name: String): String {
+            val dot = name.lastIndexOf('.').takeIf { it > name.lastIndexOf('/') } ?: name.length
+            return name.substring(0, dot) + " (2)" + name.substring(dot)
         }
         val problems = mutableListOf<String>()
-        for ((moment, snapshot) in snapshots) {
-            snapshot.putBack()
-            recoverAsANewProcess()
-            val files = tree(card)
-            (contents - files.values.toSet()).mapTo(problems) { "$moment: \"$it\" is gone from $files" }
-            (files.keys - all).mapTo(problems) { "$moment: nobody knows $it" }
-            check(files)?.let { problems += "$moment: $it in $files" }
+        for ((at, snapshot) in snapshots) {
+            for (seed in 0..6) {
+                snapshot.putBack()
+                val random = java.util.Random(at.hashCode() * 31L + seed)
+                var moment = "$at/$seed"
+                var strange = emptyMap<String, String>()
+                var isEdited = false
+                if (seed > 0) when (random.nextInt(4)) {
+                    0, 1 -> {
+                        val name = (names + names.map(::numbered)).sorted()
+                            .filter { !File(card, it).exists() && File(card, it).parentFile!!.isDirectory }
+                            .let { if (it.isEmpty()) null else it[random.nextInt(it.size)] }
+                        val before = tree(card)
+                        if (name != null && random.nextBoolean()) File(card, name).writeText("strange")
+                        else if (name != null) file("$name/strange.txt", "strange", card)
+                        strange = tree(card) - before.keys
+                        moment += " with ${strange.keys}"
+                    }
+                    2 -> {
+                        val files = card.walk().filter { it.isFile && ".ordo-part" !in it.name }.sorted().toList()
+                        files[random.nextInt(files.size)].apply {
+                            appendText(" edited")
+                            moment += " edited $name"
+                        }
+                        isEdited = true
+                    }
+                    3 -> {
+                        provider.isOut = true
+                        recoverAsANewProcess()
+                        provider.isOut = false
+                        moment += " without the card"
+                    }
+                }
+                recoverAsANewProcess()
+                val all = tree(card)
+                (strange - all.filter { strange[it.key] == it.value }.keys).mapTo(problems) { "$moment: $it was touched: $all" }
+                val files = (all - strange.keys).mapValues { it.value.removeSuffix(" edited") }
+                (contents - files.values.toSet()).mapTo(problems) { "$moment: \"$it\" is gone from $all" }
+                files.keys.filter { it.replace(number, "") !in names }.mapTo(problems) { "$moment: nobody knows $it" }
+                if (strange.isEmpty()) check(files)?.let { problems += "$moment: $it in $all" }
+            }
+            snapshot.delete()
         }
         assertEquals(problems.take(10).joinToString("\n"), 0, problems.size)
     }
@@ -953,6 +993,54 @@ class SdCardFileJobTest : FileJobTestBase() {
                 ".OrdoTrash/info", files, info),
             setOf("the new content", "the old content", "back")
         ) { RestoreTrashJob(listOf(entry)).runJobOk() }
+    }
+
+    /** The user agreed to replace the file that was there, not the one that came while Ordo looked at the types. */
+    @Test
+    fun aFileThatComesBeforeTheCopyIsNotReplaced() {
+        prepareForKills()
+        val target = File(card, "DCIM/b/x.txt")
+        var isSeen = false
+        provider.beforeDocumentQuery = {
+            if (it == target) isSeen = true
+            else if (isSeen && it == File(card, "DCIM/a/x.txt")) {
+                provider.beforeDocumentQuery = {}
+                target.writeText("somebody else's, much longer")
+            }
+        }
+        assertThrows(java.io.IOException::class.java) {
+            VolumeAccess.systemPath(direct("DCIM/a/x.txt"))!!.copyTo(
+                VolumeAccess.systemPath(direct("DCIM/b/x.txt"))!!, java8.nio.file.StandardCopyOption.REPLACE_EXISTING
+            )
+        }
+        assertEquals("somebody else's, much longer", target.readText())
+        assertEquals(setOf("x.txt"), target.parentFile!!.list()!!.toSet())
+    }
+
+    /** No name for the part file, no file: neither half of one nor a part file of a part file of a part file. */
+    @Test
+    fun aCopyEndsWhenTheSystemRefusesEveryRename() {
+        prepareForKills()
+        provider.canRename = false
+        val before = tree(card)
+        for (name in listOf("x.txt", "new.txt")) {
+            assertThrows(java.io.IOException::class.java) {
+                VolumeAccess.systemPath(direct("DCIM/a/x.txt"))!!.copyTo(
+                    VolumeAccess.systemPath(direct("DCIM/b/$name"))!!, java8.nio.file.StandardCopyOption.REPLACE_EXISTING
+                )
+            }
+            assertEquals(before, tree(card))
+        }
+    }
+
+    @Test
+    fun aFileWithTheNameOfAPartFileIsNotWrittenUnderItEither() {
+        prepareForKills()
+        val name = ".x.ordo-part-12"
+        file("DCIM/a/$name", "a user's own", card)
+        VolumeAccess.systemPath(direct("DCIM/a/$name"))!!.copyTo(VolumeAccess.systemPath(direct("DCIM/b/$name"))!!)
+        assertEquals("a user's own", File(card, "DCIM/b/$name").readText())
+        assertFalse("$written", name in written)
     }
 
     /** On a card "x.txt" and "X.TXT" are one file; the system would make the second one "X (1).TXT". */

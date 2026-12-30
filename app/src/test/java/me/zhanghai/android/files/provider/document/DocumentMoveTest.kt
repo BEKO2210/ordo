@@ -359,7 +359,7 @@ class DocumentMoveTest {
         assertEquals("one", File(root, "empty (2)/one.jpg").readText())
     }
 
-    private fun folderBeside() = root.list()!!.single { it.endsWith(".ORD") }
+    private fun folderBeside() = root.list()!!.single { it.endsWith(".ORD") || ".ordo-bak-" in it }
 
     @Test
     fun anEmptyFolderIsDeletedAlsoWhenTheRenameThrowsAfterwards() {
@@ -433,21 +433,76 @@ class DocumentMoveTest {
         assertEquals(setOf("a", "b", "empty", "empty (2)"), root.list()!!.toSet())
     }
 
-    /** After a kill halfway another file has the travelling name: it is not renamed, and the owner is told. */
+    /** A kill before the first step: the record says where the folder would have been, and later another app has one there. */
     @Test
-    fun aStrangeFileUnderTheTravellingNameStaysAndIsReported() {
+    fun aStrangeFolderAtAPlaceOnTheWayStays() {
+        setUpJournals()
+        provider.canMove = true
+        File(root, "a/empty").mkdirs()
+        provider.beforeRename = { throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { path("a/empty").moveTo(path("b/other")) }
+        provider.beforeRename = {}
+        for (name in listOf("a/other", "b/empty", "b/2 other", "a/2 other")) file("$name/photo.jpg", name)
+        val before = state()
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals(before, state())
+        assertTrue(File(root, "a/empty").isDirectory)
+        assertFalse(File(root, "b/other").exists())
+    }
+
+    /** The file is found and edited under the travelling name before the next start: it still goes home. */
+    @Test
+    fun anEditedFileComesBackFromItsWay() {
         setUpJournals()
         provider.canMove = true
         provider.afterRename = { throw ThreadDeath() }
         assertThrows(ThreadDeath::class.java) { path("a/song.txt").moveTo(path("b/other.txt")) }
         provider.afterRename = {}
-        assertEquals("new", state()["a/other.txt"])
-        file("a/other.txt", "somebody else's")
+        val away = File(root, "a").listFiles()!!.single()
+        away.writeText("edited meanwhile")
+        assertTrue(away.setLastModified(1_600_000_000_000))
         startJournalsAgain()
         putBackReplacedFiles()
-        assertEquals(mapOf("a/other.txt" to "somebody else's", "b/song.txt" to "old"), state())
-        val manager = org.robolectric.RuntimeEnvironment.getApplication().getSystemService(android.app.NotificationManager::class.java)
-        assertEquals(1, org.robolectric.Shadows.shadowOf(manager).size())
+        assertEquals(mapOf("a/song.txt" to "edited meanwhile", "b/song.txt" to "old"), state())
+    }
+
+    /** The provider adds an extension of its own to the name aside, and Ordo ends right then. */
+    @Test
+    fun aFolderUnderANameTheProviderChangedComesBack() {
+        setUpJournals()
+        File(root, "empty").mkdirs()
+        provider.nameOf = { "$it.bin" }
+        provider.afterRename = { throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { path("empty").delete() }
+        provider.afterRename = {}
+        provider.nameOf = { it }
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
+    }
+
+    /** The delete works, its answer is lost, and another app has put a file of that name there: the copy is the last one. */
+    @Test
+    fun aCopyStaysWhenAnotherFileHasThePlaceOfItsSource() {
+        val source = File(root, "a/song.txt")
+        provider.afterDelete = {
+            provider.afterDelete = {}
+            source.writeText("somebody else's")
+            throw IllegalStateException("Card trouble")
+        }
+        assertThrows(IOException::class.java) { path("a/song.txt").moveTo(path("b/moved.txt")) }
+        assertEquals("new", state()["b/moved.txt"])
+        assertEquals("somebody else's", source.readText())
+        val inner = folder.newFolder("inner").resolve("moved.txt")
+        provider.afterDelete = {
+            provider.afterDelete = {}
+            source.writeText("a third one")
+            throw IllegalStateException("Card trouble")
+        }
+        assertThrows(IOException::class.java) { path("a/song.txt").moveTo(NioTestFileSystem().path(inner)) }
+        assertEquals("somebody else's", inner.readText())
+        assertEquals("a third one", source.readText())
     }
 
     /** Nobody could tell after a kill where such a file belongs: then it stays where it is. */
@@ -1044,7 +1099,11 @@ class DocumentMoveTest {
         /** Told before (true) and after every change, with the process still alive. */
         var onChange: (isBefore: Boolean) -> Unit = {}
 
-        private fun freeName(file: File): File {
+        /** The name the provider gives when asked for one. */
+        var nameOf: (String) -> String = { it }
+
+        private fun freeName(asked: File): File {
+            val file = File(asked.parentFile, nameOf(asked.name))
             if (!isStorage) return file
             fun isTaken(name: String) = file.parentFile!!.list().orEmpty().any { it.equals(name, true) }
             if (!isTaken(file.name)) return file
