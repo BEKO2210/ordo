@@ -484,7 +484,7 @@ internal object ImageFileUnits {
                 val directTarget = VolumeAccess.directPath(target)
                 // Both on SD cards: the edits in Ordo's folder follow the direct path of a folder renamed by the system.
                 if (directSource !== source && directTarget !== target && attributes(source).isDirectory) {
-                    return@withoutRecipes moveFolder(directSource, directTarget, action)
+                    return@withoutRecipes moveFolder(source, target, action, directSource, directTarget)
                 }
             }
             val image = isPicture(pictureName(source))
@@ -855,10 +855,12 @@ internal object ImageFileUnits {
         return true
     }
 
-    private fun moveFolder(source: Path, target: Path, action: () -> Unit) {
+    /** The files are read through [source] and [target]; the edits in Ordo's folder are found by the direct paths. */
+    private fun moveFolder(source: Path, target: Path, action: () -> Unit,
+                           directSource: Path = source, directTarget: Path = target) {
         fun checkFolders() {
-            requireFolderAvailable(source.toFile())
-            requireFolderAvailable(target.toFile())
+            requireFolderAvailable(directSource.toFile())
+            requireFolderAvailable(directTarget.toFile())
         }
         if (appOrNull() == null) return withCheckedNames { checkFolders(); action() }
         val recipes = store
@@ -870,12 +872,13 @@ internal object ImageFileUnits {
             orphans.clear()
             if (exists(target) || !sameDevice(source, target)) return
             // Include the future name: a stranded edit there must be set aside before the rename.
-            if (!recipes.mayHavePrivateFiles(source.toFile().toPath(), target.toFile().toPath())) return
+            if (!recipes.mayHavePrivateFiles(directSource.toFile().toPath(), directTarget.toFile().toPath())) return
             Files.walkFileTree(source, object : java8.nio.file.SimpleFileVisitor<Path>() {
                 override fun visitFile(file: Path, attributes: BasicFileAttributes): java8.nio.file.FileVisitResult {
                     if (attributes.isRegularFile && isPicture(file)) {
-                        val future = target.resolveForeign(source.relativize(file)).toFile().toPath()
-                        val original = file.toFile().toPath()
+                        val relative = source.relativize(file)
+                        val future = directTarget.resolveForeign(relative).toFile().toPath()
+                        val original = directSource.resolveForeign(relative).toFile().toPath()
                         try {
                             recipes.privateFilesFor(future, original).values.mapTo(orphans) { Paths.get(it.toString()) }
                             for ((ending, recipe) in recipes.privateFilesFor(original, original)) {
@@ -884,6 +887,8 @@ internal object ImageFileUnits {
                             }
                         } catch (_: java.nio.file.NoSuchFileException) {
                             // A child disappeared during the walk.
+                        } catch (_: java.nio.file.AccessDeniedException) {
+                            // Ordo cannot name an edit for a place it cannot look into: this one stays where it is.
                         }
                     }
                     return java8.nio.file.FileVisitResult.CONTINUE
@@ -925,7 +930,7 @@ internal object ImageFileUnits {
                 for ((file, snapshot) in originals) snapshot.check(file)
                 for ((to, snapshot) in staged.values) snapshot.check(to)
                 action()
-                if (staged.isNotEmpty()) finishRename(source, target, staged.keys)
+                if (staged.isNotEmpty()) finishRename(directSource, directTarget, staged.keys)
             }
         } catch (e: IOException) {
             if (exists(source)) for ((to, snapshot) in staged.values) {

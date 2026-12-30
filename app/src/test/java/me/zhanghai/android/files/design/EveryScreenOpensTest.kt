@@ -15,6 +15,8 @@ import me.zhanghai.android.files.storage.EditFtpServerFragment
 import me.zhanghai.android.files.storage.EditSftpServerFragment
 import me.zhanghai.android.files.storage.EditSmbServerFragment
 import me.zhanghai.android.files.storage.EditWebDavServerFragment
+import me.zhanghai.android.files.storage.StorageVolumeListLiveData
+import me.zhanghai.android.files.storage.VolumeAccessDialogFragment
 import me.zhanghai.android.files.util.ParcelableArgs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,12 +27,14 @@ import org.robolectric.Shadows.shadowOf
 
 /** Every screen of the manifest opens in both designs. A new one is covered without a line here. */
 class EveryScreenOpensTest : NewDesignScreens() {
-    private val arguments = mapOf<String, ParcelableArgs>(
+    // Asked for in the test: the volumes are only there after the set-up.
+    private val arguments by lazy { mapOf<String, ParcelableArgs>(
         "EditFtpServerActivity" to EditFtpServerFragment.Args(),
         "EditSftpServerActivity" to EditSftpServerFragment.Args(),
         "EditSmbServerActivity" to EditSmbServerFragment.Args(),
-        "EditWebDavServerActivity" to EditWebDavServerFragment.Args()
-    )
+        "EditWebDavServerActivity" to EditWebDavServerFragment.Args(),
+        "VolumeAccessDialogActivity" to VolumeAccessDialogFragment.Args(StorageVolumeListLiveData.value!!.first()) {}
+    ) }
 
     /** Dialogs about one file, server or question, never started from outside, and players that need a session. */
     private val notByThemselves = setOf(
