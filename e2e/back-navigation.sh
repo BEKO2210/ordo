@@ -72,7 +72,8 @@ else
 fi
 for tile in "Bilder|Images" Videos Audio "Dokumente|Documents" Downloads APKs "Archive|Archives" Apps "Papierkorb|Trash"; do
     launch
-    scroll_to "$tile" 8 scrollView && ui tap "$tile" nameText >/dev/null 2>&1 ||
+    # The page must have come to rest: a tap during the last pixels of the scroll hit the search instead (S21).
+    scroll_to "$tile" 8 scrollView && sleep 1 && ui tap "$tile" nameText >/dev/null 2>&1 ||
         { echo "SKIP ${tile##*|}: no such tile (hidden in the settings?)"; continue; }
     eventually 6 eval '! on home.HomeActivity' || { fail "${tile##*|} opens"; continue; }
     sleep 3; guard # deliberate: the page loads, which must not cost another back
