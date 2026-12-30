@@ -1265,6 +1265,9 @@
     <string name="pdf_viewer_resume_notice_format">Continues on page %1$d</string>
     <string name="pdf_viewer_dark">Dark</string>
     <string name="pdf_viewer_dark_pages">Dark pages</string>
+    <string name="pdf_viewer_no_text">This page has no text to select. It may be a scan.</string>
+    <string name="pdf_viewer_text_error">The text of this page can’t be read.</string>
+    <string name="pdf_viewer_toggle_bars">show or hide the bar</string>
     <string name="home_customize_recent">Recent files</string>
     <string name="home_recent_view_grid">Grid</string>
     <string name="home_recent_view_row">Horizontal</string>

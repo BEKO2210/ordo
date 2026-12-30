@@ -1089,6 +1089,9 @@
     <string name="pdf_viewer_resume_notice_format">Reprise à la page %1$d</string>
     <string name="pdf_viewer_dark">Sombre</string>
     <string name="pdf_viewer_dark_pages">Pages sombres</string>
+    <string name="pdf_viewer_no_text">Cette page ne contient pas de texte à sélectionner. Elle est peut-être numérisée.</string>
+    <string name="pdf_viewer_text_error">Impossible de lire le texte de cette page.</string>
+    <string name="pdf_viewer_toggle_bars">afficher ou masquer la barre</string>
     <string name="home_customize_recent">Fichiers récents</string>
     <string name="home_recent_view_grid">Grille</string>
     <string name="home_recent_view_row">Horizontal</string>

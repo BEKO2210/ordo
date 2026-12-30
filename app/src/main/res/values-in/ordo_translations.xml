@@ -1091,6 +1091,9 @@
     <string name="pdf_viewer_resume_notice_format">Dilanjutkan dari halaman %1$d</string>
     <string name="pdf_viewer_dark">Gelap</string>
     <string name="pdf_viewer_dark_pages">Halaman gelap</string>
+    <string name="pdf_viewer_no_text">Halaman ini tidak memiliki teks untuk dipilih. Mungkin hasil pindaian.</string>
+    <string name="pdf_viewer_text_error">Teks halaman ini tidak dapat dibaca.</string>
+    <string name="pdf_viewer_toggle_bars">tampilkan atau sembunyikan bilah</string>
     <string name="home_customize_recent">Berkas terbaru</string>
     <string name="home_recent_view_grid">Kisi</string>
     <string name="home_recent_view_row">Horizontal</string>

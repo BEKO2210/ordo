@@ -1089,6 +1089,9 @@
     <string name="pdf_viewer_resume_notice_format">Continúa en la página %1$d</string>
     <string name="pdf_viewer_dark">Oscuro</string>
     <string name="pdf_viewer_dark_pages">Páginas en oscuro</string>
+    <string name="pdf_viewer_no_text">Esta página no tiene texto para seleccionar. Puede que esté escaneada.</string>
+    <string name="pdf_viewer_text_error">No se puede leer el texto de esta página.</string>
+    <string name="pdf_viewer_toggle_bars">mostrar u ocultar la barra</string>
     <string name="home_customize_recent">Archivos recientes</string>
     <string name="home_recent_view_grid">Cuadrícula</string>
     <string name="home_recent_view_row">Horizontal</string>

@@ -1089,6 +1089,9 @@
     <string name="pdf_viewer_resume_notice_format">%1$dページから再開します</string>
     <string name="pdf_viewer_dark">ダーク</string>
     <string name="pdf_viewer_dark_pages">ページをダーク表示</string>
+    <string name="pdf_viewer_no_text">このページには選択できるテキストがありません。スキャン画像の可能性があります。</string>
+    <string name="pdf_viewer_text_error">このページのテキストを読み取れません。</string>
+    <string name="pdf_viewer_toggle_bars">バーを表示または非表示</string>
     <string name="home_customize_recent">最近のファイル</string>
     <string name="home_recent_view_grid">グリッド</string>
     <string name="home_recent_view_row">横並び</string>

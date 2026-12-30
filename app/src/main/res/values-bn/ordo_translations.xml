@@ -1657,6 +1657,9 @@
     <string name="pdf_viewer_resume_notice_format">পৃষ্ঠা %1$d থেকে আবার শুরু</string>
     <string name="pdf_viewer_dark">ডার্ক</string>
     <string name="pdf_viewer_dark_pages">ডার্ক পৃষ্ঠা</string>
+    <string name="pdf_viewer_no_text">এই পৃষ্ঠায় বাছাই করার মতো লেখা নেই। এটি হয়তো স্ক্যান করা।</string>
+    <string name="pdf_viewer_text_error">এই পৃষ্ঠার লেখা পড়া যাচ্ছে না।</string>
+    <string name="pdf_viewer_toggle_bars">বার দেখান বা লুকান</string>
     <string name="home_customize_recent">সাম্প্রতিক ফাইল</string>
     <string name="home_recent_view_grid">গ্রিড</string>
     <string name="home_recent_view_row">অনুভূমিক</string>

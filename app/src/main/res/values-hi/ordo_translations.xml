@@ -1657,6 +1657,9 @@
     <string name="pdf_viewer_resume_notice_format">पेज %1$d से जारी</string>
     <string name="pdf_viewer_dark">डार्क</string>
     <string name="pdf_viewer_dark_pages">डार्क पेज</string>
+    <string name="pdf_viewer_no_text">इस पेज पर चुनने के लिए कोई टेक्स्ट नहीं है। हो सकता है यह स्कैन किया गया हो।</string>
+    <string name="pdf_viewer_text_error">इस पेज का टेक्स्ट नहीं पढ़ा जा सकता।</string>
+    <string name="pdf_viewer_toggle_bars">बार दिखाएँ या छिपाएँ</string>
     <string name="home_customize_recent">हाल की फ़ाइलें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
     <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>

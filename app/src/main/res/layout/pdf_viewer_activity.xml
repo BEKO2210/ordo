@@ -12,50 +12,59 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <!-- Goes as one for the full screen. -->
+    <LinearLayout
+        android:id="@+id/bars"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="?actionBarSize"
         android:background="?colorAppBarSurface"
-        android:foreground="?selectableItemBackground"
-        android:theme="?actionBarTheme"
-        app:navigationContentDescription="@string/close"
-        app:navigationIcon="@drawable/close_icon_control_normal_24dp"
-        app:popupTheme="?actionBarPopupTheme">
+        android:orientation="vertical">
 
-        <FrameLayout
-            android:layout_width="wrap_content"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginEnd="4dp">
+            android:minHeight="?actionBarSize"
+            android:background="?colorAppBarSurface"
+            android:foreground="?selectableItemBackground"
+            android:theme="?actionBarTheme"
+            app:navigationContentDescription="@string/close"
+            app:navigationIcon="@drawable/close_icon_control_normal_24dp"
+            app:popupTheme="?actionBarPopupTheme">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/darkButton"
-                style="@style/Widget.Material3.Button.TextButton.Icon"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:checkable="true"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:maxLines="1"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="4dp"
-                android:text="@string/pdf_viewer_dark"
-                android:textColor="?android:textColorPrimary"
-                android:textSize="12sp"
-                android:visibility="gone"
-                app:backgroundTint="@color/klang_segment_background"
-                app:icon="@drawable/image_editor_invert_icon_24dp"
-                app:iconGravity="top"
-                app:iconPadding="0dp"
-                app:iconTint="?android:textColorPrimary" />
-        </FrameLayout>
-    </com.google.android.material.appbar.MaterialToolbar>
+                android:layout_gravity="end"
+                android:layout_marginEnd="4dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/darkButton"
+                    style="@style/Widget.Material3.Button.TextButton.Icon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkable="true"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/pdf_viewer_dark"
+                    android:textColor="?android:textColorPrimary"
+                    android:textSize="12sp"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/klang_segment_background"
+                    app:icon="@drawable/image_editor_invert_icon_24dp"
+                    app:iconGravity="top"
+                    app:iconPadding="0dp"
+                    app:iconTint="?android:textColorPrimary" />
+            </LinearLayout>
+        </com.google.android.material.appbar.MaterialToolbar>
+    </LinearLayout>
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"

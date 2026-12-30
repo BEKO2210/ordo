@@ -1132,6 +1132,9 @@
     <string name="pdf_viewer_resume_notice_format">Weiter auf Seite %1$d</string>
     <string name="pdf_viewer_dark">Dunkel</string>
     <string name="pdf_viewer_dark_pages">Seiten dunkel</string>
+    <string name="pdf_viewer_no_text">Diese Seite hat keinen Text zum Auswählen. Sie ist vielleicht gescannt.</string>
+    <string name="pdf_viewer_text_error">Der Text dieser Seite lässt sich nicht lesen.</string>
+    <string name="pdf_viewer_toggle_bars">Leiste ein- oder ausblenden</string>
     <string name="home_customize_recent">Zuletzt verwendet</string>
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Waagerecht</string>

@@ -5,6 +5,8 @@
 
 package me.zhanghai.android.files.viewer.pdf
 
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ContentResolver
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -14,7 +16,9 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.PersistableBundle
 import me.zhanghai.android.files.vault.closeOnVaultLock
+import android.view.KeyEvent
 import android.view.Menu
 import android.view.MenuItem
 import android.os.SystemClock
@@ -22,12 +26,16 @@ import android.provider.OpenableColumns
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isVisible
@@ -35,7 +43,6 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.github.chrisbanes.photoview.PhotoView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.snackbar.Snackbar
 import java.io.File
@@ -60,6 +67,7 @@ import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.app.clipboardManager
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.lastModifiedInstant
@@ -69,6 +77,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.IconLabelButton
+import me.zhanghai.android.files.util.copyText
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.extraPathUriStrings
@@ -92,7 +101,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private var pages: PdfPages? = null
 
     /** The pages currently bound, so the dark switch reaches them without keeping recycled views. */
-    private val pageViews = mutableSetOf<PhotoView>()
+    private val pageViews = mutableSetOf<PdfPageView>()
 
     /** Turns light into dark; null shows the pages as they are. */
     private var pageFilter: ColorFilter? = null
@@ -114,6 +123,11 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
      * [openPdf] is still running, so the store is not asked again and the resume snackbar does not return.
      */
     private var pagesShown = false
+
+    /** Back first brings the bar back, then leaves. */
+    private val fullscreenBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = setFullscreen(false)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -155,12 +169,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
             )
             binding.toolbar.minimumHeight = toolbarHeight + bars.top
-            // Pages and the error line end above the navigation bar; the pager's gray still runs behind it.
+            // Pages and the error line end above the navigation bar and the keyboard; the pager's gray still runs behind it.
             val navigation = windowInsets.getInsets(
-                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             )
             binding.viewPager.updatePadding(
-                left = navigation.left, right = navigation.right, bottom = navigation.bottom
+                left = navigation.left, top = if (binding.bars.isVisible) 0 else bars.top, right = navigation.right,
+                bottom = navigation.bottom
             )
             binding.errorText.updatePadding(
                 left = errorPadding + navigation.left, right = errorPadding + navigation.right,
@@ -171,6 +186,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         ViewCompat.requestApplyInsets(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
         setUpDarkPages()
+        onBackPressedDispatcher.addCallback(this, fullscreenBack)
+        WindowCompat.getInsetsController(window, binding.root).systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (savedInstanceState?.getBoolean(STATE_FULLSCREEN) == true) setFullscreen(true)
         lifecycleScope.launch {
             var opened: OpenedPdf? = null
             try {
@@ -198,6 +217,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 // Covers missing data, unreadable files, encrypted and broken PDFs.
                 e.printStackTrace()
                 binding.viewPager.isVisible = false
+                setFullscreen(false)
                 binding.errorText.setText(when (e) {
                     is PdfUnavailable -> R.string.pdf_viewer_unavailable
                     is PdfStopped -> R.string.pdf_viewer_stopped
@@ -293,6 +313,72 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         )
     }
 
+    /** The page alone, without a bar of Ordo's or of the system's; a tap on the page brings them back. */
+    private fun setFullscreen(on: Boolean) {
+        binding.bars.isVisible = !on
+        fullscreenBack.isEnabled = on
+        WindowCompat.getInsetsController(window, binding.root).run {
+            if (on) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+        }
+        ViewCompat.requestApplyInsets(binding.root)
+    }
+
+    private val shownPage get() = pageViews.find { it.tag == binding.viewPager.currentItem }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val count = pages?.count ?: return super.onKeyDown(keyCode, event)
+        // The bars keep their own keys: a field its cursor, a row of buttons its arrows.
+        if (binding.bars.hasFocus()) return super.onKeyDown(keyCode, event)
+        val page = binding.viewPager.currentItem
+        val isMirrored = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val target = when (keyCode) {
+            KeyEvent.KEYCODE_PAGE_DOWN -> page + 1
+            KeyEvent.KEYCODE_PAGE_UP -> page - 1
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (isMirrored) page - 1 else page + 1
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (isMirrored) page + 1 else page - 1
+            KeyEvent.KEYCODE_MOVE_HOME -> 0
+            KeyEvent.KEYCODE_MOVE_END -> count - 1
+            else -> null
+        }
+        when {
+            target != null -> goToPage(target.coerceIn(0, count - 1) + 1)
+            keyCode == KeyEvent.KEYCODE_F11 -> setFullscreen(binding.bars.isVisible)
+            event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_A -> shownPage?.selectAll()
+            event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_C -> if (shownPage?.copySelection() != true) return super.onKeyDown(keyCode, event)
+            keyCode == KeyEvent.KEYCODE_ESCAPE && (shownPage?.hasSelection == true || onBackPressedDispatcher.hasEnabledCallbacks()) ->
+                shownPage?.takeIf { it.hasSelection }?.clearSelection() ?: onBackPressedDispatcher.onBackPressed()
+            else -> return super.onKeyDown(keyCode, event)
+        }
+        return true
+    }
+
+    private val pageHost = object : PdfPageView.Host {
+        override fun onPageTap() = setFullscreen(binding.bars.isVisible)
+
+        override fun askForText(view: PdfPageView, use: (PdfText) -> Unit) {
+            val page = view.tag as? Int ?: return
+            val pages = pages ?: return
+            lifecycleScope.launch {
+                val text = withContext(Dispatchers.IO) { pages.text(page) }
+                if (view.tag != page) return@launch
+                when {
+                    text == null -> showToast(R.string.pdf_viewer_text_error)
+                    text.isBlank -> showToast(R.string.pdf_viewer_no_text)
+                    else -> use(text)
+                }
+            }
+        }
+
+        override fun copy(text: String) {
+            if (!isVaultDocument()) return clipboardManager.copyText(text, this@PdfViewerActivity)
+            // No preview of it on the screen, and a mark for keyboards that keep a history.
+            val clip = ClipData.newPlainText(null, text)
+            clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+            clipboardManager.setPrimaryClip(clip)
+            showToast(R.string.video_info_copied)
+        }
+    }
+
     // Material holds one that waits for another to go only weakly: a garbage collection meanwhile, and it never shows.
     private var resumeNotice: Snackbar? = null
 
@@ -307,6 +393,22 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private fun savePage(position: Int) {
         val path = rememberedPath ?: return
         PdfPageStore(applicationContext).scheduleSave(path, position)
+    }
+
+    /** For TalkBack: which page it is, what it says, and what a tap does. */
+    private fun describe(view: PdfPageView, position: Int) {
+        val pages = pages ?: return
+        val page = getString(R.string.pdf_viewer_page_format, position + 1, pages.count)
+        view.contentDescription = page
+        ViewCompat.replaceAccessibilityAction(
+            view, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK, getString(R.string.pdf_viewer_toggle_bars), null
+        )
+        val accessibility = getSystemService(AccessibilityManager::class.java)
+        if (accessibility?.isTouchExplorationEnabled != true) return
+        lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) { pages.text(position) }
+            if (view.tag == position && text?.isBlank == false) view.contentDescription = "$page\n${text.plain()}"
+        }
     }
 
     override fun goToPage(page: Int) = binding.viewPager.setCurrentItem(page - 1, false)
@@ -384,6 +486,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         outState.putLong(STATE_VAULT_STOPPED_AT, vaultStoppedAt)
         outState.putBoolean(STATE_OWN_START, isOwnStart)
+        outState.putBoolean(STATE_FULLSCREEN, fullscreenBack.isEnabled)
         // Keep true across a recreation that begins before openPdf finishes (pages still null).
         outState.putBoolean(STATE_PAGES_SHOWN, pagesShown || pages != null)
     }
@@ -487,11 +590,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
             ViewHolder(
-                PhotoView(parent.context).apply {
+                PdfPageView(parent.context, pageHost).apply {
                     layoutParams = ViewGroup.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
                     )
-                    maximumScale = 6f
                     colorFilter = pageFilter
                 }
             )
@@ -503,6 +605,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             view.tag = position
             view.colorFilter = pageFilter
             pageViews += view
+            describe(view, position)
             val metrics = resources.displayMetrics
             holder.renderJob = lifecycleScope.launch {
                 val renderJob = coroutineContext[Job] ?: return@launch
@@ -530,7 +633,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             pageViews -= holder.view
         }
 
-        inner class ViewHolder(val view: PhotoView) : RecyclerView.ViewHolder(view) {
+        inner class ViewHolder(val view: PdfPageView) : RecyclerView.ViewHolder(view) {
             var renderJob: Job? = null
         }
     }
@@ -563,6 +666,7 @@ internal fun pdfFitWidth(pageWidth: Int, pageHeight: Int, screenWidth: Int, scre
 
 private const val STATE_OWN_START = "own_start"
 private const val STATE_PAGES_SHOWN = "pages_shown"
+private const val STATE_FULLSCREEN = "fullscreen"
 
 private val INVERTED = floatArrayOf(
     -1f, 0f, 0f, 0f, 255f,
