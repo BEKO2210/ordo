@@ -50,7 +50,7 @@ m3-progress-indicators, m3-shape-morph, m3-motion-physics). Hausregeln: keine Sc
      (kein Regler, nichts zum Greifen); darunter „−  L 20 %  +“; „Mitte“-Textknopf oben rechts nur außerhalb der Mitte.
    - Mono: Zeile mit Symbol `hearing`, Schalter.
 7. **Wiedergabe**
-   - Tempo: Pendel-Bild 89 dp hoch, Auswahl-Chips 0,75× · 1× · 1,25× in einer und 1,5× · 2× in der zweiten Reihe,
+   - Tempo: fließende Tonspur, 89 dp hoch, darüber der gewählte Wert, Auswahl-Chips 0,75× · 1× · 1,25× in einer und 1,5× · 2× in der zweiten Reihe,
      darunter „−  1,00×  +“ (Schritt 0,05). Hinweis „Tonhöhe bleibt gleich“ unter dem Titel.
    - Schlaf-Timer: Chips Aus · 15 · 30 in einer, 45 · 60 min · Titelende in der zweiten Reihe, jede Zelle 55 dp hoch
      und zweizeilig möglich, damit „Titelende“ nie gequetscht wird; läuft er, erscheint ein Chip „Noch 23 min“.
@@ -66,14 +66,14 @@ m3-progress-indicators, m3-shape-morph, m3-motion-physics). Hausregeln: keine Sc
    rücken (kein Regler-Aussehen) · Hall → Echoringe, deren Reichweite
    der Raum bestimmt · Wärme → ein Sinus, der sich zur weich begrenzten Form biegt · Klarheit → ungleiche Balken, die
    sich angleichen · Lautstärke angleichen → Balken, die sich auf eine Höhe setzen · Mono → zwei Wellen, die zu einer
-   verschmelzen · Tempo → ein Pendel im gewählten Tempo · Stille überspringen → eine Wellenform, deren Lücken sich
+   verschmelzen · Tempo → eine Tonspur, die im gewählten Tempo durch die Mitte fließt · Stille überspringen → eine Wellenform, deren Lücken sich
    schließen · Schlaf-Timer → Mond in einem Ring, der mit der Restzeit abläuft · Audiofokus und Kopfhörer wie oben ·
    Höhen ergänzen → ein Spektrum, das an der Grenze abfällt, darüber leise aufgefüllt (nie so hoch wie die Musik) ·
    Leise hören mit vollem Klang → links ein Lautstärkebalken, daneben ein Frequenzgang, dessen Tiefen sich heben,
    je leiser es ist.
    Auf Tablets (sw600dp) sind die Bilder 89 statt 55 dp hoch.
    Aus: gedämpfte Textfarbe; An: primary. Jede Änderung gleitet in 320 ms (FastOutSlowIn). Nur bei „Animationen: voll“
-   atmen eingeschaltete Bilder in einer ruhigen 4-s-Schleife mit höchstens 30 Bildern/s, das Pendel schwingt im Tempo;
+   atmen eingeschaltete Bilder in einer ruhigen 4-s-Schleife mit höchstens 30 Bildern/s, die Tonspur fließt im Tempo;
    außerhalb des sichtbaren Bereichs ruht die Schleife, beim Zurückscrollen läuft sie weiter. „Dezent“ zeigt nur die
    Übergänge, „Aus“ und der Systemschalter zeigen stehende Bilder. TalkBack liest je Bild „Titel: Wert“.
 9. **Querformat ab 840 dp:** Das Blatt nimmt das ganze Fenster ein (Materials Grenze von 640 dp aufgehoben; so scheint auch kein zweites „X“ des

@@ -48,7 +48,7 @@ such button.
   columns (`MasonryLayout`, from 320 dp per card). What does not exist (no chapters, no picture-in-picture, vault video)
   is missing there too. All player sheets use the same `KlangSheet` scaffold (handle, header with accent icon
   and close, cards, equally wide choice buttons in balanced rows, no window animation without motion);
-  speed and sleep timer use the music Sound sheet artwork (pendulum, moon arc). Centre −10 s · Play/Pause · +10 s. Bottom: time (tap toggles remaining time) · `PlayerSeekSlider`
+  speed and sleep timer use the music Sound sheet artwork (flowing sound track, moon arc). Centre −10 s · Play/Pause · +10 s. Bottom: time (tap toggles remaining time) · `PlayerSeekSlider`
   (tap jumps to position, not swipe; hold still 150 ms to drag) · duration, below that speed, picture format, lock, rotate (phone), previous and
   next video.
 - Sizes come from the music player dimensions (`audio_player_*`), which already grow on tablets (play 88 dp, otherwise

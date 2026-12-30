@@ -1131,6 +1131,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s de %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">A velocidade fica desativada na reprodução bit-perfect</string>
     <string name="audio_player_external_refused">O Ordo só reproduz áudios compartilhados por outros apps.</string>
     <string name="audio_player_error">Não foi possível reproduzir esta música.</string>
     <string name="audio_player_connection_error">Não foi possível abrir o reprodutor.</string>
@@ -1322,6 +1323,11 @@
     <string name="file_job_reason_read_only">Não é possível salvar nada aqui, pois este local é somente leitura. Escolha outro.</string>
     <string name="file_job_reason_access">O acesso não é permitido aqui. Escolha outro local ou verifique as permissões do app ou do servidor.</string>
     <string name="file_job_reason_gone">Isso não está mais lá. O arquivo ou a pasta foi movido ou excluído nesse meio-tempo.</string>
+    <string name="file_job_reason_server_removed">Este servidor não está mais no Ordo. Adicione-o de novo para abri-lo.</string>
+    <string name="storage_remove_title_format">Remover “%1$s”?</string>
+    <string name="storage_remove_server_message">O Ordo esquece o endereço e os dados de acesso. Nada é excluído no servidor.</string>
+    <string name="storage_remove_folder_message">O Ordo esquece esta pasta. A pasta e seus arquivos ficam onde estão.</string>
+    <string name="storage_removed_format">“%1$s” removido</string>
     <string name="file_job_reason_connection">A conexão foi perdida. Verifique o Wi-Fi e o servidor e tente novamente.</string>
     <string name="file_job_reason_unknown">Não funcionou. Tente novamente.</string>
     <string name="archive_open_text">Ver o conteúdo sem extrair</string>
@@ -1994,6 +2000,14 @@
         <item quantity="other">%1$,d itens ocultos</item>
     </plurals>
     <string name="file_list_empty_hidden_only">Apenas itens ocultos</string>
+    <string name="file_list_action_hide_from_view">Ocultar da lista</string>
+    <string name="file_list_action_unhide_from_view">Mostrar de novo na lista</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d item oculto da lista</item>
+        <item quantity="many">%1$,d itens ocultos da lista</item>
+        <item quantity="other">%1$,d itens ocultos da lista</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">A lista de ocultos está cheia (5.000 entradas). Nada foi ocultado.</string>
     <string name="music_tag_discard">Descartar as alterações não salvas nas informações da música?</string>
     <string name="music_tag_changed">Uma música foi alterada. Copie suas alterações, abra a música de novo e tente novamente.</string>
     <string name="backup_failed_target_gone">O arquivo de backup não foi encontrado, está vazio ou foi alterado. Verifique o destino e tente novamente.</string>

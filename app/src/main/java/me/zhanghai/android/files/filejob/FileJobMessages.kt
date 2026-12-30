@@ -55,6 +55,8 @@ internal fun Throwable.userMessageRes(): Int? {
             || errno == OsConstants.ENOTCONN -> R.string.file_job_reason_drive
         // The inside of an archive says it with the second.
         causes.any { it is ReadOnlyFileSystemException || it is UnsupportedOperationException } -> R.string.file_job_reason_read_only
+        causes.any { SERVER_REMOVED_TEXTS.any { text -> it.message.orEmpty().startsWith(text) } } ->
+            R.string.file_job_reason_server_removed
         causes.any { it is AccessDeniedException } -> R.string.file_job_reason_access
         causes.any { it is NoSuchFileException } -> R.string.file_job_reason_gone
         causes.any {
@@ -67,6 +69,9 @@ internal fun Throwable.userMessageRes(): Int? {
 }
 
 private const val HTTP_INSUFFICIENT_STORAGE = 507
+
+/** Our own network clients, asked for a server that is not among the storages any more. */
+private val SERVER_REMOVED_TEXTS = listOf("No password found for ", "No authentication found for ")
 
 /** How sshj, smbj, OkHttp and an SMB server say it, in this order; none of them has an exception for it alone. */
 private val LOST_CONNECTION_TEXTS = listOf(

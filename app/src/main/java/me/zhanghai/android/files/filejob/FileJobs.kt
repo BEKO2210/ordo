@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.filejob
 
 import me.zhanghai.android.files.settings.FolderColors
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.ai.CommandRunner
 
 import android.app.PendingIntent
@@ -1617,8 +1618,13 @@ private fun FileJob.delete(
             }
             FolderColors.duringFileOperation {
                 path.delete()
-                if (movedTo != null) FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
-                else FolderColors.delete(path)
+                if (movedTo != null) {
+                    FolderColors.finishDirectoryMove(path, movedTo, targetCreated)
+                    HiddenFromView.finishDirectoryMove(path, movedTo, targetCreated)
+                } else {
+                    FolderColors.delete(path)
+                    HiddenFromView.delete(path)
+                }
                 if (movedTo != null) TextMemory.moved(path, movedTo) else TextMemory.deleted(path)
             }
             if (transferInfo != null) {
@@ -1884,6 +1890,7 @@ private fun FileJob.moveAtomically(source: Path, target: Path) {
         source.moveTo(target, LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE)
         FolderColors.move(source, target)
         TextMemory.moved(source, target)
+        HiddenFromView.move(source, target)
     }
 }
 
@@ -2028,6 +2035,8 @@ private fun FileJob.copyOrMove(
                     source.moveTo(target, *options.toTypedArray())
                     FolderColors.move(source, target)
                     TextMemory.moved(source, target)
+                    // A picture whose edit could not follow stays where it is, and stays hidden there.
+                    if (!ImageFileUnits.wasRetained(source)) HiddenFromView.move(source, target)
                 }
             }
             transferInfo.incrementTransferredFileCount()

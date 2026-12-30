@@ -1133,6 +1133,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s dari %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Kecepatan nonaktif saat pemutaran bit-perfect</string>
     <string name="audio_player_external_refused">Ordo hanya memutar audio yang dibagikan dari aplikasi lain.</string>
     <string name="audio_player_error">Lagu ini tidak dapat diputar.</string>
     <string name="audio_player_connection_error">Pemutar tidak dapat dibuka.</string>
@@ -1324,6 +1325,11 @@
     <string name="file_job_reason_read_only">Tidak ada yang dapat disimpan di sini, lokasi ini hanya baca. Pilih lokasi lain.</string>
     <string name="file_job_reason_access">Akses tidak diizinkan di sini. Pilih lokasi lain, atau periksa izin aplikasi atau server.</string>
     <string name="file_job_reason_gone">Item ini sudah tidak ada. Berkas atau folder telah dipindahkan atau dihapus.</string>
+    <string name="file_job_reason_server_removed">Server ini sudah tidak ada di Ordo. Tambahkan lagi untuk membukanya.</string>
+    <string name="storage_remove_title_format">Hapus “%1$s” dari Ordo?</string>
+    <string name="storage_remove_server_message">Ordo melupakan alamat dan data masuk. Tidak ada yang dihapus di server.</string>
+    <string name="storage_remove_folder_message">Ordo melupakan folder ini. Folder dan berkas di dalamnya tetap di tempatnya.</string>
+    <string name="storage_removed_format">“%1$s” dihapus dari Ordo</string>
     <string name="file_job_reason_connection">Koneksi terputus. Periksa Wi-Fi dan server, lalu coba lagi.</string>
     <string name="file_job_reason_unknown">Tidak berhasil. Coba lagi.</string>
     <string name="archive_open_text">Lihat isinya tanpa mengekstrak</string>
@@ -1994,6 +2000,13 @@
         <item quantity="other">%1$,d item tersembunyi</item>
     </plurals>
     <string name="file_list_empty_hidden_only">Hanya ada item tersembunyi</string>
+    <string name="file_list_action_hide_from_view">Sembunyikan dari daftar</string>
+    <string name="file_list_action_unhide_from_view">Tampilkan lagi di daftar</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d item disembunyikan dari daftar</item>
+        <item quantity="other">%1$,d item disembunyikan dari daftar</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">Daftar sembunyi penuh (5.000 entri). Tidak ada yang disembunyikan.</string>
     <string name="music_tag_discard">Buang perubahan yang belum disimpan pada info lagu?</string>
     <string name="music_tag_changed">Ada lagu yang berubah. Salin perubahan Anda, lalu buka kembali lagu tersebut dan coba lagi.</string>
     <string name="backup_failed_target_gone">File cadangan tidak ditemukan, kosong, atau telah berubah. Periksa tujuan dan coba lagi.</string>

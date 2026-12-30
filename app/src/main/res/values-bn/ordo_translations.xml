@@ -1686,6 +1686,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%2$s-এর মধ্যে %1$s</string>
+    <string name="audio_player_speed_bit_perfect_off">বিট-পারফেক্ট প্লেব্যাকে গতি বন্ধ থাকে</string>
     <string name="audio_player_external_refused">Ordo অন্য অ্যাপ থেকে শুধুমাত্র শেয়ার করা অডিও প্লে করে।</string>
     <string name="audio_player_error">এই গানটি প্লে করা যায়নি।</string>
     <string name="audio_player_connection_error">প্লেয়ারটি খোলা যায়নি।</string>
@@ -1877,6 +1878,11 @@
     <string name="file_job_reason_read_only">এখানে কিছু সেভ করা যাবে না, এই জায়গাটি রিড-অনলি। অন্য একটি জায়গা বেছে নিন।</string>
     <string name="file_job_reason_access">এখানে অ্যাক্সেসের অনুমতি নেই। অন্য কোনো জায়গা বেছে নিন, অথবা অ্যাপ বা সার্ভারের অনুমতিগুলো পরীক্ষা করুন।</string>
     <string name="file_job_reason_gone">এটি আর সেখানে নেই। এর মধ্যে ফাইল বা ফোল্ডারটি সরানো বা মুছে ফেলা হয়েছে।</string>
+    <string name="file_job_reason_server_removed">এই সার্ভারটি আর Ordo-তে নেই। খুলতে এটি আবার যোগ করুন।</string>
+    <string name="storage_remove_title_format">“%1$s” সরাবেন?</string>
+    <string name="storage_remove_server_message">Ordo ঠিকানা ও সাইন-ইনের তথ্য ভুলে যাবে। সার্ভারে কিছুই মুছে যাবে না।</string>
+    <string name="storage_remove_folder_message">Ordo এই ফোল্ডারটি ভুলে যাবে। ফোল্ডার ও এর ফাইলগুলো যেখানে আছে সেখানেই থাকবে।</string>
+    <string name="storage_removed_format">“%1$s” সরানো হয়েছে</string>
     <string name="file_job_reason_connection">সংযোগ বিচ্ছিন্ন হয়ে গেছে। Wi-Fi এবং সার্ভার পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="file_job_reason_unknown">এটি কাজ করেনি। আবার চেষ্টা করুন।</string>
     <string name="archive_open_text">এক্সট্র্যাক্ট না করেই ভেতরে কী আছে দেখুন</string>
@@ -2548,6 +2554,13 @@
         <item quantity="other">%1$,dটি লুকানো আইটেম</item>
     </plurals>
     <string name="file_list_empty_hidden_only">শুধু লুকানো আইটেম আছে</string>
+    <string name="file_list_action_hide_from_view">তালিকা থেকে লুকান</string>
+    <string name="file_list_action_unhide_from_view">তালিকায় আবার দেখান</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d টি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
+        <item quantity="other">%1$,d টি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">লুকানোর তালিকা পূর্ণ (৫,০০০টি)। কিছুই লুকানো হয়নি।</string>
     <string name="music_tag_discard">গানের তথ্যে সেভ না করা পরিবর্তনগুলো বাতিল করবেন?</string>
     <string name="music_tag_changed">একটি গানে পরিবর্তন হয়েছে। আপনার পরিবর্তনগুলো কপি করুন, তারপর গানটি আবার খুলে চেষ্টা করুন।</string>
     <string name="backup_failed_target_gone">ব্যাকআপ ফাইলটি নেই, খালি আছে বা বদলে গেছে। গন্তব্য দেখে আবার চেষ্টা করুন।</string>

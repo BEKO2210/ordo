@@ -91,6 +91,7 @@ import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.fileActionIcon
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.trash.bind
+import me.zhanghai.android.files.trash.UNDO_DURATION_MILLIS
 import com.leinardi.android.speeddial.SpeedDialView
 import eightbitlab.com.blurview.BlurView
 import java.io.IOException
@@ -156,6 +157,7 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.player.audioQueue
 import me.zhanghai.android.files.player.isPlayableAudio
+import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
 import me.zhanghai.android.files.terminal.TerminalApp
@@ -320,6 +322,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
 
     private lateinit var menuBinding: MenuBinding
 
+    private var hideFromViewSnackbar: Snackbar? = null
+
     private lateinit var overlayActionMode: ToolbarActionMode
 
     private lateinit var bottomActionMode: ToolbarActionMode
@@ -449,8 +453,13 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.updatePadding(left = insets.left, right = insets.right, bottom = insets.bottom)
+            // PersistentBarLayout passes the keyboard on as a system bar. The button's frame already ends above it: counted
+            // twice, the button sat on the menu at the top. The window knows the bars alone.
+            val barBottom = ViewCompat.getRootWindowInsets(view)
+                ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())?.bottom
+                ?: insets.bottom
             binding.speedDialView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = speedDialInitialBottomMargin + insets.bottom
+                bottomMargin = speedDialInitialBottomMargin + barBottom
             }
             windowInsets
         }
@@ -558,7 +567,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         if (backStopPath == null && argsPath != null && args.intent.action == Intent.ACTION_VIEW) {
                             backStopPath = viewModel.currentPath
                         }
-                        callback.isEnabled = shouldBackNavigateUp(
+                        // A category or AI list only lies on the default folder: walking up there reloaded it (#621).
+                        callback.isEnabled = !isVirtualList && shouldBackNavigateUp(
                             viewModel.canNavigateUpBreadcrumb, viewModel.currentPath, backStopPath
                         )
                     }
@@ -688,6 +698,14 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
             onShowHiddenFilesChanged(it)
+        }
+        var hideRevision = HiddenFromView.changes.value
+        HiddenFromView.changes.observe(viewLifecycleOwner) {
+            // What lies in a folder just hidden leaves the results only with a new search; not after turning the phone.
+            if (it != hideRevision) viewModel.refreshSearch()
+            hideRevision = it
+            onFileListChanged(viewModel.fileListStateful)
+            if (adapter.itemCount > 0) adapter.notifyItemRangeChanged(0, adapter.itemCount)
         }
     }
 
@@ -1507,7 +1525,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     }
 
     private fun visibleFiles(files: List<FileItem>): List<FileItem> =
-        if (Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat) files else files.filterNot { it.isHidden }
+        files.visibleInFileList(Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat)
+
+    private fun canHideFromViewHere(): Boolean =
+        viewModel.currentPath.supportsHideFromView(isVirtualList) && viewModel.pickOptions == null
 
     private fun updateAdapterFileList(files: List<FileItem>) {
         // An AI list keeps its own order (largest or newest first), like search results.
@@ -1959,6 +1980,12 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             menu.findItem(R.id.action_archive).isVisible = !isCurrentPathReadOnly && !isVirtualList
             // Share of a directory URI is broken; the single-item menu already hides it for folders.
             menu.findItem(R.id.action_share).isVisible = files.none { it.attributes.isDirectory }
+            val hideHere = canHideFromViewHere()
+            val showHidden = Settings.FILE_LIST_SHOW_HIDDEN_FILES.valueCompat
+            val anyUserHidden = files.any { it.hiddenFromViewInList() }
+            val allUserHidden = files.all { it.hiddenFromViewInList() }
+            menu.findItem(R.id.action_hide_from_view).isVisible = hideHere && !allUserHidden
+            menu.findItem(R.id.action_unhide_from_view).isVisible = hideHere && showHidden && anyUserHidden
         }
         updateSelectionBar(if (pickOptions == null) overlayActionMode.menu else null)
         if (!overlayActionMode.isActive) {
@@ -2160,8 +2187,49 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 selectAllFiles()
                 true
             }
+            R.id.action_hide_from_view -> {
+                hideFromView(visibleSelection)
+                true
+            }
+            R.id.action_unhide_from_view -> {
+                unhideFromView(visibleSelection)
+                true
+            }
             else -> false
         }
+    }
+
+    private fun hideFromView(files: FileItemSet) {
+        // Undo brings back only what this step hid.
+        val paths = files.map { it.path }.filterNot(HiddenFromView::contains)
+        if (paths.isEmpty()) return
+        HiddenFromView.add(paths) { hidden ->
+            if (view == null) return@add
+            if (!hidden) {
+                showToast(R.string.file_list_hide_from_view_limit_message)
+                return@add
+            }
+            viewModel.selectFiles(files, false)
+            hideFromViewSnackbar?.dismiss()
+            hideFromViewSnackbar = Snackbar.make(
+                binding.contentLayout,
+                getQuantityString(
+                    R.plurals.file_list_hide_from_view_message_format, paths.size, paths.size
+                ),
+                UNDO_DURATION_MILLIS
+            ).setAction(R.string.trash_undo_action) {
+                HiddenFromView.remove(paths)
+            }.apply {
+                // Like the trash's Undo: clear of the floating button.
+                if (binding.speedDialView.isShown) anchorView = binding.speedDialView
+            }.also { it.show() }
+        }
+    }
+
+    private fun unhideFromView(files: FileItemSet) {
+        if (files.isEmpty()) return
+        HiddenFromView.remove(files.map { it.path })
+        viewModel.selectFiles(files, false)
     }
 
     private fun onOverlayActionModeFinished() {
@@ -2750,6 +2818,16 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     override fun canShowInFolder(file: FileItem): Boolean =
         (isVirtualList || viewModel.searchState.isSearching) && !file.attributes.isDirectory &&
             !file.path.isArchivePath && !VaultProvider.isVault(file.path)
+
+    override fun canHideFromView(file: FileItem): Boolean = canHideFromViewHere()
+
+    override fun hideFromView(file: FileItem) {
+        hideFromView(fileItemSetOf(file))
+    }
+
+    override fun unhideFromView(file: FileItem) {
+        unhideFromView(fileItemSetOf(file))
+    }
 
     override fun showInFolder(file: FileItem) {
         startActivitySafe(FileListActivity.createShowInFolderIntent(file.path))

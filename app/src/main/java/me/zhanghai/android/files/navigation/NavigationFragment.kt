@@ -26,6 +26,9 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.NavigationFragmentBinding
 import me.zhanghai.android.files.home.HomeActivity
 import me.zhanghai.android.files.home.goHome
+import me.zhanghai.android.files.storage.Storage
+import me.zhanghai.android.files.storage.bindStorageRemoval
+import me.zhanghai.android.files.storage.showStorageMenu
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.layoutInflater
 import me.zhanghai.android.files.util.startActivitySafe
@@ -72,6 +75,7 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
         val viewLifecycleOwner = viewLifecycleOwner
         NavigationItemListLiveData.observe(viewLifecycleOwner) { onNavigationItemsChanged(it) }
         listener.observeCurrentPath(viewLifecycleOwner) { onCurrentPathChanged(it) }
+        bindStorageRemoval(binding.recyclerView)
     }
 
     private fun onNavigationItemsChanged(navigationItems: List<NavigationItem?>) {
@@ -104,6 +108,10 @@ class NavigationFragment : Fragment(), NavigationItem.Listener {
 
     override fun launchIntent(intent: Intent) {
         startActivitySafe(intent)
+    }
+
+    override fun showStorageMenu(anchor: View, storage: Storage) {
+        showStorageMenu(anchor, storage) { launchIntent(storage.createEditIntent()) }
     }
 
     override fun closeNavigationDrawer() {

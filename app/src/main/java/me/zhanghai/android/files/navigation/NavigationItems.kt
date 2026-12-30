@@ -11,6 +11,7 @@ import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Environment
 import android.os.storage.StorageVolume
+import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.annotation.Size
 import androidx.annotation.StringRes
@@ -186,8 +187,11 @@ private class PathStorageItem(
     override fun loadSubtitle(context: Context): String? =
         storage.linuxPath?.let { loadStorageSubtitle(it, context) }
 
-    override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(storage.createEditIntent())
+    override val longClickLabelRes: Int
+        get() = R.string.video_more_button
+
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
+        listener.showStorageMenu(anchor, storage)
         return true
     }
 
@@ -218,8 +222,11 @@ private class IntentStorageItem(
         listener.closeNavigationDrawer()
     }
 
-    override fun onLongClick(listener: Listener): Boolean {
-        listener.launchIntent(storage.createEditIntent())
+    override val longClickLabelRes: Int
+        get() = R.string.video_more_button
+
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
+        listener.showStorageMenu(anchor, storage)
         return true
     }
 }
@@ -330,7 +337,7 @@ private class StandardDirectoryItem(
 
     override fun getTitle(context: Context): String = standardDirectory.getTitle(context)
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
         listener.launchIntent(StandardDirectoryListActivity::class.createIntent())
         return true
     }
@@ -457,7 +464,7 @@ private class BookmarkDirectoryItem(
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 
-    override fun onLongClick(listener: Listener): Boolean {
+    override fun onLongClick(anchor: View, listener: Listener): Boolean {
         listener.launchIntent(
             EditBookmarkDirectoryDialogActivity::class.createIntent()
                 .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))

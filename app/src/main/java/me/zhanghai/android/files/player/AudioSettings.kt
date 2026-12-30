@@ -70,7 +70,7 @@ data class AudioSettings(
         quietCalibrationDb = quietCalibrationDb.coerceIn(-QUIET_CALIBRATION_STEP_DB, QUIET_CALIBRATION_STEP_DB),
         normalizationPreampDb = normalizationPreampDb.takeIf { it.isFinite() }
             ?.coerceIn(MIN_GAIN_DB, MAX_GAIN_DB) ?: 0f,
-        speed = speed.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f) ?: 1f,
+        speed = clampSpeed(speed),
         balance = balance.coerceIn(-100, 100)
     )
 
@@ -78,12 +78,17 @@ data class AudioSettings(
         const val BAND_COUNT = 10
         const val MIN_GAIN_DB = -12f
         const val MAX_GAIN_DB = 12f
+        const val MIN_SPEED = 0.5f
+        const val MAX_SPEED = 3f
         /** Crossfeed, warmth and clarity come in three steps: light, medium, strong. */
         const val LEVELS = 3
         const val MAX_WIDTH_PERCENT = 150
         const val HIGHS_LEVELS = 2
         const val QUIET_CALIBRATION_STEP_DB = 10
         val BAND_FREQUENCIES_HZ = intArrayOf(31, 62, 125, 250, 500, 1_000, 2_000, 4_000, 8_000, 16_000)
+
+        fun clampSpeed(speed: Float): Float =
+            speed.takeIf { it.isFinite() }?.coerceIn(MIN_SPEED, MAX_SPEED) ?: 1f
     }
 }
 

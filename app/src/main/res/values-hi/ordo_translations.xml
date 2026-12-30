@@ -1686,6 +1686,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%2$s में से %1$s</string>
+    <string name="audio_player_speed_bit_perfect_off">बिट-परफ़ेक्ट प्लेबैक में गति बंद है</string>
     <string name="audio_player_external_refused">Ordo दूसरे ऐप्स से केवल शेयर किया गया ऑडियो ही चलाता है।</string>
     <string name="audio_player_error">यह गाना चलाया नहीं जा सका।</string>
     <string name="audio_player_connection_error">प्लेयर खोला नहीं जा सका।</string>
@@ -1877,6 +1878,11 @@
     <string name="file_job_reason_read_only">यहाँ कुछ भी सेव नहीं किया जा सकता, यह जगह केवल पढ़ने के लिए है। कोई दूसरी जगह चुनें।</string>
     <string name="file_job_reason_access">यहाँ एक्सेस की अनुमति नहीं है। कोई दूसरी जगह चुनें, या ऐप या सर्वर की अनुमतियाँ जाँचें।</string>
     <string name="file_job_reason_gone">यह अब वहाँ नहीं है। इस बीच फ़ाइल या फ़ोल्डर को हटा दिया गया या कहीं और ले जाया गया।</string>
+    <string name="file_job_reason_server_removed">यह सर्वर अब Ordo में नहीं है। इसे खोलने के लिए फिर से जोड़ें।</string>
+    <string name="storage_remove_title_format">“%1$s” को हटाएँ?</string>
+    <string name="storage_remove_server_message">Ordo पता और साइन-इन की जानकारी भूल जाएगा। सर्वर पर कुछ भी नहीं मिटेगा।</string>
+    <string name="storage_remove_folder_message">Ordo इस फ़ोल्डर को भूल जाएगा। फ़ोल्डर और उसकी फ़ाइलें अपनी जगह पर रहेंगी।</string>
+    <string name="storage_removed_format">“%1$s” हटाया गया</string>
     <string name="file_job_reason_connection">कनेक्शन टूट गया। Wi-Fi और सर्वर जाँचें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_unknown">यह नहीं हो पाया। फिर से कोशिश करें।</string>
     <string name="archive_open_text">एक्सट्रैक्ट किए बिना अंदर की फ़ाइलें देखें</string>
@@ -2548,6 +2554,13 @@
         <item quantity="other">%1$,d छिपे हुए आइटम</item>
     </plurals>
     <string name="file_list_empty_hidden_only">सिर्फ़ छिपे हुए आइटम हैं</string>
+    <string name="file_list_action_hide_from_view">सूची से छिपाएँ</string>
+    <string name="file_list_action_unhide_from_view">सूची में फिर दिखाएँ</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d आइटम सूची से छिपाया गया</item>
+        <item quantity="other">%1$,d आइटम सूची से छिपाए गए</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">छिपाने की सूची भर चुकी है (5,000 प्रविष्टियाँ)। कुछ नहीं छिपाया गया।</string>
     <string name="music_tag_discard">गाने की जानकारी में किए गए बिना सेव किए बदलाव हटा दें?</string>
     <string name="music_tag_changed">एक गाने में बदलाव हुआ है। अपने बदलाव कॉपी करें, फिर गाना दोबारा खोलें और फिर से कोशिश करें।</string>
     <string name="backup_failed_target_gone">बैकअप फ़ाइल नहीं मिली, खाली है या बदल गई है। जहाँ बैकअप सेव किया था, वहाँ जाँचें और फिर से कोशिश करें।</string>

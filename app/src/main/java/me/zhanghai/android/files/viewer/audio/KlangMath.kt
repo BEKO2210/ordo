@@ -14,7 +14,7 @@ import me.zhanghai.android.files.player.ReverbPreset
 
 /** Pure helpers of the Sound sheet, kept apart from the views so they can be unit tested. */
 internal object KlangMath {
-    val SPEED_OPTIONS = floatArrayOf(0.75f, 1f, 1.25f, 1.5f, 2f)
+    val SPEED_OPTIONS = floatArrayOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f, 2.5f, 3f)
 
     /** Gains move in 0.5 dB steps. */
     fun quantizeGain(db: Float): Float =
@@ -65,6 +65,12 @@ internal object KlangMath {
 
     /** Index of the speed button that equals [speed], or -1 when the speed is in between. */
     fun speedOptionIndex(speed: Float): Int = SPEED_OPTIONS.indexOfFirst { abs(it - speed) < 0.005f }
+
+    /** Wall-clock time left at [speed], rounded down like the displayed position. */
+    fun remainingPlaybackMs(remainingMs: Long, speed: Float): Long {
+        val safeSpeed = speed.takeIf { it.isFinite() && it > 0f } ?: 1f
+        return (remainingMs.coerceAtLeast(0L) / safeSpeed.toDouble()).toLong()
+    }
 
     /** 0 = fully left, 0.5 = centre, 1 = fully right. */
     fun balanceFraction(balance: Int): Float = ((balance.coerceIn(-100, 100) + 100) / 200f)

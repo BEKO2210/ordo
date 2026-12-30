@@ -21,11 +21,13 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.TextViewCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
+import kotlin.math.abs
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.KlangSheetBinding
 import me.zhanghai.android.files.ui.MasonryLayout
@@ -272,6 +274,35 @@ class KlangSheet(val context: Context, @DrawableRes icon: Int, title: CharSequen
             ).apply { topMargin = if (rowIndex == 0) res.getDimensionPixelSize(R.dimen.klang_space_sm) else gap })
         }
         return buttons
+    }
+
+    /** Playback speeds as equal segments, never a slider; above them the chosen one and a sound track that flows at it. */
+    fun speeds(speeds: List<Float>, current: Float, format: (Float) -> String, onPick: (Float) -> Unit) {
+        val card = card(R.drawable.audio_speed_icon_24dp, null)
+        val value = TextView(context).apply {
+            TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium)
+            setTextColor(MaterialColors.getColor(card, com.google.android.material.R.attr.colorOnSurface))
+            gravity = Gravity.CENTER
+            maxLines = 1
+            // The picture below says it.
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        card.addView(value)
+        val picture = KlangPictureView(context).apply { kind = KlangPictureView.Kind.SPEED }
+        card.addView(picture, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, res.getDimensionPixelSize(R.dimen.klang_picture_height_tall)
+        ))
+        fun show(speed: Float) {
+            value.text = format(speed)
+            picture.tempo = speed
+            picture.setState(true, 1f)
+            picture.contentDescription = format(speed)
+        }
+        show(current)
+        segments(card, speeds.map(format), speeds.indexOfFirst { abs(it - current) < 0.005f }, 3) {
+            show(speeds[it])
+            onPick(speeds[it])
+        }
     }
 
     /** A Klang text button (sentence case, 48 dp), e.g. "Reset" or "Load subtitles…". */

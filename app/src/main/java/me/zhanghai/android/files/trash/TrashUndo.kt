@@ -96,4 +96,4 @@ fun TrashUndo.bind(
     })
 }
 
-private const val UNDO_DURATION_MILLIS = 6000
+internal const val UNDO_DURATION_MILLIS = 6000

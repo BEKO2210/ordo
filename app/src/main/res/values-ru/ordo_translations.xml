@@ -1131,6 +1131,7 @@
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s из %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Скорость отключена при воспроизведении в режиме Bit-perfect</string>
     <string name="audio_player_external_refused">Ordo воспроизводит из других приложений только аудиофайлы, которыми поделились.</string>
     <string name="audio_player_error">Не удалось воспроизвести эту песню.</string>
     <string name="audio_player_connection_error">Не удалось открыть проигрыватель.</string>
@@ -1322,6 +1323,11 @@
     <string name="file_job_reason_read_only">Здесь нельзя ничего сохранить: доступно только чтение. Выберите другое место.</string>
     <string name="file_job_reason_access">Доступ сюда запрещён. Выберите другое место или проверьте разрешения приложения либо сервера.</string>
     <string name="file_job_reason_gone">Этого больше нет. Файл или папка были перемещены либо удалены.</string>
+    <string name="file_job_reason_server_removed">Этого сервера больше нет в Ordo. Добавьте его снова, чтобы открыть.</string>
+    <string name="storage_remove_title_format">Убрать «%1$s» из Ordo?</string>
+    <string name="storage_remove_server_message">Ordo забудет адрес и данные для входа. На сервере ничего не удаляется.</string>
+    <string name="storage_remove_folder_message">Ordo забудет эту папку. Папка и её файлы останутся на месте.</string>
+    <string name="storage_removed_format">«%1$s» больше нет в Ordo</string>
     <string name="file_job_reason_connection">Соединение потеряно. Проверьте Wi-Fi и сервер, затем повторите попытку.</string>
     <string name="file_job_reason_unknown">Не получилось. Попробуйте ещё раз.</string>
     <string name="archive_open_text">Посмотреть содержимое без извлечения</string>
@@ -1995,6 +2001,15 @@
         <item quantity="other">%1$,d скрытых элементов</item>
     </plurals>
     <string name="file_list_empty_hidden_only">Только скрытые элементы</string>
+    <string name="file_list_action_hide_from_view">Скрыть в списке</string>
+    <string name="file_list_action_unhide_from_view">Снова показать в списке</string>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d элемент скрыт в списке</item>
+        <item quantity="few">%1$,d элемента скрыто в списке</item>
+        <item quantity="many">%1$,d элементов скрыто в списке</item>
+        <item quantity="other">%1$,d элемента скрыто в списке</item>
+    </plurals>
+    <string name="file_list_hide_from_view_limit_message">Список скрытых заполнен (5 000 записей). Ничего не скрыто.</string>
     <string name="music_tag_discard">Отменить несохранённые изменения в сведениях о песне?</string>
     <string name="music_tag_changed">Песня изменилась. Скопируйте свои изменения, заново откройте песню и повторите попытку.</string>
     <string name="backup_failed_target_gone">Файл резервной копии отсутствует, пуст или изменён. Проверьте место сохранения и повторите попытку.</string>

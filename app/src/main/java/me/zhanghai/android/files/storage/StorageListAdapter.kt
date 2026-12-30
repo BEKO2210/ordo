@@ -5,10 +5,12 @@
 
 package me.zhanghai.android.files.storage
 
+import android.view.View
 import android.view.ViewGroup
 import com.h6ah4i.android.widget.advrecyclerview.draggable.DraggableItemAdapter
 import com.h6ah4i.android.widget.advrecyclerview.draggable.ItemDraggableRange
 import com.h6ah4i.android.widget.advrecyclerview.utils.AbstractDraggableItemViewHolder
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.foregroundCompat
 import me.zhanghai.android.files.compat.isTransformedTouchPointInViewCompat
 import me.zhanghai.android.files.databinding.StorageItemBinding
@@ -42,6 +44,9 @@ class StorageListAdapter(
         binding.nameText.isActivated = storage.isVisible
         binding.nameText.text = storage.getName(binding.nameText.context)
         binding.descriptionText.text = storage.description
+        binding.menuButton.contentDescription =
+            binding.root.context.getString(R.string.music_more_options, binding.nameText.text)
+        binding.menuButton.setOnClickListener { listener.showStorageMenu(it, storage) }
     }
 
     override fun onCheckCanStartDrag(holder: ViewHolder, position: Int, x: Int, y: Int): Boolean =
@@ -75,6 +80,7 @@ class StorageListAdapter(
 
     interface Listener {
         fun editStorage(storage: Storage)
+        fun showStorageMenu(anchor: View, storage: Storage)
         fun moveStorage(fromPosition: Int, toPosition: Int)
     }
 }

@@ -112,6 +112,7 @@ class AudioPlaybackService : MediaSessionService() {
     // The AudioTrack runs offloaded (decoded in the audio DSP); from Media3's onAudioTrackInitialized.
     private var offloaded = false
     private var outputLabel: String? = null
+    private var outputBitPerfect = false
     private lateinit var audioFocusController: AudioFocusController
     private val handler = Handler(Looper.getMainLooper())
     private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor()
@@ -279,6 +280,22 @@ class AudioPlaybackService : MediaSessionService() {
             reason: Int
         ) {
             saveLeftLongForm(oldPosition, newPosition, reason)
+        }
+
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+            val bypassed = ::hiRes.isInitialized && hiRes.plan is OutputPlan.BitPerfect
+            val speed = constrainedSpeed(playbackParameters.speed)
+            if (playbackParameters.speed != speed) {
+                player.playbackParameters = PlaybackParameters(speed, playbackParameters.pitch)
+                return
+            }
+            if (bypassed) return
+            val stored = AudioSettingsStore.read()
+            if (stored.speed != speed) AudioSettingsStore.write(stored.copy(speed = speed))
+            if (soundSettings.speed != speed) {
+                soundSettings = soundSettings.copy(speed = speed)
+                applyOffload()
+            }
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
@@ -508,6 +525,11 @@ class AudioPlaybackService : MediaSessionService() {
             else fader.immediate { player.stop() }
 
             override fun setPlayWhenReady(playWhenReady: Boolean) = if (playWhenReady) play() else pause()
+            override fun setPlaybackSpeed(speed: Float) = super.setPlaybackSpeed(constrainedSpeed(speed))
+            override fun setPlaybackParameters(playbackParameters: PlaybackParameters) =
+                super.setPlaybackParameters(
+                    PlaybackParameters(constrainedSpeed(playbackParameters.speed), playbackParameters.pitch)
+                )
 
             // "Play next" with shuffle on: the songs follow the current one in the shuffle order too.
             override fun addMediaItems(index: Int, mediaItems: List<MediaItem>) {
@@ -654,6 +676,9 @@ class AudioPlaybackService : MediaSessionService() {
         if (rebuild) rebuildAudio()
     }
 
+    private fun constrainedSpeed(speed: Float): Float =
+        if (::hiRes.isInitialized && hiRes.plan is OutputPlan.BitPerfect) 1f else AudioSettings.clampSpeed(speed)
+
     /**
      * Offload saves battery but decodes past Ordo's stages, so only while none is on; gapless is required, so an
      * album never gets gaps from it.
@@ -689,6 +714,7 @@ class AudioPlaybackService : MediaSessionService() {
         if (!::mediaSession.isInitialized) return
         val plan = hiRes.plan
         val track = hiRes.track
+        val bitPerfect = plan is OutputPlan.BitPerfect
         val label = when {
             plan is OutputPlan.BitPerfect && track != null -> getString(
                 R.string.audio_output_bit_perfect_format,
@@ -697,8 +723,9 @@ class AudioPlaybackService : MediaSessionService() {
             offloaded -> getString(R.string.audio_output_offload)
             else -> null
         }
-        if (label == outputLabel) return
+        if (label == outputLabel && bitPerfect == outputBitPerfect) return
         outputLabel = label
+        outputBitPerfect = bitPerfect
         publishExtras()
     }
 
@@ -707,6 +734,7 @@ class AudioPlaybackService : MediaSessionService() {
         mediaSession.setSessionExtras(
             bundleOf(
                 AudioPlayerCommands.EXTRA_OUTPUT to outputLabel,
+                AudioPlayerCommands.EXTRA_SONG_BIT_PERFECT to outputBitPerfect,
                 AudioPlayerCommands.EXTRA_RESUMED_KEY to resumedMediaId?.let { AudioPlayerCommands.resumeKey(it) },
                 AudioPlayerCommands.EXTRA_RESUMED_POSITION_MS to resumedPositionMs,
                 AudioPlayerCommands.EXTRA_RESUMED_AT to resumedAtMs
@@ -1329,6 +1357,7 @@ class AudioPlaybackService : MediaSessionService() {
                 Player.COMMAND_GET_CURRENT_MEDIA_ITEM,
                 Player.COMMAND_GET_METADATA,
                 Player.COMMAND_GET_TIMELINE,
+                Player.COMMAND_SET_SPEED_AND_PITCH,
                 // Only for "play X": the session callback turns away every item that is not a bare search.
                 Player.COMMAND_SET_MEDIA_ITEM
             )
