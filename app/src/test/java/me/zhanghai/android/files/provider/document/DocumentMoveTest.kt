@@ -31,6 +31,8 @@ import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.filejob.writeForeignReplacing
 import me.zhanghai.android.files.provider.common.FileInUseException
+import me.zhanghai.android.files.provider.common.ForeignCopyMove
+import me.zhanghai.android.files.provider.common.createDirectory
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.ProgressCopyOption
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
@@ -393,6 +395,101 @@ class DocumentMoveTest {
         assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
     }
 
+    private fun setUpJournals() {
+        runCatching { java8.nio.file.spi.FileSystemProvider.installProvider(DocumentFileSystemProvider) }
+        startJournalsAgain()
+    }
+
+    /** The card comes out right after the folder stepped aside: its record is the only thing that leads back. */
+    @Test
+    fun aCardThatIsOutDoesNotLoseTheFolder() {
+        setUpJournals()
+        File(root, "empty").mkdirs()
+        provider.afterRename = { provider.isOut = true }
+        assertThrows(IOException::class.java) { path("empty").delete() }
+        provider.afterRename = {}
+        startJournalsAgain()
+        // Not yet: the next start without the card.
+        putBackReplacedFiles()
+        provider.isOut = false
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
+    }
+
+    @Test
+    fun aFolderWhoseNameIsTakenAfterAKillGetsASimilarOne() {
+        setUpJournals()
+        File(root, "empty").mkdirs()
+        provider.afterRename = { throw ThreadDeath() }
+        assertThrows(ThreadDeath::class.java) { path("empty").delete() }
+        provider.afterRename = {}
+        File(root, folderBeside()).resolve("photo.jpg").writeText("photo")
+        file("empty/other.jpg", "other")
+        startJournalsAgain()
+        putBackReplacedFiles()
+        assertEquals("photo", File(root, "empty (2)/photo.jpg").readText())
+        assertEquals("other", File(root, "empty/other.jpg").readText())
+        assertEquals(setOf("a", "b", "empty", "empty (2)"), root.list()!!.toSet())
+    }
+
+    /** Nobody could tell after a kill where such a file belongs: then it stays where it is. */
+    @Test
+    fun withoutItsRecordNothingStepsAside() {
+        setUpJournals()
+        File(root, "empty").mkdirs()
+        val before = state()
+        val journal = me.zhanghai.android.files.provider.common.replaceJournal!!
+        val file = journal.javaClass.getDeclaredField("file").apply { isAccessible = true }
+        val real = file.get(journal)
+        file.set(journal, File(root, "no such folder/journal"))
+        try {
+            assertThrows(IOException::class.java) { path("empty").delete() }
+            assertThrows(IOException::class.java) {
+                path("a/song.txt").copyTo(path("b/song.txt"), StandardCopyOption.REPLACE_EXISTING)
+            }
+        } finally {
+            file.set(journal, real)
+        }
+        assertEquals(before, state())
+        assertEquals(setOf("a", "b", "empty"), root.list()!!.toSet())
+    }
+
+    /** Somebody takes the new name at the last moment, and the system makes ours "renamed (1).txt". */
+    @Test
+    fun aNameTheSystemChangedIsNotTakenForOurs() {
+        provider.isStorage = true
+        provider.onChange = { isBefore -> if (isBefore) file("a/renamed.txt", "somebody else's") }
+        assertThrows(IOException::class.java) {
+            path("a/song.txt").moveTo(path("a/renamed.txt"), StandardCopyOption.ATOMIC_MOVE)
+        }
+        assertThrows(IOException::class.java) { path("a/renamed.txt").createDirectory() }
+        provider.onChange = {}
+        assertEquals(mapOf("a/song.txt" to "new", "a/renamed.txt" to "somebody else's", "b/song.txt" to "old"), state())
+        assertEquals(setOf("song.txt", "renamed.txt"), File(root, "a").list()!!.toSet())
+    }
+
+    @Test
+    fun eachJobHasAPartFileOfItsOwn() {
+        assertFalse(ForeignCopyMove.partFile(path("a/x.txt")) == ForeignCopyMove.partFile(path("a/x.txt")))
+        assertFalse(ForeignCopyMove.backupFile(path("a/x.txt")) == ForeignCopyMove.backupFile(path("a/x.txt")))
+    }
+
+    /** The move of an empty folder is taken back; meanwhile another app has put a photo into the new one. */
+    @Test
+    fun takingAFolderBackKeepsWhatAnotherAppPutIntoIt() {
+        val source = File(root, "empty").apply { mkdirs() }
+        provider.beforeRename = {
+            if (it == source) {
+                file("b/empty/photo.jpg", "photo")
+                throw IllegalStateException("Card trouble")
+            }
+        }
+        assertThrows(IOException::class.java) { path("empty").moveTo(path("b/empty")) }
+        assertEquals("photo", File(root, "b/empty/photo.jpg").readText())
+        assertTrue(source.isDirectory)
+    }
+
     @Test
     fun aFailedReplaceKeepsBothFiles() {
         provider.failWrites = true
@@ -655,7 +752,8 @@ class DocumentMoveTest {
             assertEquals("all of it", source.readText())
             if (changed) {
                 assertEquals("new", target.readText())
-                assertEquals("original", state()["b/.$name.ordo-bak"])
+                // Not left under a name only Ordo knows.
+                assertEquals("original", state()["b/restart-true (2).txt"])
             } else assertEquals(before, state())
         }
     }
@@ -922,6 +1020,22 @@ class DocumentMoveTest {
         var afterRename: (File) -> Unit = {}
         var beforeRename: (File) -> Unit = {}
         var canMove = false
+        /** As the system's storage: names in upper and lower case are one, and a taken one becomes "name (1)". */
+        var isStorage = false
+        /** The card was pulled out: the system answers everything with "not found". */
+        var isOut = false
+        /** Told before (true) and after every change, with the process still alive. */
+        var onChange: (isBefore: Boolean) -> Unit = {}
+
+        private fun freeName(file: File): File {
+            if (!isStorage) return file
+            fun isTaken(name: String) = file.parentFile!!.list().orEmpty().any { it.equals(name, true) }
+            if (!isTaken(file.name)) return file
+            val base = file.name.substringBeforeLast('.')
+            val extension = file.name.removePrefix(base)
+            return generateSequence(1) { it + 1 }.map { "$base ($it)$extension" }.first { !isTaken(it) }
+                .let { File(file.parentFile, it) }
+        }
         var failWrites = false
         var refuseWrite: File? = null
         var refuseRead: File? = null
@@ -946,6 +1060,7 @@ class DocumentMoveTest {
 
         private fun fileOf(uri: Uri): File {
             val id = DocumentsContract.getDocumentId(uri)
+            if (isOut) throw FileNotFoundException("No root for $id")
             val file = File(root, id.removePrefix("new:"))
             if (file == replaced && !id.startsWith("new:")) throw FileNotFoundException(id)
             return file
@@ -1005,23 +1120,30 @@ class DocumentMoveTest {
                 val short = File.createTempFile("short", null).apply { writeText(file.readText().take(3)) }
                 return ParcelFileDescriptor.open(short, ParcelFileDescriptor.MODE_READ_ONLY)
             }
+            if ('w' in mode) onChange(true)
             return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode)).also {
+                if ('w' in mode) onChange(false)
                 if ('w' in mode) afterOpenWrite(file)
             }
         }
 
         override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+            onChange(true)
+            return change(method, extras).also { onChange(false) }
+        }
+
+        private fun change(method: String, extras: Bundle?): Bundle {
             @Suppress("DEPRECATION")
             val uri = extras!!.getParcelable<Uri>("uri")!!
             val file = fileOf(uri)
             val name = extras.getString(Document.COLUMN_DISPLAY_NAME)
             val result = when (method) {
                 "android:copyDocument" -> copyDocument?.invoke(file) ?: throw UnsupportedOperationException(method)
-                "android:createDocument" -> File(file, name!!).also {
+                "android:createDocument" -> freeName(File(file, name!!)).also {
                     val isDirectory = extras.getString(Document.COLUMN_MIME_TYPE) == Document.MIME_TYPE_DIR
                     check(if (isDirectory) it.mkdir() else it.createNewFile())
                 }
-                "android:renameDocument" -> File(file.parentFile, name!!).also {
+                "android:renameDocument" -> freeName(File(file.parentFile, name!!)).also {
                     if (!canRename) throw UnsupportedOperationException("Rename not supported")
                     beforeRename(file)
                     check(!it.exists() && file.renameTo(it))

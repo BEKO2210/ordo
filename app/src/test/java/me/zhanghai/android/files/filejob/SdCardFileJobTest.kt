@@ -55,6 +55,8 @@ import me.zhanghai.android.files.navigation.StandardDirectoriesLiveData
 import me.zhanghai.android.files.navigation.navigationItems
 import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.provider.common.newDirectoryStream
+import me.zhanghai.android.files.provider.common.cleanUpLeftOverPartFiles
+import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.document.DocumentMoveTest
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
@@ -770,6 +772,210 @@ class SdCardFileJobTest : FileJobTestBase() {
         } finally {
             unmockkObject(JavaFile)
         }
+    }
+
+    private fun recoverAsANewProcess() {
+        startJournalsAgain()
+        val resolver = Class.forName("me.zhanghai.android.files.provider.document.resolver.DocumentResolver")
+        for (cache in listOf("pathDocumentIdCache", "directoryCursorCache")) {
+            (resolver.getDeclaredField(cache).apply { isAccessible = true }.get(null) as MutableMap<*, *>).clear()
+        }
+        // As old as after a real kill: only then a part file is nobody's any more.
+        folder.root.walkTopDown().filter { ".ordo-part" in it.name }.forEach { it.setLastModified(0) }
+        putBackReplacedFiles()
+        cleanUpLeftOverPartFiles()
+    }
+
+    private class Snapshot(private val roots: List<File>) {
+        private val copies = roots.map { java.nio.file.Files.createTempDirectory("snapshot").toFile() }
+
+        init {
+            roots.zip(copies).forEach { (root, copy) -> copy(root, copy) }
+        }
+
+        private fun copy(from: File, to: File) = from.walkTopDown().filter { it != from }.forEach {
+            val target = File(to, it.relativeTo(from).path)
+            if (it.isDirectory) target.mkdirs()
+            else java.nio.file.Files.copy(it.toPath(), target.toPath(), java.nio.file.StandardCopyOption.COPY_ATTRIBUTES)
+        }
+
+        fun putBack() = roots.zip(copies).forEach { (root, copy) ->
+            root.walkTopDown().forEach { it.setWritable(true) }
+            root.listFiles()!!.forEach { it.deleteRecursively() }
+            copy(copy, root)
+            copy.deleteRecursively()
+        }
+    }
+
+    /**
+     * Runs [run] and puts the disk back as it was before and after every single change the system made for it: the process
+     * may end at each. After the next start every one of [contents] must be there, whole, and nothing may have a name
+     * that is not in [names] (or one of them with " (2)"). [check] says what else is wrong then.
+     */
+    private fun killAtEveryChange(
+        names: Set<String>, contents: Set<String>, check: (Map<String, String>) -> String? = { null }, run: () -> Unit
+    ) {
+        startJournalsAgain()
+        val roots = listOf(folder.root, context.noBackupFilesDir)
+        val snapshots = mutableListOf<Pair<String, Snapshot>>()
+        var step = 0
+        provider.onChange = { isBefore -> snapshots += "${if (isBefore) "before" else "after"} ${++step / 2}" to Snapshot(roots) }
+        run()
+        provider.onChange = {}
+        snapshots += "end" to Snapshot(roots)
+        assertTrue("Only ${snapshots.size} moments", snapshots.size > 2)
+        val all = names + names.map {
+            val dot = it.lastIndexOf('.').takeIf { dot -> dot > it.lastIndexOf('/') } ?: it.length
+            it.substring(0, dot) + " (2)" + it.substring(dot)
+        }
+        val problems = mutableListOf<String>()
+        for ((moment, snapshot) in snapshots) {
+            snapshot.putBack()
+            recoverAsANewProcess()
+            val files = tree(card)
+            (contents - files.values.toSet()).mapTo(problems) { "$moment: \"$it\" is gone from $files" }
+            (files.keys - all).mapTo(problems) { "$moment: nobody knows $it" }
+            check(files)?.let { problems += "$moment: $it in $files" }
+        }
+        assertEquals(problems.take(10).joinToString("\n"), 0, problems.size)
+    }
+
+    private fun prepareForKills() {
+        allow()
+        runCatching {
+            java8.nio.file.spi.FileSystemProvider
+                .installProvider(me.zhanghai.android.files.provider.document.DocumentFileSystemProvider)
+        }
+        provider.canMove = true
+        provider.isStorage = true
+        assertTrue(File(card, "DCIM/old.jpg").delete())
+        file("DCIM/a/x.txt", "the new content", card)
+        file("DCIM/b/x.txt", "the old content", card)
+    }
+
+    private val folders = setOf("DCIM", "DCIM/a", "DCIM/b")
+
+    private fun oldOrNew(files: Map<String, String>): String? =
+        "no whole x.txt".takeIf { files["DCIM/b/x.txt"] !in listOf("the new content", "the old content") }
+
+    private fun replace() = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.MERGE_OR_REPLACE) }
+
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileReplacingWithinTheCardLeavesTheOldOrTheNewFile() {
+        prepareForKills()
+        killAtEveryChange(folders + setOf("DCIM/a/x.txt", "DCIM/b/x.txt"), setOf("the new content"), ::oldOrNew) {
+            CopyFileJob(listOf(direct("DCIM/a/x.txt")), direct("DCIM/b")).runJobOk(replace())
+        }
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileReplacingFromTheInternalStorageLeavesTheOldOrTheNewFile() {
+        prepareForKills()
+        val source = file("src/x.txt", "the new content")
+        killAtEveryChange(folders + setOf("DCIM/a/x.txt", "DCIM/b/x.txt"), emptySet(), ::oldOrNew) {
+            CopyFileJob(listOf(source.path()), direct("DCIM/b")).runJobOk(replace())
+        }
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileMovingOverAFileLosesNeither() {
+        prepareForKills()
+        killAtEveryChange(folders + setOf("DCIM/a/x.txt", "DCIM/b/x.txt"), setOf("the new content"), ::oldOrNew) {
+            MoveFileJob(listOf(direct("DCIM/a/x.txt")), direct("DCIM/b")).runJobOk(replace())
+        }
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileKeepingBothLeavesNoTravellingName() {
+        prepareForKills()
+        file("DCIM/a/both.txt", "bystander", card)
+        killAtEveryChange(
+            folders + setOf("DCIM/a/x.txt", "DCIM/a/both.txt", "DCIM/b/x.txt", "DCIM/b/both.txt"),
+            setOf("the new content", "the old content", "bystander")
+        ) {
+            val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.RENAME, name = "both.txt") }
+            MoveFileJob(listOf(direct("DCIM/a/x.txt")), direct("DCIM/b")).runJobOk(prompts)
+        }
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileDeletingFoldersLeavesNoForeignName() {
+        prepareForKills()
+        file("DCIM/a/sub/deep/1.txt", "one", card)
+        dir("DCIM/a/empty", card)
+        killAtEveryChange(
+            folders + setOf("DCIM/a/x.txt", "DCIM/b/x.txt", "DCIM/a/sub", "DCIM/a/sub/deep", "DCIM/a/sub/deep/1.txt",
+                "DCIM/a/empty"),
+            setOf("the old content")
+        ) { DeleteFileJob(listOf(direct("DCIM/a")), true).runJobOk() }
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileRestoringFromTheTrashOfTheCardKeepsTheFile() {
+        prepareForKills()
+        val entry = TrashEntry("1700000000000-abcd", card.path, "${card.path}/DCIM/a/back.jpg", 1_700_000_000_000)
+        val files = ".OrdoTrash/files/${entry.id}"
+        val info = ".OrdoTrash/info/${entry.id}.info"
+        assertTrue(card.setWritable(true))
+        file(files, "back", card)
+        file(info, "path=x", card)
+        assertTrue(card.setWritable(false))
+        killAtEveryChange(
+            folders + setOf("DCIM/a/x.txt", "DCIM/b/x.txt", "DCIM/a/back.jpg", ".OrdoTrash", ".OrdoTrash/files",
+                ".OrdoTrash/info", files, info),
+            setOf("the new content", "the old content", "back")
+        ) { RestoreTrashJob(listOf(entry)).runJobOk() }
+    }
+
+    /** On a card "x.txt" and "X.TXT" are one file; the system would make the second one "X (1).TXT". */
+    @Test
+    @Config(sdk = [28])
+    fun aKillWhileOnlyTheCaseChangesKeepsTheFile() {
+        prepareForKills()
+        killAtEveryChange(
+            folders + setOf("DCIM/a/x.txt", "DCIM/a/X.TXT", "DCIM/b/x.txt"), setOf("the new content", "the old content")
+        ) { RenameFileJob(direct("DCIM/a/x.txt"), "X.TXT").runJobOk() }
+        assertEquals("the new content", File(card, "DCIM/a/X.TXT").readText())
+    }
+
+    @Test
+    fun aNameInOtherCaseIsAConflict() {
+        prepareForKills()
+        val source = file("src/X.TXT", "the new content")
+        assertEquals(listOf("X.TXT"), CopyFileJob(listOf(source.path()), direct("DCIM/b")).runJobOk(replace()).conflicts)
+        assertEquals(mapOf("X.TXT" to "the new content"), tree(File(card, "DCIM/b")))
+    }
+
+    /** The user cancels while the system is busy with the first of three steps. */
+    @Test
+    fun aCancelledMoveStopsBetweenItsStepsAndGoesBack() {
+        prepareForKills()
+        file("DCIM/a/both.txt", "bystander", card)
+        val before = tree(card)
+        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.RENAME, name = "both.txt") }
+        provider.afterRename = {
+            provider.afterRename = {}
+            Thread.currentThread().interrupt()
+        }
+        MoveFileJob(listOf(direct("DCIM/a/x.txt")), direct("DCIM/b")).runJob(prompts)
+        Thread.interrupted()
+        assertEquals(before, tree(card))
+    }
+
+    /** What Ordo remembers about a file is found under the direct path again. */
+    @Test
+    fun theWayBackFromTheSystemLeadsToTheDirectPath() {
+        allow()
+        for (path in listOf("", "DCIM", "DCIM/a/x.jpg")) {
+            assertEquals(direct(path), VolumeAccess.directPath(VolumeAccess.systemPath(direct(path))!!))
+        }
+        assertTrue(File(VolumeAccess.directPath(VolumeAccess.systemPath(direct("DCIM/old.jpg"))!!).toString()).isFile)
     }
 
     @Test
