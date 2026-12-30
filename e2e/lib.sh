@@ -256,7 +256,7 @@ debug_findings() {
     if ! log=$(a logcat -d -v threadtime ${LOG_START:+-T "$LOG_START"} -s StrictMode:D LeakCanary:D 2>&1); then
         echo "logcat could not be read: $log"; return 1
     fi
-    python3 "$HERE/logcheck.py" <<<"$log" || { echo "logcheck.py failed"; return 1; }
+    python3 "$HERE/logcheck.py" $(is_emulator && echo --emulator) <<<"$log" || { echo "logcheck.py failed"; return 1; }
 }
 
 # LeakCanary checks for retained objects 5 s after the app leaves the screen and only then starts its heap analysis.
