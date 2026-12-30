@@ -23,6 +23,7 @@ import androidx.appcompat.app.AlertDialog
 import io.mockk.every
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
+import java.io.IOException
 import java.io.File
 import java.io.FileDescriptor
 import java.io.FileInputStream
@@ -34,6 +35,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import me.zhanghai.android.files.viewer.audio.TagField
+import me.zhanghai.android.files.viewer.audio.TagChanges
+import me.zhanghai.android.files.viewer.audio.SongTagIo
+import me.zhanghai.android.files.viewer.audio.SongEdit
+import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.ftpserver.ProviderFtpFile
+import me.zhanghai.android.files.editor.image.ExposureOperation
+import me.zhanghai.android.files.editor.image.EditRecipe
+import me.zhanghai.android.files.analysis.StorageAnalysis
+import me.zhanghai.android.files.analysis.ScannedFile
+import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.compat.NioUtilsCompat
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -63,7 +75,10 @@ import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.deleteViewerFile
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
+import org.apache.ftpserver.usermanager.impl.BaseUser
+import org.apache.ftpserver.usermanager.impl.WritePermission
 import org.junit.After
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,6 +123,7 @@ class SdCardFileJobTest : FileJobTestBase() {
 
     private val written = mutableListOf<String>()
     private val deleted = mutableListOf<String>()
+    private val renamed = mutableListOf<String>()
 
     @Before
     fun insertCard() {
@@ -132,6 +148,7 @@ class SdCardFileJobTest : FileJobTestBase() {
         provider.root = storage
         provider.afterOpenWrite = { written += it.name }
         provider.onDelete = { deleted += it.name }
+        provider.afterRename = { renamed += it.name }
         file("DCIM/old.jpg", "old", card)
         assertTrue(card.setWritable(false))
         assumeLocked(card.canWrite())
@@ -551,6 +568,149 @@ class SdCardFileJobTest : FileJobTestBase() {
         idleMainUntil { FileJobService.runningJobCount == 0 }
         assertEquals("old", File(card, "DCIM/old.jpg").readText())
         assertEquals(emptyList<Any>(), Vault.store.entries())
+    }
+
+    /** Android moves a document with its name and refuses one that is taken in the target. */
+    @Test
+    fun keepingBothWorksWithinTheCard() {
+        allow()
+        provider.canMove = true
+        file("DCIM/a/x.jpg", "moved", card)
+        file("DCIM/b/x.jpg", "there", card)
+        // The name it gets is taken where it comes from: neither name is free in both folders.
+        file("DCIM/a/both.jpg", "bystander", card)
+        val prompts = ScriptedPrompts().apply { answerConflicts(FileJobConflictAction.RENAME, name = "both.jpg") }
+        MoveFileJob(listOf(direct("DCIM/a/x.jpg")), direct("DCIM/b")).runJobOk(prompts)
+        assertEquals(mapOf("both.jpg" to "bystander"), tree(File(card, "DCIM/a")))
+        assertEquals(mapOf("x.jpg" to "there", "both.jpg" to "moved"), tree(File(card, "DCIM/b")))
+    }
+
+    @Test
+    fun aMoveWithinTheCardThatFailsHalfwayGoesBack() {
+        allow()
+        provider.canMove = true
+        file("DCIM/a/x.jpg", "moved", card)
+        file("DCIM/b/x.jpg", "there", card)
+        for (failing in 1..2) {
+            var change = 0
+            provider.beforeRename = { if (++change == failing) throw FileNotFoundException("Card trouble") }
+            val prompts = ScriptedPrompts().apply {
+                answerConflicts(FileJobConflictAction.RENAME, name = "both.jpg")
+                answerErrors(FileJobErrorAction.NEGATIVE)
+            }
+            MoveFileJob(listOf(direct("DCIM/a/x.jpg")), direct("DCIM/b")).runJob(prompts)
+            assertEquals("$failing", mapOf("x.jpg" to "moved"), tree(File(card, "DCIM/a")))
+            assertEquals("$failing", mapOf("x.jpg" to "there"), tree(File(card, "DCIM/b")))
+        }
+    }
+
+    private fun scanned(path: String): ScannedFile = File(card, path).let {
+        ScannedFile(it.path, it.length(), it.lastModified(), StorageAnalysis.identity(it, it.isDirectory))
+    }
+
+    @Test
+    fun theAnalysisCleansUpOnTheCardThroughTheSystem() {
+        allow()
+        file("DCIM/big.bin", "big", card)
+        dir("DCIM/empty", card)
+        val file = scanned("DCIM/big.bin")
+        AnalysisFileJob(card.path, listOf(file), setOf(file.path)).runJobOk()
+        val folder = scanned("DCIM/empty")
+        AnalysisFileJob(card.path, listOf(folder), setOf(folder.path), folders = true).runJobOk()
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+        assertEquals(listOf("big.bin", "empty"), deleted)
+    }
+
+    @Test
+    fun aCopyOnTheCardGoesAndComesBackThroughTheSystem() {
+        allow()
+        val content = "the same content ".repeat(100)
+        file("DCIM/one.txt", content, card)
+        file("DCIM/two.txt", content, card)
+        val group = StorageAnalysis.scan(card).duplicates.single()
+        val gone = File(card, "DCIM/two.txt")
+        val job = DuplicateFileJob(DuplicateSelection(card.path, listOf(group), setOf(gone.path)), setOf(gone.path))
+        job.runJobOk()
+        assertFalse(gone.exists())
+        assertEquals(1, deleted.size)
+        assertEquals(1, renamed.size)
+        UndoAnalysisFileJob(job).runJobOk()
+        assertEquals(content, gone.readText())
+        assertTrue("$written", written.isNotEmpty())
+        assertEquals(setOf("DCIM", "DCIM/old.jpg", "DCIM/one.txt", "DCIM/two.txt"), tree(card).keys)
+    }
+
+    /** A card that was in a newer Android brings its own trash along. */
+    @Test
+    fun aTrashOnTheCardGivesItsFilesBackThroughTheSystem() {
+        allow()
+        provider.canMove = true
+        val entry = TrashEntry("1700000000000-abcd", card.path, "${card.path}/DCIM/back.jpg", 1_700_000_000_000)
+        file(".OrdoTrash/files/${entry.id}", "back", card.also { it.setWritable(true) })
+        file(".OrdoTrash/info/${entry.id}.info", "path=x", card)
+        assertTrue(card.setWritable(false))
+        RestoreTrashJob(listOf(entry)).runJobOk()
+        assertEquals("back", File(card, "DCIM/back.jpg").readText())
+        assertFalse(entry.file.exists())
+        assertFalse(entry.infoFile.exists())
+        assertTrue("$renamed", entry.id in renamed)
+        assertEquals(listOf("${entry.id}.info"), deleted)
+    }
+
+    @Test
+    @Config(sdk = [28, 29])
+    fun songInfoOnTheCardIsSavedAndUndoneThroughTheSystem() {
+        allow()
+        val song = File(card, "DCIM/song.mp3")
+        javaClass.getResourceAsStream("/tags/song.mp3")!!.use { input -> song.outputStream().use { input.copyTo(it) } }
+        val before = song.readBytes()
+        val backup = SongTagIo.write(song, TagChanges(mapOf(TagField.TITLE to "New")), dir("backups"))
+        assertEquals("New", SongTagIo.read(song)[TagField.TITLE])
+        assertTrue("$written", written.isNotEmpty())
+        assertFalse("song.mp3" in written)
+        written.clear()
+        SongTagIo.restore(SongEdit(song, backup))
+        assertArrayEquals(before, song.readBytes())
+        assertTrue("$written", written.isNotEmpty())
+        // A card that breaks down keeps the song as it was.
+        provider.failWrites = true
+        assertThrows(IOException::class.java) {
+            SongTagIo.write(song, TagChanges(mapOf(TagField.TITLE to "Lost")), dir("backups"))
+        }
+        assertArrayEquals(before, song.readBytes())
+    }
+
+    @Test
+    fun theFtpServerChangesTheCardOnlyWithThePermission() {
+        val user = BaseUser().apply { name = "u"; authorities = listOf(WritePermission()) }
+        fun ftp(path: String) = ProviderFtpFile(direct(path), Paths.get(path), user)
+        assertFalse(ftp("DCIM/old.jpg").isWritable)
+        assertFalse(ftp("DCIM/old.jpg").isRemovable)
+        assertThrows(IOException::class.java) { ftp("DCIM/up.txt").createOutputStream(0) }
+        allow()
+        ftp("DCIM/up.txt").createOutputStream(0).use { it.write("up".toByteArray()) }
+        assertEquals("up", File(card, "DCIM/up.txt").readText())
+        assertEquals(listOf("up.txt"), written)
+        assertTrue(ftp("DCIM/dir").mkdir())
+        assertTrue(ftp("DCIM/up.txt").move(ftp("DCIM/renamed.txt")))
+        assertFalse(ftp("DCIM/renamed.txt").setLastModified(0))
+        assertTrue(ftp("DCIM/renamed.txt").delete())
+        assertTrue(ftp("DCIM/dir").delete())
+        assertEquals(listOf("renamed.txt", "dir"), deleted)
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
+    }
+
+    /** The editor keeps its changes apart from a picture it cannot write beside: nothing to ask for. */
+    @Test
+    fun editingAPictureOnTheCardNeedsNoPermission() {
+        val folder = File(card, "DCIM")
+        assertTrue(folder.setWritable(false))
+        val picture = File(folder, "old.jpg").toPath()
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        editStore.save(picture, recipe)
+        assertEquals(recipe, editStore.load(picture)!!.recipe)
+        assertTrue(folder.setWritable(true))
+        assertEquals(mapOf("DCIM" to "/", "DCIM/old.jpg" to "old"), tree(card))
     }
 
     @Test
