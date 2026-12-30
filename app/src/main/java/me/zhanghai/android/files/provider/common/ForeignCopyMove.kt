@@ -29,6 +29,7 @@ import java.io.SyncFailedException
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ThreadLocalRandom
+import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.provider.document.isDocumentPath
@@ -549,7 +550,11 @@ internal object ForeignCopyMove {
 
     private const val NAME_MAX = 255
 
-    internal fun partFile(target: Path): Path = sidecarFile(target, "part", null)
+    // Through the system two jobs can both find a name free and both get it, one as "name (1)": there each has its own.
+    private fun isSharedName(target: Path): Boolean = target.isDocumentPath || VolumeAccess.volumeOf(target) != null
+
+    internal fun partFile(target: Path): Path =
+        if (isSharedName(target)) uniquePartFile(target) else sidecarFile(target, "part", null)
 
     internal fun uniquePartFile(target: Path): Path =
         sidecarFile(target, "part", uniqueSidecarId())
@@ -568,7 +573,8 @@ internal object ForeignCopyMove {
     internal const val RESTORE_PART_PREFIX = ".ordo-restore-"
     internal const val RESTORE_PART_SUFFIX = ".part"
 
-    internal fun backupFile(target: Path): Path = sidecarFile(target, "bak", null)
+    internal fun backupFile(target: Path): Path =
+        if (isSharedName(target)) uniqueBackupFile(target) else sidecarFile(target, "bak", null)
 
     // A single FAT directory entry, even when the original has a long name.
     internal fun duplicateBackup(target: Path): Path =
@@ -830,7 +836,8 @@ internal object ForeignCopyMove {
         for (attempt in 0 until 8) {
             backup = if (attempt == 0) backupFile(target) else uniqueBackupFile(target)
             journalRecord = PartFileJournal.replaceRecord(target.toJournalString(), backup.toJournalString())
-            replaceJournal?.record(journalRecord)
+            // Without its record a document does not step aside: nobody could tell later where it belongs.
+            if (target.isDocumentPath) replaceJournal?.recordRequired(journalRecord) else replaceJournal?.record(journalRecord)
             var attempted = false
             try {
                 LinuxCopyMove.withLocalNameLock(target) {
@@ -846,20 +853,8 @@ internal object ForeignCopyMove {
             } catch (e: Exception) {
                 // Its answer may be lost while the file did step aside: then the record brings it back. A document is
                 // looked for at once: until the next start its owner would see no file at all.
-                var isBack = false
-                if (attempted && target.isDocumentPath) try {
-                    LinuxCopyMove.duringCleanup {
-                        if (target.notExists() && backup.exists()) {
-                            moveWithoutReplace(backup, target)
-                            isBack = true
-                        }
-                    }
-                } catch (e2: Exception) {
-                    replaceJournal?.release(journalRecord)
-                    throw OldFileKeptException(target, backup, e).apply { addSuppressed(e2) }
-                }
-                if (attempted && !isBack) replaceJournal?.release(journalRecord)
-                else replaceJournal?.forget(journalRecord)
+                if (attempted && target.isDocumentPath) giveNameBack(target, backup, journalRecord, e)
+                else if (attempted) replaceJournal?.release(journalRecord) else replaceJournal?.forget(journalRecord)
                 throw e
             }
             if (!attempted) {
@@ -881,6 +876,10 @@ internal object ForeignCopyMove {
                 withDocumentTarget(target, expected) { replace(backup) }
             } else replace(backup)
         } catch (e: Exception) {
+            if (target.isDocumentPath) {
+                giveNameBack(target, backup, journalRecord, e)
+                throw e
+            }
             try {
                 LinuxCopyMove.duringCleanup { moveWithoutReplace(backup, target) }
             } catch (e2: Exception) {
@@ -898,8 +897,25 @@ internal object ForeignCopyMove {
         // As LinuxCopyMove.renamePartLocked: the old file first, then its record. A record is never kept for one that
         // could not be deleted: it would put the old file back once the new one is deleted or moved away.
         deleteQuietly(backup)
-        replaceJournal?.forget(journalRecord)
+        // A document that is still there gets a name its owner can see, with the next start.
+        if (target.isDocumentPath && backup.notExists().not()) replaceJournal?.release(journalRecord)
+        else replaceJournal?.forget(journalRecord)
         return result
+    }
+
+    /** Gives the old document [backup] its name back, or a similar one; what cannot be done now stays recorded. */
+    private fun giveNameBack(target: Path, backup: Path, journalRecord: String, cause: Exception) {
+        try {
+            LinuxCopyMove.duringCleanup {
+                if (backup.exists()) giveNameBack(target, backup)
+                else if (!backup.notExists()) throw IOException("Cannot reach $backup")
+            }
+            replaceJournal?.forget(journalRecord)
+        } catch (e: Exception) {
+            replaceJournal?.release(journalRecord)
+            if (cause is InterruptedIOException) cause.addSuppressed(e)
+            else throw OldFileKeptException(target, backup, cause).apply { addSuppressed(e) }
+        }
     }
 
     /**

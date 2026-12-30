@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.DocumentsContract
 import androidx.core.net.toUri
+import java.io.InterruptedIOException
 import java8.nio.channels.FileChannel
 import java8.nio.channels.SeekableByteChannel
 import java8.nio.file.AccessDeniedException
@@ -30,6 +31,7 @@ import java8.nio.file.attribute.BasicFileAttributes
 import java8.nio.file.attribute.FileAttribute
 import java8.nio.file.attribute.FileAttributeView
 import java8.nio.file.spi.FileSystemProvider
+import me.zhanghai.android.files.provider.common.giveNameBack
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.toJournalString
 import me.zhanghai.android.files.provider.common.replaceJournal
@@ -139,7 +141,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         }
         val mode = openOptions.toDocumentMode()
         if (create || createNew) {
-            val exists = DocumentResolver.exists(file)
+            val exists = exists(file)
             if (createNew && exists) {
                 throw FileAlreadyExistsException(file.toString())
             }
@@ -178,7 +180,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         val openOptions = optionsSet.toOpenOptions()
         val mode = openOptions.toDocumentMode()
         if (create || createNew) {
-            val exists = DocumentResolver.exists(file)
+            val exists = exists(file)
             if (createNew && exists) {
                 throw FileAlreadyExistsException(file.toString())
             }
@@ -220,7 +222,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         }
         var pfd: ParcelFileDescriptor? = null
         if (hasCreate || hasCreateNew) {
-            val exists = DocumentResolver.exists(file)
+            val exists = exists(file)
             if (hasCreateNew && exists) {
                 throw FileAlreadyExistsException(file.toString())
             }
@@ -328,7 +330,7 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
         if (DocumentResolver.queryChildren(path).isNotEmpty()) throw DirectoryNotEmptyException(path.toString())
         val aside = ForeignCopyMove.duplicateBackup(path) as DocumentPath
         val record = PartFileJournal.replaceRecord(path.toJournalString(), aside.toJournalString())
-        replaceJournal?.record(record)
+        replaceJournal?.recordRequired(record)
         try {
             DocumentResolver.rename(path, aside.displayName!!)
         } catch (e: ResolverException) {
@@ -339,11 +341,14 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
                 return
             }
             // Whether it stepped aside may be unknown.
-            if (DocumentResolver.exists(path)) replaceJournal?.forget(record) else putBack(aside, path, record, e)
+            putBack(aside, path, record, e)
             throw e
         }
         var failure: Exception = DirectoryNotEmptyException(path.toString())
         try {
+            if (Thread.currentThread().isInterrupted) throw InterruptedIOException()
+            // shortcut: a file that another app puts in between this look and the delete goes with the folder. It needs
+            // the folder open since before the rename; the system has no "delete only when empty".
             if (DocumentResolver.queryChildren(aside).isEmpty()) {
                 DocumentResolver.remove(aside)
                 replaceJournal?.forget(record)
@@ -351,27 +356,35 @@ object DocumentFileSystemProvider : FileSystemProvider(), PathObservableProvider
             }
         } catch (e: ResolverException) {
             failure = e
+        } catch (e: InterruptedIOException) {
+            failure = e
         }
         putBack(aside, path, record, failure)
         throw failure
     }
 
-    /** Gives the folder [aside] its name back, or a similar one when another app made a folder of that name meanwhile. */
+    /** Gives the folder [aside] its name back when it is there. What cannot be told now is left to the next start. */
     private fun putBack(aside: DocumentPath, path: DocumentPath, record: String, failure: Exception) {
         try {
-            LinuxCopyMove.duringCleanup {
-                if (!DocumentResolver.exists(aside)) return@duringCleanup
-                val name = path.displayName!!
-                val free = (sequenceOf(name) + generateSequence(2) { it + 1 }.map { "$name ($it)" })
-                    .first { !DocumentResolver.exists(path.resolveSibling(it) as DocumentPath) }
-                DocumentResolver.rename(aside, free)
+            when (DocumentResolver.isThere(aside)) {
+                null -> return replaceJournal?.release(record) ?: Unit
+                true -> LinuxCopyMove.duringCleanup { giveNameBack(path, aside) }
+                false -> {}
             }
             replaceJournal?.forget(record)
-        } catch (e: ResolverException) {
+        } catch (e: IOException) {
             replaceJournal?.release(record)
             failure.addSuppressed(e)
         }
     }
+
+    @Throws(IOException::class)
+    private fun exists(file: DocumentPath): Boolean =
+        try {
+            DocumentResolver.exists(file)
+        } catch (e: ResolverException) {
+            throw e.toFileSystemException(file.toString())
+        }
 
     override fun readSymbolicLink(link: Path): Path {
         link as? DocumentPath ?: throw ProviderMismatchException(link.toString())
