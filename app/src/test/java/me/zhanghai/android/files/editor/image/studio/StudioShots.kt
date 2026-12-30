@@ -20,6 +20,7 @@ import java.io.File
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ai.DeviceMemory
 import me.zhanghai.android.files.editor.image.ai.ImageAi
 import me.zhanghai.android.files.editor.image.ai.ImageAiModel
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
@@ -161,7 +162,9 @@ internal class StudioShots(private val folder: File) {
         page.show(AiStudioState(false, emptyMap(), 0))
         settle()
         shot("phone-ai-unsupported")
-        studio.askToDownload(R.string.image_editor_ai_erase, activity.getString(R.string.image_editor_ai_download_text, "14 MB"), "14 MB") {}
+        studio.askToDownload(R.string.image_editor_ai_erase, activity.getString(R.string.image_editor_ai_download_text, "14 MB") + "\n\n" +
+            DeviceMemory.memoryLine(activity, 3_700_000_000L, DeviceMemory.SMALL_AI_RAM) + "\n" +
+            DeviceMemory.spaceLine(activity, 20_000_000_000L, 78_000_000L), "14 MB") {}
         settle()
         shot("phone-ai-download")
         studio.onBack()

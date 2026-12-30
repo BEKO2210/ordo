@@ -45,7 +45,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.chip.Chip
-import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialFadeThrough
 import java8.nio.file.Paths
@@ -202,7 +201,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             }
         }
         // While the preview is on, two of the new kinds of commands come first; otherwise the examples as before.
-        val preview = if (design === CommandDesign.Guarded) resources.getStringArray(R.array.ai_examples_preview).toList() else emptyList()
+        val preview = if (design === CommandDesign.Guarded || design === CommandDesign.Small) resources.getStringArray(R.array.ai_examples_preview).toList() else emptyList()
         (preview + resources.getStringArray(R.array.ai_examples)).forEach { example ->
             binding.exampleChips.addView(glassChip(example).apply {
                 setOnClickListener {
@@ -421,13 +420,10 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             return
         }
         val (check, missingBytes) = setupCheck
-        bindCheck(binding.checkRam, check.ramOk, getString(
-            R.string.ai_check_ram, gigabytes(check.ramBytes), gigabytes(CommandModel.MIN_RAM)
-        ))
-        bindCheck(binding.checkSpace, check.spaceOk, getString(
-            R.string.ai_check_space, gigabytes(check.freeBytes),
-            gigabytes(check.needBytes + CommandModel.SPARE_SPACE)
-        ))
+        val memoryLine = DeviceMemory.memoryLine(context, check.ramBytes, CommandModel.minRam)
+        val spaceLine = DeviceMemory.spaceLine(context, check.freeBytes, check.needBytes + CommandModel.SPARE_SPACE)
+        bindCheck(binding.checkRam, check.ramOk, memoryLine)
+        bindCheck(binding.checkSpace, check.spaceOk, spaceLine)
         bindCheck(binding.checkDevice, check.is64Bit && check.dotProd, getString(when {
             !check.is64Bit -> R.string.ai_check_device_bad
             !check.dotProd -> R.string.ai_check_device_old
@@ -438,6 +434,9 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 .forEachIndexed { i, row -> row.reveal(80L + 90L * i) }
         } else {
             binding.setupPrivacy.reveal(80L)
+            // No room for the rows on a short screen, but what is needed is still said before the download.
+            binding.downloadText.isVisible = true
+            binding.downloadText.text = memoryLine + "\n" + spaceLine
         }
         if (modelState is CommandModel.State.Failed) {
             binding.downloadText.isVisible = true
@@ -450,19 +449,20 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             )
         }
         if (!check.ok) {
-            binding.setupButton.isEnabled = false
-            binding.setupButton.text = getString(R.string.ai_setup_not_enough)
-            binding.setupButton.backgroundTintList = ColorStateList.valueOf(
-                if (Settings.isNewDesign) ContextCompat.getColor(context, R.color.page_window_raised)
-                // The button mixes a translucent colour with the accent below it.
-                else ColorUtils.compositeColors(
-                    ContextCompat.getColor(context, R.color.home_card),
-                    context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
-                )
-            )
-            binding.setupButton.setTextColor(
-                MaterialColors.getColor(binding.setupButton, android.R.attr.textColorSecondary)
-            )
+            // One clear sentence and something that does work, never only a grey button.
+            binding.subtitleText.text = when {
+                !check.ramOk -> DeviceMemory.tooLittle(context, check.ramBytes, CommandModel.minRam)
+                !check.is64Bit || !check.dotProd -> getString(R.string.ai_setup_not_enough)
+                else -> getString(R.string.ai_download_no_space)
+            }
+            val instead = getString(R.string.ai_needs_instead)
+            binding.downloadText.text = if (binding.checkList.isVisible) instead else "${binding.downloadText.text}\n\n$instead"
+            binding.downloadText.isVisible = true
+            binding.setupButton.setText(R.string.home_tile_analysis)
+            binding.setupButton.setOnClickListener {
+                startActivity(AnalysisActivity.createIntent(requireContext(), root.path, null))
+                dismiss()
+            }
             binding.mobileDataButton.isVisible = false
             return
         }
@@ -731,7 +731,11 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
                 // Closed meanwhile: a failure comes through even then, but nobody is left to tell.
                 ensureActive()
                 thinking.cancel()
-                showMessage(R.string.ai_start_failed_title, getString(R.string.ai_start_failed_text), retry = true)
+                showMessage(R.string.ai_start_failed_title, if (e is NotEnoughMemory) {
+                    getString(R.string.ai_needs_free_memory, gigabytes(e.freeBytes), gigabytes(e.needBytes))
+                } else {
+                    getString(R.string.ai_start_failed_text)
+                }, retry = true)
                 return@launch
             }
             thinking.cancel()

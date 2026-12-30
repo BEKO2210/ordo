@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">Funciona totalmente no seu celular. Seus arquivos e comandos nunca saem do dispositivo.</string>
     <string name="ai_check_ram">Memória RAM: %1$s (requer %2$s)</string>
     <string name="ai_check_space">Espaço livre: %1$s (precisa de %2$s)</string>
+    <string name="ai_needs_more_memory">Seu dispositivo tem %1$s de memória RAM, mas isso requer pelo menos %2$s.</string>
+    <string name="ai_needs_instead">Encontrar, organizar e limpar arquivos no Ordo também funciona sem IA.</string>
+    <string name="ai_needs_free_memory">No momento, só há %1$s de memória RAM livre, e a IA precisa de cerca de %2$s. Feche outros apps e tente novamente.</string>
     <string name="ai_check_device_ok">Processador de 64 bits</string>
     <string name="ai_check_device_bad">Precisa de um processador de 64 bits</string>
     <string name="ai_check_device_old">Precisa de um processador mais recente</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">Ampliar ×4</string>
     <string name="image_editor_ai_tap_hint">Toque no que você quer manter. Cada toque aumenta a seleção.</string>
     <string name="image_editor_ai_subject_hint">Encontra o objeto principal da imagem.</string>
-    <string name="image_editor_ai_subject_small">Este dispositivo usa o modelo rápido. Para contornos mais precisos, é necessário um dispositivo com 6 GB de memória RAM.</string>
+    <string name="image_editor_ai_quick_instead">Aqui, a versão rápida é usada no lugar.</string>
     <string name="image_editor_ai_erase_hint">Pinte sobre o que deve desaparecer.</string>
     <string name="image_editor_ai_quality">Melhor qualidade</string>
-    <string name="image_editor_ai_quality_needs_ram">A melhor qualidade requer um dispositivo com 8 GB de memória RAM.</string>
     <string name="image_editor_ai_upscale_hint">Amplia a imagem 4 vezes, até 32 megapixels.</string>
     <string name="image_editor_ai_save_cutout">Recortar objeto</string>
     <string name="image_editor_ai_clear">Limpar</string>

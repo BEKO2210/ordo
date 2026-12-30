@@ -797,9 +797,40 @@ class CommandSheetFragmentTest {
         open(CommandSheetFragment())
         waitFor("the setup") { shown(R.id.setupLayout) }
         assertEquals(context.getString(R.string.ai_check_device_bad), text(R.id.checkDevice))
-        assertFalse(find<View>(R.id.setupButton)!!.isEnabled)
-        assertEquals(context.getString(R.string.ai_setup_not_enough), text(R.id.setupButton))
+        // the button leads to something that works on this device
+        assertTrue(find<View>(R.id.setupButton)!!.isEnabled)
+        assertEquals(context.getString(R.string.home_tile_analysis), text(R.id.setupButton))
+        assertTrue(context.getString(R.string.ai_needs_instead) in text(R.id.downloadText))
         assertFalse(shown(R.id.mobileDataButton))
+    }
+
+    /** Said before anything is downloaded, in the numbers on the box: what the phone has and what the AI needs. */
+    @Test
+    fun aPhoneWithTooLittleMemoryIsToldSoInOneSentence() {
+        shadowOf(context.getSystemService(android.app.ActivityManager::class.java))
+            .setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply { totalMem = 3_700_000_000L })
+        open(CommandSheetFragment())
+        waitFor("the setup") { shown(R.id.setupLayout) }
+        assertEquals("Your device has 4 GB of memory (RAM), but this needs at least 10 GB.", text(R.id.subtitleText).replace('\u00a0', ' '))
+        assertEquals("Memory: 4 GB (needs 10 GB)", text(R.id.checkRam).replace('\u00a0', ' '))
+        assertTrue(text(R.id.checkSpace).startsWith("Free space:"))
+    }
+
+    @Test
+    fun tooLittleFreeMemoryIsExplainedWithNumbers() {
+        readyModel()
+        shadowOf(context.getSystemService(android.app.ActivityManager::class.java)).setMemoryInfo(
+            android.app.ActivityManager.MemoryInfo().apply { totalMem = 11_500_000_000L; availMem = 1_800_000_000L })
+        open(CommandSheetFragment())
+        waitFor("the input") { shown(R.id.commandLayout) && !shown(R.id.setupLayout) }
+        find<EditText>(R.id.commandEdit)!!.run {
+            setText("Verschiebe die PDFs aus Download nach Documents")
+            onEditorAction(EditorInfo.IME_ACTION_GO)
+        }
+        waitForMessage(R.string.ai_start_failed_title)
+        val message = text(R.id.messageText)
+        assertTrue(message, "1.8" in message && "2.7" in message)
+        assertTrue(shown(R.id.retryButton))
     }
 
     @Test

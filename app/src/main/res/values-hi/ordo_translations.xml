@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">यह पूरी तरह आपके फ़ोन पर चलता है। आपकी फ़ाइलें और कमांड कभी भी डिवाइस से बाहर नहीं जाते।</string>
     <string name="ai_check_ram">मेमोरी: %1$s (%2$s ज़रूरी)</string>
     <string name="ai_check_space">खाली जगह: %1$s (%2$s ज़रूरी)</string>
+    <string name="ai_needs_more_memory">आपके डिवाइस में %1$s मेमोरी (RAM) है, लेकिन इसके लिए कम से कम %2$s ज़रूरी है।</string>
+    <string name="ai_needs_instead">Ordo में फ़ाइलें ढूँढना, क्रम में लगाना और साफ़ करना AI के बिना भी होता है।</string>
+    <string name="ai_needs_free_memory">अभी सिर्फ़ %1$s मेमोरी खाली है और AI को करीब %2$s चाहिए। दूसरे ऐप बंद करें और फिर से कोशिश करें।</string>
     <string name="ai_check_device_ok">64-bit प्रोसेसर</string>
     <string name="ai_check_device_bad">64-bit प्रोसेसर ज़रूरी है</string>
     <string name="ai_check_device_old">नया प्रोसेसर ज़रूरी है</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">अपस्केल ×4</string>
     <string name="image_editor_ai_tap_hint">जिसे रखना है, उस पर टैप करें। हर टैप से सिलेक्शन में और हिस्सा जुड़ता है।</string>
     <string name="image_editor_ai_subject_hint">तस्वीर का मुख्य सब्जेक्ट ढूंढता है।</string>
-    <string name="image_editor_ai_subject_small">यह डिवाइस तेज़ मॉडल का इस्तेमाल करता है। बारीक किनारों के लिए 6 GB मेमोरी वाला डिवाइस ज़रूरी है।</string>
+    <string name="image_editor_ai_quick_instead">इसकी जगह यहाँ तेज़ वर्शन चलता है।</string>
     <string name="image_editor_ai_erase_hint">जिसे हटाना है, उस पर पेंट करें।</string>
     <string name="image_editor_ai_quality">बेहतरीन क्वालिटी</string>
-    <string name="image_editor_ai_quality_needs_ram">बेहतरीन क्वालिटी के लिए 8 GB मेमोरी वाला डिवाइस ज़रूरी है।</string>
     <string name="image_editor_ai_upscale_hint">तस्वीर को चार गुना बड़ा करता है, अधिकतम 32 मेगापिक्सल तक।</string>
     <string name="image_editor_ai_save_cutout">काटकर अलग करें</string>
     <string name="image_editor_ai_clear">साफ़ करें</string>

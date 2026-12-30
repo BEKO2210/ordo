@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">すべてお使いの端末内で動作します。ファイルや指示が端末の外に送信されることはありません。</string>
     <string name="ai_check_ram">メモリ：%1$s（必要：%2$s）</string>
     <string name="ai_check_space">空き容量：%1$s（必要：%2$s）</string>
+    <string name="ai_needs_more_memory">この端末のメモリ（RAM）は%1$sですが、この機能には%2$s以上が必要です。</string>
+    <string name="ai_needs_instead">ファイルの検索、並べ替え、整理は、OrdoではAIなしでもできます。</string>
+    <string name="ai_needs_free_memory">現在空いているメモリは%1$sだけですが、AIには約%2$sが必要です。他のアプリを閉じて、もう一度お試しください。</string>
     <string name="ai_check_device_ok">64ビットプロセッサ</string>
     <string name="ai_check_device_bad">64ビットプロセッサが必要です</string>
     <string name="ai_check_device_old">より新しいプロセッサが必要です</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">拡大 ×4</string>
     <string name="image_editor_ai_tap_hint">残したい部分をタップしてください。タップするたびに選択範囲に追加されます。</string>
     <string name="image_editor_ai_subject_hint">画像の主な被写体を検出します。</string>
-    <string name="image_editor_ai_subject_small">このデバイスでは高速モデルを使用します。より精細な輪郭を検出するには、6 GBのメモリを搭載したデバイスが必要です。</string>
+    <string name="image_editor_ai_quick_instead">この端末では代わりに高速版を使います。</string>
     <string name="image_editor_ai_erase_hint">消したい部分をなぞってください。</string>
     <string name="image_editor_ai_quality">最高品質</string>
-    <string name="image_editor_ai_quality_needs_ram">最高品質を利用するには、8 GBのメモリを搭載したデバイスが必要です。</string>
     <string name="image_editor_ai_upscale_hint">画像を4倍に拡大します（最大3200万画素）。</string>
     <string name="image_editor_ai_save_cutout">切り抜く</string>
     <string name="image_editor_ai_clear">クリア</string>

@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.editor.image.ai
 
-import android.app.ActivityManager
 import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
@@ -18,6 +17,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.ai.CommandModel
 import me.zhanghai.android.files.ai.CommandModel.Part
 import me.zhanghai.android.files.ai.CommandModel.State
+import me.zhanghai.android.files.ai.DeviceMemory
 import java.io.File
 
 /**
@@ -25,7 +25,7 @@ import java.io.File
  * commit of Ordo's own Hugging Face repo, hash-checked, kept in the same models folder. Each was converted by us from the
  * authors' weights; source, licence and conversion are in the repo's model card (docs/BILDER-BEARBEITUNG.md, "KI-Werkzeuge").
  */
-enum class ImageAiModel(val parts: List<Part>, val minRam: Long = 0, val xnnpack: Boolean = true) {
+enum class ImageAiModel(val parts: List<Part>, val minRam: Long = DeviceMemory.SMALL_AI_RAM, val xnnpack: Boolean = true) {
     /** Cut-out by tap (Apache-2.0): the encoder runs once per picture, the decoder once per tap. */
     MOBILE_SAM(listOf(
         part("mobilesam-encoder.onnx", "mobilesam/mobilesam-encoder.onnx", 16_583_097L,
@@ -103,9 +103,7 @@ object ImageAiModels {
     /** 64-bit and the runtime loads; false on 32-bit devices, where the app ships no ONNX Runtime. */
     val is64Bit: Boolean by lazy { Build.SUPPORTED_64_BIT_ABIS.isNotEmpty() && OnnxModel.isSupported }
 
-    fun ramBytes(context: Context): Long = ActivityManager.MemoryInfo().also {
-        context.getSystemService(ActivityManager::class.java).getMemoryInfo(it)
-    }.totalMem
+    fun ramBytes(context: Context): Long = DeviceMemory.info(context).totalMem
 
     fun fits(context: Context, model: ImageAiModel) = model.fits(ramBytes(context), is64Bit)
 

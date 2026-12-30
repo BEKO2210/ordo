@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">Se ejecuta por completo en tu teléfono. Tus archivos y comandos nunca salen del dispositivo.</string>
     <string name="ai_check_ram">Memoria RAM: %1$s (se necesitan %2$s)</string>
     <string name="ai_check_space">Espacio libre: %1$s (necesita %2$s)</string>
+    <string name="ai_needs_more_memory">Tu dispositivo tiene %1$s de memoria RAM, pero esto necesita al menos %2$s.</string>
+    <string name="ai_needs_instead">Buscar, ordenar y limpiar archivos en Ordo también funciona sin IA.</string>
+    <string name="ai_needs_free_memory">Ahora solo hay %1$s de memoria RAM libre y la IA necesita unos %2$s. Cierra otras apps e inténtalo de nuevo.</string>
     <string name="ai_check_device_ok">Procesador de 64 bits</string>
     <string name="ai_check_device_bad">Necesita un procesador de 64 bits</string>
     <string name="ai_check_device_old">Necesita un procesador más reciente</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">Ampliar ×4</string>
     <string name="image_editor_ai_tap_hint">Toca lo que quieras conservar. Cada toque amplía la selección.</string>
     <string name="image_editor_ai_subject_hint">Encuentra el sujeto principal de la imagen.</string>
-    <string name="image_editor_ai_subject_small">Este dispositivo usa el modelo rápido. Los bordes más precisos requieren un dispositivo con 6 GB de memoria.</string>
+    <string name="image_editor_ai_quick_instead">En su lugar, aquí se usa la versión rápida.</string>
     <string name="image_editor_ai_erase_hint">Pinta sobre lo que quieras borrar.</string>
     <string name="image_editor_ai_quality">Máxima calidad</string>
-    <string name="image_editor_ai_quality_needs_ram">La máxima calidad requiere un dispositivo con 8 GB de memoria.</string>
     <string name="image_editor_ai_upscale_hint">Amplía la imagen 4 veces, hasta 32 megapíxeles.</string>
     <string name="image_editor_ai_save_cutout">Recortar silueta</string>
     <string name="image_editor_ai_clear">Limpiar</string>

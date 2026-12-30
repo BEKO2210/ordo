@@ -117,6 +117,9 @@
     <string name="ai_setup_privacy">Läuft komplett auf deinem Gerät. Deine Dateien und Befehle verlassen das Gerät nie.</string>
     <string name="ai_check_ram">Arbeitsspeicher: %1$s (nötig %2$s)</string>
     <string name="ai_check_space">Freier Speicher: %1$s (nötig %2$s)</string>
+    <string name="ai_needs_more_memory">Dein Gerät hat %1$s Arbeitsspeicher, dafür braucht es mindestens %2$s.</string>
+    <string name="ai_needs_instead">Dateien finden, sortieren und aufräumen kannst du in Ordo auch ohne KI.</string>
+    <string name="ai_needs_free_memory">Im Moment sind nur %1$s Arbeitsspeicher frei, die KI braucht etwa %2$s. Schließ andere Apps und versuch es noch einmal.</string>
     <string name="ai_check_device_ok">64-Bit-Prozessor</string>
     <string name="ai_check_device_bad">Braucht einen 64-Bit-Prozessor</string>
     <string name="ai_check_device_old">Braucht einen neueren Prozessor</string>

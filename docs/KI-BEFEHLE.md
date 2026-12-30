@@ -136,6 +136,23 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), App-Build mit KleidiAI, 4 Threads:
   (`asimddp` in `/proc/cpuinfo`, Armv8.2): Nur damit laufen KleidiAIs Q4_0-Kernel, ohne ist das Tempo ungemessen.
   x86_64 (Emulator) hat kein `asimddp` und bekommt das Modell nur für Tests per Hand. Eine kleinere Stufe (z. B.
   Qwen3.5-2B Q4_0, 35/54) braucht vorher feste Datei, Hash und Messung auf einem Handy.
+- **Kleinere Stufe, vorbereitet, noch aus (30.12.2026):** Qwen3.5-2B Q4_0 (1,21 GB) mit Ordos eigenem Zusatz
+  `ordo-commands-2b-1.gguf` (LoRA, 21,8 MB) und dem kurzen Prompt, auf den er trainiert ist (`CommandDesign.Small`). Netz,
+  Grammatik und Prüfungen sind dieselben wie bei `Guarded`; die Zahlen stehen in [AI-BENCHMARK.md](AI-BENCHMARK.md).
+  Gedacht für „8-GB-Handys“ (`MIN_RAM_SMALL` = 7,0 GB `totalMem`): Die Speicherspitze war 2,2 GB auf dem PC (4 Threads,
+  Kontext 2048, nur CPU, 30.12.2026) und 3,3 GB mit Q4_K_M auf dem Pixel; von 7,5 GB bleiben damit rund 4 GB für Android
+  und andere Apps. Bei einem „6-GB-Handy“ (5,5 GB) wären es nur 2 GB, darum bleibt es aus. `SMALL_RELEASED` schaltet die
+  Stufe frei, sobald der Zusatz hochgeladen und `e2e/ai-memory.sh` auf einem 8-GB-Handy gelaufen ist. Wer das 4B schon
+  hat, behält es ohne neuen Download.
+- **Freier Speicher vor dem Laden (30.12.2026):** `CommandEngine` prüft den wirklich freien Speicher
+  (`MemoryInfo.availMem` über der Schwelle, unter der Android Apps beendet, und `lowMemory`). Reicht er nicht für das, was
+  das Modell dauerhaft belegt (`WORK_BYTES`: 4B 2,7 GB, 2B 1,5 GB; am PC gemessen 2,2 und 1,0 GB, dazu 0,5 GB Reserve;
+  die Modelldatei selbst ist nur eingeblendet), wird nichts geladen, und das Blatt nennt beide Zahlen. Wird es eng
+  (`TRIM_MEMORY_RUNNING_CRITICAL`) oder liegt Ordo im Hintergrund, gibt die App das Modell frei, das kleinere schon, sobald
+  nichts mehr von Ordo zu sehen ist. Auf einem Handy ist das noch nicht gemessen.
+- **Angaben vor dem Laden:** KI-Befehle und Bild-KI sagen über dieselbe Stelle (`DeviceMemory`), wie viel Arbeitsspeicher
+  nötig ist und wie viel das Gerät hat, in den Größen von der Verpackung (4, 6, 8, 12 GB), dazu Download und freien
+  Speicherplatz. Reicht es nicht, steht dort ein Satz mit beiden Zahlen und was ohne KI geht.
 
 ## Zeigen/Suchen: Infrastruktur (16.11.2026, für Nutzer aus)
 

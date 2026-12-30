@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">সম্পূর্ণভাবে আপনার ফোনেই চলে। আপনার ফাইল ও কমান্ড কখনোই ডিভাইসের বাইরে যায় না।</string>
     <string name="ai_check_ram">মেমরি: %1$s (প্রয়োজন %2$s)</string>
     <string name="ai_check_space">ফাঁকা জায়গা: %1$s (প্রয়োজন %2$s)</string>
+    <string name="ai_needs_more_memory">আপনার ডিভাইসে %1$s মেমরি (RAM) আছে, কিন্তু এর জন্য অন্তত %2$s প্রয়োজন।</string>
+    <string name="ai_needs_instead">Ordo-তে ফাইল খোঁজা, সাজানো ও পরিষ্কার করা AI ছাড়াও করা যায়।</string>
+    <string name="ai_needs_free_memory">এখন মাত্র %1$s মেমরি ফাঁকা আছে, আর AI-এর প্রায় %2$s প্রয়োজন। অন্য অ্যাপগুলো বন্ধ করে আবার চেষ্টা করুন।</string>
     <string name="ai_check_device_ok">64-bit প্রসেসর</string>
     <string name="ai_check_device_bad">64-bit প্রসেসর প্রয়োজন</string>
     <string name="ai_check_device_old">আরও নতুন প্রসেসর প্রয়োজন</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">আপস্কেল ×4</string>
     <string name="image_editor_ai_tap_hint">আপনি যা রাখতে চান তাতে ট্যাপ করুন। প্রতিটি ট্যাপ নির্বাচনে যোগ হয়।</string>
     <string name="image_editor_ai_subject_hint">ছবির মূল সাবজেক্ট খুঁজে বের করে।</string>
-    <string name="image_editor_ai_subject_small">এই ডিভাইসটি দ্রুত মডেল ব্যবহার করে। আরও সূক্ষ্ম প্রান্তের জন্য ৬ GB মেমোরিসহ ডিভাইস প্রয়োজন।</string>
+    <string name="image_editor_ai_quick_instead">এর বদলে এখানে দ্রুত সংস্করণ চলে।</string>
     <string name="image_editor_ai_erase_hint">যা সরাতে চান তার ওপর ব্রাশ করুন।</string>
     <string name="image_editor_ai_quality">সেরা মান</string>
-    <string name="image_editor_ai_quality_needs_ram">সেরা মানের জন্য ৮ GB মেমোরিসহ ডিভাইস প্রয়োজন।</string>
     <string name="image_editor_ai_upscale_hint">ছবিটি চার গুণ বড় করে, সর্বোচ্চ ৩২ মেগাপিক্সেল পর্যন্ত।</string>
     <string name="image_editor_ai_save_cutout">কেটে নিন</string>
     <string name="image_editor_ai_clear">নির্বাচন সাফ করুন</string>

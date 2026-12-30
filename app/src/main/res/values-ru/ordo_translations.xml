@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">Работает полностью на вашем телефоне. Ваши файлы и команды никогда не покидают устройство.</string>
     <string name="ai_check_ram">Оперативная память: %1$s (нужно %2$s)</string>
     <string name="ai_check_space">Свободное место: %1$s (нужно %2$s)</string>
+    <string name="ai_needs_more_memory">На вашем устройстве %1$s оперативной памяти, а нужно не меньше %2$s.</string>
+    <string name="ai_needs_instead">Искать, сортировать и наводить порядок в файлах в Ordo можно и без ИИ.</string>
+    <string name="ai_needs_free_memory">Сейчас свободно только %1$s оперативной памяти, а ИИ нужно около %2$s. Закройте другие приложения и попробуйте снова.</string>
     <string name="ai_check_device_ok">64-битный процессор</string>
     <string name="ai_check_device_bad">Нужен 64-битный процессор</string>
     <string name="ai_check_device_old">Нужен более новый процессор</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">Увеличить ×4</string>
     <string name="image_editor_ai_tap_hint">Коснитесь того, что хотите сохранить. Каждое касание расширяет выделение.</string>
     <string name="image_editor_ai_subject_hint">Находит главный объект на изображении.</string>
-    <string name="image_editor_ai_subject_small">На этом устройстве используется быстрая модель. Для более точных краёв требуется устройство с 6 GB оперативной памяти.</string>
+    <string name="image_editor_ai_quick_instead">Вместо этого здесь работает быстрая версия.</string>
     <string name="image_editor_ai_erase_hint">Закрасьте то, что нужно удалить.</string>
     <string name="image_editor_ai_quality">Лучшее качество</string>
-    <string name="image_editor_ai_quality_needs_ram">Для лучшего качества требуется устройство с 8 GB оперативной памяти.</string>
     <string name="image_editor_ai_upscale_hint">Увеличивает изображение в 4 раза, до 32 мегапикселей.</string>
     <string name="image_editor_ai_save_cutout">Вырезать</string>
     <string name="image_editor_ai_clear">Очистить</string>

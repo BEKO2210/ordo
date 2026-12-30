@@ -5,7 +5,9 @@
 
 package me.zhanghai.android.files.ai
 
+import android.content.ComponentCallbacks2
 import android.content.Context
+import android.content.res.Configuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +40,22 @@ object CommandEngine {
     private var loadedSystem = ""
     private var loadedAdapter: String? = null
     private var unloadJob: Job? = null
+    @Volatile
+    private var loadedSmall = false
+
+    /** Gives the memory back before Android takes the whole app; a running answer ends first (one thread). */
+    private val memoryCallbacks = object : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            if (unloadsAt(level, loadedSmall)) scope.launch { close() }
+        }
+
+        override fun onConfigurationChanged(newConfig: Configuration) {}
+
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() {
+            scope.launch { close() }
+        }
+    }
 
     val isLoaded: Boolean
         get() = engine != null
@@ -90,7 +108,14 @@ object CommandEngine {
             // The speed setting, the prompt or the adapter changed: load again.
             close()
         }
-        val file = CommandModel.file(context.applicationContext)
+        // Loading more than fits makes Android close the app, or the music and the page the user came from.
+        DeviceMemory.info(context).let {
+            if (!DeviceMemory.fits(it, design.workBytes)) {
+                Log.i(TAG, "model not loaded: needs ${design.workBytes}, free ${it.availMem}, threshold ${it.threshold}, low ${it.lowMemory}")
+                throw NotEnoughMemory(design.workBytes, it.availMem)
+            }
+        }
+        val file = CommandModel.file(context.applicationContext, design.model)
         // The sheet only gets here after CommandModel.verify() checked the model and the adapter (size and hash).
         val adapter = design.adapter?.let { CommandModel.file(context.applicationContext, it) }
         val loadStarted = SystemClock.elapsedRealtime()
@@ -124,6 +149,11 @@ object CommandEngine {
                 saveState(loaded, state)
             }
             engine = loaded
+            loadedSmall = design.model != CommandModel.MODEL
+            context.applicationContext.run {
+                unregisterComponentCallbacks(memoryCallbacks)
+                registerComponentCallbacks(memoryCallbacks)
+            }
             scheduleUnload()
             return loaded
         } catch (t: Throwable) {
@@ -138,7 +168,7 @@ object CommandEngine {
 
     private fun stateFile(context: Context, design: CommandDesign): File {
         // The adapter changes every saved number, so its hash is part of the key; without one the key is as before.
-        val key = (listOf(CommandModel.SHA256, CommandPlanner.prefix(design.system), design.grammar, CONTEXT_SIZE,
+        val key = (listOf(design.model.sha256, CommandPlanner.prefix(design.system), design.grammar, CONTEXT_SIZE,
             BuildConfig.VERSION_CODE) + listOfNotNull(design.adapter?.sha256)).joinToString("\u0000")
         val hash = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
         return File(stateDir(context), "prompt-${hash.take(32)}.state")
@@ -166,6 +196,7 @@ object CommandEngine {
     }
 
     private fun close() {
+        if (engine != null) Log.i(TAG, "model unloaded")
         engine?.close()
         engine = null
     }
@@ -178,6 +209,13 @@ object CommandEngine {
     // change), where writing and reading that much flash would eat most of what it saves.
     private const val MAX_STATE = 256L * 1024 * 1024
     private const val FAILED = ".failed"
+
+    /**
+     * When Android is short of memory, or the app is in the background for good: there it may be frozen, and the idle timer with
+     * it. A phone with the [small] model gives it back as soon as no screen of the app shows.
+     */
+    internal fun unloadsAt(level: Int, small: Boolean): Boolean = level == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+        level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND || small && level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
 
     /** How long the model stays loaded after the last answer: turbo saves the next cold start, gentle frees memory sooner. */
     internal fun idleMinutes(speed: String): Long = when (speed) {

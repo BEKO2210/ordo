@@ -24,7 +24,9 @@ import me.zhanghai.android.files.app.AppActivity
  * the device (Android's regex engine is ICU, not the JVM's) and logs "OrdoGolden: n/m equal".
  * `--es golden_guarded <file>` / `--es golden_tuned <file>` do the same with the net designs' fixtures (.json.gz) and
  * log "OrdoGolden: guarded n/m equal" / "OrdoGolden: tuned n/m equal".
- * `--es design today|kr|guarded|tuned` picks the design for real model commands (`--es design ""`: the default).
+ * `--es design today|kr|guarded|tuned|small` picks the design for real model commands (`--es design ""`: the default).
+ * A model needs no download: a file of the right size in the app's external files dir under models/ goes through the same
+ * check and copy as a finished download (e2e/ai-memory.sh pushes both models that way).
  */
 class DebugAiActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

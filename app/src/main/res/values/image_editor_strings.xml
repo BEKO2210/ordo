@@ -133,10 +133,9 @@
     <string name="image_editor_ai_upscale">Upscale ×4</string>
     <string name="image_editor_ai_tap_hint">Tap what you want to keep. Each tap adds to the selection.</string>
     <string name="image_editor_ai_subject_hint">Finds the main subject of the picture.</string>
-    <string name="image_editor_ai_subject_small">This device uses the quick model. Finer edges need a device with 6 GB of memory.</string>
+    <string name="image_editor_ai_quick_instead">The quick version runs here instead.</string>
     <string name="image_editor_ai_erase_hint">Paint over what should disappear.</string>
     <string name="image_editor_ai_quality">Best quality</string>
-    <string name="image_editor_ai_quality_needs_ram">Best quality needs a device with 8 GB of memory.</string>
     <string name="image_editor_ai_upscale_hint">Enlarges the picture 4×, up to 32 megapixels.</string>
     <string name="image_editor_ai_save_cutout">Cut out</string>
     <string name="image_editor_ai_clear">Clear</string>

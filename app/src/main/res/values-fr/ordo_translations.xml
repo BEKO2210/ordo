@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">Fonctionne entièrement sur votre téléphone. Vos fichiers et commandes ne quittent jamais l’appareil.</string>
     <string name="ai_check_ram">Mémoire : %1$s (%2$s requis)</string>
     <string name="ai_check_space">Espace libre : %1$s (%2$s requis)</string>
+    <string name="ai_needs_more_memory">Votre appareil a %1$s de mémoire vive, mais il en faut au moins %2$s.</string>
+    <string name="ai_needs_instead">Trouver, trier et ranger vos fichiers fonctionne aussi sans IA dans Ordo.</string>
+    <string name="ai_needs_free_memory">Seulement %1$s de mémoire vive sont libres pour le moment, et l’IA a besoin d’environ %2$s. Fermez d’autres applications et réessayez.</string>
     <string name="ai_check_device_ok">Processeur 64 bits</string>
     <string name="ai_check_device_bad">Nécessite un processeur 64 bits</string>
     <string name="ai_check_device_old">Nécessite un processeur plus récent</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">Agrandir ×4</string>
     <string name="image_editor_ai_tap_hint">Appuyez sur ce que vous souhaitez conserver. Chaque appui complète la sélection.</string>
     <string name="image_editor_ai_subject_hint">Détecte le sujet principal de l’image.</string>
-    <string name="image_editor_ai_subject_small">Cet appareil utilise le modèle rapide. Des contours plus fins nécessitent un appareil avec 6 GB de mémoire vive.</string>
+    <string name="image_editor_ai_quick_instead">La version rapide est utilisée ici à la place.</string>
     <string name="image_editor_ai_erase_hint">Peignez sur ce qui doit disparaître.</string>
     <string name="image_editor_ai_quality">Meilleure qualité</string>
-    <string name="image_editor_ai_quality_needs_ram">La meilleure qualité nécessite un appareil avec 8 GB de mémoire vive.</string>
     <string name="image_editor_ai_upscale_hint">Agrandit l’image 4 fois, jusqu’à 32 mégapixels.</string>
     <string name="image_editor_ai_save_cutout">Détourer</string>
     <string name="image_editor_ai_clear">Effacer</string>

@@ -92,6 +92,7 @@ class WindowsLookTest : NewDesignScreens() {
             File(root, "Download/$name").apply { parentFile!!.mkdirs() }.writeText(name)
         }
         File(root, "Documents").mkdirs()
+        reportMemory(3_700_000_000L)
         onEach { look ->
             val activity = launch<AboutActivity>()
             CommandSheetFragment().show(activity.supportFragmentManager, "setup")

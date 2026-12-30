@@ -22,9 +22,32 @@ class ModelChoiceTest {
         // totalMem: 12 GB devices (the only class the 4B was measured on) above 10 GB, "8 GB" and "6 GB" phones below.
         assertEquals(ModelChoice.QWEN_4B, ModelChoice.pick(11_500_000_000L, true, true))
         assertEquals(ModelChoice.QWEN_4B, ModelChoice.pick(10_800_000_000L, true, true))
-        assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(8_589_934_592L, true, true))
+        assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(8_589_934_592L, true, true, small = false))
         assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(5_500_000_000L, true, true))
         assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(0L, true, true))
+    }
+
+    /** The smaller model: "8 GB" phones and up to the large one's limit, and only once it is released. */
+    @Test
+    fun theSmallerModelFillsTheGapBelowTheLargeOne() {
+        fun pick(ram: Long, small: Boolean = true) = ModelChoice.pick(ram, true, true, small)
+        assertEquals(ModelChoice.QWEN_4B, pick(11_500_000_000L))
+        assertEquals(ModelChoice.QWEN_4B, pick(CommandModel.MIN_RAM))
+        assertEquals(ModelChoice.QWEN_2B, pick(CommandModel.MIN_RAM - 1))
+        assertEquals(ModelChoice.QWEN_2B, pick(7_500_000_000L))
+        assertEquals(ModelChoice.QWEN_2B, pick(CommandModel.MIN_RAM_SMALL))
+        assertEquals(ModelChoice.TOO_WEAK, pick(CommandModel.MIN_RAM_SMALL - 1))
+        assertEquals(ModelChoice.TOO_WEAK, pick(5_500_000_000L))
+        assertEquals(ModelChoice.TOO_WEAK, pick(7_500_000_000L, small = false))
+        assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(7_500_000_000L, true, false, small = true))
+        assertEquals(ModelChoice.TOO_WEAK, ModelChoice.pick(7_500_000_000L, false, true, small = true))
+    }
+
+    /** The smaller tier goes on together with the real address of its add-on, never with the placeholder. */
+    @Test
+    fun theSmallerModelIsNotReleasedWithAPlaceholderAddress() {
+        if (CommandModel.SMALL_RELEASED) assertFalse("upload the adapter first", "TODO" in CommandModel.SMALL_ADAPTER.url)
+        assertEquals(if (CommandModel.SMALL_RELEASED) CommandModel.MIN_RAM_SMALL else CommandModel.MIN_RAM, CommandModel.minRam)
     }
 
     @Test

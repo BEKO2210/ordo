@@ -65,6 +65,9 @@
     <string name="ai_setup_privacy">Berjalan sepenuhnya di ponsel Anda. Berkas dan perintah Anda tidak pernah meninggalkan perangkat.</string>
     <string name="ai_check_ram">Memori: %1$s (perlu %2$s)</string>
     <string name="ai_check_space">Ruang kosong: %1$s (perlu %2$s)</string>
+    <string name="ai_needs_more_memory">Perangkat Anda memiliki RAM %1$s, sedangkan ini memerlukan minimal %2$s.</string>
+    <string name="ai_needs_instead">Mencari, mengurutkan, dan merapikan file di Ordo juga bisa tanpa AI.</string>
+    <string name="ai_needs_free_memory">Saat ini hanya %1$s memori yang kosong, sedangkan AI memerlukan sekitar %2$s. Tutup aplikasi lain, lalu coba lagi.</string>
     <string name="ai_check_device_ok">Prosesor 64-bit</string>
     <string name="ai_check_device_bad">Memerlukan prosesor 64-bit</string>
     <string name="ai_check_device_old">Memerlukan prosesor yang lebih baru</string>
@@ -389,10 +392,9 @@
     <string name="image_editor_ai_upscale">Perbesar ×4</string>
     <string name="image_editor_ai_tap_hint">Ketuk bagian yang ingin Anda pertahankan. Setiap ketukan menambah pilihan.</string>
     <string name="image_editor_ai_subject_hint">Menemukan subjek utama pada gambar.</string>
-    <string name="image_editor_ai_subject_small">Perangkat ini menggunakan model cepat. Tepi yang lebih halus memerlukan perangkat dengan RAM 6 GB.</string>
+    <string name="image_editor_ai_quick_instead">Sebagai gantinya, versi cepat digunakan di sini.</string>
     <string name="image_editor_ai_erase_hint">Usap bagian yang ingin dihilangkan.</string>
     <string name="image_editor_ai_quality">Kualitas terbaik</string>
-    <string name="image_editor_ai_quality_needs_ram">Kualitas terbaik memerlukan perangkat dengan RAM 8 GB.</string>
     <string name="image_editor_ai_upscale_hint">Memperbesar gambar 4 kali, hingga 32 megapiksel.</string>
     <string name="image_editor_ai_save_cutout">Pisahkan objek</string>
     <string name="image_editor_ai_clear">Bersihkan</string>
