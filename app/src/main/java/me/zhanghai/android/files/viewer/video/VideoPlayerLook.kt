@@ -41,6 +41,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoCastPanelBinding
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.ui.BarActionColumn
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -98,8 +99,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
         minimumHeight = layoutParams.height
         contentInsetStartWithNavigation = 0
         menu.findItem(R.id.actionSubtitles)?.setIcon(R.drawable.video_subtitles_line_icon_24dp)
-        val edge = px(8f)
-        GlassBar(this, if (largeScreen) 24f else 18f, lines = if (largeFont) 2 else 1) { edge }
+        GlassBar(this, if (largeScreen) 24f else 18f, lines = if (largeFont) 2 else 1)
     }
 
     private fun dressCentre() {
@@ -191,7 +191,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             tools.removeView(button)
             // A tablet does not offer to turn itself (VideoPlayerActivity).
             if (button === binding.rotate && largeScreen) continue
-            tools.addView(LinearLayout(context).apply {
+            tools.addView(BarActionColumn(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setOnClickListener { button.performClick() }

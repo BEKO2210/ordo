@@ -89,7 +89,7 @@
     <style name="Widget.Ordo.MusicStudio.ActionButton" parent="Widget.AppCompat.ActionButton">
         <item name="android:background">@drawable/music_glass_circle</item>
     </style>
-    <style name="Widget.Ordo.MusicStudio.Overflow" parent="Widget.AppCompat.ActionButton.Overflow">
+    <style name="Widget.Ordo.MusicStudio.Overflow" parent="Widget.Ordo.Overflow">
         <item name="android:background">@drawable/music_glass_circle</item>
     </style>
     <style name="Widget.Ordo.MusicStudio.Navigation" parent="Widget.AppCompat.Toolbar.Button.Navigation">

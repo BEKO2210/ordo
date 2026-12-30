@@ -205,26 +205,26 @@
         android:layout_marginEnd="@dimen/music_transport_inset"
         android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
+        <me.zhanghai.android.files.ui.BarActionButton
             android:id="@+id/actionSound"
             style="@style/Widget.Ordo.MusicStudio.Small"
             android:text="@string/audio_sound_title"
             app:icon="@drawable/equalizer_icon_24dp" />
 
-        <com.google.android.material.button.MaterialButton
+        <me.zhanghai.android.files.ui.BarActionButton
             android:id="@+id/lyricsChip"
             style="@style/Widget.Ordo.MusicStudio.Small"
             android:text="@string/music_lyrics"
             android:visibility="gone"
             app:icon="@drawable/tag_lyrics_icon_white_24dp" />
 
-        <com.google.android.material.button.MaterialButton
+        <me.zhanghai.android.files.ui.BarActionButton
             android:id="@+id/queueChip"
             style="@style/Widget.Ordo.MusicStudio.Small"
             android:text="@string/music_queue"
             app:icon="@drawable/queue_music_icon_white_24dp" />
 
-        <com.google.android.material.button.MaterialButton
+        <me.zhanghai.android.files.ui.BarActionButton
             android:id="@+id/actionCast"
             style="@style/Widget.Ordo.MusicStudio.Small"
             android:text="@string/music_play_on"

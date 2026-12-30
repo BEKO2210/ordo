@@ -1,0 +1,445 @@
+/* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
+package me.zhanghai.android.files.design
+
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import android.os.Binder
+import android.os.Bundle
+import android.provider.MediaStore
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.widget.ActionMenuView
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.children
+import androidx.core.view.descendants
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
+import io.mockk.every
+import io.mockk.mockkConstructor
+import io.mockk.unmockkConstructor
+import java.io.File
+import java.net.URI
+import java8.nio.file.Paths
+import java8.nio.file.spi.FileSystemProvider
+import kotlin.math.abs
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.about.AboutActivity
+import me.zhanghai.android.files.analysis.AnalysisActivity
+import me.zhanghai.android.files.apps.AppsActivity
+import me.zhanghai.android.files.backup.BackupActivity
+import me.zhanghai.android.files.editor.image.ImageEditorActivity
+import me.zhanghai.android.files.editor.image.studio.ToolBarView
+import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.FileListAdapter
+import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.gallery.GalleryActivity
+import me.zhanghai.android.files.gallery.GalleryImage
+import me.zhanghai.android.files.gallery.GalleryRepository
+import me.zhanghai.android.files.home.HomeActivity
+import me.zhanghai.android.files.legal.LegalActivity
+import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.settings.BookmarkDirectoryListActivity
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.settings.StandardDirectoryListActivity
+import me.zhanghai.android.files.storage.AddLanSmbServerActivity
+import me.zhanghai.android.files.storage.EditFtpServerActivity
+import me.zhanghai.android.files.storage.EditFtpServerFragment
+import me.zhanghai.android.files.storage.EditSftpServerActivity
+import me.zhanghai.android.files.storage.EditSftpServerFragment
+import me.zhanghai.android.files.storage.EditSmbServerActivity
+import me.zhanghai.android.files.storage.EditSmbServerFragment
+import me.zhanghai.android.files.storage.EditWebDavServerActivity
+import me.zhanghai.android.files.storage.EditWebDavServerFragment
+import me.zhanghai.android.files.storage.StorageListActivity
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.trash.TrashActivity
+import me.zhanghai.android.files.util.ParcelableArgs
+import me.zhanghai.android.files.util.extraPath
+import me.zhanghai.android.files.vault.VaultActivity
+import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
+import me.zhanghai.android.files.viewer.audio.MusicLauncherScreenTest.FakeMediaStore
+import me.zhanghai.android.files.viewer.audio.MusicTagEditorActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.text.TextEditorActivity
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
+import me.zhanghai.android.files.viewer.video.VideoItem
+import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
+import me.zhanghai.android.files.viewer.video.VideoLibrary
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
+import me.zhanghai.android.files.viewer.video.library.VideoShelves
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowDialog
+
+/** Render each action separately, but measure its painted pixels in the coordinates of the whole bar. */
+class ToolbarGeometryTest : NewDesignScreens() {
+    @get:Rule val temp = TemporaryFolder()
+    private val film = VideoItem("/storage/emulated/0/Movies/Film.mp4", "Film", 100000, 100, 0)
+    private val problems = mutableListOf<String>()
+    private val seen = mutableSetOf<String>()
+    private var start = 0f
+    private var end = 0f
+    private lateinit var configuration: String
+
+    @Test fun classic360() = checkBars("classic", Look.PHONE_360)
+    @Test fun classic412() = checkBars("classic", Look.LIGHT)
+    @Test fun classicTablet() = checkBars("classic", Look.TABLET)
+    @Test fun new360() = checkBars("golden", Look.PHONE_360)
+    @Test fun new412() = checkBars("golden", Look.LIGHT)
+    @Test fun newTablet() = checkBars("golden", Look.TABLET)
+
+    private fun checkBars(design: String, look: Look) = onEach(look) {
+        Settings.DESIGN.putValue(design)
+        val app = RuntimeEnvironment.getApplication()
+        app.getSharedPreferences("onboarding", Context.MODE_PRIVATE).edit().putBoolean("done", true).commit()
+        shadowOf(app).setComponentNameAndServiceForBindService(ComponentName(app, AudioPlaybackService::class.java), Binder())
+        if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
+            FileSystemProvider.installProvider(NioTestFileSystem().provider())
+        }
+        val root = temp.newFolder("Reisen")
+        val note = File(root, "Einkauf.txt").apply { writeText("Milch") }
+        val picture = File(root, "Bild.png").apply {
+            outputStream().use { Bitmap.createBitmap(32, 32, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        fun nio(file: File) = Paths.get(URI.create("nio-test://${file.absolutePath}"))
+        for (scale in listOf(1f, 1.3f)) {
+            RuntimeEnvironment.setFontScale(scale)
+            configuration = "$design $look $scale"
+            start = Float.NaN
+            end = Float.NaN
+            seen.clear()
+            screen<FileListActivity>(FileListActivity.createViewIntent(nio(root))) {
+                idleMainUntil { fileRows()?.findViewHolderForAdapterPosition(0) != null }
+            }
+            // The file list itself must also keep its original visible margins.
+            val tablet = look == Look.TABLET
+            assertEquals("$configuration file list start", if (tablet) 44f else 36f, start, 1f)
+            assertEquals("$configuration file list end", if (tablet) 36f else 32f, end, 1f)
+            screen<FileListActivity>(FileListActivity.OpenDirectoryContract().createIntent(app, nio(root)))
+            screen<PdfViewerActivity> {
+                val bar = findViewById<Toolbar>(R.id.toolbar)
+                bar.title = "Rechnung.pdf"
+                bar.subtitle = getString(R.string.pdf_viewer_page_format, 1, 8)
+                // No PDF renderer in this test. Expose the actions as after loading a local PDF,
+                // including any further labelled buttons in the same row.
+                bar.descendants.filterIsInstance<MaterialButton>().forEach { it.isVisible = true }
+                bar.menu.findItem(R.id.action_show_in_folder).isVisible = true
+            }
+            screen<AboutActivity>()
+            screen<AnalysisActivity>(AnalysisActivity.createIntent(app, root.path))
+            screen<AppsActivity>()
+            screen<BackupActivity>()
+            screen<BookmarkDirectoryListActivity>()
+            screen<StandardDirectoryListActivity>()
+            screen<SettingsActivity>()
+            screen<StorageListActivity>()
+            // Inflate the LAN form without starting its discovery worker.
+            val lan = Robolectric.buildActivity(AddLanSmbServerActivity::class.java).create(Bundle()).start().resume().visible()
+            controllers += lan
+            lan.get().run {
+                setContentView(R.layout.add_lan_smb_server_fragment)
+                val toolbar = findViewById<Toolbar>(R.id.toolbar)
+                setSupportActionBar(toolbar)
+                supportActionBar!!.setDisplayHomeAsUpEnabled(true)
+                dressPage(toolbar)
+                examine(this)
+            }
+            screen<EditSmbServerActivity>(args = EditSmbServerFragment.Args())
+            screen<EditWebDavServerActivity>(args = EditWebDavServerFragment.Args())
+            screen<EditFtpServerActivity>(args = EditFtpServerFragment.Args())
+            screen<EditSftpServerActivity>(args = EditSftpServerFragment.Args())
+            screen<FtpServerActivity>()
+            screen<LegalActivity>()
+            screen<TrashActivity>()
+            screen<VaultActivity>()
+            mockkConstructor(GalleryRepository::class)
+            try {
+                every { anyConstructed<GalleryRepository>().load() } returns listOf(
+                    GalleryImage("content://media/1", "Bild.jpg", "image/jpeg", 1, 0, filePath = "/storage/emulated/0/Bild.jpg")
+                )
+                screen<GalleryActivity> { idleMainUntil { tile() != null } }
+            } finally {
+                unmockkConstructor(GalleryRepository::class)
+            }
+            screen<TextLauncherActivity>()
+            screen<TextEditorActivity>(Intent(app, TextEditorActivity::class.java).apply {
+                extraPath = nio(note)
+                TextEditorActivity.markInternal(this)
+            })
+            screen<ImageViewerActivity>(Intent(app, ImageViewerActivity::class.java).apply {
+                ImageViewerActivity.putExtras(this, listOf(nio(picture)), 0)
+            })
+            screen<ImageEditorActivity>(ImageEditorActivity.createIntent(app, Paths.get(picture.path)))
+            screen<MusicTagEditorActivity>(MusicTagEditorActivity.createIntent(app, listOf(File(root, "Lied.mp3").path))) {
+                findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.actionSave).isVisible = true
+            }
+            Robolectric.setupContentProvider(FakeMediaStore::class.java, MediaStore.AUTHORITY)
+            FakeMediaStore.songs = listOf(mapOf(MediaStore.Audio.Media.DATA to "/storage/emulated/0/Lied.mp3",
+                MediaStore.Audio.Media.TITLE to "Lied", MediaStore.Audio.Media.MIME_TYPE to "audio/mpeg",
+                MediaStore.Audio.Media.DURATION to 180000L))
+            try {
+                screen<MusicLauncherActivity> {
+                    idleMainUntil { findViewById<Toolbar>(R.id.toolbar).navigationIcon != null }
+                }
+            } finally {
+                FakeMediaStore.songs = emptyList()
+            }
+            screen<AudioPlayerActivity>(AudioPlayerActivity.createSessionIntent(app))
+            screen<VideoLauncherActivity> {
+                idleMainUntil { library != null }
+                val films = listOf(film)
+                library = VideoLibrary(films, true, java.text.Collator.getInstance())
+                shelves = VideoShelves(films, java.text.Collator.getInstance())
+                render()
+            }
+            screen<VideoPlayerActivity>(Intent(app, VideoPlayerActivity::class.java).apply {
+                VideoPlayerActivity.putExtras(this, listOf(Paths.get(File(root, "Film.mp4").path)), 0)
+            })
+            screen<HomeActivity>()
+            val missing = requiredBars(design) - seen
+            if (missing.isNotEmpty()) problems += "$configuration unmeasured $missing"
+        }
+        assertEquals("", problems.joinToString("\n"))
+    }
+
+    // Compare the actual inflated layouts (also fragment and dialog windows) with all resource
+    // directories. The two designs replace these layouts. The Studio toolbar is a hidden menu holder.
+    private fun requiredBars(design: String): Set<String> {
+        val replaced = if (design == "classic") setOf(
+            "gallery_fragment_design", "image_viewer_fragment_design", "image_editor_studio_bar", "audio_player_studio"
+        ) else setOf("gallery_fragment", "image_viewer_fragment", "image_editor_fragment", "audio_player_activity")
+        val tag = Regex("""<[\w.]*Toolbar\b[^>]*>""")
+        val id = Regex("""android:id="@\+?id/(\w+)"""")
+        return buildSet {
+            add("file_list_fragment_selection_bar_include/selectionBar")
+            add("restore_delete_bar_include/restoreDeleteBar")
+            add("home_fragment/searchCard")
+            if (design == "golden") {
+                add("image_editor_studio_bar/studioBar")
+                add("ToolBarView/ToolBarView")
+            }
+            for (folder in File("src/main/res").listFiles()!!.filter { it.name.startsWith("layout") }) {
+                for (file in folder.listFiles()!!.filter { it.extension == "xml" }) {
+                    val layout = file.nameWithoutExtension
+                    if (layout in replaced) continue
+                    for (match in tag.findAll(file.readText())) {
+                        val name = id.find(match.value)?.groupValues?.get(1) ?: "no id"
+                        if (layout != "image_editor_studio_bar" || name != "toolbar") add("$layout/$name")
+                    }
+                }
+            }
+        }
+    }
+
+    private inline fun <reified T : Activity> screen(
+        intent: Intent? = null, args: ParcelableArgs? = null, prepare: T.() -> Unit = {}
+    ) {
+        val activity = launch<T>(if (args == null) intent else Intent(RuntimeEnvironment.getApplication(), T::class.java)
+            .putExtra(args.javaClass.name, args))
+        settle(activity)
+        activity.prepare()
+        examine(activity)
+    }
+
+    private fun examine(activity: Activity) {
+        val name = activity.javaClass.simpleName.removeSuffix("Activity")
+        try {
+            settle(activity)
+            inspect(name, activity.window.decorView as ViewGroup)
+            ShadowDialog.getShownDialogs().filter { it.isShowing }.forEach {
+                inspect("$name/dialog", it.window!!.decorView as ViewGroup, false)
+            }
+            val root = activity.window.decorView as ViewGroup
+            if (activity is ImageEditorActivity) {
+                val row = activity.findViewById<LinearLayout>(R.id.toolRow)
+                if (row.orientation == LinearLayout.HORIZONTAL) measure("$name/toolRow", row, scrollable = true)
+            }
+            if (activity is AnalysisActivity) {
+                val actions = activity.findViewById<ViewGroup>(R.id.actionBar)
+                actions.isVisible = true
+                settle(activity)
+                measure("$name/selection", actions)
+            }
+            root.descendants.filterIsInstance<ToolBarView>().singleOrNull()?.let { tool ->
+                tool.show(R.string.image_editor_tool_part, {}, {}, {})
+                tool.isVisible = true
+                settle(activity)
+                measure("$name/tool", tool)
+            }
+            if (activity is AudioPlayerActivity && Settings.isNewDesign) {
+                val dock = activity.findViewById<LinearLayout>(R.id.dock)
+                if (dock.orientation == LinearLayout.HORIZONTAL) measure("$name/dock", dock)
+            }
+            if (activity is VideoPlayerActivity) {
+                val speed = activity.findViewById<View>(R.id.speed)
+                val tools = if (Settings.isNewDesign) speed.parent.parent else speed.parent
+                measure("$name/tools", tools as ViewGroup)
+            }
+            if (activity is TextEditorActivity || activity is PdfViewerActivity) {
+                activity.findViewById<View>(R.id.findBar)?.let {
+                    activity.findViewById<View>(R.id.pagePane)?.isVisible = true
+                    it.isVisible = true
+                    settle(activity)
+                    measure("$name/find", it.findViewById<View>(R.id.findPreviousButton).parent as ViewGroup)
+                }
+            }
+            // Exercise the same selection handlers without a MediaStore or an unlocked vault.
+            when (activity) {
+                is FileListActivity -> {
+                    if (activity.intent.action != Intent.ACTION_VIEW) return
+                    check(activity.fileRows()!!.findViewHolderForAdapterPosition(0)!!.itemView.performLongClick())
+                }
+                is GalleryActivity -> activity.tile()!!.performLongClick()
+                is MusicLauncherActivity -> activity.toggleSelection("/storage/emulated/0/Lied.mp3")
+                is VideoLauncherActivity -> activity.toggleSelection(film)
+                is TrashActivity, is VaultActivity -> activity.findViewById<View>(R.id.restoreDeleteBar).isVisible = true
+                else -> return
+            }
+            settle(activity)
+            inspect("${name}Selection", activity.window.decorView as ViewGroup)
+        } finally {
+            closeAll()
+        }
+    }
+
+    private fun FileListActivity.fileRows() = (window.decorView as ViewGroup).descendants.filterIsInstance<RecyclerView>()
+        .firstOrNull { it.adapter is FileListAdapter }
+
+    private fun GalleryActivity.tile() = findViewById<RecyclerView>(R.id.recyclerView).descendants
+        .firstOrNull { it.contentDescription?.startsWith("Bild.jpg") == true }
+
+    private fun Activity.toggleSelection(entry: Any) {
+        javaClass.getDeclaredMethod("toggleSelection", entry.javaClass).apply { isAccessible = true }.invoke(this, entry)
+    }
+
+    private fun inspect(name: String, root: ViewGroup, required: Boolean = true) {
+        val bars = root.descendants.filterIsInstance<ViewGroup>().filter {
+            it.isShown && (it is Toolbar || it.id in listOf(R.id.studioBar, R.id.selectionBar, R.id.restoreDeleteBar, R.id.searchCard) ||
+                name == "ImageViewer" && it.id == R.id.bottomBar)
+        }.toList()
+        if (required && bars.isEmpty()) problems += "$configuration $name missing"
+        for (bar in bars) measure("$name/${bar.label}", bar)
+    }
+
+    private val View.label get() = if (id > 0) resources.getResourceEntryName(id) else javaClass.simpleName
+
+    private fun View.isOverflow() = this is ImageView && parent is ActionMenuView ||
+        parent is ToolBarView && this is ImageButton && this !== (parent as ToolBarView).getChildAt(0) ||
+        id == R.id.actionMore || id == R.id.studioMore || id == R.id.moreButton
+
+    private fun View.isBarAction() = this is ImageButton || isOverflow() ||
+        this is TextView && this !is EditText && (isClickable || parent is ActionMenuView)
+
+    private fun measure(name: String, bar: ViewGroup, scrollable: Boolean = false) {
+        val source = if (bar.sourceLayoutResId > 0) bar.resources.getResourceEntryName(bar.sourceLayoutResId) else bar.javaClass.simpleName
+        seen += "$source/${bar.label}"
+        val d = bar.resources.displayMetrics.density
+        val origin = IntArray(2).also(bar::getLocationInWindow)
+        val log = mutableListOf<String>()
+        val issues = mutableListOf<String>()
+        // Titles may end in an ellipsis. Check each action label separately below.
+        issues += layoutProblems(bar).filterNot {
+            "shortened with an ellipsis" in it || "wider than its room" in it || scrollable && SCROLLED_LINE in it
+        }
+        val centresPx = mutableListOf<Float>()
+        // Some tools wrap an ImageButton and a separate label in a single clickable column.
+        val actions = if (scrollable || name == "VideoPlayer/tools") bar.children.filter { it.isShown }.toList()
+            else bar.descendants.filter { it.isShown && it.isBarAction() }.toList()
+        if (name == "PdfViewer/toolbar") {
+            check(actions.any { it.id == R.id.darkButton } && actions.any { it.isOverflow() } &&
+                actions.any { it is ImageButton && it.parent == bar })
+        }
+        for (view in actions) {
+            val pos = IntArray(2).also(view::getLocationInWindow)
+            val bounds = Rect()
+            val parts = if (view is ViewGroup) view.descendants.filter { it.isShown && (it is ImageView || it is TextView) }
+                else sequenceOf(view)
+            for (part in parts) {
+                val partPos = IntArray(2).also(part::getLocationInWindow)
+                val painted = ink(part)
+                if (painted.isEmpty) issues += "${part.label} empty ink"
+                if (!Rect(0, 0, part.width, part.height).contains(painted)) issues += "${part.label} cut $painted"
+                painted.offset(partPos[0] - pos[0], partPos[1] - pos[1])
+                bounds.union(painted)
+                if (part is TextView && part.text.isNotEmpty()) part.layout?.let { layout ->
+                    val room = part.width - part.compoundPaddingLeft - part.compoundPaddingRight
+                    if ((0 until layout.lineCount).any { layout.getEllipsisCount(it) > 0 || layout.getLineMax(it) > room + 1 }) {
+                        issues += "${part.label} shortened"
+                    }
+                }
+            }
+            // A strip can be scrolled to both ends. Check each whole cell in its own coordinates.
+            val visible = Rect(0, 0, view.width, view.height)
+            if ((!scrollable && !view.getLocalVisibleRect(visible)) || !visible.contains(bounds)) issues += "${view.label} cut $visible $bounds"
+            if (minOf(visible.width(), visible.height()) < (48 * d).toInt()) issues += "${view.label} small"
+            bounds.offset(pos[0] - origin[0], pos[1] - origin[1])
+            val y = bounds.exactCenterY() / d
+            centresPx += bounds.exactCenterY()
+            val x = (bounds.exactCenterX() + if (bar.id == R.id.searchCard) bar.left else 0) / d
+            log += "${view.label}@$x,$y ${view.width / d}x${view.height / d}"
+            if (view is ImageButton && bar is Toolbar && view.parent == bar ||
+                bar is ToolBarView && view === bar.getChildAt(0) || view.id == R.id.studioClose || view.id == R.id.menuButton) {
+                if (!start.isFinite() && name == "FileList/toolbar") start = x
+                if (abs(x - start) > 1f) issues += "start $x"
+            }
+            if (view.isOverflow()) {
+                val edge = (if (bar.id == R.id.searchCard) (bar.parent as View).width else bar.width) / d - x
+                if (!end.isFinite() && name == "FileList/toolbar") end = edge
+                if (abs(edge - end) > 1f) issues += "end $edge"
+            }
+        }
+        if (centresPx.isEmpty()) issues += "empty"
+        else {
+            val delta = (centresPx.max() - centresPx.min()) / d
+            if (delta > 1) issues += "delta $delta"
+        }
+        val line = "$configuration $name ${bar.width / d}x${bar.height / d} ${log.joinToString()} | ${issues.joinToString()}"
+        // The complete measurement log is available in the Gradle XML even on a passing run.
+        println("$line src=$source")
+        if (issues.isNotEmpty()) problems += line
+    }
+
+    // Only the foreground of the control, without its ripple, circle or pill.
+    private fun ink(view: View): Rect {
+        // Leave space around the view so an icon extending outside its own target is detectable.
+        val pad = (8 * view.resources.displayMetrics.density).toInt()
+        val bitmap = Bitmap.createBitmap(view.width + 2 * pad, view.height + 2 * pad, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.translate(pad - view.scrollX.toFloat(), pad - view.scrollY.toFloat())
+        View::class.java.getDeclaredMethod("onDraw", Canvas::class.java).apply { isAccessible = true }.invoke(view, canvas)
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        val rect = Rect()
+        pixels.forEachIndexed { index, pixel ->
+            if (pixel ushr 24 >= 32) {
+                val x = index % bitmap.width
+                val y = index / bitmap.width
+                rect.union(x, y, x + 1, y + 1)
+            }
+        }
+        bitmap.recycle()
+        rect.offset(-pad, -pad)
+        return rect
+    }
+}

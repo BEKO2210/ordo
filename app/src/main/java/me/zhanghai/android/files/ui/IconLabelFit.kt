@@ -17,6 +17,8 @@ class IconLabelButton(val button: MaterialButton) {
     private val label: CharSequence = button.text
     private val paddingStart = button.paddingStart
     private val paddingEnd = button.paddingEnd
+    private val paddingTop = button.paddingTop
+    private val paddingBottom = button.paddingBottom
     private val iconPadding = button.iconPadding
     private val minWidth = button.minWidth
 
@@ -29,9 +31,10 @@ class IconLabelButton(val button: MaterialButton) {
         button.text = if (shown) label else null
         button.iconPadding = if (shown) iconPadding else 0
         button.minWidth = if (shown) minWidth else (48 * button.resources.displayMetrics.density).toInt()
-        button.setPaddingRelative(
-            if (shown) paddingStart else 0, button.paddingTop, if (shown) paddingEnd else 0, button.paddingBottom
-        )
+        // Unequal padding that balances a word below the icon would displace a bare icon.
+        val inset = (paddingTop + paddingBottom) / 2
+        if (shown) button.setPaddingRelative(paddingStart, paddingTop, paddingEnd, paddingBottom)
+        else button.setPaddingRelative(0, inset, 0, inset)
         TooltipCompat.setTooltipText(button, if (shown) null else label)
     }
 }

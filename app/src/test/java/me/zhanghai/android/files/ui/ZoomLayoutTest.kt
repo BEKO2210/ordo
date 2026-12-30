@@ -59,6 +59,20 @@ class ZoomLayoutTest {
         return controller.setup().get()
     }
 
+    @Test
+    fun aBareIconIsCentredAndItsLabelGetsItsOriginalPaddingBack() {
+        val activity = activity(1.3f)
+        val button = ImageViewerFragmentBinding.inflate(activity.layoutInflater).shareButton
+        button.setPaddingRelative(8, 6, 8, 4)
+        val action = IconLabelButton(button)
+        action.showLabel(false)
+        assertEquals(5, button.paddingTop)
+        assertEquals(5, button.paddingBottom)
+        action.showLabel(true)
+        assertEquals(6, button.paddingTop)
+        assertEquals(4, button.paddingBottom)
+    }
+
     /** The viewer's layout with the bar fitted as ImageViewerFragment does it; all three buttons shown. */
     private fun viewerBar(fontScale: Float): ImageViewerFragmentBinding {
         val activity = activity(fontScale)

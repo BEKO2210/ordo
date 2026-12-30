@@ -101,15 +101,38 @@
         <item name="android:paddingBottom">@dimen/space_item</item>
     </style>
 
+    <!-- AppCompat's top gravity offsets the icons by half the extra minimum height (including
+         the status bar). Centre them in the padded area, also in Widget.MaterialFiles.Material3.Toolbar. -->
+    <style name="Widget.Ordo.Toolbar" parent="Widget.MaterialComponents.Toolbar">
+        <item name="buttonGravity">center_vertical</item>
+        <item name="android:paddingStart">@dimen/toolbar_padding_start</item>
+        <item name="android:paddingEnd">@dimen/toolbar_padding_end</item>
+    </style>
+
+    <!-- A custom action row uses 48 dp for navigation too (the Toolbar has 56). -->
+    <style name="Widget.Ordo.CompactBar" parent="">
+        <item name="android:paddingStart">@dimen/toolbar_padding_start_compact</item>
+        <item name="android:paddingEnd">@dimen/toolbar_padding_end</item>
+    </style>
+
+    <!-- Keep the file list's icon centres with a full-width, symmetric target for More. -->
+    <style name="Widget.Ordo.Overflow" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:paddingEnd">0dp</item>
+    </style>
+
     <!-- See also ThemeOverlay.AppCompat.ActionBar . -->
     <style name="ThemeOverlay.MaterialFiles.ActionBar" parent="">
         <item name="colorControlNormal">?android:textColorPrimary</item>
         <item name="searchViewStyle">@style/Widget.AppCompat.SearchView.ActionBar</item>
+        <item name="actionOverflowButtonStyle">@style/Widget.Ordo.Overflow</item>
         <item name="actionButtonStyle">@style/Widget.Ordo.ActionButton</item>
     </style>
 
     <!-- AppCompat's action button capitalises text actions ("COPY HERE"); buttons here use normal writing. -->
     <style name="Widget.Ordo.ActionButton" parent="Widget.AppCompat.ActionButton">
+        <item name="android:includeFontPadding">false</item>
         <item name="textAllCaps">false</item>
     </style>
 

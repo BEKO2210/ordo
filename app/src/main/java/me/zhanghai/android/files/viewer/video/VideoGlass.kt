@@ -33,7 +33,6 @@ import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.marginEnd
 import androidx.core.view.marginStart
-import androidx.core.view.updateLayoutParams
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
@@ -149,9 +148,9 @@ internal fun View.asGlassButton(sizeDp: Float, overFilm: Boolean) {
 
 /**
  * The toolbar in the new design: its buttons are round, now and whenever its menu changes, and its title speaks in Ordo's own
- * voice, as big as fits up to [titleSp]. The outer buttons keep [edge] px from the side.
+ * voice, as big as fits up to [titleSp].
  */
-internal class GlassBar(private val toolbar: Toolbar, titleSp: Float, private val lines: Int = 1, private val edge: () -> Int) {
+internal class GlassBar(private val toolbar: Toolbar, titleSp: Float, private val lines: Int = 1) {
     private val context = toolbar.context
     private val display = ResourcesCompat.getFont(context, R.font.ordo_display)
     // A bigger system font may make it a little bigger, not twice as big: it stands in one line beside the buttons.
@@ -181,11 +180,9 @@ internal class GlassBar(private val toolbar: Toolbar, titleSp: Float, private va
         for (child in toolbar.children) when (child) {
             is ActionMenuView -> {
                 child.children.forEach { dressButton(it, again, colour) }
-                if (child.marginEnd != edge()) child.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = edge() }
             }
             is ImageButton -> {
                 dressButton(child, again, colour)
-                if (child.marginStart != edge()) child.updateLayoutParams<ViewGroup.MarginLayoutParams> { marginStart = edge() }
             }
             is TextView -> if (child.isVisible && child.text == toolbar.title) dressTitle(child, colour)
         }

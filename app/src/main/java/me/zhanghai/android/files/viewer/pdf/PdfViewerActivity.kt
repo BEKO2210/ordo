@@ -84,6 +84,7 @@ import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.ui.gestureEdges
 import me.zhanghai.android.files.util.copyText
@@ -205,16 +206,14 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         if (Settings.isNewDesign) dressViewer()
         // Grows past the bar height when title and page line need more (large font scale).
         val toolbarHeight = binding.toolbar.minimumHeight
-        val toolbarPaddingTop = binding.toolbar.paddingTop
+        val toolbarPadding = BarPadding(binding.toolbar)
         val errorPadding = binding.errorText.paddingTop
         val findPadding = binding.findBar.root.paddingLeft
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            binding.toolbar.updatePadding(
-                left = bars.left, top = toolbarPaddingTop + bars.top, right = bars.right
-            )
+            toolbarPadding.apply(bars)
             binding.toolbar.minimumHeight = toolbarHeight + bars.top
             // Its buttons keep clear of the back gesture.
             windowInsets.gestureEdges().let { binding.findBar.root.updatePadding(left = maxOf(it.left, findPadding), right = maxOf(it.right, findPadding)) }

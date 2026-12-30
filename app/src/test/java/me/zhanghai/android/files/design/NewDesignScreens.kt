@@ -51,7 +51,7 @@ enum class Look(val qualifiers: String, val fontScale: Float = 1f) {
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 abstract class NewDesignScreens {
     /** A single line that stands at its end is scrolled there inside its view, half a million pixels far. */
-    private val SCROLLED_LINE = Regex("""Rect\(-\d{6,}""")
+    protected val SCROLLED_LINE = Regex("""Rect\(-\d{6,}""")
 
     protected val controllers = mutableListOf<ActivityController<out Activity>>()
 

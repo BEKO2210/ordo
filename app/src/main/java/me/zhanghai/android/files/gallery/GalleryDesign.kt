@@ -48,7 +48,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
-import androidx.core.view.updatePaddingRelative
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
@@ -120,7 +119,6 @@ internal class GalleryDesign(
         // The panes of the buttons stand on the margin of the texts: they are 40 dp wide in a target of 56 and of 48 dp.
         // As high as its back button, which is larger on a wide screen.
         binding.toolbar.minimumHeight = dp(if (isWide) 64 else 56)
-        binding.toolbar.updatePaddingRelative(start = margin - dp(8), end = margin - dp(4))
         binding.root.findViewById<ImageView>(R.id.emptyIcon).setImageDrawable(
             OrbDrawable(context, ACCENT.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp))
         )
