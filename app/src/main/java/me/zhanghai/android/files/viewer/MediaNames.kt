@@ -44,9 +44,9 @@ internal class MediaWindow : ViewModel() {
     val names = MediaNames<String>(mutableMapOf()) { it }
 
     companion object {
-        // Use the same async handler as the rename coroutine. Behind a layout barrier a normal
-        // main message could arrive after the new path is published and rename a replacement.
-        // On main, run inline before any synchronous vault cleanup.
+        // Players and windows belong on main. Run inline there, before synchronous vault cleanup.
+        // A fast withContext can return without queuing a continuation, so image windows record
+        // renames and vault matches on the file worker before this hand-off.
         fun dispatch(action: () -> Unit) {
             Dispatchers.Main.immediate.asExecutor().execute(action)
         }

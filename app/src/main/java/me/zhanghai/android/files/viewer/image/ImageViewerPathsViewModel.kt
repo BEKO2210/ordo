@@ -33,7 +33,9 @@ import me.zhanghai.android.files.trash.TrashUndo
 import me.zhanghai.android.files.ai.CommandRunner
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.toUserMessage
+import me.zhanghai.android.files.viewer.Renamed
 import java.io.File
+import java.util.concurrent.CopyOnWriteArraySet
 
 /**
  * The open image list. A rotation destroys the view before a delete on that view can update it;
@@ -42,6 +44,58 @@ import java.io.File
 class ImageViewerPathsViewModel : ViewModel() {
     private val _paths = MutableStateFlow<List<Path>?>(null)
     val paths: StateFlow<List<Path>?> = _paths
+
+    // File workers only touch the names. The model stays registered across rotation.
+    private val aliases = mutableMapOf<String, Set<String>>()
+    private var shown = emptyList<Path>()
+    private val ids get() = shown.asSequence().map { it.toUri().toString() }
+
+    @Volatile internal var vaulted = false
+        private set
+
+    internal fun watch() { open.add(this) }
+    override fun onCleared() { open.remove(this) }
+
+    internal companion object {
+        private val open = CopyOnWriteArraySet<ImageViewerPathsViewModel>()
+
+        @Synchronized fun follow(from: String, to: String) {
+            for (model in open) model.record(from, to)
+        }
+
+        @Synchronized fun markVaulted(paths: Set<String>) {
+            for (model in open) if (model.containsAny(paths)) model.vaulted = true
+        }
+    }
+
+    @Synchronized internal fun containsAny(paths: Set<String>): Boolean =
+        vaulted || ids.any { id -> id in paths || aliases[id]?.any { it in paths } == true }
+
+    @Synchronized private fun record(from: String, to: String) {
+        fun next(id: String) = (Renamed.of(id, from, to) as? Renamed.To)?.name
+        for (id in ids.distinct()) {
+            // The decoder may still hold B while the page can reload a new A.
+            val direct = next(id)
+            val old = aliases[id].orEmpty()
+            if (direct == null && old.isEmpty()) continue
+            val moved = old.mapTo(mutableSetOf()) { next(it) ?: it }
+            if (direct != null) moved.add(direct)
+            aliases[id] = moved
+        }
+    }
+
+    private fun publish(list: List<Path>, old: Path? = null, new: Path? = null) {
+        synchronized(this) {
+            if (old != null && new != null) {
+                // A second move B -> C may already be recorded against A.
+                val id = new.toUri().toString()
+                aliases[id] = aliases[id].orEmpty() + aliases[old.toUri().toString()].orEmpty()
+            }
+            shown = list
+            if (aliases.isNotEmpty()) aliases.keys.retainAll(ids.toHashSet())
+        }
+        _paths.value = list
+    }
 
     /** Index of the path last moved to trash; consumed when undo inserts it back into the pager list. */
     private var pendingTrashIndex: Int? = null
@@ -56,7 +110,7 @@ class ImageViewerPathsViewModel : ViewModel() {
         if (missing.isEmpty()) return@TrashUndo
         val (merged, focus) = mergeRestoredImagePaths(current, missing, indices)
         focusPageAfterPathsUpdate = focus
-        _paths.value = merged
+        publish(merged)
     }
 
     fun takeFocusPage(): Int? = focusPageAfterPathsUpdate.also { focusPageAfterPathsUpdate = null }
@@ -81,7 +135,7 @@ class ImageViewerPathsViewModel : ViewModel() {
     val renameError: SharedFlow<RenameError> = _renameError
 
     fun ensure(initial: List<Path>) {
-        if (_paths.value == null) _paths.value = initial
+        if (_paths.value == null) publish(initial)
     }
 
     internal fun showCopy(original: Path, copy: Path) {
@@ -89,7 +143,7 @@ class ImageViewerPathsViewModel : ViewModel() {
         val index = (list.indexOf(original) + 1).coerceIn(0, list.size)
         list.add(index, copy)
         focusPageAfterPathsUpdate = index
-        _paths.value = list
+        publish(list)
     }
 
     fun delete(path: Path, permanently: Boolean) {
@@ -124,7 +178,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                         "delete", emptyList(), listOf(CommandRunner.Trashed(File(entry.originalPath), entry)), 0
                     ))
                 }
-                _paths.value = list.filter { it != path }
+                publish(list.filter { it != path })
             }
         }
     }
@@ -154,7 +208,7 @@ class ImageViewerPathsViewModel : ViewModel() {
                 return@launch
             }
             withContext(NonCancellable) {
-                _paths.value = _paths.value?.map { if (it == path) newPath else it }
+                publish(_paths.value.orEmpty().map { if (it == path) newPath else it }, path, newPath)
             }
         }
     }
