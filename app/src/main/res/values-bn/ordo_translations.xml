@@ -2647,4 +2647,13 @@
     <string name="document_add_icon">যোগ করুন</string>
     <string name="pdf_empty_message">এই ডিভাইসে সেভ করা PDF এখানে দেখা যাবে।</string>
     <string name="pdf_pages_badge">%1$d পৃষ্ঠা</string>
+    <string name="boost_title">%1$s-এর বেশি ভলিউম</string>
+    <string name="boost_hint">কম আওয়াজের রেকর্ডিংয়ের জন্য</string>
+    <string name="boost_lower">কমান</string>
+    <string name="boost_raise">বাড়ান</string>
+    <string name="boost_target">%1$s করুন</string>
+    <string name="boost_tracks">পরের গানগুলোর জন্যও</string>
+    <string name="boost_videos">পরের ভিডিওগুলোর জন্যও</string>
+    <string name="boost_warning">বেশি আওয়াজে শ্রবণশক্তির ক্ষতি হতে পারে। আগে হেডফোনের ভলিউম কমান।</string>
+    <string name="boost_unavailable">%1$s দিয়ে ব্যবহার করা যায় না</string>
 </resources>

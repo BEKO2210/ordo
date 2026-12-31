@@ -2093,4 +2093,13 @@
     <string name="document_add_icon">追加</string>
     <string name="pdf_empty_message">この端末に保存した PDF がここに表示されます。</string>
     <string name="pdf_pages_badge">%1$d ページ</string>
+    <string name="boost_title">音量を%1$sより大きく</string>
+    <string name="boost_hint">音の小さい録音用</string>
+    <string name="boost_lower">下げる</string>
+    <string name="boost_raise">上げる</string>
+    <string name="boost_target">%1$sに設定</string>
+    <string name="boost_tracks">次の曲にも適用</string>
+    <string name="boost_videos">次の動画にも適用</string>
+    <string name="boost_warning">大音量は聴力を損なうおそれがあります。先にヘッドホンの音量を下げてください。</string>
+    <string name="boost_unavailable">%1$sでは利用できません</string>
 </resources>

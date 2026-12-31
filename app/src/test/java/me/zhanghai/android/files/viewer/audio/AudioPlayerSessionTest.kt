@@ -624,6 +624,42 @@ class AudioPlayerSessionTest {
     }
 
     @Test
+    fun volumeBoostFollowsTheLocalPlayerAndOnlyOptedInTracks() {
+        val (activity, sheet) = soundSheet()
+        val player = activity.player()
+        activity.addSongs("Morgen", "Mittag")
+        val plus = sheet.findViewById<View>(R.id.boostPlus)
+        val label = sheet.findViewById<TextView>(R.id.boostValue)
+        fun checkPercent(value: Int) {
+            val text = activity.getString(R.string.audio_sound_percent, value)
+            waitFor("volume $text") {
+                label.text == text && activity.findViewById<Toolbar>(R.id.toolbar)
+                    .menu.findItem(R.id.actionSound).title == activity.soundLabel(R.string.audio_sound_title, value)
+            }
+        }
+        waitFor("the player's PCM output") { plus.isShown && plus.isEnabled }
+        checkPercent(100)
+        plus.performClick()
+        checkPercent(110)
+        player.pause()
+        waitFor("paused") { !player.isPlaying }
+        player.seekTo(500L)
+        idle()
+        checkPercent(110)
+        player.seekToNextMediaItem()
+        checkPercent(100)
+        plus.performClick()
+        checkPercent(110)
+        sheet.findViewById<View>(R.id.boostFollowing).performClick()
+        player.seekToNextMediaItem()
+        waitFor("third song") { player.currentMediaItemIndex == 2 }
+        idle()
+        checkPercent(110)
+        player.setMediaItem(AudioPlaybackService.mediaItem(song("Neu").toString(), "Neu.wav"))
+        checkPercent(100)
+    }
+
+    @Test
     fun everyEffectCardSwitchesOnAndStepsItsValue() {
         val saved = me.zhanghai.android.files.player.AudioSettingsStore.read()
         try {

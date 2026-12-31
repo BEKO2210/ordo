@@ -2269,4 +2269,13 @@
     <string name="text_tool_start">Úvod editoru</string>
     <string name="home_action_customize">Přizpůsobit</string>
     <string name="home_action_legal">Právní informace</string>
+    <string name="boost_title">Hlasitost nad %1$s</string>
+    <string name="boost_hint">Pro tiché nahrávky</string>
+    <string name="boost_lower">Ztišit</string>
+    <string name="boost_raise">Zesílit</string>
+    <string name="boost_target">Nastavit na %1$s</string>
+    <string name="boost_tracks">I pro další skladby</string>
+    <string name="boost_videos">I pro další videa</string>
+    <string name="boost_warning">Vysoká hlasitost může poškodit sluch. Nejprve ztište sluchátka.</string>
+    <string name="boost_unavailable">Nelze použít s %1$s</string>
 </resources>

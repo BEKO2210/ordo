@@ -50,6 +50,14 @@ class SoundEffectController(
     private var audible = false
     private var limiterThreshold = LIMITER_DB
 
+    // The gain itself belongs only to TruePeakLimiter. Keep headroom on any active platform effects too.
+    var volumeBoosted = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (Build.VERSION.SDK_INT >= 28) runCatching { applyLimiter() }.onFailure { disableEqualizer() }
+        }
+
     var status = Status()
         private set
 
@@ -224,7 +232,7 @@ class SoundEffectController(
     @android.annotation.TargetApi(28)
     private fun applyLimiter() {
         val effect = dynamicsProcessing as? DynamicsProcessing ?: return
-        val boosted = currentSettings.normalizationEnabled || currentSettings.bassBoostEnabled ||
+        val boosted = volumeBoosted || currentSettings.normalizationEnabled || currentSettings.bassBoostEnabled ||
             currentSettings.preGainDb > 0f ||
             (currentSettings.equalizerEnabled && currentSettings.bandGainsDb.any { it > 0f })
         val threshold = if (boosted) LIMITER_LEVELLING_DB else LIMITER_DB

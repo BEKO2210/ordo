@@ -2101,4 +2101,13 @@
     <string name="document_add_icon">Добавить</string>
     <string name="pdf_empty_message">Здесь появятся PDF, сохранённые на этом устройстве.</string>
     <string name="pdf_pages_badge">%1$d стр.</string>
+    <string name="boost_title">Громкость выше %1$s</string>
+    <string name="boost_hint">Для тихих записей</string>
+    <string name="boost_lower">Тише</string>
+    <string name="boost_raise">Громче</string>
+    <string name="boost_target">Установить %1$s</string>
+    <string name="boost_tracks">Также для следующих треков</string>
+    <string name="boost_videos">Также для следующих видео</string>
+    <string name="boost_warning">Высокая громкость может повредить слух. Сначала убавьте громкость в наушниках.</string>
+    <string name="boost_unavailable">Недоступно с %1$s</string>
 </resources>

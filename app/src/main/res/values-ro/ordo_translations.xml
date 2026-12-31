@@ -2343,4 +2343,13 @@
     <string name="text_tool_start">Acasă – Text</string>
     <string name="home_action_customize">Personalizează</string>
     <string name="home_action_legal">Informații legale</string>
+    <string name="boost_title">Volum peste %1$s</string>
+    <string name="boost_hint">Pentru înregistrări cu volum scăzut</string>
+    <string name="boost_lower">Mai încet</string>
+    <string name="boost_raise">Mai tare</string>
+    <string name="boost_target">Setează la %1$s</string>
+    <string name="boost_tracks">Și pentru piesele următoare</string>
+    <string name="boost_videos">Și pentru videoclipurile următoare</string>
+    <string name="boost_warning">Volumul ridicat îți poate afecta auzul. Redu mai întâi volumul căștilor.</string>
+    <string name="boost_unavailable">Indisponibil cu %1$s</string>
 </resources>

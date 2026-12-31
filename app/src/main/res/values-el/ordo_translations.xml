@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Αρχική κειμένων</string>
     <string name="home_action_customize">Προσαρμογή</string>
     <string name="home_action_legal">Νομικά</string>
+    <string name="boost_title">Ένταση πάνω από %1$s</string>
+    <string name="boost_hint">Για ηχογραφήσεις χαμηλής έντασης</string>
+    <string name="boost_lower">Μείωση</string>
+    <string name="boost_raise">Αύξηση</string>
+    <string name="boost_target">Ορισμός στο %1$s</string>
+    <string name="boost_tracks">Και για τα επόμενα κομμάτια</string>
+    <string name="boost_videos">Και για τα επόμενα βίντεο</string>
+    <string name="boost_warning">Η υψηλή ένταση μπορεί να βλάψει την ακοή σας. Χαμηλώστε πρώτα την ένταση των ακουστικών.</string>
+    <string name="boost_unavailable">Δεν διατίθεται με %1$s</string>
 </resources>

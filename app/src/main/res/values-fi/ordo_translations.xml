@@ -2372,4 +2372,13 @@
     <string name="text_tool_start">Tekstien etusivu</string>
     <string name="home_action_customize">Mukauta</string>
     <string name="home_action_legal">Lakiasiat</string>
+    <string name="boost_title">Äänenvoimakkuus yli %1$s</string>
+    <string name="boost_hint">Hiljaisille tallenteille</string>
+    <string name="boost_lower">Hiljennä</string>
+    <string name="boost_raise">Kovempaa</string>
+    <string name="boost_target">Aseta tasoksi %1$s</string>
+    <string name="boost_tracks">Myös seuraaville kappaleille</string>
+    <string name="boost_videos">Myös seuraaville videoille</string>
+    <string name="boost_warning">Kova ääni voi vahingoittaa kuuloasi. Hiljennä ensin kuulokkeita.</string>
+    <string name="boost_unavailable">Ei käytettävissä tilassa %1$s</string>
 </resources>

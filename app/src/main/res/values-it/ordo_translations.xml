@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Home testi</string>
     <string name="home_action_customize">Personalizza</string>
     <string name="home_action_legal">Note legali</string>
+    <string name="boost_title">Volume oltre il %1$s</string>
+    <string name="boost_hint">Per registrazioni a basso volume</string>
+    <string name="boost_lower">Abbassa</string>
+    <string name="boost_raise">Alza</string>
+    <string name="boost_target">Imposta al %1$s</string>
+    <string name="boost_tracks">Anche per i brani successivi</string>
+    <string name="boost_videos">Anche per i video successivi</string>
+    <string name="boost_warning">Il volume alto può danneggiare l’udito. Prima abbassa il volume delle cuffie.</string>
+    <string name="boost_unavailable">Non disponibile con %1$s</string>
 </resources>

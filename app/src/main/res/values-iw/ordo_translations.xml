@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">דף הבית של העורך</string>
     <string name="home_action_customize">התאמה אישית</string>
     <string name="home_action_legal">מידע משפטי</string>
+    <string name="boost_title">עוצמת קול מעל %1$s</string>
+    <string name="boost_hint">להקלטות שקטות</string>
+    <string name="boost_lower">החלשה</string>
+    <string name="boost_raise">הגברה</string>
+    <string name="boost_target">הגדרה ל־%1$s</string>
+    <string name="boost_tracks">גם לרצועות הבאות</string>
+    <string name="boost_videos">גם לסרטונים הבאים</string>
+    <string name="boost_warning">עוצמת קול גבוהה עלולה לפגוע בשמיעה. יש להנמיך קודם את עוצמת הקול באוזניות.</string>
+    <string name="boost_unavailable">לא זמין עם %1$s</string>
 </resources>

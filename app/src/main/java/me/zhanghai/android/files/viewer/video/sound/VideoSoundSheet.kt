@@ -34,6 +34,7 @@ import me.zhanghai.android.files.player.headphones.HeadphonesSheet
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.glideSheetHeight
+import me.zhanghai.android.files.viewer.audio.VolumeBoostCard
 import me.zhanghai.android.files.viewer.audio.KlangMath
 import me.zhanghai.android.files.viewer.video.VideoSheetLook
 
@@ -167,11 +168,14 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         setColumns()
         look?.dressSound(binding)
         look?.dress(view)
+        val boost = VolumeBoostCard(binding.boostCard, video = true)
+        boost.render(engine.boost)
         // The audio session (and with it bass and balance), the track and the measured level can arrive later.
         // The engine may change settings itself (the model arrived, or this device was measured too slow).
         engine.onChanged = {
             if (_binding != null) {
                 settings = engine.settings
+                boost.render(engine.boost)
                 render()
             }
         }

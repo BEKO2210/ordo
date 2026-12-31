@@ -302,6 +302,12 @@
                     android:layout_marginBottom="@dimen/klang_space_md" />
             </com.google.android.material.card.MaterialCardView>
 
+            <include
+                android:id="@+id/boostCard"
+                layout="@layout/volume_boost_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="@dimen/klang_card_gap_half" />
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.Ordo.Klang.Card"
                 android:layout_width="match_parent"

@@ -103,6 +103,8 @@ import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.audio.soundLabel
+import me.zhanghai.android.files.player.VolumeBoost
 import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkPlayback
@@ -459,6 +461,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         this.player = player
         network.attach(player, binding.root)
         look?.attach(player)
+        sound.onBoostChanged = { percent ->
+            moreMenu.findItem(R.id.actionSound)?.title = soundLabel(R.string.video_sound_menu, percent)
+        }
         sound.attach(player)
         // Its own ID: the music service's session lives in the same process.
         // Unique per screen (two can overlap while one closes). Controllers (media keys, the system) may play and seek
@@ -682,12 +687,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastStarted() {
+            videoSound?.boost?.cast(true)
             seekPro?.hidePreview()
             player?.pause()
             controls.setShown(true)
         }
 
         override fun onCastEnded(positionMs: Long?) {
+            videoSound?.boost?.cast(false)
             val player = player ?: return
             if (positionMs != null) {
                 player.seekTo(positionMs)
@@ -699,6 +706,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastFailed(play: Boolean) {
+            videoSound?.boost?.cast(false)
             val player = player ?: return
             prepareAfterError(player)
             if (play) player.play()
@@ -1107,6 +1115,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
      */
     private val gestureHandler = object : VideoControls.GestureHandler {
         private var startLevel = 0f
+        private var startBoost = VolumeBoost.NORMAL
         private var startIndex = 0
         private var lastIndex = 0
         private var lastLevel = -1f
@@ -1127,6 +1136,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val audio = audioManager ?: return
                     startIndex = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                     lastIndex = startIndex
+                    videoSound?.boost?.checkRoute?.invoke()
+                    startBoost = videoSound?.boost?.state?.percent ?: VolumeBoost.NORMAL
                 }
                 VideoGestures.Mode.SEEK -> {
                     startPositionMs = player?.currentPosition ?: 0L
@@ -1155,7 +1166,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val audio = audioManager ?: return
                     if (audio.isVolumeFixed) return
                     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                    val index = VideoGestures.volumeIndex(startIndex, max, dy, binding.root.height)
+                    val (index, percent) = VideoGestures.volume(startIndex, max, startBoost, dy, binding.root.height)
                     // Device check: setprop log.tag.OrdoVideoGesture DEBUG, logcat -s OrdoVideoGesture.
                     if (android.util.Log.isLoggable(GESTURE_TAG, android.util.Log.DEBUG)) {
                         android.util.Log.d(
@@ -1164,9 +1175,16 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                         )
                     }
                     if (index != lastIndex) setVolume(audio, index)
-                    showLevel(
-                        index.toFloat() / max.coerceAtLeast(1), R.string.video_player_volume_format, R.drawable.audio_volume_icon_24dp
-                    )
+                    val boost = videoSound?.boost
+                    // Android may refuse a volume increase. Never compensate for a system limit with extra gain.
+                    if (boost != null && startBoost > VolumeBoost.NORMAL && boost.state.percent != percent &&
+                        (percent < boost.state.percent || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == max)) {
+                        boost.checkRoute?.invoke()
+                        boost.swipe(percent)
+                    }
+                    val level = if (index == max && max > 0) (boost?.state?.percent ?: 100) / 100f
+                        else index.toFloat() / max.coerceAtLeast(1)
+                    showLevel(level, R.string.video_player_volume_format, R.drawable.audio_volume_icon_24dp)
                 }
                 VideoGestures.Mode.SEEK -> {
                     val target = target(dx)
@@ -1245,13 +1263,13 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         private fun showLevel(level: Float, @StringRes format: Int, @DrawableRes icon: Int) {
-            val atEnd = level <= 0f || level >= 1f
+            val atEnd = level <= 0f || level == 1f || level == 2f
             if (atEnd && lastLevel != level) {
                 binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             }
             lastLevel = level
             hinted = true
-            showHint(getString(format, kotlin.math.round(level * 100).toInt()), GESTURE_PILL, sticky = true, level, icon)
+            showHint(getString(format, kotlin.math.round(level * 100).toInt()), GESTURE_PILL, sticky = true, level.coerceAtMost(1f), icon)
         }
     }
 

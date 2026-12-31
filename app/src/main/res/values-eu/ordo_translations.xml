@@ -2527,4 +2527,13 @@
     <string name="text_tool_start">Testuen hasiera</string>
     <string name="home_action_customize">Pertsonalizatu</string>
     <string name="home_action_legal">Lege-oharra</string>
+    <string name="boost_title">%1$s baino ozenago</string>
+    <string name="boost_hint">Bolumen txikiko grabazioetarako</string>
+    <string name="boost_lower">Jaitsi</string>
+    <string name="boost_raise">Igo</string>
+    <string name="boost_target">Ezarri %1$s</string>
+    <string name="boost_tracks">Hurrengo abestietarako ere bai</string>
+    <string name="boost_videos">Hurrengo bideoetarako ere bai</string>
+    <string name="boost_warning">Bolumen handiak entzumena kaltetu dezake. Jaitsi aurikularren bolumena lehenik.</string>
+    <string name="boost_unavailable">Ezin da %1$s erabiliz aldatu</string>
 </resources>

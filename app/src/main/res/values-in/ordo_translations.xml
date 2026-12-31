@@ -2095,4 +2095,13 @@
     <string name="document_add_icon">Tambahkan</string>
     <string name="pdf_empty_message">PDF yang disimpan di perangkat ini akan muncul di sini.</string>
     <string name="pdf_pages_badge">%1$d hlm.</string>
+    <string name="boost_title">Volume di atas %1$s</string>
+    <string name="boost_hint">Untuk rekaman bersuara pelan</string>
+    <string name="boost_lower">Kecilkan</string>
+    <string name="boost_raise">Besarkan</string>
+    <string name="boost_target">Atur ke %1$s</string>
+    <string name="boost_tracks">Juga untuk lagu berikutnya</string>
+    <string name="boost_videos">Juga untuk video berikutnya</string>
+    <string name="boost_warning">Volume tinggi dapat merusak pendengaran. Kecilkan volume headphone terlebih dahulu.</string>
+    <string name="boost_unavailable">Tidak tersedia dengan %1$s</string>
 </resources>

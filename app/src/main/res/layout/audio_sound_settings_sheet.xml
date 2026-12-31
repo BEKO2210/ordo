@@ -346,6 +346,12 @@
             android:drawableTint="?colorPrimary"
             android:gravity="center_vertical"
             android:text="@string/audio_sound_normalization_heading" />
+        <include
+            android:id="@+id/boostCard"
+            layout="@layout/volume_boost_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/klang_card_gap" />
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/normalizationCard"
             style="@style/Widget.Ordo.Klang.Card"

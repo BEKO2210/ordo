@@ -2647,4 +2647,13 @@
     <string name="document_add_icon">जोड़ें</string>
     <string name="pdf_empty_message">इस डिवाइस पर सेव की गई PDF यहाँ दिखेंगी।</string>
     <string name="pdf_pages_badge">%1$d पेज</string>
+    <string name="boost_title">%1$s से ज़्यादा आवाज़</string>
+    <string name="boost_hint">धीमी आवाज़ वाली रिकॉर्डिंग के लिए</string>
+    <string name="boost_lower">घटाएँ</string>
+    <string name="boost_raise">बढ़ाएँ</string>
+    <string name="boost_target">%1$s पर सेट करें</string>
+    <string name="boost_tracks">अगले ट्रैक पर भी</string>
+    <string name="boost_videos">अगले वीडियो पर भी</string>
+    <string name="boost_warning">तेज़ आवाज़ से सुनने की क्षमता को नुकसान हो सकता है। पहले हेडफ़ोन की आवाज़ कम करें।</string>
+    <string name="boost_unavailable">%1$s के साथ उपलब्ध नहीं</string>
 </resources>

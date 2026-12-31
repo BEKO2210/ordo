@@ -30,6 +30,9 @@ import androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
+import me.zhanghai.android.files.player.TruePeakLimiter
+import me.zhanghai.android.files.player.VolumeBoost
+import me.zhanghai.android.files.viewer.video.sound.DownmixProcessor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -57,6 +60,10 @@ class HiResAudioSink(
     private val sinks = listOfNotNull(mixing, pure)
     private var current = mixing
     private var playing = false
+    private val boost = processors.filterIsInstance<TruePeakLimiter>().firstOrNull()?.boost
+    private val downmix = processors.filterIsInstance<DownmixProcessor>().firstOrNull()
+    private var offloadMode = AudioSink.OFFLOAD_MODE_DISABLED
+    private var streamOffsetUs = C.TIME_UNSET
 
     /**
      * The pure sink only for a song the DAC takes bit-perfect; every other song keeps Ordo's stages. Asked first with
@@ -92,6 +99,15 @@ class HiResAudioSink(
             output.sourceFor(format.sampleRate, format.channelCount)
         )
         current.configure(audioSinkConfig)
+        // The actual sink remains authoritative while paused, even after the player gives the mixer back.
+        boost?.path(when {
+            current === pure -> VolumeBoost.Path.USB
+            format.sampleMimeType != MimeTypes.AUDIO_RAW && offloadMode != AudioSink.OFFLOAD_MODE_DISABLED ->
+                VolumeBoost.Path.OFFLOAD
+            format.sampleMimeType != MimeTypes.AUDIO_RAW || downmix?.passingThrough == true ||
+                format.channelCount !in 1..TruePeakLimiter.MAX_CHANNELS -> VolumeBoost.Path.PASSTHROUGH
+            else -> VolumeBoost.Path.PCM
+        })
     }
 
     // Asked when a decoder is set up, so it decodes to float exactly when the pure sink will play it.
@@ -144,12 +160,19 @@ class HiResAudioSink(
     override fun setPreferredDevice(audioDeviceInfo: AudioDeviceInfo?) =
         sinks.forEach { it.setPreferredDevice(audioDeviceInfo) }
     override fun setVirtualDeviceId(virtualDeviceId: Int) = sinks.forEach { it.setVirtualDeviceId(virtualDeviceId) }
-    override fun setOutputStreamOffsetUs(outputStreamOffsetUs: Long) =
+    override fun setOutputStreamOffsetUs(outputStreamOffsetUs: Long) {
+        // Gapless playback feeds the next song before the main thread sees onMediaItemTransition.
+        if (streamOffsetUs != C.TIME_UNSET && streamOffsetUs != outputStreamOffsetUs) boost?.nextItem()
+        streamOffsetUs = outputStreamOffsetUs
         sinks.forEach { it.setOutputStreamOffsetUs(outputStreamOffsetUs) }
+    }
     override fun enableTunnelingV21() = sinks.forEach { it.enableTunnelingV21() }
     override fun disableTunneling() = sinks.forEach { it.disableTunneling() }
     @RequiresApi(29)
-    override fun setOffloadMode(offloadMode: Int) = sinks.forEach { it.setOffloadMode(offloadMode) }
+    override fun setOffloadMode(offloadMode: Int) {
+        this.offloadMode = offloadMode
+        sinks.forEach { it.setOffloadMode(offloadMode) }
+    }
     @RequiresApi(29)
     override fun setOffloadDelayPadding(delayInFrames: Int, paddingInFrames: Int) =
         sinks.forEach { it.setOffloadDelayPadding(delayInFrames, paddingInFrames) }
