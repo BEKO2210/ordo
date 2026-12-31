@@ -8,6 +8,8 @@ zeigt eine Vorschau und führt erst nach Bestätigung aus.
 
 Ordo versteht Befehle auf Deutsch und Englisch. Wenn die App auf Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch (Brasilien), Russisch oder Spanisch eingestellt ist, bleiben Beispielbefehle in der Einführung und in Rückfragen auf Englisch.
 
+Im Eingabefeld brechen lange Befehle vor dem Sendepfeil um. Das gilt auch für vorgegebene Befehle in der Vorschau.
+
 Die Vorschau zeigt bis zu fünf Dateinamen. „Alle N Dateien anzeigen“ öffnet vor der Bestätigung einen
 scrollbaren Material-Dialog mit Name, Größe aus der Vorschau und vollständigem übergeordnetem Ordner jeder
 Datei. Die Schaltfläche ist auch bei kürzeren Listen verfügbar. Die Liste verwendet wiederverwendbare Zeilen;

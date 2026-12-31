@@ -46,6 +46,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import io.mockk.coEvery
 import io.mockk.every
@@ -80,7 +81,7 @@ class CommandSheetFragmentTest {
 
     @After
     fun tearDown() {
-        if (::controller.isInitialized) runCatching { controller.pause().stop().destroy() }
+        if (::controller.isInitialized && !activity.isDestroyed) runCatching { controller.pause().stop().destroy() }
         Settings.DESIGN.putValue("classic")
         Settings.TRASH_ENABLED.putValue(false)
         Settings.TRASH_RETENTION_DAYS.putValue("30")
@@ -157,6 +158,53 @@ class CommandSheetFragmentTest {
         "Verschiebe die PDFs aus Download nach Documents",
         CommandPlan("move", "Download", "Documents", extensions = listOf("pdf"))
     )
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun commandWrapsBeforeTheSendArrow() {
+        file("Lissabon/Alfama.jpg")
+        folder("Reisefotos")
+        val command = "Verschiebe alle Fotos aus Lissabon nach Reisefotos"
+        val plan = CommandPlan("move", "Lissabon", "Reisefotos", kinds = listOf("image"))
+        val errors = mutableSetOf<String>()
+        for (dp in listOf(320, 360, 411)) for (scale in listOf(1f, 1.3f)) {
+            RuntimeEnvironment.setQualifiers("de-w${dp}dp-h800dp-xxhdpi")
+            RuntimeEnvironment.setFontScale(scale)
+            for (design in listOf("classic", "golden")) for (preset in listOf(true, false)) {
+                Settings.DESIGN.putValue(design)
+                val case = "${dp}dp font=$scale $design preset=$preset"
+                open(CommandSheetFragment.withPlan(if (preset) command else "", plan))
+                var drawn = false
+                // Check before every draw. By the time the preview settles a second layout can hide the bug.
+                sheet.viewLifecycleOwnerLiveData.observe(activity) { owner ->
+                    if (owner == null) return@observe
+                    val edit = find<EditText>(R.id.commandEdit)!!
+                    val icon = find<View>(com.google.android.material.R.id.text_input_end_icon)!!
+                    edit.viewTreeObserver.addOnPreDrawListener {
+                        if (edit.isShown && edit.text.toString() == command) {
+                            drawn = true
+                            val visible = edit.width - edit.compoundPaddingLeft - edit.compoundPaddingRight
+                            val layout = edit.layout
+                            if (!icon.isShown || icon.width == 0 || edit.compoundPaddingEnd < icon.width ||
+                                layout.width != visible) {
+                                errors += "$case layout=${layout.width} visible=$visible " +
+                                    "padding=${edit.compoundPaddingEnd} icon=${icon.width}"
+                            }
+                        }
+                        true
+                    }
+                }
+                waitFor("the preview: $case") {
+                    shown(R.id.previewCard) && find<EditText>(R.id.commandEdit)?.isLaidOut == true
+                }
+                if (!preset) find<EditText>(R.id.commandEdit)!!.setText(command)
+                waitFor("the command: $case") { drawn }
+                controller.pause().stop().destroy()
+            }
+        }
+        RuntimeEnvironment.setFontScale(1f)
+        assertTrue(errors.joinToString("\n"), errors.isEmpty())
+    }
 
     @Test
     fun aPresetMoveIsPreviewedDoneAndUndone() {
