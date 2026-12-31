@@ -17,6 +17,14 @@ class StorageAnalysisTest {
 
     private fun f(path: String, size: Long, modified: Long = 1) = ScannedFile(path, size, modified)
 
+    /** A folder called "Urlaub" plus half an emoji stopped the whole analysis: such a name has no java.nio path. */
+    @Test
+    fun aNameWithHalfAnEmojiIsLeftOutInsteadOfStoppingTheScan() {
+        val odd = File("/tmp/Urlaub\uD83D")
+        assertTrue(runCatching { odd.toPath() }.exceptionOrNull() is IllegalArgumentException)
+        for (directory in listOf(true, false)) assertEquals(null, StorageAnalysis.identity(odd, directory))
+    }
+
     @Test
     fun numberedOrphanEditsNeverEnterCleanupLists() {
         val root = Files.createTempDirectory("ordo-orphans").toFile()
