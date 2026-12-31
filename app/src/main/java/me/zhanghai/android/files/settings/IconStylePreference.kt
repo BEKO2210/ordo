@@ -126,7 +126,7 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
 
     private fun updateCards() {
         val outline = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutline, Color.GRAY)
-        val selected = MaterialColors.getColor(context, com.google.android.material.R.attr.colorPrimary, Color.BLUE)
+        val selected = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.BLUE)
         cards.forEach { (style, card) ->
             val checked = style == selectedStyle
             card.isChecked = checked
