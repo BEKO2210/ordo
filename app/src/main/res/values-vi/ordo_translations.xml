@@ -2376,4 +2376,5 @@
     <string name="batch_same_folder">Khi chọn thư mục hoặc liên kết, chỉ chọn các mục trong cùng một thư mục.</string>
     <string name="batch_uncertain">Hãy kiểm tra “%1$s” và “%2$s”. Ordo không thể xác định chắc chắn tên nào tương ứng.</string>
     <string name="batch_cleanup">Ordo không thể xóa nhật ký đổi tên. Hãy mở lại Ordo.</string>
+    <string name="batch_same_storage">Chọn các mục trong bộ nhớ trong hoặc trên cùng một thẻ nhớ.</string>
 </resources>

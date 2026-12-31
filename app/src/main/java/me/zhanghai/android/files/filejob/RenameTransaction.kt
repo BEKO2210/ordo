@@ -8,6 +8,7 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.Files
+import java8.nio.file.NotDirectoryException
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.application
@@ -326,9 +327,20 @@ internal object RenameTransaction {
         }
     }
 
+    // A finished job needs only a spare check. Its original parent link may no longer
+    // resolve, or may now point somewhere else. Inspect the recorded physical directory.
+    private fun RenameRoute.hasSpare(): Boolean {
+        val name = spare ?: return false
+        return try {
+            FileSnapshot.existing(realFolder?.resolve(name.fileName) ?: name) != null
+        } catch (_: NotDirectoryException) {
+            false // A regular file has replaced an ancestor.
+        }
+    }
+
     private fun retire(journal: PartFileJournal, record: String, routes: List<RenameRoute>) {
         try {
-            checkSpares(routes.filter { it.spare != null })
+            if (routes.any { it.hasSpare() }) throw IOException("Pending rename")
             for (route in routes.distinctBy { it.folder }) route.removeTicket()
             journal.forget(record)
         } catch (_: IOException) {
@@ -343,12 +355,12 @@ internal object RenameTransaction {
         val complete = record.startsWith(COMPLETE)
         var pending = false
         for ((folder, group) in routes.groupBy { it.folder }) {
-            if (complete && group.none { it.spare != null }) continue
             try {
-                checkFolders(group)
                 val ticket = group.first().ticketFile()
-                val active = !complete && ticket != null && ticket.length() > 0
-                var needsSync = !complete
+                val finished = complete || ticket?.length() == 0L
+                if (finished && group.none { it.hasSpare() }) continue
+                val active = !finished && ticket != null
+                checkFolders(group)
                 val names = if (active && completed == null) {
                     Files.newDirectoryStream(folder).use { it.toSet() }
                 } else emptySet()
@@ -363,13 +375,11 @@ internal object RenameTransaction {
                     }
                     // COMPLETE never authorizes a new move from a public name.
                     if (spare != null && FileSnapshot.existing(spare) != null) {
-                        needsSync = true
                         if (complete && first.owns(spare) && FileSnapshot.existing(first.to) == null) {
                             rename(spare, first.to)
                         } else rescue(spare, first.from, targets)
                     }
                 }
-                if (!needsSync) continue
                 checkSpares(group)
                 try {
                     sync(group)

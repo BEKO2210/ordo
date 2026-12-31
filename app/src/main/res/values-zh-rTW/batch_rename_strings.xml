@@ -25,4 +25,5 @@
     <string name="batch_same_folder">選取資料夾或連結時，請只選取同一資料夾內的項目。</string>
     <string name="batch_uncertain">請檢查「%1$s」和「%2$s」。Ordo 無法確認名稱的對應關係。</string>
     <string name="batch_cleanup">Ordo 無法清除重新命名記錄。請重新開啟 Ordo。</string>
+    <string name="batch_same_storage">請只選取手機儲存空間或同一張記憶卡上的項目。</string>
 </resources>

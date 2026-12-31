@@ -2119,4 +2119,5 @@
     <string name="batch_same_folder">Jika ada folder atau tautan, pilih item dari satu folder saja.</string>
     <string name="batch_uncertain">Periksa “%1$s” dan “%2$s”. Ordo tidak bisa memastikan kecocokan nama.</string>
     <string name="batch_cleanup">Ordo tidak dapat menghapus log perubahan nama. Buka kembali Ordo.</string>
+    <string name="batch_same_storage">Pilih item dari penyimpanan internal atau dari satu kartu saja.</string>
 </resources>

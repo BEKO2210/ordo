@@ -841,4 +841,114 @@ class RenameRecoveryTest {
         assertEquals(mapOf("x01.txt" to "a.txt"), snapshot())
         assertFalse("rename-batch:" in record)
     }
+
+    @Test fun differentVolumesAreRejectedBeforeAnyMoveButFoldersOnOneCardWork() {
+        val card = File(dir, "card").apply { mkdir() }
+        File(card, "other").mkdir()
+        val second = File(dir, "second").apply { mkdir() }
+        for (name in listOf("phone", "card/a", "card/other/b", "second/c")) write(name)
+        val earlier = plan("phone", "card/a")
+        assertTrue(earlier.ready)
+        SyscallLog.volumes = listOf(card.path, second.path)
+        for (first in listOf("phone", "second/c")) {
+            val mixed = plan(first, "card/a")
+            assertFalse(mixed.ready)
+            assertTrue(mixed.rows.all { it.problem?.name == "MIXED_STORAGE" })
+            assertThrows(IOException::class.java) { RenameBatch.apply(mixed) }
+        }
+        assertThrows(IOException::class.java) { RenameBatch.apply(earlier) }
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertTrue(record.isEmpty())
+        RenameBatch.apply(plan("card/a", "card/other/b")).let(RenameBatch::apply)
+        assertEquals("card/a", File(card, "a").readText())
+        assertEquals("card/other/b", File(card, "other/b").readText())
+    }
+
+    @Test fun revokedRollbackDoesNotReserveNamesAfterItsParentDisappears() {
+        write("a")
+        write("b")
+        stopAtRename(2, plan("a", "b"))
+        remount()
+        DiskSteps.watch({ if (it.method == "io.File.delete") it.fail(IOException("busy")) }) {
+            putBackReplacedFiles()
+        }
+        assertTrue("rename-batch:active:" in record)
+        assertTrue(dir.renameTo(File(folder.root, "gone")))
+        remount()
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+        assertFalse(application.noBackupFilesDir.list()!!.any { it.startsWith("rename-") })
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+    }
+
+    @Test fun completeSwapWithoutSpareReleasesNamesAfterTheParentLinkDisappears() {
+        val album = folder.newFolder()
+        val alias = File(dir, "alias").toPath()
+        Files.createSymbolicLink(alias, album.toPath())
+        write("alias/x01")
+        write("alias/x02")
+        leaveComplete("alias/x02", "alias/x01")
+        Files.delete(alias)
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        val photo = Paths.get(File(album, "x01").path)
+        replaceJournal!!.withVaultTarget(photo, photo, {}) {}
+    }
+
+    @Test fun completeSwapWithARealSpareBehindABrokenLinkStillKeepsItsJournal() {
+        val album = folder.newFolder()
+        val alias = File(dir, "alias").toPath()
+        Files.createSymbolicLink(alias, album.toPath())
+        write("alias/x01")
+        write("alias/x02")
+        leaveComplete("alias/x02", "alias/x01")
+        val route = RenameRoute.decode(record).single()
+        val spare = route.spare!!.toFile()
+        assertTrue(route.entries.first().to.toFile().renameTo(spare))
+        Files.delete(alias)
+        putBackReplacedFiles()
+        assertTrue("rename-batch:complete:" in record)
+        assertTrue(File(album, spare.name).isFile)
+        Files.createSymbolicLink(alias, album.toPath())
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+        assertEquals(setOf("x01", "x02"), album.list()!!.toSet())
+    }
+
+    @Test fun parentPathThroughTheSelectedFolderIsRejected() {
+        val a = File(dir, "a").apply { mkdir() }
+        File(dir, "b").mkdir()
+        Files.createSymbolicLink(File(a, "link").toPath(), dir.toPath())
+        assertTrue(plan("a/link/b").ready)
+        val p = plan("a/link/a", "a/link/b")
+        assertFalse(p.ready)
+        assertThrows(IOException::class.java) { RenameBatch.apply(p) }
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertTrue(record.isEmpty())
+    }
+
+    @Test fun intermediateLinkTargetCannotHideTheSelectedFolder() {
+        val a = File(dir, "a").apply { mkdir() }
+        Files.createSymbolicLink(File(a, "up").toPath(), java.nio.file.Paths.get(".."))
+        Files.createSymbolicLink(File(dir, "alias").toPath(), java.nio.file.Paths.get("a/up"))
+        assertFalse(plan("alias/a").ready)
+        assertTrue(plan("a").ready)
+    }
+
+    @Test fun completeSwapReleasesNamesWhenTheParentHasBecomeARegularFile() {
+        write("x01")
+        write("x02")
+        leaveComplete("x02", "x01")
+        assertTrue(dir.renameTo(File(folder.root, "moved")))
+        dir.writeText("new file")
+        SyscallLog.before = {
+            // The Linux driver distinguishes a replaced parent from a missing one.
+            if (it.startsWith("lstat $dir/")) throw SyscallException("lstat", OsConstants.ENOTDIR)
+        }
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+        assertEquals("new file", dir.readText())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+    }
 }

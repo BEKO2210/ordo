@@ -2122,4 +2122,5 @@
     <string name="batch_same_folder">Si incluyes carpetas o enlaces, selecciona elementos de una sola carpeta.</string>
     <string name="batch_uncertain">Revisa «%1$s» y «%2$s». Ordo no pudo identificar los nombres con certeza.</string>
     <string name="batch_cleanup">Ordo no pudo limpiar el registro de cambios de nombre. Vuelve a abrir Ordo.</string>
+    <string name="batch_same_storage">Elige elementos de la memoria interna o de una sola tarjeta.</string>
 </resources>

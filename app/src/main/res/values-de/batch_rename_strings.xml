@@ -25,4 +25,5 @@
     <string name="batch_same_folder">Bei Ordnern oder Verknüpfungen nur Einträge aus einem Ordner wählen.</string>
     <string name="batch_uncertain">Bitte prüfe „%1$s“ und „%2$s“. Ordo konnte die Namen nicht sicher zuordnen.</string>
     <string name="batch_cleanup">Ordo konnte das Protokoll zum Umbenennen nicht bereinigen. Öffne Ordo erneut.</string>
+    <string name="batch_same_storage">Wähle Einträge vom Handyspeicher oder von einer einzigen Karte.</string>
 </resources>

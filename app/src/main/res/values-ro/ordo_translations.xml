@@ -2367,4 +2367,5 @@
     <string name="batch_same_folder">Dacă alegi dosare sau legături, selectează elemente dintr-un singur dosar.</string>
     <string name="batch_uncertain">Verifică „%1$s” și „%2$s”. Ordo nu a putut asocia numele cu certitudine.</string>
     <string name="batch_cleanup">Ordo nu a putut șterge jurnalul redenumirii. Redeschide Ordo.</string>
+    <string name="batch_same_storage">Alege elemente din memoria telefonului sau de pe un singur card.</string>
 </resources>

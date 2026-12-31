@@ -13,11 +13,11 @@ Scrolle durch die Vorschau. Lange Namen brechen um. Bei mehr als drei Zeilen kü
 
 ## Sicherheit und Grenzen
 
-Auf direkt beschreibbarem lokalem Speicher ab Android 11 prüft Ordo die Gruppe vor dem Start erneut. Der Speicher muss Dateien ohne Überschreiben umbenennen und Ordneränderungen dauerhaft sichern können. Sind Ordner oder Verknüpfungen dabei, müssen alle ausgewählten Einträge aus demselben Ordner stammen.
+Auf direkt beschreibbarem lokalem Speicher ab Android 11 prüft Ordo die Gruppe vor dem Start erneut. Der Speicher muss Dateien ohne Überschreiben umbenennen und Ordneränderungen dauerhaft sichern können. Wähle Einträge vom Handyspeicher oder von einer einzigen Karte. Sind Ordner oder Verknüpfungen dabei, müssen alle Einträge aus demselben Ordner stammen. Ordo stoppt, wenn der Weg über eine Verknüpfung durch den Ordner führt, den du umbenennen willst.
 
 Ein freier Name wird direkt vergeben. Bei einer Kette beginnt Ordo am freien Ende. Nur bei einem Tausch oder einem längeren Kreis braucht Ordo vorübergehend einen zusätzlichen Namen im selben Ordner. Er ist sichtbar und enthält den alten Namen, soweit er hineinpasst, sowie eine Ordo-Kennung.
 
-Bei einem Abbruch holt Ordo die alten Namen zurück. Nach einem Neustart prüft Ordo jeden offenen Schritt. Fehlt eine Speicherkarte, kann Ordo die Namen in anderen Ordnern trotzdem wiederherstellen. Setze die Karte wieder ein und öffne Ordo erneut.
+Bei einem Abbruch holt Ordo die alten Namen zurück. Nach einem Neustart prüft Ordo jeden offenen Schritt. Fehlt die Karte für einen offenen Schritt, setze sie wieder ein und öffne Ordo erneut. Ist der Auftrag abgeschlossen oder zurückgenommen und kein Zwischenname mehr übrig, gibt Ordo die Namen auch bei einem fehlenden Ordner oder einer ungültigen Verknüpfung wieder frei.
 
 Kann Ordo eine sichtbare Datei nicht sicher zuordnen, behält sie ihren Namen. Der Hinweis nennt beide Namen zum Prüfen. Ist der alte Name besetzt oder bleibt eine Zwischendatei übrig, kann Ordo die Datei unter einem freien Namen wie `Film (2).mkv` sichern. Alle Namen des Auftrags bleiben dabei reserviert. Wenn Ordo das Protokoll nicht bereinigen kann, erhältst du einen Hinweis.
 

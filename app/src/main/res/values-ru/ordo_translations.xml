@@ -2125,4 +2125,5 @@
     <string name="batch_same_folder">Если выбраны папки или ссылки, выбирайте объекты только из одной папки.</string>
     <string name="batch_uncertain">Проверьте «%1$s» и «%2$s». Ordo не удалось однозначно сопоставить имена.</string>
     <string name="batch_cleanup">Не удалось очистить журнал переименования. Снова откройте Ordo.</string>
+    <string name="batch_same_storage">Выберите объекты из памяти телефона или с одной карты памяти.</string>
 </resources>

@@ -2303,4 +2303,5 @@
     <string name="batch_same_folder">Vælg kun elementer fra én mappe, hvis du vælger mapper eller links.</string>
     <string name="batch_uncertain">Tjek »%1$s« og »%2$s«. Ordo kunne ikke knytte navnene sammen med sikkerhed.</string>
     <string name="batch_cleanup">Ordo kunne ikke rydde loggen over omdøbninger. Åbn Ordo igen.</string>
+    <string name="batch_same_storage">Vælg elementer fra telefonens lager eller fra ét hukommelseskort.</string>
 </resources>
