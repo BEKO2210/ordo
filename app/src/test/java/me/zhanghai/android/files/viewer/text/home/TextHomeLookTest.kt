@@ -415,6 +415,18 @@ class TextHomeLookTest : NewDesignScreens() {
         }
     }
 
+    /** Nothing happened: the page never listened for the prepared files (01.01.2027). */
+    @Test
+    fun shareOpensTheChooser() {
+        RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
+        val activity = open()
+        assertTrue(row(activity, edited.name).performLongClick())
+        await(activity) { activity.findViewById<View>(R.id.selectionShareButton).isShown }
+        activity.findViewById<View>(R.id.selectionShareButton).performClick()
+        await(activity) { shadowOf(activity).peekNextStartedActivity() != null }
+        assertEquals(Intent.ACTION_CHOOSER, shadowOf(activity).nextStartedActivity.action)
+    }
+
     @Test
     fun aWebPageInOrdoTextOpensInTheEditor() {
         RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)

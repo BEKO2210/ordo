@@ -89,6 +89,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.document.bindDocumentSearch
 import me.zhanghai.android.files.viewer.document.setUpDocuments
 import me.zhanghai.android.files.viewer.document.showDocumentSort
+import me.zhanghai.android.files.viewer.image.bindFileSharing
 import me.zhanghai.android.files.viewer.image.shareFiles
 import me.zhanghai.android.files.viewer.pdf.PdfFile
 import me.zhanghai.android.files.viewer.pdf.PdfPreviews
@@ -174,6 +175,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         }
         binding.recyclerView.addItemDecoration(adapter.spacing())
         setUpSelectionBar()
+        bindFileSharing()
         state.trashUndo.bind(viewLifecycleOwner, binding.root)
         bindRenameUndo(binding.root) { load() }
         HiddenFromView.changes.observe(viewLifecycleOwner) { load() }
