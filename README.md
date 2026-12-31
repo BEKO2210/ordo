@@ -274,6 +274,8 @@ Type a request in English or German, such as **“Move all MP3s from Download to
 
 The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Nested folder paths named in a command, including `/Download/…`, `sdcard/…` and `Internal storage/…`, are resolved below internal storage. Review the preview: model output can be wrong.
 
+When folders share a name, the one closest to the storage root takes precedence. In “photos from Reisefotos”, `Reisefotos` names the folder. Photos without “Reise” in their names are included.
+
 <p align="center">
   <img src="docs/screenshots/en/pairs/ai.webp" width="49%" alt="On-device AI command ready for review, new and classic">
   <img src="docs/media/clips/en-new-ai-command.webp" width="24%" alt="Command, preview, move and undo as a short film">

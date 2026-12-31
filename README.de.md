@@ -269,6 +269,8 @@ Schreibe einen Auftrag auf Deutsch oder Englisch, etwa **„Verschiebe alle MP3s
 
 Das Sprachmodell läuft lokal mit [llama.cpp](https://github.com/ggml-org/llama.cpp). Befehle und Dateinamen werden auf dem Gerät verarbeitet. Vorhandene Dateien werden nicht überschrieben; geschützte Ordner werden geprüft, und bei unklaren Ordnernamen fragt Ordo nach. Im Befehl genannte Unterordnerpfade, auch `/Download/…`, `sdcard/…` und `Interner Speicher/…`, werden unterhalb des internen Speichers aufgelöst. Prüfe die Vorschau: Das Modell kann sich irren.
 
+Bei gleichnamigen Ordnern hat der oberste Vorrang. In „Fotos aus Reisefotos“ ist `Reisefotos` der Ordner. Auch Bilder ohne „Reise“ im Namen werden ausgewählt.
+
 <p align="center">
   <img src="docs/screenshots/de/pairs/ai.webp" width="49%" alt="Lokaler KI-Befehl zur Prüfung bereit, neu und klassisch">
   <img src="docs/media/clips/de-new-ai-command.webp" width="24%" alt="Befehl, Vorschau, Verschieben und Rückgängig als kurzer Film">

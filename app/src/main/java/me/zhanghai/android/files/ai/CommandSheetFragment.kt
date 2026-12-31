@@ -751,7 +751,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
     /** The net design's answer (null for the older designs), see [CommandPipeline.decide]. */
     private fun netDecide(answer: String?, folders: List<String>, now: LocalDateTime, counter: CommandNetCount): NetOutcome? = try {
         val started = SystemClock.elapsedRealtime()
-        CommandPipeline.decide(design, text, answer, folders, now, counter::count) {
+        CommandPipeline.decide(design, text, answer, folders, now, counter::count, root) {
             Log.w(TAG, "net could not read the command", it)
         }.also {
             // e2e/ai-guarded.sh reads the counting time; no command text in the log
