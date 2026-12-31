@@ -2364,4 +2364,6 @@
     <string name="text_tool_normal">Normal</string>
     <string name="text_tool_wide">Geniş</string>
     <string name="text_tool_start">Metin ana ekranı</string>
+    <string name="home_action_customize">Özelleştir</string>
+    <string name="home_action_legal">Yasal bilgiler</string>
 </resources>

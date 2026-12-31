@@ -2351,4 +2351,6 @@
     <string name="text_tool_normal">Bình thường</string>
     <string name="text_tool_wide">Rộng</string>
     <string name="text_tool_start">Trang chủ văn bản</string>
+    <string name="home_action_customize">Tuỳ chỉnh</string>
+    <string name="home_action_legal">Pháp lý</string>
 </resources>

@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Normaal</string>
     <string name="text_tool_wide">Ruim</string>
     <string name="text_tool_start">Tekststartscherm</string>
+    <string name="home_action_customize">Aanpassen</string>
+    <string name="home_action_legal">Juridisch</string>
 </resources>

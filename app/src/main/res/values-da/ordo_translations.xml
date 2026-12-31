@@ -2278,4 +2278,6 @@
     <string name="text_tool_normal">Normal</string>
     <string name="text_tool_wide">Stor</string>
     <string name="text_tool_start">Tekststartside</string>
+    <string name="home_action_customize">Tilpas</string>
+    <string name="home_action_legal">Juridisk</string>
 </resources>

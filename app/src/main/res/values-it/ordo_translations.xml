@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Normale</string>
     <string name="text_tool_wide">Ampia</string>
     <string name="text_tool_start">Home testi</string>
+    <string name="home_action_customize">Personalizza</string>
+    <string name="home_action_legal">Note legali</string>
 </resources>

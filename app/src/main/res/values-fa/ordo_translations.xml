@@ -2357,4 +2357,6 @@
     <string name="text_tool_normal">معمولی</string>
     <string name="text_tool_wide">زیاد</string>
     <string name="text_tool_start">صفحهٔ اصلی متن</string>
+    <string name="home_action_customize">شخصی‌سازی</string>
+    <string name="home_action_legal">حقوقی</string>
 </resources>

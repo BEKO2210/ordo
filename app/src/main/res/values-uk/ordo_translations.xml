@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Звичайний</string>
     <string name="text_tool_wide">Великий</string>
     <string name="text_tool_start">Головна текстів</string>
+    <string name="home_action_customize">Налаштувати</string>
+    <string name="home_action_legal">Правова інформація</string>
 </resources>

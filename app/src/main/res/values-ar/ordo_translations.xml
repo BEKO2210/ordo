@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">عادي</string>
     <string name="text_tool_wide">واسع</string>
     <string name="text_tool_start">رئيسية النصوص</string>
+    <string name="home_action_customize">خصّص</string>
+    <string name="home_action_legal">الشؤون القانونية</string>
 </resources>

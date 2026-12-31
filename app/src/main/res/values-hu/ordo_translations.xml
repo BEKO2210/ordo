@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Normál</string>
     <string name="text_tool_wide">Tág</string>
     <string name="text_tool_start">Szöveges kezdőlap</string>
+    <string name="home_action_customize">Testreszabás</string>
+    <string name="home_action_legal">Jogi információk</string>
 </resources>

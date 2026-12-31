@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Venjulegt</string>
     <string name="text_tool_wide">Breitt</string>
     <string name="text_tool_start">Textaupphafsskjár</string>
+    <string name="home_action_customize">Sérsníða</string>
+    <string name="home_action_legal">Lagalegar upplýsingar</string>
 </resources>

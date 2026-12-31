@@ -2313,4 +2313,6 @@
     <string name="text_tool_normal">Normal</string>
     <string name="text_tool_wide">Ample</string>
     <string name="text_tool_start">Inici de text</string>
+    <string name="home_action_customize">Personalitza</string>
+    <string name="home_action_legal">Informació legal</string>
 </resources>

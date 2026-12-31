@@ -2348,4 +2348,6 @@
     <string name="text_tool_normal">Įprasti</string>
     <string name="text_tool_wide">Dideli</string>
     <string name="text_tool_start">Tekstų pradžia</string>
+    <string name="home_action_customize">Tinkinti</string>
+    <string name="home_action_legal">Teisinė informacija</string>
 </resources>

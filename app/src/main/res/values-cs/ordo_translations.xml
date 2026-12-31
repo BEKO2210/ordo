@@ -2268,4 +2268,6 @@
     <string name="text_tool_normal">Normální</string>
     <string name="text_tool_wide">Široké</string>
     <string name="text_tool_start">Úvod textového editoru</string>
+    <string name="home_action_customize">Přizpůsobit</string>
+    <string name="home_action_legal">Právní informace</string>
 </resources>

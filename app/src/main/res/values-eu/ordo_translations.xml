@@ -2526,4 +2526,6 @@
     <string name="text_tool_normal">Arrunta</string>
     <string name="text_tool_wide">Zabala</string>
     <string name="text_tool_start">Testuen hasiera</string>
+    <string name="home_action_customize">Pertsonalizatu</string>
+    <string name="home_action_legal">Lege-informazioa</string>
 </resources>

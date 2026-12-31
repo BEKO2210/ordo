@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">רגיל</string>
     <string name="text_tool_wide">מרווח</string>
     <string name="text_tool_start">מסך הבית של הטקסט</string>
+    <string name="home_action_customize">התאמה אישית</string>
+    <string name="home_action_legal">מידע משפטי</string>
 </resources>

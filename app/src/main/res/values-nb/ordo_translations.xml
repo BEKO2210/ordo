@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Normal</string>
     <string name="text_tool_wide">Stor</string>
     <string name="text_tool_start">Tekstoversikt</string>
+    <string name="home_action_customize">Tilpass</string>
+    <string name="home_action_legal">Juridisk</string>
 </resources>

@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Normalny</string>
     <string name="text_tool_wide">Duży</string>
     <string name="text_tool_start">Ekran główny tekstów</string>
+    <string name="home_action_customize">Dostosuj</string>
+    <string name="home_action_legal">Informacje prawne</string>
 </resources>

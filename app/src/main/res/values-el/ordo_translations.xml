@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Κανονικό</string>
     <string name="text_tool_wide">Μεγάλο</string>
     <string name="text_tool_start">Αρχική κειμένων</string>
+    <string name="home_action_customize">Προσαρμογή</string>
+    <string name="home_action_legal">Νομικά</string>
 </resources>

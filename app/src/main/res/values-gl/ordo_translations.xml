@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Normal</string>
     <string name="text_tool_wide">Amplo</string>
     <string name="text_tool_start">Inicio de texto</string>
+    <string name="home_action_customize">Personalizar</string>
+    <string name="home_action_legal">Información legal</string>
 </resources>

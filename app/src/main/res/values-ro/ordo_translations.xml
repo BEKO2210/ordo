@@ -2342,4 +2342,6 @@
     <string name="text_tool_normal">Normală</string>
     <string name="text_tool_wide">Mare</string>
     <string name="text_tool_start">Acasă Text</string>
+    <string name="home_action_customize">Personalizează</string>
+    <string name="home_action_legal">Informații legale</string>
 </resources>

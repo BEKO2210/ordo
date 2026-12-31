@@ -2262,4 +2262,6 @@
     <string name="text_tool_normal">Нормално</string>
     <string name="text_tool_wide">Широко</string>
     <string name="text_tool_start">Начален екран за текст</string>
+    <string name="home_action_customize">Персонализиране</string>
+    <string name="home_action_legal">Правна информация</string>
 </resources>

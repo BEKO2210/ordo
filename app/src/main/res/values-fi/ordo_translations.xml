@@ -2371,4 +2371,6 @@
     <string name="text_tool_normal">Normaali</string>
     <string name="text_tool_wide">Väljä</string>
     <string name="text_tool_start">Tekstien aloitusnäkymä</string>
+    <string name="home_action_customize">Mukauta</string>
+    <string name="home_action_legal">Lakiasiat</string>
 </resources>
