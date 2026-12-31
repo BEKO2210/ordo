@@ -3,6 +3,9 @@
 Ordo is tested on real devices before every release. Every walk-through that once found a bug lives here as a
 script, so the same bug cannot come back unnoticed.
 
+The [A15 command field check](ai-command-wrap-review.md) covers visible line breaks next to the send arrow
+when entering a command and restoring its preview in both designs. It requires a visual check.
+
 The pending manual A15 regression for file-list and image-viewer trash Undo is in
 [`trash-undo-review.md`](trash-undo-review.md). It is not part of the automatic runner.
 

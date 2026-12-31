@@ -9,6 +9,8 @@ shows a preview, and executes it only after confirmation.
 <!-- generated:interface-languages -->
 Ordo has 36 interface language options. You can type commands in English or German. Command examples stay in English in the machine-translated interfaces.
 
+Long commands wrap before the send arrow in the input field. This also applies to prefilled commands in the preview.
+
 The preview shows up to five file names. “Show all N files” opens a scrollable Material dialog before
 confirmation with the name, size from the preview, and full parent folder of each file. The button is also
 available for shorter lists. The list uses reusable rows; “Close” returns to the preview and does not execute

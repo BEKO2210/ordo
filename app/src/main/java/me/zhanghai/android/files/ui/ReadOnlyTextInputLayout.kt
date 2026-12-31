@@ -11,10 +11,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import androidx.annotation.AttrRes
-import com.google.android.material.textfield.TextInputLayout
 import me.zhanghai.android.files.compat.getDrawableCompat
 
-class ReadOnlyTextInputLayout : TextInputLayout {
+class ReadOnlyTextInputLayout : MultilineTextInputLayout {
     constructor(context: Context) : super(context)
 
     constructor(context: Context, attrs: AttributeSet?) : super(context, attrs)
