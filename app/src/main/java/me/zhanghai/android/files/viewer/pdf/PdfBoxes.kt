@@ -31,6 +31,8 @@ internal class PdfBoxes(private val edges: FloatArray) {
 
     fun isEmpty(index: Int) = edges[index * 4] >= edges[index * 4 + 2]
 
+    fun centerX(index: Int) = (edges[index * 4] + edges[index * 4 + 2]) / 2
+
     /** Left, top, right, bottom. */
     fun edges(index: Int) = List(4) { edges[index * 4 + it] }
 

@@ -75,9 +75,7 @@ internal class PdfText(val chars: String, edges: CharArray) {
     /** The character nearest to a place, a row before another one; [aspect] is height by width. */
     fun at(x: Float, y: Float, aspect: Float): Int = boxes.nearest(x, y, ROW_WEIGHT * aspect)
 
-    fun isRightToLeft(index: Int) = Character.getDirectionality(chars[index]).let {
-        it == Character.DIRECTIONALITY_RIGHT_TO_LEFT || it == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
-    }
+    fun isRightToLeft(index: Int) = chars[index].isRtl()
 
     /** Between which characters a place is, by the number of the one after it. */
     fun boundary(x: Float, y: Float, aspect: Float): Int {
@@ -136,17 +134,37 @@ internal class PdfText(val chars: String, edges: CharArray) {
     fun plain(start: Int = 0, end: Int = chars.length) =
         chars.substring(start, end).filter { it != '\r' && it != SOFT_HYPHEN }
 
+    /**
+     * A phrase can start or end inside a word whose letters PDFium returned backwards.
+     * Its first and last source offsets alone would then mark letters outside the match.
+     */
+    inner class Match(val first: Int, val last: Int, private val places: IntArray?) {
+        fun rows(): List<RectF> {
+            if (places == null) return Part(first, last + 1).rows()
+            val marks = linkedMapOf<Int, RectF>()
+            for (i in places) if (!boxes.isEmpty(i)) marks.getOrPut(rowOf(i)) { RectF() }.union(box(i))
+            return marks.values.toList()
+        }
+    }
+
     /** What [query] matches: large and small letters, accents, ligatures and line breaks make no difference. */
-    fun find(query: String, limit: Int): List<IntRange> {
+    fun find(query: String, limit: Int): List<Match> {
         val wanted = Folded(query).text.trim()
         if (wanted.isEmpty()) return emptyList()
-        val folded = Folded(chars)
-        val found = mutableListOf<IntRange>()
+        val rtl = wanted.any { it.isRtlLetter() }
+        val folded = Folded(chars, if (rtl) boxes else null)
+        val found = mutableListOf<Match>()
         var at = folded.text.indexOf(wanted)
         while (at >= 0 && found.size < limit) {
-            found += folded.source[at] until next(folded.source[at + wanted.length - 1])
-            at = folded.text.indexOf(wanted, at + wanted.length)
+            val end = at + wanted.length
+            val places = if (rtl) folded.source.copyOfRange(at, end) else null
+            val first = places?.minOrNull() ?: folded.source[at]
+            val last = places?.maxOrNull() ?: folded.source[end - 1]
+            found += Match(first, next(last) - 1, places)
+            at = folded.text.indexOf(wanted, end)
         }
+        // PdfSearch restores a hit by its original offset on the page.
+        if (rtl) found.sortBy { it.first }
         return found
     }
 
@@ -166,7 +184,7 @@ internal class PdfText(val chars: String, edges: CharArray) {
 }
 
 /** A text as the search compares it; [source] says for each character which one it comes from. */
-private class Folded(chars: String) {
+private class Folded(chars: String, boxes: PdfBoxes? = null) {
     val text: String
     val source: IntArray
 
@@ -178,15 +196,23 @@ private class Folded(chars: String) {
             from[out.length] = i
             out.append(c)
         }
-        for ((i, c) in chars.withIndex()) when {
-            c == PdfText.SOFT_HYPHEN -> {}
-            c.isWhitespace() || c == ' ' -> if (out.isEmpty() || out.last() != ' ') add(' ', i)
-            c.code < 0x80 -> add(c.lowercaseChar(), i)
-            // Without its surroundings half a sign cannot be taken apart.
-            c.isSurrogate() -> add(c, i)
-            else -> for (part in Normalizer.normalize(c.toString(), Normalizer.Form.NFKD)) {
-                if (part !in ACCENTS && part !in ARABIC_VOWELS) add(part.lowercaseChar(), i)
+        fun fold(i: Int) {
+            val c = chars[i]
+            when {
+                c.isWhitespace() || c == ' ' -> if (out.isEmpty() || out.last() != ' ') add(' ', i)
+                c.code < 0x80 -> add(c.lowercaseChar(), i)
+                c.ignoredInSearch() -> {}
+                // Without its surroundings half a sign cannot be taken apart.
+                c.isSurrogate() -> add(c, i)
+                else -> for (part in Normalizer.normalize(c.toString(), Normalizer.Form.NFKD)) {
+                    if (part !in ACCENTS && part !in ARABIC_VOWELS) add(part.lowercaseChar(), i)
+                }
             }
+        }
+        if (boxes == null) {
+            for (i in chars.indices) fold(i)
+        } else {
+            chars.inReadingOrder(boxes, ::fold)
         }
         text = out.toString()
         source = from
@@ -195,5 +221,58 @@ private class Folded(chars: String) {
     private companion object {
         val ACCENTS = '̀'..'ͯ'
         val ARABIC_VOWELS = 'ً'..'ٟ'
+    }
+}
+
+private fun Char.isRtl() = Character.getDirectionality(this).let {
+    it == Character.DIRECTIONALITY_RIGHT_TO_LEFT || it == Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC
+}
+
+private fun Char.isRtlLetter() = isLetter() && isRtl()
+
+// Soft hyphen, Arabic elongation and bidi formatting have no letters of their own.
+private fun Char.ignoredInSearch() = this == PdfText.SOFT_HYPHEN || this == '\u0640' || this == '\u061c' ||
+    this == '\u200e' || this == '\u200f' || this in '\u202a'..'\u202e' || this in '\u2066'..'\u2069'
+
+/**
+ * PDFium can give one word in visual order and the next in logical order, even on the same line.
+ * Only order the letters of each RTL word, before decomposing ligatures. Equal boxes keep their order.
+ */
+private fun String.inReadingOrder(boxes: PdfBoxes, emit: (Int) -> Unit) {
+    fun wordEnd(start: Int): Int {
+        var i = start
+        while (i < length && (this[i].isRtlLetter() || this[i].ignoredInSearch() ||
+                this[i].category == CharCategory.NON_SPACING_MARK)) i++
+        return i
+    }
+    // Even real word spaces may have no box. Only bridge a blank when the two pieces touch,
+    // allowing a small fraction of a letter height for the gaps between glyphs.
+    fun joined(start: Int, gap: Int): Boolean {
+        if (gap + 1 >= length || this[gap] != ' ' || !boxes.isEmpty(gap) || !this[gap + 1].isRtlLetter()) return false
+        val a = boxes.around(start, gap) ?: return false
+        val b = boxes.around(gap + 1, wordEnd(gap + 1)) ?: return false
+        return minOf(a.bottom, b.bottom) > maxOf(a.top, b.top) &&
+            maxOf(a.left, b.left) - minOf(a.right, b.right) <= minOf(a.height(), b.height()) / 16
+    }
+
+    val word = ArrayList<Int>()
+    var i = 0
+    while (i < length) {
+        if (!this[i].isRtlLetter()) {
+            emit(i++)
+            continue
+        }
+        word.clear()
+        do {
+            val start = i
+            i = wordEnd(start)
+            for (k in start until i) word.add(k)
+            if (!joined(start, i)) break
+            i++
+        } while (true)
+        if (word.size > 1 && word.none { boxes.isEmpty(it) && this[it].isRtlLetter() }) {
+            word.sortByDescending { boxes.centerX(it) }
+        }
+        word.forEach(emit)
     }
 }

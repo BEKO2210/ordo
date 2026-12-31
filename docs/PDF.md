@@ -22,6 +22,8 @@ Unten findest du im neuen Design „Seite“, „Suchen“, „Dunkel“ und „
 
 Halte ein Wort gedrückt, um Text auszuwählen; mit den Griffen änderst du die Auswahl innerhalb der Seite. Danach kannst du sie kopieren. Gescannte Seiten ohne Text melden das. Beim Vergrößern wird der sichtbare Ausschnitt scharf nachgezeichnet, auch bei großen Plänen. Links in der PDF führen zur richtigen Seite und zurück; vor Internet- und E-Mail-Adressen zeigt Ordo dir das Ziel und fragt nach. „Suchen“ zeigt, wie oft ein Wort vorkommt, und springt vor und zurück. Groß- und Kleinschreibung und Akzente spielen dabei keine Rolle.
 
+Arabische, hebräische und persische Wörter gibst du wie gewohnt ein. Liefert die PDF die Buchstaben eines Wortes in umgekehrter Reihenfolge, nutzt die Suche ihre Positionen auf der Seite. Die Markierung folgt den gefundenen Buchstaben.
+
 Wenn eine Seite nicht angezeigt werden kann, tippe dort auf „Erneut versuchen“. Bei mehr als 65.000 Seiten zeigt Ordo einen Hinweis und öffnet die ersten 65.000. Die Suche erfasst nur diese Seiten. Du kannst während der Suche weiterblättern. Beim Drehen sucht Ordo ab dem bisherigen Treffer weiter. Kann Ordo den Zeichendienst wiederholt nicht erreichen, beendet es die Suche und zeigt die bisherigen Treffer.
 
 Wenn Ordo erkennt, dass die geöffnete Datei ersetzt oder geändert wurde, siehst du einen Hinweis. Ordo lädt sie neu und verwirft die bisherige Auswahl, Suche und das eingegebene Passwort. Welche Änderungen erkennbar sind, hängt von den Angaben des Speicherorts ab. Löschst du eine geöffnete Datei, kannst du sie unter Umständen noch lesen. Nach dem Drehen oder erneuten Öffnen ist sie dann nicht mehr verfügbar.

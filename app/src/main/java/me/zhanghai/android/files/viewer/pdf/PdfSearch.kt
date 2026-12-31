@@ -158,7 +158,7 @@ internal class PdfSearch(
                     if (pages.isDrawing) delay(DRAWING_MS)
                     pages.text(page)?.let { text ->
                         val found = text.find(query, MAX_HITS - count).map {
-                            PdfHit(page, it.first, text.Part(it.first, it.last + 1).rows().take(MAX_ROWS))
+                            PdfHit(page, it.first, it.rows().take(MAX_ROWS))
                         }
                         Triple(text.isBlank, found, PdfBoxes.of(found.flatMap { it.rows }))
                     }
