@@ -117,7 +117,7 @@ object CommandCheck {
      */
     private fun newDir(root: File, path: String): File = path.split('/').filter { it.isNotEmpty() }
         .fold(root) { dir, part ->
-            dir.listFiles()?.firstOrNull { it.isDirectory && it.name.equals(part, ignoreCase = true) } ?: File(dir, part)
+            dir.listFiles()?.filter { it.isDirectory }?.matchingName(part) ?: File(dir, part)
         }
 
     /** Whether [check] takes [text] for a wish to delete; it refuses the delete otherwise. */
@@ -253,7 +253,11 @@ object CommandCheck {
             parent.listFiles()?.filter { it.isDirectory } ?: emptyList()
         } else {
             parent.childDirs(root)
-        }).firstOrNull { sameName(it.name, name) && isInside(it, root) }
+        }).matchingName(name)?.takeIf { isInside(it, root) }
+
+    // On case-sensitive storage both "Android" and "android" can exist, in either listing order.
+    private fun List<File>.matchingName(name: String): File? =
+        firstOrNull { it.name == name } ?: firstOrNull { sameName(it.name, name) }
 
     private fun isInside(file: File, root: File): Boolean {
         val rootPath = root.canonicalPath

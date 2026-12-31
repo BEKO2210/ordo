@@ -78,7 +78,7 @@ Tensor G6 的 NPU/GPU 目前不能作為自家應用程式的途徑：LiteRT-NPU
 - 在底部面板裡設定：裝置檢查（≥ 6 GB RAM、空間、64 位元），透過 DownloadManager 從 Hugging Face 下載（固定 revision），SHA-256 檢查，之後直接進入輸入。
 - 檢查規則（`CommandCheck`，單元測試）：只有帶刪除詞且沒有否定時才刪除（逗號或破折號之後也算：「bitte nicht」、「keineswegs」、「keines」、「keinerlei」、「nein」、「nie」、「nix」、「nichts」、「weder … noch」、「never」、「neither … nor」、「nothing」、「none」、「no one」；「Nicht nur …, auch …」仍然算刪除，「not just」沒有這段後續就不算；其他任何否定 = 反問，包括「nicht die Originale」或「keine Fotos」），而且只進資源回收筒；受保護的是系統資料夾、隱藏資料夾與相機資料夾（正規路徑，不分大小寫）；未知資料夾 = 反問；復原只會動到這個指令所建立的檔案。
 - 只說資料夾名稱時，優先使用最靠近儲存空間根目錄的同名資料夾。根目錄下的 `Android` 資料夾及其子資料夾和隱藏資料夾不參與名稱比對，也不會出現在選項中。在「Move all photos from Reisefotos to Pictures」中，`Reisefotos` 是來源資料夾，Ordo 不會在檔名或內容中搜尋「Reise」。
-- 資料夾路徑相對主要儲存空間逐段解析，開頭有 `/`，或帶前綴 `sdcard/` 與 `Interner Speicher/` 也一樣；路徑各段的名稱不分大小寫。指令文字裡的路徑也一樣：各段不會被拆成複合詞。正規路徑邊界避免命中主要儲存空間以外；反問時，資料夾 Chip 會顯示已找到的最深父資料夾的子資料夾。
+- 資料夾路徑相對主要儲存空間逐段解析，開頭有 `/`，或帶前綴 `sdcard/` 與 `Interner Speicher/` 也一樣；路徑Ordo 會逐段尋找名稱完全相符的資料夾，找不到時才忽略大小寫。指令文字裡的路徑也一樣：各段不會被拆成複合詞。正規路徑邊界避免命中主要儲存空間以外；反問時，資料夾 Chip 會顯示已找到的最深父資料夾的子資料夾。
 - 重複檔案（15.11.2026）：4B 在「Lösche die doppelten Dateien im Download」時把**整個**資料夾列進計畫（258 個而非 16 個檔案，`ordo-memory-lab`，pop-os），因為計畫 schema 沒有對應欄位。現在 `CommandCheck` 會辨識句子裡的重複詞（doppel、Duplikat、duplicate、dupe、mehrfach），`CommandFiles` 只取多餘的副本（與儲存空間分析相同，在同一資料夾保留最早的一份，時間相同時優先保留名稱較短的檔案，略過 `Android/media`）。搜尋會略過編輯檔、其備份和已編輯的圖片。搜尋和最後檢查時都會顯示已讀取的資料量，並可取消。已完成的操作可在短時間內復原。只有刪除操作會標明移除和保留的檔案。複製、移動和整理操作會在預覽中列出選取的檔案，並在結果中顯示已完成和略過的數量。除此之外，刪除整個主資料夾且沒有篩選，或刪除超過 50 個檔案，都需要第二次確認，並出示數量與大小。
 - 已檢查：模擬器上的原生橋接（儀器測試 `LlamaEngineTest`，0.8B），以及模擬器上用真正的 4B 走完整流程（英文淺色、德文深色、拒絕、預覽）。未檢查：實機上的下載、Pixel 上 4B 的速度。
 
