@@ -17,13 +17,13 @@ import java.nio.ByteOrder
 /**
  * Volume levelling for files without ReplayGain or R128 tags: the file is decoded once in the background and measured
  * after ITU-R BS.1770 ([LoudnessMeter]); the result is the gain to the ReplayGain 2.0 reference (-18 LUFS) plus the
- * sample peak, cached per path, size and modification time. Only local files: a network file would have to be
- * downloaded a second time.
+ * sample peak (full scans only), cached per path, size and modification time. Only local files: a network file
+ * would have to be downloaded a second time.
  *
  * Media files are untrusted input, so the decoding is bounded: the format must be plausible (1-8 channels,
  * 8-384 kHz, 16-bit or float PCM) at the start and after every format change, the decoded length may exceed the
- * declared duration by at most 10 % (never more than 4 h), the whole run may take at most 30 s, and a decoder that
- * keeps answering "try again" is given up. A failed file is remembered like a measured one and never decoded again.
+ * declared duration by at most 10 % (never more than 4 h), the run has a time limit (30 s for music), and a decoder that
+ * keeps answering "try again" is given up. Interrupts, stalls and timeouts are retried on the next play.
  */
 class LoudnessAnalysis internal constructor(
     private val cache: Cache,
@@ -50,6 +50,8 @@ class LoudnessAnalysis internal constructor(
     internal interface Source : AutoCloseable {
         /** Channels, sample rate, float output and declared duration (µs, 0 = unknown) of the start format. */
         val format: Format
+        /** False on a non-seekable source, which can still be read from the beginning. */
+        fun seekTo(timeUs: Long): Boolean = false
         fun next(): Step
     }
 
@@ -85,60 +87,116 @@ class LoudnessAnalysis internal constructor(
      * With [remember] false nothing is written (Ordo Video's "Don't remember places").
      */
     fun measure(file: File, remember: Boolean = true): ReplayGainInfo? {
+        val start = now()
         val result = try {
-            openSource(file)?.use { measure(it) }
+            val source = openSource(file)
+            if (source == null) Cached.Failed else source.use { analyse(it, start) }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            null
+        } catch (e: MediaCodec.CodecException) {
+            if (e.isTransient || e.isRecoverable) null else Cached.Failed
+        } catch (_: OutOfMemoryError) {
+            // Keep the existing guard against repeatedly opening a file that exhausts memory.
+            Cached.Failed
         } catch (_: Throwable) {
-            // Out of memory, a decoder crash, an interrupt: this file is not measured, playback goes on.
+            // A cancellation or a temporarily unreadable file says nothing about the encoding.
             null
         }
-        if (Thread.currentThread().isInterrupted) return null
+        if (result == null || Thread.currentThread().isInterrupted || now() - start > maxMillis) return null
+        val info = (result as? Cached.Measured)?.info
         if (remember) {
-            val payload = if (result == null) "$CACHE_VERSION$FAILED"
-            else "$CACHE_VERSION${result.gainDb};${result.peak ?: 0f}"
+            val payload = if (info == null) FAILED else "$CACHE_VERSION${info.gainDb};${info.peak ?: 0f}"
             cache.put(key(file), stamp(file) + "|" + payload)
         }
-        return result
+        return info
     }
 
-    /** The bounded measuring loop. */
-    internal fun measure(source: Source): ReplayGainInfo? {
-        var format = source.format.takeIf(::plausible) ?: return null
-        val start = now()
-        val maxFrames = maxFrames(format)
+    internal fun measure(source: Source): ReplayGainInfo? = (analyse(source, now()) as? Cached.Measured)?.info
+
+    /** A null result is temporary and must not enter the cache. */
+    private fun analyse(source: Source, start: Long): Cached? {
+        var format = source.format.takeIf(::plausible) ?: return Cached.Failed
+        var frameLimit = maxFrames(format)
+        val duration = format.durationUs
+        // Centre each excerpt in its share of the track. Only use bounded, known durations for seeks.
+        fun position(index: Int) = duration * (2 * index + 1) / (2 * SEGMENTS) - SEGMENT_SECONDS * 500_000L
+        val sampled = duration in SAMPLE_FROM_US..(MAX_SECONDS * 1_000_000) && source.seekTo(position(0))
         var meter = LoudnessMeter(format.sampleRate, format.channels, format.channelMask)
-        var frame = FloatArray(format.channels)
+        val pcm = PcmReader()
         var frames = 0L
         var idle = 0
+        var segment = 0
+        var inSegment = 0
         while (true) {
-            if (Thread.currentThread().isInterrupted) return null
-            if (now() - start > maxMillis) return null
+            if (Thread.currentThread().isInterrupted || now() - start > maxMillis) return null
             when (val step = source.next()) {
-                Step.End -> break
+                Step.End -> if (sampled) return null else break
                 Step.TryAgain -> if (++idle > MAX_IDLE) return null
                 is Step.FormatChanged -> {
-                    format = step.format.takeIf(::plausible) ?: return null
-                    meter = LoudnessMeter(format.sampleRate, format.channels, format.channelMask)
-                    frame = FloatArray(format.channels)
+                    val next = step.format.takeIf(::plausible) ?: return Cached.Failed
+                    if (next != format) {
+                        if (frames != 0L) return null
+                        format = next
+                        // HE-AAC may decode at twice the rate in the container. Keep its original time bound.
+                        frameLimit = maxFrames(next.copy(durationUs = duration))
+                        meter = LoudnessMeter(format.sampleRate, format.channels, format.channelMask)
+                    }
                     idle = 0
                 }
                 is Step.Data -> {
-                    idle = 0
-                    val buffer = step.buffer
-                    val bytes = if (format.float) 4 else 2
-                    while (buffer.remaining() >= format.channels * bytes) {
-                        for (c in 0 until format.channels) {
-                            frame[c] = if (format.float) buffer.getFloat() else buffer.getShort() / 32_768f
+                    try {
+                        val available = step.buffer.remaining() / (format.channels * if (format.float) 4 else 2)
+                        if (available == 0) {
+                            if (++idle > MAX_IDLE) return null
+                            continue
                         }
-                        meter.add(frame)
-                        frames++
+                        idle = 0
+                        frames += available
+                        if (frames > frameLimit) return Cached.Failed
+                        if (sampled && inSegment == 0) meter.startSegment(format.sampleRate / 5)
+                        val count = if (sampled) minOf(available, SEGMENT_SECONDS * format.sampleRate - inSegment)
+                            else available
+                        pcm.add(step.buffer, format, count, meter)
+                        if (sampled) inSegment += count
+                    } finally {
+                        step.release()
                     }
-                    step.release()
-                    if (frames > maxFrames) return null
+                    if (sampled && inSegment == SEGMENT_SECONDS * format.sampleRate) {
+                        if (++segment == SEGMENTS) break
+                        if (!source.seekTo(position(segment))) return null
+                        inSegment = 0
+                    }
                 }
             }
         }
-        val lufs = meter.integrated() ?: return null
-        return ReplayGainInfo((LoudnessMeter.REFERENCE_LUFS - lufs).toFloat(), meter.peak.takeIf { it > 0f })
+        // Silent excerpts do not establish that the entire file is silent.
+        val lufs = meter.integrated() ?: return if (sampled) null else Cached.Failed
+        val peak = meter.peak.takeIf { !sampled && it > 0f }
+        return Cached.Measured(ReplayGainInfo((LoudnessMeter.REFERENCE_LUFS - lufs).toFloat(), peak))
+    }
+
+    /** One bulk read from the codec's direct buffer per chunk, with fixed-size scratch space. */
+    private class PcmReader {
+        private val floats = FloatArray(8192)
+        private val shorts = ShortArray(floats.size)
+
+        fun add(input: ByteBuffer, format: Format, frames: Int, meter: LoudnessMeter) {
+            val channels = format.channels
+            val floatInput = if (format.float) input.asFloatBuffer() else null
+            val shortInput = if (!format.float) input.asShortBuffer() else null
+            var remaining = frames
+            while (remaining > 0) {
+                val count = minOf(remaining, floats.size / channels)
+                val size = count * channels
+                if (floatInput != null) floatInput.get(floats, 0, size) else {
+                    shortInput!!.get(shorts, 0, size)
+                    for (i in 0 until size) floats[i] = shorts[i] / 32_768f
+                }
+                for (i in 0 until count) meter.add(floats, i * channels)
+                remaining -= count
+            }
+        }
     }
 
     private fun key(file: File) = file.path
@@ -158,11 +216,11 @@ class LoudnessAnalysis internal constructor(
     }
 
     private fun legacyParse(value: String): Cached? {
+        if (value == FAILED) return Cached.Failed
         if (!value.startsWith(CACHE_VERSION)) return null
         val payload = value.removePrefix(CACHE_VERSION)
-        if (payload == FAILED) return Cached.Failed
         val parts = payload.split(';')
-        val gain = parts.getOrNull(0)?.toFloatOrNull() ?: return null
+        val gain = parts.getOrNull(0)?.toFloatOrNull()?.takeIf { it.isFinite() } ?: return null
         val peak = parts.getOrNull(1)?.toFloatOrNull()?.takeIf { it > 0f }
         return Cached.Measured(ReplayGainInfo(gain, peak))
     }
@@ -178,7 +236,11 @@ class LoudnessAnalysis internal constructor(
     internal companion object {
         internal const val CACHE_NAME = "audio_loudness"
         private const val CACHE_VERSION = "2;"
-        private const val FAILED = "x"
+        // Old "2;x" included timeouts. Keep successful v2 entries and retry old failures.
+        private const val FAILED = "3;x"
+        private const val SEGMENTS = 12
+        private const val SEGMENT_SECONDS = 4
+        private const val SAMPLE_FROM_US = 90_000_000L
         private const val TIMEOUT_US = 10_000L
         internal const val MAX_MILLIS = 30_000L
         /** Consecutive "try again" answers (10 ms each) before a stuck decoder is given up: 5 s. */
@@ -191,7 +253,7 @@ class LoudnessAnalysis internal constructor(
         /** Declared duration + 10 %, never more than 4 h of audio. */
         internal fun maxFrames(format: Format): Long {
             val cap = MAX_SECONDS * format.sampleRate
-            if (format.durationUs <= 0) return cap
+            if (format.durationUs <= 0 || format.durationUs >= MAX_SECONDS * 1_000_000) return cap
             return minOf(cap, format.durationUs * format.sampleRate / 1_000_000 * 11 / 10)
         }
 
@@ -220,7 +282,7 @@ class LoudnessAnalysis internal constructor(
         }
     }
 
-    private class MediaCodecSource(
+    internal class MediaCodecSource(
         private val extractor: MediaExtractor,
         private val codec: MediaCodec,
         input: MediaFormat
@@ -232,19 +294,37 @@ class LoudnessAnalysis internal constructor(
         )
         private val info = MediaCodec.BufferInfo()
         private var inputDone = false
+        private var started = false
+        private var ended = false
+
+        override fun seekTo(timeUs: Long): Boolean {
+            // Before the first input, flushing could discard the codec-specific configuration.
+            if (started) codec.flush()
+            extractor.seekTo(timeUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+            if (extractor.sampleTime !in (timeUs - 1_000_000)..(timeUs + 1_000_000)) {
+                if (!started) extractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
+                return false
+            }
+            inputDone = false
+            ended = false
+            return true
+        }
 
         override fun next(): Step {
-            if (!inputDone) {
-                val index = codec.dequeueInputBuffer(TIMEOUT_US)
-                if (index >= 0) {
-                    val size = extractor.readSampleData(codec.getInputBuffer(index)!!, 0)
-                    if (size < 0) {
-                        codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                        inputDone = true
-                    } else {
-                        codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
-                        extractor.advance()
-                    }
+            if (ended) return Step.End
+            // Keep the decoder fed. Bound even an endless producer and only wait on output.
+            for (i in 0 until 16) {
+                if (inputDone || Thread.currentThread().isInterrupted) break
+                val index = codec.dequeueInputBuffer(0)
+                if (index < 0) break
+                started = true
+                val size = extractor.readSampleData(codec.getInputBuffer(index)!!, 0)
+                if (size < 0) {
+                    codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                    inputDone = true
+                } else {
+                    codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                    extractor.advance()
                 }
             }
             val index = codec.dequeueOutputBuffer(info, TIMEOUT_US)
@@ -283,11 +363,9 @@ class LoudnessAnalysis internal constructor(
                         }
                     }
                 }
-                else -> if (ended) Step.End else Step.TryAgain
+                else -> Step.TryAgain
             }
         }
-
-        private var ended = false
 
         override fun close() {
             runCatching { codec.stop() }

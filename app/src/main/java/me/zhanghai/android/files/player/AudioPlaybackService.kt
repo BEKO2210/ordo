@@ -133,7 +133,9 @@ class AudioPlaybackService : MediaSessionService() {
     private var replayGain: ReplayGainInfo? = null
     private val loudness: LoudnessAnalysis by lazy { LoudnessAnalysis(applicationContext) }
     // The item whose loudness is being measured, so a late result for an earlier song is dropped.
-    private var measuring: String? = null
+    private var measuring: java.io.File? = null
+    // A pre-amp tap must not start another attempt after a timeout. Retry on replay or re-enabling.
+    private var attemptedPath: String? = null
     private var measurement: java.util.concurrent.Future<*>? = null
     // Its own low-priority thread: a slow or hostile file never holds up playback, saving or restoring the queue.
     private val loudnessExecutor: ExecutorService = Executors.newSingleThreadExecutor { task ->
@@ -343,10 +345,14 @@ class AudioPlaybackService : MediaSessionService() {
             if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED)) {
                 countPlay()
             }
-            if (events.contains(Player.EVENT_TRACKS_CHANGED)) {
-                replayGain = ReplayGainMetadata.fromTracks(player.currentTracks)
-                applyEffects()
+            if (events.containsAny(Player.EVENT_TRACKS_CHANGED, Player.EVENT_MEDIA_ITEM_TRANSITION)) {
+                if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)) {
+                    attemptedPath = null
+                    replayGain = null
+                }
+                replayGain = ReplayGainMetadata.fromTracks(player.currentTracks) ?: replayGain
                 measureLoudnessIfUntagged()
+                applyEffects()
             }
             if (events.contains(Player.EVENT_PLAY_WHEN_READY_CHANGED)) {
                 if (player.playWhenReady) audioFocusController.requestForPlayback()
@@ -722,8 +728,8 @@ class AudioPlaybackService : MediaSessionService() {
         player.playbackParameters = PlaybackParameters(soundSettings.speed, 1f)
         // https://developer.android.com/reference/androidx/media3/exoplayer/ExoPlayer#setSkipSilenceEnabled(boolean)
         player.skipSilenceEnabled = soundSettings.skipSilence
-        applyEffects()
         measureLoudnessIfUntagged()
+        applyEffects()
         applyOffload()
         if (rebuild) rebuildAudio()
     }
@@ -809,24 +815,29 @@ class AudioPlaybackService : MediaSessionService() {
      */
     private fun measureLoudnessIfUntagged() {
         val uri = player.currentMediaItem?.localConfiguration?.uri
-        val path = uri?.takeIf { it.scheme == ContentResolver.SCHEME_FILE }?.path
-        // Another song (or levelling off): a running measurement for the previous one is cancelled.
-        if (measuring != null && measuring != path) {
+        val path = uri?.takeIf {
+            it.scheme == ContentResolver.SCHEME_FILE && soundSettings.normalizationEnabled && replayGain == null
+        }?.path
+        if (measuring != null && measuring?.path != path) {
             measurement?.cancel(true)
             measuring = null
         }
-        if (!soundSettings.normalizationEnabled || replayGain != null || path == null) return
-        if (measuring == path) return
+        if (path == null) {
+            attemptedPath = null
+            return
+        }
+        if (measuring != null || attemptedPath == path) return
         val file = java.io.File(path)
-        measuring = path
+        measuring = file
+        attemptedPath = path
         // The cache lookup stats the file, so it runs here too, off the main thread.
         measurement = loudnessExecutor.submit(Runnable {
             val result = loudness.cachedOrMeasure(file)
             handler.post {
-                if (destroyed || measuring != path) return@post
+                // A new attempt at the same path has a different request object.
+                if (destroyed || measuring !== file) return@post
                 measuring = null
-                if (result != null && player.currentMediaItem?.localConfiguration?.uri?.path == path &&
-                    replayGain == null) {
+                if (player.currentMediaItem?.localConfiguration?.uri == uri && replayGain == null) {
                     replayGain = result
                     applyEffects()
                 }
@@ -837,7 +848,7 @@ class AudioPlaybackService : MediaSessionService() {
     /** Platform effects and the chain's loudness gain, from the settings and this song's level. */
     private fun applyEffects() {
         soundEffects.apply(soundSettings, replayGain)
-        klang.setLoudness(soundSettings, replayGain)
+        klang.setLoudness(soundSettings, replayGain, measuring != null)
     }
 
     private fun updatePlayerVolume() {

@@ -27,6 +27,7 @@ import io.mockk.every
 import io.mockk.mockk
 import java.io.File
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -787,6 +788,62 @@ class AudioPlaybackServiceTest {
             .apply { isAccessible = true }.get(service) as Set<*>
         assertTrue(marked.size <= 512)
         assertTrue(lookups.isEmpty())
+    }
+
+    @Test
+    fun loudnessWaitsForTheMeasurementAndRetriesOnReenableWithoutRestartingOnEveryTap() {
+        val saved = AudioSettingsStore.read()
+        val release = CountDownLatch(1)
+        try {
+            AudioSettingsStore.write(AudioSettings())
+            val session = startService()
+            val service = controller.get()
+            val player = session.player
+            val chain = AudioPlaybackService::class.java.getDeclaredField("klang")
+                .apply { isAccessible = true }.get(service) as KlangProcessors
+            val attempts = AtomicInteger()
+            val analysis = mockk<LoudnessAnalysis>()
+            every { analysis.cachedOrMeasure(any()) } answers {
+                when (attempts.incrementAndGet()) {
+                    1 -> { release.await(); null }
+                    2 -> ReplayGainInfo(2f)
+                    else -> error("unexpected new measurement")
+                }
+            }
+            AudioPlaybackService::class.java.getDeclaredField("loudness\$delegate")
+                .apply { isAccessible = true }.set(service, lazyOf(analysis))
+            fun apply(enabled: Boolean, db: Float) {
+                AudioSettingsStore.write(AudioSettings(normalizationEnabled = enabled, normalizationPreampDb = db))
+                command(session, AudioPlayerCommands.ACTION_APPLY_SETTINGS)
+                idle()
+            }
+
+            player.setMediaItem(item(Uri.fromFile(tempFile()).toString()))
+            idle()
+            apply(true, 6f)
+            until { attempts.get() == 1 }
+            assertEquals(AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED,
+                player.trackSelectionParameters.audioOffloadPreferences.audioOffloadMode)
+            assertEquals(0f, chain.truePeak.gainDb, 0f)
+            apply(true, 7f)
+            assertEquals(0f, chain.truePeak.gainDb, 0f)
+            release.countDown()
+            until { chain.truePeak.gainDb == 7f }
+            apply(true, 6f)
+            assertEquals(6f, chain.truePeak.gainDb, 0f)
+            assertEquals(1, attempts.get())
+            apply(false, 6f)
+            assertEquals(0f, chain.truePeak.gainDb, 0f)
+            apply(true, 6f)
+            until { chain.truePeak.gainDb == 3f }
+            player.setMediaItem(item("content://other/song"))
+            idle()
+            assertEquals(6f, chain.truePeak.gainDb, 0f)
+            assertEquals(2, attempts.get())
+        } finally {
+            release.countDown()
+            AudioSettingsStore.write(saved)
+        }
     }
 
     @Test

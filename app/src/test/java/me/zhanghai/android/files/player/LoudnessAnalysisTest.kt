@@ -63,6 +63,123 @@ class LoudnessAnalysisTest {
 
     private val stereo = Format(2, 48_000, false)
 
+    /** Four minutes at 44.1 kHz. A quiet intro and bridge, two loud sections and a quieter ending. */
+    private class Song(val pcmFloat: Boolean, val seekable: Boolean) : Source {
+        override val format = Format(2, 44_100, false, 240_000_000)
+        var decoded = 0
+        val seeks = mutableListOf<Long>()
+        private var position = 0
+        private var announce = true
+        private var outstanding = false
+        private val tones = listOf(0.03, 0.13, 0.04, 0.18, 0.055, 0.11).map { amplitude ->
+            val samples = format.sampleRate / 10
+            ByteBuffer.allocateDirect(samples * 2 * if (pcmFloat) 4 else 2).order(ByteOrder.nativeOrder()).apply {
+                repeat(samples) { n ->
+                    val x = amplitude * sin(2 * PI * 1000 * n / format.sampleRate)
+                    repeat(2) { if (pcmFloat) putFloat(x.toFloat()) else putShort((32767 * x).toInt().toShort()) }
+                }
+                flip()
+            }
+        }
+
+        override fun seekTo(timeUs: Long): Boolean {
+            check(!outstanding)
+            if (!seekable) return false
+            seeks += timeUs
+            position = (timeUs / 100_000).toInt()
+            announce = true
+            return true
+        }
+
+        override fun next(): Step {
+            check(!outstanding)
+            if (announce) {
+                announce = false
+                return Step.FormatChanged(format.copy(float = pcmFloat))
+            }
+            if (position >= 2400) return Step.End
+            val tone = when (position++ / 10) {
+                in 0..26 -> 0
+                in 27..84 -> 1
+                in 85..143 -> 2
+                in 144..184 -> 3
+                in 185..215 -> 4
+                else -> 5
+            }
+            decoded++
+            outstanding = true
+            return Step.Data(tones[tone].apply { rewind() }) { outstanding = false }
+        }
+
+        override fun close() = check(!outstanding)
+    }
+
+    @Test
+    fun sampledLoudAndQuietPartsStayWithinOneLuOfTheFullScanWithoutClaimingAPeak() {
+        val analysis = LoudnessAnalysis(cache, { null })
+        val full = analysis.measure(Song(pcmFloat = false, seekable = false))!!
+        assertEquals(0.18f, full.peak!!, 0.001f)
+        for (pcmFloat in listOf(false, true)) {
+            val song = Song(pcmFloat, seekable = true)
+            val estimate = analysis.measure(song)!!
+            println("240 s, float=$pcmFloat, full=${full.gainDb}, sampled=${estimate.gainDb}, decoded=${song.decoded / 10} s")
+            assertEquals(full.gainDb, estimate.gainDb, 1f)
+            assertNull(estimate.peak)
+            assertEquals(480, song.decoded)
+            assertEquals((0..11).map { 8_000_000L + it * 20_000_000L }, song.seeks)
+        }
+    }
+
+    @Test
+    fun warmupAndShortSectionsNeverFormBlocksAcrossCuts() {
+        val meter = LoudnessMeter(48_000, 1)
+        val frame = FloatArray(1)
+        repeat(3) {
+            meter.startSegment(9_600)
+            repeat(24_000) { n ->
+                frame[0] = if (n % 2 == 0) 0.2f else -0.2f
+                meter.add(frame)
+            }
+        }
+        assertNull(meter.integrated())
+        repeat(4_800) { meter.add(frame) }
+        assertNotNull(meter.integrated())
+    }
+
+    @Test
+    fun interruptedMeasurementsAreNotCachedEvenWhenTheExceptionClearsTheFlag() {
+        val file = File("/music/aborted.aac")
+        val analysis = LoudnessAnalysis(cache, { throw InterruptedException() })
+        try {
+            assertNull(analysis.measure(file))
+            assertNull(analysis.cached(file))
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
+    @Test
+    fun decoderOutputRateDeterminesTheFrameLimitButCannotExtendTheDeclaredDuration() {
+        val file = File("/music/heaac.m4a")
+        val encoded = Format(2, 24_000, false, 1_000_000)
+        val decoded = stereo.copy(durationUs = 99_000_000)
+        fun source(seconds: Double) = object : Source by FakeSource(stereo, seconds, later = decoded) {
+            override val format = encoded
+        }
+        val analysis = LoudnessAnalysis(cache, { source(1.0) })
+        assertNotNull(analysis.measure(file))
+        assertNull(analysis.measure(source(1.2)))
+        assertEquals(48_000L * 4 * 60 * 60, LoudnessAnalysis.maxFrames(stereo.copy(durationUs = Long.MAX_VALUE)))
+    }
+
+    @Test
+    fun temporaryReadErrorLeavesNoCacheEntry() {
+        val file = File("/music/not-ready.mp3")
+        val analysis = LoudnessAnalysis(cache, { throw java.io.InterruptedIOException() })
+        assertNull(analysis.measure(file))
+        assertNull(analysis.cached(file))
+    }
+
     @Test
     fun absurdFormatsAreRefused() {
         val analysis = LoudnessAnalysis(cache, { null })
@@ -99,19 +216,38 @@ class LoudnessAnalysisTest {
     }
 
     @Test
-    fun aMeasurementStoppedByTheTimeLimitIsRememberedAsAFailure() {
+    fun aMeasurementStoppedByTheTimeLimitCanBeRetried() {
         var clock = 0L
         var opened = 0
         val analysis = LoudnessAnalysis(cache, {
             opened++
-            FakeSource(stereo, null)
-        }, now = { clock.also { clock += 1_000 } })
+            FakeSource(stereo, if (opened == 1) null else 1.0)
+        }, now = { clock.also { if (opened == 1) clock += 1_000 } })
         val file = File("/music/slow.flac")
 
         assertNull(analysis.measure(file))
-        assertEquals(LoudnessAnalysis.Cached.Failed, analysis.cached(file))
-        assertNull(analysis.cachedOrMeasure(file))
-        assertEquals(1, opened)
+        assertNull(analysis.cached(file))
+        assertNotNull(analysis.cachedOrMeasure(file))
+        assertEquals(2, opened)
+    }
+
+    @Test
+    fun aStalledDecoderDoesNotPoisonTheCache() {
+        val file = File("/music/stalled.mp3")
+        val analysis = LoudnessAnalysis(cache, { FakeSource(stereo, null, endlessTryAgain = true) })
+        assertNull(analysis.measure(file))
+        assertNull(analysis.cached(file))
+    }
+
+    @Test
+    fun oldFailuresAreRetriedButGoodMeasurementsStayValid() {
+        val file = File("/music/timeout.mp3")
+        val analysis = LoudnessAnalysis(cache, { FakeSource(stereo, 1.0) })
+        cache.values[file.path] = "0|0|2;22.795551;0.03"
+        assertEquals(22.795551f, analysis.cachedOrMeasure(file)!!.gainDb, 0f)
+        cache.values[file.path] = "0|0|2;x"
+        assertNull(analysis.cached(file))
+        assertEquals(2f, analysis.cachedOrMeasure(file)!!.gainDb, 0.15f)
     }
 
     @Test

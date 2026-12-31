@@ -76,13 +76,13 @@ der Spitzenerkennung im selben `TruePeakLimiter`. [Bedienung und Wischgeste](VID
   20.11.2026): 5.1 −27,58 → −23,00 / −16,11 LUFS, 7.1 −27,05 → −23,00 / −16,03 LUFS, jeder Kanal ≤ −1,60 dBTP; eine
   Zwischenspitze nur im Center senkt alle Kanäle um denselben Wert ±0,3 dB, ohne Verstärkung bitgenau
   (`surroundIntersamplePeakInOneChannelPullsAllDownTogether`).
-  Filme haben selten ReplayGain-Tags. `LoudnessAnalysis` (die
-  BS.1770-Messung von Ordo Musik) misst eine Datei auf diesem Gerät einmal im Hintergrund und merkt sich das Ergebnis
-  (gleicher Cache wie Musik); für Filme mit bis zu 10 min statt 30 s Rechenzeit, auf eigenem Thread, ein Filmwechsel
-  bricht die Messung ab. Nur Dateien auf dem Gerät (`file:`), nie Tresor-Einträge (`ordo-vault:`) oder Netzwerk;
+  Für Filme verwendet Ordo dieselbe [Lautheitsmessung](AUDIO-PLAYER.md) und denselben Cache wie für Musik.
+  Bei längeren Dateien misst Ordo nach Möglichkeit verteilte Abschnitte. Das Zeitlimit für Filme liegt bei
+  10 min. Ein Filmwechsel oder Ausschalten der Angleichung bricht die Messung ab. Nach einem Abbruch
+  oder einer Zeitüberschreitung kann Ordo erneut messen. Nur Dateien auf dem Gerät (`file:`), nie Tresor-Einträge (`ordo-vault:`) oder Netzwerk;
   mit „Orte nicht merken“ bleibt das Ergebnis nur im Speicher des offenen Players (`loudnessPolicy`, getestet). Im Log
-  steht kein Dateiname (nur Debug-Builds, nur der Wert). Das Ergebnis geht als Verstärkung zum
-  Bezug −18 LUFS in `SoundEffectController`. Netzwerkdateien werden nicht gemessen. Gating geprüft gegen EBU Tech 3341,
+  steht kein Dateiname (nur Debug-Builds, nur der Wert). Der `TruePeakLimiter` übernimmt die Verstärkung
+  zum gewählten Zielpegel. Netzwerkdateien werden nicht gemessen. Gating geprüft gegen EBU Tech 3341,
   Fälle 1–5 (`tech3341GatingCases`, je ±0,1 LU).
 - **Raumklang vom System** (`VideoSpatial`, API 32+): Ist der `Spatializer` verfügbar, eingeschaltet, kann er räumlich
   rendern und meldet `canBeSpatialized` für 5.1 bzw. 7.1 (Medien/Film, 48 kHz), geht diese Spur unverändert an Android;

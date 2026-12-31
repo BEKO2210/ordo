@@ -141,7 +141,15 @@ Ordo 会在自带的播放器中打开普通文件列表里的音频，只要 Ex
 
 默认关闭。音量低时人耳先丢低频与部分极高频（等响曲线）。自耳机包起，Ordo 在自研链中按 ISO 226:2003 计算（真峰值限幅器前两个搁架滤波器，`QuietLoudnessStage`），不再用均衡器频段；听感级来自设备音量曲线与“你的耳机声音有多大？”（−10/0/+10 dB）；80 phon 起按位关闭。细节、测量与来源：[../KOPFHOERER.md](../KOPFHOERER.md)。开关仅在“耳机”面板（与视频共用）；音乐声音面板一行链到该处，开启时显示当前音量下的低音提升（最多 +10 dB）。仍存同一键（`quietFull`），此前开启的保持开启。
 
-响度标准化仅读 Media3 1.11.1 实际提供的元数据：LAME MP3 Info ReplayGain、Vorbis 注释与 ID3 `TXXX` 的 ReplayGain 或 R128。曲目值优先于专辑值。R128（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）指 EBU R 128，即 −23 LUFS（RFC 7845 5.2；EBU R 128 (2014) h），ReplayGain 2.0 指 −18 LUFS；Ordo 将 R128 加 +5 dB 换算到 ReplayGain 参考，否则 R128 标记的 Opus 会低 5 dB 播放（`ReplayGainMetadataTest`）。−18 LUFS 在 hydrogenaudio 的 ReplayGain 2.0 规范中，自动抓取被 Cloudflare 挡；此处经 rsgain RG2 扫描器文档佐证。一旦有抬升可能（手动提升音量、响度匹配、EQ 抬升、前置增益、低音），`DynamicsProcessing` 限幅器用 −1 dB 而非 −0,1 dB（EBU R 128：最多 −1 dBTP）；未处理音乐保持 −0,1 dB。无标签的本地文件 Ordo 后台按 ITU-R BS.1770 测一次（`LoudnessAnalysis` 用 `MediaExtractor`/`MediaCodec` 解码，`LoudnessMeter` 算 K 加权、400 ms 块 75 % 重叠、绝对门 −70 LKFS、相对门 −10 LU），按路径、大小与修改时间缓存增益至 −18 LUFS 参考与峰值；增益如其他变化一样渐入。`LoudnessMeterTest` 对照规范表（48 kHz）验滤波系数、校准（997 Hz，0 dBFS，单声道：−3,01 LKFS，44,1 与 48 kHz）、EBU Tech 3341 例 1（立体声 −23 dBFS：−23,0 LUFS）与门限。媒体文件不可信，解码受限：开头与每次格式切换 plausible（1–8 声道，8–384 kHz，16 位或 float），最长超声明时长 10 %（最多 4 h），最多跑 30 s，解码器 5 s 无输出则中止；错误与 OOM 捕获，失败文件记入缓存且不再解码。测量在独立低优先级后台线程，换曲中止（`LoudnessAnalysisTest`）。各声道权重 1（多声道与规范不同）；不测网络文件。与 `ffmpeg -af ebur128` 的真文件对比待定。可调标准化前置增益加到标签增益；有峰值标签时 `−20 log10(peak)` 限制增益至多 0 dBFS。Media3 未覆盖所有容器/标签变体；代码有明确 `TODO(TagLib)`，无自造解析器。
+响度标准化仅读 Media3 1.11.1 实际提供的元数据：LAME MP3 Info ReplayGain、Vorbis 注释与 ID3 `TXXX` 的 ReplayGain 或 R128。曲目值优先于专辑值。R128（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）指 EBU R 128，即 −23 LUFS（RFC 7845 5.2；EBU R 128 (2014) h），ReplayGain 2.0 指 −18 LUFS；Ordo 将 R128 加 +5 dB 换算到 ReplayGain 参考，否则 R128 标记的 Opus 会低 5 dB 播放（`ReplayGainMetadataTest`）。−18 LUFS 在 hydrogenaudio 的 ReplayGain 2.0 规范中，自动抓取被 Cloudflare 挡；此处经 rsgain RG2 扫描器文档佐证。一旦有抬升可能（手动提升音量、响度匹配、EQ 抬升、前置增益、低音），`DynamicsProcessing` 限幅器用 −1 dB 而非 −0,1 dB（EBU R 128：最多 −1 dBTP）；未处理音乐保持 −0,1 dB。
+
+开启**均衡音量**后，前置放大会加到计算出的目标电平上。测量期间暂不应用前置放大。测量没有结果或无法测量时（例如无标签的网络文件），前置放大单独生效。与“音量超过 100%”同时使用时，`TruePeakLimiter` 也会限制峰值。
+
+Ordo 在后台按 ITU-R BS.1770 测量无标签的本地文件。已知时长至少为 90 秒且可跳转时，Ordo 均匀选取 12 段，每段 4 秒。每段的前 200 毫秒用于稳定滤波器，不计入测量。测量块不跨越片段边界。`LoudnessAnalysis` 按路径、大小和修改时间缓存相对 −18 LUFS 的增益。只有完整测量才提供峰值。
+
+`LoudnessMeterTest` 对照规范表（48 kHz）验滤波系数、校准（997 Hz，0 dBFS，单声道：−3,01 LKFS，44,1 与 48 kHz）、EBU Tech 3341 例 1（立体声 −23 dBFS：−23,0 LUFS）与门限。媒体文件不可信，解码受限：开头与每次格式切换 需使用合理的格式（1–8 声道，8–384 kHz，16 位或 float），最长超声明时长 10 %（最多 4 h），最多跑 30 s，解码器 5 s 无输出则中止。超时、解码器停滞或测量中断后，下次播放或重新开启均衡音量时可重试。旧的失败记录会重新检查，已有的有效测量值会保留。
+
+Media3 未覆盖所有容器/标签变体；代码有明确 `TODO(TagLib)`，无自造解析器。
 
 其余可存且即时生效的设置：速度 0,5–2,0 音高 1,0（`PlaybackParameters`）、跳过静音、单声道混合、音频焦点暂停或压低、“连接耳机时继续播放”（默认关）。自研焦点控制器 Android 8 起用 `AudioFocusRequest`；更早版本压低时 Ordo 自行降音量。睡眠定时器 15/30/45/60 分钟与曲目结束，最后十秒线性淡出后暂停。Media3 常规范无缝播放保持启用。
 

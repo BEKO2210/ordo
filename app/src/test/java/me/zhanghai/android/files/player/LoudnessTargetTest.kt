@@ -6,7 +6,10 @@
 package me.zhanghai.android.files.player
 
 import androidx.media3.common.C
+import androidx.media3.common.audio.AudioProcessingPipeline
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.audio.ToInt16PcmAudioProcessor
+import com.google.common.collect.ImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -126,6 +129,91 @@ class LoudnessTargetTest {
             }
         }
         return 20 * log10(peak)
+    }
+
+    @Test
+    fun preampStillWorksWhenTheLevelCannotBeMeasured() {
+        val settings = AudioSettings(normalizationEnabled = true, normalizationPreampDb = 6f)
+        assertEquals(6f, LoudnessTargets.gainDb(settings, null), 0f)
+        assertEquals(0f, LoudnessTargets.gainDb(settings.copy(normalizationEnabled = false), null), 0f)
+    }
+
+    @Test
+    fun livePreampReachesTheMixerOnPcmAndFloatAndOnTheNextTrackWithBoost() {
+        for (encoding in listOf(C.ENCODING_PCM_16BIT, C.ENCODING_PCM_FLOAT, C.ENCODING_PCM_24BIT)) {
+            val chain = KlangProcessors()
+            // DefaultAudioSink puts this converter before Ordo's processors on the mixing path.
+            val pipeline = AudioProcessingPipeline(ImmutableList.copyOf(listOf(ToInt16PcmAudioProcessor(), *chain.chain)))
+            val format = AudioProcessor.AudioFormat(rate, 2, encoding)
+            assertEquals(C.ENCODING_PCM_16BIT, pipeline.configure(format).encoding)
+            pipeline.flush()
+            val settings = AudioSettings(normalizationEnabled = true)
+            val louder = settings.copy(normalizationPreampDb = 6f)
+            fun level(): Double {
+                val input = ByteBuffer.allocateDirect(rate * format.bytesPerFrame).order(ByteOrder.nativeOrder())
+                repeat(rate * 2) { i ->
+                    val value = if ((i / 2) % 48 < 24) 1024 else -1024
+                    when (encoding) {
+                        C.ENCODING_PCM_FLOAT -> input.putFloat(value / 32768f)
+                        C.ENCODING_PCM_24BIT -> input.put(0).putShort(value.toShort())
+                        else -> input.putShort(value.toShort())
+                    }
+                }
+                input.flip()
+                pipeline.queueInput(input)
+                val output = pipeline.output
+                assertTrue(output.remaining() > rate * 3)
+                assertTrue(!chain.processor.processing)
+                output.position(output.limit() - rate / 10 * 4)
+                var sum = 0.0
+                while (output.hasRemaining()) sum += abs(output.short.toInt())
+                return sum / (rate / 10 * 2)
+            }
+            val tagged = ReplayGainInfo(5f) // Original target reached before pre-amp.
+            chain.setLoudness(settings, tagged)
+            val neutral = level()
+            chain.setLoudness(louder, tagged)
+            val live = 20 * log10(level() / neutral)
+            assertEquals(6.0, live, 0.03)
+            chain.setLoudness(louder.copy(normalizationEnabled = false), tagged)
+            assertEquals(neutral, level(), 1.0)
+            chain.truePeak.boost.apply {
+                path(VolumeBoost.Path.PCM)
+                repeat(5) { step(1) }
+                follow(true)
+                nextItem()
+            }
+            chain.setLoudness(louder, null, measuring = true)
+            pipeline.flush()
+            val pending = level()
+            assertEquals(1.5 * neutral, pending, 2.0)
+            chain.setLoudness(settings, null)
+            val next = level()
+            assertEquals(pending, next, 1.0)
+            chain.setLoudness(louder, null)
+            val after = 20 * log10(level() / next)
+            println("Preamp PCM $encoding, live=$live dB, after transition with 150 %=$after dB")
+            assertEquals(6.0, after, 0.03)
+            pipeline.reset()
+        }
+    }
+
+    @Test
+    fun onTheGoCanLimitPeaksEvenWhenPreampIsWorking() {
+        val samples = FloatArray(rate * 2) { n ->
+            if (n % (rate / 2) < rate / 200) (0.95 * sin(2 * PI * n / 48)).toFloat() else 0f
+        }
+        val input = arrayOf(samples, samples)
+        val info = ReplayGainInfo((LoudnessMeter.REFERENCE_LUFS - measure(input)).toFloat())
+        fun peak(preamp: Float): Double {
+            val gain = LoudnessTargets.gainDb(info, LoudnessTarget.ON_THE_GO, preamp)
+            return truePeakDb(limit(input, gain)[0])
+        }
+        val original = peak(0f)
+        val raised = peak(6f)
+        println("On the go, transient peaks without / with +6 dB: $original / $raised dBTP")
+        assertTrue(original <= -1.0 && raised <= -1.0)
+        assertEquals(original, raised, 0.1)
     }
 
     @Test

@@ -122,8 +122,8 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
     }
     private var replayGain: ReplayGainInfo? = null
     /** Levels measured while this player is open, also those that "Don't remember places" keeps out of the cache. */
-    private val sessionLoudness = HashMap<String, ReplayGainInfo?>()
-    private var measuringId: String? = null
+    private val sessionLoudness = HashMap<String, ReplayGainInfo>()
+    private var measuring: File? = null
     private var measurement: java.util.concurrent.Future<*>? = null
     private var released = false
     private val listener = object : Player.Listener {
@@ -410,8 +410,8 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         val wasLevelling = settings.klang.normalizationEnabled
         settings = value.copy(klang = value.klang.sanitized())
         VideoSoundStore.write(context, settings)
+        if (settings.klang.normalizationEnabled != wasLevelling) measureLoudness(player?.currentMediaItem)
         applyToChain()
-        if (settings.klang.normalizationEnabled && !wasLevelling) measureLoudness(player?.currentMediaItem)
     }
 
     /** A new delay takes effect with a flush: a seek to where the film is (one short re-buffer). Kept per device. */
@@ -446,25 +446,23 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         dialog.steering.resetRequested = true
         downmix.steering.resetRequested = true
         replayGain = null
+        measureLoudness(item)
         applyToChain()
-        if (item?.mediaId != null) measureLoudness(item)
     }
 
     private fun measureLoudness(item: MediaItem?) {
+        measurement?.cancel(true)
+        measuring = null
         if (!settings.klang.normalizationEnabled) return
         val mediaId = item?.mediaId ?: return
-        if (measuringId == mediaId) return
         val policy = loudnessPolicy(mediaId, Settings.VIDEO_NO_HISTORY.valueCompat)
         if (policy == LoudnessPolicy.SKIP) return
         if (mediaId in sessionLoudness) {
             replayGain = sessionLoudness[mediaId]
-            applyToChain()
             return
         }
         val file = localFile(mediaId) ?: return
-        // Another film: the measurement of the previous one stops (LoudnessAnalysis checks the interrupt).
-        measurement?.cancel(true)
-        measuringId = mediaId
+        measuring = file
         val remember = policy == LoudnessPolicy.CACHE
         measurement = loudnessWorker.submit(Runnable {
             // Without history even the cached value of an earlier session is not looked up again by path.
@@ -474,13 +472,11 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
                 LoudnessAnalysis.Cached.Failed -> null
                 null -> loudness.measure(file, remember)
             }
-            // Cancelled for the next film: nothing was learnt about this one.
-            if (Thread.currentThread().isInterrupted) return@Runnable
             if (BuildConfig.DEBUG) Log.d(TAG, "loudness: ${result?.gainDb ?: "not measurable"} dB to -18 LUFS")
             handler.post {
-                if (measuringId == mediaId) measuringId = null
-                if (released) return@post
-                sessionLoudness[mediaId] = result
+                if (released || measuring !== file) return@post
+                measuring = null
+                if (result != null) sessionLoudness[mediaId] = result
                 if (player?.currentMediaItem?.mediaId != mediaId) return@post
                 replayGain = result
                 applyToChain()
@@ -505,7 +501,7 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         delay.delayMs = delayMs
         // Mono is the chain's job here; the controller has no mono of its own. Levelling is the limiter's input gain.
         effects.apply(value.klang, replayGain)
-        truePeak.gainDb = LoudnessTargets.gainDb(value.klang, replayGain)
+        truePeak.gainDb = LoudnessTargets.gainDb(value.klang, replayGain, measuring != null)
         applyPassThrough()
     }
 
