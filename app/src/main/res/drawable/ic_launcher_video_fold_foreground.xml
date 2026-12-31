@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2026 Ordo contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.6780881" android:scaleY="0.6780881" android:translateX="18.185652" android:translateY="16.316793">
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M43 77L60 57L80 47Q84 45 84 50V75Q84 80 80 78L68 72L59 77Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="43" android:startY="46.4166667"
+                    android:endX="74.2424487" android:endY="86.2386479"
+                    android:startColor="#FFFFDF78"
+                    android:endColor="#FFF59E0B" />
+            </aapt:attr>
+        </path>
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M26 52Q26 48 30 48H57Q63 48 63 54V63Q63 66 60 68L46 77H33Q26 77 26 70ZM26 35.5a8 8 0 1 0 16 0a8 8 0 1 0 -16 0ZM46.5 33.5a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear"
+                    android:startX="26" android:startY="23.5"
+                    android:endX="77.4918934" android:endY="62.4798445"
+                    android:startColor="#FFFFFFFF"
+                    android:endColor="#FFE8E6FA" />
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

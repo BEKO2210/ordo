@@ -81,6 +81,17 @@ fun pageMargin(context: Context): Int = context.resources.getDimensionPixelSize(
  */
 fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 32f else 24f, oneLine: Boolean = false) {
     if (!Settings.isNewDesign) return
+    dressPageFrame(toolbar)
+    val margin = pageMargin(this)
+    toolbar.minimumHeight = dpToDimensionPixelSize(64)
+    toolbar.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
+    toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60)
+    toolbar.roundButtons()
+    toolbar.keepHeadline(margin, titleSp, oneLine)
+}
+
+/** A document has its own compact title but the same background and inset handling. */
+internal fun AppCompatActivity.dressPageFrame(toolbar: Toolbar) {
     val ground = getColorByAttr(android.R.attr.colorBackground)
     window.setBackgroundDrawable(ColorDrawable(ground))
     drawToTheEdge()
@@ -93,13 +104,6 @@ fun AppCompatActivity.dressPage(toolbar: Toolbar, titleSp: Float = if (isWide) 3
     appBar.elevation = 0f
     appBar.isLiftOnScroll = false
     appBar.setBackgroundColor(ground)
-
-    val margin = pageMargin(this)
-    toolbar.minimumHeight = dpToDimensionPixelSize(64)
-    toolbar.updateLayoutParams { height = ViewGroup.LayoutParams.WRAP_CONTENT }
-    toolbar.contentInsetStartWithNavigation = dpToDimensionPixelSize(60)
-    toolbar.roundButtons()
-    toolbar.keepHeadline(margin, titleSp, oneLine)
 
     // Every page has its content right after its title bar.
     val content = page.getChildAt(page.indexOfChild(appBar) + 1)

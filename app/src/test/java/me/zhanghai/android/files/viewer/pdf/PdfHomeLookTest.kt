@@ -145,6 +145,12 @@ class PdfHomeLookTest : NewDesignScreens() {
             val settings = launch<me.zhanghai.android.files.settings.SettingsActivity>(shadowOf(activity).nextStartedActivity)
             settle(settings)
             saveScreenshot(settings, "aussehen-$mode")
+            val grid = settings.findViewById<ViewGroup>(R.id.swatches)
+            val rows = grid.children.groupBy { it.top }.values
+            assertEquals(13, grid.childCount)
+            val columns = rows.first().map { it.left }
+            for (row in rows) assertEquals(columns.take(row.size), row.map { it.left })
+            assertTrue(settings.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home)?.isVisible != true)
             closeAll()
         }
     }

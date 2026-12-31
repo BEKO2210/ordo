@@ -76,12 +76,15 @@ import me.zhanghai.android.files.viewer.audio.MusicSelection
 import me.zhanghai.android.files.viewer.audio.isMarkedLongFormBlocking
 import me.zhanghai.android.files.viewer.audio.queryMusicBlocking
 import me.zhanghai.android.files.viewer.video.sound.VideoSpatial
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 import java8.nio.file.NoSuchFileException
 
 @UnstableApi
 class AudioPlaybackService : MediaSessionService() {
     private lateinit var player: ExoPlayer
     private lateinit var mediaSession: MediaSession
+    private var mediaNotificationProvider: DefaultMediaNotificationProvider? = null
     private lateinit var stateStore: PlaybackStateStore
     // Opened on first use, which is on the I/O executor.
     private val playHistory: PlayHistoryStore by lazy { PlayHistoryStore(applicationContext) }
@@ -553,9 +556,17 @@ class AudioPlaybackService : MediaSessionService() {
             }
         }
         // Media3's own takes the tag alone, so a song without one had no name in the notification.
-        setMediaNotificationProvider(object : DefaultMediaNotificationProvider(this) {
+        val notificationProvider = object : DefaultMediaNotificationProvider(this) {
             override fun getNotificationContentTitle(metadata: MediaMetadata): CharSequence? = metadata.shownTitle
-        })
+        }.apply {
+            setSmallIcon(
+                LauncherIcons.monochromeIconRes(
+                    BuiltInApp.MUSIC.aliasPrefix!!, LauncherIcons.chosenStyle(this@AudioPlaybackService)
+                )!!
+            )
+        }
+        mediaNotificationProvider = notificationProvider
+        setMediaNotificationProvider(notificationProvider)
         mediaSession = MediaSession.Builder(this, sessionPlayer)
             .setCallback(SessionCallback())
             .setSessionActivity(
@@ -570,6 +581,16 @@ class AudioPlaybackService : MediaSessionService() {
         CastManager.attach(this, mediaSession)
         CastManager.addListener(castPhaseListener)
         running = this
+    }
+
+    private fun refreshMediaNotificationIcon() {
+        val provider = mediaNotificationProvider ?: return
+        provider.setSmallIcon(
+            LauncherIcons.monochromeIconRes(
+                BuiltInApp.MUSIC.aliasPrefix!!, LauncherIcons.chosenStyle(this)
+            )!!
+        )
+        setMediaNotificationProvider(provider)
     }
 
     // "End of track" while casting: the TV's songs move on in the cast player, which playerListener never hears.
@@ -1430,6 +1451,10 @@ class AudioPlaybackService : MediaSessionService() {
         @SuppressLint("StaticFieldLeak")
         @Volatile
         private var running: AudioPlaybackService? = null
+
+        fun refreshMediaNotificationIcon() {
+            running?.refreshMediaNotificationIcon()
+        }
 
         // A new queue can replace a renamed song with a new one at exactly the same URI.
         // Only the original MediaItem (also held by Cast and Undo) follows that rename.

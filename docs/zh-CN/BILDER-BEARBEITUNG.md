@@ -35,7 +35,7 @@
 
 查看器与编辑器中的 **复制设置** 把配方放入应用内剪贴板。它跨进程重启保留，不用 Android 系统剪贴板。**粘贴设置** 为文件列表与图库中的一张或所选图片套用配方；图库长按进入多选。裁剪与旋转仅按需带上，修复笔从不；多选时还可额外导出编辑副本，使用与编辑器相同的导出对话框。文件任务在通知中显示进度与取消，逐张处理，跳过不支持的文件并逐张报错。
 
-**Ordo Images** 独立应用：设置 › **内置应用** 可为图库开启主屏幕图标（`launcher.ImagesAlias` 与七种颜色别名，目标 `gallery.ImagesLauncherActivity`，任务 `me.zhanghai.android.files.images`，图标为 Material Symbols `image` 加 Ordo 背景）。机制与音乐、视频相同（`launcher/BuiltInApp.kt`、`utils/launcher-icon-colors.py`），不会自动开启。
+**Ordo Images** 独立应用：设置 › **内置应用** 可为图库开启主屏幕图标（`launcher.ImagesAlias` 与七种颜色别名，目标 `gallery.ImagesLauncherActivity`，任务 `me.zhanghai.android.files.images`）。Pulse 为默认样式；Inlay 和 Fold 是可选的蓝色替代样式。现有别名名称保持不变，图标不会自动开启。
 
 ## 配方与存储
 

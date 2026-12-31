@@ -19,7 +19,10 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.IconAliases
 import me.zhanghai.android.files.launcher.IconColor
+import me.zhanghai.android.files.launcher.IconStyle
 import me.zhanghai.android.files.launcher.LauncherIcons
+import me.zhanghai.android.files.player.AudioPlaybackService
+import me.zhanghai.android.files.viewer.video.background.VideoPlaybackService
 
 /**
  * A picture of the icons, one switch per built-in app that is ready, the icon colour of Ordo and of every app that
@@ -40,6 +43,7 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         BuiltInApp.available.forEach { app ->
             switchFor(app)?.setOnPreferenceChangeListener { _, newValue -> onSwitched(app, newValue as Boolean) }
         }
+        preferenceScreen.findPreference<IconStylePreference>(KEY_STYLE)?.setOnChoose(::onStyleChosen)
         // The chosen apps by name, in menu order, so the row says what the side menu shows.
         preferenceScreen.findPreference<MultiSelectListPreference>(getString(R.string.pref_key_navigation_apps))
             ?.summaryProvider = Preference.SummaryProvider<MultiSelectListPreference> { pref ->
@@ -51,6 +55,7 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         val category = PreferenceCategory(context).apply {
             key = KEY_COLORS
             setTitle(R.string.launcher_colors_title)
+            setSummary(R.string.launcher_icon_style_summary)
             if (Settings.isNewDesign) layoutResource = R.layout.page_preference_category
         }
         preferenceScreen.addPreference(category)
@@ -87,15 +92,19 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         BuiltInApp.available.forEach { app ->
             switchFor(app)?.isChecked = LauncherIcons.isEnabled(context, app)
         }
+        preferenceScreen.findPreference<IconStylePreference>(KEY_STYLE)?.show(LauncherIcons.chosenStyle(context))
         refreshColors()
     }
 
     private fun refreshColors() {
         val context = requireContext()
         colorRows.forEach {
+            val iconOn = it.prefix == IconAliases.HOME ||
+                BuiltInApp.available.any { app -> app.aliasPrefix == it.prefix && LauncherIcons.isEnabled(context, app) }
             it.show(
-                LauncherIcons.chosenColor(context, it.prefix), LauncherIcons.color(context, it.prefix) != null,
-                LauncherIcons.isPending(it.prefix)
+                LauncherIcons.chosenColor(context, it.prefix), iconOn,
+                LauncherIcons.isPending(it.prefix),
+                if (it.prefix == IconAliases.HOME) IconStyle.PULSE else LauncherIcons.chosenStyle(context)
             )
         }
         refreshIcons()
@@ -109,13 +118,33 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
                 val color = LauncherIcons.chosenColor(context, it.prefix)
                 val enabled = it.prefix == IconAliases.HOME ||
                     BuiltInApp.available.any { app -> app.aliasPrefix == it.prefix && LauncherIcons.isEnabled(context, app) }
-                LauncherIconsHeaderPreference.Icon(it.prefix, it.title.toString(), color, enabled)
+                val style = if (it.prefix == IconAliases.HOME) IconStyle.PULSE else LauncherIcons.chosenStyle(context)
+                LauncherIconsHeaderPreference.Icon(it.prefix, it.title.toString(), color, enabled, style)
             }
         )
         BuiltInApp.available.forEach { app ->
             val prefix = app.aliasPrefix!!
-            switchFor(app)?.icon = LauncherIcons.icon(context, prefix, LauncherIcons.chosenColor(context, prefix))
+            switchFor(app)?.icon = LauncherIcons.icon(
+                context, prefix, LauncherIcons.chosenColor(context, prefix), LauncherIcons.chosenStyle(context)
+            )
         }
+    }
+
+    private fun onStyleChosen(style: IconStyle): Boolean {
+        if (!LauncherIcons.setStyle(requireContext(), style)) {
+            Snackbar.make(requireView(), R.string.launcher_icon_failed, Snackbar.LENGTH_LONG).show()
+            return false
+        }
+        Snackbar.make(
+            requireView(),
+            getString(R.string.launcher_icon_style_changed_message, getString(style.labelRes)),
+            MESSAGE_DURATION_MS
+        ).setTextMaxLines(3).show()
+        preferenceScreen.findPreference<IconStylePreference>(KEY_STYLE)?.show(style)
+        refreshColors()
+        AudioPlaybackService.refreshMediaNotificationIcon()
+        VideoPlaybackService.refreshMediaNotificationIcon()
+        return true
     }
 
     private fun onSwitched(app: BuiltInApp, enabled: Boolean): Boolean {
@@ -139,7 +168,10 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
 
     private fun onColorChosen(prefix: String, label: String, color: IconColor): Boolean {
         val context = requireContext()
-        val iconOn = LauncherIcons.color(context, prefix) != null
+        val iconOn = prefix == IconAliases.HOME || BuiltInApp.available.any {
+            it.aliasPrefix == prefix && LauncherIcons.isEnabled(context, it)
+        }
+        val appliedNow = iconOn && LauncherIcons.style(context, prefix) == IconStyle.PULSE
         if (!LauncherIcons.setColor(context, prefix, color)) {
             Snackbar.make(requireView(), R.string.launcher_icon_failed, Snackbar.LENGTH_LONG).show()
             return false
@@ -149,7 +181,7 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
             Snackbar.make(
                 requireView(),
                 getString(
-                    if (iconOn) R.string.launcher_color_changed_message else R.string.launcher_color_saved_message,
+                    if (appliedNow) R.string.launcher_color_changed_message else R.string.launcher_color_saved_message,
                     label,
                     getString(color.labelRes)
                 ),
@@ -167,6 +199,7 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
     companion object {
         const val KEY_PREFIX = "launcher_"
         private const val KEY_HEADER = "launcher_icons_info"
+        private const val KEY_STYLE = "launcher_icon_style"
         private const val KEY_COLORS = "launcher_colors"
         private const val KEY_SOON = "launcher_soon"
         private const val KEY_COLOR_PREFIX = "launcher_color_"

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="text_tool_continue">続きを書く</string>
+    <string name="text_tool_new">新規</string>
+    <string name="text_tool_note">メモ</string>
+    <string name="text_tool_write">編集</string>
+    <string name="text_tool_paper">用紙</string>
+    <string name="text_tool_cream">クリーム</string>
+    <string name="text_tool_spacing">行間</string>
+    <string name="text_tool_tight">狭い</string>
+    <string name="text_tool_normal">標準</string>
+    <string name="text_tool_wide">広い</string>
+    <string name="text_tool_start">Text ホーム</string>
+</resources>

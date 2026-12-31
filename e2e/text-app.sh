@@ -72,6 +72,13 @@ check "so does the first filter" ui has "Alle|All"
 check "Code stays in sight" ui has Code
 check "Notes stays in sight" ui has "Notizen|Notes"
 check "no separate filter for logs" not_listed "Protokolle|Logs"
+ui tap pdf_more >/dev/null; sleep 1
+check "the library has appearance and sort" eval 'ui has "Aussehen|Appearance" && ui has "Sortieren|Sort"'
+check_or_abort "switch to list" ui tap "Liste|List"
+sleep 1
+ui tap pdf_more >/dev/null; sleep 1
+check_or_abort "switch to grid" ui tap "Raster|Grid"
+sleep 1
 kind Code
 check "Code includes logs" ui has e2e-geraet.log
 check "and programs" ui has e2e-programm.kt
@@ -91,15 +98,21 @@ ime_off
 for _ in 1 2 3; do ui has search_src_text || break; back; sleep 1; done
 check_or_abort "the list is back after the search" eventually 8 ui has e2e-programm.kt
 
-open_row() { ui tap "$1" nameText >/dev/null; check_or_abort "$1 opens" eventually 8 on $EDITOR; ui wait textEdit 15 >/dev/null; guard; }
+open_row() {
+    scroll_to "$1" 4 && ui tap "$1" nameText >/dev/null
+    check_or_abort "$1 opens" eventually 8 on $EDITOR
+    ui wait textEdit 15 >/dev/null
+    guard
+}
 open_row e2e-notiz.md
 ui tap textEdit >/dev/null; sleep 1.5; type_text "$WORD"; sleep 1
 unsaved() { ui has "Nicht gespeichert|Not saved|*e2e-notiz.md"; }
 check "typed text is unsaved" unsaved
 ime_off
-ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
+ui tap "pdf_more|pdfMoreButton" >/dev/null; sleep 0.7
+if ! ui has "Ordo öffnen|Open Ordo"; then swipe_up; fi
 check "the editor offers Open Ordo too" ui has "Ordo öffnen|Open Ordo"
-check_or_abort "the editor has Home" ui tap "Startseite|Home"
+check_or_abort "the editor has Home" ui tap "Text-Start|Text home"
 check "Home leads to Ordo Text while the document stays open" eventually 6 on_home
 check "it says that the text is not saved" eventually 8 ui has "Nicht gespeichert|Not saved"
 open_row e2e-programm.kt
@@ -118,20 +131,24 @@ check "the file itself has not changed" on_disk "$WORD" e2e-notiz.md 0
 ui tap action_save >/dev/null
 check "saved, it is in the file" eventually 8 on_disk "$WORD" e2e-notiz.md 1
 back; sleep 1.5
-check "the text is listed as last edited" eventually 8 ui has "Zuletzt bearbeitet|Last edited"
+check "the text is listed as last edited" eventually 8 ui has "Weiterschreiben|Continue writing"
 # Texts that this phone keeps from elsewhere may stand under "Not saved": only this one must not.
 kept_as_unsaved() {
-    ui texts | cut -d'|' -f1 | awk '/^(Nicht gespeichert|Not saved)$/ { on = 1; next } /^(Zuletzt bearbeitet|Last edited)$/ { on = 0 } on' |
+    ui texts | cut -d'|' -f1 | awk '/^(Nicht gespeichert|Not saved)$/ { on = 1; next } /^(Zuletzt bearbeitet|Last edited|Alle Texte|All texts)/ { on = 0 } on' |
         grep -Fxq "$1"
 }
 check "and not as unsaved" eval '! kept_as_unsaved e2e-notiz.md'
 
-ui tap "Neuer Text|New text" >/dev/null; sleep 1.5; guard
+ui tap newButton >/dev/null; sleep 1; guard
+check "new offers a list and code" eval 'ui has "Liste|List" && ui has Code'
+check_or_abort "start a note" ui tap "Notiz|Note"
+sleep 1.5; guard
 check_or_abort "a new text asks for folder and name" ui wait action_create 8
 # There back goes up folder by folder first (Tab S9 Ultra, 30.12.2026).
 for _ in 1 2 3 4 5 6; do back; sleep 1; on_home && break; done
 check "leaving that leads back" eventually 6 on_home
-ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7
+ui tap "pdf_more|pdfMoreButton" >/dev/null; sleep 0.7
+if ! ui has "Ordo öffnen|Open Ordo"; then swipe_up; fi
 check "the first page has no ambiguous Home item" not_listed "Startseite|Home"
 check_or_abort "the menu leads to Ordo" ui tap "Ordo öffnen|Open Ordo"
 check "and Ordo opens" eventually 8 on home.HomeActivity

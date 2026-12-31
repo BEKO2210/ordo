@@ -5,10 +5,13 @@
 
 package me.zhanghai.android.files.home
 
+import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 import java.util.Locale
 
 enum class HomeCategory(
@@ -110,6 +113,17 @@ object HomeTiles {
     val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS, TEXT, PDF)
 
     fun sign(key: String): HomeTileSign = SIGNS.first { it.key == key }
+
+    fun iconRes(context: Context, key: String): Int {
+        val app = when (key) {
+            TEXT -> BuiltInApp.TEXT
+            PDF -> BuiltInApp.PDF
+            else -> return sign(key).iconRes
+        }
+        val prefix = app.aliasPrefix!!
+        return LauncherIcons.iconRes(prefix, LauncherIcons.chosenColor(context, prefix), LauncherIcons.chosenStyle(context))
+            ?: sign(key).iconRes
+    }
 
     fun isShown(key: String, hidden: Set<String>, extra: Set<String>): Boolean =
         if (key in EXTRA_KEYS) key in extra else key !in hidden

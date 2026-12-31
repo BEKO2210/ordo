@@ -792,7 +792,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             if (!HomeTiles.isShown(key, hidden, extra)) return null
             val sign = HomeTiles.sign(key)
             return HomeTile(
-                sign.iconRes, shortTitleRes ?: sign.titleRes, sign.colorRes, summary,
+                HomeTiles.iconRes(context, key), shortTitleRes ?: sign.titleRes, sign.colorRes, summary,
                 getString(sign.titleRes).takeIf { shortTitleRes != null }, onClick
             )
         }

@@ -120,6 +120,10 @@ class SettingsFragment : Fragment(), HomeNavigationGuard {
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.settings, menu)
+        // Both document sheets already have a labelled route to Ordo.
+        if (section == SettingsActivity.SECTION_PDF || section == SettingsActivity.SECTION_TEXT) {
+            menu.findItem(R.id.action_home)?.isVisible = false
+        }
         val item = menu.findItem(R.id.action_search)
         searchItem = item
         val searchView = item.actionView as FixQueryChangeSearchView
