@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Скриване</string>
     <string name="home_customize_title">Персонализиране на началния екран</string>
     <string name="home_customize_hint">Превключвателите показват или скриват разделите, а стрелките променят реда им. Промените влизат в сила веднага.</string>
+    <string name="home_quick_access_apps">Добавяне на приложения към бързия достъп</string>
     <string name="home_customize_tiles_button">Избор на плочки за категории</string>
     <string name="home_customize_reset_done">Началният екран е възстановен</string>
     <string name="home_customize_tiles">Плочки за категории</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">За този файл има още незапазен текст. Ще го намерите в „Незапазено“ в Ordo Text.</string>
     <string name="text_editor_draft_failed">Незапазеният Ви текст не можа да бъде съхранен безопасно. Запазете файла, преди да излезете.</string>
     <string name="text_editor_draft_older">Последните Ви промени не можаха да бъдат съхранени. Това е по-стара версия на незапазения Ви текст.</string>
+    <string name="text_large_read_only">Само за четене: файлът е по-голям от 1 МБ.</string>
+    <string name="text_large_limit">Ordo Text отваря файлове до 16 МБ.</string>
     <string name="text_editor_size_limit">Ordo Text запазва текстове до 1 MB, а този наближава или надхвърля ограничението. Нищо не е загубено. Съкратете текста или преместете част от него в друг файл.</string>
     <string name="text_editor_draft_not_its">Отнася се за друг файл</string>
     <string name="text_editor_drafts_left">Още текстове, за които предстои избор: %1$d</string>

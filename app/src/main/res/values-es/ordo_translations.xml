@@ -1130,6 +1130,7 @@
     <string name="home_recent_view_hidden">No</string>
     <string name="home_customize_title">Personalizar pantalla de inicio</string>
     <string name="home_customize_hint">Los interruptores muestran u ocultan una sección y las flechas cambian el orden. Los cambios se aplican al instante.</string>
+    <string name="home_quick_access_apps">Añadir aplicaciones al acceso rápido</string>
     <string name="home_customize_tiles_button">Elegir mosaicos de categorías</string>
     <string name="home_customize_reset_done">Pantalla de inicio restablecida</string>
     <string name="home_customize_tiles">Mosaicos de categorías</string>

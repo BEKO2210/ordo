@@ -1081,6 +1081,7 @@
     <string name="home_recent_view_hidden">关闭</string>
     <string name="home_customize_title">自定义主页</string>
     <string name="home_customize_hint">开关用于显示或隐藏各部分，箭头用于调整顺序。更改立即生效。</string>
+    <string name="home_quick_access_apps">将应用添加到快速访问</string>
     <string name="home_customize_tiles_button">选择分类中的项目</string>
     <string name="home_customize_reset_done">主页已重置</string>
     <string name="home_customize_tiles">分类中的项目</string>

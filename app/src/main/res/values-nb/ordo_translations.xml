@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Skjul</string>
     <string name="home_customize_title">Tilpass startskjermen</string>
     <string name="home_customize_hint">Bryterne viser eller skjuler seksjonene, og pilene endrer rekkefølgen. Endringene trer i kraft med én gang.</string>
+    <string name="home_quick_access_apps">Legg til apper i hurtigtilgang</string>
     <string name="home_customize_tiles_button">Velg kategorifliser</string>
     <string name="home_customize_reset_done">Startskjermen er tilbakestilt</string>
     <string name="home_customize_tiles">Kategorifliser</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Det finnes mer ulagret tekst til denne filen. Du finner den i Ordo Text under «Ikke lagret».</string>
     <string name="text_editor_draft_failed">Den ulagrede teksten din kunne ikke sikres. Lagre filen før du går ut.</string>
     <string name="text_editor_draft_older">Det siste du skrev, kunne ikke bevares. Dette er en eldre versjon av den ulagrede teksten din.</string>
+    <string name="text_large_read_only">Skrivebeskyttet: Filen er større enn 1 MB.</string>
+    <string name="text_large_limit">Ordo Text kan åpne filer på opptil 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text lagrer tekster på opptil 1 MB. Denne teksten nærmer seg eller overskrider grensen. Ingenting er gått tapt. Forkort teksten eller flytt en del av den til en annen fil.</string>
     <string name="text_editor_draft_not_its">Hører til et annet sted</string>
     <string name="text_editor_drafts_left">Andre tekster du må ta stilling til: %1$d</string>

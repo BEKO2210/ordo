@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">Для этого файла есть ещё несохранённый текст. Он находится в Ordo Text в разделе «Не сохранено».</string>
     <string name="text_editor_draft_failed">Ordo не удалось сохранить черновик. Перед выходом сохраните файл.</string>
     <string name="text_editor_draft_older">Последние изменения не удалось сохранить: перед вами предыдущая версия несохранённого текста.</string>
+    <string name="text_large_read_only">Только чтение: файл больше 1 МБ.</string>
+    <string name="text_large_limit">Ordo Text открывает файлы размером до 16 МБ.</string>
     <string name="text_editor_size_limit">Ordo Text сохраняет тексты размером до 1 МБ. Размер этого текста приближается к пределу или уже превышает его. Ничего не потеряно: сократите текст или перенесите его часть в другой файл.</string>
     <string name="text_editor_draft_not_its">Не относится к файлу</string>
     <string name="text_editor_drafts_left">Других текстов для проверки: %1$d</string>

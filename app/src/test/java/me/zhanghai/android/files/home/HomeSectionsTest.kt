@@ -41,6 +41,7 @@ internal fun resetHomeSettings() {
     Settings.HOME_HIDDEN_SECTIONS.putValue(emptySet())
     Settings.HOME_HIDDEN_TILES.putValue(emptySet())
     Settings.HOME_EXTRA_TILES.putValue(emptySet())
+    Settings.HOME_QUICK_ACCESS_ORDER.putValue("")
     Settings.HOME_RECENT_VIEW.putValue("row")
     Settings.HOME_SHOW_QUICK_ACCESS.putValue(true)
 }

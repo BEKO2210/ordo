@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">أخفِ</string>
     <string name="home_customize_title">خصّص الشاشة الرئيسية</string>
     <string name="home_customize_hint">استخدم المفاتيح لإظهار الأقسام أو إخفائها، والأسهم لتغيير ترتيبها. تُطبّق التغييرات فورًا.</string>
+    <string name="home_quick_access_apps">إضافة تطبيقات إلى الوصول السريع</string>
     <string name="home_customize_tiles_button">اختر مربّعات الفئات</string>
     <string name="home_customize_reset_done">تمت إعادة ضبط الشاشة الرئيسية</string>
     <string name="home_customize_tiles">مربّعات الفئات</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">هناك المزيد من النصوص غير المحفوظة لهذا الملف. تجدها في Ordo Text ضمن «غير محفوظ».</string>
     <string name="text_editor_draft_failed">تعذّر الاحتفاظ بنصك غير المحفوظ بأمان. احفظ الملف قبل المغادرة.</string>
     <string name="text_editor_draft_older">تعذّر الاحتفاظ بآخر ما كتبته. هذه نسخة أقدم من نصك غير المحفوظ.</string>
+    <string name="text_large_read_only">للقراءة فقط: حجم الملف أكبر من 1 م.ب.</string>
+    <string name="text_large_limit">يفتح Ordo Text ملفات بحجم يصل إلى 16 م.ب.</string>
     <string name="text_editor_size_limit">يحفظ Ordo Text نصوصًا بحجم يصل إلى 1 MB، وهذا النص يقترب من الحد أو يتجاوزه. لم يُفقد شيء. اختصر النص أو انقل جزءًا منه إلى ملف آخر.</string>
     <string name="text_editor_draft_not_its">يخص ملفًا آخر</string>
     <string name="text_editor_drafts_left">نصوص أخرى تنتظر قرارك: %1$d</string>

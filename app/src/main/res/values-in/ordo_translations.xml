@@ -1130,6 +1130,7 @@
     <string name="home_recent_view_hidden">Nonaktif</string>
     <string name="home_customize_title">Sesuaikan layar beranda</string>
     <string name="home_customize_hint">Sakelar menampilkan atau menyembunyikan bagian, sedangkan panah mengubah urutannya. Perubahan langsung berlaku.</string>
+    <string name="home_quick_access_apps">Tambahkan aplikasi ke akses cepat</string>
     <string name="home_customize_tiles_button">Pilih ubin kategori</string>
     <string name="home_customize_reset_done">Layar beranda diatur ulang</string>
     <string name="home_customize_tiles">Ubin kategori</string>

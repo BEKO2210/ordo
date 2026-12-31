@@ -1694,6 +1694,7 @@
     <string name="home_recent_view_hidden">বন্ধ</string>
     <string name="home_customize_title">হোম স্ক্রীন কাস্টমাইজ করুন</string>
     <string name="home_customize_hint">সুইচ দিয়ে কোনো সেকশন দেখান বা লুকান, আর তীরচিহ্ন দিয়ে ক্রম পরিবর্তন করুন। পরিবর্তনগুলো সাথে সাথেই কার্যকর হয়।</string>
+    <string name="home_quick_access_apps">দ্রুত অ্যাক্সেসে অ্যাপ যোগ করুন</string>
     <string name="home_customize_tiles_button">ক্যাটাগরি টাইল বেছে নিন</string>
     <string name="home_customize_reset_done">হোম স্ক্রীন রিসেট করা হয়েছে</string>
     <string name="home_customize_tiles">ক্যাটাগরি টাইল</string>

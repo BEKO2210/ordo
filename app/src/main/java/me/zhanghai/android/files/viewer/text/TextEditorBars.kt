@@ -30,9 +30,22 @@ import org.json.JSONObject
 
 /** Find and replace above the text. The page does the searching; here is what is asked and what came of it. */
 internal class TextEditorFindBar(
-    private val binding: TextEditorFindBarBinding, readOnly: Boolean, wide: Boolean, private val page: () -> TextEditorPage?,
+    private val binding: TextEditorFindBarBinding, private val readOnly: Boolean, wide: Boolean, private val page: () -> TextEditorPage?,
     private val onClose: () -> Unit
 ) {
+    var reader: LargeTextReader? = null
+        set(value) {
+            field = value
+            binding.findReplaceButton.isVisible = !readOnly && value == null
+            binding.findExpressionButton.isVisible = value == null
+            binding.findWordButton.isVisible = value == null
+            if (value != null) binding.replaceRow.isVisible = false
+        }
+
+    private fun step(forward: Boolean) {
+        reader?.step(forward) ?: page()?.act(if (forward) "next" else "previous")
+    }
+
     var isOpen = false
         private set
 
@@ -55,12 +68,12 @@ internal class TextEditorFindBar(
             }
             findEdit.setOnEditorActionListener { _, _, event ->
                 // A keyboard sends its key down and up, the one on the screen neither.
-                if (event == null || event.action == KeyEvent.ACTION_DOWN) page()?.act("next")
+                if (event == null || event.action == KeyEvent.ACTION_DOWN) step(true)
                 if (event == null) findEdit.hideSoftInput()
                 true
             }
-            findNextButton.setOnClickListener { page()?.act("next") }
-            findPreviousButton.setOnClickListener { page()?.act("previous") }
+            findNextButton.setOnClickListener { step(true) }
+            findPreviousButton.setOnClickListener { step(false) }
             findCloseButton.setOnClickListener { close() }
             findReplaceButton.setOnClickListener {
                 replaceRow.isVisible = !replaceRow.isVisible
@@ -100,12 +113,17 @@ internal class TextEditorFindBar(
     fun close() {
         isOpen = false
         binding.root.isVisible = false
+        reader?.find("", false)
         page()?.find(null, jump = false)
         page()?.act("focus")
         onClose()
     }
 
     private fun search(jump: Boolean) {
+        reader?.let {
+            it.find(binding.findEdit.text.toString(), binding.findCaseButton.isChecked)
+            return
+        }
         val query = JSONObject().put("search", binding.findEdit.text.toString()).put("replace", binding.replaceEdit.text.toString())
             .put("caseSensitive", binding.findCaseButton.isChecked).put("wholeWord", binding.findWordButton.isChecked)
             .put("regexp", binding.findExpressionButton.isChecked)

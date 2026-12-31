@@ -1131,6 +1131,7 @@
     <string name="home_recent_view_hidden">Выкл.</string>
     <string name="home_customize_title">Настроить главный экран</string>
     <string name="home_customize_hint">Переключатели показывают или скрывают разделы, а стрелки меняют их порядок. Изменения применяются сразу.</string>
+    <string name="home_quick_access_apps">Добавить приложения в быстрый доступ</string>
     <string name="home_customize_tiles_button">Выбрать плитки категорий</string>
     <string name="home_customize_reset_done">Главный экран сброшен</string>
     <string name="home_customize_tiles">Плитки категорий</string>

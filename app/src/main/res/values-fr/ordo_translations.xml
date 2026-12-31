@@ -1130,6 +1130,7 @@
     <string name="home_recent_view_hidden">Masqué</string>
     <string name="home_customize_title">Personnaliser l’écran d’accueil</string>
     <string name="home_customize_hint">Les interrupteurs affichent ou masquent une section, les flèches changent l’ordre. Les modifications s’appliquent immédiatement.</string>
+    <string name="home_quick_access_apps">Ajouter des applis à l’accès rapide</string>
     <string name="home_customize_tiles_button">Choisir les tuiles de catégories</string>
     <string name="home_customize_reset_done">Écran d’accueil réinitialisé</string>
     <string name="home_customize_tiles">Tuiles de catégories</string>

@@ -70,7 +70,8 @@ every file outside the vault, without a time limit, until it is saved or thrown 
 is unsaved text that is or could be its own, Ordo asks first and leads to the text. Renaming, moving, the trash and restoring in Ordo take both along, open windows too. Deleting for good deletes the entry; the unsaved text stays under “Not saved”. What the file list does not show, Ordo Text does not show either
 (`TextLibrary.isShown`).
 
-**Size:** Ordo Text opens and saves texts of up to 1 MB and warns before that. A larger one is not cut off but stays under “Not saved”.
+**Size:** You can edit and save files up to 1 MB. Ordo warns you as you approach the limit. A draft that grows beyond it stays intact under “Not saved”.
+Larger files up to 16 MB open for reading. Scroll through the text, select and copy text in the visible section or use **Find** to move between matches throughout the file. With history enabled, Ordo remembers your position in visible local files.
 
 **Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo
 Text. “Text home” in the editor leads there too. “Open Ordo” takes you to Ordo from both the editor and the first page of Ordo Text.

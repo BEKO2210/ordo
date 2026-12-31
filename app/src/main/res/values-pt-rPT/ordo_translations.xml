@@ -1261,6 +1261,7 @@
     <string name="home_recent_view_hidden">Ocultar</string>
     <string name="home_customize_title">Personalizar ecrã principal</string>
     <string name="home_customize_hint">Os interruptores mostram ou ocultam secções e as setas alteram a ordem. As alterações são imediatas.</string>
+    <string name="home_quick_access_apps">Adicionar aplicações ao acesso rápido</string>
     <string name="home_customize_tiles_button">Escolher mosaicos de categorias</string>
     <string name="home_customize_reset_done">Ecrã principal reposto</string>
     <string name="home_customize_tiles">Mosaicos de categorias</string>
@@ -1561,6 +1562,8 @@
     <string name="text_editor_draft_more">Há mais texto não guardado para este ficheiro. Está disponível no Ordo Text, em «Por guardar».</string>
     <string name="text_editor_draft_failed">Não foi possível conservar o texto não guardado em segurança. Guarde o ficheiro antes de sair.</string>
     <string name="text_editor_draft_older">Não foi possível conservar o que escreveu por último. Esta é uma versão anterior do texto não guardado.</string>
+    <string name="text_large_read_only">Só de leitura: o ficheiro tem mais de 1 MB.</string>
+    <string name="text_large_limit">O Ordo Text abre ficheiros até 16 MB.</string>
     <string name="text_editor_size_limit">O Ordo Text guarda textos até 1 MB. Este texto está perto desse limite ou já o ultrapassou. Nada se perdeu. Encurte-o ou mova parte dele para outro ficheiro.</string>
     <string name="text_editor_draft_not_its">Pertence a outro ficheiro</string>
     <string name="text_editor_drafts_left">Outros textos por confirmar: %1$d</string>

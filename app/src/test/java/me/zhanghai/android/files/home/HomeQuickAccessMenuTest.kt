@@ -18,6 +18,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.navigation.BookmarkDirectory
@@ -161,6 +163,33 @@ class HomeQuickAccessMenuTest {
     }
 
     private fun viewModel(fragment: HomeFragment) = ViewModelProvider(fragment)[HomeViewModel::class.java]
+
+    @Test
+    fun addFromQuickAccessOpensTheAppAndRemovalLeavesTheFoldersAlone() {
+        val fragment = launch("classic")
+        val music = application.getString(BuiltInApp.MUSIC.labelRes)
+        assertFalse(music in tileNames())
+        val header = controller.get().findViewById<View>(R.id.quickAccessTitle)
+        assertTrue("Quick access must offer app selection directly", header.performClick())
+        ShadowLooper.idleMainLooper()
+        val dialog = ShadowDialog.getLatestDialog()
+        val rows = dialog.findViewById<ViewGroup>(R.id.rows)
+        val titles = rows.children.map { it.findViewById<TextView>(R.id.title).text.toString() }.toList()
+        assertTrue(titles.containsAll(BuiltInApp.available.map { application.getString(it.labelRes) }))
+        val row = rows.getChildAt(titles.indexOf(music))
+        assertTrue(row.findViewById<View>(R.id.toggleRow).performClick())
+        dialog.dismiss()
+        tileNamed(music).performClick()
+        assertEquals(MusicLauncherActivity::class.java.name, shadowOf(application).nextStartedActivity.component!!.className)
+        longPress(music, "classic")
+        assertEquals(listOf(R.string.apps_open, R.string.home_quick_access_remove).map(application::getString), menuTitles("classic"))
+        clickMenu("classic", R.string.home_quick_access_remove)
+        idleMainUntil { music !in tileNames() }
+        assertTrue("Projects" in tileNames())
+        val model = viewModel(fragment)
+        model.undoQuickAccessRemoval(model.quickAccessRemoval.value!!.undo)
+        tileNamed(music)
+    }
 
     @Test
     fun longPressShowsTheRightActionsForBookmarkAndStandardFolderInBothDesigns() {

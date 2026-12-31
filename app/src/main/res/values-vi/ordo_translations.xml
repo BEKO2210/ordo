@@ -1343,6 +1343,7 @@
     <string name="home_recent_view_hidden">Ẩn</string>
     <string name="home_customize_title">Tuỳ chỉnh màn hình chính</string>
     <string name="home_customize_hint">Dùng công tắc để hiện hoặc ẩn từng mục, dùng mũi tên để đổi thứ tự. Thay đổi có hiệu lực ngay.</string>
+    <string name="home_quick_access_apps">Thêm ứng dụng vào truy cập nhanh</string>
     <string name="home_customize_tiles_button">Chọn ô danh mục</string>
     <string name="home_customize_reset_done">Đã đặt lại màn hình chính</string>
     <string name="home_customize_tiles">Ô danh mục</string>
@@ -1643,6 +1644,8 @@
     <string name="text_editor_draft_more">Tệp này còn văn bản chưa lưu. Bạn có thể tìm trong mục “Chưa lưu” của Ordo Text.</string>
     <string name="text_editor_draft_failed">Không thể giữ an toàn nội dung chưa lưu của bạn. Hãy lưu tệp trước khi thoát.</string>
     <string name="text_editor_draft_older">Không thể giữ lại nội dung bạn vừa nhập. Đây là phiên bản cũ hơn của văn bản chưa lưu.</string>
+    <string name="text_large_read_only">Chỉ đọc: Tệp lớn hơn 1 MB.</string>
+    <string name="text_large_limit">Ordo Text mở được tệp có kích thước tối đa 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text lưu văn bản tối đa 1 MB. Văn bản này đã gần đạt hoặc vượt giới hạn. Không có nội dung nào bị mất. Hãy rút ngắn hoặc chuyển một phần sang tệp khác.</string>
     <string name="text_editor_draft_not_its">Thuộc tệp khác</string>
     <string name="text_editor_drafts_left">Văn bản khác cần xác nhận: %1$d</string>

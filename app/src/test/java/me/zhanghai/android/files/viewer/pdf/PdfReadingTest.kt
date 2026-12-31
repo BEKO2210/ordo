@@ -22,6 +22,7 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.descendants
 import org.robolectric.shadows.ShadowDialog
 import androidx.fragment.app.DialogFragment
@@ -78,6 +79,7 @@ open class PdfReadingTest {
     private val document = FakePdf()
     private var vaultSession: Long? = null
     @Volatile private var brokenPage = -1
+    private var ink = Color.BLACK
     /** By page; null is one that cannot be read. */
     private var texts: (Int) -> String? = { "Seite ${it + 1}\nEin Haus am See\nund noch ein Haus" }
 
@@ -142,7 +144,7 @@ open class PdfReadingTest {
     private fun picture(page: Int): Bitmap {
         val chars = texts(page).orEmpty()
         val picture = Bitmap.createBitmap(1190, 1684, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f; color = ink }
         chars.forEachIndexed { i, c ->
             val (left, _, _, bottom) = fakeBox(chars, i)
             if (c != '\n') Canvas(picture).drawText("$c", left * 1190, bottom * 1684 - 16, paint)
@@ -1309,6 +1311,56 @@ open class PdfReadingTest {
         settleLayout(activity)
         val ordinary = firstMark()
         assertTrue(current != Color.WHITE && ordinary != Color.WHITE && ordinary != current)
+    }
+
+    @Test fun blueLettersStayLegibleInsideBothSearchMarks() {
+        val chars = "Bahnsteig    Linie\n\n    1        E18\n\n    2        E18"
+        texts = { if (it == 0) chars else "" }
+        ink = 0xff0055af.toInt()
+        val failures = mutableListOf<String>()
+        for (dark in listOf(false, true)) {
+            val theme = if (dark) "night" else "notnight"
+            RuntimeEnvironment.setQualifiers("de-w412dp-h915dp-port-$theme-xxhdpi")
+            Settings.PDF_DARK_PAGES.putValue(dark)
+            val activity = open()
+            activity.page()
+            activity.search("E18")
+            settleLayout(activity)
+            assertEquals("1/2", activity.count)
+            val page = activity.page()
+            val image = Bitmap.createBitmap(page.width, page.height, Bitmap.Config.ARGB_8888)
+            page.draw(Canvas(image))
+            val name = "C-" + Settings.DESIGN.valueCompat + "-$theme"
+            saveScreenshot(activity, name)
+            for (current in listOf(true, false)) {
+                val start = if (current) chars.indexOf("E18") else chars.lastIndexOf("E18")
+                val (center, y) = page.place(chars, start + 1)
+                val x = center.toInt()
+                val top = page.on(0f, fakeBox(chars, start)[1]).second.toInt()
+                val paper = image.getPixel(x, top - 12)
+                val fill = image.getPixel(x, top + 3)
+                assertTrue(fill != paper)
+                // Measure the solid stroke of each glyph against the fill, away from the frame.
+                val letters = (start..start + 2).map { i ->
+                    val (l, _, r, _) = fakeBox(chars, i)
+                    val left = page.on(l, 0f).first.toInt()
+                    val right = page.on(r, 0f).first.toInt()
+                    (left + 2 until right - 2).maxOf { col ->
+                        (y.toInt() - 6..y.toInt() + 6).maxOf { row ->
+                            ColorUtils.calculateContrast(image.getPixel(col, row), fill)
+                        }
+                    }
+                }
+                val edge = (top - 10 until top - 1).maxOf {
+                    ColorUtils.calculateContrast(image.getPixel(x, it), paper)
+                }
+                val result = "$name current=$current letters=$letters frame=$edge"
+                println(result)
+                if (letters.any { it < 4.5 } || (if (current) edge < 3.0 else edge != 1.0)) failures += result
+            }
+            controllers.removeAt(controllers.lastIndex).pause().stop().destroy()
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
     @Test fun theMarksLieOnTheWords() {

@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Nascondi</string>
     <string name="home_customize_title">Personalizza la schermata Home</string>
     <string name="home_customize_hint">Usa gli interruttori per mostrare o nascondere le sezioni e le frecce per riordinarle. Le modifiche sono immediate.</string>
+    <string name="home_quick_access_apps">Aggiungi app all’accesso rapido</string>
     <string name="home_customize_tiles_button">Scegli i riquadri delle categorie</string>
     <string name="home_customize_reset_done">Schermata Home ripristinata</string>
     <string name="home_customize_tiles">Riquadri delle categorie</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">C’è altro testo non salvato per questo file. Lo trovi in Ordo Text sotto “Non salvato”.</string>
     <string name="text_editor_draft_failed">Non è stato possibile conservare il testo non salvato. Salva il file prima di uscire.</string>
     <string name="text_editor_draft_older">Non è stato possibile conservare le ultime modifiche: questa è una versione precedente del testo non salvato.</string>
+    <string name="text_large_read_only">Sola lettura: il file supera 1 MB.</string>
+    <string name="text_large_limit">Ordo Text apre file fino a 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text salva testi fino a 1 MB. Questo testo è vicino al limite o lo supera. Non è andato perso nulla: accorcialo o spostane una parte in un altro file.</string>
     <string name="text_editor_draft_not_its">Appartiene a un altro file</string>
     <string name="text_editor_drafts_left">Altri testi su cui decidere: %1$d</string>

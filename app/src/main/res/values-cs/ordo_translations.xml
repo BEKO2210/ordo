@@ -1260,6 +1260,7 @@
     <string name="home_recent_view_hidden">Skrýt</string>
     <string name="home_customize_title">Přizpůsobit plochu</string>
     <string name="home_customize_hint">Přepínači zobrazíte nebo skryjete sekce, šipkami změníte pořadí. Změny se projeví ihned.</string>
+    <string name="home_quick_access_apps">Přidat aplikace do rychlého přístupu</string>
     <string name="home_customize_tiles_button">Vybrat dlaždice kategorií</string>
     <string name="home_customize_reset_done">Obnoveno výchozí nastavení plochy</string>
     <string name="home_customize_tiles">Dlaždice kategorií</string>
@@ -1560,6 +1561,8 @@
     <string name="text_editor_draft_more">K tomuto souboru existuje další neuložený text. Najdete ho v Ordo Text v části „Neuloženo“.</string>
     <string name="text_editor_draft_failed">Neuložený text se nepodařilo bezpečně uchovat. Než editor opustíte, uložte soubor.</string>
     <string name="text_editor_draft_older">Poslední změny se nepodařilo uchovat. Toto je starší verze neuloženého textu.</string>
+    <string name="text_large_read_only">Pouze čtení: soubor je větší než 1 MB.</string>
+    <string name="text_large_limit">Ordo Text otevře soubory do 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text ukládá texty do velikosti 1 MB. Tento text se blíží limitu nebo ho překračuje. Nic se neztratilo. Zkraťte text nebo přesuňte jeho část do jiného souboru.</string>
     <string name="text_editor_draft_not_its">Patří jinam</string>
     <string name="text_editor_drafts_left">Další texty, o kterých je třeba rozhodnout: %1$d</string>

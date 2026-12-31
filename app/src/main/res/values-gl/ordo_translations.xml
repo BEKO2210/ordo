@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Ocultar</string>
     <string name="home_customize_title">Personalizar a pantalla de inicio</string>
     <string name="home_customize_hint">Os interruptores mostran ou ocultan seccións e as frechas cambian a orde. Os cambios aplícanse de inmediato.</string>
+    <string name="home_quick_access_apps">Engadir aplicacións ao acceso rápido</string>
     <string name="home_customize_tiles_button">Escoller paneis de categorías</string>
     <string name="home_customize_reset_done">Pantalla de inicio restablecida</string>
     <string name="home_customize_tiles">Paneis de categorías</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Hai máis texto sen gardar deste ficheiro. Atoparalo en Ordo Text, en «Sen gardar».</string>
     <string name="text_editor_draft_failed">Non se puido conservar de forma segura o teu texto sen gardar. Garda o ficheiro antes de saír.</string>
     <string name="text_editor_draft_older">Non se puido conservar o último que escribiches. Esta é unha versión anterior do teu texto sen gardar.</string>
+    <string name="text_large_read_only">Só lectura: o ficheiro supera 1 MB.</string>
+    <string name="text_large_limit">Ordo Text abre ficheiros de ata 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text garda textos de ata 1 MB e este está preto dese límite ou supérao. Non se perdeu nada. Acúrtao ou move unha parte a outro ficheiro.</string>
     <string name="text_editor_draft_not_its">Pertence a outro ficheiro</string>
     <string name="text_editor_drafts_left">Outros textos pendentes de revisar: %1$d</string>

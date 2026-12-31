@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">Il existe un autre texte non enregistré pour ce fichier. Vous le trouverez dans Ordo Text sous « Non enregistré ».</string>
     <string name="text_editor_draft_failed">Votre texte non enregistré n’a pas pu être conservé. Enregistrez le fichier avant de le quitter.</string>
     <string name="text_editor_draft_older">Ce que vous avez écrit en dernier n’a pas pu être conservé : voici une version plus ancienne de votre texte non enregistré.</string>
+    <string name="text_large_read_only">Lecture seule : le fichier dépasse 1 Mo.</string>
+    <string name="text_large_limit">Ordo Text ouvre les fichiers jusqu’à 16 Mo.</string>
     <string name="text_editor_size_limit">Ordo Text enregistre des textes de 1 Mo maximum, et celui-ci atteint presque cette limite ou la dépasse. Rien n’est perdu : raccourcissez-le ou déplacez-en une partie dans un autre fichier.</string>
     <string name="text_editor_draft_not_its">Autre fichier</string>
     <string name="text_editor_drafts_left">Autres textes à vérifier : %1$d</string>

@@ -1356,6 +1356,7 @@
     <string name="home_recent_view_hidden">Gizle</string>
     <string name="home_customize_title">Ana ekranı özelleştir</string>
     <string name="home_customize_hint">Anahtarlarla bölümleri gösterin veya gizleyin, oklarla sıralamayı değiştirin. Değişiklikler hemen uygulanır.</string>
+    <string name="home_quick_access_apps">Hızlı erişime uygulama ekle</string>
     <string name="home_customize_tiles_button">Kategori karolarını seç</string>
     <string name="home_customize_reset_done">Ana ekran sıfırlandı</string>
     <string name="home_customize_tiles">Kategori karoları</string>
@@ -1656,6 +1657,8 @@
     <string name="text_editor_draft_more">Bu dosyaya ait başka kaydedilmemiş metinler de var. Bunları Ordo Text uygulamasında “Kaydedilmedi” bölümünde bulabilirsiniz.</string>
     <string name="text_editor_draft_failed">Kaydedilmemiş metniniz güvenli bir şekilde saklanamadı. Çıkmadan önce dosyayı kaydedin.</string>
     <string name="text_editor_draft_older">Son yazdıklarınız saklanamadı. Bu, kaydedilmemiş metninizin daha eski bir sürümü.</string>
+    <string name="text_large_read_only">Salt okunur: Dosya 1 MB’tan büyük.</string>
+    <string name="text_large_limit">Ordo Text en fazla 16 MB boyutundaki dosyaları açar.</string>
     <string name="text_editor_size_limit">Ordo Text en fazla 1 MB boyutundaki metinleri kaydeder. Bu metin sınıra yakın veya sınırı aşıyor. Hiçbir şey kaybolmadı. Metni kısaltın veya bir bölümünü başka bir dosyaya taşıyın.</string>
     <string name="text_editor_draft_not_its">Başka bir yere ait</string>
     <string name="text_editor_drafts_left">Seçim bekleyen diğer metinler: %1$d</string>

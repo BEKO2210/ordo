@@ -11,6 +11,7 @@ import me.zhanghai.android.files.navigation.findMessengerFolders
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.provider.common.readAttributes
 
+import me.zhanghai.android.files.launcher.BuiltInApp
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -270,12 +271,22 @@ class HomeRepository(private val context: Context) {
                 QuickAccessKind.Standard(it.relativePath), hideIfEmpty = true
             )
         }
+        return (standard + personalQuickAccess()).distinctBy { it.path ?: it.kind }
+    }
+
+    /** The drawer still follows the bookmark list. A new bookmark goes at the end on home. */
+    internal fun personalQuickAccess(includeAvailable: Boolean = false): List<QuickAccessItem> {
         val bookmarks = Settings.BOOKMARK_DIRECTORIES.valueCompat.map {
             QuickAccessItem(
                 it.name, it.path, R.drawable.directory_icon_white_24dp, QuickAccessKind.Bookmark(it)
             )
         }
-        return (standard + bookmarks).distinctBy { it.path }
+        val apps = BuiltInApp.available.map {
+            QuickAccessItem(context.getString(it.labelRes), null, it.iconRes, QuickAccessKind.App(it))
+        }
+        val choices = (apps + bookmarks).associateBy { it.key }
+        val ordered = quickAccessOrder.mapNotNull(choices::get)
+        return (ordered + (if (includeAvailable) apps else emptyList()) + bookmarks).distinctBy { it.key }
     }
 
     private data class MediaRow(
