@@ -100,8 +100,10 @@ if [ "$music" = 1 ]; then
     player_back() {
         local h left top right bottom
         read -r _ h < <(screen_size)
+        media_key PAUSE # see the queue below
         read -r left top right bottom < <(ui bounds "Zurück|Back" | sort -nk2) || return 1
         (( (top + bottom) / 2 < h / 4 )) || return 1
+        media_key PLAY
         on "$PLAYER" && a shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
     }
     check_or_abort "the button at the top is called Back" player_back
