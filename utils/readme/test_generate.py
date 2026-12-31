@@ -22,7 +22,8 @@ class RepoFixture(unittest.TestCase):
     def setUp(self):
         self.root = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
-        self.put('app/build.gradle', "        minSdk 24\n        targetSdk 36\n        versionName '1.2.3'\n")
+        self.put('app/build.gradle', "        minSdk 24\n        targetSdk 36\n        versionName '1.2.3'\n"
+                 "        versionCode project.findProperty('versionCodeOverride')?.toInteger() ?: 42\n")
         self.put('app/src/main/A.kt', '// SPDX-License-Identifier: GPL-3.0-or-later\n')
         self.put('app/src/test/ATest.kt', '    @Test\n    fun a() {}\n    @Test fun b() {}\n    // @Test off\n')
         self.put('e2e/run.sh', 'tests="smoke"\n[ "$write" = 1 ] && tests="$tests cast"\n')
@@ -56,7 +57,7 @@ class GenerateTest(RepoFixture):
         self.assertTrue(out.endswith('<!-- /AUTO:tests -->\n\nhand end\n'))
         self.assertIn('Unit tests: 2 tests in 1 test classes', out)
         self.assertNotIn('\nold\n', out)
-        self.assertIn('Current version 1.2.3 ·', out)
+        self.assertIn('Current version 1.2.3 · default `versionCode` 42', out)
         self.assertIn('Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16)', out)
         self.assertIn('> **New in 1.2.3**\n> - change en-US\n>\n> [All versions and what changed in each](', out)
         self.assertNotIn('Feedback', out)
@@ -128,7 +129,7 @@ class GenerateTest(RepoFixture):
             generate.generate(self.root)
 
     def test_unknown_api_level_fails(self):
-        self.put('app/build.gradle', "minSdk 99\ntargetSdk 36\nversionName '1'\n")
+        self.put('app/build.gradle', "minSdk 99\ntargetSdk 36\nversionName '1'\nversionCode 1\n")
         with self.assertRaisesRegex(generate.SourceError, 'API level 99'):
             generate.generate(self.root)
 

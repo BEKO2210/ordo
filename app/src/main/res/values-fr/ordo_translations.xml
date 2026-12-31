@@ -859,7 +859,7 @@
     <string name="home_category_videos">Vidéos</string>
     <string name="home_category_audio">Audio</string>
     <string name="home_category_documents">Documents</string>
-    <string name="home_category_downloads">Téléchargements</string>
+    <string name="home_category_downloads">Téléchargés</string>
     <string name="home_category_apks">APK</string>
     <string name="home_category_archives">Archives</string>
     <string name="home_storage_free">%1$s libres</string>
@@ -1651,6 +1651,7 @@
     <string name="video_player_speed_title">Vitesse de lecture</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Format d’image</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Ajuster</string>
     <string name="video_player_resize_fill">Remplir</string>
     <string name="video_player_resize_stretch">Étirer</string>

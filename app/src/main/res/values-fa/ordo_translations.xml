@@ -1962,6 +1962,7 @@
     <string name="video_player_speed_title">سرعت پخش</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">قالب نمایش تصویر</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">متناسب با صفحه</string>
     <string name="video_player_resize_fill">پر کردن صفحه</string>
     <string name="video_player_resize_stretch">کشیدن تصویر</string>

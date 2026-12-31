@@ -12,10 +12,10 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.6.1" src="https://img.shields.io/badge/release-1.6.1-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.7.0" src="https://img.shields.io/badge/release-1.7.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,621 tests" src="https://img.shields.io/badge/tests-5,621-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,634 tests" src="https://img.shields.io/badge/tests-5,634-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
@@ -27,10 +27,15 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/en/whats-new.html">What’s new</a> · <a href="#what-ordo-can-do">Features</a> · <a href="#privacy">Privacy</a> · <a href="#on-device-ai">On-device AI</a> · <a href="#installation">Install</a> · <a href="#for-developers">Developers</a></p>
 
 <!-- AUTO:new -->
-> **New in 1.6.1**
-> - Moving files to the vault closes open pictures and removes videos and music from playback queues, even after a rename.
-> - Ordo Video sorts folders by name like the file list. “Episode 2” comes before “Episode 10”.
-> - Under Folder colour, the Theme colour circle matches the folder preview.
+> **New in 1.7.0**
+> - 24 new languages, 36 in all.
+> - Ordo Text shows previews on its home screen. Choose paper color and line spacing.
+> - Ordo PDF is now a built-in app with a new menu.
+> - All apps share a menu layout. New icons and two more styles.
+> - See where you’ll land as you scrub through a video.
+> - Open files in separate windows if you like.
+> - Ordo closes files you move to the vault and removes partial files after interruptions.
+> - You can rename and delete files with damaged names.
 >
 > [All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)
 <!-- /AUTO:new -->
@@ -43,7 +48,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Current version 1.6.1 · [all releases](https://github.com/BEKO2210/ordo/releases) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Current version 1.7.0 · default `versionCode` 75 · [all releases](https://github.com/BEKO2210/ordo/releases) · Android 7.0 and later (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">
@@ -57,7 +62,7 @@ A file manager must never lose a file. A large part of our tests checks exactly 
 
 | | |
 |---:|---|
-| **5,621** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
+| **5,634** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
 | **116** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
 | **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |
 | **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |
@@ -133,7 +138,7 @@ Only APKs with the same or a newer version installed count towards safe cleanup.
 
 ### Every album. Every film.
 
-**Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. If you tap Play with more than 1,000 songs selected, Ordo lets you know that only the first 1,000 will play. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. A speed button in the player shows the current speed and opens the choice; in bit-perfect playback it stays at 1×, dimmed, and explains why on a tap. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV.
+**Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. If you tap Play with more than 1,000 songs selected, Ordo lets you know that only the first 1,000 will play. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. A speed button in the player shows the current speed and opens the choice; in bit-perfect playback it stays at 1×, dimmed, and explains why on a tap. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV. Each subtitle line follows the direction of its first strong character, regardless of the app language.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/library-albums.webp" width="49%" alt="Music library with album covers, new and classic">
@@ -161,6 +166,8 @@ When you take a file out of the vault, Ordo records which temporary files to rem
 ### Made to feel like yours.
 
 Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video, Images, Text and PDF can each have their own launcher icon, with Takt/Pulse as the default style and Inlay or Fold as blue alternatives. The accent colour rows in all five apps start at the same left edge, even on narrow screens.
+
+In the new design, short home tile titles keep their single-line height. On narrow screens, longer labels on home tiles, toolbars and **More** sheets can wrap onto a second line. When a word still needs more room, labels in the same row can shrink together.
 
 On Ordo’s home screen, **More** opens a sheet in both designs. You can [customise the home screen](docs/en/HOME-QUICK-ACCESS.md), show Quick access and choose **Grid**, **Row** or **Off** for **Recent files**.
 
@@ -195,67 +202,54 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 **Files**
 
-- Home screen with recent files, categories and storage at a glance
-- Search by name or text inside files
-- Copy, move, rename and share with speed and time remaining; rename many at once
-- Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text
-- Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
-- Trash: deleted files can be restored for 30 days
-- App manager: save an APK, uninstall
+- Search by file name or look for words inside files. Rename several files at once and give folders their own colors.
+- Create and extract ZIP, TAR.XZ and 7z archives. Use the app manager to save a copy of an installed app’s APK.
+- Storage analysis lists large files, duplicates, APKs and files that haven’t changed in months. If you delete a file by mistake, restore it from the trash.
+- Browse SD cards and USB drives. Connect to servers over SMB, SFTP, FTP or WebDAV.
+
+**Ordo PDF**
+
+- Open a PDF in its own window so you can switch between the bill and your note.
+- Spot the right document by its first page, pin it and pick up where you left off.
+- Search the text, copy a passage or switch to a dark page background.
+
+**Ordo Text**
+
+- Write notes, lists and code. The home screen shows the first few lines of your drafts. Tap to return to the line you were editing.
+- Choose the paper color, font size and line spacing.
 
 **Ordo Images**
 
-- Gallery with a timeline and albums, search by name or date
-- Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
-- Your original stays untouched; paste settings onto many pictures or export a copy
+- Find photos by date or album. Crop a photo, fine-tune light and color with curves and HSL, or try different looks and effects.
+- Use a brush or gradient to adjust part of a photo. Paint over an unwanted object to remove it. Object removal requires a 64-bit device and a one-time model download.
+- Apply your edits to several photos and export copies. The originals stay intact.
 
 **Ordo Music**
 
-- Library by songs, albums, artists, folders, playlists and favorites
-- A player in the cover’s colors, with a queue and lock screen controls
-- Synced lyrics from .lrc files or the song
-- Audiobooks remember where you stopped
-- Sound: 10-band equalizer on the curve, presets, ReplayGain, room sound for headphones, reverb and a fading sleep timer
-- Headphone correction for 500 models and virtual surround
-- Hi-res output to a USB DAC (Android 14+)
-- Edit song info and cover art; play on Bluetooth, cast devices or a TV
+- Make playlists, follow the lyrics and edit track details and cover art. Set a sleep timer and pick up an audiobook where you left off.
+- Adjust the sound with a 10-band equalizer. ReplayGain evens out volume differences between songs. Correction profiles are available for 500 headphone models.
+- On Android 14 and later, play high-resolution audio through a compatible USB DAC.
 
 **Ordo Video**
 
-- Continue watching, series by episode, swipe gestures for brightness, volume and seeking
-- Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
-- HDR movies converted for regular screens
-- Detail plus: sharper upscaling of small videos where your device is fast enough
-- Dialogue isolation: clearer voices with on-device AI (optional, 8 MB)
-- Subtitles from files or the video, with delay, reading aid and an easy-to-read style
-- Picture-in-picture, sleep timer, A-B repeat, playback speed
-- Stream from network shares or cast to a TV
+- Keep watching with subtitles or in picture-in-picture mode. A ring shows where you’ll land as you scrub.
+- Ordo has its own decoders for DivX, MPEG-2, VC-1 and 10-bit HEVC if your device lacks them. It can adapt HDR video to a screen without HDR.
+- Isolate dialogue to hear voices more clearly (optional 8 MB download).
+- Stream from network shares or play videos on your TV.
 
-**Ask in your own words**
+**Vault and backups**
 
-Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan and acts only when you confirm. One tap undoes it.
+- Open the encrypted vault with your screen lock. ZIP backups of the vault require a password.
 
-- Move, copy, sort into subfolders or move to the trash, in English or German
-- The AI runs only on your phone; commands and file names never leave it.
-- Deleting always means the trash. System folders are protected.
-- AI commands need an arm64 phone (Armv8.2 dot product), at least 8 GB of RAM, a one-time 1.2 to 2.6 GB download over Wi-Fi and about 3 to 5.7 GB free; then they work offline, and everything else runs from Android 7.
+**Optional AI commands**
 
-**Keep files safe**
+- Type a command in English or German. Ask Ordo to move files, copy them, sort them into subfolders or send them to the trash.
+- Review the plan before you confirm. Undo a change with one tap. With AI commands, deleting always means moving to the trash.
+- The AI runs on your device. It needs a 64-bit Arm processor with Armv8.2 dot product support and at least 8 GB of RAM. Depending on the model, setup requires a 1.2–2.6 GB download and about 3–5.7 GB of free space.
 
-- Vault: encrypted with AES-256-GCM, opened with your screen lock
-- Backup: folders and vault as ZIP to USB or other storage; password required for vault files, optional for ordinary folders
-- Restore without replacing existing files
+**Advanced tools**
 
-**For power users**
-
-- FTP, SFTP, SMB and WebDAV, plus a built-in FTP server
-- Root and Shizuku access, Linux permissions, symbolic links and SELinux context
-
-**Make it yours**
-
-- 12 accent colors, your own or your wallpaper’s; light, dark and true black
-- Folder colors: a default for all, plus one per folder
-- Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
+- Use the built-in FTP server, root or Shizuku. Change Linux permissions and create symbolic links.
 <!-- /AUTO:features -->
 
 </details>
@@ -349,7 +343,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 116 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 98 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `play-selection`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 5621 tests in 755 test classes in `app/src/test`.
+Device tests: 116 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 98 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `play-selection`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 5634 tests in 758 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

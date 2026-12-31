@@ -1883,6 +1883,7 @@
     <string name="video_player_speed_title">Afspilningshastighed</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Billedformat</string>
+    <string name="video_look_format">Format</string>
     <string name="video_player_resize_fit">Tilpas</string>
     <string name="video_player_resize_fill">Udfyld</string>
     <string name="video_player_resize_stretch">Stræk</string>
@@ -2275,7 +2276,7 @@
     <string name="text_tool_tight">Tæt</string>
     <string name="text_tool_normal">Normal</string>
     <string name="text_tool_wide">Stor</string>
-    <string name="text_tool_start">Tekststartside</string>
+    <string name="text_tool_start">Tekst-start</string>
     <string name="home_action_customize">Tilpas</string>
     <string name="home_action_legal">Juridisk</string>
 </resources>

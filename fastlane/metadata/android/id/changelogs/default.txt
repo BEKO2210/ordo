@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 bahasa baru, kini total 36.
+• Ordo Text menampilkan pratinjau di layar beranda. Pilih warna kertas dan spasi baris.
+• Ordo PDF jadi aplikasi tersendiri dengan menu baru.
+• Menu seragam, ikon baru, dan dua gaya tambahan.
+• Lihat posisi tujuan saat menggeser bilah video.
+• Berkas bisa dibuka di jendela terpisah.
+• Ordo menutup berkas yang dipindah ke brankas dan menghapus salinan yang tidak lengkap setelah gangguan.
+• Berkas dengan nama rusak bisa diganti namanya dan dihapus.

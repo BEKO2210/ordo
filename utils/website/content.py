@@ -125,7 +125,7 @@ HOME_FAQ = {
         ("Kann ich gelöschte Dateien zurückholen?",
          "Öffne den Papierkorb und wähle die Dateien aus, die du wiederherstellen möchtest. Standardmäßig bleiben sie dort 30 Tage. Du kannst die Frist ändern."),
         ("In welchen Sprachen gibt es Ordo?",
-         "Ordo hat zwölf Sprachversionen. Dazu gehören Deutsch, Englisch, Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch, Russisch, Spanisch sowie Chinesisch mit vereinfachten oder traditionellen Schriftzeichen. KI-Befehle verstehen Deutsch und Englisch."),
+         "{interface_languages} KI-Befehle verstehen Deutsch und Englisch."),
     ],
     "en": [
         ("Is Ordo completely free?",
@@ -137,6 +137,16 @@ HOME_FAQ = {
         ("Can I recover deleted files?",
          "Open the trash and select the files you want to restore. Ordo keeps them there for 30 days by default. You can change that period in settings."),
         ("Which languages does Ordo support?",
-         "Ordo has twelve language options. Choose from English, German, Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian, Spanish, Simplified Chinese and Traditional Chinese. AI commands work in English and German."),
+         "{interface_languages} AI commands work in English and German."),
     ],
+}
+INTERFACE_LANGUAGES = {
+    12: {
+        "de": "Ordo hat zwölf Sprachversionen. Dazu gehören Deutsch, Englisch, Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch, Russisch, Spanisch sowie Chinesisch mit vereinfachten oder traditionellen Schriftzeichen.",
+        "en": "Ordo has twelve language options. Choose from English, German, Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian, Spanish, Simplified Chinese and Traditional Chinese.",
+    },
+    36: {
+        "de": "Ordo bietet 36 Sprachvarianten. Neu dabei sind unter anderem Türkisch, Italienisch, Polnisch, Koreanisch und Arabisch.",
+        "en": "Ordo has 36 language options. The new languages include Turkish, Italian, Polish, Korean and Arabic.",
+    },
 }

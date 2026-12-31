@@ -96,7 +96,7 @@
                     android:textColor="?colorOnSurface"
                     android:text="0:00" />
             </LinearLayout>
-            <LinearLayout
+            <me.zhanghai.android.files.ui.WordRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
@@ -118,7 +118,7 @@
                     android:contentDescription="@string/video_player_previous" android:src="@drawable/skip_previous_icon_24dp" />
                 <ImageButton android:id="@+id/next" style="@style/Widget.Ordo.AudioPlayer.SecondaryControl"
                     android:contentDescription="@string/video_player_next" android:src="@drawable/skip_next_icon_24dp" />
-            </LinearLayout>
+            </me.zhanghai.android.files.ui.WordRow>
         </LinearLayout>
     </FrameLayout>
 

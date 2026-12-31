@@ -446,21 +446,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
                 startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_LAUNCHER_ICONS, "launcher_text"))
             }
             val selectedPaper = TextPaper.current(activity)
-            row(R.string.text_tool_paper, R.drawable.document_icon_white_24dp, LinearLayout(activity).apply {
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                addView(android.widget.TextView(activity).apply {
-                    setText(selectedPaper.label)
-                    textSize = 13f
-                    maxWidth = activity.dpToDimensionPixelSize(76)
-                    setPaddingRelative(0, 0, activity.dpToDimensionPixelSize(8), 0)
-                })
-                for (choice in TextPaper.entries) {
-                    addView(TextExample(activity, NewText.NOTE, miniature = true).apply {
-                        this.paper = choice
-                        isSelected = choice == selectedPaper
-                    }, activity.dpToDimensionPixelSize(37), activity.dpToDimensionPixelSize(49))
-                }
-            }) {
+            row(R.string.text_tool_paper, R.drawable.document_icon_white_24dp, paperPreview(activity, selectedPaper)) {
                 val choices = LibrarySheet(activity, R.string.text_tool_paper, R.drawable.document_icon_white_24dp)
                 choices.choices(wide = true) {
                     pictures(TextPaper.entries, selectedPaper, TextPaper::label, { TextExample(activity, NewText.NOTE).apply { this.paper = it } }) {
@@ -497,5 +483,22 @@ internal fun NewText.createIfMissing(file: Path) {
         else Files.createFile(file)
     } catch (_: FileAlreadyExistsException) {
         // No overwrite, including for a list with its first empty task.
+    }
+}
+
+internal fun paperPreview(activity: android.content.Context, selectedPaper: TextPaper) = LinearLayout(activity).apply {
+    gravity = android.view.Gravity.CENTER_VERTICAL
+    addView(me.zhanghai.android.files.ui.WordLabel(activity).apply {
+        setText(selectedPaper.label)
+        textSize = 13f
+        maxWidth = activity.dpToDimensionPixelSize(76)
+        setPaddingRelative(0, 0, activity.dpToDimensionPixelSize(8), 0)
+    })
+    val width = activity.dpToDimensionPixelSize(if (resources.configuration.screenWidthDp < 360) 24 else 37)
+    for (choice in TextPaper.entries) {
+        addView(TextExample(activity, NewText.NOTE, miniature = true).apply {
+            this.paper = choice
+            isSelected = choice == selectedPaper
+        }, width, activity.dpToDimensionPixelSize(49))
     }
 }

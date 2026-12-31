@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 nye språk, nå 36 til sammen.
+• Ordo Text viser forhåndsvisninger på startskjermen. Velg papirfarge og linjeavstand.
+• Ordo PDF er en egen app med ny meny.
+• Felles meny i alle appene, nye ikoner og to ekstra stiler.
+• Se hvor du havner når du spoler i en video.
+• Du kan åpne filer i hvert sitt vindu.
+• Ordo lukker filer du flytter til hvelvet og fjerner ufullstendige kopier etter avbrudd.
+• Du kan gi filer med skadde navn nye navn eller slette dem.

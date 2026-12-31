@@ -3,8 +3,8 @@
 <!-- Words of Ordo Video in the new design: without units and terms of sound engineering. -->
 <resources>
     <string name="video_look_also_started">Вы также начали смотреть</string>
-    <string name="video_look_lock">Блокировка</string>
-    <string name="video_look_rotate">Повернуть</string>
+    <string name="video_look_lock">Замок</string>
+    <string name="video_look_rotate">Поворот</string>
     <string name="video_look_voices_summary">Делает голоса громче музыки и шумов</string>
     <string name="video_look_voices_state">Теперь голоса слышно лучше</string>
     <string name="video_look_understand_summary">Выделяет голоса и приглушает громкие сцены. Субтитры тоже помогают.</string>

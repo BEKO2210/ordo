@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 új nyelv, összesen 36.
+• Az Ordo Text kezdőképernyőjén előnézetek láthatók. Válassz papírszínt és sorközt.
+• Az Ordo PDF önálló alkalmazás új menüvel.
+• Közös menü, új ikonok és két további ikonstílus.
+• Tekeréskor látod, hová ugrasz a videóban.
+• A fájlokat külön ablakban is megnyithatod.
+• Az Ordo bezárja a széfbe helyezett fájlokat, és megszakítás után törli a hiányos másolatokat.
+• A sérült nevű fájlokat átnevezheted és törölheted.

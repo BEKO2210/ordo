@@ -272,7 +272,7 @@
     <string name="page_bookmarks_hint">Теки, якими ви часто користуєтеся, наприклад «Рахунки». Вони відображаються в бічному меню.</string>
     <string name="text_editor_unsaved">Не збережено</string>
     <string name="settings_pictures_start">Починати з</string>
-    <string name="settings_pictures_start_last">Останній відкритий вигляд</string>
+    <string name="settings_pictures_start_last">Як раніше</string>
     <string name="settings_pictures_size">Розмір зображень</string>
     <string name="settings_pictures_size_small">Малий</string>
     <string name="settings_pictures_size_normal">Звичайний</string>
@@ -309,7 +309,7 @@
     <string name="headphones_correction_more">Показано %1$d із %2$d. Уточніть пошуковий запит.</string>
     <string name="headphones_correction_count">Кількість моделей: %1$d</string>
     <string name="home_storage_open">Відкрити</string>
-    <string name="home_storage_analyze">Аналізувати</string>
+    <string name="home_storage_analyze">Аналіз</string>
     <string name="image_editor_title">Редагувати зображення</string>
     <string name="image_editor_crop">Обрізання й поворот</string>
     <string name="image_editor_crop_tool">Обрізати</string>
@@ -1019,7 +1019,7 @@
     <string name="file_job_vault_restore_notification_title">Відновлення із сейфа</string>
     <string name="file_job_vault_error_title">Помилка переміщення до сейфа</string>
     <string name="file_job_vault_error_message_format">Сталася помилка з «%1$s».\n%2$s</string>
-    <string name="home_vault_summary_short">Зашифровано</string>
+    <string name="home_vault_summary_short">Захищено</string>
     <string name="home_cloud">Хмара</string>
     <string name="home_cloud_summary_short">Відкрити застосунки</string>
     <string name="home_cloud_title">Хмарні застосунки</string>
@@ -1249,7 +1249,7 @@
     <string name="pdf_viewer_limit">Доступні лише сторінки 1–%1$,d.</string>
     <string name="pdf_viewer_no_access">Ordo більше не має дозволу на читання цього файла. Відкрийте його знову із застосунку, з якого він надійшов.</string>
     <string name="home_recent_view_grid">Сітка</string>
-    <string name="home_recent_view_row">Горизонтально</string>
+    <string name="home_recent_view_row">Рядок</string>
     <string name="home_recent_view_hidden">Приховати</string>
     <string name="home_customize_title">Налаштувати головний екран</string>
     <string name="home_customize_hint">Перемикачі показують або приховують розділи, а стрілки змінюють їхній порядок. Зміни застосовуються одразу.</string>
@@ -1640,8 +1640,8 @@
     <string name="video_library_trash_message">Їх можна відновити з кошика Ordo.</string>
     <string name="video_library_delete_message">Кошик вимкнено, тому скасувати видалення неможливо.</string>
     <string name="video_look_also_started">Інші розпочаті відео</string>
-    <string name="video_look_lock">Заблокувати</string>
-    <string name="video_look_rotate">Повернути</string>
+    <string name="video_look_lock">Замок</string>
+    <string name="video_look_rotate">Поворот</string>
     <string name="video_look_voices_summary">Підсилює голоси на тлі музики й шуму</string>
     <string name="video_look_voices_state">Тепер голоси краще чути</string>
     <string name="video_look_understand_summary">Підсилює голоси й приглушує гучні сцени. Субтитри теж допомагають.</string>
@@ -1863,10 +1863,11 @@
     <string name="video_player_show_controls">Показати елементи керування</string>
     <string name="video_player_previous">Попереднє відео</string>
     <string name="video_player_next">Наступне відео</string>
-    <string name="video_player_speed">Швидкість</string>
+    <string name="video_player_speed">Темп</string>
     <string name="video_player_speed_title">Швидкість відтворення</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Формат зображення</string>
+    <string name="video_look_format">Формат</string>
     <string name="video_player_resize_fit">Умістити</string>
     <string name="video_player_resize_fill">Заповнити</string>
     <string name="video_player_resize_stretch">Розтягнути</string>
@@ -2260,6 +2261,6 @@
     <string name="text_tool_normal">Звичайний</string>
     <string name="text_tool_wide">Великий</string>
     <string name="text_tool_start">Головна текстів</string>
-    <string name="home_action_customize">Налаштувати</string>
+    <string name="home_action_customize">Змінити</string>
     <string name="home_action_legal">Правова інформація</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.ui.WordBreaks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,7 +69,8 @@ class HomeTileZoomTest {
     }
 
     private fun isCut(text: TextView): Boolean =
-        (0 until text.layout.lineCount).any { text.layout.getEllipsisCount(it) > 0 }
+        (0 until text.lineCount).any { text.layout.getEllipsisCount(it) > 0 } ||
+            WordBreaks.midWord(text.layout.text, IntArray(text.lineCount) { text.layout.getLineEnd(it) }).isNotEmpty()
 
     @Test
     fun titlesAndSummariesAreShownInFull() {
@@ -82,14 +84,19 @@ class HomeTileZoomTest {
         }
     }
 
-    /** Why the analysis tile has a short title: at ordinary text size on an ordinary phone its name is cut. */
+    /** The short name keeps the regular type size even where the full name would need to shrink. */
     @Test
     @Config(qualifiers = "de-w360dp-h640dp")
-    fun theNameOfTheAnalysisTileDoesNotFitItsTile() {
+    fun theShortAnalysisTitleKeepsItsSize() {
         assertEquals(3, homeCategoryColumns(360))
         fun names(title: Int) = tileTexts(3, 3, 1f, List(3) { title }).filter { it.id == R.id.nameText }
-        assertTrue(names(R.string.home_tile_analysis).all(::isCut))
-        assertTrue(names(R.string.home_tile_analysis_short).none(::isCut))
+        val short = names(R.string.home_tile_analysis_short)
+        val full = names(R.string.home_tile_analysis)
+        assertTrue(short.none(::isCut))
+        assertTrue(full.zip(short).all { (longName, shortName) ->
+            shortName.paint.measureText(longName.text.toString()) > longName.width &&
+                longName.textSize < shortName.textSize
+        })
     }
 
     @Test

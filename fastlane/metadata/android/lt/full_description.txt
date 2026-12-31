@@ -1,0 +1,46 @@
+Raskite sąskaitą, nukopijuokite adresą iš PDF ir įklijuokite į užrašą. Su „Ordo“ galite tvarkyti failus, redaguoti nuotraukas, klausytis muzikos ir žiūrėti vaizdo įrašus net be interneto. Programa nemokama, joje nėra reklamos ar pirkinių.
+
+Failai
+• Ieškokite pagal pavadinimą ar žodžius failuose. Pervadinkite kelis failus iš karto ir parinkite aplankams spalvas.
+• Kurkite ir išskleiskite ZIP, TAR.XZ ir 7z archyvus. Programų tvarkytuvėje išsaugokite įdiegtos programos APK failą.
+• Saugyklos analizė rodo didelius failus, dublikatus, APK ir failus, kurie nesikeitė kelis mėnesius. Atkurkite netyčia ištrintus failus iš šiukšlinės.
+• Naršykite SD korteles ir USB laikmenas. Junkitės prie serverių per SMB, SFTP, FTP arba WebDAV.
+
+Ordo PDF
+• Atpažinkite dokumentus iš pirmojo puslapio, prisekite juos ir skaitykite toliau nuo vietos, kur sustojote.
+• Ieškokite tekste, nukopijuokite ištrauką arba rinkitės tamsų puslapių foną.
+
+Ordo Text
+• Rašykite užrašus, sąrašus ir kodą. Pagrindiniame ekrane matysite juodraščių pradžią. Palietę grįšite į eilutę, kurią redagavote.
+• Pasirinkite popieriaus spalvą, šrifto dydį ir tarpus tarp eilučių.
+
+Ordo Images
+• Raskite nuotraukas pagal datą ar albumą. Apkirpkite, reguliuokite šviesą ir spalvas kreivėmis ir HSL valdikliais, išbandykite stilius ir efektus.
+• Teptuku ar spalvų perėjimu koreguokite dalį nuotraukos. Uždažykite nereikalingą objektą, kad jį pašalintumėte. Tam reikia 64 bitų įrenginio ir atsisiųsto modelio.
+• Pritaikykite nuostatas kelioms nuotraukoms ir eksportuokite kopijas. Originalai liks nepakeisti.
+
+Ordo Music
+• Kurkite grojaraščius, sekite dainų žodžius ir redaguokite kūrinių informaciją bei viršelius. Nustatykite išjungimo laikmatį. „Ordo“ įsimena, kur baigėte klausytis garsinės knygos.
+• Derinkite garsą 10 juostų glodintuvu. „ReplayGain“ suvienodina kūrinių garsumą. Yra korekcijos profilių 500 ausinių modelių.
+• Nuo „Android 14“ per suderinamą USB DAC galite klausytis didelės raiškos garso.
+
+Ordo Video
+• Įjunkite subtitrus arba vaizdo vaizde režimą. Sukant įrašą žiedas rodo, kur pateksite.
+• „Ordo“ turi savus DivX, MPEG-2, VC-1 ir 10 bitų HEVC dekoderius, jei jų nėra įrenginyje. HDR vaizdą galima pritaikyti SDR ekranui.
+• Išskirkite dialogą, kad geriau girdėtumėte balsus (pasirinktinai atsisiunčiama 8 MB). Leiskite įrašus iš bendrinamų tinklo aplankų arba žiūrėkite per televizorių.
+
+Seifas ir atsarginės kopijos
+• Šifruotą seifą atverkite ekrano užraktu. Seifo atsarginei ZIP kopijai reikia slaptažodžio.
+
+Pasirenkamos DI komandos
+• Angliškai arba vokiškai parašykite, kuriuos failus perkelti, kopijuoti, surūšiuoti į poaplankius ar perkelti į šiukšlinę. Prieš patvirtindami patikrinkite planą. Vienu palietimu atšaukite veiksmą. Trynimo komanda visada perkelia failus į šiukšlinę.
+• DI veikia įrenginyje. Reikia Arm64 (Armv8.2 Dot Product) procesoriaus ir bent 8 GB RAM. Priklausomai nuo modelio, sąrankai reikia atsisiųsti 1,2–2,6 GB ir turėti apie 3–5,7 GB laisvos vietos.
+
+Patyrusiems naudotojams
+• Naudokite įtaisytą FTP serverį, „root“ prieigą ar „Shizuku“. Keiskite „Linux“ leidimus ir kurkite simbolines nuorodas.
+
+„Ordo“ reikia prieigos prie visų failų, kad galėtų jų ieškoti, skaityti ir keisti. Failai kūrėjui nesiunčiami. Jūs pasirenkate, kuo dalytis ar ką siųsti į serverį.
+
+36 kalbos · „Android 7.0“ ar naujesnė versija · Daugiau kaip 5 600 automatinių testų
+Atvirojo kodo programa, sukurta „Material Files“ pagrindu (GPLv3+)
+https://github.com/BEKO2210/ordo

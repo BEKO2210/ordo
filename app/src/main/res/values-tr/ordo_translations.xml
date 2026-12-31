@@ -272,7 +272,7 @@
     <string name="page_bookmarks_hint">Faturalar gibi sık kullandığınız klasörler yan menüde görünür.</string>
     <string name="text_editor_unsaved">Kaydedilmedi</string>
     <string name="settings_pictures_start">Başlangıç görünümü</string>
-    <string name="settings_pictures_start_last">Son bıraktığınız gibi</string>
+    <string name="settings_pictures_start_last">Son görünüm</string>
     <string name="settings_pictures_size">Görsel boyutu</string>
     <string name="settings_pictures_size_small">Küçük</string>
     <string name="settings_pictures_size_normal">Normal</string>
@@ -1092,7 +1092,7 @@
     <string name="home_storage_other">Diğer</string>
     <string name="home_storage_used">%1$s kullanılıyor</string>
     <string name="home_storage_of">Toplam %1$s · %2$s</string>
-    <string name="home_storage_summary">%2$s alanın %1$s kadarı kullanılıyor</string>
+    <string name="home_storage_summary">%1$s / %2$s kullanımda</string>
     <string name="navigation_vault">Kasa</string>
     <string name="vault_title">Kasa</string>
     <string name="vault_locked_title">Kasa kilitli</string>
@@ -1969,6 +1969,7 @@
     <string name="video_player_speed_title">Oynatma hızı</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Görüntü biçimi</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Sığdır</string>
     <string name="video_player_resize_fill">Doldur</string>
     <string name="video_player_resize_stretch">Esnet</string>

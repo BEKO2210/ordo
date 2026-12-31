@@ -1,0 +1,46 @@
+Bilatu faktura bat, kopiatu helbidea PDFtik eta itsatsi ohar batean. Ordorekin fitxategiak kudeatu, argazkiak editatu, musika entzun eta bideoak ikus ditzakezu, baita konexiorik gabe ere. Doakoa da, iragarkirik eta aplikazio barruko erosketarik gabea.
+
+Fitxategiak
+• Bilatu izenaren arabera edo fitxategien barruko hitzen bidez. Aldatu hainbat fitxategiren izena aldi berean eta eman karpeta bakoitzari bere kolorea.
+• Sortu eta erauzi ZIP, TAR.XZ eta 7z artxiboak. Gorde instalatutako aplikazio baten APK fitxategia aplikazio-kudeatzailetik.
+• Biltegiratzearen analisiak fitxategi handiak, bikoiztuak, APK fitxategiak eta hilabeteetan aldatu ez direnak erakusten ditu. Berreskuratu zakarrontzitik nahi gabe ezabatutakoak.
+• Arakatu SD txartelak eta USB unitateak. Konektatu zerbitzarietara SMB, SFTP, FTP edo WebDAV bidez.
+
+Ordo PDF
+• Ezagutu dokumentuak lehen orrialdeari begiratuta, ainguratu eta jarraitu irakurtzen utzi zenuen lekutik.
+• Bilatu testuan, kopiatu pasarte bat edo aldatu orrialdeen atzeko planoa ilunera.
+
+Ordo Text
+• Idatzi oharrak, zerrendak eta kodea. Hasierako pantailan zirriborroen lehen lerroak ikusiko dituzu. Sakatu bat editatzen ari zinen lerrora itzultzeko.
+• Aukeratu paperaren kolorea, letra-tamaina eta lerroartea.
+
+Ordo Images
+• Bilatu argazkiak dataren edo albumaren arabera. Moztu, doitu argia eta kolorea kurbekin eta HSL kontrolekin, edo probatu estiloak eta efektuak.
+• Erabili pintzela edo gradientea argazkiaren zati bat doitzeko. Margotu kendu nahi duzun objektuaren gainean. Horretarako, 64 biteko gailua behar duzu eta eredua deskargatu behar da.
+• Aplikatu ezarpenak hainbat argazkiri eta esportatu kopiak. Jatorrizkoak bere horretan geratuko dira.
+
+Ordo Music
+• Sortu erreprodukzio-zerrendak, jarraitu abestien letrei eta editatu pisten datuak eta azalak. Ezarri itzaltzeko tenporizadorea. Ordok gogoan du non eten zenuen audioliburua.
+• Doitu soinua 10 bandako ekualizadorearekin. ReplayGain-ek abestien bolumena berdintzen du. 500 entzungailu-modelotarako zuzenketa-profilak dituzu.
+• Android 14tik aurrera, bereizmen handiko audioa entzun dezakezu USB DAC bateragarri batekin.
+
+Ordo Video
+• Ikusi bideoak azpitituluekin edo irudia irudian moduan. Aurrera edo atzera egitean, eraztun batek helmuga adierazten du.
+• Gailuak ez baditu, Ordok bere deskodetzaileak ditu DivX, MPEG-2, VC-1 eta 10 biteko HEVC bideoetarako. HDR bideoak SDR pantailetara egokitu ditzake.
+• Isolatu elkarrizketa ahotsak argiago entzuteko (aukerako deskarga, 8 MB). Erreproduzitu bideoak sareko karpeta partekatuetatik edo ikusi telebistan.
+
+Kutxa gotorra eta babeskopiak
+• Ireki zifratutako kutxa gotorra pantailaren blokeoarekin. Kutxa gotorraren ZIP babeskopiak pasahitza behar du.
+
+Aukerako AA komandoak
+• Idatzi ingelesez edo alemanez zein fitxategi mugitu, kopiatu, azpikarpetetan antolatu edo zakarrontzira bidali nahi dituzun. Berrikusi plana baieztatu aurretik. Sakatu behin ekintza desegiteko. Ezabatzeko komandoak beti daramatza fitxategiak zakarrontzira.
+• Adimen artifiziala gailuan dabil. Arm64 (Armv8.2 Dot Product) prozesadorea eta gutxienez 8 GB RAM behar ditu. Modeloaren arabera, konfiguratzeko 1,2–2,6 GB deskargatu eta 3–5,7 GB inguru libre izan behar dituzu.
+
+Tresna aurreratuak
+• Erabili FTP zerbitzari integratua, root sarbidea edo Shizuku. Aldatu Linux baimenak eta sortu esteka sinbolikoak.
+
+Ordok fitxategi guztietarako sarbidea behar du haiek bilatu, irakurri eta aldatzeko. Fitxategiak ez zaizkio garatzaileari bidaltzen. Zuk erabakitzen duzu zer partekatu edo zerbitzari batera bidali.
+
+36 hizkuntza · Android 7.0 edo berriagoa · 5.600 proba automatiko baino gehiago
+Kode irekikoa, Material Files proiektuan oinarritua (GPLv3+)
+https://github.com/BEKO2210/ordo

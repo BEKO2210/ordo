@@ -1947,6 +1947,7 @@
     <string name="video_player_speed_title">Viteză de redare</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Formatul imaginii</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Încadrează</string>
     <string name="video_player_resize_fill">Umple ecranul</string>
     <string name="video_player_resize_stretch">Întinde</string>

@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 novos idiomas, agora são 36.
+• O Ordo Text mostra prévias na tela inicial. Escolha a cor do papel e o espaçamento entre linhas.
+• O Ordo PDF é um app próprio com novo menu.
+• Menu comum, novos ícones e mais dois estilos.
+• Veja aonde vai chegar ao avançar ou voltar no vídeo.
+• Você pode abrir arquivos em janelas separadas.
+• O Ordo fecha arquivos movidos para o cofre e apaga cópias incompletas após interrupções.
+• Você pode renomear e excluir arquivos com nomes corrompidos.

@@ -17,7 +17,7 @@ if __package__ in (None, ""):
 
 from . import about, legal, pictures, quality, releases
 from .areas import AREAS
-from .content import (ALT, BASE, FEATURES, FRAGMENTS, GITHUB, HOME_FAQ, LABELS,
+from .content import (ALT, BASE, FEATURES, FRAGMENTS, GITHUB, HOME_FAQ, INTERFACE_LANGUAGES, LABELS,
                       LANGS, PLAY, PORTRAIT_ALT, READING, ROUTES, SHORT, SHOTS)
 from .guides import GUIDES
 from .home import home
@@ -76,10 +76,20 @@ def sitemap(keys, lastmod):
     return "\n".join(lines + ["</urlset>", ""])
 
 
+def language_count(version):
+    # The published release can lag behind the translations in the Android source tree.
+    return 36 if releases.number(version) >= (1, 7, 0) else 12
+
+
 def llms(keys, version):
     summary, notes, _ = releases.news("en", version)
+    icons = "Music, Video, Images and Text."
+    if releases.number(version) >= (1, 7, 0):
+        icons = ("Music, Video, Images, Text and PDF. The default style is Pulse (Takt in German). "
+                 "Inlay and Fold are blue alternatives.")
     intro = (HERE / "llms.md").read_text(encoding="utf-8").format(
-        released=version, summary=summary, updates="\n".join(f"- {note}" for note in notes))
+        released=version, summary=summary, updates="\n".join(f"- {note}" for note in notes),
+        launcher_icons=icons, language_count=language_count(version))
     links = [f"- Google Play: {PLAY}", f"- GitHub: {GITHUB}"]
     for key in keys:
         for i, lang in enumerate(LANGS):
@@ -124,6 +134,11 @@ class Page:
             self.desc = self.desc.format(version=self.released, summary=summary)
         elif key == "home":
             self.desc = self.desc.format(version=self.released)
+        if key in ("home", "ai"):
+            count = language_count(self.released)
+            self.faq = [(q, a.format(interface_languages=INTERFACE_LANGUAGES[count][lang],
+                                     language_count="zwölf" if count == 12 and lang == "de" else count))
+                        for q, a in self.faq]
         self.skip = "log" if key == "news" else self.t("inhalt", "content")
 
     def t(self, de, en):

@@ -399,7 +399,7 @@ AREAS = {
             ],
             "faq": [
                 ("Welche Sprachen versteht der KI-Assistent?",
-                 "Schreibe Befehle auf Deutsch oder Englisch. Das gilt für alle zwölf Sprachvarianten der App, auch wenn du die Oberfläche zum Beispiel auf Französisch eingestellt hast."),
+                 "Schreibe Befehle auf Deutsch oder Englisch. Das gilt für alle {language_count} Sprachvarianten der App, auch wenn du die Oberfläche zum Beispiel auf Französisch eingestellt hast."),
                 ("Was passiert, wenn der Zielordner schon eine Datei gleichen Namens enthält?",
                  "Ordo überspringt die Datei. Die vorhandene Datei bleibt unverändert."),
                 ("Kann ich mit einem Befehl Dateien endgültig löschen?",
@@ -450,7 +450,7 @@ AREAS = {
             ],
             "faq": [
                 ("Which languages does the AI assistant understand?",
-                 "Ordo understands commands in English and German, whichever of the 12 language options you choose for the interface."),
+                 "Ordo understands commands in English and German, whichever of the {language_count} language options you choose for the interface."),
                 ("What if a file with the same name is already in the destination folder?",
                  "Ordo skips that file and leaves the existing one untouched."),
                 ("Can an AI command permanently delete files?",

@@ -2215,6 +2215,7 @@
     <string name="video_player_speed_title">প্লেব্যাক গতি</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">ছবির ফরম্যাট</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">ফিট</string>
     <string name="video_player_resize_fill">ফিল</string>
     <string name="video_player_resize_stretch">স্ট্রেচ</string>

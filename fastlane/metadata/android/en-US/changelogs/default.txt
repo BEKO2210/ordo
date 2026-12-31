@@ -1,4 +1,9 @@
-Ordo 1.6.1:
-• Moving files to the vault closes open pictures and removes videos and music from playback queues, even after a rename.
-• Ordo Video sorts folders by name like the file list. “Episode 2” comes before “Episode 10”.
-• Under Folder colour, the Theme colour circle matches the folder preview.
+Ordo 1.7.0
+• 24 new languages, 36 in all.
+• Ordo Text shows previews on its home screen. Choose paper color and line spacing.
+• Ordo PDF is now a built-in app with a new menu.
+• All apps share a menu layout. New icons and two more styles.
+• See where you’ll land as you scrub through a video.
+• Open files in separate windows if you like.
+• Ordo closes files you move to the vault and removes partial files after interruptions.
+• You can rename and delete files with damaged names.

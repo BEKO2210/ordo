@@ -244,7 +244,16 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - „Zuletzt verwendet“ nutzt auf Tablets dieselbe Mindestbreite (höchstens acht Spalten) und bis zu zwei Namenszeilen;
   auf Handys bleiben vier Spalten und eine Namenszeile.
 - „Zuletzt verwendet“ im Raster: zwei Zeilen, unter 480 dp Höhe (Handy quer) eine, damit Kategorien auf dem Schirm bleiben.
-- Titel in Kacheln bleiben bei 14 sp (Subtitle2), damit „Dokumente“ auf 360 dp nicht abgeschnitten wird.
+- In engen Bibliotheksköpfen rücken „Suchen“ und „Mehr“ zunächst zusammen. Die Schrift der beiden
+  Aktionen wird erst kleiner, wenn der Titel den zusätzlichen Platz noch braucht.
+- Kacheltitel beginnen bei 14 sp. Im neuen Design bleibt die Titelzeile 21 sp hoch, wenn alle Titel der
+  Reihe einzeilig passen. Lange Beschriftungen dürfen zwischen Wörtern auf zwei Zeilen umbrechen.
+  Reicht das nicht, bestimmt das längste Wort die Schriftgröße für die ganze Reihe. Titel und Unterzeilen
+  bilden jeweils eine eigene Gruppe. Dasselbe Verfahren nutzt Ordo für die Werkzeugleisten und die
+  Auswahlreihen unter „Mehr“ (`fitWordsTogether`). Die gemeinsame Verkleinerung endet bei 11 dp
+  bei normaler Schrift und bei 13 dp bei Schriftfaktor 1,3. Video zeigt für das Bildformat eine
+  kurze Beschriftung (`video_look_format`), TalkBack liest den vollständigen Text (`video_player_resize`).
+  `LongWordsTest` prüft die Zeilenenden, Auslassungen und den verfügbaren Platz in beiden Designs.
 
 ### Einstellungen (umgestellt)
 

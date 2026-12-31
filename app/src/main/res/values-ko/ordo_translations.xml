@@ -877,7 +877,7 @@
     <string name="playlist_delete_confirm">“%1$s”을(를) 삭제하시겠습니까? 파일은 그대로 유지됩니다.</string>
     <string name="playlist_empty">아직 재생목록이 없습니다.</string>
     <string name="video_play_as_music">음악으로 재생</string>
-    <string name="video_add_to_music_playlist">음악 재생목록에 추가…</string>
+    <string name="video_add_to_music_playlist">음악 목록에 추가…</string>
     <string name="video_no_audio">“%1$s”에 오디오 트랙이 없습니다.</string>
     <string name="too_many_files">한 번에 처리할 파일이 너무 많습니다. 선택한 파일 수를 줄이세요.</string>
     <string name="file_open_unavailable">이 파일은 더 이상 사용할 수 없습니다</string>
@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">재생 속도</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">화면 비율</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">화면에 맞추기</string>
     <string name="video_player_resize_fill">화면 채우기</string>
     <string name="video_player_resize_stretch">늘이기</string>

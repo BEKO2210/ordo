@@ -37,14 +37,14 @@
                 android:layout_marginStart="@dimen/phi_13"
                 android:layout_weight="0.618"
                 android:orientation="vertical">
-                <TextView
+                <me.zhanghai.android.files.ui.WordLabel
                     android:id="@+id/nameText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hyphenationFrequency="none"
                     android:maxLines="2"
                     android:textAppearance="?textAppearanceBody1" />
-                <TextView
+                <me.zhanghai.android.files.ui.WordLabel
                     android:id="@+id/descriptionText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

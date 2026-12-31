@@ -3,7 +3,6 @@
 <!-- One tile of the home grid in the new design: a quiet surface, everything on its middle axis, and the colour of
      its kind only in the round sign. Twelve tiles in full colour were one loud wall. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="@dimen/home_golden_tile_margin"
@@ -25,22 +24,23 @@
         android:layout_height="@dimen/home_golden_sign"
         android:importantForAccessibility="no" />
 
-    <TextView
+    <me.zhanghai.android.files.ui.WordLabel
         android:id="@+id/nameText"
         android:layout_width="match_parent"
-        android:layout_height="21sp"
+        android:layout_height="wrap_content"
+        android:minHeight="21sp"
         android:layout_marginTop="@dimen/phi_8"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
         android:textAppearance="?textAppearanceTitleSmall"
         android:textColor="?colorOnSurface"
-        app:autoSizeMaxTextSize="14sp"
-        app:autoSizeMinTextSize="10sp"
-        app:autoSizeStepGranularity="0.5sp"
-        app:autoSizeTextType="uniform" />
+        android:autoSizeMaxTextSize="14sp"
+        android:autoSizeMinTextSize="10sp"
+        android:autoSizeStepGranularity="0.5sp"
+        android:autoSizeTextType="uniform" />
 
-    <TextView
+    <me.zhanghai.android.files.ui.WordLabel
         android:id="@+id/descriptionText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

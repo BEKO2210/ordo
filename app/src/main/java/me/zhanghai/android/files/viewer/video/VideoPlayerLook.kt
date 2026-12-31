@@ -179,13 +179,12 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
     private fun dressTools() {
         val names = listOf(
             Triple(binding.speed, R.drawable.video_speed_line_icon_24dp, R.string.video_player_speed),
-            Triple(binding.resize, R.drawable.video_aspect_ratio_line_icon_24dp, R.string.video_player_resize),
+            Triple(binding.resize, R.drawable.video_aspect_ratio_line_icon_24dp, R.string.video_look_format),
             Triple(binding.repeat, 0, R.string.video_player_repeat),
             Triple(binding.lock, R.drawable.video_lock_line_icon_24dp, R.string.video_look_lock),
             Triple(binding.rotate, R.drawable.video_rotation_line_icon_24dp, R.string.video_look_rotate)
         )
         tools.gravity = Gravity.CENTER_HORIZONTAL
-        val labels = mutableListOf<AppCompatTextView>()
         val maxSize = if (largeFont || largeScreen) 14 else 12
         for ((button, icon, name) in names) {
             if (icon != 0) button.setImageResource(icon)
@@ -209,19 +208,8 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
                     includeFontPadding = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     setTextSize(TypedValue.COMPLEX_UNIT_DIP, maxSize.toFloat())
-                    labels.add(this)
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (largeFont || largeScreen) 20f else 16f)))
             })
-        }
-        // Fit the whole row together so long translations keep the same baseline as short ones.
-        tools.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
-            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
-            val paint = Paint(labels.first().paint)
-            for (size in maxSize downTo 8) {
-                paint.textSize = size * density
-                if (labels.all { paint.measureText(it.text.toString()) <= it.width }) break
-            }
-            labels.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_PX, paint.textSize) }
         }
     }
 

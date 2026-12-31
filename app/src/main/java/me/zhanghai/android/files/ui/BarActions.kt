@@ -153,7 +153,7 @@ internal open class BarActionColumn(context: Context, private val sharedLabelRow
         if (sharedLabelRow) {
             // Centre the line on the button's lower edge. The two shifts must still sum to
             // twice the centre correction. Move only the artwork inside the touch target.
-            label.translationY = -(label.height / 2).toFloat()
+            label.translationY = -(label.height / 2 / label.minLines.coerceAtLeast(1)).toFloat()
             val shift = (2 * offset - label.translationY).roundToInt().coerceIn(-image.paddingTop, image.paddingBottom)
             if (shift != 0) image.setPadding(
                 image.paddingLeft, image.paddingTop + shift, image.paddingRight, image.paddingBottom - shift

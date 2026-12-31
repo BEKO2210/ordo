@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.fitLibraryHeader
 import me.zhanghai.android.files.design.LibrarySheet.Action
 import me.zhanghai.android.files.design.MediaLibrary
 import me.zhanghai.android.files.home.HomeNavigationGuard
@@ -145,6 +146,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         bindFileSharing()
         val activity = requireActivity() as AppCompatActivity
+        binding.toolbar.fitLibraryHeader()
         activity.setSupportActionBar(binding.toolbar)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.title = arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)

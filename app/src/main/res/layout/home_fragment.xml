@@ -110,7 +110,7 @@
                     android:paddingEnd="?ordoCardListGutter" />
 
                 <!-- Vault and cloud apps side by side as one row of tools: icon left, text beside it. -->
-                <LinearLayout
+                <me.zhanghai.android.files.ui.WordRow
                     android:id="@+id/toolCards"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -227,7 +227,7 @@
                             </LinearLayout>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
-                </LinearLayout>
+                </me.zhanghai.android.files.ui.WordRow>
                 </LinearLayout>
 
                 <LinearLayout
@@ -300,7 +300,7 @@
                     android:background="?selectableItemBackgroundBorderless"
                     android:contentDescription="@string/open_navigation_drawer"
                     android:src="@drawable/menu_icon_control_normal_24dp" />
-                <TextView
+                <me.zhanghai.android.files.ui.WordLabel
                     android:id="@+id/searchHint"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"

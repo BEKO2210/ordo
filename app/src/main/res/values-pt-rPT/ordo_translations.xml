@@ -272,7 +272,7 @@
     <string name="page_bookmarks_hint">Pastas de utilização frequente, como Faturas. Ficam disponíveis no menu lateral.</string>
     <string name="text_editor_unsaved">Por guardar</string>
     <string name="settings_pictures_start">Começar com</string>
-    <string name="settings_pictures_start_last">Como ficou da última vez</string>
+    <string name="settings_pictures_start_last">Como antes</string>
     <string name="settings_pictures_size">Tamanho das imagens</string>
     <string name="settings_pictures_size_small">Pequeno</string>
     <string name="settings_pictures_size_normal">Normal</string>
@@ -965,7 +965,7 @@
     <string name="file_action_show_in_folder">Mostrar na pasta</string>
     <string name="home_recent_move">Mover</string>
     <string name="home_categories">Categorias</string>
-    <string name="home_storage">Armazenamento</string>
+    <string name="home_storage">Espaço</string>
     <string name="home_quick_access">Acesso rápido</string>
     <string name="home_quick_access_actions">Ações de acesso rápido para %1$s</string>
     <string name="home_quick_access_remove">Remover do acesso rápido</string>
@@ -997,7 +997,7 @@
     <string name="home_storage_other">Outros</string>
     <string name="home_storage_used">%1$s utilizados</string>
     <string name="home_storage_of">de %1$s · %2$s</string>
-    <string name="home_storage_summary">%1$s utilizados de %2$s</string>
+    <string name="home_storage_summary">Em uso: %1$s de %2$s</string>
     <string name="navigation_vault">Cofre</string>
     <string name="vault_title">Cofre</string>
     <string name="vault_locked_title">Cofre bloqueado</string>
@@ -1874,6 +1874,7 @@
     <string name="video_player_speed_title">Velocidade de reprodução</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Formato de imagem</string>
+    <string name="video_look_format">Formato</string>
     <string name="video_player_resize_fit">Ajustar</string>
     <string name="video_player_resize_fill">Preencher</string>
     <string name="video_player_resize_stretch">Esticar</string>

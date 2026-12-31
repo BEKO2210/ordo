@@ -1,67 +1,46 @@
-Ordo é gerenciador de arquivos, galeria e editor de fotos e player de música e vídeo em um app privado. Tudo roda no seu celular, mesmo offline. Totalmente grátis, sem anúncios, rastreamento, análise de uso ou compras no app. Código aberto (GNU GPL 3.0, baseado no Material Files): https://github.com/BEKO2210/ordo
+Encontre uma fatura, copie o endereço do PDF e cole em uma nota. Com o Ordo, você gerencia arquivos, edita fotos, ouve música e assiste a vídeos até mesmo offline. O app é gratuito, sem anúncios nem compras no aplicativo.
 
 Arquivos
-• Início com recentes, categorias e armazenamento de relance
-• Busca por nome ou por texto do arquivo
-• Copie, mova, renomeie e compartilhe; renomeie vários de uma vez
-• Crie e extraia ZIP, TAR e 7z; leitores de PDF e texto integrados
-• Análise do armazenamento interno, cartões SD e USB: arquivos grandes, duplicados, sem uso há muito tempo e APKs antigos
-• Lixeira: restaure arquivos apagados por 30 dias
-• Apps: salve um APK, desinstale
+• Pesquise por nome ou por palavras dentro dos arquivos. Renomeie vários arquivos de uma só vez e escolha uma cor para cada pasta.
+• Crie e extraia arquivos compactados nos formatos ZIP, TAR.XZ e 7z. Salve o APK de um app instalado pelo gerenciador de aplicativos.
+• A análise de armazenamento mostra arquivos grandes, duplicados, APKs e arquivos que não mudam há meses. Recupere da lixeira o que excluiu por engano.
+• Explore cartões SD e unidades USB. Conecte-se a servidores por SMB, SFTP, FTP ou WebDAV.
 
-Ordo Images
-• Galeria com linha do tempo e álbuns; busca por nome ou data
-• Edição: luz, cor, curvas, HSL, estilos, efeitos, corte, remoção de manchas, gradiente e pincel por áreas
-• Original intacto; cole ajustes em várias fotos ou exporte uma cópia
+Ordo PDF
+• Reconheça os documentos pela primeira página, fixe os que usa com frequência e continue a leitura de onde parou.
+• Pesquise no texto, copie um trecho ou use um fundo escuro nas páginas.
 
-Ordo Music
-• Biblioteca por músicas, álbuns, artistas, pastas, playlists e favoritos
-• Player nas cores da capa, com fila e controles na tela de bloqueio
-• Letras sincronizadas de .lrc ou da música
-• Audiolivros lembram onde você parou
-• Som: equalizador de 10 bandas na curva, predefinições, ReplayGain, som espacial para fones, reverb e timer de sono com fade
-• Correção para 500 modelos de fones e surround virtual
-• Saída Hi-Res para DAC USB (Android 14+)
-• Edite dados e capa; ouça por Bluetooth, Cast ou na TV
+Ordo Text
+• Escreva notas, listas e código. A tela inicial mostra as primeiras linhas dos rascunhos. Toque em um deles para voltar à linha que estava editando.
+• Escolha a cor do papel, o tamanho da fonte e o espaçamento entre linhas.
 
-Ordo Video
-• Continue assistindo, séries por episódio, gestos para brilho, volume e avanço
-• Decodificação por software de formatos que seu celular não reproduz, como DivX, MPEG-2, VC-1 e HEVC 10 bits
-• Filmes HDR convertidos para telas comuns
-• Detail plus: amplia vídeos pequenos com mais nitidez se o aparelho der conta
-• Isolar diálogos: vozes mais claras com IA no aparelho (opcional, 8 MB)
-• Legendas de arquivos ou do vídeo, com atraso, auxílio de leitura e estilo legível
-• Picture-in-picture, timer de sono, repetição A-B, velocidade
-• Assista de pastas de rede ou transmita para a TV
+Ordo Imagens
+• Encontre fotos por data ou álbum. Recorte, ajuste luz e cor com curvas e HSL ou experimente estilos e efeitos.
+• Use o pincel ou um degradê para editar parte da foto. Pinte sobre um objeto indesejado para removê-lo. Para isso, é preciso ter um aparelho de 64 bits e baixar um modelo.
+• Aplique os ajustes a várias fotos e exporte cópias. Os originais ficam intactos.
 
-Peça com suas palavras
-Digite ou dite “Move all MP3s from Download to Music”. O Ordo mostra o plano e só age quando você confirma. Um toque desfaz.
-• Mover, copiar, organizar em subpastas ou jogar na lixeira, em inglês ou alemão
-• A IA roda só no seu celular; comandos e nomes de arquivos nunca saem dele.
-• Apagar é sempre lixeira. Pastas do sistema ficam protegidas.
-• Os comandos por IA exigem celular arm64 (Armv8.2 dot product), 8 GB de RAM ou mais, download único de 1,2 a 2,6 GB por Wi-Fi e uns 3 a 5,7 GB livres; depois funcionam offline, e o resto roda a partir do Android 7.
+Ordo Música
+• Crie playlists, acompanhe as letras e edite os dados das faixas e as capas. Programe o timer para dormir. O Ordo lembra onde você parou nos audiolivros.
+• Ajuste o som com o equalizador de 10 bandas. O ReplayGain equilibra o volume das músicas. Há perfis de correção para 500 modelos de fones de ouvido.
+• A partir do Android 14, ouça áudio de alta resolução com um DAC USB compatível.
 
-Proteja seus arquivos
-• Cofre: criptografia AES-256-GCM, abre com seu bloqueio de tela
-• Backup: pastas e cofre em ZIP para USB ou outro armazenamento; senha obrigatória para o cofre, opcional para pastas comuns
-• Restaure sem substituir arquivos existentes
+Ordo Vídeo
+• Assista com legendas ou no modo picture-in-picture. Ao avançar ou voltar, um círculo mostra o ponto de destino.
+• O Ordo tem decodificadores próprios para DivX, MPEG-2, VC-1 e HEVC de 10 bits se o aparelho não tiver suporte a esses formatos. Ele pode adaptar vídeos HDR a telas SDR.
+• Isole os diálogos para ouvir melhor as vozes (download opcional de 8 MB). Reproduza vídeos de pastas compartilhadas na rede ou transmita para a TV.
 
-Para usuários avançados
-• FTP, SFTP, SMB e WebDAV, mais um servidor FTP integrado
-• Acesso root e Shizuku, permissões do Linux, links simbólicos e contexto SELinux
+Cofre e backup
+• Abra o cofre criptografado com o bloqueio de tela. O backup do cofre em ZIP exige uma senha.
 
-Do seu jeito
-• Seis cores de destaque, a sua ou a do papel de parede; claro, escuro e preto puro
-• Cores de pasta: uma padrão para todas e uma por pasta
-• Opcional: ícones “Ordo Music”, “Ordo Video” e “Ordo Images” na tela inicial
+Comandos de IA opcionais
+• Escreva em inglês ou alemão quais arquivos quer mover, copiar, organizar em subpastas ou enviar para a lixeira. Confira o plano antes de confirmar. Desfaça a ação com um toque. O comando de exclusão sempre envia os arquivos para a lixeira.
+• A IA roda no aparelho. É necessário um processador Arm64 (Armv8.2 Dot Product) e pelo menos 8 GB de RAM. Dependendo do modelo, a configuração requer um download de 1,2 a 2,6 GB e cerca de 3 a 5,7 GB de espaço livre.
 
-Testado em aparelhos reais
-Cada versão passa por 3.000+ testes automáticos e 100+ scripts de teste em celulares e tablets.
+Ferramentas avançadas
+• Use o servidor FTP integrado, o acesso root ou o Shizuku. Altere as permissões do Linux e crie links simbólicos.
 
-Sua privacidade
-Os arquivos ficam no aparelho, exceto com TV, seu servidor ou o servidor FTP. Online só a seu pedido: também busca de computadores, modelos de IA e de voz e Mostrar endereço.
+O Ordo precisa de acesso a todos os arquivos para pesquisar, ler e alterar o conteúdo deles. Seus arquivos não são enviados ao desenvolvedor. Você decide o que compartilhar ou enviar a um servidor.
 
-Por que o Ordo pede acesso a todos os arquivos
-Um gerenciador de arquivos precisa ler e alterar o que você abre com ele. Nada vai para o desenvolvedor. Sai para um servidor, FTP, compartilhamento ou TV.
-
-Em inglês, alemão e chinês (simplificado e tradicional). Android 7.0 ou superior.
+36 idiomas · Android 7.0 ou mais recente · Mais de 5.600 testes automatizados
+Código aberto baseado no Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

@@ -834,7 +834,7 @@
     <string name="file_action_show_in_folder">Mostrar na pasta</string>
     <string name="home_recent_move">Mover</string>
     <string name="home_categories">Categorias</string>
-    <string name="home_storage">Armazenamento</string>
+    <string name="home_storage">Espaço</string>
     <string name="home_quick_access">Acesso rápido</string>
     <string name="home_quick_access_actions">Ações de acesso rápido para %1$s</string>
     <string name="home_quick_access_remove">Remover do acesso rápido</string>
@@ -1651,6 +1651,7 @@
     <string name="video_player_speed_title">Velocidade de reprodução</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Formato da imagem</string>
+    <string name="video_look_format">Formato</string>
     <string name="video_player_resize_fit">Ajustar</string>
     <string name="video_player_resize_fill">Preencher</string>
     <string name="video_player_resize_stretch">Esticar</string>

@@ -36,7 +36,7 @@
             app:titleMarginTop="0dp"
             app:titleMarginBottom="0dp">
 
-            <LinearLayout
+            <me.zhanghai.android.files.ui.WordRow
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
@@ -92,7 +92,7 @@
                     app:iconGravity="top"
                     app:iconPadding="0dp"
                     app:iconTint="?android:textColorPrimary" />
-            </LinearLayout>
+            </me.zhanghai.android.files.ui.WordRow>
         </me.zhanghai.android.files.viewer.pdf.PdfToolbar>
 
         <include

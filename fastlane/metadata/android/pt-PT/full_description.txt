@@ -1,0 +1,46 @@
+Encontre uma fatura, copie a morada do PDF e cole-a numa nota. O Ordo permite gerir ficheiros, editar fotografias, ouvir música e ver vídeos mesmo sem ligação à Internet. É gratuito, sem anúncios nem compras na aplicação.
+
+Ficheiros
+• Pesquise por nome ou por palavras dentro dos ficheiros. Mude o nome de vários ficheiros de uma vez e escolha uma cor para cada pasta.
+• Crie e extraia arquivos ZIP, TAR.XZ e 7z. Guarde o APK de uma aplicação instalada no gestor de aplicações.
+• A análise do armazenamento mostra ficheiros grandes, duplicados, APK e ficheiros sem alterações há meses. Recupere do lixo o que eliminou por engano.
+• Explore cartões SD e unidades USB. Ligue-se a servidores por SMB, SFTP, FTP ou WebDAV.
+
+Ordo PDF
+• Identifique os documentos pela primeira página, fixe-os e retome a leitura onde ficou.
+• Pesquise no texto, copie um excerto ou mude para páginas escuras.
+
+Ordo Text
+• Escreva notas, listas e código. O ecrã principal mostra as primeiras linhas dos rascunhos. Toque para voltar à linha que estava a editar.
+• Escolha a cor do papel, o tamanho da letra e o espaçamento entre linhas.
+
+Ordo Images
+• Encontre fotografias por data ou álbum. Recorte, ajuste a luz e a cor com curvas e HSL ou experimente estilos e efeitos.
+• Use o pincel ou um gradiente para editar uma zona. Pinte sobre um objeto para o remover. Para isso, precisa de um dispositivo de 64 bits e de transferir um modelo.
+• Aplique os ajustes a várias fotografias e exporte cópias. Os originais ficam intactos.
+
+Ordo Music
+• Crie listas de reprodução, acompanhe as letras e edite os dados das faixas e as capas. Programe o temporizador para adormecer. O Ordo lembra-se de onde ficou nos audiolivros.
+• Ajuste o som com o equalizador de 10 bandas. O ReplayGain nivela o volume entre faixas. Há perfis de correção para 500 modelos de auscultadores.
+• A partir do Android 14, ouça áudio de alta resolução com um DAC USB compatível.
+
+Ordo Video
+• Veja vídeos com legendas ou no modo imagem na imagem. Um círculo mostra o ponto de destino ao avançar ou recuar.
+• O Ordo inclui descodificadores para DivX, MPEG-2, VC-1 e HEVC de 10 bits caso faltem no dispositivo. Pode adaptar vídeos HDR a ecrãs SDR.
+• Isole os diálogos para ouvir melhor as vozes (transferência opcional de 8 MB). Reproduza vídeos de pastas partilhadas na rede ou envie-os para o televisor.
+
+Cofre e cópias de segurança
+• Abra o cofre encriptado com o bloqueio de ecrã. A cópia de segurança do cofre em ZIP requer uma palavra-passe.
+
+Comandos de IA opcionais
+• Escreva em inglês ou alemão quais os ficheiros a mover, copiar, organizar em subpastas ou enviar para o lixo. Reveja o plano antes de confirmar. Um toque desfaz a operação. O comando de eliminação envia sempre os ficheiros para o lixo.
+• A IA funciona no dispositivo. Requer um processador Arm64 (Armv8.2 Dot Product) e pelo menos 8 GB de RAM. Consoante o modelo, a configuração requer uma transferência de 1,2 a 2,6 GB e cerca de 3 a 5,7 GB de espaço livre.
+
+Ferramentas avançadas
+• Use o servidor FTP integrado, o acesso root ou o Shizuku. Altere as permissões Linux e crie ligações simbólicas.
+
+O Ordo precisa de acesso a todos os ficheiros para os procurar, ler e alterar. Os ficheiros não são enviados ao programador. Decide o que partilhar ou enviar para um servidor.
+
+36 idiomas · Android 7.0 ou posterior · Mais de 5600 testes automáticos
+Código aberto baseado no Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

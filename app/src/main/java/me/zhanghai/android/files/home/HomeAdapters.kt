@@ -48,6 +48,7 @@ import me.zhanghai.android.files.file.icon
 import me.zhanghai.android.files.file.iconRes
 import me.zhanghai.android.files.file.bindFolderIcon
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordLabel
 import me.zhanghai.android.files.databinding.HomeCategoryItemBinding
 import me.zhanghai.android.files.databinding.HomeCategoryStripItemBinding
 import me.zhanghai.android.files.databinding.HomeRecentItemBinding
@@ -278,15 +279,21 @@ class TileAdapter : RecyclerView.Adapter<TileAdapter.ViewHolder>() {
 
     override fun getItemCount() = items.size
 
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
+    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+        val width = columns.coerceAtLeast(1)
+        val start = position - position % width
+        holder.bind(items[position], items.subList(start, minOf(itemCount, start + width)))
+    }
 
     class ViewHolder(
         root: View,
         private val iconImage: ImageView,
-        private val nameText: TextView,
-        private val descriptionText: TextView
+        private val nameText: WordLabel,
+        private val descriptionText: WordLabel
     ) : RecyclerView.ViewHolder(root) {
-        fun bind(item: HomeTile) {
+        fun bind(item: HomeTile, row: List<HomeTile> = listOf(item)) {
+            nameText.peers = row.map { itemView.context.getText(it.titleRes) }
+            descriptionText.peers = row.mapNotNull { it.summary }
             if (Settings.isNewDesign) {
                 val context = itemView.context
                 val tone = kindOf(item.colorRes).tone(context)

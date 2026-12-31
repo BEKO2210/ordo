@@ -1,63 +1,49 @@
-Ordo ist Dateimanager, Galerie mit Bildbearbeitung, Musik- und Video-Player in einer privaten App. Alles läuft auf deinem Handy, auch offline. Komplett kostenlos, ohne Werbung, Tracking, Analyse oder In-App-Käufe. Open Source (GNU GPL 3.0, auf Basis von Material Files): https://github.com/BEKO2210/ordo
+Finde eine Rechnung, kopiere die Adresse aus dem PDF und füge sie in eine Notiz ein. Mit Ordo verwaltest du Dateien, bearbeitest Fotos und spielst Musik und Videos ab. Ordo ist kostenlos und funktioniert auch offline, ohne Werbung und ohne In-App-Käufe.
 
 Dateien
-• Startseite mit letzten Dateien, Kategorien und Speicher auf einen Blick
-• Suche nach Namen oder Text in Dateien
-• Ordner in eigenen Farben
-• Kopieren, verschieben, teilen und umbenennen, auch viele auf einmal
-• ZIP-, TAR- und 7z-Archive erstellen und entpacken; eingebaute Ansicht für PDF und Text
-• Speicheranalyse: große Dateien, Duplikate, alte APKs, lange nicht genutzte Dateien
-• Papierkorb: 30 Tage wiederherstellbar
-• App-Verwaltung: APK sichern, deinstallieren
+• Suche nach Dateinamen oder nach Wörtern in Dateien. Benenne mehrere Dateien auf einmal um und gib Ordnern eigene Farben.
+• Erstelle und entpacke ZIP-, TAR.XZ- und 7z-Archive. In der App-Verwaltung kannst du die APK einer installierten App sichern.
+• Die Speicheranalyse zeigt große Dateien, Duplikate, APKs und Dateien, die sich seit Monaten nicht geändert haben. Hole versehentlich gelöschte Dateien aus dem Papierkorb zurück.
+• Öffne Ordner auf SD-Karten und USB-Speichern. Verbinde dich mit Servern über SMB, SFTP, FTP oder WebDAV.
+
+Ordo PDF
+• Öffne das PDF auf Wunsch in einem eigenen Fenster. So kannst du zwischen der Rechnung und deiner Notiz wechseln.
+• An der ersten Seite erkennst du das richtige Dokument. Hefte es an und lies dort weiter, wo du aufgehört hast.
+• Suche im Text, kopiere eine Passage oder wechsle zu dunklen Seiten.
+
+Ordo Text
+• Schreibe Notizen, Listen und Code. Die Startseite zeigt den Anfang deiner Entwürfe. Ein Tipp bringt dich zurück zu der Zeile, an der du zuletzt geschrieben hast.
+• Wähle Papierfarbe, Schriftgröße und Zeilenabstand.
 
 Ordo Bilder
-• Galerie mit Zeitleiste und Alben, Suche nach Name oder Datum
-• Bearbeiten: Licht, Farbe, Kurven, HSL, Looks, Effekte, Zuschnitt, Flecken entfernen, Verlauf und Pinsel für Teilbereiche
-• Das Original bleibt unverändert; Einstellungen auf viele Bilder übertragen, Kopie exportieren
+• Finde Fotos nach Datum oder Album. Schneide sie zu, passe Licht und Farben mit Kurven und HSL an oder probiere Looks und Effekte aus.
+• Bearbeite einzelne Bereiche mit Pinsel oder Verlauf. Male über ein störendes Objekt, um es zu entfernen. Dafür brauchst du ein 64-Bit-Gerät und lädst beim ersten Mal ein Modell herunter.
+• Übertrage die Einstellungen auf mehrere Fotos und exportiere Kopien. Die Originale bleiben erhalten.
 
 Ordo Musik
-• Bibliothek nach Titeln, Alben, Interpreten, Ordnern, Playlists und Favoriten
-• Player in den Farben des Covers, mit Warteschlange und Sperrbildschirm-Steuerung
-• Songtexte im Takt, aus .lrc-Dateien oder dem Song
-• Hörbücher merken sich, wo du aufgehört hast
-• Klang: 10-Band-Equalizer auf der Kurve, Voreinstellungen, ReplayGain, Raumklang für Kopfhörer, Hall, Einschlaf-Timer
-• Kopfhörer-Korrektur für 500 Modelle
-• Hi-Res-Ausgabe an USB-DACs (ab Android 14)
-• Songinfos und Cover bearbeiten; abspielen auf Bluetooth, Cast-Geräten oder Fernseher
+• Erstelle Playlists, lies Liedtexte mit und bearbeite Titelinfos und Cover. Bei Hörbüchern merkt sich Ordo deine Stelle. Mit dem Einschlaftimer endet die Wiedergabe nach der gewählten Zeit.
+• Stelle den Klang mit dem 10-Band-Equalizer ein. ReplayGain gleicht Lautstärkeunterschiede aus. Für 500 Kopfhörermodelle gibt es Korrekturprofile.
+• Ab Android 14 kannst du Musik in hoher Auflösung über einen passenden USB-DAC hören.
 
 Ordo Video
-• Weiterschauen, Serien nach Folgen, Wischgesten für Helligkeit, Lautstärke und Spulen
-• Software-Decoder für Formate, die dein Handy nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
-• HDR-Filme umgerechnet für normale Bildschirme
-• Detail plus: kleine Videos schärfer hochskaliert, wo dein Gerät schnell genug ist
-• Dialog freistellen: deutlichere Stimmen per KI auf dem Gerät (optional, 8 MB)
-• Untertitel aus Dateien oder dem Video, mit Verzögerung, Lese-Hilfe und gut lesbarem Stil
-• Bild-in-Bild, Einschlaf-Timer, A-B-Schleife, Wiedergabetempo
-• Filme aus Netzwerkfreigaben streamen oder an den Fernseher senden
+• Schau mit Untertiteln oder im Bild-in-Bild-Modus weiter. Beim Spulen zeigt ein Ring die Zielposition.
+• Fehlt dem Gerät ein Decoder, kann Ordo DivX, MPEG-2, VC-1 und 10-Bit-HEVC selbst abspielen. Für Bildschirme ohne HDR kann Ordo HDR-Videos umrechnen.
+• „Dialog freistellen plus“ hebt Stimmen hervor (optionaler Download, 8 MB).
+• Streame Videos von Netzwerkfreigaben oder spiele sie auf dem Fernseher ab.
 
-In deinen eigenen Worten
-Tippe oder diktiere „Verschiebe alle MP3s aus Download nach Musik“. Ordo zeigt den Plan und handelt erst, wenn du bestätigst. Ein Tipp macht es rückgängig.
-• Verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen, auf Deutsch oder Englisch
-• Die KI läuft nur auf deinem Handy; Befehle und Dateinamen verlassen es nicht.
-• Löschen heißt immer Papierkorb. Systemordner sind geschützt.
-• Die KI-Befehle brauchen ein arm64-Handy (Armv8.2, Dot-Product) mit mindestens 8 GB RAM, einen einmaligen Download von 1,2 bis 2,6 GB über WLAN und rund 3 bis 5,7 GB frei; danach laufen sie offline, und alles andere läuft ab Android 7.
+Tresor und Sicherung
+• Öffne den verschlüsselten Tresor mit deiner Bildschirmsperre. Für eine ZIP-Sicherung des Tresors brauchst du ein Passwort.
 
-Dateien schützen
-• Tresor: mit AES-256-GCM verschlüsselt, geöffnet mit deiner Bildschirmsperre
-• Sicherung: Ordner und Tresor als ZIP auf USB oder andere Speicher; Passwort für Tresordateien Pflicht, sonst optional
-• Wiederherstellen, ohne vorhandene Dateien zu ersetzen
+Optionale KI-Befehle
+• Schreibe auf Deutsch oder Englisch, welche Dateien Ordo verschieben, kopieren, in Unterordner sortieren oder in den Papierkorb legen soll.
+• Prüfe den Vorschlag, bevor du bestätigst. Ein Tipp macht den Schritt rückgängig. Bei KI-Befehlen heißt Löschen immer Papierkorb.
+• Die KI läuft auf dem Gerät. Sie braucht einen 64-Bit-Arm-Prozessor mit Armv8.2 und Dot Product, mindestens 8 GB RAM und je nach Modell rund 3 bis 5,7 GB freien Speicher für die Einrichtung. Der Download ist 1,2 bis 2,6 GB groß.
 
 Für Profis
-• FTP, SFTP, SMB, WebDAV und ein eingebauter FTP-Server
-• Root- und Shizuku-Zugriff, Linux-Rechte, symbolische Links und SELinux-Kontext
+• Nutze den eingebauten FTP-Server, Root oder Shizuku. Ändere Linux-Rechte und erstelle symbolische Links.
 
-Auf echten Geräten getestet
-Vor jedem Release: 3.000+ automatische Tests und 100+ Testskripte auf Handys und Tablets.
+Ordo braucht Zugriff auf alle Dateien, um sie für dich zu suchen, zu lesen und zu ändern. Deine Dateien gehen nicht an den Entwickler. Du entscheidest, was du teilst oder an einen Server sendest.
 
-Deine Daten
-Dateien bleiben auf dem Gerät, außer Fernseher, dein Server oder der FTP-Server. Ins Netz nur auf deine Anforderung: auch Computersuche, KI-Modell, Stimmmodell und Adresssuche.
-
-Warum Ordo Zugriff auf alle Dateien braucht
-Ein Dateimanager muss die Dateien lesen und ändern können, die du mit ihm öffnest. An den Entwickler gehen sie nicht. Weg gehen sie bei Server, FTP-Server, Teilen und Fernseher.
-
-Auf Deutsch, Englisch und Chinesisch (vereinfacht und traditionell). Ab Android 7.0.
+36 Sprachen · ab Android 7.0 · über 5.600 automatische Tests
+Open Source auf Basis von Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

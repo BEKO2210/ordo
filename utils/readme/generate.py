@@ -26,7 +26,7 @@ LANGS = {
         locale='en-US', release='release', license='License: {lic}', badge_license='license',
         new='New in {v}',
         all_new='[All versions and what changed in each](https://beko2210.github.io/ordo/en/whats-new.html)',
-        status='Current version {v} · [all releases]({url}) · Android {min} and later '
+        status='Current version {v} · default `versionCode` {code} · [all releases]({url}) · Android {min} and later '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='en', shots_alt=('Home in the new and the classic design',
                                    'Home in dark mode, new and classic'),
@@ -48,7 +48,7 @@ LANGS = {
         locale='de-DE', release='Version', license='Lizenz: {lic}', badge_license='Lizenz',
         new='Neu in {v}',
         all_new='[Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)',
-        status='Aktuelle Version {v} · [alle Releases]({url}) · ab Android {min} '
+        status='Aktuelle Version {v} · Vorgabe für `versionCode` {code} · [alle Releases]({url}) · ab Android {min} '
                '(minSdk {mins}, targetSdk {tgts} = Android {tgt}) · [{lic}](LICENSE)',
         shots_lang='de', shots_alt=('Startseite im neuen und im klassischen Stil',
                                    'Startseite im Dunkelmodus, neu und klassisch'),
@@ -96,6 +96,7 @@ def android(api):
 def gradle(root):
     g = read(root, 'app/build.gradle')
     return dict(v=find(r"^\s*versionName\s+'([^']+)'", g, 'versionName in app/build.gradle'),
+                code=int(find(r'^\s*versionCode\s+(?:.*\?:\s*)?(\d+)\s*$', g, 'versionCode in app/build.gradle')),
                 mins=int(find(r'^\s*minSdk\s+(\d+)', g, 'minSdk in app/build.gradle')),
                 tgts=int(find(r'^\s*targetSdk\s+(\d+)', g, 'targetSdk in app/build.gradle')))
 
@@ -190,7 +191,7 @@ def render(root, t, g, lic):
             f'src="https://img.shields.io/badge/{t["tests_badge"]}-{count}-15803D"></a>']),
         'new': '\n'.join([f'> **{t["new"].format(v=v)}**'] + [f'> - {b}' for b in bullets(read(root, log), log)]
                          + ['>', f'> {t["all_new"]}']),
-        'status': t['status'].format(v=v, url=url, min=android(g['mins']), mins=g['mins'], tgts=g['tgts'],
+        'status': t['status'].format(v=v, code=g['code'], url=url, min=android(g['mins']), mins=g['mins'], tgts=g['tgts'],
                                      tgt=android(g['tgts']), lic=lic),
         'features': t['features_note'].format(loc=loc) + '\n\n' + features(root, loc),
         'screenshots': gallery(root, t),

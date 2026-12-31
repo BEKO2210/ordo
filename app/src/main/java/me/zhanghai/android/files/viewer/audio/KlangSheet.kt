@@ -29,6 +29,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import kotlin.math.abs
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordLabel
 import me.zhanghai.android.files.databinding.KlangSheetBinding
 import me.zhanghai.android.files.ui.MasonryLayout
 import me.zhanghai.android.files.ui.Motion
@@ -170,7 +171,7 @@ class KlangSheet(val context: Context, @DrawableRes icon: Int, title: CharSequen
         orientation = LinearLayout.VERTICAL
         val sm = res.getDimensionPixelSize(R.dimen.klang_space_sm)
         setPaddingRelative(sm, 0, sm, 0)
-        addView(TextView(context, null, 0, R.style.Widget_Ordo_Klang_Title).apply {
+        addView(WordLabel(context, null, 0, R.style.Widget_Ordo_Klang_Title).apply {
             text = title
             if (heading) ViewCompat.setAccessibilityHeading(this, true)
         })

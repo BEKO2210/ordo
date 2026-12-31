@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 de limbi noi, 36 în total.
+• Ordo Text afișează previzualizări pe ecranul de pornire. Alege culoarea hârtiei și spațierea rândurilor.
+• Ordo PDF e o aplicație separată cu un meniu nou.
+• Meniu comun, pictograme noi și două stiluri în plus.
+• Vezi unde ajungi când derulezi un clip.
+• Poți deschide fișierele în ferestre separate.
+• Ordo închide fișierele mutate în seif și șterge copiile incomplete după întreruperi.
+• Poți redenumi și șterge fișiere cu nume corupte.

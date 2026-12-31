@@ -1,0 +1,46 @@
+Najděte fakturu, zkopírujte adresu z PDF a vložte ji do poznámky. S Ordo můžete spravovat soubory, upravovat fotky, poslouchat hudbu a sledovat videa i offline. Aplikace je zdarma, bez reklam a nákupů v aplikaci.
+
+Soubory
+• Hledejte podle názvu nebo slov v souboru. Přejmenujte více souborů najednou a přiřaďte složkám barvy.
+• Vytvářejte a rozbalujte archivy ZIP, TAR.XZ a 7z. Ve správci aplikací si uložte APK nainstalované aplikace.
+• Analýza úložiště ukáže velké soubory, duplicity, APK i soubory beze změn po celé měsíce. Omylem smazané soubory obnovte z koše.
+• Procházejte karty SD a disky USB. Připojte se k serverům přes SMB, SFTP, FTP nebo WebDAV.
+
+Ordo PDF
+• Poznejte dokumenty podle první stránky, připněte je a pokračujte ve čtení tam, kde jste skončili.
+• Hledejte v textu, zkopírujte úryvek nebo přepněte na tmavé stránky.
+
+Ordo Text
+• Pište poznámky, seznamy a kód. Na úvodní obrazovce vidíte začátky konceptů. Klepnutím se vrátíte na rozepsaný řádek.
+• Zvolte barvu papíru, velikost písma a řádkování.
+
+Ordo Images
+• Najděte fotky podle data nebo alba. Ořízněte je, upravte světlo a barvy pomocí křivek a HSL nebo zkuste různé styly a efekty.
+• Štětcem nebo přechodem upravte jen část snímku. Nežádoucí předmět odstraňte přemalováním. K tomu potřebujete 64bitové zařízení a stažený model.
+• Použijte úpravy na více fotek a exportujte kopie. Originály zůstanou beze změny.
+
+Ordo Music
+• Vytvářejte playlisty, sledujte texty písní a upravujte údaje o skladbách i obaly alb. Nastavte časovač vypnutí. Ordo si pamatuje vaši pozici v audioknize.
+• Upravte zvuk 10pásmovým ekvalizérem. ReplayGain vyrovná hlasitost skladeb. K dispozici jsou korekční profily pro 500 modelů sluchátek.
+• Od Androidu 14 můžete poslouchat zvuk ve vysokém rozlišení přes kompatibilní USB DAC.
+
+Ordo Video
+• Zapněte titulky nebo režim obrazu v obraze. Při posunu ukazuje kroužek cílové místo.
+• Ordo má vlastní dekodéry pro DivX, MPEG-2, VC-1 a 10bitové HEVC, pokud je zařízení nemá. Video HDR dokáže přizpůsobit displeji SDR.
+• Oddělte dialogy, abyste lépe slyšeli hlasy (volitelné stažení 8 MB). Přehrávejte videa ze síťových složek nebo na televizi.
+
+Trezor a zálohy
+• Šifrovaný trezor otevřete zámkem obrazovky. Záloha trezoru ve formátu ZIP vyžaduje heslo.
+
+Volitelné příkazy AI
+• Napište anglicky nebo německy, které soubory má Ordo přesunout, zkopírovat, roztřídit do podsložek nebo dát do koše. Před potvrzením zkontrolujte plán. Klepnutím akci vrátíte zpět. Příkaz ke smazání vždy přesouvá soubory do koše.
+• AI běží v zařízení. Vyžaduje procesor Arm64 (Armv8.2 Dot Product) a alespoň 8 GB RAM. Podle modelu je třeba stáhnout 1,2–2,6 GB a mít pro nastavení asi 3–5,7 GB volného místa.
+
+Pokročilé nástroje
+• Použijte vestavěný server FTP, přístup root nebo Shizuku. Změňte oprávnění v Linuxu a vytvořte symbolické odkazy.
+
+Ordo potřebuje přístup ke všem souborům, aby je mohlo hledat, číst a měnit. Vývojáři se vaše soubory neposílají. Sami rozhodnete, co sdílet nebo odeslat na server.
+
+36 jazyků · Android 7.0 a novější · Přes 5 600 automatických testů
+Otevřený zdrojový kód založený na Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

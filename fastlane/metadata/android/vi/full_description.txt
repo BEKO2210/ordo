@@ -1,0 +1,46 @@
+Tìm hoá đơn, sao chép địa chỉ trong tệp PDF rồi dán vào ghi chú. Với Ordo, bạn có thể quản lý tệp, chỉnh sửa ảnh, nghe nhạc và xem video ngay cả khi ngoại tuyến. Ứng dụng miễn phí, không có quảng cáo hay giao dịch mua trong ứng dụng.
+
+Tệp
+• Tìm theo tên hoặc từ trong nội dung tệp. Đổi tên nhiều tệp cùng lúc và chọn màu riêng cho từng thư mục.
+• Tạo và giải nén tệp ZIP, TAR.XZ và 7z. Lưu tệp APK của ứng dụng đã cài từ trình quản lý ứng dụng.
+• Phân tích bộ nhớ để tìm tệp lớn, tệp trùng lặp, APK và tệp không thay đổi trong nhiều tháng. Khôi phục tệp lỡ xoá từ thùng rác.
+• Duyệt thẻ SD và ổ USB. Kết nối với máy chủ qua SMB, SFTP, FTP hoặc WebDAV.
+
+Ordo PDF
+• Nhận ra tài liệu qua trang đầu, ghim tài liệu và đọc tiếp từ chỗ đã dừng.
+• Tìm trong văn bản, sao chép một đoạn hoặc chuyển trang sang nền tối.
+
+Ordo Text
+• Viết ghi chú, danh sách và mã nguồn. Màn hình chính hiển thị vài dòng đầu của bản nháp. Chạm để trở lại dòng đang viết.
+• Chọn màu giấy, cỡ chữ và khoảng cách dòng.
+
+Ordo Images
+• Tìm ảnh theo ngày hoặc album. Cắt ảnh, điều chỉnh ánh sáng và màu sắc bằng đường cong và HSL, thử các phong cách và hiệu ứng.
+• Dùng cọ hoặc dải chuyển màu để chỉnh một vùng. Tô lên vật thể không mong muốn để xoá. Tính năng này cần thiết bị 64 bit và yêu cầu tải mô hình xuống.
+• Áp dụng các điều chỉnh cho nhiều ảnh rồi xuất bản sao. Ảnh gốc vẫn nguyên vẹn.
+
+Ordo Music
+• Tạo danh sách phát, xem lời bài hát và sửa thông tin bài hát cùng ảnh bìa. Đặt hẹn giờ tắt. Ordo nhớ vị trí nghe dở trong sách nói.
+• Chỉnh âm bằng bộ cân bằng 10 băng tần. ReplayGain cân bằng âm lượng giữa các bài hát. Có cấu hình hiệu chỉnh cho 500 mẫu tai nghe.
+• Từ Android 14, bạn có thể nghe âm thanh độ phân giải cao qua USB DAC tương thích.
+
+Ordo Video
+• Bật phụ đề hoặc xem ở chế độ hình trong hình. Vòng tròn đánh dấu vị trí sẽ đến khi tua.
+• Ordo có bộ giải mã riêng cho DivX, MPEG-2, VC-1 và HEVC 10 bit nếu thiết bị không hỗ trợ. Ordo có thể chuyển video HDR để hiển thị trên màn hình SDR.
+• Tách lời thoại để nghe rõ hơn (tuỳ chọn tải xuống 8 MB). Phát video từ thư mục chia sẻ trên mạng hoặc trên TV.
+
+Két bảo mật và sao lưu
+• Dùng khoá màn hình để mở két đã mã hoá. Bản sao lưu ZIP của két cần có mật khẩu.
+
+Lệnh AI tuỳ chọn
+• Nhập lệnh bằng tiếng Anh hoặc tiếng Đức để di chuyển, sao chép, sắp xếp tệp vào thư mục con hoặc đưa vào thùng rác. Xem lại kế hoạch trước khi xác nhận. Chạm một lần để hoàn tác. Lệnh xoá luôn đưa tệp vào thùng rác.
+• AI chạy trên thiết bị, cần bộ xử lý Arm64 (Armv8.2 Dot Product) và ít nhất 8 GB RAM. Tuỳ mô hình, khi thiết lập cần tải xuống 1,2–2,6 GB và có khoảng 3–5,7 GB dung lượng trống.
+
+Công cụ nâng cao
+• Dùng máy chủ FTP tích hợp, quyền root hoặc Shizuku. Thay đổi quyền trên Linux và tạo liên kết tượng trưng.
+
+Ordo cần quyền truy cập vào tất cả tệp để tìm, đọc và sửa tệp. Tệp của bạn không được gửi cho nhà phát triển. Bạn chọn nội dung chia sẻ hoặc gửi tới máy chủ.
+
+36 ngôn ngữ · Android 7.0 trở lên · Hơn 5.600 kiểm thử tự động
+Mã nguồn mở dựa trên Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

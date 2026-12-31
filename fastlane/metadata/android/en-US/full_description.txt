@@ -1,67 +1,49 @@
-Ordo is a file manager, photo gallery and editor, music player and video player in one private app. Everything runs on your phone and works offline. Completely free, with no ads, tracking, analytics or in-app purchases. Open source (GNU GPL 3.0, based on Material Files): https://github.com/BEKO2210/ordo
+Find a bill, copy the address from the PDF and paste it into a note. With Ordo you can manage files, edit photos and play music and videos offline. Ordo is free, with no ads or in-app purchases.
 
 Files
-• Home screen with recent files, categories and storage at a glance
-• Search by name or text inside files
-• Copy, move, rename and share with speed and time remaining; rename many at once
-• Create and extract ZIP, TAR and 7z archives; built-in viewers for PDF and text
-• Storage analysis for internal storage, SD cards and USB drives: large files, duplicates, old APKs, long-unused files
-• Trash: deleted files can be restored for 30 days
-• App manager: save an APK, uninstall
+• Search by file name or look for words inside files. Rename several files at once and give folders their own colors.
+• Create and extract ZIP, TAR.XZ and 7z archives. Use the app manager to save a copy of an installed app’s APK.
+• Storage analysis lists large files, duplicates, APKs and files that haven’t changed in months. If you delete a file by mistake, restore it from the trash.
+• Browse SD cards and USB drives. Connect to servers over SMB, SFTP, FTP or WebDAV.
+
+Ordo PDF
+• Open a PDF in its own window so you can switch between the bill and your note.
+• Spot the right document by its first page, pin it and pick up where you left off.
+• Search the text, copy a passage or switch to a dark page background.
+
+Ordo Text
+• Write notes, lists and code. The home screen shows the first few lines of your drafts. Tap to return to the line you were editing.
+• Choose the paper color, font size and line spacing.
 
 Ordo Images
-• Gallery with a timeline and albums, search by name or date
-• Edit: light, color, curves, HSL, looks, effects, crop, spot removal, gradient and brush for parts of a picture
-• Your original stays untouched; paste settings onto many pictures or export a copy
+• Find photos by date or album. Crop a photo, fine-tune light and color with curves and HSL, or try different looks and effects.
+• Use a brush or gradient to adjust part of a photo. Paint over an unwanted object to remove it. Object removal requires a 64-bit device and a one-time model download.
+• Apply your edits to several photos and export copies. The originals stay intact.
 
 Ordo Music
-• Library by songs, albums, artists, folders, playlists and favorites
-• A player in the cover’s colors, with a queue and lock screen controls
-• Synced lyrics from .lrc files or the song
-• Audiobooks remember where you stopped
-• Sound: 10-band equalizer on the curve, presets, ReplayGain, room sound for headphones, reverb and a fading sleep timer
-• Headphone correction for 500 models and virtual surround
-• Hi-res output to a USB DAC (Android 14+)
-• Edit song info and cover art; play on Bluetooth, cast devices or a TV
+• Make playlists, follow the lyrics and edit track details and cover art. Set a sleep timer and pick up an audiobook where you left off.
+• Adjust the sound with a 10-band equalizer. ReplayGain evens out volume differences between songs. Correction profiles are available for 500 headphone models.
+• On Android 14 and later, play high-resolution audio through a compatible USB DAC.
 
 Ordo Video
-• Continue watching, series by episode, swipe gestures for brightness, volume and seeking
-• Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
-• HDR movies converted for regular screens
-• Detail plus: sharper upscaling of small videos where your device is fast enough
-• Dialogue isolation: clearer voices with on-device AI (optional, 8 MB)
-• Subtitles from files or the video, with delay, reading aid and an easy-to-read style
-• Picture-in-picture, sleep timer, A-B repeat, playback speed
-• Stream from network shares or cast to a TV
+• Keep watching with subtitles or in picture-in-picture mode. A ring shows where you’ll land as you scrub.
+• Ordo has its own decoders for DivX, MPEG-2, VC-1 and 10-bit HEVC if your device lacks them. It can adapt HDR video to a screen without HDR.
+• Isolate dialogue to hear voices more clearly (optional 8 MB download).
+• Stream from network shares or play videos on your TV.
 
-Ask in your own words
-Type or dictate “Move all MP3s from Download to Music”. Ordo shows the plan and acts only when you confirm. One tap undoes it.
-• Move, copy, sort into subfolders or move to the trash, in English or German
-• The AI runs only on your phone; commands and file names never leave it.
-• Deleting always means the trash. System folders are protected.
-• AI commands need an arm64 phone (Armv8.2 dot product), at least 8 GB of RAM, a one-time 1.2 to 2.6 GB download over Wi-Fi and about 3 to 5.7 GB free; then they work offline, and everything else runs from Android 7.
+Vault and backups
+• Open the encrypted vault with your screen lock. ZIP backups of the vault require a password.
 
-Keep files safe
-• Vault: encrypted with AES-256-GCM, opened with your screen lock
-• Backup: folders and vault as ZIP to USB or other storage; password required for vault files, optional for ordinary folders
-• Restore without replacing existing files
+Optional AI commands
+• Type a command in English or German. Ask Ordo to move files, copy them, sort them into subfolders or send them to the trash.
+• Review the plan before you confirm. Undo a change with one tap. With AI commands, deleting always means moving to the trash.
+• The AI runs on your device. It needs a 64-bit Arm processor with Armv8.2 dot product support and at least 8 GB of RAM. Depending on the model, setup requires a 1.2–2.6 GB download and about 3–5.7 GB of free space.
 
-For power users
-• FTP, SFTP, SMB and WebDAV, plus a built-in FTP server
-• Root and Shizuku access, Linux permissions, symbolic links and SELinux context
+Advanced tools
+• Use the built-in FTP server, root or Shizuku. Change Linux permissions and create symbolic links.
 
-Make it yours
-• 12 accent colors, your own or your wallpaper’s; light, dark and true black
-• Folder colors: a default for all, plus one per folder
-• Optional own “Ordo Music”, “Ordo Video” and “Ordo Images” icons on your home screen
+Ordo needs access to all files to find, read and change them for you. Your files aren’t sent to the developer. You decide what to share or send to a server.
 
-Tested on real devices
-Each release passes 3,000+ automated tests and 100+ test scripts on phones and tablets.
-
-Your privacy
-Files stay on the device except via a TV, your server or the FTP server. Online only when you ask: also computer search, the AI model, the speech model and Show address.
-
-Why Ordo asks for access to all files
-A file manager has to read and change the files you open with it. They do not go to the developer. They leave for a server, FTP, sharing or a TV.
-
-Available in English, German and Chinese (Simplified and Traditional). Android 7.0 or later.
+36 languages · Android 7.0 or later · Over 5,600 automated tests
+Open source, based on Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

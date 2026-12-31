@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.fitLibraryHeader
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.databinding.TextHomeFragmentBinding
 import me.zhanghai.android.files.design.ViewSortSheet
@@ -37,6 +38,7 @@ internal fun <T> TextHomeFragmentBinding.setUpDocuments(
     activity: AppCompatActivity, app: BuiltInApp, palette: TextPalette, adapter: RecyclerView.Adapter<*>,
     isRow: (Int) -> Boolean, choices: List<Pair<T, Int>>, selected: T, choose: (T) -> Unit
 ) {
+    toolbar.fitLibraryHeader()
     activity.setSupportActionBar(toolbar)
     activity.dressPage(toolbar)
     for ((kind, label) in choices) {

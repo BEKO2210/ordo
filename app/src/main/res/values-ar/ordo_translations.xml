@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">سرعة التشغيل</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">نمط عرض الصورة</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">ملاءمة</string>
     <string name="video_player_resize_fill">ملء</string>
     <string name="video_player_resize_stretch">تمديد</string>

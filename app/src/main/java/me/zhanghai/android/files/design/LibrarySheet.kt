@@ -23,6 +23,7 @@ import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.shape.MaterialShapeDrawable
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordRow
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.viewer.audio.KlangSheet
@@ -102,7 +103,7 @@ internal class LibrarySheet(
         val label = TextView(activity, null, 0, R.style.Widget_Ordo_Klang_Title).apply { textSize = 12f }
         val wide = actions.any { label.paint.measureText(it.label(activity).toString()) > dp(98) }
         for (pair in actions.chunked(if (wide) 1 else 2)) {
-            val line = LinearLayout(activity).apply { isBaselineAligned = false }
+            val line = WordRow(activity).apply { isBaselineAligned = false }
             for (action in pair) {
                 val row = sheet.row(line, action.icon, action.label(activity).toString()) { choose(action.run) }
                 row.id = action.id
@@ -196,7 +197,7 @@ internal class LibrarySheet(
             height: Int = if (Settings.isNewDesign) 80 else 75, stayOpen: Boolean = false, @StringRes description: Int = 0,
             actionId: (T) -> Int = { View.NO_ID }, change: (T) -> Unit
         ) {
-            val line = LinearLayout(activity).apply { isBaselineAligned = false }
+            val line = WordRow(activity).apply { isBaselineAligned = false }
             val marks = mutableListOf<(T) -> Unit>()
             for (on in items) {
                 val picked = on == selected

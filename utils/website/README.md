@@ -16,7 +16,7 @@ Die Website zeigt die bei Google Play für alle freigegebene Version aus [publis
 Die App in [app/build.gradle](../../app/build.gradle) kann im offenen Test schon weiter sein.
 Den Wechsel beschreibt [Pflege](#pflege).
 
-Die zwölf App-Sprachen ergeben sich aus den Ressourcen und [Übersetzungstests](../translations/README.md).
+In 1.6.0 und 1.6.1 bietet Ordo zwölf Sprachvarianten. Ab 1.7.0 sind es 36. Die Angaben auf der Startseite, bei den KI-Befehlen und in `llms.txt` richten sich nach der veröffentlichten Version. Dasselbe gilt in `llms.txt` für das eigene Symbol von Ordo PDF und die Symbolstile. Die Sprachen stehen in den Ressourcen und [Übersetzungstests](../translations/README.md).
 KI-Befehle verstehen Deutsch und Englisch. Sie brauchen mindestens 8 GB RAM, einen 64-Bit-Arm-Prozessor mit Armv8.2 und Dot Product und einen einmaligen Download von etwa 1,2 bis 2,6 GB.
 
 ### Änderungen an den bestehenden Seiten

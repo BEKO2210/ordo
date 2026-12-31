@@ -20,6 +20,7 @@
     <string name="video_player_speed_title">Playback speed</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Picture format</string>
+    <string name="video_look_format">Format</string>
     <string name="video_player_resize_fit">Fit</string>
     <string name="video_player_resize_fill">Fill</string>
     <string name="video_player_resize_stretch">Stretch</string>

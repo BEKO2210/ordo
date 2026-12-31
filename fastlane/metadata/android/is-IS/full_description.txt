@@ -1,0 +1,46 @@
+Finndu reikning, afritaðu heimilisfangið úr PDF-skránni og límdu það í minnispunkt. Með Ordo geturðu haft umsjón með skrám, breytt myndum, hlustað á tónlist og horft á myndbönd, líka án nettengingar. Forritið er ókeypis og án auglýsinga eða kaupa í forriti.
+
+Skrár
+• Leitaðu eftir skráarheiti eða orðum í skrám. Endurnefndu margar skrár í einu og gefðu möppum eigin lit.
+• Búðu til og afþjappaðu ZIP-, TAR.XZ- og 7z-skrám. Vistaðu APK-skrá uppsetts forrits í forritastjóranum.
+• Greining á geymslurými sýnir stórar skrár, tvítök, APK-skrár og skrár sem hafa ekki breyst í marga mánuði. Endurheimtu skrár úr ruslinu ef þú eyddir þeim óvart.
+• Skoðaðu SD-kort og USB-drif. Tengstu þjónum með SMB, SFTP, FTP eða WebDAV.
+
+Ordo PDF
+• Þekktu skjöl á fyrstu síðunni, festu þau og haltu áfram að lesa þar sem frá var horfið.
+• Leitaðu í texta, afritaðu kafla eða veldu dökkan bakgrunn á síðum.
+
+Ordo Text
+• Skrifaðu minnispunkta, lista og kóða. Heimaskjárinn sýnir fyrstu línurnar í drögunum þínum. Ýttu til að fara aftur í línuna sem þú varst að skrifa.
+• Veldu lit á pappír, leturstærð og línubil.
+
+Ordo Images
+• Finndu myndir eftir dagsetningu eða albúmi. Skerðu þær til, stilltu ljós og liti með ferlum og HSL eða prófaðu mismunandi stíla og áhrif.
+• Breyttu hluta myndar með pensli eða litstigli. Málaðu yfir hlut sem þú vilt fjarlægja. Til þess þarf 64 bita tæki og að sækja líkan.
+• Notaðu stillingarnar á margar myndir og fluttu út afrit. Frummyndirnar haldast óbreyttar.
+
+Ordo Music
+• Búðu til spilunarlista, fylgstu með söngtextum og breyttu upplýsingum um lög og umslagsmyndum. Stilltu svefntíma. Ordo man hvar þú hættir í hljóðbók.
+• Stilltu hljóðið með 10 banda tónjafnara. ReplayGain jafnar hljóðstyrk milli laga. Leiðréttingar eru í boði fyrir 500 gerðir heyrnartóla.
+• Frá og með Android 14 geturðu spilað hljóð í mikilli upplausn með samhæfum USB DAC.
+
+Ordo Video
+• Horfðu með skjátexta eða notaðu mynd í mynd. Hringur sýnir hvar þú lendir þegar þú spólar.
+• Ordo er með eigin afkóðara fyrir DivX, MPEG-2, VC-1 og 10 bita HEVC ef tækið skortir þá. Hægt er að laga HDR-myndbönd að SDR-skjám.
+• Einangraðu samtöl til að heyra raddir betur (valfrjálst 8 MB niðurhal). Streymdu úr samnýttum möppum á netinu eða spilaðu í sjónvarpi.
+
+Öryggishólf og öryggisafrit
+• Opnaðu dulkóðaða öryggishólfið með skjálásnum. ZIP-öryggisafrit af hólfinu krefst lykilorðs.
+
+Valfrjálsar gervigreindarskipanir
+• Skrifaðu á ensku eða þýsku hvaða skrár á að færa, afrita, flokka í undirmöppur eða setja í ruslið. Skoðaðu áætlunina áður en þú staðfestir. Þú getur afturkallað með einni snertingu. Eyðingarskipun setur skrár alltaf í ruslið.
+• Gervigreindin keyrir á tækinu. Hún þarf Arm64 (Armv8.2 Dot Product) örgjörva og minnst 8 GB vinnsluminni. Eftir líkani þarf að sækja 1,2–2,6 GB og hafa um 3–5,7 GB laus fyrir uppsetningu.
+
+Fyrir lengra komna
+• Notaðu innbyggða FTP-þjóninn, rótaraðgang eða Shizuku. Breyttu aðgangsheimildum í Linux og búðu til tákntengla.
+
+Ordo þarf aðgang að öllum skrám til að finna þær, lesa og breyta. Skrárnar eru ekki sendar til þróunaraðilans. Þú ákveður hverju þú deilir eða sendir á þjón.
+
+36 tungumál · Android 7.0 eða nýrra · Yfir 5.600 sjálfvirk próf
+Opinn hugbúnaður byggður á Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

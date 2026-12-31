@@ -42,7 +42,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
+            <me.zhanghai.android.files.ui.WordLabel
                 android:id="@+id/nameText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -51,7 +51,7 @@
                 android:maxLines="1"
                 android:textAppearance="?textAppearanceSubtitle2" />
 
-            <TextView
+            <me.zhanghai.android.files.ui.WordLabel
                 android:id="@+id/descriptionText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

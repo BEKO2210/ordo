@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">Velocità di riproduzione</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Formato immagine</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Adatta</string>
     <string name="video_player_resize_fill">Riempi</string>
     <string name="video_player_resize_stretch">Estendi</string>

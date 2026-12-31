@@ -1075,7 +1075,7 @@
     <string name="home_permission_message">Salli tallennustilan käyttö, jotta näet tiedostot, luokat ja tallennustilan käytön.</string>
     <string name="home_permission_action">Salli pääsy</string>
     <string name="home_category_images">Kuvat</string>
-    <string name="home_screenshots">Kuvakaappaukset</string>
+    <string name="home_screenshots">Näyttökuvat</string>
     <string name="gallery_today">Tänään</string>
     <string name="gallery_yesterday">Eilen</string>
     <string name="gallery_timeline">Aikajana</string>
@@ -1976,6 +1976,7 @@
     <string name="video_player_speed_title">Toistonopeus</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Kuvan sovitus</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Sovita</string>
     <string name="video_player_resize_fill">Täytä</string>
     <string name="video_player_resize_stretch">Venytä</string>
@@ -2363,7 +2364,7 @@
     <string name="text_tool_note">Muistiinpano</string>
     <string name="text_tool_write">Kirjoita</string>
     <string name="text_tool_paper">Paperi</string>
-    <string name="text_tool_cream">Kermanvärinen</string>
+    <string name="text_tool_cream">Kerma</string>
     <string name="text_tool_spacing">Riviväli</string>
     <string name="text_tool_tight">Tiivis</string>
     <string name="text_tool_normal">Normaali</string>

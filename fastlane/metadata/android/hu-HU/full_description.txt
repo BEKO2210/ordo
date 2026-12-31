@@ -1,0 +1,46 @@
+Keress meg egy számlát, másold ki a címet a PDF-ből, és illeszd be egy jegyzetbe. Az Ordóval internet nélkül is kezelheted a fájljaidat, szerkesztheted a fotóidat, zenét hallgathatsz és videókat nézhetsz. Ingyenes, nincsenek reklámok vagy alkalmazáson belüli vásárlások.
+
+Fájlok
+• Keress fájlnév vagy a fájlban szereplő szavak alapján. Nevezz át több fájlt egyszerre, és adj saját színt a mappáknak.
+• Hozz létre és bonts ki ZIP-, TAR.XZ- és 7z-archívumokat. Az alkalmazáskezelőben elmentheted a telepített alkalmazások APK-fájlját.
+• A tárhelyelemzés megmutatja a nagy fájlokat, a másodpéldányokat, az APK-kat és a hónapok óta változatlan fájlokat. A véletlenül törölt fájlokat visszaállíthatod a kukából.
+• Böngéssz SD-kártyákon és USB-meghajtókon. Csatlakozz kiszolgálókhoz SMB, SFTP, FTP vagy WebDAV használatával.
+
+Ordo PDF
+• Ismerd fel a dokumentumokat az első oldalról, rögzítsd őket, és folytasd az olvasást ott, ahol abbahagytad.
+• Keress a szövegben, másolj ki egy részletet, vagy válts sötét oldalakra.
+
+Ordo Text
+• Írj jegyzetet, listát vagy kódot. A kezdőképernyőn láthatod a piszkozatok elejét. Egy érintéssel visszatérhetsz a félbehagyott sorhoz.
+• Válaszd ki a papír színét, a betűméretet és a sorközt.
+
+Ordo Images
+• Keress fotókat dátum vagy album alapján. Vágd körbe a képet, állítsd be a fényeket és színeket görbékkel és HSL-lel, próbálj ki stílusokat és effekteket.
+• Ecsettel vagy színátmenettel csak a kép egy részét is módosíthatod. Fesd át az eltávolítandó tárgyat. Ehhez 64 bites eszközre és egy modell letöltésére van szükség.
+• Alkalmazd a beállításokat több fotóra, és exportálj másolatokat. Az eredetik változatlanok maradnak.
+
+Ordo Music
+• Készíts lejátszási listákat, kövesd a dalszöveget, szerkeszd a dalok adatait és borítóit. Állíts be elalvásidőzítőt. Az Ordo megjegyzi, hol tartasz a hangoskönyvben.
+• Állítsd be a hangzást a 10 sávos hangszínszabályzóval. A ReplayGain kiegyenlíti a hangerőt. 500 fejhallgatómodellhez választhatsz korrekciós profilt.
+• Android 14-től kompatibilis USB-s DAC-on keresztül nagy felbontású hangot is hallgathatsz.
+
+Ordo Video
+• Nézz videókat felirattal vagy kép a képben módban. Tekeréskor egy kör mutatja, hová ugrasz.
+• Az Ordo saját dekódereket kínál a DivX, MPEG-2, VC-1 és 10 bites HEVC formátumhoz, ha a készülék nem támogatja őket. A HDR-videókat SDR-kijelzőhöz tudja igazítani.
+• Emeld ki a párbeszédet (választható, 8 MB-os letöltés). Játssz le videókat hálózati megosztásról vagy a tévén.
+
+Széf és biztonsági mentés
+• A titkosított széfet a képernyőzárral nyithatod ki. A széf ZIP-mentéséhez jelszó kell.
+
+Választható MI-parancsok
+• Írd le angolul vagy németül, mely fájlokat helyezze át, másolja, rendezze almappákba vagy tegye a kukába az Ordo. Jóváhagyás előtt nézd át a tervet. Egy érintéssel visszavonhatod. A törlés mindig a kukába helyezi a fájlokat.
+• Az MI a készüléken fut. Arm64 (Armv8.2 Dot Product) processzor és legalább 8 GB RAM kell hozzá. A beállításhoz modelltől függően 1,2–2,6 GB letöltés és körülbelül 3–5,7 GB szabad hely szükséges.
+
+Haladóknak
+• Használd a beépített FTP-kiszolgálót, a root hozzáférést vagy a Shizukut. Módosítsd a Linux-jogosultságokat, és hozz létre szimbolikus hivatkozásokat.
+
+Az Ordónak minden fájlhoz hozzáférésre van szüksége a kereséshez, olvasáshoz és módosításhoz. A fájlok nem kerülnek a fejlesztőhöz. Te döntöd el, mit osztasz meg vagy küldesz kiszolgálóra.
+
+36 nyelv · Android 7.0 vagy újabb · Több mint 5600 automatikus teszt
+Nyílt forráskódú, alapja a Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo
