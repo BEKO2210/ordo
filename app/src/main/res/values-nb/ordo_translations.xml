@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">Velg bare elementer fra én mappe når du velger mapper eller lenker.</string>
     <string name="batch_uncertain">Sjekk «%1$s» og «%2$s». Ordo kunne ikke koble navnene med sikkerhet.</string>
     <string name="batch_cleanup">Ordo kunne ikke tømme loggen for navneendringer. Åpne Ordo på nytt.</string>
+    <string name="batch_same_storage">Velg elementer fra telefonens lagring eller fra ett minnekort.</string>
 </resources>

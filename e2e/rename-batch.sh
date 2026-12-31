@@ -143,6 +143,16 @@ check_or_abort "Rename opens the batch dialog" open_batch
 check "the title counts the items" ui see "5 Elemente umbenennen|Rename 5 items"
 p=$(edit_text patternEdit)
 check "the pattern starts as the default" eval '[ "$p" = "Datei_" ] || [ "$p" = "File_" ]'
+# Five entries on the A15 and S21: clearing all at once used to give focus to the drag handle.
+check_or_abort "the name field takes the tap" tap_control patternEdit
+keyboard_up() { a shell dumpsys input_method | grep -q "mInputShown=true" && ! ime_window_hidden; }
+keyboard_was_up=
+if eventually 2 keyboard_up; then keyboard_was_up=yes; fi
+a shell "input keycombination KEYCODE_CTRL_LEFT KEYCODE_A; input keyevent KEYCODE_DEL; input text Test"
+five_still_typing() { [ "$(edit_text patternEdit)" = Test ]; }
+check "immediate typing after select all and delete reaches the same field" eventually 4 five_still_typing
+if [ "$keyboard_was_up" ]; then check "typing keeps the keyboard open" keyboard_up; fi
+ime_off
 pattern 'Foto_{n}'
 exp=$(expect 'Foto_{n}')
 first=$(head -1 <<<"$sel")

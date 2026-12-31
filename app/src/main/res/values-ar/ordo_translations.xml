@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">عند اختيار مجلدات أو روابط، اختر عناصر من مجلد واحد فقط.</string>
     <string name="batch_uncertain">تحقق من «%1$s» و«%2$s». تعذرت مطابقة الاسمين بدقة.</string>
     <string name="batch_cleanup">تعذر مسح سجل إعادة التسمية. افتح Ordo من جديد.</string>
+    <string name="batch_same_storage">اختر عناصر من ذاكرة الهاتف أو من بطاقة ذاكرة واحدة.</string>
 </resources>

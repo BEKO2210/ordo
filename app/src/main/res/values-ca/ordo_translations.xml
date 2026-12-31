@@ -2347,4 +2347,5 @@
     <string name="batch_same_folder">Si inclous carpetes o enllaços, tria elements d’una sola carpeta.</string>
     <string name="batch_uncertain">Revisa «%1$s» i «%2$s». L’Ordo no ha pogut relacionar els noms amb certesa.</string>
     <string name="batch_cleanup">L’Ordo no ha pogut buidar el registre de canvis de nom. Torna a obrir l’Ordo.</string>
+    <string name="batch_same_storage">Tria elements de la memòria interna o d’una sola targeta.</string>
 </resources>

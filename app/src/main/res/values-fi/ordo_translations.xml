@@ -2405,4 +2405,5 @@
     <string name="batch_same_folder">Jos valitset kansioita tai linkkejä, valitse kohteita vain yhdestä kansiosta.</string>
     <string name="batch_uncertain">Tarkista ”%1$s” ja ”%2$s”. Ordo ei voinut yhdistää nimiä varmasti.</string>
     <string name="batch_cleanup">Ordo ei voinut tyhjentää nimeämislokia. Avaa Ordo uudelleen.</string>
+    <string name="batch_same_storage">Valitse kohteet puhelimen muistista tai yhdeltä muistikortilta.</string>
 </resources>

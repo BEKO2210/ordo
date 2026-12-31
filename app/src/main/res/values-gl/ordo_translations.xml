@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">Se inclúes cartafoles ou ligazóns, escolle elementos dun só cartafol.</string>
     <string name="batch_uncertain">Revisa «%1$s» e «%2$s». Ordo non puido relacionar os nomes con certeza.</string>
     <string name="batch_cleanup">Ordo non puido limpar o rexistro de cambios de nome. Abre Ordo de novo.</string>
+    <string name="batch_same_storage">Escolle elementos da memoria interna ou dunha soa tarxeta.</string>
 </resources>

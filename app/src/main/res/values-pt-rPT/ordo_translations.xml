@@ -2303,4 +2303,5 @@
     <string name="batch_same_folder">Ao incluir pastas ou ligações, selecione itens de uma só pasta.</string>
     <string name="batch_uncertain">Verifique «%1$s» e «%2$s». O Ordo não conseguiu associar os nomes com segurança.</string>
     <string name="batch_cleanup">O Ordo não conseguiu limpar o registo de alterações de nome. Volte a abrir o Ordo.</string>
+    <string name="batch_same_storage">Selecione itens da memória interna ou de um único cartão.</string>
 </resources>

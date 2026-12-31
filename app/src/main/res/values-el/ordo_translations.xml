@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">Αν επιλέγετε φακέλους ή συνδέσμους, επιλέξτε στοιχεία από έναν μόνο φάκελο.</string>
     <string name="batch_uncertain">Ελέγξτε τα «%1$s» και «%2$s». Το Ordo δεν μπόρεσε να αντιστοιχίσει τα ονόματα με βεβαιότητα.</string>
     <string name="batch_cleanup">Δεν ήταν δυνατή η εκκαθάριση του αρχείου καταγραφής μετονομασίας. Ανοίξτε ξανά το Ordo.</string>
+    <string name="batch_same_storage">Επίλεξε στοιχεία από τη μνήμη του τηλεφώνου ή από μία μόνο κάρτα.</string>
 </resources>

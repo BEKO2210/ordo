@@ -2398,4 +2398,5 @@
     <string name="batch_same_folder">Klasör veya bağlantı varsa yalnızca aynı klasördeki öğeleri seçin.</string>
     <string name="batch_uncertain">“%1$s” ve “%2$s” adlarını kontrol edin. Ordo adları kesin olarak eşleştiremedi.</string>
     <string name="batch_cleanup">Ordo yeniden adlandırma kaydını temizleyemedi. Ordo’yu yeniden açın.</string>
+    <string name="batch_same_storage">Telefon belleğindeki veya tek bir karttaki öğeleri seçin.</string>
 </resources>

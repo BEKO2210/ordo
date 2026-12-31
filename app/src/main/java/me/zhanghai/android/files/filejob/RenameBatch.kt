@@ -22,7 +22,9 @@ import me.zhanghai.android.files.filelist.BatchRename.Rule
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.exactName
+import me.zhanghai.android.files.provider.common.readSymbolicLinkByteString
 import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.linux.LinuxFileKey
 import me.zhanghai.android.files.provider.linux.LinuxPath
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
@@ -52,7 +54,7 @@ internal object RenameBatch {
         private val paths: List<Path>, private val disks: Map<Path, Disk>,
         private val attributes: Map<Path, FileSnapshot>,
         private val companions: Map<Path, List<CompanionFile>>,
-        private val ambiguous: Set<Path>, private val mixedFolders: Boolean
+        private val ambiguous: Set<Path>, private val groupProblem: Problem?
     ) {
         // Called on a worker. No directory listing in the text watcher or while binding a row.
         fun preview(rule: Rule): Plan {
@@ -79,11 +81,7 @@ internal object RenameBatch {
                 val old = path.fileName.toString()
                 val suggestion = rule.suggest(old, attributes.getValue(path).directory, index)
                 val name = suggestion.name
-                val problem = when {
-                    mixedFolders -> Problem.MIXED_FOLDERS
-                    path in ambiguous -> Problem.AMBIGUOUS
-                    else -> suggestion.problem
-                }
+                val problem = groupProblem ?: if (path in ambiguous) Problem.AMBIGUOUS else suggestion.problem
                 row(path, name, problem, false)
                 for ((sidecar, suffix, subtitle) in companions[path].orEmpty()) {
                     val stem = name.substringBeforeLast('.', name)
@@ -128,7 +126,7 @@ internal object RenameBatch {
         fun checkUndo(plan: Plan) {
             val public = plan.moves.filterNot { it.privateEdit }
             val moving = public.mapTo(hashSetOf()) { it.from }
-            if (mixedFolders || ambiguous.isNotEmpty() || companionConflicts(public).isNotEmpty()) throw FileAlreadyExistsException(null)
+            if (groupProblem != null || ambiguous.isNotEmpty() || companionConflicts(public).isNotEmpty()) throw FileAlreadyExistsException(null)
             val edits = mutableListOf<Move>()
             EditRecipeStore.cachingFiles {
                 for (move in public) {
@@ -212,6 +210,28 @@ internal object RenameBatch {
         }
     }
 
+    // realpath gives only the endpoint. A link can walk through a selected folder and
+    // back out of it, making the entire parent path disappear on the first rename.
+    private fun crossesSelection(folder: LinuxPath, selected: Collection<FileSnapshot>): Boolean {
+        if (realFolder(folder) == folder) return false
+        val keys = selected.mapTo(hashSetOf()) { it.key }
+        val names = ArrayDeque(folder.nameByteStrings.toList())
+        var current = folder.root!!
+        var links = 0
+        while (names.isNotEmpty()) {
+            val next = current.resolve(names.removeFirst()).normalize()
+            val entry = FileSnapshot.read(next)
+            if (entry.key in keys) return true
+            if (entry.link) {
+                if (++links > 40) return true
+                val target = folder.fileSystem.getPath(next.readSymbolicLinkByteString())
+                if (target.isAbsolute) current = folder.root!!
+                names.addAll(0, target.nameByteStrings.toList())
+            } else current = next
+        }
+        return false
+    }
+
     fun read(paths: List<Path>): Selection {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || paths.isEmpty() || paths.any {
                 it !is LinuxPath || !it.isAbsolute || it.parent == null || it.normalize() != it ||
@@ -225,10 +245,16 @@ internal object RenameBatch {
         val companions = mutableMapOf<Path, MutableList<CompanionFile>>()
         val ambiguous = hashSetOf<Path>()
         val selected = paths.toHashSet()
-        // A selected link can be an intermediate hop in another parent path. Neither
-        // the spelling nor realpath reveals those hops. Keep links and folders in one parent.
-        val mixedFolders = disks.size > 1 && attributes.values.any { it.directory || it.link }
-        if (!mixedFolders && disks.size > 1) {
+        // Compare the live selection only. Private recipes can be on internal storage.
+        val first = attributes.values.first().key as LinuxFileKey
+        val foldersOrLinks = attributes.values.any { it.directory || it.link }
+        val groupProblem = when {
+            attributes.values.any { !first.onSameDevice(it.key as LinuxFileKey) } -> Problem.MIXED_STORAGE
+            foldersOrLinks && disks.size > 1 -> Problem.MIXED_FOLDERS
+            foldersOrLinks && crossesSelection(disks.keys.single() as LinuxPath, attributes.values) -> Problem.AMBIGUOUS
+            else -> null
+        }
+        if (groupProblem == null && disks.size > 1) {
             val real = disks.keys.associateWith(::realFolder)
             val aliases = real.values.groupingBy { it }.eachCount()
             ambiguous.addAll(paths.filter { aliases.getValue(real.getValue(it.parent)) > 1 })
@@ -279,7 +305,7 @@ internal object RenameBatch {
                 }
             }
         }
-        return Selection(paths, disks, attributes, companions, ambiguous, mixedFolders)
+        return Selection(paths, disks, attributes, companions, ambiguous, groupProblem)
     }
 
     // Private edits use a key derived from the final path, size and time. Their own renames

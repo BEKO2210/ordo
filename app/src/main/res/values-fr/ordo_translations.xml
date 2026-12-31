@@ -2131,4 +2131,5 @@
     <string name="batch_same_folder">Avec des dossiers ou des liens, choisissez les éléments dans un seul dossier.</string>
     <string name="batch_uncertain">Vérifiez « %1$s » et « %2$s ». Ordo n’a pas pu associer les noms avec certitude.</string>
     <string name="batch_cleanup">Ordo n’a pas pu effacer le journal de renommage. Rouvrez Ordo.</string>
+    <string name="batch_same_storage">Choisissez des éléments de la mémoire interne ou d’une seule carte.</string>
 </resources>

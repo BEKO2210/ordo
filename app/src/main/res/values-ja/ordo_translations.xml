@@ -2126,4 +2126,5 @@
     <string name="batch_same_folder">フォルダやリンクを含む場合は、同じフォルダ内の項目だけを選択してください。</string>
     <string name="batch_uncertain">「%1$s」と「%2$s」を確認してください。名前の対応を特定できませんでした。</string>
     <string name="batch_cleanup">名前変更の記録を消去できませんでした。Ordo を開き直してください。</string>
+    <string name="batch_same_storage">本体ストレージか、同じメモリーカード内の項目を選んでください。</string>
 </resources>

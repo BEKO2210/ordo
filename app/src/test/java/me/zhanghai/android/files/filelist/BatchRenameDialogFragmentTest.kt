@@ -3,8 +3,13 @@ package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
+import android.view.ViewTreeObserver
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
@@ -37,6 +42,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
@@ -194,6 +200,82 @@ class BatchRenameDialogFragmentTest : NewDesignScreens() {
         assertFalse(ok.isEnabled)
         ok.performClick()
         assertTrue(dialog.isShowing)
+    }
+
+    @Test fun typingAfterClearingAllFiveNamesKeepsTheEditorAndKeyboard() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h390dp-port-notnight-xhdpi")
+        show((1..5).map { "a$it.txt" })
+        val activity = controllers.first().get()
+        val ime = dialog.context.getSystemService(InputMethodManager::class.java)
+        val issues = dialog.findViewById<View>(R.id.renameIssues)
+        fun checkField(mode: Int, id: Int, value: String) {
+            val field = dialog.findViewById<EditText>(id)!!
+            field.setText(value)
+            idleMainUntil { ok.isEnabled }
+            settle(activity)
+            assertTrue(field.requestFocus())
+            ime.showSoftInput(field, 0)
+            settle(activity)
+            assertTrue(field.hasFocus())
+            assertTrue(shadowOf(ime).isSoftInputVisible)
+            val input = field.onCreateInputConnection(EditorInfo())!!
+            val lost = mutableListOf<View?>()
+            val focusListener = ViewTreeObserver.OnGlobalFocusChangeListener { previous, next ->
+                if (previous === field && next !== field) lost.add(next)
+            }
+            list.viewTreeObserver.addOnGlobalFocusChangeListener(focusListener)
+            var top: Int? = null
+            fun checkEditor() {
+                assertSame("focus lost to $lost", field, dialog.currentFocus)
+                val visible = Rect(0, 0, field.width, field.height)
+                list.offsetDescendantRectToMyCoords(field, visible)
+                val state = "mode $mode field $id bounds $visible list ${list.height}"
+                if (top == null) top = visible.top
+                assertEquals(state, top, visible.top)
+                assertTrue("focus lost to $lost", lost.isEmpty())
+                assertTrue(state, visible.top >= 0 && visible.bottom <= list.height)
+                assertTrue(state, shadowOf(ime).isSoftInputVisible)
+            }
+            checkEditor()
+            fun clear() {
+                field.selectAll()
+                dialog.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DEL))
+                dialog.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DEL))
+                assertEquals("", field.text.toString())
+            }
+            fun typeAgain() {
+                input.commitText(value, 1)
+                idleMainUntil { ok.isEnabled }
+                settle(activity)
+                assertEquals(value, field.text.toString())
+                checkEditor()
+            }
+            clear()
+            typeAgain()
+            clear()
+            idleMainUntil {
+                when {
+                    mode == R.id.modeNumber -> issues.isShown
+                    id == R.id.otherEdit -> ok.isEnabled
+                    else -> ok.text.toString() == dialog.context.getString(R.string.batch_confirm, 0)
+                }
+            }
+            settle(activity)
+            checkEditor()
+            typeAgain()
+            list.viewTreeObserver.removeOnGlobalFocusChangeListener(focusListener)
+        }
+        for (mode in listOf(R.id.modeNumber, R.id.modeExtension, R.id.modeAdd, R.id.modeReplace)) {
+            tap(mode)
+            checkField(mode, R.id.patternEdit, "a")
+            when (mode) {
+                R.id.modeNumber -> {
+                    checkField(mode, R.id.startValue, "1")
+                    checkField(mode, R.id.digitsValue, "2")
+                }
+                R.id.modeAdd, R.id.modeReplace -> checkField(mode, R.id.otherEdit, "Z")
+            }
+        }
     }
 
     @Test fun bothTextFieldsStayLiveAndLongFileNamesAreComplete() {

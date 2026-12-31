@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">Mappák vagy hivatkozások esetén csak egy mappából válasszon elemeket.</string>
     <string name="batch_uncertain">Ellenőrizze a „%1$s” és a „%2$s” nevet. Az Ordo nem tudta biztosan párosítani őket.</string>
     <string name="batch_cleanup">Az átnevezési napló nem törölhető. Nyissa meg újra az Ordót.</string>
+    <string name="batch_same_storage">Válassz elemeket a telefon tárhelyéről vagy egyetlen kártyáról.</string>
 </resources>

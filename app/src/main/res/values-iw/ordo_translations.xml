@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">בעת בחירת תיקיות או קישורים יש לבחור פריטים מתיקייה אחת בלבד.</string>
     <string name="batch_uncertain">יש לבדוק את ״%1$s״ ואת ״%2$s״. לא ניתן היה להתאים את השמות בוודאות.</string>
     <string name="batch_cleanup">לא ניתן היה לנקות את יומן שינוי השמות. יש לפתוח מחדש את Ordo.</string>
+    <string name="batch_same_storage">יש לבחור פריטים מזיכרון הטלפון או מכרטיס זיכרון אחד.</string>
 </resources>

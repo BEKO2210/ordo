@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">Ef möppur eða tenglar eru valdir skaltu aðeins velja atriði úr einni möppu.</string>
     <string name="batch_uncertain">Athugaðu „%1$s“ og „%2$s“. Ordo gat ekki tengt heitin saman með vissu.</string>
     <string name="batch_cleanup">Ordo gat ekki hreinsað skrána yfir nafnbreytingar. Opnaðu Ordo aftur.</string>
+    <string name="batch_same_storage">Veldu atriði úr minni símans eða af einu minniskorti.</string>
 </resources>

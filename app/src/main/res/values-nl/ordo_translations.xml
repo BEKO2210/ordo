@@ -2296,4 +2296,5 @@
     <string name="batch_same_folder">Kies bij mappen of koppelingen alleen items uit dezelfde map.</string>
     <string name="batch_uncertain">Controleer ‘%1$s’ en ‘%2$s’. Ordo kon de namen niet met zekerheid koppelen.</string>
     <string name="batch_cleanup">Ordo kon het logboek voor naamswijzigingen niet wissen. Open Ordo opnieuw.</string>
+    <string name="batch_same_storage">Kies items uit de interne opslag of van één geheugenkaart.</string>
 </resources>

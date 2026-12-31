@@ -2391,4 +2391,5 @@
     <string name="batch_same_folder">اگر پوشه یا پیوندی انتخاب کرده‌اید، موارد را فقط از یک پوشه انتخاب کنید.</string>
     <string name="batch_uncertain">«%1$s» و «%2$s» را بررسی کنید. Ordo نتوانست نام‌ها را با اطمینان تطبیق دهد.</string>
     <string name="batch_cleanup">پاک کردن گزارش تغییر نام ممکن نبود. Ordo را دوباره باز کنید.</string>
+    <string name="batch_same_storage">موارد را از حافظهٔ گوشی یا از یک کارت حافظه انتخاب کنید.</string>
 </resources>
