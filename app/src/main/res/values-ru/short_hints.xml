@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">Находит главный объект</string>
+    <string name="image_editor_ai_erase_short">Закрасьте объект</string>
+    <string name="image_editor_ai_upscale_short">В 4 раза больше, до 32 Мп</string>
+    <string name="image_editor_ai_fast">Быстрая версия</string>
+    <string name="ai_command_short">Напишите или скажите команду</string>
+    <string name="ai_setup_short">Сначала подтвердите план</string>
+    <string name="ai_ram_short">Мало оперативной памяти</string>
+    <string name="ai_device_short">Процессор не поддерживается</string>
+    <string name="ai_space_short">Мало места</string>
+    <string name="home_customize_short">Выбор и порядок разделов</string>
+    <string name="home_tiles_short">Отметьте для главного экрана</string>
+    <string name="open_with_short">Открыть в другом приложении</string>
+    <string name="page_storages_short">Устройство, SD-карты и серверы</string>
+    <string name="page_bookmarks_short">Папки в боковом меню</string>
+    <string name="analysis_mine_short">Фото и файлы</string>
+    <string name="analysis_system_short">ОС и приложения</string>
+    <string name="analysis_free_short">Для новых файлов</string>
+    <string name="analysis_thumbnails_short">Создаются снова</string>
+    <string name="video_audio_sync_detail">Если движения губ и голос не совпадают, сдвигайте звук с шагом 50 ms. Ordo запомнит настройку для каждого устройства вывода, например ваших Bluetooth-наушников.</string>
+    <string name="video_sound_isolate_detail">Модель обработки речи на этом устройстве отделяет голоса от музыки и эффектов и приглушает остальное на 9 dB. Для фильмов, не для музыки.</string>
+    <string name="headphones_virtual_surround_detail">Звук 5.1 и 7.1 звучит так, будто динамики расположены вокруг вас, а не внутри головы. Только в наушниках и только если Android ещё не использует пространственное аудио. Для музыки: со следующего трека.</string>
+    <string name="headphones_calibration_detail">Настраивает функцию «Насыщенный звук на низкой громкости» для ваших наушников. Выберите «Громче», если они звучат громко уже при низком уровне громкости.</string>
+    <string name="audio_sound_bit_perfect_detail">Передаёт каждую песню без изменений на поддерживающий её USB DAC. В это время звуковые эффекты, выравнивание громкости и лимитер выключены.</string>
+</resources>

@@ -9,6 +9,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
@@ -20,6 +22,8 @@ import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.view.descendants
+import org.robolectric.shadows.ShadowDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -206,6 +210,74 @@ open class PdfReadingTest {
         assertTrue(activity.bars.isShown)
     }
 
+    @Test fun retryIsLegibleOnBothPaperColours() {
+        brokenPage = 0
+        for (theme in listOf("night", "notnight")) {
+            RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$theme-xhdpi")
+            val activity = open()
+            val recycler = activity.pager.getChildAt(0) as RecyclerView
+            val view = recycler.findViewHolderForAdapterPosition(0)!!.itemView as PdfPageView
+            waitFor("retry") { view.canRetry }
+            for (dark in listOf(false, true)) {
+                Settings.PDF_DARK_PAGES.putValue(dark)
+                settleLayout(activity)
+                val image = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+                view.draw(Canvas(image))
+                val colors = mutableSetOf<Int>()
+                for (y in image.height / 2 - 25..image.height / 2 + 25) for (x in 0 until image.width) {
+                    val pixel = image.getPixel(x, y)
+                    if (Color.alpha(pixel) == 255) colors.add(pixel)
+                }
+                val panel = colors.minBy { Color.luminance(it) }
+                val word = colors.maxBy { Color.luminance(it) }
+                assertTrue("$theme, dark=$dark", androidx.core.graphics.ColorUtils.calculateContrast(word, panel) >= 4.5)
+            }
+        }
+    }
+
+    @Test fun readingToolsFollowTheFingerAndStayForKeyboardAndTalkBack() {
+        if (!Settings.isNewDesign) return
+        RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-xhdpi-nokeys")
+        val activity = openFlow()
+        val strip = activity.findViewById<View>(R.id.pdfTools)
+        val flow = activity.flow
+        val before = flow.height
+        fun drag(down: Boolean) {
+            val x = flow.width / 2f
+            val y = flow.height / 2f
+            val step = if (down) 135f else -135f
+            flow.touch(MotionEvent.ACTION_DOWN, x to y)
+            for (i in 1..3) {
+                idle()
+                flow.touch(MotionEvent.ACTION_MOVE, x to y + i * step)
+            }
+            flow.touch(MotionEvent.ACTION_CANCEL, x to y + 3 * step)
+            settleLayout(activity)
+        }
+        assertTrue(strip.isShown)
+        drag(false)
+        assertFalse("read ahead", strip.isShown)
+        assertTrue(flow.height > before)
+        drag(true)
+        assertTrue("scroll back", strip.isShown)
+        drag(false)
+        activity.page().performClick()
+        settleLayout(activity)
+        assertTrue("tap", strip.isShown && activity.bars.isShown)
+        val manager = shadowOf(activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java))
+        manager.setTouchExplorationEnabled(true)
+        try {
+            drag(false)
+            assertTrue("TalkBack", strip.isShown)
+        } finally {
+            manager.setTouchExplorationEnabled(false)
+        }
+        drag(false)
+        activity.press(KeyEvent.KEYCODE_TAB)
+        assertTrue("keyboard", strip.isShown)
+        assertTrue(flow.bottom <= (strip.parent as View).top)
+    }
+
     @Test fun aTapOnThePageTakesTheBarAwayAndTheNextBringsItBack() {
         val activity = open()
         val before = activity.pager.height
@@ -291,8 +363,17 @@ open class PdfReadingTest {
         page.goTo(PdfPlace(0, 8f, 0.5f, 0.5f))
         waitFor("the part") { document.parts.any { it.width < it.fullWidth } }
         val part = document.parts.last()
-        assertEquals(page.displayRect.width(), part.fullWidth.toFloat(), 1f)
-        assertTrue("$part", part.width <= page.width + 1 && part.height <= page.height + 1)
+        val shown = page.displayRect
+        assertEquals(shown.width(), part.fullWidth.toFloat(), 0.5f)
+        assertEquals(shown.height(), part.fullHeight.toFloat(), 0.5f)
+        // Rounding the full page to bitmap pixels can put both edges just inside neighbouring
+        // pixels. Require the smallest integer rectangle covering the viewport on that grid.
+        val sx = part.fullWidth / shown.width()
+        val sy = part.fullHeight / shown.height()
+        val visible = RectF(-shown.left * sx, -shown.top * sy, (page.width - shown.left) * sx, (page.height - shown.top) * sy)
+        val expected = Rect()
+        visible.roundOut(expected)
+        assertEquals("$part, visible $visible", expected, Rect(part.x, part.y, part.x + part.width, part.y + part.height))
         assertEquals(0.5f, part.place.centerX(), 0.01f)
         assertEquals(0.5f, part.place.centerY(), 0.01f)
         // Nothing is drawn again as long as nothing moves, and the whole page needs no part.
@@ -584,6 +665,30 @@ open class PdfReadingTest {
         .walkTopDown().onFail { _, error -> throw error }.filter { it.isFile }.toList()
 
     /** All dialogs under viewer/pdf, including the home page, must be opened here. */
+    @Test fun vaultToolsKeepTheWindowSecureAndOfferNoExport() {
+        // Release behaviour, as for the dialog fragments below. Debug builds allow screenshots.
+        io.mockk.mockkStatic(::shouldSecureViewer)
+        val activity = try {
+            io.mockk.every { shouldSecureViewer(any(), any(), any()) } answers {
+                secondArg<Iterable<String?>>().any { uri -> isVaultContentUri(uri, thirdArg()) }
+            }
+            open(vault = true)
+        } finally {
+            io.mockk.unmockkStatic(::shouldSecureViewer)
+        }
+        if (Settings.isNewDesign) activity.findViewById<View>(R.id.pdfMoreButton).performClick()
+        else activity.choose(R.id.pdf_more)
+        waitFor("secure menu") { ShadowDialog.getLatestDialog()?.isShowing == true }
+        val sheet = ShadowDialog.getLatestDialog()
+        val window = sheet.window!!
+        assertTrue(window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+        val labels = (window.decorView as android.view.ViewGroup).descendants.filterIsInstance<TextView>().map { it.text }.toList()
+        for (id in listOf(R.string.pdf_pin, R.string.share, R.string.pdf_tool_folder, R.string.pdf_tool_open_with)) {
+            assertFalse(activity.getString(id) in labels)
+        }
+        sheet.dismiss()
+    }
+
     @Test fun everyDialogOfAVaultPdfStaysOutOfScreenshots() {
         val opened = mapOf<String, (PdfViewerActivity) -> Unit>(
             "GoToPageDialogFragment" to { it.findViewById<View>(R.id.toolbar).performClick() },

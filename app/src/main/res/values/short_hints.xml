@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">Finds the main subject</string>
+    <string name="image_editor_ai_erase_short">Paint over the object</string>
+    <string name="image_editor_ai_upscale_short">4× larger, up to 32 MP</string>
+    <string name="image_editor_ai_fast">Fast version</string>
+    <string name="ai_command_short">Type or dictate a command</string>
+    <string name="ai_setup_short">You approve the plan first</string>
+    <string name="ai_ram_short">Not enough RAM</string>
+    <string name="ai_device_short">Processor not supported</string>
+    <string name="ai_space_short">Not enough storage</string>
+    <string name="home_customize_short">Show and reorder sections</string>
+    <string name="home_tiles_short">Tick to show on Home</string>
+    <string name="open_with_short">Tick to open in another app</string>
+    <string name="page_storages_short">Device, SD cards and servers</string>
+    <string name="page_bookmarks_short">Folders in the side menu</string>
+    <string name="analysis_mine_short">Photos, files</string>
+    <string name="analysis_system_short">Android, apps</string>
+    <string name="analysis_free_short">For new files</string>
+    <string name="analysis_thumbnails_short">Regenerated</string>
+    <string name="video_audio_sync_detail">If lips and voice don\'t match, move the sound in 50 ms steps. Ordo remembers it for each output, such as your Bluetooth headphones.</string>
+    <string name="video_sound_isolate_detail">A speech model on this device separates voices from music and effects and turns the rest down by 9 dB. For films, not for music.</string>
+    <string name="headphones_virtual_surround_detail">5.1 and 7.1 sound like speakers around you instead of inside your head. Only with headphones, and only when Android isn\'t already doing spatial audio. Music: from the next track.</string>
+    <string name="headphones_calibration_detail">Tunes \"Full sound when quiet\" to your headphones. Pick \"Louder\" if they get loud at low volume.</string>
+    <string name="audio_sound_bit_perfect_detail">Sends each song unchanged to a USB DAC that supports it. While that runs, sound effects, volume levelling and the limiter are&#160;off.</string>
+</resources>

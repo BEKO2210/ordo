@@ -12,20 +12,5 @@
     <item
         android:id="@+id/pdf_more"
         android:title="@string/file_list_selection_more"
-        app:showAsAction="always|withText">
-        <menu>
-            <item
-                android:id="@+id/pdf_view"
-                android:title="@string/file_list_action_view_list" />
-            <item
-                android:id="@+id/action_select_all"
-                android:title="@string/select_all" />
-            <item
-                android:id="@+id/action_settings"
-                android:title="@string/settings_title" />
-            <item
-                android:id="@id/action_open_ordo"
-                android:title="@string/text_open_ordo" />
-        </menu>
-    </item>
+        app:showAsAction="always|withText" />
 </menu>

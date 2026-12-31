@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Cette parenthèse n’a pas sa place ici</string>
     <string name="text_editor_tag_open">La balise de fin &lt;/%1$s&gt; manque</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; n’a pas de balise de début</string>
-    <string name="text_editor_rows_more">Seules les 2 000 premières lignes s’affichent ici. Vous les trouverez toutes sous « Texte ».</string>
+    <string name="text_editor_rows_more">2 000 premières lignes · Tout dans « Texte »</string>
     <string name="text_editor_bold">Gras</string>
     <string name="text_editor_heading">Titre</string>
     <string name="text_editor_list">Liste</string>
@@ -79,7 +79,7 @@
     <string name="text_home_new_name">Nouvelle note</string>
     <string name="text_home_discard_message">Ce que vous avez écrit sans l’enregistrer sera perdu. Le fichier reste tel quel.</string>
     <string name="navigation_text_subtitle">Notes et code</string>
-    <string name="launcher_text_summary">Sa propre icône dans votre liste d’applications, accès direct à vos textes</string>
+    <string name="launcher_text_summary">Icône pour ouvrir les textes</string>
     <string name="settings_text_wrap_summary">Désactivé : les longues lignes défilent horizontalement</string>
     <string name="settings_text_remember">Mémoriser les textes modifiés</string>
     <string name="settings_text_remember_summary">« Modifiés récemment » vous ramène à la ligne où vous étiez. Les fichiers cachés et ceux du coffre-fort n’y figurent jamais.</string>

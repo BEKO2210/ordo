@@ -55,7 +55,7 @@
         <item>青色</item>
         <item>綠色</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">此字幕軌由圖片組成，因此大小和顏色無法更改。</string>
+    <string name="video_subtitles_bitmap_note">圖片字幕的大小和顏色固定</string>
     <string name="video_subtitles_not_subtitle">此檔案不是字幕檔案（SRT、VTT、ASS、SSA 或 TTML）。</string>
     <string name="video_subtitles_read_error">無法讀取字幕。</string>
     <string name="video_subtitles_too_large">字幕檔案過大。</string>
@@ -67,7 +67,7 @@
         <item>英語</item>
     </string-array>
     <string name="video_settings_subtitles_auto">自動顯示字幕</string>
-    <string name="video_settings_subtitles_auto_summary">聲音為其他語言時，自動開啟你所用語言的字幕：優先使用影片旁的字幕檔案，其次使用影片內的字幕軌道。</string>
+    <string name="video_settings_subtitles_auto_summary">外語音軌先用外掛字幕，再用內嵌字幕</string>
     <string name="video_settings_subtitle_reading">閱讀輔助</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>關閉</item>
@@ -76,9 +76,9 @@
         <item>快（每秒 20 個字元）</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">文字過快時短暫減速</string>
-    <string name="video_settings_subtitle_slow_down_summary">當某行字幕的速度超過閱讀輔助允許的範圍時，影片將以 0.9× 播放，音調保持不變。</string>
+    <string name="video_settings_subtitle_slow_down_summary">字幕過快時以 0.9 倍速播放，音調不變</string>
     <string name="video_settings_subtitle_sounds">顯示聲音描述</string>
     <string name="video_settings_subtitle_sounds_summary">字幕檔案中的 [MUSIC] 或 (DOOR SLAMS) 等提示</string>
     <string name="video_settings_subtitle_speaker_colors">為說話者姓名著色</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">每個說話者姓名（如 ANNA:）使用各自的顏色：黃色、青色、綠色</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">每個名字使用不同顏色</string>
 </resources>

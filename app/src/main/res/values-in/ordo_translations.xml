@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">Buka di daftar berkas</string>
     <string name="analysis_share_of_files">%s dari berkas Anda</string>
     <string name="analysis_share_of_folder">%1$s dari %2$s</string>
-    <string name="analysis_files_subtitle">Ketuk lingkaran untuk detail, baris untuk berkasnya</string>
+    <string name="analysis_files_subtitle">Cincin untuk detail, baris untuk file</string>
     <string name="analysis_scan_walking">Membaca penyimpanan Anda</string>
     <string name="analysis_scan_comparing">Mencari duplikat</string>
     <string name="analysis_chart_show_each">Tampilkan terpisah</string>
@@ -237,25 +237,25 @@
     <string name="cast_unfamiliar">Perangkat berbeda dari sebelumnya</string>
     <string name="cast_error_lost">Koneksi ke %1$s terputus. Musik Anda dijeda di sini.</string>
     <string name="headphones_title">Headphone</string>
-    <string name="headphones_entry_summary">Nonaktif · menyediakan surround virtual, suara penuh saat pelan, koreksi headphone</string>
+    <string name="headphones_entry_summary">Mati · Suara surround, pelan dan koreksi</string>
     <string name="headphones_open">Buka setelan headphone</string>
     <string name="headphones_virtual_surround">Surround virtual</string>
-    <string name="headphones_virtual_surround_summary">Audio 5.1 dan 7.1 terdengar seperti speaker di sekitar Anda, bukan di dalam kepala. Hanya dengan headphone, dan hanya saat Android belum mengaktifkan audio spasial. Musik: mulai dari trek berikutnya.</string>
+    <string name="headphones_virtual_surround_summary">Suara 5.1 dan 7.1 di sekeliling lewat headphone</string>
     <string name="headphones_virtual_surround_format">Surround virtual: suara %1$s diputar seperti speaker di sekitar Anda</string>
     <string name="headphones_calibration_title">Seberapa keras suara headphone Anda?</string>
-    <string name="headphones_calibration_summary">Menyesuaikan “Suara penuh saat pelan” dengan headphone Anda. Pilih “Lebih keras” jika suara sudah kencang pada volume rendah.</string>
+    <string name="headphones_calibration_summary">Pilih lebih keras jika volume rendah sudah terdengar keras</string>
     <string name="headphones_calibration_quieter">Lebih pelan</string>
     <string name="headphones_calibration_normal">Normal</string>
     <string name="headphones_calibration_louder">Lebih keras</string>
     <string name="headphones_correction_title">Koreksi headphone</string>
-    <string name="headphones_correction_summary">Menyeimbangkan suara model Anda berdasarkan pengukuran AutoEq. Hanya berfungsi saat headphone terhubung.</string>
+    <string name="headphones_correction_summary">Sesuaikan headphone terhubung dengan pengukuran AutoEq</string>
     <string name="headphones_correction_search">Cari model, mis. HD 650</string>
     <string name="headphones_correction_off">Nonaktifkan koreksi</string>
     <string name="headphones_correction_state">Koreksi: %1$s</string>
     <string name="headphones_correction_source">Diukur oleh %1$s</string>
     <string name="headphones_correction_selected">%1$s, dipilih</string>
     <string name="headphones_correction_none">Model tidak ditemukan</string>
-    <string name="headphones_correction_more">Menampilkan %1$d dari %2$d. Ketik lebih lanjut untuk mempersempit hasil.</string>
+    <string name="headphones_correction_more">%1$d dari %2$d · Ketik lagi untuk memfilter</string>
     <string name="headphones_correction_count">%1$d model</string>
     <string name="home_storage_open">Buka</string>
     <string name="home_storage_analyze">Analisis</string>
@@ -538,7 +538,7 @@
     </string-array>
     <string name="settings_accent_custom_title">Warna kustom</string>
     <string name="settings_accent_custom_summary">Pilih warna apa saja sebagai aksen</string>
-    <string name="settings_accent_custom_note">Ordo menyesuaikan kecerahan agar teks tetap mudah dibaca.</string>
+    <string name="settings_accent_custom_note">Kecerahan diatur agar mudah dibaca</string>
     <string name="settings_accent_custom_hex">Kode hex</string>
     <string name="settings_accent_custom_hex_helper">Enam karakter, misalnya #1D4ED8</string>
     <string name="settings_accent_custom_hex_error">Masukkan enam karakter (0–9, A–F)</string>
@@ -594,15 +594,15 @@
     <string name="settings_ai_privacy_summary">Ordo memahami perintah Anda langsung di perangkat ini. Perintah tidak pernah dikirim ke mana pun.</string>
     <string name="settings_section_launcher_icons">Aplikasi bawaan</string>
     <string name="settings_section_launcher_icons_summary">Ikon tersendiri untuk aplikasi bawaan dan warna ikon</string>
-    <string name="launcher_icons_info">Ordo tidak pernah mengaktifkan ikon dengan sendirinya.</string>
+    <string name="launcher_icons_info">Hanya Anda yang mengaktifkan ikon</string>
     <string name="launcher_music_label">Ordo Musik</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">Pemutar dan koleksi</string>
     <string name="launcher_images_label">Ordo Gambar</string>
     <string name="launcher_pdf_label">Ordo PDF</string>
-    <string name="launcher_music_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke koleksi musik Anda</string>
-    <string name="launcher_video_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke semua video Anda</string>
-    <string name="launcher_images_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke gambar Anda dan editor</string>
+    <string name="launcher_music_summary">Ikon untuk membuka musik</string>
+    <string name="launcher_video_summary">Ikon untuk membuka video</string>
+    <string name="launcher_images_summary">Ikon untuk membuka foto dan editor</string>
     <string name="launcher_coming_soon">Hadir segera setelah aplikasi siap</string>
     <string name="launcher_soon_title">Segera hadir</string>
     <string name="launcher_icon_enabled_message">“%1$s” aktif. Peluncur Anda mungkin perlu beberapa saat sebelum ikon muncul.</string>
@@ -715,8 +715,8 @@
     <string name="settings_accent_same_as_ordo">Sama seperti Ordo</string>
     <string name="settings_app_accent_title">Warna</string>
     <string name="settings_music_cover_colors_title">Warna dari sampul</string>
-    <string name="settings_music_cover_colors_on">Pemutar dan pemutar mini mengikuti warna sampul yang sedang diputar</string>
-    <string name="settings_music_cover_colors_off">Pemutar menggunakan warna aksen yang dipilih di bawah</string>
+    <string name="settings_music_cover_colors_on">Warna sampul di pemutar dan pemutar mini</string>
+    <string name="settings_music_cover_colors_off">Pemutar memakai warna pilihan di bawah</string>
     <string name="settings_music_preview_cover">Pemutar mini dengan warna sampul yang sedang diputar</string>
     <string name="settings_music_preview_accent">Pemutar mini dengan warna aksen yang dipilih</string>
     <string name="settings_music_icon_colors_title">Warna ikon Ordo Musik</string>
@@ -786,12 +786,12 @@
     <string name="colour_world_title">Dunia warna</string>
     <string name="colour_world_ordo">Warna Ordo</string>
     <string name="colour_world_number">No. %1$s</string>
-    <string name="colour_world_text">Satu dari 1.000.000. Teks putih tetap terbaca di semuanya.</string>
+    <string name="colour_world_text">Sejuta tema yang mudah dibaca</string>
     <string name="colour_world_shuffle">Acak</string>
     <string name="colour_world_back">Kembali ke sebelumnya</string>
     <string name="colour_world_apply">Gunakan ini</string>
     <string name="colour_world_enter">Masukkan nomor</string>
-    <string name="colour_world_enter_hint">1 hingga 1.000.000, sama seperti di Combo Studio</string>
+    <string name="colour_world_enter_hint">1–1.000.000 (Combo Studio)</string>
     <string name="colour_world_number_description">Dunia warna %1$s, ketuk untuk memasukkan nomor</string>
     <string name="file_list_view_title">Tampilan</string>
     <string name="file_list_sort_title">Urutkan menurut</string>
@@ -1175,7 +1175,7 @@
     <string name="audio_sound_title">Suara</string>
     <string name="audio_sound_checking">Memeriksa efek suara…</string>
     <string name="audio_sound_equalizer">Ekualiser</string>
-    <string name="audio_sound_curve_hint">Tahan pegangan selama 150\u00A0ms, lalu seret.</string>
+    <string name="audio_sound_curve_hint">Tahan 150 ms, geser</string>
     <string name="audio_sound_fine_tune">Penyetelan halus</string>
     <string name="audio_sound_collapsed">Diciutkan</string>
     <string name="audio_sound_expanded">Diluaskan</string>
@@ -1189,7 +1189,7 @@
     <string name="audio_sound_strength">Kekuatan</string>
     <string name="audio_sound_normalization_heading">Volume</string>
     <string name="audio_sound_normalization">Ratakan volume</string>
-    <string name="audio_sound_normalization_summary">Tag ReplayGain / R128, atau diukur sekali untuk berkas tanpa tag</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 atau satu kali pengukuran</string>
     <string name="audio_sound_normalization_preamp">Prapenguat</string>
     <string name="audio_sound_playback_heading">Pemutaran</string>
     <string name="audio_output_title">Putar di…</string>
@@ -1211,9 +1211,9 @@
     <string name="audio_sound_resume_headphones">Lanjutkan saat headphone terhubung</string>
     <string name="audio_sound_headphones_summary">Melanjutkan pemutaran yang dijeda setelah terhubung</string>
     <string name="audio_sound_bit_perfect">Bit-perfect ke USB DAC</string>
-    <string name="audio_sound_bit_perfect_summary">Mengirim setiap lagu tanpa perubahan ke USB DAC yang mendukungnya. Selama aktif, efek suara, perataan volume, dan limiter dinonaktifkan.</string>
-    <string name="audio_sound_bypassed">Bit-perfect ke USB DAC – pemrosesan suara dilewati untuk lagu ini</string>
-    <string name="audio_sound_bit_perfect_song_not">DAC tidak dapat memutar lagu ini tanpa perubahan, jadi diputar seperti biasa dengan semua setelan suara.</string>
+    <string name="audio_sound_bit_perfect_summary">DAC USB langsung tanpa efek, perata, atau pembatas</string>
+    <string name="audio_sound_bypassed">DAC USB tanpa efek</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC tak cocok · Efek tetap aktif</string>
     <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
     <string name="audio_output_offload">Offload</string>
     <string name="audio_sound_sleep_heading">Timer tidur</string>
@@ -1279,9 +1279,9 @@
     <string name="audio_sound_percent">%1$d %%</string>
     <string name="audio_sleep_end_track_short">Akhir lagu</string>
     <string name="audio_sound_highs">Lengkapi nada tinggi</string>
-    <string name="audio_sound_highs_summary">Menambahkan nada tinggi yang hilang pada berkas yang dikompresi berat, secara pelan dan hanya di atas batas potongnya</string>
-    <string name="audio_sound_highs_found">Batas potong di %1$.1f kHz ditemukan, dilengkapi di atasnya</string>
-    <string name="audio_sound_highs_none">Tidak ada nada tinggi yang hilang, tidak ada yang ditambahkan</string>
+    <string name="audio_sound_highs_summary">Mengembalikan nada tinggi yang hilang akibat kompresi</string>
+    <string name="audio_sound_highs_found">Ditambah di atas %1$.1f kHz</string>
+    <string name="audio_sound_highs_none">Nada tinggi lengkap</string>
     <string name="audio_sound_quiet">Suara penuh saat pelan</string>
     <string name="audio_sound_quiet_summary">Pada volume rendah, menaikkan bass dan treble secara lembut</string>
     <string name="audio_sound_quiet_value">hingga +%1$d dB bass pada volume ini</string>
@@ -1310,7 +1310,7 @@
     <string name="image_editor_invert">Balikkan</string>
     <string name="image_editor_delete_local">Hapus penyesuaian lokal</string>
     <string name="image_editor_add_local">Tambah penyesuaian lokal</string>
-    <string name="image_editor_add_local_hint">Tambahkan penyesuaian lokal untuk menyesuaikan bagian tertentu pada gambar</string>
+    <string name="image_editor_add_local_hint">Pilih area yang akan diedit</string>
     <string name="image_editor_local_deleted">Penyesuaian lokal dihapus</string>
     <string name="image_editor_more_local_options">Opsi penyesuaian lokal lainnya</string>
     <string name="image_editor_paint">Lukis</string>
@@ -1377,11 +1377,11 @@
         <item>Hanya suara</item>
     </string-array>
     <string name="video_settings_pip">Picture-in-picture</string>
-    <string name="video_settings_pip_summary">Beralih ke layar beranda saat video diputar membuat video tetap berjalan di jendela kecil</string>
+    <string name="video_settings_pip_summary">Tetap putar di jendela kecil di Beranda</string>
     <string name="video_settings_back_pip">Tetap putar di jendela kecil saat Kembali</string>
-    <string name="video_settings_back_pip_summary">Kembali saat video diputar membuat video tetap berjalan di jendela kecil</string>
-    <string name="video_settings_back_pip_unsupported">Tidak tersedia: perangkat ini tidak mendukung picture-in-picture</string>
-    <string name="video_settings_back_pip_denied">Tidak tersedia: picture-in-picture dinonaktifkan untuk Ordo di setelan sistem</string>
+    <string name="video_settings_back_pip_summary">Saat kembali, video diputar di jendela</string>
+    <string name="video_settings_back_pip_unsupported">Perangkat tanpa gambar dalam gambar</string>
+    <string name="video_settings_back_pip_denied">Gambar dalam gambar Ordo mati di Android</string>
     <string name="video_background_channel">Pemutaran video</string>
     <string name="video_player_pip">Picture-in-picture</string>
     <string name="video_player_sleep_timer">Timer tidur</string>
@@ -1535,7 +1535,7 @@
     <string name="video_signal_waiting">Menunggu pemutaran</string>
     <string name="video_info_signal_path">Jalur sinyal</string>
     <string name="video_settings_ambient_gamma">Sesuaikan gamma dengan cahaya ruangan (eksperimental)</string>
-    <string name="video_settings_ambient_gamma_summary">Mencerahkan rona tengah di ruangan terang (ITU-R BT.2390, hanya saat peningkatan gambar aktif)</string>
+    <string name="video_settings_ambient_gamma_summary">Peningkatan: rona tengah lebih cerah di ruang terang</string>
     <string name="video_signal_pacing">Ritme frame</string>
     <string name="video_signal_pacing_pulldown_format">%1$s pada %2$s Hz: pulldown %3$d:%4$d pada %5$s frame, %6$s berdurasi panjang (seharusnya %7$s, %8$d frame)</string>
     <string name="video_signal_pacing_measuring">Mengukur …</string>
@@ -1553,17 +1553,17 @@
     <string name="video_picture_adjust_more_format">Tingkatkan %1$s</string>
     <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
     <string name="video_picture_adjust_reset">Atur ulang</string>
-    <string name="video_picture_adjust_unavailable">Tidak tersedia untuk video HDR atau yang dilindungi.</string>
-    <string name="video_picture_adjust_not_remembered">Perubahan berlaku sekarang, tetapi tidak disimpan untuk video ini.</string>
+    <string name="video_picture_adjust_unavailable">Tidak untuk HDR atau video terlindungi</string>
+    <string name="video_picture_adjust_not_remembered">Perubahan hanya berlaku kali ini</string>
     <string name="video_picture_deinterlace">Hapus interlacing</string>
     <string-array name="video_picture_deinterlace_names">
         <item>Otomatis</item>
         <item>Aktif</item>
         <item>Nonaktif</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">Video ini bersifat interlaced: mode otomatis akan menghapusnya.</string>
-    <string name="video_picture_deinterlace_detected_progressive">Video ini memiliki frame penuh: mode otomatis akan membiarkannya.</string>
-    <string name="video_picture_deinterlace_detected_unknown">Berkas ini tidak mencantumkan apakah bersifat interlaced. Aktifkan jika Anda melihat garis seperti sisir saat ada gerakan.</string>
+    <string name="video_picture_deinterlace_detected_interlaced">Otomatis menghapus interlacing</string>
+    <string name="video_picture_deinterlace_detected_progressive">Mode otomatis menjaga bingkai utuh</string>
+    <string name="video_picture_deinterlace_detected_unknown">Tak diketahui · Aktifkan jika ada garis sisir</string>
     <string name="video_settings_upscaler">Peningkatan skala</string>
     <string-array name="video_settings_upscaler_entries">
         <item>Standar (Lanczos)</item>
@@ -1695,14 +1695,14 @@
     <string name="video_settings_g_hold_summary">Lebih cepat selama jari menyentuh gambar</string>
     <string name="video_settings_hold_speed">Kecepatan saat menahan</string>
     <string name="video_settings_remember_brightness">Ingat kecerahan</string>
-    <string name="video_settings_remember_brightness_summary">Video berikutnya dimulai dengan kecerahan terakhir yang diatur lewat geseran</string>
+    <string name="video_settings_remember_brightness_summary">Video berikutnya memakai kecerahan hasil geseran</string>
     <string name="video_settings_audio_language">Bahasa audio pilihan</string>
     <string name="video_settings_sort">Urutkan berdasarkan</string>
     <string name="video_settings_view">Tampilan</string>
     <string name="video_settings_show_continue">Tampilkan “Lanjutkan menonton”</string>
     <string name="video_settings_show_continue_summary">Di bagian atas pustaka</string>
     <string name="video_settings_camera_names">Nama kamera yang mudah dibaca</string>
-    <string name="video_settings_camera_names_summary">“VID_20261118_141941” ditampilkan sebagai tanggal dan waktu</string>
+    <string name="video_settings_camera_names_summary">Tanggal dan waktu, bukan VID_</string>
     <string name="video_settings_hidden_folders">Folder tersembunyi</string>
     <string name="video_settings_hidden_folders_none">Tidak ada</string>
     <string name="video_settings_clear_history">Hapus “Lanjutkan menonton”</string>
@@ -1824,14 +1824,14 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Ketuk untuk mengatur ulang.</string>
     <string name="video_sound_menu">Suara</string>
-    <string name="video_sound_own_settings">Khusus video – suara musik Anda tetap seperti semula</string>
+    <string name="video_sound_own_settings">Hanya untuk video</string>
     <string name="video_sound_dialog">Dialog jernih</string>
-    <string name="video_sound_dialog_summary">Menaikkan suara dialog 10 LU (Ringan) atau 15 LU (Kuat) di atas musik dan kebisingan</string>
+    <string name="video_sound_dialog_summary">Dialog 10 atau 15 LU di atas latar</string>
     <string name="video_sound_dialog_light">Ringan · 10 LU</string>
     <string name="video_sound_dialog_strong">Kuat · 15 LU</string>
     <string name="video_sound_dialog_state">Suara dialog kini %1$s LU di atas sisanya (sebelumnya: %2$s LU)</string>
     <string name="video_sound_understand">Dengar dialog lebih jelas</string>
-    <string name="video_sound_understand_summary">Suara dialog 15 LU di atas sisanya dan mode malam dalam sekali ketuk. Subtitel juga membantu.</string>
+    <string name="video_sound_understand_summary">Satu ketukan untuk dialog +15 LU dan mode malam. Coba juga subtitel.</string>
     <string name="loudness_target_original">Asli · −23 LUFS</string>
     <string name="loudness_target_on_the_go">Di perjalanan · −16 LUFS</string>
     <string name="video_sound_level_measured">Target %1$s LUFS · film ini %2$s LUFS</string>
@@ -1842,7 +1842,7 @@
     <string name="video_sound_spatial_held_back_format">Mix Ordo: suara %1$s dicampur oleh Ordo selama dialog jernih, mode malam, atau mono aktif, bukan audio spasial sistem</string>
     <string name="video_sound_spatial_format">Audio spasial sistem: suara %1$s diteruskan ke Android tanpa perubahan</string>
     <string name="video_sound_level">Ratakan volume</string>
-    <string name="video_sound_level_summary">Mengukur setiap film sekali di latar belakang agar film pelan dan keras terdengar seimbang</string>
+    <string name="video_sound_level_summary">Ukur tiap film sekali agar volume sama</string>
     <string name="video_audio_track_menu">Trek audio</string>
     <string name="video_audio_track_title">Trek audio</string>
     <string name="video_audio_track_unknown_language">Trek %1$d</string>
@@ -1850,7 +1850,7 @@
     <string name="video_audio_track_unplayable">tidak dapat diputar di perangkat ini</string>
     <string name="video_audio_track_none">Video ini tidak memiliki trek audio.</string>
     <string name="video_audio_sync">Sinkronisasi audio</string>
-    <string name="video_audio_sync_summary">Jika gerak bibir dan suara tidak sinkron, geser suara dalam kelipatan 50 ms. Ordo mengingatnya untuk setiap output, seperti headphone Bluetooth Anda.</string>
+    <string name="video_audio_sync_summary">Kelipatan 50 ms, disimpan per output</string>
     <string name="video_audio_sync_zero">Sinkron (0 ms)</string>
     <string name="video_audio_sync_later">Suara %1$d ms lebih lambat</string>
     <string name="video_audio_sync_earlier">Suara %1$d ms lebih awal</string>
@@ -1864,10 +1864,10 @@
     <string name="video_sound_balance_right_button">Lebih ke kanan</string>
     <string name="video_signal_stage_downmix">Mix Ordo ke stereo</string>
     <string name="video_sound_isolate">Isolasi dialog plus</string>
-    <string name="video_sound_isolate_summary">Model ucapan di perangkat ini memisahkan suara dialog dari musik dan efek, lalu mengecilkan sisanya sebesar 9 dB. Untuk film, bukan untuk musik.</string>
+    <string name="video_sound_isolate_summary">Turunkan latar dialog film 9 dB</string>
     <string name="video_sound_isolate_downloading">Memuat model … %1$d %%</string>
     <string name="video_sound_isolate_failed">Model tidak dapat dimuat. Periksa koneksi dan coba lagi.</string>
-    <string name="video_sound_isolate_idle">Hanya berfungsi pada suara 48 kHz. Film ini diputar tanpa perubahan.</string>
+    <string name="video_sound_isolate_idle">Nonaktif · Khusus 48 kHz</string>
     <string name="video_sound_isolate_note">Nonaktif secara default. Saat pertama kali Anda mengaktifkannya, Ordo akan bertanya sebelum memuat model sekali dari GitHub (8 MB, DeepFilterNet3, MIT atau Apache 2.0). Setelah itu, model berjalan secara offline.</string>
     <string name="video_sound_isolate_confirm_title">Muat model ucapan?</string>
     <string name="video_sound_isolate_confirm_message">Isolasi dialog plus memerlukan model DeepFilterNet3 (8 MB, MIT atau Apache 2.0). Ordo memuatnya sekali dari GitHub; setelah itu, model berjalan secara offline di perangkat ini. Dapat digunakan bersama Dialog jernih.</string>
@@ -1880,7 +1880,7 @@
     <string name="video_subtitles_delay">Penundaan</string>
     <string name="video_subtitles_earlier_format">Tampilkan %1$s lebih awal</string>
     <string name="video_subtitles_later_format">Tampilkan %1$s lebih lambat</string>
-    <string name="video_subtitles_delay_text_only">Penggeseran hanya berfungsi untuk subtitel teks.</string>
+    <string name="video_subtitles_delay_text_only">Hanya takarir teks yang bisa digeser</string>
     <string name="video_subtitles_charset">Pengodean karakter</string>
     <string name="video_subtitles_charset_auto_format">Otomatis (%1$s)</string>
     <string-array name="video_subtitles_charset_names">
@@ -1899,7 +1899,7 @@
     <string name="video_subtitles_style_system">Ikuti sistem</string>
     <string name="video_subtitles_style_system_summary">Setelan subtitel Android (Aksesibilitas › Subtitel)</string>
     <string name="video_subtitles_style_file">Gaya berkas</string>
-    <string name="video_subtitles_style_file_summary">Berkas ASS dan SSA mempertahankan warna, font, dan ukurannya sendiri</string>
+    <string name="video_subtitles_style_file_summary">Warna, fon, dan ukuran ASS/SSA tetap</string>
     <string name="video_subtitles_style_reset">Atur ulang gaya</string>
     <string name="video_subtitles_preview_text">Salam dari Cologne –\nbeginilah tampilan subtitel.</string>
     <string name="video_subtitles_preview_description">Pratinjau subtitel pada gambar terang dan gelap</string>
@@ -1927,7 +1927,7 @@
         <item>Sian</item>
         <item>Hijau</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">Trek ini terdiri dari gambar, sehingga ukuran dan warna tidak dapat mengubahnya.</string>
+    <string name="video_subtitles_bitmap_note">Ukuran dan warna takarir gambar tetap</string>
     <string name="video_subtitles_not_subtitle">Berkas ini bukan berkas subtitel (SRT, VTT, ASS, SSA, atau TTML).</string>
     <string name="video_subtitles_read_error">Tidak dapat membaca subtitel.</string>
     <string name="video_subtitles_too_large">Berkas subtitel terlalu besar.</string>
@@ -1939,7 +1939,7 @@
         <item>Inggris</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Subtitel otomatis</string>
-    <string name="video_settings_subtitles_auto_summary">Saat suara dalam bahasa lain, subtitel dalam bahasa Anda aktif otomatis: berkas di samping video terlebih dahulu, lalu trek di dalam video.</string>
+    <string name="video_settings_subtitles_auto_summary">Bahasa lain, file dulu lalu trek</string>
     <string name="video_settings_subtitle_reading">Bantuan membaca</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Nonaktif</item>
@@ -1948,11 +1948,11 @@
         <item>Cepat (20 karakter per detik)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">Perlambat sejenak untuk teks cepat</string>
-    <string name="video_settings_subtitle_slow_down_summary">Selama baris subtitel lebih cepat dari batas bantuan membaca, video diputar pada 0,9×. Nada suara tetap sama.</string>
+    <string name="video_settings_subtitle_slow_down_summary">Teks cepat 0,9×, nada tetap</string>
     <string name="video_settings_subtitle_sounds">Tampilkan deskripsi suara</string>
-    <string name="video_settings_subtitle_sounds_summary">Catatan seperti [MUSIK] atau (PINTU DIBANTING) dalam berkas subtitel</string>
+    <string name="video_settings_subtitle_sounds_summary">Tampilkan petunjuk seperti [MUSIK]</string>
     <string name="video_settings_subtitle_speaker_colors">Warnai nama pembicara</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Setiap nama pembicara, seperti ANNA:, mendapat warnanya sendiri: kuning, sian, hijau</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Tiap nama punya warna sendiri</string>
     <string name="image_editor_ai_studio">Alat AI</string>
     <string name="image_editor_ai_studio_text">Semuanya diproses di perangkat Anda</string>
     <string name="image_editor_ai_card_cutout">Hapus latar</string>
@@ -1995,9 +1995,9 @@
     <string name="image_editor_hint_erase">Sapukan pada yang ingin dihapus</string>
     <string name="image_editor_hint_tap">Ketuk yang ingin dipertahankan</string>
     <string name="image_editor_hint_heal">Ketuk noda</string>
-    <string name="image_editor_hint_curves">Tarik garis: atas lebih terang, bawah lebih gelap</string>
-    <string name="image_editor_hint_area">Seret untuk memindahkan, tarik titik untuk mengubah ukuran</string>
-    <string name="image_editor_hint_area_brush">Sapukan pada bagian yang ingin diubah</string>
+    <string name="image_editor_hint_curves">Naik lebih terang, turun lebih gelap</string>
+    <string name="image_editor_hint_area">Seret area, atur ukuran dengan titik</string>
+    <string name="image_editor_hint_area_brush">Sapukan pada area yang ingin diedit</string>
     <string name="image_editor_ai_quality_slow">Kualitas terbaik (lebih lama)</string>
     <string name="image_editor_ai_finding">Mencari subjek …</string>
     <string name="image_editor_area_title">Bagian mana yang ingin diubah?</string>

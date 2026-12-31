@@ -5,6 +5,6 @@
     <string name="music_playing_from">「%1$s」より</string>
     <string name="music_play_on">再生先</string>
     <string name="music_output_system">ヘッドホン、Bluetooth、スピーカー</string>
-    <string name="music_curve_hint">点を少し長押ししてからドラッグ</string>
+    <string name="music_curve_hint">長押しして移動</string>
     <string name="music_tone_voices">ボーカル</string>
 </resources>

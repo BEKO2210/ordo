@@ -5,6 +5,6 @@
     <string name="music_playing_from">“%1$s” থেকে</string>
     <string name="music_play_on">কোথায় বাজবে</string>
     <string name="music_output_system">হেডফোন, Bluetooth, স্পিকার</string>
-    <string name="music_curve_hint">একটি বিন্দু একটু চেপে ধরে টানুন</string>
+    <string name="music_curve_hint">ধরে টানুন</string>
     <string name="music_tone_voices">কণ্ঠ</string>
 </resources>

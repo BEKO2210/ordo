@@ -1,0 +1,214 @@
+/* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
+package me.zhanghai.android.files.design
+
+import android.app.Activity
+import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
+import android.view.ViewOutlineProvider
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.PopupMenu
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.core.view.children
+import androidx.core.view.descendants
+import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
+import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.video.VideoMoreTiles
+import me.zhanghai.android.files.viewer.video.showVideoSheet
+
+/** Music's sheet with Video's action grid. The library or reader supplies its groups in reading order. */
+internal class LibrarySheet(
+    private val activity: Activity,
+    @StringRes title: Int = R.string.file_list_selection_more,
+    @DrawableRes icon: Int = R.drawable.more_vertical_icon_white_24dp
+) {
+    private val sheet = KlangSheet(activity, icon, title)
+    private val grid = sheet.grid()
+    private fun dp(value: Int) = activity.dpToDimensionPixelSize(value)
+
+    init {
+        // A sheet has a window of its own. Protect it before adding any content to the screen.
+        val secure = WindowManager.LayoutParams.FLAG_SECURE
+        if (activity.window.attributes.flags and secure != 0) sheet.dialog.window?.addFlags(secure)
+    }
+
+    class Action(@StringRes val title: Int, @DrawableRes val icon: Int, val run: () -> Unit)
+
+    fun group(
+        @StringRes title: Int, @DrawableRes icon: Int, actions: List<Action> = emptyList(),
+        shortcut: Action? = null, rows: (Group.() -> Unit)? = null
+    ) {
+        if (actions.isEmpty() && rows == null && shortcut == null) return
+        val card = sheet.card(icon, null, parent = grid)
+        val heading = sheet.section(card, icon, activity.getString(title))
+        if (Settings.isNewDesign) {
+            card.setPadding(dp(8), dp(6), dp(8), dp(6))
+            heading.minHeight = dp(34)
+            heading.setCompoundDrawablesRelative(null, null, null, null)
+            heading.setPaddingRelative(dp(8), 0, 0, 0)
+            if (actions.isNotEmpty()) tiles(card, actions)
+        } else {
+            heading.minHeight = dp(32)
+            card.setPadding(dp(8), dp(3), dp(8), dp(3))
+            val half = dp(5)
+            (grid.layoutParams as ViewGroup.MarginLayoutParams).setMargins(-half, -half, -half, -half)
+            ((card.parent as View).layoutParams as ViewGroup.MarginLayoutParams).setMargins(half, half, half, half)
+            classicRows(card, actions)
+        }
+        if (shortcut != null) {
+            card.removeView(heading)
+            val line = LinearLayout(activity).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            sheet.textButton(line, activity.getString(shortcut.title), shortcut.icon) { choose(shortcut.run) }
+                .apply { (layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
+            card.addView(line, 0)
+        }
+        rows?.invoke(Group(card))
+    }
+
+    /** Classic keeps the music sheet's icon-and-word rows. Give a long label a whole row. */
+    private fun classicRows(card: LinearLayout, actions: List<Action>) {
+        val label = TextView(activity, null, 0, R.style.Widget_Ordo_Klang_Title).apply { textSize = 12f }
+        val wide = actions.any { label.paint.measureText(activity.getString(it.title)) > dp(98) }
+        for (pair in actions.chunked(if (wide) 1 else 2)) {
+            val line = LinearLayout(activity).apply { isBaselineAligned = false }
+            for (action in pair) {
+                val row = sheet.row(line, action.icon, activity.getString(action.title)) { choose(action.run) }
+                row.layoutParams = LinearLayout.LayoutParams(0, -1, 1f)
+                row.minimumHeight = dp(48)
+                row.descendants.filterIsInstance<TextView>().first().textSize = if (wide) 14f else 12f
+                if (action.icon == R.mipmap.launcher_icon) {
+                    (row.getChildAt(0) as ImageView).apply {
+                        imageTintList = null
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        roundLauncherIcon()
+                    }
+                }
+            }
+            card.addView(line, LinearLayout.LayoutParams(-1, -2))
+        }
+    }
+
+    private fun tiles(card: LinearLayout, actions: List<Action>) {
+        val menu = PopupMenu(activity, card).menu
+        val items = actions.mapIndexed { index, action ->
+            menu.add(0, index + 1, index, action.title).setIcon(action.icon)
+        }
+        val columns = VideoMoreTiles.columns(sheet, items)
+        val perRow = if (columns == 1) 1 else if (items.size == 4) 2 else minOf(columns, items.size)
+        VideoMoreTiles.add(sheet, card, items, perRow) { choose(actions[it.itemId - 1].run) }
+        card.children.drop(1).filterIsInstance<LinearLayout>().flatMap { it.children }.forEachIndexed { index, tile ->
+            val views = (tile as LinearLayout).descendants
+            if (perRow == 2 && items.size == 4) {
+                tile.orientation = LinearLayout.HORIZONTAL
+                tile.gravity = Gravity.CENTER_VERTICAL
+                tile.setPadding(0, 0, 0, 0)
+                val picture = views.filterIsInstance<ImageView>().first()
+                picture.layoutParams = LinearLayout.LayoutParams(dp(42), dp(48))
+                views.filterIsInstance<TextView>().first().apply {
+                    gravity = Gravity.START
+                    layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                    setPaddingRelative(dp(4), 0, dp(2), 0)
+                }
+            }
+            if (perRow > 1) views.filterIsInstance<TextView>().first().minLines = 1
+            if (actions[index].icon == R.mipmap.launcher_icon) {
+                views.filterIsInstance<ImageView>().first().apply {
+                    setImageResource(R.mipmap.launcher_icon)
+                    setPadding(dp(6), dp(6), dp(6), dp(6))
+                    roundLauncherIcon()
+                }
+            }
+        }
+    }
+
+    fun choices(rows: Group.() -> Unit) {
+        Group(sheet.card(0, null, parent = grid)).rows()
+    }
+
+    private fun choose(action: () -> Unit) {
+        if (!sheet.dialog.isShowing) return
+        sheet.dialog.dismiss()
+        action()
+    }
+
+    inner class Group(private val card: LinearLayout) {
+        fun row(@StringRes name: Int, icon: Int, picture: View? = null, run: () -> Unit) {
+            sheet.row(card, icon, activity.getString(name), end = picture) { choose(run) }
+        }
+
+        /** Each choice is one talkable, keyboard-focusable control, including its whole example. */
+        fun pair(selected: Boolean, label: (Boolean) -> Int, example: (Boolean) -> View, change: (Boolean) -> Unit) {
+            val line = LinearLayout(activity).apply { isBaselineAligned = false }
+            for (on in listOf(false, true)) {
+                val picked = on == selected
+                val choice = LinearLayout(activity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    isSelected = picked
+                    contentDescription = activity.getString(label(on))
+                    setPadding(dp(3), dp(3), dp(3), dp(6))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(16).toFloat()
+                        setColor(neutralRaised(activity))
+                        if (picked) setStroke(dp(2), sheet.primary())
+                    }
+                    val picture = FrameLayout(activity).apply {
+                        addView(example(on), FrameLayout.LayoutParams(-1, -1))
+                        if (picked) {
+                            val tick = sheet.check(true).apply {
+                                background = GradientDrawable().apply {
+                                    shape = GradientDrawable.OVAL
+                                    setColor(sheet.primary())
+                                }
+                                setColorFilter(onTile(sheet.primary()))
+                                scaleType = ImageView.ScaleType.FIT_CENTER
+                                setPadding(dp(3), dp(3), dp(3), dp(3))
+                            }
+                            addView(tick, FrameLayout.LayoutParams(dp(22), dp(22), Gravity.END))
+                        }
+                    }
+                    addView(picture, LinearLayout.LayoutParams(-1, dp(if (Settings.isNewDesign) 80 else 75)))
+                    addView(TextView(activity, null, 0, R.style.Widget_Ordo_Klang_Text).apply {
+                        setText(label(on))
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        textSize = 12f
+                        gravity = Gravity.CENTER
+                    })
+                    isFocusable = true
+                    setOnClickListener { choose { change(on) } }
+                }
+                line.addView(choice, LinearLayout.LayoutParams(0, -1, 1f).apply {
+                    setMargins(dp(4), dp(4), dp(4), dp(4))
+                })
+            }
+            card.addView(line, LinearLayout.LayoutParams(-1, -2))
+        }
+    }
+
+    fun show() = sheet.showVideoSheet()
+}
+
+/** The icon itself, with the same mask on the preview and on the way back to Ordo. */
+internal fun ImageView.roundLauncherIcon() {
+    outlineProvider = object : ViewOutlineProvider() {
+        override fun getOutline(view: View, outline: Outline) {
+            val side = minOf(view.width - view.paddingLeft - view.paddingRight, view.height - view.paddingTop - view.paddingBottom)
+            val left = (view.width - side) / 2
+            val top = (view.height - side) / 2
+            outline.setRoundRect(left, top, left + side, top + side, side * .24f)
+        }
+    }
+    clipToOutline = true
+}

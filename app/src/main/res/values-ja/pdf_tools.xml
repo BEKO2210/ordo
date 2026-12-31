@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">ページ</string>
+    <string name="pdf_tool_find">検索</string>
+    <string name="pdf_tool_reading">閲覧</string>
+    <string name="pdf_tool_single">ページごと</string>
+    <string name="pdf_tool_continuous">連続表示</string>
+    <string name="pdf_tool_fullscreen">全画面</string>
+    <string name="pdf_tool_light">ライト</string>
+    <string name="pdf_tool_sort">並べ替え</string>
+    <string name="pdf_tool_icon">アイコン</string>
+    <string name="pdf_tool_colour">色</string>
+    <string name="pdf_tool_folder">フォルダ</string>
+    <string name="pdf_tool_start">PDF ホーム</string>
+    <string name="pdf_tool_open_with">別のアプリ</string>
+    <string name="pdf_tool_view">表示</string>
+    <string name="pdf_tool_library">ライブラリ</string>
+    <string name="pdf_tool_night">夜</string>
+    <string name="pdf_tool_paper">ページの色</string>
+    <string name="pdf_tool_turn">ページ送り</string>
+</resources>

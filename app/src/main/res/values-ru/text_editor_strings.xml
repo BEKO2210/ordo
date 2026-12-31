@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Эта скобка здесь лишняя</string>
     <string name="text_editor_tag_open">Нет закрывающего тега &lt;/%1$s&gt;</string>
     <string name="text_editor_tag_close">Для &lt;/%1$s&gt; нет открывающего тега</string>
-    <string name="text_editor_rows_more">Здесь показаны только первые 2000 строк. Все строки есть в разделе «Текст».</string>
+    <string name="text_editor_rows_more">Первые 2000 строк · Все в «Тексте»</string>
     <string name="text_editor_bold">Жирный</string>
     <string name="text_editor_heading">Заголовок</string>
     <string name="text_editor_list">Список</string>
@@ -79,7 +79,7 @@
     <string name="text_home_new_name">Новая заметка</string>
     <string name="text_home_discard_message">Всё, что вы написали, но не сохранили, будет потеряно. Сам файл останется как есть.</string>
     <string name="navigation_text_subtitle">Заметки и код</string>
-    <string name="launcher_text_summary">Отдельный значок в списке приложений — сразу к вашим текстам</string>
+    <string name="launcher_text_summary">Значок для доступа к текстам</string>
     <string name="settings_text_wrap_summary">Выключено: длинные строки отображаются без переноса</string>
     <string name="settings_text_remember">Запоминать изменённые тексты</string>
     <string name="settings_text_remember_summary">«Недавно изменённые» возвращает к строке, где вы остановились. Скрытые файлы и файлы из сейфа там никогда не появляются.</string>

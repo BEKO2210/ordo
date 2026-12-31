@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">पेज</string>
+    <string name="pdf_tool_find">खोजें</string>
+    <string name="pdf_tool_reading">पढ़ें</string>
+    <string name="pdf_tool_single">एक-एक पेज</string>
+    <string name="pdf_tool_continuous">लगातार</string>
+    <string name="pdf_tool_fullscreen">पूरी स्क्रीन</string>
+    <string name="pdf_tool_light">हल्का</string>
+    <string name="pdf_tool_sort">क्रम</string>
+    <string name="pdf_tool_icon">आइकॉन</string>
+    <string name="pdf_tool_colour">रंग</string>
+    <string name="pdf_tool_folder">फ़ोल्डर</string>
+    <string name="pdf_tool_start">PDF होम</string>
+    <string name="pdf_tool_open_with">इससे खोलें</string>
+    <string name="pdf_tool_view">दृश्य</string>
+    <string name="pdf_tool_library">लाइब्रेरी</string>
+    <string name="pdf_tool_night">रात</string>
+    <string name="pdf_tool_paper">पेज का रंग</string>
+    <string name="pdf_tool_turn">पेज बदलना</string>
+</resources>

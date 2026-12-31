@@ -87,6 +87,14 @@ open class AccentPreference @JvmOverloads constructor(
     private val boundSwatches = mutableListOf<BoundSwatch>()
     private var boundRoot: View? = null
     private var boundPreview: ColorPreviewView? = null
+
+    internal fun updatePdfGrid(grid: Boolean) {
+        boundPreview?.let {
+            it.pdfGrid = grid
+            it.invalidate()
+        }
+    }
+
     private var pendingValue: String? = null
     private var pendingSaveUptime = 0L
     private var storageRevealPlayed = false
@@ -153,9 +161,11 @@ open class AccentPreference @JvmOverloads constructor(
             customAccentSeed(this, key)?.takeIf { followsOrdo && isEnabled }?.let { resultingAccent(context, it) }
                 ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         }
+        preview.pdfGrid = if (key == context.getString(R.string.pref_key_pdf_accent))
+            me.zhanghai.android.files.viewer.pdf.PdfPreviews.viewMode == "grid" else null
         preview.setAccent(previewColor, false)
         preview.alpha = if (isEnabled) 1f else DISABLED_ALPHA
-        preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
+        if (preview.pdfGrid == null) preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
         row.removeAllViews()

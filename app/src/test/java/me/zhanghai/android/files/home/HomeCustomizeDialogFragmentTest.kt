@@ -218,7 +218,7 @@ class HomeCustomizeDialogFragmentTest {
         show(HomeCustomizeDialogFragment())
         val dialog = dialog<HomeCustomizeDialogFragment>()
 
-        assertEquals(string(R.string.home_customize_hint), dialog.findViewById<TextView>(R.id.hint)!!.text.toString())
+        assertEquals(string(R.string.home_customize_hint), dialog.findViewById<TextView>(R.id.subtitleText)!!.contentDescription.toString())
         val button = dialog.findViewById<MaterialButton>(R.id.tilesButton)!!
         assertEquals(string(R.string.home_customize_tiles_button), button.text.toString())
         assertTrue(button.isVisible && button.icon != null)
@@ -316,7 +316,8 @@ class HomeCustomizeDialogFragmentTest {
             string(R.string.home_customize_tiles),
             dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString()
         )
-        assertEquals(string(R.string.home_tiles_hint), dialog.findViewById<TextView>(R.id.hint)!!.text.toString())
+        assertEquals(string(R.string.home_tiles_hint), dialog.findViewById<TextView>(R.id.subtitleText)!!.contentDescription.toString())
+        assertFalse(dialog.findViewById<View>(R.id.hintInfo)!!.isVisible)
         assertFalse(dialog.findViewById<View>(R.id.tilesButton)!!.isVisible)
         // The order of the home screen: categories, screenshots, apps, trash, the tools to add, vault and cloud.
         assertEquals(

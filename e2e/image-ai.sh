@@ -249,7 +249,7 @@ pss_stop() {
     kill "$PSS_PID" 2>/dev/null; wait "$PSS_PID" 2>/dev/null; PSS_PID=""
     PEAK=$(sort -n "$PSS_FILE" | tail -1 | awk '{ printf "%d", $1 / 1024 }')
 }
-SAVE="Freisteller speichern|Save cut-out"
+SAVE="Freistellen|Cut out"
 cutout_ready() { ui has "$SAVE" && ! ui disabled "$SAVE"; }
 # exported S: the "Copy exported" dialog of a finished step (up to S seconds), closed with Cancel.
 # The new design shows the result on the photo; its tick keeps the copy.
@@ -296,11 +296,12 @@ check_or_abort "the subject is found (Save cut-out turns on)" eventually 300 cut
 run=$(since "$t"); shot subject; t=$(now)
 said_why() { ui texts | grep -qE "dafür braucht es mindestens|but this needs at least"; }
 if [ "$SUBJECT_MODEL" = u2netp.onnx ]; then
-    # The new design says it in the menu of the step.
+    # Classic keeps the memory explanation and model management in the info sheet.
+    [ -n "$NEW" ] || { ui tap "Details" >/dev/null; sleep 0.7; }
     [ -z "$NEW" ] || { ui tap "Hintergrund entfernen: Weitere Optionen|Remove background: More options" >/dev/null; sleep 0.7; }
     [ -z "$NEW" ] || { ui tap "Beste Qualität|Best quality" >/dev/null; sleep 0.7; }
     check "the hint names the quick version" said_why
-    [ -z "$NEW" ] || back 0.7
+    back 0.7
 fi
 ui tap "$SAVE" >/dev/null
 check_or_abort "the subject cut-out is saved" exported 180
@@ -309,10 +310,11 @@ echo "INFO image-ai subject app: $(applog)"
 verify "a-freigestellt-2.png: alpha, the vase kept, the wall clear" cutout a-freigestellt-2.png
 
 # ---- 3 Object eraser (MI-GAN), 4 with Best quality (LaMa) where offered
-check_or_abort "Remove object opens with its hint" eval 'chip "Objekt entfernen|Remove object" && ui wait "Mal über das, was verschwinden soll.|Paint over what should disappear.|Male über das, was weg soll|Paint over what should go" 6'
+check_or_abort "Remove object opens with its hint" eval 'chip "Objekt entfernen|Remove object" && ui wait "Mal über das, was verschwinden soll.|Paint over what should disappear.|Objekt übermalen|Paint over the object|Male über das, was weg soll|Paint over what should go" 6'
 # erase_with MODEL RESULT: a stroke over the ball, Remove, the download, the copy.
 erase_with() {
     check "a stroke over the ball is accepted" stroke_ball
+    [ -n "$NEW" ] || check "the short instruction leaves after painting" eval '! ui has "Objekt übermalen|Paint over the object"'
     shot "erase-${1%.onnx}"
     check_or_abort "Remove asks to download ${1%.onnx}" ask_after ui tap "Entfernen|Remove"
     check_or_abort "${1%.onnx} downloads and passes its check" download "$1"
@@ -327,24 +329,28 @@ QUALITY="Beste Qualität|Best quality"
 # Too little memory for it: the same short name in the new design's menu, and a tap says why.
 [ -z "$NEW" ] || QUALITY="Beste Qualität (dauert länger)|Best quality (takes longer)"
 # In the new design it is an entry of the step's own menu.
-quality_menu() { [ -z "$NEW" ] || { ui tap "Objekt entfernen: Weitere Optionen|Remove object: More options" >/dev/null; sleep 0.7; }; }
+quality_menu() {
+    if [ -z "$NEW" ]; then ui tap "Details" >/dev/null
+    else ui tap "Objekt entfernen: Weitere Optionen|Remove object: More options" >/dev/null; fi
+    sleep 0.7
+}
 [ -z "$NEW" ] || chip "Objekt entfernen|Remove object"
 quality_menu
 if ui has "$QUALITY"; then
     ui tap "$QUALITY" >/dev/null; sleep 0.5
-    quality_menu
+    [ -z "$NEW" ] || quality_menu
     check "Best quality turns on" ui checked "$QUALITY"
-    [ -z "$NEW" ] || back 0.7
+    back 0.7
     erase_with lama-512.onnx a-entfernt-2.jpg
 else
     [ -z "$NEW" ] || { ui tap "Beste Qualität|Best quality" >/dev/null; sleep 0.7; }
     check "without Best quality its hint says why" said_why
-    [ -z "$NEW" ] || back 0.7
+    back 0.7
     echo "SKIP eraser Best quality (LaMa): not offered below 8 GB"
 fi
 
 # ---- 5 Upscale ×4 (Real-ESRGAN)
-check_or_abort "Upscale ×4 opens with its hint" eval 'chip "Vergrößern ×4|Upscale ×4" && ui wait "Speichert eine viermal so große Kopie, bis 32 Megapixel.|Saves a copy four times as large, up to 32 megapixels." 6'
+check_or_abort "Upscale ×4 opens with its hint" eval 'chip "Vergrößern ×4|Upscale ×4" && ui wait "4× größer, bis 32 MP|4× larger, up to 32 MP|Vergrößert das Bild auf das Vierfache, bis 32 Megapixel.|Enlarges the picture 4×, up to 32 megapixels." 6'
 check_or_abort "Upscale asks to download Real-ESRGAN" ask_after ui tap "Vergrößern|Upscale"
 check_or_abort "Real-ESRGAN downloads and passes its check" download realesr-general-x4v3.onnx
 a logcat -c; pss_start upscale; t=$(now)
@@ -356,7 +362,7 @@ verify "a-x4.jpg is four times the capped input and looks like the original" ups
 # ---- 6 Remove AI models (in Tap mode: its panel has no other "Remove" button)
 chip "Antippen|Tap to select|Ausschneiden|Cut out" >/dev/null
 # The new design has it in the editor's own menu, which is there while no tool is open.
-[ -z "$NEW" ] || to_dock
+if [ -z "$NEW" ]; then ui tap "Details" >/dev/null; sleep 0.7; else to_dock; fi
 ui texts | grep -qE "KI-Modelle entfernen|Remove AI models" || { ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.7; }
 REMOVE=$(ui texts | sed -n 's/^\(\(KI-Modelle entfernen\|Remove AI models\) ([^|]*)\)|.*/\1/p' | head -1)
 echo "INFO remove button: ${REMOVE:-none}"

@@ -84,6 +84,7 @@
                     style="@style/Widget.Ordo.Klang.Info"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/headphones_calibration_detail"
                     android:text="@string/headphones_calibration_summary" />
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/calibrationGroup"

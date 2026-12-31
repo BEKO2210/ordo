@@ -195,7 +195,7 @@
     <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">Aperçu</string>
     <string name="analysis_treemap_title">Ce qui occupe votre stockage</string>
-    <string name="analysis_treemap_subtitle">Dossiers les plus volumineux – appuyez pour ouvrir</string>
+    <string name="analysis_treemap_subtitle">Touchez un grand dossier pour l’ouvrir</string>
     <string name="analysis_growth_title">Ajouts par mois</string>
     <string name="analysis_growth_subtitle">En moyenne %1$s par mois · %2$s ce mois-ci</string>
     <string name="analysis_kind_mine">Vos fichiers</string>
@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">Ouvrir dans la liste des fichiers</string>
     <string name="analysis_share_of_files">%s de vos fichiers</string>
     <string name="analysis_share_of_folder">%1$s de %2$s</string>
-    <string name="analysis_files_subtitle">Appuyez sur l\'anneau pour les détails, sur une ligne pour ses fichiers</string>
+    <string name="analysis_files_subtitle">Anneau pour détails, ligne pour fichiers</string>
     <string name="analysis_scan_walking">Lecture du stockage</string>
     <string name="analysis_scan_comparing">Recherche de doublons</string>
     <string name="analysis_chart_show_each">Afficher séparément</string>
@@ -228,7 +228,7 @@
     <string name="cast_chip">Lecture sur %1$s</string>
     <string name="cast_chip_connecting">Connexion à %1$s…</string>
     <string name="cast_privacy">Ordo envoie à ce téléviseur le morceau en cours de lecture, sa pochette s\'il y en a une et son titre (ou le nom du fichier à défaut), ainsi que l\'artiste, l\'album et le numéro de piste lorsque le fichier les contient. Uniquement à ce téléviseur, et seulement pendant la lecture.</string>
-    <string name="cast_effects_note">Les effets sonores fonctionnent uniquement sur ce téléphone.</string>
+    <string name="cast_effects_note">Effets audio sur ce mobile uniquement</string>
     <string name="cast_error_connect">Impossible de joindre %1$s.</string>
     <string name="cast_error_identity">%1$s n\'a pas pu prouver qu\'il s\'agit d\'un véritable appareil Cast ; Ordo ne s\'est pas connecté.</string>
     <string name="cast_changed_title">S\'agit-il vraiment de %1$s ?</string>
@@ -237,25 +237,25 @@
     <string name="cast_unfamiliar">Appareil différent du précédent</string>
     <string name="cast_error_lost">Connexion perdue avec %1$s. Votre musique est en pause ici.</string>
     <string name="headphones_title">Casque</string>
-    <string name="headphones_entry_summary">Désactivé · propose le son surround virtuel, le son riche à faible volume, la correction du casque</string>
+    <string name="headphones_entry_summary">Désactivé · Surround virtuel, faible volume et correction</string>
     <string name="headphones_open">Ouvrir les paramètres du casque</string>
     <string name="headphones_virtual_surround">Son surround virtuel</string>
-    <string name="headphones_virtual_surround_summary">Le son 5.1 et 7.1 donne l\'impression d\'enceintes autour de vous plutôt que dans votre tête. Uniquement au casque et si Android n\'applique pas déjà l\'audio spatial. Musique : à partir du morceau suivant.</string>
+    <string name="headphones_virtual_surround_summary">Son 5.1 et 7.1 immersif au casque</string>
     <string name="headphones_virtual_surround_format">Son surround virtuel : le son %1$s est diffusé comme par des enceintes autour de vous</string>
     <string name="headphones_calibration_title">Quel est le niveau sonore de votre casque ?</string>
-    <string name="headphones_calibration_summary">Adapte « Son riche à faible volume » à votre casque. Choisissez « Plus fort » s\'il est déjà fort à faible volume.</string>
+    <string name="headphones_calibration_summary">Choisissez plus fort si le son est fort même à faible volume</string>
     <string name="headphones_calibration_quieter">Moins fort</string>
     <string name="headphones_calibration_normal">Normal</string>
     <string name="headphones_calibration_louder">Plus fort</string>
     <string name="headphones_correction_title">Correction du casque</string>
-    <string name="headphones_correction_summary">Équilibre le son de votre modèle à partir des mesures AutoEq. Fonctionne uniquement avec un casque connecté.</string>
+    <string name="headphones_correction_summary">Ajuste le casque connecté selon les mesures AutoEq</string>
     <string name="headphones_correction_search">Rechercher un modèle, par ex. HD 650</string>
     <string name="headphones_correction_off">Désactiver la correction</string>
     <string name="headphones_correction_state">Correction : %1$s</string>
     <string name="headphones_correction_source">Mesuré par %1$s</string>
     <string name="headphones_correction_selected">%1$s, sélectionné</string>
     <string name="headphones_correction_none">Aucun modèle trouvé</string>
-    <string name="headphones_correction_more">%1$d sur %2$d affichés. Saisissez plus de caractères pour affiner.</string>
+    <string name="headphones_correction_more">%1$d sur %2$d · Précisez la recherche</string>
     <string name="headphones_correction_count">%1$d modèles</string>
     <string name="home_storage_open">Ouvrir</string>
     <string name="home_storage_analyze">Analyser</string>
@@ -508,7 +508,7 @@
     <string name="settings_group_files">Fichiers</string>
     <string name="settings_group_more">Plus</string>
     <string name="settings_section_appearance">Apparence</string>
-    <string name="settings_section_appearance_summary">Couleur d’accentuation, mode sombre, barre de recherche, animations, langue</string>
+    <string name="settings_section_appearance_summary">Couleur, mode sombre, recherche, animation, langue</string>
     <string name="settings_section_ai">Assistant IA</string>
     <string name="settings_section_ai_summary">Vitesse et modèle de langage sur l’appareil</string>
     <string name="settings_section_files">Fichiers et affichage</string>
@@ -520,7 +520,7 @@
     <string name="settings_link_legal_summary">Politique de confidentialité et licences</string>
     <string name="settings_about_summary">Version %1$s</string>
     <string name="settings_wallpaper_colors_title">Couleurs du fond d’écran</string>
-    <string name="settings_wallpaper_colors_summary">Utiliser les couleurs de votre fond d’écran à la place de celles d’Ordo</string>
+    <string name="settings_wallpaper_colors_summary">Couleurs du fond d’écran</string>
     <string name="settings_accent_title">Couleur d’accentuation</string>
     <string-array name="settings_accent_entries">
         <item>Aurore</item>
@@ -538,7 +538,7 @@
     </string-array>
     <string name="settings_accent_custom_title">Couleur personnalisée</string>
     <string name="settings_accent_custom_summary">Choisir n’importe quelle couleur d’accentuation</string>
-    <string name="settings_accent_custom_note">Ordo ajuste la luminosité pour que le texte reste lisible.</string>
+    <string name="settings_accent_custom_note">Luminosité ajustée pour la lecture</string>
     <string name="settings_accent_custom_hex">Code hexadécimal</string>
     <string name="settings_accent_custom_hex_helper">Six caractères, par exemple #1D4ED8</string>
     <string name="settings_accent_custom_hex_error">Saisissez six caractères (0–9, A–F)</string>
@@ -593,16 +593,16 @@
     <string name="settings_ai_model_failed">Configuration interrompue. Appuyez pour réessayer</string>
     <string name="settings_ai_privacy_summary">Ordo comprend vos commandes sur cet appareil. Elles ne sont jamais envoyées ailleurs.</string>
     <string name="settings_section_launcher_icons">Applications intégrées</string>
-    <string name="settings_section_launcher_icons_summary">Icônes dédiées pour les applications intégrées et couleurs des icônes</string>
-    <string name="launcher_icons_info">Ordo n’active jamais d’icône de lui-même.</string>
+    <string name="settings_section_launcher_icons_summary">Icônes des applis et couleurs</string>
+    <string name="launcher_icons_info">Vous seul activez les icônes</string>
     <string name="launcher_music_label">Ordo Musique</string>
     <string name="launcher_video_label">Ordo Vidéo</string>
     <string name="navigation_app_subtitle">Lecteur et bibliothèque</string>
     <string name="launcher_images_label">Ordo Images</string>
     <string name="launcher_pdf_label">Ordo PDF</string>
-    <string name="launcher_music_summary">Sa propre icône dans votre liste d’applications, accès direct à votre bibliothèque musicale</string>
-    <string name="launcher_video_summary">Sa propre icône dans votre liste d’applications, accès direct à toutes vos vidéos</string>
-    <string name="launcher_images_summary">Sa propre icône dans votre liste d’applications, accès direct à vos images et à l’éditeur</string>
+    <string name="launcher_music_summary">Icône pour ouvrir la musique</string>
+    <string name="launcher_video_summary">Icône pour ouvrir les vidéos</string>
+    <string name="launcher_images_summary">Icône pour ouvrir les photos et l’éditeur</string>
     <string name="launcher_coming_soon">Disponible dès que l’application sera prête</string>
     <string name="launcher_soon_title">Bientôt disponible</string>
     <string name="launcher_icon_enabled_message">« %1$s » est activé. Votre lanceur peut mettre un moment avant d’afficher l’icône.</string>
@@ -715,8 +715,8 @@
     <string name="settings_accent_same_as_ordo">Identique à Ordo</string>
     <string name="settings_app_accent_title">Couleur</string>
     <string name="settings_music_cover_colors_title">Couleurs de la pochette</string>
-    <string name="settings_music_cover_colors_on">Le lecteur et le mini-lecteur reprennent la couleur de la pochette en cours</string>
-    <string name="settings_music_cover_colors_off">Le lecteur utilise la couleur d’accentuation choisie ci-dessous</string>
+    <string name="settings_music_cover_colors_on">Couleurs de pochette dans les deux lecteurs</string>
+    <string name="settings_music_cover_colors_off">Le lecteur utilise la couleur choisie ci-dessous</string>
     <string name="settings_music_preview_cover">Le mini-lecteur aux couleurs de la pochette en cours</string>
     <string name="settings_music_preview_accent">Le mini-lecteur dans la couleur d’accentuation choisie</string>
     <string name="settings_music_icon_colors_title">Couleur de l’icône d’Ordo Musique</string>
@@ -786,12 +786,12 @@
     <string name="colour_world_title">Univers de couleurs</string>
     <string name="colour_world_ordo">Couleurs d’Ordo</string>
     <string name="colour_world_number">N° %1$s</string>
-    <string name="colour_world_text">Un parmi 1 000 000. Le texte blanc reste lisible sur chacun.</string>
+    <string name="colour_world_text">Un million de thèmes lisibles</string>
     <string name="colour_world_shuffle">Mélanger</string>
     <string name="colour_world_back">Revenir au précédent</string>
     <string name="colour_world_apply">Appliquer</string>
     <string name="colour_world_enter">Saisir un numéro</string>
-    <string name="colour_world_enter_hint">De 1 à 1 000 000, les mêmes que sur Combo Studio</string>
+    <string name="colour_world_enter_hint">1–1 000 000 (Combo Studio)</string>
     <string name="colour_world_number_description">Univers de couleurs %1$s, appuyez pour saisir un numéro</string>
     <string name="file_list_view_title">Affichage</string>
     <string name="file_list_sort_title">Trier par</string>
@@ -1175,7 +1175,7 @@
     <string name="audio_sound_title">Son</string>
     <string name="audio_sound_checking">Vérification des effets sonores…</string>
     <string name="audio_sound_equalizer">Égaliseur</string>
-    <string name="audio_sound_curve_hint">Maintenez une poignée pendant 150\u00A0ms, puis faites glisser.</string>
+    <string name="audio_sound_curve_hint">Appui 150 ms puis glisser</string>
     <string name="audio_sound_fine_tune">Réglage fin</string>
     <string name="audio_sound_collapsed">Réduit</string>
     <string name="audio_sound_expanded">Développé</string>
@@ -1189,7 +1189,7 @@
     <string name="audio_sound_strength">Intensité</string>
     <string name="audio_sound_normalization_heading">Volume</string>
     <string name="audio_sound_normalization">Uniformiser le volume</string>
-    <string name="audio_sound_normalization_summary">Tags ReplayGain / R128, ou mesuré une fois pour les fichiers sans tags</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 ou mesure unique</string>
     <string name="audio_sound_normalization_preamp">Préampli</string>
     <string name="audio_sound_playback_heading">Lecture</string>
     <string name="audio_output_title">Lire sur…</string>
@@ -1211,9 +1211,9 @@
     <string name="audio_sound_resume_headphones">Reprendre à la connexion d’un casque</string>
     <string name="audio_sound_headphones_summary">Reprend la lecture en pause après la connexion</string>
     <string name="audio_sound_bit_perfect">Bit-perfect vers DAC USB</string>
-    <string name="audio_sound_bit_perfect_summary">Envoie chaque titre sans modification vers un DAC USB compatible. Pendant ce temps, les effets sonores, l’uniformisation du volume et le limiteur sont désactivés.</string>
-    <string name="audio_sound_bypassed">Bit-perfect vers DAC USB – le traitement sonore est contourné pour ce titre</string>
-    <string name="audio_sound_bit_perfect_song_not">Le DAC ne peut pas lire ce titre sans modification. Il est donc lu normalement avec tous les paramètres sonores.</string>
+    <string name="audio_sound_bit_perfect_summary">DAC USB direct sans effets, égalisation ni limiteur</string>
+    <string name="audio_sound_bypassed">DAC USB sans effets</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC incompatible · Effets actifs</string>
     <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
     <string name="audio_output_offload">Décodage matériel</string>
     <string name="audio_sound_sleep_heading">Minuteur de mise en veille</string>
@@ -1279,11 +1279,11 @@
     <string name="audio_sound_percent">%1$d %%</string>
     <string name="audio_sleep_end_track_short">Fin de piste</string>
     <string name="audio_sound_highs">Compléter les aigus manquants</string>
-    <string name="audio_sound_highs_summary">Ajoute les aigus manquants aux fichiers fortement compressés, discrètement et uniquement au-dessus de leur coupure</string>
-    <string name="audio_sound_highs_found">Coupure détectée à %1$.1f kHz, aigus complétés au-dessus</string>
-    <string name="audio_sound_highs_none">Aucun aigu manquant détecté, rien n\'est ajouté</string>
+    <string name="audio_sound_highs_summary">Restitue en douceur les aigus perdus à la compression</string>
+    <string name="audio_sound_highs_found">Aigus rétablis dès %1$.1f kHz</string>
+    <string name="audio_sound_highs_none">Aigus complets</string>
     <string name="audio_sound_quiet">Son riche à faible volume</string>
-    <string name="audio_sound_quiet_summary">À faible volume, rehausse légèrement les basses et les aigus</string>
+    <string name="audio_sound_quiet_summary">Renforce graves et aigus à faible volume</string>
     <string name="audio_sound_quiet_value">jusqu\'à +%1$d dB de basses à ce volume</string>
     <string name="settings_folder_color_title">Couleur des dossiers</string>
     <string name="folder_color_theme">Couleur du thème</string>
@@ -1310,7 +1310,7 @@
     <string name="image_editor_invert">Inverser</string>
     <string name="image_editor_delete_local">Supprimer la zone</string>
     <string name="image_editor_add_local">Ajouter une zone</string>
-    <string name="image_editor_add_local_hint">Ajoutez une zone pour ajuster certaines parties de l\'image</string>
+    <string name="image_editor_add_local_hint">Choisissez la zone à retoucher</string>
     <string name="image_editor_local_deleted">Zone supprimée</string>
     <string name="image_editor_more_local_options">Plus d\'options de zone</string>
     <string name="image_editor_paint">Peindre</string>
@@ -1377,11 +1377,11 @@
         <item>Son uniquement</item>
     </string-array>
     <string name="video_settings_pip">Image dans l’image</string>
-    <string name="video_settings_pip_summary">Revenir à l’écran d’accueil pendant une vidéo poursuit la lecture dans une petite fenêtre</string>
+    <string name="video_settings_pip_summary">Lecture en petite fenêtre à l’accueil</string>
     <string name="video_settings_back_pip">Poursuivre dans une petite fenêtre avec Retour</string>
-    <string name="video_settings_back_pip_summary">Revenir en arrière pendant une vidéo poursuit la lecture dans une petite fenêtre</string>
-    <string name="video_settings_back_pip_unsupported">Non disponible : cet appareil ne prend pas en charge l’image dans l’image</string>
-    <string name="video_settings_back_pip_denied">Non disponible : l’image dans l’image est désactivée pour Ordo dans les paramètres système</string>
+    <string name="video_settings_back_pip_summary">Retour garde la lecture en fenêtre</string>
+    <string name="video_settings_back_pip_unsupported">Incrustation non prise en charge</string>
+    <string name="video_settings_back_pip_denied">Incrustation désactivée pour Ordo sur Android</string>
     <string name="video_background_channel">Lecture vidéo</string>
     <string name="video_player_pip">Image dans l’image</string>
     <string name="video_player_sleep_timer">Minuteur de veille</string>
@@ -1535,7 +1535,7 @@
     <string name="video_signal_waiting">En attente de lecture</string>
     <string name="video_info_signal_path">Chemin du signal</string>
     <string name="video_settings_ambient_gamma">Adapter le gamma à la lumière ambiante (expérimental)</string>
-    <string name="video_settings_ambient_gamma_summary">Éclaircit les tons moyens dans les pièces lumineuses (ITU-R BT.2390), uniquement lorsque l’amélioration de l’image est active</string>
+    <string name="video_settings_ambient_gamma_summary">Éclaircit les tons moyens en pleine lumière</string>
     <string name="video_signal_pacing">Cadence des images</string>
     <string name="video_signal_pacing_pulldown_format">%1$s sur %2$s Hz : pulldown %3$d:%4$d sur %5$s des images, %6$s longues (attendu : %7$s, %8$d images)</string>
     <string name="video_signal_pacing_measuring">Mesure en cours…</string>
@@ -1554,16 +1554,16 @@
     <string name="video_picture_adjust_value_format">%1$s : %2$d</string>
     <string name="video_picture_adjust_reset">Réinitialiser</string>
     <string name="video_picture_adjust_unavailable">Impossible pour les vidéos HDR ou protégées.</string>
-    <string name="video_picture_adjust_not_remembered">Les modifications s’appliquent maintenant mais ne sont pas mémorisées pour cette vidéo.</string>
+    <string name="video_picture_adjust_not_remembered">Modifications pour cette fois seulement</string>
     <string name="video_picture_deinterlace">Supprimer l’entrelacement</string>
     <string-array name="video_picture_deinterlace_names">
         <item>Automatique</item>
         <item>Activé</item>
         <item>Désactivé</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">Cette vidéo est entrelacée : le mode automatique la désentrelace.</string>
-    <string name="video_picture_deinterlace_detected_progressive">Cette vidéo contient des images pleines : le mode automatique ne la modifie pas.</string>
-    <string name="video_picture_deinterlace_detected_unknown">Le fichier n’indique pas s’il est entrelacé. Activez cette option si vous voyez des lignes en peigne lors des mouvements.</string>
+    <string name="video_picture_deinterlace_detected_interlaced">Le mode auto désentrelace la vidéo</string>
+    <string name="video_picture_deinterlace_detected_progressive">L’image progressive reste intacte en auto</string>
+    <string name="video_picture_deinterlace_detected_unknown">Inconnu · Activer si des stries apparaissent</string>
     <string name="video_settings_upscaler">Mise à l’échelle</string>
     <string-array name="video_settings_upscaler_entries">
         <item>Standard (Lanczos)</item>
@@ -1695,14 +1695,14 @@
     <string name="video_settings_g_hold_summary">Lecture accélérée tant qu’un doigt reste posé sur l’image</string>
     <string name="video_settings_hold_speed">Vitesse lors du maintien</string>
     <string name="video_settings_remember_brightness">Mémoriser la luminosité</string>
-    <string name="video_settings_remember_brightness_summary">La vidéo suivante démarre avec la dernière luminosité réglée par geste</string>
+    <string name="video_settings_remember_brightness_summary">Garde la luminosité pour la vidéo suivante</string>
     <string name="video_settings_audio_language">Langue audio préférée</string>
     <string name="video_settings_sort">Trier par</string>
     <string name="video_settings_view">Affichage</string>
     <string name="video_settings_show_continue">Afficher « Reprendre la lecture »</string>
     <string name="video_settings_show_continue_summary">En haut de la bibliothèque</string>
     <string name="video_settings_camera_names">Noms de fichiers vidéo plus lisibles</string>
-    <string name="video_settings_camera_names_summary">« VID_20261118_141941 » s’affiche sous forme de date et d’heure</string>
+    <string name="video_settings_camera_names_summary">Date et heure au lieu de VID_</string>
     <string name="video_settings_hidden_folders">Dossiers masqués</string>
     <string name="video_settings_hidden_folders_none">Aucun</string>
     <string name="video_settings_clear_history">Effacer « Reprendre la lecture »</string>
@@ -1824,9 +1824,9 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Appuyez pour réinitialiser.</string>
     <string name="video_sound_menu">Son</string>
-    <string name="video_sound_own_settings">Uniquement pour les vidéos – le son de votre musique reste inchangé</string>
+    <string name="video_sound_own_settings">Ne concerne que les vidéos</string>
     <string name="video_sound_dialog">Dialogues clairs</string>
-    <string name="video_sound_dialog_summary">Rehausse les voix de 10 LU (Léger) ou 15 LU (Fort) par rapport à la musique et aux bruits</string>
+    <string name="video_sound_dialog_summary">Voix 10 ou 15 LU au-dessus du fond</string>
     <string name="video_sound_dialog_light">Léger · 10 LU</string>
     <string name="video_sound_dialog_strong">Fort · 15 LU</string>
     <string name="video_sound_dialog_state">Voix maintenant à %1$s LU au-dessus du reste (avant : %2$s LU)</string>
@@ -1842,7 +1842,7 @@
     <string name="video_sound_spatial_held_back_format">Mixage Ordo : le son %1$s est mixé par Ordo tant que Dialogues clairs, le mode nuit ou le mono est activé, au lieu de l\'audio spatial du système</string>
     <string name="video_sound_spatial_format">Audio spatial du système : le son %1$s est transmis tel quel à Android</string>
     <string name="video_sound_level">Égaliser le volume</string>
-    <string name="video_sound_level_summary">Mesure le volume de chaque film une fois en arrière-plan pour que tous les films aient le même volume</string>
+    <string name="video_sound_level_summary">Mesure le volume une fois par film pour l’égaliser</string>
     <string name="video_audio_track_menu">Piste audio</string>
     <string name="video_audio_track_title">Piste audio</string>
     <string name="video_audio_track_unknown_language">Piste %1$d</string>
@@ -1850,7 +1850,7 @@
     <string name="video_audio_track_unplayable">non lisible sur cet appareil</string>
     <string name="video_audio_track_none">Cette vidéo n\'a pas de piste audio.</string>
     <string name="video_audio_sync">Synchronisation audio</string>
-    <string name="video_audio_sync_summary">Si les lèvres et la voix ne sont pas synchronisées, décalez le son par paliers de 50 ms. Ordo le mémorise pour chaque sortie, comme votre casque Bluetooth.</string>
+    <string name="video_audio_sync_summary">Pas de 50 ms, mémorisé par sortie</string>
     <string name="video_audio_sync_zero">Synchronisé (0 ms)</string>
     <string name="video_audio_sync_later">Son %1$d ms plus tard</string>
     <string name="video_audio_sync_earlier">Son %1$d ms plus tôt</string>
@@ -1864,10 +1864,10 @@
     <string name="video_sound_balance_right_button">Plus à droite</string>
     <string name="video_signal_stage_downmix">Mixage Ordo en stéréo</string>
     <string name="video_sound_isolate">Isolation des dialogues plus</string>
-    <string name="video_sound_isolate_summary">Un modèle vocal sur cet appareil sépare les voix de la musique et des effets et baisse le reste de 9 dB. Pour les films, pas pour la musique.</string>
+    <string name="video_sound_isolate_summary">Baisse le fond de 9 dB dans les films</string>
     <string name="video_sound_isolate_downloading">Téléchargement du modèle … %1$d %%</string>
     <string name="video_sound_isolate_failed">Impossible de télécharger le modèle. Vérifiez la connexion et réessayez.</string>
-    <string name="video_sound_isolate_idle">Fonctionne uniquement avec un son à 48 kHz. Ce film est lu tel quel.</string>
+    <string name="video_sound_isolate_idle">Inactif ici · 48 kHz requis</string>
     <string name="video_sound_isolate_note">Désactivé par défaut. Lors de la première activation, Ordo demande confirmation avant de télécharger le modèle une fois depuis GitHub (8 Mo, DeepFilterNet3, MIT ou Apache 2.0). Il fonctionne ensuite hors ligne.</string>
     <string name="video_sound_isolate_confirm_title">Télécharger le modèle vocal ?</string>
     <string name="video_sound_isolate_confirm_message">Isolation des dialogues plus nécessite le modèle DeepFilterNet3 (8 Mo, MIT ou Apache 2.0). Ordo le télécharge une fois depuis GitHub ; il fonctionne ensuite hors ligne sur cet appareil. Fonctionne avec Dialogues clairs.</string>
@@ -1880,7 +1880,7 @@
     <string name="video_subtitles_delay">Décalage</string>
     <string name="video_subtitles_earlier_format">Afficher %1$s plus tôt</string>
     <string name="video_subtitles_later_format">Afficher %1$s plus tard</string>
-    <string name="video_subtitles_delay_text_only">Le décalage ne fonctionne que pour les sous-titres texte.</string>
+    <string name="video_subtitles_delay_text_only">Seuls les sous-titres texte se décalent</string>
     <string name="video_subtitles_charset">Encodage des caractères</string>
     <string name="video_subtitles_charset_auto_format">Automatique (%1$s)</string>
     <string-array name="video_subtitles_charset_names">
@@ -1897,9 +1897,9 @@
     <string name="video_subtitles_size_larger">Plus grand</string>
     <string name="video_subtitles_style">Style des sous-titres</string>
     <string name="video_subtitles_style_system">Comme le système</string>
-    <string name="video_subtitles_style_system_summary">Paramètres de sous-titres d\'Android (Accessibilité › Sous-titres)</string>
+    <string name="video_subtitles_style_system_summary">Réglages d’accessibilité Android</string>
     <string name="video_subtitles_style_file">Styles du fichier</string>
-    <string name="video_subtitles_style_file_summary">Les fichiers ASS et SSA conservent leurs propres couleurs, polices et tailles</string>
+    <string name="video_subtitles_style_file_summary">Garde couleurs, polices et tailles ASS/SSA</string>
     <string name="video_subtitles_style_reset">Réinitialiser le style</string>
     <string name="video_subtitles_preview_text">Bonjour de Cologne –\nvoici à quoi ressemblent les sous-titres.</string>
     <string name="video_subtitles_preview_description">Aperçu des sous-titres sur une image claire et une image sombre</string>
@@ -1927,7 +1927,7 @@
         <item>Cyan</item>
         <item>Vert</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">Cette piste est composée d\'images, la taille et la couleur n\'ont donc aucun effet.</string>
+    <string name="video_subtitles_bitmap_note">Sous-titres image, taille et couleur fixes</string>
     <string name="video_subtitles_not_subtitle">Ce fichier n\'est pas un fichier de sous-titres (SRT, VTT, ASS, SSA ou TTML).</string>
     <string name="video_subtitles_read_error">Impossible de lire les sous-titres.</string>
     <string name="video_subtitles_too_large">Le fichier de sous-titres est trop volumineux.</string>
@@ -1939,7 +1939,7 @@
         <item>Anglais</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Sous-titres automatiques</string>
-    <string name="video_settings_subtitles_auto_summary">Lorsque le son est dans une autre langue, les sous-titres dans votre langue s\'activent : d\'abord un fichier à côté de la vidéo, puis une piste intégrée.</string>
+    <string name="video_settings_subtitles_auto_summary">Autre langue, fichier puis piste</string>
     <string name="video_settings_subtitle_reading">Aide à la lecture</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Désactivé</item>
@@ -1948,11 +1948,11 @@
         <item>Rapide (20 caractères par seconde)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">Ralentir brièvement pour le texte rapide</string>
-    <string name="video_settings_subtitle_slow_down_summary">Lorsqu\'une ligne de sous-titres défile plus vite que ne le permet l\'aide à la lecture, la vidéo passe à 0,9×. La hauteur du son reste inchangée.</string>
+    <string name="video_settings_subtitle_slow_down_summary">Texte rapide à 0,9× sans changer le ton</string>
     <string name="video_settings_subtitle_sounds">Afficher les descriptions sonores</string>
-    <string name="video_settings_subtitle_sounds_summary">Indications comme [MUSIQUE] ou (LA PORTE CLAQUE) dans les fichiers de sous-titres</string>
+    <string name="video_settings_subtitle_sounds_summary">Affiche les indications comme [MUSIQUE]</string>
     <string name="video_settings_subtitle_speaker_colors">Colorer les noms des interlocuteurs</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Chaque nom d\'interlocuteur, comme ANNA:, reçoit sa propre couleur : jaune, cyan, vert</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Une couleur par nom</string>
     <string name="image_editor_ai_studio">Outils IA</string>
     <string name="image_editor_ai_studio_text">Tout se passe sur votre appareil</string>
     <string name="image_editor_ai_card_cutout">Supprimer l’arrière-plan</string>
@@ -1995,8 +1995,8 @@
     <string name="image_editor_hint_erase">Peignez sur ce qui doit disparaître</string>
     <string name="image_editor_hint_tap">Touchez ce qui doit rester</string>
     <string name="image_editor_hint_heal">Touchez une tache</string>
-    <string name="image_editor_hint_curves">Tirez la ligne : haut plus clair, bas plus sombre</string>
-    <string name="image_editor_hint_area">Faites glisser pour déplacer, tirez sur un point pour redimensionner</string>
+    <string name="image_editor_hint_curves">En haut plus clair, en bas plus foncé</string>
+    <string name="image_editor_hint_area">Glissez · Réglez la taille avec un point</string>
     <string name="image_editor_hint_area_brush">Peignez sur la partie à modifier</string>
     <string name="image_editor_ai_quality_slow">Meilleure qualité (plus long)</string>
     <string name="image_editor_ai_finding">Recherche du sujet …</string>

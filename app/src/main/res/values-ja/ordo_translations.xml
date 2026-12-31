@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">ファイル一覧で開く</string>
     <string name="analysis_share_of_files">ファイルの%s</string>
     <string name="analysis_share_of_folder">%2$sの%1$s</string>
-    <string name="analysis_files_subtitle">リングをタップで詳細、項目をタップでファイルを表示</string>
+    <string name="analysis_files_subtitle">リングで詳細、行でファイルを表示</string>
     <string name="analysis_scan_walking">ストレージを読み込み中</string>
     <string name="analysis_scan_comparing">重複を検索中</string>
     <string name="analysis_chart_show_each">個別に表示</string>
@@ -228,7 +228,7 @@
     <string name="cast_chip">%1$sで再生中</string>
     <string name="cast_chip_connecting">%1$sに接続中…</string>
     <string name="cast_privacy">Ordoはこのテレビに、再生中の曲、カバー画像（ある場合）、曲名（ない場合はファイル名）に加え、ファイルに含まれている場合はアーティスト名、アルバム名、トラック番号を送信します。送信先はこのテレビのみで、再生中のみ送信されます。</string>
-    <string name="cast_effects_note">サウンドエフェクトはこのスマートフォンでのみ有効です。</string>
+    <string name="cast_effects_note">音響効果はこの端末のみ</string>
     <string name="cast_error_connect">%1$sに接続できませんでした。</string>
     <string name="cast_error_identity">%1$sが正規のCastデバイスであることを確認できなかったため、Ordoは接続しませんでした。</string>
     <string name="cast_changed_title">本当に%1$sですか？</string>
@@ -237,25 +237,25 @@
     <string name="cast_unfamiliar">前回と異なるデバイス</string>
     <string name="cast_error_lost">%1$sとの接続が切れました。音楽は一時停止しています。</string>
     <string name="headphones_title">ヘッドホン</string>
-    <string name="headphones_entry_summary">オフ ・ バーチャルサラウンド、小音量でも豊かな音、ヘッドホン補正に対応</string>
+    <string name="headphones_entry_summary">オフ・サラウンド、小音量、補正</string>
     <string name="headphones_open">ヘッドホン設定を開く</string>
     <string name="headphones_virtual_surround">バーチャルサラウンド</string>
-    <string name="headphones_virtual_surround_summary">5.1や7.1の音声が、頭の中ではなく周囲のスピーカーから鳴っているように聞こえます。ヘッドホン使用時かつAndroidの空間オーディオが無効な場合にのみ機能します。音楽：次の曲から適用されます。</string>
+    <string name="headphones_virtual_surround_summary">ヘッドホンで5.1・7.1の立体音響</string>
     <string name="headphones_virtual_surround_format">バーチャルサラウンド：%1$s音声を周囲のスピーカーのように再生</string>
     <string name="headphones_calibration_title">ヘッドホンの音量はどのくらいですか？</string>
-    <string name="headphones_calibration_summary">「小音量でも豊かな音」をお使いのヘッドホンに合わせて調整します。低い音量でも大きく聞こえる場合は「大きめ」を選んでください。</string>
+    <string name="headphones_calibration_summary">小音量でも大きく聞こえるなら「大きめ」を選択</string>
     <string name="headphones_calibration_quieter">小さめ</string>
     <string name="headphones_calibration_normal">標準</string>
     <string name="headphones_calibration_louder">大きめ</string>
     <string name="headphones_correction_title">ヘッドホン補正</string>
-    <string name="headphones_correction_summary">AutoEqの測定データに基づき、お使いのモデルの音を均一に補正します。ヘッドホン接続時のみ有効です。</string>
+    <string name="headphones_correction_summary">接続したヘッドホンをAutoEqの測定値で補正</string>
     <string name="headphones_correction_search">モデルを検索（例：HD 650）</string>
     <string name="headphones_correction_off">補正をオフにする</string>
     <string name="headphones_correction_state">補正：%1$s</string>
     <string name="headphones_correction_source">%1$sによる測定</string>
     <string name="headphones_correction_selected">%1$s、選択中</string>
     <string name="headphones_correction_none">モデルが見つかりません</string>
-    <string name="headphones_correction_more">%2$d件中%1$d件を表示しています。さらに入力して絞り込んでください。</string>
+    <string name="headphones_correction_more">%2$d 件中 %1$d 件・入力で絞り込み</string>
     <string name="headphones_correction_count">%1$d件のモデル</string>
     <string name="home_storage_open">開く</string>
     <string name="home_storage_analyze">分析</string>
@@ -538,7 +538,7 @@
     </string-array>
     <string name="settings_accent_custom_title">カスタムカラー</string>
     <string name="settings_accent_custom_summary">好きな色をアクセントに設定</string>
-    <string name="settings_accent_custom_note">テキストが読みやすいように、Ordoが明るさを調整します。</string>
+    <string name="settings_accent_custom_note">読みやすい明るさに自動調整</string>
     <string name="settings_accent_custom_hex">HEXコード</string>
     <string name="settings_accent_custom_hex_helper">6文字（例：#1D4ED8）</string>
     <string name="settings_accent_custom_hex_error">6文字で入力してください（0–9、A–F）</string>
@@ -594,15 +594,15 @@
     <string name="settings_ai_privacy_summary">Ordoはこの端末上でコマンドを処理します。外部に送信されることはありません。</string>
     <string name="settings_section_launcher_icons">内蔵アプリ</string>
     <string name="settings_section_launcher_icons_summary">内蔵アプリの専用アイコンとアイコンの色</string>
-    <string name="launcher_icons_info">Ordoがアイコンを自動でオンにすることはありません。</string>
+    <string name="launcher_icons_info">アイコンは手動でのみ有効化</string>
     <string name="launcher_music_label">Ordo ミュージック</string>
     <string name="launcher_video_label">Ordo ビデオ</string>
     <string name="navigation_app_subtitle">プレーヤーとライブラリ</string>
     <string name="launcher_images_label">Ordo 画像</string>
     <string name="launcher_pdf_label">Ordo PDF</string>
-    <string name="launcher_music_summary">アプリ一覧に専用アイコンを追加し、音楽ライブラリを直接開きます</string>
-    <string name="launcher_video_summary">アプリ一覧に専用アイコンを追加し、すべての動画を直接開きます</string>
-    <string name="launcher_images_summary">アプリ一覧に専用アイコンを追加し、画像やエディターを直接開きます</string>
+    <string name="launcher_music_summary">音楽を直接開くアイコン</string>
+    <string name="launcher_video_summary">動画を直接開くアイコン</string>
+    <string name="launcher_images_summary">写真と編集を直接開くアイコン</string>
     <string name="launcher_coming_soon">アプリの準備ができ次第、利用できるようになります</string>
     <string name="launcher_soon_title">近日公開</string>
     <string name="launcher_icon_enabled_message">「%1$s」がオンになりました。ランチャーにアイコンが表示されるまで少し時間がかかる場合があります。</string>
@@ -715,7 +715,7 @@
     <string name="settings_accent_same_as_ordo">Ordo と同じ</string>
     <string name="settings_app_accent_title">色</string>
     <string name="settings_music_cover_colors_title">カバーの色を使用</string>
-    <string name="settings_music_cover_colors_on">プレーヤーとミニプレーヤーに再生中のカバーの色を使用します</string>
+    <string name="settings_music_cover_colors_on">両方のプレーヤーでカバーの色を使用</string>
     <string name="settings_music_cover_colors_off">プレーヤーに下で選んだアクセントカラーを使用します</string>
     <string name="settings_music_preview_cover">再生中のカバーの色を使ったミニプレーヤー</string>
     <string name="settings_music_preview_accent">選択したアクセントカラーのミニプレーヤー</string>
@@ -786,12 +786,12 @@
     <string name="colour_world_title">カラーワールド</string>
     <string name="colour_world_ordo">Ordo カラー</string>
     <string name="colour_world_number">No. %1$s</string>
-    <string name="colour_world_text">100万通りのうちの1つです。どれを選んでも白い文字が読みやすく表示されます。</string>
+    <string name="colour_world_text">読みやすい配色が100万種類</string>
     <string name="colour_world_shuffle">シャッフル</string>
     <string name="colour_world_back">1つ前に戻る</string>
     <string name="colour_world_apply">これを使う</string>
     <string name="colour_world_enter">番号を入力</string>
-    <string name="colour_world_enter_hint">1〜1,000,000（Combo Studio と同じ）</string>
+    <string name="colour_world_enter_hint">1～1,000,000（Combo Studio）</string>
     <string name="colour_world_number_description">カラーワールド %1$s、タップして番号を入力</string>
     <string name="file_list_view_title">表示</string>
     <string name="file_list_sort_title">並べ替え</string>
@@ -1173,7 +1173,7 @@
     <string name="audio_sound_title">サウンド</string>
     <string name="audio_sound_checking">サウンド効果を確認しています…</string>
     <string name="audio_sound_equalizer">イコライザー</string>
-    <string name="audio_sound_curve_hint">ハンドルを150\u00A0ms長押ししてからドラッグしてください。</string>
+    <string name="audio_sound_curve_hint">150 ms 長押しして移動</string>
     <string name="audio_sound_fine_tune">微調整</string>
     <string name="audio_sound_collapsed">折りたたみ</string>
     <string name="audio_sound_expanded">展開</string>
@@ -1187,7 +1187,7 @@
     <string name="audio_sound_strength">強さ</string>
     <string name="audio_sound_normalization_heading">音量</string>
     <string name="audio_sound_normalization">音量を均一化</string>
-    <string name="audio_sound_normalization_summary">ReplayGain / R128タグを使用し、タグがないファイルは一度測定します</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 または初回測定</string>
     <string name="audio_sound_normalization_preamp">プリアンプ</string>
     <string name="audio_sound_playback_heading">再生</string>
     <string name="audio_output_title">再生先…</string>
@@ -1209,9 +1209,9 @@
     <string name="audio_sound_resume_headphones">ヘッドホン接続時に再開</string>
     <string name="audio_sound_headphones_summary">接続後、一時停止していた再生を再開します</string>
     <string name="audio_sound_bit_perfect">USB DACへのビットパーフェクト出力</string>
-    <string name="audio_sound_bit_perfect_summary">対応するUSB DACに各曲を無加工で送信します。この機能の動作中は、サウンド効果、音量均一化、リミッターがオフになります。</string>
-    <string name="audio_sound_bypassed">USB DACへのビットパーフェクト出力：この曲ではサウンド処理がバイパスされます</string>
-    <string name="audio_sound_bit_perfect_song_not">このDACではこの曲を無加工で再生できないため、通常どおりすべてのサウンド設定で再生されます。</string>
+    <string name="audio_sound_bit_perfect_summary">USB DAC に直送、効果・音量補正・制限なし</string>
+    <string name="audio_sound_bypassed">USB DACへの出力時は音響効果が無効です</string>
+    <string name="audio_sound_bit_perfect_song_not">この曲はDACで無加工再生できません。効果は有効です</string>
     <string name="audio_output_bit_perfect_format">ビットパーフェクト · %1$s</string>
     <string name="audio_output_offload">オフロード</string>
     <string name="audio_sound_sleep_heading">スリープタイマー</string>
@@ -1278,8 +1278,8 @@
     <string name="audio_sleep_end_track_short">曲の終了時</string>
     <string name="audio_sound_highs">失われた高音を補完</string>
     <string name="audio_sound_highs_summary">高圧縮ファイルで失われた高音を、カットされた周波数より上だけに控えめに補います</string>
-    <string name="audio_sound_highs_found">%1$.1f kHzでのカットを検出し、それ以上を補完しています</string>
-    <string name="audio_sound_highs_none">高音の欠落は検出されなかったため、補完していません</string>
+    <string name="audio_sound_highs_found">%1$.1f kHz 以上を補完</string>
+    <string name="audio_sound_highs_none">高音の欠落なし</string>
     <string name="audio_sound_quiet">小音量でも豊かな音</string>
     <string name="audio_sound_quiet_summary">小音量での再生時に、低音と高音をやさしく持ち上げます</string>
     <string name="audio_sound_quiet_value">この音量では低音を最大+%1$d dB強調</string>
@@ -1308,7 +1308,7 @@
     <string name="image_editor_invert">反転</string>
     <string name="image_editor_delete_local">部分補正を削除</string>
     <string name="image_editor_add_local">部分補正を追加</string>
-    <string name="image_editor_add_local_hint">部分補正を追加すると、画像の一部だけを調整できます</string>
+    <string name="image_editor_add_local_hint">編集する範囲を選択</string>
     <string name="image_editor_local_deleted">部分補正を削除しました</string>
     <string name="image_editor_more_local_options">部分補正のその他のオプション</string>
     <string name="image_editor_paint">塗る</string>
@@ -1375,11 +1375,11 @@
         <item>音声のみ</item>
     </string-array>
     <string name="video_settings_pip">ピクチャー イン ピクチャー</string>
-    <string name="video_settings_pip_summary">動画の再生中にホーム画面へ戻っても、小さなウィンドウで再生を続けます</string>
+    <string name="video_settings_pip_summary">ホームでも小窓で再生を続ける</string>
     <string name="video_settings_back_pip">戻るときに小さなウィンドウで再生を続ける</string>
-    <string name="video_settings_back_pip_summary">動画の再生中に戻っても、小さなウィンドウで再生を続けます</string>
-    <string name="video_settings_back_pip_unsupported">利用不可：この端末はピクチャー イン ピクチャーに対応していません</string>
-    <string name="video_settings_back_pip_denied">利用不可：システム設定でOrdoのピクチャー イン ピクチャーがオフになっています</string>
+    <string name="video_settings_back_pip_summary">戻ると小窓で再生を続ける</string>
+    <string name="video_settings_back_pip_unsupported">端末がピクチャーインピクチャー非対応</string>
+    <string name="video_settings_back_pip_denied">Android で Ordo の小窓再生がオフ</string>
     <string name="video_background_channel">動画の再生</string>
     <string name="video_player_pip">ピクチャー イン ピクチャー</string>
     <string name="video_player_sleep_timer">スリープタイマー</string>
@@ -1533,7 +1533,7 @@
     <string name="video_signal_waiting">再生待機中</string>
     <string name="video_info_signal_path">信号経路</string>
     <string name="video_settings_ambient_gamma">部屋の明るさに合わせてガンマを調整（試験運用）</string>
-    <string name="video_settings_ambient_gamma_summary">明るい部屋で中間調を明るくします（ITU-R BT.2390、高画質化の実行中のみ）</string>
+    <string name="video_settings_ambient_gamma_summary">高画質化中、明るい部屋で中間調を明るくします</string>
     <string name="video_signal_pacing">フレームペーシング</string>
     <string name="video_signal_pacing_pulldown_format">%1$s（%2$s Hz）：フレームの %5$s で %3$d:%4$d プルダウン、長フレーム %6$s（期待値 %7$s、%8$d フレーム）</string>
     <string name="video_signal_pacing_measuring">計測中…</string>
@@ -1551,17 +1551,17 @@
     <string name="video_picture_adjust_more_format">%1$sを上げる</string>
     <string name="video_picture_adjust_value_format">%1$s：%2$d</string>
     <string name="video_picture_adjust_reset">リセット</string>
-    <string name="video_picture_adjust_unavailable">HDR 動画や保護された動画では利用できません。</string>
-    <string name="video_picture_adjust_not_remembered">変更は今すぐ反映されますが、この動画には保存されません。</string>
+    <string name="video_picture_adjust_unavailable">HDR・保護された動画では使用不可</string>
+    <string name="video_picture_adjust_not_remembered">変更は今回のみ有効</string>
     <string name="video_picture_deinterlace">インターレース解除</string>
     <string-array name="video_picture_deinterlace_names">
         <item>自動</item>
         <item>オン</item>
         <item>オフ</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">この動画はインターレース方式です。「自動」にすると解除されます。</string>
-    <string name="video_picture_deinterlace_detected_progressive">この動画はプログレッシブ方式です。「自動」ではそのまま再生されます。</string>
-    <string name="video_picture_deinterlace_detected_unknown">このファイルにはインターレース方式かどうかの情報がありません。動きのある場面でくし状のしまが見える場合はオンにしてください。</string>
+    <string name="video_picture_deinterlace_detected_interlaced">自動でインターレース解除</string>
+    <string name="video_picture_deinterlace_detected_progressive">自動ではプログレッシブ映像を維持</string>
+    <string name="video_picture_deinterlace_detected_unknown">不明・くし状の線が見えたら有効に</string>
     <string name="video_settings_upscaler">アップスケール</string>
     <string-array name="video_settings_upscaler_entries">
         <item>標準（Lanczos）</item>
@@ -1822,14 +1822,14 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">ズーム %1$s。タップするとリセットされます。</string>
     <string name="video_sound_menu">音声</string>
-    <string name="video_sound_own_settings">動画専用の設定です。音楽の音質には影響しません。</string>
+    <string name="video_sound_own_settings">動画にのみ適用されます</string>
     <string name="video_sound_dialog">セリフ強調</string>
-    <string name="video_sound_dialog_summary">声が音楽や周囲の音より10 LU（弱）または15 LU（強）大きくなるように調整します</string>
+    <string name="video_sound_dialog_summary">声を背景音より10 LUまたは15 LU大きくします</string>
     <string name="video_sound_dialog_light">弱 · 10 LU</string>
     <string name="video_sound_dialog_strong">強 · 15 LU</string>
     <string name="video_sound_dialog_state">現在、声は他の音より%1$s LU大きくなっています（適用前：%2$s LU）</string>
     <string name="video_sound_understand">セリフを聞き取りやすく</string>
-    <string name="video_sound_understand_summary">1タップで声を他の音より15 LU大きくし、ナイトモードをオンにします。字幕の併用もおすすめです。</string>
+    <string name="video_sound_understand_summary">1タップで声を他の音より15 LU大きくし、ナイトモードをオンにします。字幕も役立ちます。</string>
     <string name="loudness_target_original">オリジナル · −23 LUFS</string>
     <string name="loudness_target_on_the_go">外出先 · −16 LUFS</string>
     <string name="video_sound_level_measured">目標 %1$s LUFS · この動画 %2$s LUFS</string>
@@ -1840,7 +1840,7 @@
     <string name="video_sound_spatial_held_back_format">Ordo ミックス：セリフ強調、ナイトモード、またはモノラルがオンの間は、システムの空間オーディオの代わりに Ordo が %1$s 音声をミックスします</string>
     <string name="video_sound_spatial_format">システムの空間オーディオ：%1$s 音声をそのまま Android に渡します</string>
     <string name="video_sound_level">音量を均一化</string>
-    <string name="video_sound_level_summary">各動画の音量をバックグラウンドで一度測定し、音の小さい動画も大きい動画も同じくらいの音量で再生します</string>
+    <string name="video_sound_level_summary">動画ごとに一度測定し、音量をそろえます</string>
     <string name="video_audio_track_menu">音声トラック</string>
     <string name="video_audio_track_title">音声トラック</string>
     <string name="video_audio_track_unknown_language">トラック %1$d</string>
@@ -1848,7 +1848,7 @@
     <string name="video_audio_track_unplayable">この端末では再生できません</string>
     <string name="video_audio_track_none">この動画には音声トラックがありません。</string>
     <string name="video_audio_sync">音声の同期</string>
-    <string name="video_audio_sync_summary">映像と音声がずれる場合、音声を 50 ms 単位で調整できます。Ordo は Bluetooth ヘッドホンなどの出力先ごとに設定を記憶します。</string>
+    <string name="video_audio_sync_summary">50 ms 刻み、出力先ごとに保存</string>
     <string name="video_audio_sync_zero">同期済み（0 ms）</string>
     <string name="video_audio_sync_later">音声を %1$d ms 遅く</string>
     <string name="video_audio_sync_earlier">音声を %1$d ms 早く</string>
@@ -1862,10 +1862,10 @@
     <string name="video_sound_balance_right_button">右寄りに</string>
     <string name="video_signal_stage_downmix">Ordo ミックス（ステレオ）</string>
     <string name="video_sound_isolate">セリフ分離プラス</string>
-    <string name="video_sound_isolate_summary">端末上で動作する音声モデルが声と音楽・効果音を分離し、声以外の音量を9 dB下げます。映画や動画向けで、音楽には向きません。</string>
+    <string name="video_sound_isolate_summary">映画では声以外の音量を9 dB下げます</string>
     <string name="video_sound_isolate_downloading">モデルをダウンロード中… %1$d%%</string>
     <string name="video_sound_isolate_failed">モデルをダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
-    <string name="video_sound_isolate_idle">48 kHzの音声でのみ動作します。この動画は音声を加工せずに再生されます。</string>
+    <string name="video_sound_isolate_idle">この動画では無効です（48 kHzの音声のみ）</string>
     <string name="video_sound_isolate_note">初期設定ではオフです。初めてオンにすると、GitHubからモデル（8 MB、DeepFilterNet3、MITまたはApache 2.0）をダウンロードする前に確認が表示されます。ダウンロードは一度だけで、その後はオフラインで動作します。</string>
     <string name="video_sound_isolate_confirm_title">音声モデルをダウンロードしますか？</string>
     <string name="video_sound_isolate_confirm_message">「セリフ分離プラス」にはDeepFilterNet3モデル（8 MB、MITまたはApache 2.0）が必要です。OrdoがGitHubから一度だけダウンロードします。その後は端末上でオフラインで動作します。「セリフ強調」と併用できます。</string>
@@ -1878,7 +1878,7 @@
     <string name="video_subtitles_delay">遅延</string>
     <string name="video_subtitles_earlier_format">%1$s 早く表示</string>
     <string name="video_subtitles_later_format">%1$s 遅く表示</string>
-    <string name="video_subtitles_delay_text_only">タイミングの調整はテキスト字幕にのみ対応しています。</string>
+    <string name="video_subtitles_delay_text_only">時間調整はテキスト字幕のみ</string>
     <string name="video_subtitles_charset">文字コード</string>
     <string name="video_subtitles_charset_auto_format">自動（%1$s）</string>
     <string-array name="video_subtitles_charset_names">
@@ -1897,7 +1897,7 @@
     <string name="video_subtitles_style_system">システム設定に従う</string>
     <string name="video_subtitles_style_system_summary">Android の字幕設定（ユーザー補助 › 字幕）</string>
     <string name="video_subtitles_style_file">ファイルのスタイル</string>
-    <string name="video_subtitles_style_file_summary">ASS・SSA ファイル独自の色、フォント、サイズをそのまま使用します</string>
+    <string name="video_subtitles_style_file_summary">ASS・SSAの色、フォント、サイズを維持</string>
     <string name="video_subtitles_style_reset">スタイルをリセット</string>
     <string name="video_subtitles_preview_text">ケルンよりご挨拶――\n字幕はこのように表示されます。</string>
     <string name="video_subtitles_preview_description">明るい画像と暗い画像での字幕プレビュー</string>
@@ -1925,7 +1925,7 @@
         <item>シアン</item>
         <item>緑</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">このトラックは画像で構成されているため、サイズや色は反映されません。</string>
+    <string name="video_subtitles_bitmap_note">画像字幕のサイズと色は固定</string>
     <string name="video_subtitles_not_subtitle">このファイルは字幕ファイル（SRT、VTT、ASS、SSA、TTML）ではありません。</string>
     <string name="video_subtitles_read_error">字幕を読み込めませんでした。</string>
     <string name="video_subtitles_too_large">字幕ファイルが大きすぎます。</string>
@@ -1937,7 +1937,7 @@
         <item>英語</item>
     </string-array>
     <string name="video_settings_subtitles_auto">字幕を自動表示</string>
-    <string name="video_settings_subtitles_auto_summary">音声が別の言語の場合、お使いの言語の字幕を自動で表示します。動画と同じ場所にあるファイルを優先し、なければ動画内のトラックを使用します。</string>
+    <string name="video_settings_subtitles_auto_summary">他言語なら字幕ファイル、次に内蔵字幕</string>
     <string name="video_settings_subtitle_reading">読み取り補助</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>オフ</item>
@@ -1946,11 +1946,11 @@
         <item>速め（毎秒20文字）</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">字幕の表示が速いときに一時的に減速</string>
-    <string name="video_settings_subtitle_slow_down_summary">字幕の表示が読み取り補助の設定より速い間は、動画を0.9倍速で再生します。音程は変わりません。</string>
+    <string name="video_settings_subtitle_slow_down_summary">字幕が速いときは音程を保ち、0.9倍速で再生します</string>
     <string name="video_settings_subtitle_sounds">音の説明を表示</string>
-    <string name="video_settings_subtitle_sounds_summary">字幕ファイル内の［音楽］や（ドアがバタンと閉まる音）などの注記</string>
+    <string name="video_settings_subtitle_sounds_summary">［音楽］などの説明を表示</string>
     <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">ANNA: などの話者名ごとに個別の色を割り当てます（黄、シアン、緑）</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">名前ごとに色分け</string>
     <string name="image_editor_ai_studio">AIツール</string>
     <string name="image_editor_ai_studio_text">すべてこの端末上で行われます</string>
     <string name="image_editor_ai_card_cutout">背景を削除</string>

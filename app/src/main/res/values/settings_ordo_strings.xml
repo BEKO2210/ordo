@@ -37,7 +37,7 @@
     </string-array>
     <string name="settings_accent_custom_title">Custom colour</string>
     <string name="settings_accent_custom_summary">Choose any colour as\u00A0accent</string>
-    <string name="settings_accent_custom_note">Ordo adjusts the brightness so that text stays\u00A0readable.</string>
+    <string name="settings_accent_custom_note">Brightness adjusts for readability</string>
     <string name="settings_accent_custom_hex">Hex code</string>
     <string name="settings_accent_custom_hex_helper">Six characters, for example\u00A0#1D4ED8</string>
     <string name="settings_accent_custom_hex_error">Enter six characters (0–9,\u00A0A–F)</string>
@@ -102,7 +102,7 @@
     <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">Its own icon in your app list, straight to your music library</string>
     <string name="launcher_video_summary">Its own icon in your app list, straight to all your videos</string>
-    <string name="launcher_images_summary">Its own icon in your app list, straight to your pictures and the editor</string>
+    <string name="launcher_images_summary">App icon for quick access to photos and editor</string>
     <string name="launcher_coming_soon">Coming as soon as the app is ready</string>
     <string name="launcher_soon_title">Coming soon</string>
     <string name="launcher_icon_enabled_message">“%1$s” is on. Your launcher can need a moment before the icon shows up.</string>
@@ -224,7 +224,7 @@
     <string name="settings_accent_same_as_ordo">Same as Ordo</string>
     <string name="settings_app_accent_title">Colour</string>
     <string name="settings_music_cover_colors_title">Colours from the cover</string>
-    <string name="settings_music_cover_colors_on">The player and mini player take the colour of the cover that plays</string>
+    <string name="settings_music_cover_colors_on">Cover colors in player and mini player</string>
     <string name="settings_music_cover_colors_off">The player uses the accent colour chosen below</string>
     <string name="settings_music_preview_cover">The mini player in the playing cover’s colours</string>
     <string name="settings_music_preview_accent">The mini player in the chosen accent colour</string>

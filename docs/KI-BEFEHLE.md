@@ -162,7 +162,7 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), App-Build mit KleidiAI, 4 Threads:
   nichts mehr von Ordo zu sehen ist.
 - **Angaben vor dem Laden:** KI-Befehle und Bild-KI sagen über dieselbe Stelle (`DeviceMemory`), wie viel Arbeitsspeicher
   nötig ist und wie viel das Gerät hat, in den Größen von der Verpackung (4, 6, 8, 12 GB), dazu Download und freien
-  Speicherplatz. Reicht es nicht, steht dort ein Satz mit beiden Zahlen und was ohne KI geht.
+  Speicherplatz. Die Info-Taste neben dem kurzen Hinweis erklärt den Befehl oder die Einrichtung. Fehlt Arbeitsspeicher, zeigt sie beide Zahlen und erklärt, was ohne KI geht.
 
 ## Zeigen/Suchen: Infrastruktur (16.11.2026, für Nutzer aus)
 

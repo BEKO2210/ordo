@@ -7,6 +7,7 @@ package me.zhanghai.android.files.viewer.video.sound
 
 import android.content.Context
 import android.media.AudioDeviceInfo
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.media3.common.C
@@ -99,6 +100,7 @@ object VideoAudioTrackSheet {
             R.drawable.audio_timer_icon_24dp, context.getString(R.string.video_audio_sync),
             context.getString(R.string.video_audio_sync_summary), grid
         )
+        card.findViewById<View>(android.R.id.summary).contentDescription = context.getString(R.string.video_audio_sync_detail)
         val stepper = KlangValueStepperBinding.inflate(android.view.LayoutInflater.from(context), card, true)
         val device = sheet.info(deviceLabel(context, engine.delayDevice), card)
         val reset = sheet.textButton(card, context.getString(R.string.video_audio_sync_reset)) {}

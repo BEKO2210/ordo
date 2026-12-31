@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.colorpicker
 
 import android.animation.ValueAnimator
+import me.zhanghai.android.files.viewer.pdf.drawLibrary
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -165,9 +166,20 @@ class ColorPreviewView @JvmOverloads constructor(
         super.onDetachedFromWindow()
     }
 
+    internal var pdfGrid: Boolean? = null
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width == 0 || height == 0) return
+        pdfGrid?.let {
+            val scale = minOf(width / 89f, height / 55f)
+            canvas.save()
+            canvas.translate((width - scale * 89) / 2, (height - scale * 55) / 2)
+            canvas.scale(scale, scale)
+            canvas.drawLibrary(paint, it, displayedAccent(), onSurface)
+            canvas.restore()
+            return
+        }
 
         val availableWidth = width - paddingLeft - paddingRight
         val availableHeight = height - paddingTop - paddingBottom

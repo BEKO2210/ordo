@@ -207,9 +207,9 @@
     <string name="image_editor_hint_erase">Paint over what should go</string>
     <string name="image_editor_hint_tap">Tap what should stay</string>
     <string name="image_editor_hint_heal">Tap a spot</string>
-    <string name="image_editor_hint_curves">Pull the line: up is brighter, down is darker</string>
+    <string name="image_editor_hint_curves">Drag up to lighten, down to darken</string>
     <string name="image_editor_hint_area">Drag to move, pull a dot to resize</string>
-    <string name="image_editor_hint_area_brush">Paint over the part you want to change</string>
+    <string name="image_editor_hint_area_brush">Paint the area to edit</string>
     <string name="image_editor_ai_quality_slow">Best quality (takes longer)</string>
     <string name="image_editor_ai_finding">Looking for the subject …</string>
     <string name="image_editor_area_title">Which part do you want to change?</string>

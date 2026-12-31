@@ -10,6 +10,7 @@ import android.graphics.Canvas
 import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -90,7 +91,9 @@ class SidePanelTest {
 
     private fun launch(design: String, size: String, fontScale: Float = 1f, night: Boolean = true, language: String = "de") {
         close()
-        RuntimeEnvironment.setQualifiers("$language-$size-land-${if (night) "night" else "notnight"}-hdpi")
+        val portrait = size == PHONE
+        val orientation = if (portrait) "port" else "land"
+        RuntimeEnvironment.setQualifiers("$language-$size-$orientation-${if (night) "night" else "notnight"}-hdpi")
         RuntimeEnvironment.setFontScale(fontScale)
         useRobolectricApplication()
         defaultSharedPreferences.edit { remove("image_editor_panel_bottom") }
@@ -99,7 +102,7 @@ class SidePanelTest {
         NightModeHelper.initialize(RuntimeEnvironment.getApplication())
         val file = screenshotPhotos.firstOrNull()?.copyTo(File(temp.root, "photo.jpg"), true) ?: File(temp.root, "photo.png").apply {
             outputStream().use {
-                Bitmap.createBitmap(1600, 900, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF6080A0.toInt()) }
+                Bitmap.createBitmap(if (portrait) 900 else 1600, if (portrait) 1200 else 900, Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF6080A0.toInt()) }
                     .compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }
@@ -125,6 +128,10 @@ class SidePanelTest {
 
     /** The bars of the W90: status bar, gesture bar, and a cutout at the left edge. */
     private fun showBars() {
+        if (activity.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT) {
+            me.zhanghai.android.files.testing.showSystemBars(activity)
+            return
+        }
         val insets = WindowInsetsCompat.Builder()
             .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, px(TOP), 0, 0))
             .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, px(navigation)))
@@ -167,6 +174,109 @@ class SidePanelTest {
         fragment.javaClass.getDeclaredMethod("buildAiControls", Boolean::class.java, Long::class.java, Long::class.java)
             .apply { isAccessible = true }.invoke(fragment, true, 8L shl 30, 0L)
         settle()
+    }
+
+    /** Same portrait photo and downloaded model in each mode, without loading the native inference runtime. */
+    @Test
+    fun aiToolsKeepThePortraitPhotoInPlace() {
+        for (language in listOf("de", "en", "bn", "es", "fr", "hi", "in", "ja", "pt", "ru", "zh-rCN", "zh-rTW")) {
+            launch("classic", PHONE, language = language)
+            val ram = 3_700_000_000L
+            shadowOf(activity.getSystemService(android.app.ActivityManager::class.java))
+                .setMemoryInfo(android.app.ActivityManager.MemoryInfo().apply { totalMem = ram })
+            open(Tool.AI)
+            val panel = view<ViewGroup>(R.id.specialControl)
+            waitFor { panel.childCount > 0 }
+            val fragment = activity.supportFragmentManager.fragments.single()
+            val photos = listOf(AiMode.TAP, AiMode.SUBJECT, AiMode.ERASE).map { mode ->
+                fragment.javaClass.getDeclaredField("aiMode").apply { isAccessible = true }.set(fragment, mode)
+                fragment.javaClass.getDeclaredMethod("buildAiControls", Boolean::class.java, Long::class.java, Long::class.java)
+                    .apply { isAccessible = true }.invoke(fragment, true, ram, 14_134_376L)
+                settle()
+                if (language == "de") saveScreenshot(activity, "360-$mode")
+                val info = view<View>(R.id.hintInfo)
+                assertEquals(px(48), info.width)
+                assertEquals(px(48), info.height)
+                val hint = view<TextView>(R.id.subtitleText)
+                assertTrue(hint.contentDescription.contains(activity.getString(mode.hint)))
+                val status = view<TextView>(R.id.hintStatus)
+                assertEquals(mode != AiMode.TAP, status.isShown)
+                for (line in listOf(hint, status).filter { it.isShown }) {
+                    assertEquals("$language $mode ${line.text}", 1, line.lineCount)
+                    assertEquals(0, line.layout.getEllipsisCount(0))
+                    assertEquals(line.text.length, line.layout.getLineEnd(0))
+                }
+                assertFalse(view<View>(R.id.rulerRow).isShown)
+                if (mode == AiMode.ERASE) {
+                    val clear = panel.all().filterIsInstance<TextView>().single { it.text == activity.getString(R.string.image_editor_ai_clear) }
+                    val menu = view<androidx.appcompat.widget.Toolbar>(R.id.toolbar).menu
+                    assertEquals(!clear.isShown, menu.findItem(R.id.action_clear_eraser)!!.isVisible)
+                    for (button in panel.all().filterIsInstance<MaterialButton>().filter { it.isShown }) {
+                        assertEquals("$language ${button.text}", button.place(), seen(button))
+                    }
+                }
+                picture()
+            }
+            assertEquals("$language $photos", 1, photos.distinct().size)
+            assertTrue("$language $photos", photos.first().width() > px(275))
+            if (language == "de") checkBrushAndInfo(panel, photos.last())
+        }
+    }
+
+    private fun checkBrushAndInfo(panel: ViewGroup, photo: RectF) {
+        val label = activity.getString(R.string.image_editor_brush_size)
+        val plus = panel.all().single { it.contentDescription == activity.getString(R.string.image_editor_increase, label) }
+        assertEquals(px(48), plus.width)
+        assertEquals(px(48), plus.height)
+        val overlay = view<ViewGroup>(R.id.previewContainer).children.filterIsInstance<LocalMaskOverlayView>().single()
+        val size = overlay.brushSize
+        plus.performClick()
+        assertEquals(size + .01f, overlay.brushSize, .0001f)
+        plus.performLongClick()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(240))
+        assertTrue(overlay.brushSize > size + .03f)
+        MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0).also {
+            plus.dispatchTouchEvent(it)
+            it.recycle()
+        }
+        val end = overlay.brushSize
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(150))
+        assertEquals(end, overlay.brushSize, .0001f)
+        val bounds = overlay.place()
+        fun paint(action: Int, x: Float, y: Float) {
+            val event = MotionEvent.obtain(0, 0, action,
+                photo.left + x * photo.width() - bounds.left, photo.top + y * photo.height() - bounds.top, 0)
+            assertTrue(overlay.dispatchTouchEvent(event))
+            event.recycle()
+        }
+        paint(MotionEvent.ACTION_DOWN, .85f, .82f)
+        paint(MotionEvent.ACTION_MOVE, .76f, .92f)
+        paint(MotionEvent.ACTION_UP, .76f, .92f)
+        assertEquals(1, model.eraseStrokes.strokes.size)
+        settle()
+        assertFalse(view<View>(R.id.subtitleText).isShown)
+        assertTrue(view<View>(R.id.hintStatus).isShown)
+        assertEquals(photo, picture())
+        saveScreenshot(activity, "360-Strich")
+        view<View>(R.id.hintInfo).performClick()
+        settle()
+        val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        val details = sheet.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(details, details.contains(activity.getString(R.string.image_editor_ai_quick_instead)))
+        assertTrue(details, details.contains("8"))
+        val remove = sheet.window!!.decorView.all().filterIsInstance<MaterialButton>().single()
+        assertTrue(remove.text.toString().startsWith("KI-Modelle entfernen"))
+        saveScreenshot(activity, "360-Info", sheet.window)
+        remove.performClick()
+        settle()
+        val confirm = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        assertTrue(confirm !== sheet && confirm.isShowing)
+        confirm.dismiss()
+        val clear = panel.all().filterIsInstance<TextView>().single { it.text == activity.getString(R.string.image_editor_ai_clear) }
+        if (clear.isShown) clear.performClick() else {
+            view<androidx.appcompat.widget.Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.action_clear_eraser, 0)
+        }
+        assertTrue(model.eraseStrokes.strokes.isEmpty())
     }
 
     private fun rail() = view<ViewGroup>(R.id.toolRow).parent as ScrollView
@@ -538,6 +648,7 @@ class SidePanelTest {
     }
 
     private companion object {
+        const val PHONE = "w360dp-h780dp"
         const val TOP = 24
         const val BOTTOM = 16
         const val W90 = "w1097dp-h686dp"

@@ -16,17 +16,12 @@
         android:paddingEnd="@dimen/phi_8"
         android:paddingTop="@dimen/phi_8">
 
-        <TextView
+        <include
             android:id="@+id/hint"
+            layout="@layout/short_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/phi_13"
-            android:layout_marginEnd="@dimen/phi_13"
-            android:layout_marginBottom="@dimen/phi_8"
-            android:hyphenationFrequency="none"
-            android:text="@string/home_customize_hint"
-            android:textAppearance="?textAppearanceBody2"
-            android:textColor="?android:textColorSecondary" />
+            android:layout_marginStart="@dimen/phi_13" />
 
         <!-- One home_customize_row per section or one home_tile_choice_row per tile, in the order of the home
              screen. -->

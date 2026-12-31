@@ -77,7 +77,6 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
         wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
         binding.recyclerView.adapter = wrappedAdapter
         if (Settings.isNewDesign) {
-            binding.emptyView.asPageHint(R.string.page_bookmarks_hint)
             binding.recyclerView.asOneCard(isColumn = true)
             binding.fab.asMainAction()
         }
@@ -112,6 +111,9 @@ class BookmarkDirectoryListFragment : Fragment(), BookmarkDirectoryListAdapter.L
     }
 
     private fun onBookmarkDirectoryListChanged(bookmarkDirectories: List<BookmarkDirectory>) {
+        if (Settings.isNewDesign) binding.emptyView.asPageHint(
+            R.string.page_bookmarks_hint, R.string.page_bookmarks_short, bookmarkDirectories.isEmpty()
+        )
         binding.emptyView.fadeToVisibilityUnsafe(bookmarkDirectories.isEmpty() || hasRoomForHint(bookmarkDirectories.size))
         adapter.replace(bookmarkDirectories)
     }

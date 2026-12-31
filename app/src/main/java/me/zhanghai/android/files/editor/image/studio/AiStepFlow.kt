@@ -35,6 +35,7 @@ internal class AiStepFlow(
     interface Host {
         /** Runs [action] once [model] is on the device, asking before it downloads anything. */
         fun withModel(model: ImageAiModel, title: Int, action: () -> Unit)
+        fun withBrush(button: View): View
         /** Lets the finger paint into [mask] and fills the brush row; [onPainted] gets every finished stroke. */
         fun paint(mask: BrushMask, onPainted: (BrushMask) -> Unit)
         fun stopPainting()
@@ -143,13 +144,16 @@ internal class AiStepFlow(
             AiMode.ERASE -> {
                 val button = studio.mainButton(R.string.image_editor_ai_erase_run, ::erase)
                 removeButton = button
-                studio.step(button)
+                studio.step(host.withBrush(button))
                 updateBrush(button)
             }
             AiMode.TAP, AiMode.SUBJECT -> selection(mode, state)
             AiMode.UPSCALE -> {
                 studio.showExample()
-                studio.step(studio.sentence(R.string.image_editor_ai_upscale_hint), studio.mainButton(R.string.image_editor_ai_upscale_run) {
+                val hint = studio.sentence(R.string.image_editor_ai_upscale_short).apply {
+                    contentDescription = context.getString(R.string.image_editor_ai_upscale_hint)
+                }
+                studio.step(hint, studio.mainButton(R.string.image_editor_ai_upscale_run) {
                     val requested = session
                     host.withModel(ImageAiModel.REAL_ESRGAN, R.string.image_editor_ai_upscale) {
                         if (session === requested) model.upscale()
@@ -181,7 +185,7 @@ internal class AiStepFlow(
         studio.step(slot)
     }
 
-    /** Keep the ruler and button in place, including accessibility focus, across strokes and Clear. */
+    /** Keep the brush controls and button in place, including accessibility focus, across strokes and Clear. */
     private fun updateBrush(button: View) {
         val painted = model.eraseStrokes.strokes.isNotEmpty()
         button.showSelection(painted)

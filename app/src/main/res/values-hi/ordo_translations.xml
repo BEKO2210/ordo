@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">फ़ाइल लिस्ट में खोलें</string>
     <string name="analysis_share_of_files">आपकी फ़ाइलों का %s</string>
     <string name="analysis_share_of_folder">%2$s का %1$s</string>
-    <string name="analysis_files_subtitle">जानकारी के लिए रिंग पर और फ़ाइलों के लिए संबंधित पंक्ति पर टैप करें</string>
+    <string name="analysis_files_subtitle">जानकारी के लिए रिंग पर, फ़ाइलों के लिए पंक्ति पर टैप करें</string>
     <string name="analysis_scan_walking">आपका स्टोरेज स्कैन किया जा रहा है</string>
     <string name="analysis_scan_comparing">डुप्लिकेट खोजे जा रहे हैं</string>
     <string name="analysis_chart_show_each">अलग-अलग दिखाएं</string>
@@ -240,10 +240,10 @@
     <string name="headphones_entry_summary">बंद · वर्चुअल सराउंड, धीमी आवाज़ में पूरा साउंड और हेडफ़ोन सुधार की सुविधा</string>
     <string name="headphones_open">हेडफ़ोन सेटिंग खोलें</string>
     <string name="headphones_virtual_surround">वर्चुअल सराउंड</string>
-    <string name="headphones_virtual_surround_summary">5.1 और 7.1 की आवाज़ आपके सिर के अंदर के बजाय चारों ओर लगे स्पीकर जैसी लगती है। सिर्फ़ हेडफ़ोन के साथ, और तभी जब Android पहले से स्पैशियल ऑडियो न चला रहा हो। म्यूज़िक: अगले ट्रैक से।</string>
+    <string name="headphones_virtual_surround_summary">हेडफ़ोन पर चारों ओर 5.1 और 7.1 ध्वनि</string>
     <string name="headphones_virtual_surround_format">वर्चुअल सराउंड: %1$s साउंड आपके चारों ओर लगे स्पीकर जैसा सुनाई देता है</string>
     <string name="headphones_calibration_title">आपके हेडफ़ोन कितनी तेज़ आवाज़ देते हैं?</string>
-    <string name="headphones_calibration_summary">“धीमी आवाज़ में भी पूरा साउंड” को आपके हेडफ़ोन के हिसाब से ट्यून करता है। अगर कम वॉल्यूम पर ही आवाज़ तेज़ लगती है, तो “तेज़” चुनें।</string>
+    <string name="headphones_calibration_summary">कम वॉल्यूम में भी तेज़ सुनाई दे तो “ज़्यादा तेज़” चुनें</string>
     <string name="headphones_calibration_quieter">धीमा</string>
     <string name="headphones_calibration_normal">सामान्य</string>
     <string name="headphones_calibration_louder">तेज़</string>
@@ -255,7 +255,7 @@
     <string name="headphones_correction_source">%1$s द्वारा मापा गया</string>
     <string name="headphones_correction_selected">%1$s, चुना गया</string>
     <string name="headphones_correction_none">कोई मॉडल नहीं मिला</string>
-    <string name="headphones_correction_more">%2$d में से %1$d दिख रहे हैं। सटीक नतीजों के लिए और टाइप करें।</string>
+    <string name="headphones_correction_more">%2$d में से %1$d · फ़िल्टर करने के लिए और टाइप करें</string>
     <string name="headphones_correction_count">%1$d मॉडल</string>
     <string name="home_storage_open">खोलें</string>
     <string name="home_storage_analyze">विश्लेषण करें</string>
@@ -568,7 +568,7 @@
     </string-array>
     <string name="settings_accent_custom_title">कस्टम रंग</string>
     <string name="settings_accent_custom_summary">एक्सेंट के लिए कोई भी रंग चुनें</string>
-    <string name="settings_accent_custom_note">Ordo ब्राइटनेस को एडजस्ट करता है ताकि टेक्स्ट साफ़ पढ़ा जा सके।</string>
+    <string name="settings_accent_custom_note">पढ़ने के लिए चमक बदलती है</string>
     <string name="settings_accent_custom_hex">हेक्स कोड</string>
     <string name="settings_accent_custom_hex_helper">छह कैरेक्टर, जैसे #1D4ED8</string>
     <string name="settings_accent_custom_hex_error">छह कैरेक्टर दर्ज करें (0–9, A–F)</string>
@@ -624,7 +624,7 @@
     <string name="settings_ai_privacy_summary">Ordo आपके कमांड इसी डिवाइस पर समझता है। उन्हें कभी कहीं नहीं भेजा जाता।</string>
     <string name="settings_section_launcher_icons">बिल्ट-इन ऐप्स</string>
     <string name="settings_section_launcher_icons_summary">बिल्ट-इन ऐप्स के लिए अलग आइकन और आइकन के रंग</string>
-    <string name="launcher_icons_info">Ordo अपने आप कभी कोई आइकन चालू नहीं करता।</string>
+    <string name="launcher_icons_info">सिर्फ़ आप आइकन चालू करते हैं</string>
     <string name="launcher_music_label">Ordo Music</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">प्लेयर और लाइब्रेरी</string>
@@ -632,7 +632,7 @@
     <string name="launcher_pdf_label">Ordo PDF</string>
     <string name="launcher_music_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपकी म्यूज़िक लाइब्रेरी के लिए</string>
     <string name="launcher_video_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपके सभी वीडियो के लिए</string>
-    <string name="launcher_images_summary">आपकी ऐप सूची में अलग आइकन, सीधे आपकी तस्वीरों और एडिटर के लिए</string>
+    <string name="launcher_images_summary">फ़ोटो और एडिटर खोलने का आइकन</string>
     <string name="launcher_coming_soon">ऐप तैयार होते ही उपलब्ध होगा</string>
     <string name="launcher_soon_title">जल्द आ रहा है</string>
     <string name="launcher_icon_enabled_message">“%1$s” चालू है। आइकन दिखने में आपके लॉन्चर को थोड़ा समय लग सकता है।</string>
@@ -1007,12 +1007,12 @@
     <string name="colour_world_title">रंगों की दुनिया</string>
     <string name="colour_world_ordo">Ordo के रंग</string>
     <string name="colour_world_number">नंबर %1$s</string>
-    <string name="colour_world_text">1,000,000 में से एक। हर एक पर सफेद टेक्स्ट साफ़ पढ़ा जा सकता है।</string>
+    <string name="colour_world_text">आसान पढ़ाई के लिए दस लाख रंग योजनाएँ</string>
     <string name="colour_world_shuffle">शफ़ल करें</string>
     <string name="colour_world_back">पिछले वाले पर वापस जाएं</string>
     <string name="colour_world_apply">इसे इस्तेमाल करें</string>
     <string name="colour_world_enter">नंबर दर्ज करें</string>
-    <string name="colour_world_enter_hint">1 से 1,000,000 तक, Combo Studio जैसा ही</string>
+    <string name="colour_world_enter_hint">Combo Studio की तरह 1–10,00,000</string>
     <string name="colour_world_number_description">रंगों की दुनिया %1$s, नंबर दर्ज करने के लिए टैप करें</string>
     <string name="file_list_view_title">व्यू</string>
     <string name="file_list_sort_title">इसके अनुसार सॉर्ट करें</string>
@@ -1739,7 +1739,7 @@
     <string name="audio_sound_title">साउंड</string>
     <string name="audio_sound_checking">साउंड इफ़ेक्ट जांचे जा रहे हैं…</string>
     <string name="audio_sound_equalizer">इक्वलाइज़र</string>
-    <string name="audio_sound_curve_hint">किसी हैंडल को 150\u00A0ms तक दबाए रखें, फिर खींचें।</string>
+    <string name="audio_sound_curve_hint">150 ms दबाकर खींचें</string>
     <string name="audio_sound_fine_tune">बारीक एडजस्टमेंट</string>
     <string name="audio_sound_collapsed">सिमटा हुआ</string>
     <string name="audio_sound_expanded">फैला हुआ</string>
@@ -1753,7 +1753,7 @@
     <string name="audio_sound_strength">तीव्रता</string>
     <string name="audio_sound_normalization_heading">वॉल्यूम</string>
     <string name="audio_sound_normalization">वॉल्यूम एक समान रखें</string>
-    <string name="audio_sound_normalization_summary">ReplayGain / R128 टैग, या इनके बिना वाली फ़ाइलों के लिए एक बार मापा जाता है</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 या एक बार मापें</string>
     <string name="audio_sound_normalization_preamp">प्री-एम्प</string>
     <string name="audio_sound_playback_heading">प्लेबैक</string>
     <string name="audio_output_title">इस पर चलाएँ…</string>
@@ -1775,9 +1775,9 @@
     <string name="audio_sound_resume_headphones">हेडफ़ोन कनेक्ट होने पर फिर से चलाएँ</string>
     <string name="audio_sound_headphones_summary">कनेक्ट होने के बाद पॉज़ किया गया प्लेबैक जारी रखता है</string>
     <string name="audio_sound_bit_perfect">USB DAC पर बिट-परफ़ेक्ट</string>
-    <string name="audio_sound_bit_perfect_summary">हर गाने को बिना किसी बदलाव के सपोर्ट करने वाले USB DAC पर भेजता है। इसके चालू रहने पर साउंड इफ़ेक्ट, वॉल्यूम लेवलिंग और लिमिटर बंद रहते हैं।</string>
-    <string name="audio_sound_bypassed">USB DAC पर बिट-परफ़ेक्ट – इस गाने के लिए साउंड बायपास है</string>
-    <string name="audio_sound_bit_perfect_song_not">DAC इस गाने को बिना बदलाव के नहीं चला सकता, इसलिए यह सामान्य रूप से सभी साउंड सेटिंग के साथ चलता है।</string>
+    <string name="audio_sound_bit_perfect_summary">सीधे USB DAC पर, इफ़ेक्ट, समायोजन और लिमिटर बंद</string>
+    <string name="audio_sound_bypassed">USB DAC पर इफ़ेक्ट बंद</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC समर्थित नहीं · इफ़ेक्ट चालू हैं</string>
     <string name="audio_output_bit_perfect_format">बिट-परफ़ेक्ट · %1$s</string>
     <string name="audio_output_offload">ऑफ़लोड</string>
     <string name="audio_sound_sleep_heading">स्लीप टाइमर</string>
@@ -1844,8 +1844,8 @@
     <string name="audio_sleep_end_track_short">ट्रैक का अंत</string>
     <string name="audio_sound_highs">गायब हाई फ़्रीक्वेंसी जोड़ें</string>
     <string name="audio_sound_highs_summary">ज़्यादा कंप्रेस की गई फ़ाइलों में गायब हाई फ़्रीक्वेंसी को हल्के से और सिर्फ़ उनकी कट-ऑफ़ सीमा के ऊपर जोड़ता है</string>
-    <string name="audio_sound_highs_found">%1$.1f kHz पर कट-ऑफ़ मिला, इसके ऊपर जोड़ा जा रहा है</string>
-    <string name="audio_sound_highs_none">कोई गायब हाई फ़्रीक्वेंसी नहीं मिली, कुछ भी नहीं जोड़ा गया</string>
+    <string name="audio_sound_highs_found">%1$.1f kHz से ऊपर जोड़ा</string>
+    <string name="audio_sound_highs_none">ऊँचे सुर पूरे हैं</string>
     <string name="audio_sound_quiet">धीमी आवाज़ में भी पूरा साउंड</string>
     <string name="audio_sound_quiet_summary">कम वॉल्यूम पर बास और ट्रेबल को हल्का बढ़ाता है</string>
     <string name="audio_sound_quiet_value">इस वॉल्यूम पर +%1$d dB तक बास</string>
@@ -1874,7 +1874,7 @@
     <string name="image_editor_invert">उलटें</string>
     <string name="image_editor_delete_local">लोकल एडजस्टमेंट हटाएँ</string>
     <string name="image_editor_add_local">लोकल एडजस्टमेंट जोड़ें</string>
-    <string name="image_editor_add_local_hint">तस्वीर के खास हिस्सों को एडजस्ट करने के लिए लोकल एडजस्टमेंट जोड़ें</string>
+    <string name="image_editor_add_local_hint">बदलने के लिए हिस्सा चुनें</string>
     <string name="image_editor_local_deleted">लोकल एडजस्टमेंट हटाया गया</string>
     <string name="image_editor_more_local_options">लोकल एडजस्टमेंट के और विकल्प</string>
     <string name="image_editor_paint">पेंट करें</string>
@@ -1941,7 +1941,7 @@
         <item>सिर्फ़ आवाज़</item>
     </string-array>
     <string name="video_settings_pip">पिक्चर-इन-पिक्चर</string>
-    <string name="video_settings_pip_summary">वीडियो चलते समय होम स्क्रीन पर जाने पर यह एक छोटी विंडो में चलता रहता है</string>
+    <string name="video_settings_pip_summary">होम पर छोटी विंडो में चलाते रहें</string>
     <string name="video_settings_back_pip">वापस जाने पर छोटी विंडो में चलाना जारी रखें</string>
     <string name="video_settings_back_pip_summary">वीडियो चलते समय वापस जाने पर यह एक छोटी विंडो में चलता रहता है</string>
     <string name="video_settings_back_pip_unsupported">उपलब्ध नहीं: यह डिवाइस पिक्चर-इन-पिक्चर सपोर्ट नहीं करता</string>
@@ -2099,7 +2099,7 @@
     <string name="video_signal_waiting">प्लेबैक का इंतज़ार है</string>
     <string name="video_info_signal_path">सिग्नल पाथ</string>
     <string name="video_settings_ambient_gamma">कमरे की रोशनी के अनुसार गामा एडजस्ट करें (प्रयोगात्मक)</string>
-    <string name="video_settings_ambient_gamma_summary">तेज़ रोशनी वाले कमरों में मिड-टोन को उभारता है (ITU-R BT.2390), केवल पिक्चर सुधार चालू रहने पर</string>
+    <string name="video_settings_ambient_gamma_summary">तेज़ रोशनी में चित्र सुधार मध्यम रंग हल्के करता है</string>
     <string name="video_signal_pacing">फ़्रेम पेसिंग</string>
     <string name="video_signal_pacing_pulldown_format">%2$s Hz पर %1$s: %5$s फ़्रेम में %3$d:%4$d पुलडाउन, %6$s लंबे (अपेक्षित %7$s, %8$d फ़्रेम)</string>
     <string name="video_signal_pacing_measuring">मापा जा रहा है …</string>
@@ -2118,7 +2118,7 @@
     <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
     <string name="video_picture_adjust_reset">रीसेट करें</string>
     <string name="video_picture_adjust_unavailable">HDR या सुरक्षित वीडियो के लिए यह संभव नहीं है।</string>
-    <string name="video_picture_adjust_not_remembered">बदलाव अभी लागू होंगे, लेकिन इस वीडियो के लिए याद नहीं रखे जाएंगे।</string>
+    <string name="video_picture_adjust_not_remembered">बदलाव सिर्फ़ इस बार लागू हैं</string>
     <string name="video_picture_deinterlace">इंटरलेसिंग हटाएं</string>
     <string-array name="video_picture_deinterlace_names">
         <item>ऑटोमैटिक</item>
@@ -2126,8 +2126,8 @@
         <item>बंद</item>
     </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">यह वीडियो इंटरलेस्ड है: ऑटोमैटिक इसे हटा देता है।</string>
-    <string name="video_picture_deinterlace_detected_progressive">इस वीडियो में पूरे फ़्रेम हैं: ऑटोमैटिक इसमें बदलाव नहीं करता।</string>
-    <string name="video_picture_deinterlace_detected_unknown">फ़ाइल से पता नहीं चलता कि यह इंटरलेस्ड है या नहीं। अगर हिलती हुई चीज़ों पर कंघी जैसी लकीरें दिखें, तो इसे चालू करें।</string>
+    <string name="video_picture_deinterlace_detected_progressive">ऑटो में पूरे फ़्रेम नहीं बदलते</string>
+    <string name="video_picture_deinterlace_detected_unknown">अज्ञात · कंघी जैसी रेखाएँ दिखें तो चालू करें</string>
     <string name="video_settings_upscaler">अपस्केलिंग</string>
     <string-array name="video_settings_upscaler_entries">
         <item>स्टैंडर्ड (Lanczos)</item>
@@ -2388,7 +2388,7 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">ज़ूम %1$s। रीसेट करने के लिए टैप करें।</string>
     <string name="video_sound_menu">साउंड</string>
-    <string name="video_sound_own_settings">केवल वीडियो के लिए – आपके म्यूज़िक का साउंड वैसा ही रहेगा</string>
+    <string name="video_sound_own_settings">सिर्फ़ वीडियो के लिए</string>
     <string name="video_sound_dialog">साफ़ डायलॉग</string>
     <string name="video_sound_dialog_summary">आवाज़ों को म्यूज़िक और शोर से 10 LU (हल्का) या 15 LU (तेज़) ऊपर रखता है</string>
     <string name="video_sound_dialog_light">हल्का · 10 LU</string>
@@ -2406,7 +2406,7 @@
     <string name="video_sound_spatial_held_back_format">Ordo मिक्स: जब तक साफ़ डायलॉग, नाइट मोड या मोनो चालू है, सिस्टम के स्पैशियल ऑडियो के बजाय Ordo %1$s साउंड मिक्स करता है</string>
     <string name="video_sound_spatial_format">सिस्टम स्पैशियल ऑडियो: %1$s साउंड बिना बदलाव के Android को भेजा जाता है</string>
     <string name="video_sound_level">वॉल्यूम एक समान करें</string>
-    <string name="video_sound_level_summary">बैकग्राउंड में हर फ़िल्म को एक बार मापता है, ताकि धीमी और तेज़ फ़िल्में एक जैसी आवाज़ में चलें</string>
+    <string name="video_sound_level_summary">समान आवाज़ के लिए हर फ़िल्म एक बार मापता है</string>
     <string name="video_audio_track_menu">ऑडियो ट्रैक</string>
     <string name="video_audio_track_title">ऑडियो ट्रैक</string>
     <string name="video_audio_track_unknown_language">ट्रैक %1$d</string>
@@ -2414,7 +2414,7 @@
     <string name="video_audio_track_unplayable">इस डिवाइस पर नहीं चल सकता</string>
     <string name="video_audio_track_none">इस वीडियो में कोई ऑडियो ट्रैक नहीं है।</string>
     <string name="video_audio_sync">ऑडियो सिंक</string>
-    <string name="video_audio_sync_summary">अगर होंठ और आवाज़ मेल न खाएं, तो साउंड को 50 ms के अंतर से आगे-पीछे करें। Ordo इसे हर आउटपुट के लिए याद रखता है, जैसे आपके Bluetooth हेडफ़ोन।</string>
+    <string name="video_audio_sync_summary">50 ms के अंतर से · हर आउटपुट के लिए सेव</string>
     <string name="video_audio_sync_zero">सिंक में (0 ms)</string>
     <string name="video_audio_sync_later">साउंड %1$d ms बाद में</string>
     <string name="video_audio_sync_earlier">साउंड %1$d ms पहले</string>
@@ -2428,10 +2428,10 @@
     <string name="video_sound_balance_right_button">ज़्यादा दाईं ओर</string>
     <string name="video_signal_stage_downmix">स्टीरियो में Ordo मिक्स</string>
     <string name="video_sound_isolate">डायलॉग आइसोलेशन प्लस</string>
-    <string name="video_sound_isolate_summary">इस डिवाइस पर मौजूद एक स्पीच मॉडल आवाज़ों को म्यूज़िक और इफ़ेक्ट से अलग करता है और बाकी आवाज़ को 9 dB कम कर देता है। फ़िल्मों के लिए, म्यूज़िक के लिए नहीं।</string>
+    <string name="video_sound_isolate_summary">फ़िल्म में संवाद के अलावा 9 dB कम</string>
     <string name="video_sound_isolate_downloading">मॉडल लोड हो रहा है … %1$d %%</string>
     <string name="video_sound_isolate_failed">मॉडल लोड नहीं हो सका। कनेक्शन जांचें और फिर कोशिश करें।</string>
-    <string name="video_sound_isolate_idle">केवल 48 kHz साउंड पर काम करता है। यह फ़िल्म बिना बदलाव के चलेगी।</string>
+    <string name="video_sound_isolate_idle">यहाँ बंद · सिर्फ़ 48 kHz पर</string>
     <string name="video_sound_isolate_note">डिफ़ॉल्ट रूप से बंद है। पहली बार चालू करने पर, GitHub से एक बार मॉडल लोड करने से पहले Ordo आपसे पूछता है (8 MB, DeepFilterNet3, MIT या Apache 2.0)। इसके बाद यह ऑफ़लाइन चलता है।</string>
     <string name="video_sound_isolate_confirm_title">स्पीच मॉडल लोड करें?</string>
     <string name="video_sound_isolate_confirm_message">डायलॉग आइसोलेशन प्लस के लिए DeepFilterNet3 मॉडल ज़रूरी है (8 MB, MIT या Apache 2.0)। Ordo इसे एक बार GitHub से लोड करता है; इसके बाद यह इस डिवाइस पर ऑफ़लाइन चलता है। यह साफ़ डायलॉग के साथ मिलकर काम करता है।</string>
@@ -2444,7 +2444,7 @@
     <string name="video_subtitles_delay">देरी</string>
     <string name="video_subtitles_earlier_format">%1$s पहले दिखाएं</string>
     <string name="video_subtitles_later_format">%1$s बाद में दिखाएं</string>
-    <string name="video_subtitles_delay_text_only">समय बदलना केवल टेक्स्ट सबटाइटल के लिए काम करता है।</string>
+    <string name="video_subtitles_delay_text_only">सिर्फ़ टेक्स्ट सबटाइटल खिसकते हैं</string>
     <string name="video_subtitles_charset">कैरेक्टर एन्कोडिंग</string>
     <string name="video_subtitles_charset_auto_format">ऑटोमैटिक (%1$s)</string>
     <string-array name="video_subtitles_charset_names">
@@ -2491,7 +2491,7 @@
         <item>सियान</item>
         <item>हरा</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">यह ट्रैक तस्वीरों से बना है, इसलिए आकार और रंग इस पर लागू नहीं होते।</string>
+    <string name="video_subtitles_bitmap_note">तस्वीर वाले सबटाइटल का आकार और रंग तय हैं</string>
     <string name="video_subtitles_not_subtitle">यह फ़ाइल सबटाइटल फ़ाइल नहीं है (SRT, VTT, ASS, SSA या TTML)।</string>
     <string name="video_subtitles_read_error">सबटाइटल पढ़े नहीं जा सके।</string>
     <string name="video_subtitles_too_large">सबटाइटल फ़ाइल बहुत बड़ी है।</string>
@@ -2503,7 +2503,7 @@
         <item>अंग्रेज़ी</item>
     </string-array>
     <string name="video_settings_subtitles_auto">ऑटोमैटिक सबटाइटल</string>
-    <string name="video_settings_subtitles_auto_summary">जब आवाज़ किसी दूसरी भाषा में हो, तो आपकी भाषा में सबटाइटल अपने आप चालू हो जाते हैं: पहले वीडियो के साथ वाली फ़ाइल, फिर उसके अंदर का ट्रैक।</string>
+    <string name="video_settings_subtitles_auto_summary">अन्य भाषा में पहले फ़ाइल, फिर ट्रैक</string>
     <string name="video_settings_subtitle_reading">पढ़ने में सहायता</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>बंद</item>
@@ -2512,11 +2512,11 @@
         <item>तेज़ (20 अक्षर प्रति सेकंड)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">तेज़ टेक्स्ट के लिए थोड़ा धीमा करें</string>
-    <string name="video_settings_subtitle_slow_down_summary">जब कोई सबटाइटल लाइन पढ़ने में सहायता की गति से तेज़ होती है, तो वीडियो 0.9× पर चलता है। आवाज़ की पिच वही रहती है।</string>
+    <string name="video_settings_subtitle_slow_down_summary">तेज़ टेक्स्ट पर 0.9×, सुर वही</string>
     <string name="video_settings_subtitle_sounds">आवाज़ का विवरण दिखाएं</string>
-    <string name="video_settings_subtitle_sounds_summary">सबटाइटल फ़ाइलों में [संगीत] या (दरवाज़ा ज़ोर से बंद होता है) जैसे नोट्स</string>
+    <string name="video_settings_subtitle_sounds_summary">[संगीत] जैसे संकेत दिखाएँ</string>
     <string name="video_settings_subtitle_speaker_colors">बोलने वालों के नाम रंगीन करें</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">हर बोलने वाले का नाम, जैसे ANNA:, अलग रंग में दिखता है: पीला, सियान, हरा</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">हर नाम का अपना रंग</string>
     <string name="image_editor_ai_studio">AI टूल</string>
     <string name="image_editor_ai_studio_text">सब कुछ आपके डिवाइस पर ही होता है</string>
     <string name="image_editor_ai_card_cutout">बैकग्राउंड हटाएं</string>
@@ -2559,8 +2559,8 @@
     <string name="image_editor_hint_erase">जो हटाना है उस पर पेंट करें</string>
     <string name="image_editor_hint_tap">जो रखना है उस पर टैप करें</string>
     <string name="image_editor_hint_heal">दाग पर टैप करें</string>
-    <string name="image_editor_hint_curves">लाइन को ऊपर खींचने से तस्वीर ज़्यादा रोशन और नीचे खींचने से गहरी होती है</string>
-    <string name="image_editor_hint_area">खिसकाने के लिए ड्रैग करें, आकार बदलने के लिए बिंदु खींचें</string>
+    <string name="image_editor_hint_curves">ऊपर खींचें तो चमक बढ़ेगी, नीचे तो घटेगी</string>
+    <string name="image_editor_hint_area">खींचकर खिसकाएँ, बिंदु खींचकर आकार बदलें</string>
     <string name="image_editor_hint_area_brush">जिस हिस्से को बदलना है उस पर पेंट करें</string>
     <string name="image_editor_ai_quality_slow">सबसे अच्छी क्वालिटी (ज़्यादा समय)</string>
     <string name="image_editor_ai_finding">सब्जेक्ट खोजा जा रहा है…</string>

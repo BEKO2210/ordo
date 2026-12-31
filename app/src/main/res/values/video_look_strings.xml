@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Voices are easier to hear now</string>
     <string name="video_look_understand_summary">Lifts voices and softens loud scenes. Subtitles help too.</string>
     <string name="video_look_level_measured">This film is measured and its volume is evened out</string>
-    <string name="video_look_curve_hint">Hold a point, then drag it up or down</string>
-    <string name="video_look_isolate_summary">Separates voices from music and noise on your phone and turns the rest down. For films, not for music.</string>
+    <string name="video_look_curve_hint">Hold and drag up or down</string>
+    <string name="video_look_isolate_summary">Softens background sounds in movies, not music</string>
 </resources>

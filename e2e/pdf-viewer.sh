@@ -147,6 +147,13 @@ guard
 check "the title is the file name" ui wait e2e-pages.pdf 6
 check "it says page 1 of 3" ui wait "Seite 1 von 3|Page 1 of 3" 6
 check_or_abort "the page is drawn (white paper on most of the screen)" eventually 6 white_share
+if ui has pdfTools; then
+    check "the reader offers all four tools" eval 'ui has pdfPageButton && ui has searchButton && ui has darkButton && ui has pdfMoreButton'
+    ui tap pdfPageButton >/dev/null
+    check_or_abort "Page opens the jump dialog" ui wait "Gehe zu Seite|Go to page" 4
+    ui tap "Abbrechen|Cancel" >/dev/null
+    ui wait pdfTools 4 >/dev/null
+fi
 check_or_abort "a swipe to the left shows page 2" swipe_page 8 2 2
 check_or_abort "and page 3" swipe_page 8 2 3
 check_or_abort "past the last page it stays on page 3" swipe_page 8 2 3
@@ -163,7 +170,7 @@ ui tap "Seite 3 von 3|Page 3 of 3" >/dev/null
 ui wait "Gehe zu Seite|Go to page" 5 >/dev/null
 type_text 1; a shell input keyevent KEYCODE_ENTER
 check "and 1 goes back to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 check "the toolbar's back arrow ends the viewer" eval 'wait_on filelist.FileListActivity 6'
 check "and the folder list is back" ui wait e2e-broken.pdf 5
 ui tap e2e-pages.pdf >/dev/null
@@ -171,25 +178,25 @@ check "a PDF left on page 1 opens there" ui wait "Seite 1 von 3|Page 1 of 3" 6
 check "without a word about it" eval '! ui has "Weiter auf Seite 1|Continues on page 1"'
 check_or_abort "a swipe reaches page 2 before leaving" swipe_page 8 2 2
 check_or_abort "and page 3 before leaving" swipe_page 8 2 3
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-pages.pdf >/dev/null
 check_or_abort "left on page 3 it opens there" ui wait "Seite 3 von 3|Page 3 of 3" 6
 check_or_abort "and says so" ui wait "Weiter auf Seite 3|Continues on page 3" 4
 # Opened once more for the button: the notice stays 6 s, and on a slow device the checks above used them up (S21, Tab S9).
-ui tap "Schließen|Close" >/dev/null; ui wait e2e-broken.pdf 5 >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null; ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-pages.pdf >/dev/null
 check_or_abort "the notice offers its button" eval 'ui wait "Von vorn|From the beginning" 6 && ui tap "Von vorn|From the beginning"'
 check "its button goes to page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
 ui tap darkButton >/dev/null
 check "the switch in the bar turns the paper dark" eventually 6 dark_share
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-pages.pdf >/dev/null
 check "opened again it is still dark" eventually 8 dark_share
 ui tap darkButton >/dev/null
 check "a second tap makes it white again" eventually 6 white_share
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 # On the A15 the 15 fell on a third line. The paper has the same description, so take the shorter box.
 page_line_fits() {
@@ -202,7 +209,7 @@ page_line_fits() {
 ui tap e2e-long-document-name.pdf >/dev/null
 check_or_abort "the 15-page PDF opens" ui wait "Seite 1 von 15|Page 1 of 15" 6
 check "the page count stays on one line beside the PDF actions" page_line_fits
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-broken.pdf 5 >/dev/null
 ui tap e2e-text.pdf >/dev/null
 check_or_abort "a PDF with text opens" ui wait "Seite 1 von 3|Page 1 of 3" 6
@@ -263,8 +270,16 @@ check "before the first one comes the last" eval 'ui wait "3/3" 4 && ui wait "Se
 ui wait darkButton 2 >/dev/null; [ -z "$(a shell dumpsys input_method | grep -o 'mInputShown=true')" ] || back 1 # the keyboard
 back 1
 check_or_abort "Back ends the search before it leaves" eval 'eventually 4 eval "! ui has findEdit" && on viewer.pdf.PdfViewerActivity'
-menu() { ui tap "Weitere Optionen|More options" >/dev/null; ui wait "$1" 4 >/dev/null && ui tap "$1" >/dev/null; }
-menu "Inhalt|Contents"
+reader_menu() {
+    ui tap "pdfMoreButton|pdf_more|Mehr|More" >/dev/null
+    ui wait "$1" 4 >/dev/null && ui tap "$1" >/dev/null
+}
+if ui has pdfPageButton; then
+    ui tap pdfPageButton >/dev/null
+    ui wait "Inhalt|Contents" 4 >/dev/null && ui tap "Inhalt|Contents" >/dev/null
+else
+    reader_menu "Inhalt|Contents"
+fi
 # A title of the document stands between two signs that keep its reading direction to itself (String.undisguised).
 check "the contents list the chapter" ui wait $'\xe2\x81\xa6Third chapter\xe2\x81\xa9' 4
 mv_rotate
@@ -272,11 +287,11 @@ check "the contents stay open after rotation" ui wait $'\xe2\x81\xa6Third chapte
 back 1
 mv_unrotate
 ui wait darkButton 5 >/dev/null
-menu "Fortlaufend scrollen|Scroll continuously"
+reader_menu "Fortlaufend|Continuous"
 check "all pages lie below each other, still on page 3" ui wait "Seite 3 von 3|Page 3 of 3" 5
 for _ in 1 2 3 4 5 6; do a shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2)) $((H * 8 / 10)) 200; sleep 0.6; done
 check "scrolling up reaches page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
-menu "Fortlaufend scrollen|Scroll continuously"
+reader_menu "Seitenweise|Page by page"
 check "and back to one page at a time" ui wait "Seite 1 von 3|Page 1 of 3" 5
 tap_page; eventually 4 bar_gone; sleep 1
 a shell input tap $(at_page 250)
@@ -287,7 +302,7 @@ check "a web link asks first and names where it leads" eval 'ui wait "Diesen Lin
 ui tap "Abbrechen|Cancel" >/dev/null
 check "Cancel stays in the document" on viewer.pdf.PdfViewerActivity
 back 1; ui wait darkButton 4 >/dev/null
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-locked.pdf 5 >/dev/null
 ASKS="Passwort erforderlich|Password required"
 ui tap e2e-locked.pdf >/dev/null
@@ -300,7 +315,7 @@ mv_rotate
 check "after a rotation it is still open" ui wait "Seite 1 von 1|Page 1 of 1" 8
 check "without asking again" eval '! ui has "$ASKS"'
 mv_unrotate
-ui tap "Schließen|Close" >/dev/null
+ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-locked.pdf 5 >/dev/null
 ui tap e2e-locked.pdf >/dev/null
 check "opened anew it asks again: the password was not kept" ui wait "$ASKS" 8

@@ -57,7 +57,7 @@
         <item>Cyan</item>
         <item>Green</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">This track is made of pictures, so size and colour don\'t change it.</string>
+    <string name="video_subtitles_bitmap_note">Image subtitles have fixed size and color</string>
     <string name="video_subtitles_not_subtitle">This file isn\'t a subtitle file (SRT, VTT, ASS, SSA or TTML).</string>
     <string name="video_subtitles_read_error">Couldn\'t read the subtitles.</string>
     <string name="video_subtitles_too_large">The subtitle file is too large.</string>
@@ -70,7 +70,7 @@
         <item>English</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Subtitles automatically</string>
-    <string name="video_settings_subtitles_auto_summary">When the sound is in another language, subtitles in your language come on: a file next to the video first, then a track inside it.</string>
+    <string name="video_settings_subtitles_auto_summary">For other languages, prefer a subtitle file, then a track</string>
     <string name="video_settings_subtitle_reading">Reading aid</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Off</item>
@@ -79,11 +79,11 @@
         <item>Fast (20 characters per second)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">Slow down briefly for fast text</string>
-    <string name="video_settings_subtitle_slow_down_summary">While a subtitle line is faster than the reading aid allows, the video plays at 0.9×. The pitch stays the same.</string>
+    <string name="video_settings_subtitle_slow_down_summary">Fast subtitles play at 0.9×, pitch unchanged</string>
     <string name="video_settings_subtitle_sounds">Show sound descriptions</string>
-    <string name="video_settings_subtitle_sounds_summary">Notes such as [MUSIC] or (DOOR SLAMS) in subtitle files</string>
+    <string name="video_settings_subtitle_sounds_summary">Show [MUSIC] and similar cues</string>
     <string name="video_settings_subtitle_speaker_colors">Colour speaker names</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Each speaker name, such as ANNA:, gets its own colour: yellow, cyan, green</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Each name gets its own color</string>
 
     <string name="pref_key_video_subtitle_language" translatable="false">key_video_subtitle_language</string>
     <string name="pref_default_value_video_subtitle_language" translatable="false">device</string>
