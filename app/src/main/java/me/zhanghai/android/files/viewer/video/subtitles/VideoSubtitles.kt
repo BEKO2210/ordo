@@ -466,6 +466,11 @@ class VideoSubtitles(
         entry = entry.follow(changes::after)
         fun moved(file: FileSubtitle) = changes.after(file.uri)?.let { file.copy(uri = it) }
         files = files.mapNotNull(::moved)
+        if (listOfNotNull(loadingFile, activeFile).any { changes.after(it.uri) == null }) {
+            stopFile()
+            return
+        }
+        loadingFile = loadingFile?.let(::moved)
         activeFile = activeFile?.let(::moved)
     }
 
@@ -512,11 +517,12 @@ class VideoSubtitles(
                 runCatching { parse(file, loadEntry, options) }
             }
             if (forId != mediaId) return@launch
+            val loaded = loadingFile ?: return@launch
             loadingFile = null
             result.onSuccess { parsed ->
                 timeline = parsed.timeline
                 updateEmbedded()
-                activeFile = file
+                activeFile = loaded
                 usedCharset = parsed.charset
                 activeKey = parsed.contentKey
                 // A Unicode file ignored the manual charset: forget it, the sheet shows "Automatic (UTF-8)" again.
@@ -532,7 +538,7 @@ class VideoSubtitles(
                 it.printStackTrace()
                 stopFile()
                 // A file that cannot be read is not kept as this film's choice; the film's tracks come back.
-                if (entry.choice == SubtitleChoice.File(file.uri)) save(entry.copy(choice = null))
+                if (entry.choice == SubtitleChoice.File(loaded.uri)) save(entry.copy(choice = null))
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).build()
                 Toast.makeText(

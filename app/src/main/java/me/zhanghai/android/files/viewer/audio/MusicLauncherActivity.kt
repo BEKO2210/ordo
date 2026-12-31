@@ -1187,7 +1187,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
                 clearSelection()
             }
             R.id.actionSelectionFavorite -> {
-                changePlaylists(R.string.music_favorite_added) { it.add(PlaylistStore.FAVORITES_FILE, paths) }
+                changePlaylists(R.string.music_favorite_added) { it.add(PlaylistStore.FAVORITES_FILE, paths, requireFiles = true) }
                 clearSelection()
             }
             R.id.actionSelectionEdit -> {

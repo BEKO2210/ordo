@@ -168,6 +168,8 @@ class PlaylistStore(val dir: File) {
     fun takeOut(name: String, path: String) = edit(name) { M3u.take(it, dir, path).first }
 
     internal fun removeFromAll(paths: Set<String>): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+        // No action may take the song out with Undo between these two removals.
+        forgetUndo(paths)
         val normalized = paths.mapTo(hashSetOf(), M3u::normalize)
         buildList {
             for (name in names()) {
@@ -237,7 +239,7 @@ class PlaylistStore(val dir: File) {
                 remove(FAVORITES_FILE, listOf(path))
                 false
             } else {
-                add(FAVORITES_FILE, listOf(path))
+                add(FAVORITES_FILE, listOf(path), requireFiles = true)
                 true
             }
         }
@@ -261,8 +263,13 @@ class PlaylistStore(val dir: File) {
             if (undos.isNotEmpty()) followUndo(PathChanges(paths.associateWith { null }))
         }
 
-        internal fun followUndo(changes: PathChanges) = synchronized(READ_MODIFY_WRITE_LOCK) {
+        private fun followUndo(changes: PathChanges) {
             undos.keys.forEach { it.follow(changes) }
+        }
+
+        internal fun followAll(changes: PathChanges): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+            followUndo(changes)
+            listOf(music(), video()).flatMap { it.follow(changes.paths) }
         }
 
         /** A file name for a new playlist: what the user typed, without characters a file name can't have. */

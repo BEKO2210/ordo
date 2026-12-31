@@ -216,6 +216,8 @@ sound in the background, the next one follows; after the last one the player clo
 
 Moving a film to the vault removes it from open queues even after a rename in Ordo. This also applies to picture-in-picture and casting to a TV. If the original path has been reused, Ordo checks both that path and the film’s new name when moving a file to the vault.
 
+If you move an external subtitle file into the vault or delete it permanently, Ordo stops displaying those subtitles and forgets the selection. The video keeps its subtitle delay.
+
 ## Device test
 
 `../../e2e/video-player.sh` (`--write`) checks plan goals 1–7 and 9 with clips from `ffmpeg`;

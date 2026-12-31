@@ -51,6 +51,8 @@ import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.activity.viewModels
+import me.zhanghai.android.files.player.pathUriExists
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.viewer.PathChanges
@@ -623,7 +625,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     override fun onDestroy() {
-        openPlayers -= this
         handler.removeCallbacksAndMessages(null)
         network?.release()
         // The film may have gone on on the TV since onStop.
@@ -643,6 +644,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         videoSound = null
         player?.release()
         player = null
+        openPlayers -= this
         if (isFinishing) AudioQueueRequests.release(intent.getStringExtra(EXTRA_QUEUE_TOKEN))
         // Last: releasing the player still shows the controls (paused), which posts their hide again (heap dump rc1d).
         if (::controls.isInitialized) controls.release()
@@ -1424,6 +1426,21 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             val key = MediaMemory.resumeKey(uri, oldKey) ?: return@save
             resumeStore.write(key, position, duration)
             watchedStore.onProgress(key, position, duration)
+            if (!pathUriExists(uri)) forgetProgress(key)
+        }
+    }
+
+    private fun forgetProgress(key: String, currentName: String? = null) {
+        resumeStore.forget(key)
+        fun unwatch(resumeKey: String) {
+            VideoShelves.watchedKeyFromResumeKey(resumeKey)?.let { watchedStore.set(listOf(it), false) }
+        }
+        unwatch(key)
+        val original = VideoResumeStore.parseKey(key)?.first ?: return
+        if (currentName != null && currentName != original) {
+            resumeStore.forgetPath(currentName)
+            // A watched mark only uses the path and size.
+            unwatch(currentName + key.substring(original.length))
         }
     }
 
@@ -1797,25 +1814,31 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     /** The file went into the vault: its place is not saved again, and the player goes on as after a delete. */
-    private fun letGo(paths: Set<String>) {
+    private fun letGo(paths: Set<String>, fromPlayer: Boolean) {
+        // A subtitle may belong to a film that stays open, even when no queue item matches.
+        val removed = PathChanges(paths.associateWith { null })
+        subtitles?.follow(removed)
         val mediaIds = mediaWindow.names.matching(paths)
+        for (id in resumeKeys.keys.filter { it in mediaIds }) {
+            val key = resumeKeys.remove(id) ?: continue
+            val name = mediaWindow.names.current(id)?.takeIf { it in paths }
+            FilePlaceStore.enqueue { forgetProgress(key, name) }
+        }
+        mediaWindow.names.follow(openIds(), removed)
+        // The deleting player advances its own queue when it receives the result.
+        if (fromPlayer) return
         pendingQueue?.let { queue ->
             val left = queue.items.filterNot { it.mediaId in mediaIds }
             if (left.size == queue.items.size) return
             mediaWindow.names.forget(mediaIds)
             dropFromQueueRequest(mediaIds)
             val index = queue.items.take(queue.startIndex).count { it.mediaId !in mediaIds }
-            val removed = queue.items[queue.startIndex].mediaId in mediaIds
-            pendingQueue = if (index in left.indices) LaunchQueue(left, index, if (removed) 0L else queue.positionMs) else null
+            val currentGone = queue.items[queue.startIndex].mediaId in mediaIds
+            pendingQueue = if (index in left.indices) LaunchQueue(left, index, if (currentGone) 0L else queue.positionMs) else null
             if (pendingQueue == null) finish()
             return
         }
         castSession?.forget(mediaIds)
-        for (id in resumeKeys.keys.filter { it in mediaIds }) {
-            val key = resumeKeys.remove(id) ?: continue
-            resumeStore.forget(key)
-            VideoShelves.watchedKeyFromResumeKey(key)?.let { watchedStore.set(listOf(it), false) }
-        }
         val player = player ?: return
         if ((0 until player.mediaItemCount).none { player.getMediaItemAt(it).mediaId in mediaIds }) return
         val currentRemoved = player.currentMediaItem?.mediaId in mediaIds
@@ -1833,6 +1856,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         for (index in player.mediaItemCount - 1 downTo 0) {
             if (player.getMediaItemAt(index).mediaId in mediaIds) player.removeMediaItem(index)
         }
+        // The transition reads the next film's choice before this batch reaches the preferences.
+        if (currentRemoved) subtitles?.follow(removed)
         if (close || player.mediaItemCount == 0) finish()
     }
 
@@ -1875,23 +1900,25 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
+    private fun openIds() = player?.let { player ->
+        (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
+    } ?: pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
+
     companion object {
-        // Only used on the main thread, from onCreate to onDestroy.
-        private val openPlayers = mutableSetOf<VideoPlayerActivity>()
+        // A file job with no open screens need not wait for the UI thread.
+        private val openPlayers = java.util.concurrent.CopyOnWriteArraySet<VideoPlayerActivity>()
 
         internal fun follow(changes: PathChanges) {
             for (screen in openPlayers) {
-                val ids = screen.player?.let { player ->
-                    (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
-                } ?: screen.pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
-                screen.mediaWindow.names.follow(ids, changes)
+                screen.mediaWindow.names.follow(screen.openIds(), changes)
                 screen.subtitles?.follow(changes)
             }
         }
 
         /** Takes the film with this path URI, which went into the vault, out of every open player. */
-        fun forget(pathUris: Set<String>) {
-            MediaWindow.dispatch { openPlayers.toList().forEach { it.letGo(pathUris) } }
+        fun forget(pathUris: Set<String>, fromPlayer: Boolean = false) {
+            if (openPlayers.isEmpty()) return
+            MediaWindow.dispatchAndWait { openPlayers.forEach { it.letGo(pathUris, fromPlayer) } }
         }
 
         private const val EXTRA_QUEUE_TOKEN = "me.zhanghai.android.files.viewer.video.extra.QUEUE_TOKEN"

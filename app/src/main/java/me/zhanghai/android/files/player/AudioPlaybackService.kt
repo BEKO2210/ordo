@@ -55,7 +55,6 @@ import java.util.IdentityHashMap
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import java.util.concurrent.FutureTask
 import androidx.media3.session.SessionCommands
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
@@ -65,6 +64,7 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.viewer.MediaNames
+import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.player.cast.CastPlayback
 import me.zhanghai.android.files.player.cast.CastPlayer
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
@@ -1141,25 +1141,6 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
 
-    /** Drops queue entries whose file is gone and moves the start to the next one that is left. */
-    private fun restorableState(state: PlaybackStateStore.State):
-        MediaSession.MediaItemsWithStartPosition {
-        val restored = restorableState(state, ::exists)
-        if (restored == null) {
-            stateStore.clearQueue()
-            return MediaSession.MediaItemsWithStartPosition(emptyList(), C.INDEX_UNSET, C.TIME_UNSET)
-        }
-        if (restored.paths.size != state.paths.size) {
-            stateStore.writeQueue(restored.paths)
-            stateStore.writePosition(restored.currentIndex, restored.positionMs)
-        }
-        return MediaSession.MediaItemsWithStartPosition(
-            restored.paths.map(::mediaItem), restored.currentIndex, restored.positionMs
-        )
-    }
-
-    private fun exists(pathUri: String): Boolean = pathUriExists(pathUri)
-
     private inner class SessionCallback : MediaSession.Callback {
         // Only Ordo's own player screen may hand the session items to open: their URIs are read with Ordo's own
         // file access. Everyone else, the media notification and external controllers included, only controls playback.
@@ -1376,17 +1357,13 @@ class AudioPlaybackService : MediaSessionService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             isForPlayback: Boolean
-        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
-            val state = stateStore.read()
-            if (state == null) {
-                return Futures.immediateFuture(
-                    MediaSession.MediaItemsWithStartPosition(
-                        emptyList(), C.INDEX_UNSET, C.TIME_UNSET
-                    )
-                )
-            }
-            return Futures.submit(Callable { restorableState(state) }, ioExecutor)
-        }
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> = Futures.submit(Callable {
+            val state = stateStore.restore()
+            MediaSession.MediaItemsWithStartPosition(
+                state?.paths?.map(::mediaItem).orEmpty(), state?.currentIndex ?: C.INDEX_UNSET,
+                state?.positionMs ?: C.TIME_UNSET
+            )
+        }, ioExecutor)
     }
 
     // Cast exposes the play order in its timeline. handBack also knows the original list and its current index.
@@ -1449,7 +1426,7 @@ class AudioPlaybackService : MediaSessionService() {
         // Main thread only. The last controller can unbind during rotation, taking the service with it.
         private val undoAvailable = MutableLiveData(false)
         internal val canUndoClear: LiveData<Boolean> get() = undoAvailable
-        private var clearedQueue: ClearedQueue? = null
+        @Volatile private var clearedQueue: ClearedQueue? = null
             set(value) {
                 field = value
                 undoAvailable.value = value != null
@@ -1507,29 +1484,22 @@ class AudioPlaybackService : MediaSessionService() {
         internal fun forgetOpen(paths: Set<String>, fromPlayer: Boolean = false) {
             val ids = queueNames.matching(paths)
             clearedQueue?.let { clearedQueue = it.without(ids) }
-            if (!fromPlayer) running?.takeOut(ids)
-            queueNames.forget(ids)
+            // Until the viewer processes its delete result the decoder still emits position events.
+            if (fromPlayer) {
+                follow(PathChanges(paths.associateWith { null }))
+            } else {
+                running?.takeOut(ids)
+                queueNames.forget(ids)
+            }
         }
 
         /** Takes the file with this path URI, which went into the vault, out of the running queue and the saved one. */
         @WorkerThread
         fun forget(context: Context, pathUris: Set<String>, fromPlayer: Boolean, waitForQueue: Boolean = false) {
-            // Read after any save triggered by taking the current item out, on the same thread.
-            val remove = Runnable {
-                forgetOpen(pathUris, fromPlayer)
-                PlaybackStateStore(context).forget(pathUris)
+            if (waitForQueue || running != null || clearedQueue != null) {
+                MediaWindow.dispatchAndWait { forgetOpen(pathUris, fromPlayer) }
             }
-            val main = Looper.getMainLooper()
-            if (!waitForQueue) {
-                Handler(main).post(remove)
-            } else if (Looper.myLooper() == main) {
-                remove.run()
-            } else {
-                // A posted removal alone could be lost after the vault journal was cleared.
-                val task = FutureTask(remove, Unit)
-                check(Handler(main).post(task))
-                task.get(10, java.util.concurrent.TimeUnit.SECONDS)
-            }
+            FilePlaceStore.onStoreThread { PlaybackStateStore(context).forget(pathUris) }
         }
 
         private const val POSITION_SAVE_INTERVAL_MS = 5_000L
