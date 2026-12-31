@@ -5,7 +5,11 @@
 
 package me.zhanghai.android.files.viewer.video
 
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.design.MediaLibrary
+import me.zhanghai.android.files.design.playlistActions
 import me.zhanghai.android.files.home.HomeCategory
+import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import android.Manifest
@@ -52,6 +56,7 @@ import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.util.ProcessMemory
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
+import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.supportsExternalStorageManager
@@ -64,6 +69,7 @@ import me.zhanghai.android.files.viewer.audio.stylePlaylistActions
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.databinding.MusicLibraryRowBinding
 import me.zhanghai.android.files.databinding.MusicLibraryActionsBinding
+import me.zhanghai.android.files.viewer.pdf.PdfChoice
 import me.zhanghai.android.files.viewer.video.network.VideoBuffering
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkLibrary
 import me.zhanghai.android.files.file.MimeType
@@ -859,16 +865,9 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
             toolbar.setTag(R.id.toolbar, menu)
             toolbar.menu.clear()
             toolbar.inflateMenu(menu)
-            look?.menu(toolbar.menu)
             if (!selecting) setUpSearch()
         }
         toolbar.menu.findItem(R.id.actionShowInFolderSelection)?.isVisible = selected.size == 1
-        toolbar.menu.findItem(R.id.actionNewPlaylist)?.isVisible = !selecting && folder == PLAYLISTS && playlistName == null
-        toolbar.menu.findItem(R.id.actionRenamePlaylist)?.isVisible = !selecting && playlistName != null
-        toolbar.menu.findItem(R.id.actionDeletePlaylist)?.isVisible = !selecting && playlistName != null
-        toolbar.menu.findItem(R.id.actionReorderPlaylist)?.isVisible = !selecting && playlistName != null
-        toolbar.menu.findItem(R.id.actionPlayAsMusic)?.isVisible = selecting || playlistName != null
-        toolbar.menu.findItem(R.id.actionAddToMusicPlaylist)?.isVisible = selecting || playlistName != null
         toolbar.menu.findItem(R.id.actionRemoveFromPlaylist)?.isVisible = selecting && playlistName != null
         val seriesName = shelves?.series?.find { seriesKey(it) == openSeries }?.name
         toolbar.title = when {
@@ -905,9 +904,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
             toolbar.menu.findItem(R.id.actionTrashSelection)?.setTitle(
                 if (goesToTrash(videos)) R.string.video_library_trash else R.string.video_library_delete
             )
-        } else {
-            toolbar.menu.findItem(R.id.actionUnwatchedOnly)?.isChecked = unwatchedOnly
-            toolbar.menu.findItem(R.id.actionShowAsList)?.isVisible = Settings.isNewDesign
         }
         backCallback.isEnabled = selecting || playlistName != null || openSeries != null || openShelf != null || query.isNotEmpty() ||
             toolbar.menu.findItem(R.id.actionSearch)?.isActionViewExpanded == true
@@ -963,9 +959,48 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         return selected.mapNotNull { byPath[it] }
     }
 
+    private fun showLibrary() {
+        val open = playlistName != null
+        MediaLibrary.VIDEO.show(this, buildList {
+            if (Settings.isNewDesign) add(Action(R.id.actionShowAsList, R.string.gallery_show_as_list, R.drawable.design_list_icon_24dp) {
+                onMenuItem(R.id.actionShowAsList)
+            })
+            add(Action(R.string.pdf_tool_sort, R.drawable.sort_icon_control_normal_24dp) {
+                startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_VIDEO, getString(R.string.pref_key_video_sort)))
+            })
+            if (open) {
+                add(Action(R.id.actionPlayAsMusic, R.string.video_play_as_music, R.drawable.audio_icon_white_24dp) {
+                    onMenuItem(R.id.actionPlayAsMusic)
+                })
+                add(Action(R.id.actionAddToMusicPlaylist, R.string.video_add_to_music_playlist, R.drawable.playlist_add_icon_white_24dp) {
+                    onMenuItem(R.id.actionAddToMusicPlaylist)
+                })
+            }
+            playlistActions(folder == PLAYLISTS && !open, open, open, ::onMenuItem)
+        }) {
+            pictures(listOf(false, true), !listMode, PdfChoice.VIEW::label, { grid ->
+                MediaLibrary.VIDEO.example(this@VideoLauncherActivity).apply { videoGrid = grid }
+            }, height = 60) { grid ->
+                Settings.VIDEO_VIEW.putValue(if (grid) "grid" else "list")
+                updateWidths()
+                render()
+            }
+            add(com.google.android.material.materialswitch.MaterialSwitch(this@VideoLauncherActivity).apply {
+                id = R.id.actionUnwatchedOnly
+                setText(R.string.video_library_unwatched_only)
+                textSize = 14f
+                minHeight = dpToDimensionPixelSize(48)
+                setPaddingRelative(dpToDimensionPixelSize(8), 0, dpToDimensionPixelSize(8), 0)
+                isChecked = unwatchedOnly
+                setOnCheckedChangeListener { _, _ -> onMenuItem(R.id.actionUnwatchedOnly) }
+            })
+        }
+    }
+
     private fun onMenuItem(id: Int): Boolean {
         val videos = selectedVideos()
         when (id) {
+            R.id.library_more -> showLibrary()
             R.id.action_home -> me.zhanghai.android.files.home.goHome(this)
             R.id.actionNewPlaylist -> playlistUi.new()
             R.id.actionAddToPlaylist -> {
@@ -987,12 +1022,6 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
                 playlistUi.remove(name, videos.map { it.path })
                 endSelection()
             }
-            R.id.actionSettings -> startActivitySafe(
-                // Ordo Video's own settings: its colour, playback, gestures, library and privacy.
-                me.zhanghai.android.files.settings.SettingsActivity.createIntent(
-                    me.zhanghai.android.files.settings.SettingsActivity.SECTION_VIDEO
-                )
-            )
             R.id.actionShowAsList -> startActivitySafe(FileListActivity.createCategoryIntent(HomeCategory.VIDEOS))
             R.id.actionUnwatchedOnly -> {
                 unwatchedOnly = !unwatchedOnly

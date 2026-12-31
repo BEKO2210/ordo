@@ -22,11 +22,13 @@ import androidx.fragment.app.commit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.LibrarySheet
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.databinding.SettingsFragmentBinding
 import me.zhanghai.android.files.databinding.SettingsSearchItemBinding
 import me.zhanghai.android.files.design.asOneCard
 import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.MaxWidthFrameLayout
 import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
@@ -120,9 +122,22 @@ class SettingsFragment : Fragment(), HomeNavigationGuard {
     @Deprecated("Deprecated in Java")
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.settings, menu)
-        // Both document sheets already have a labelled route to Ordo.
-        if (section == SettingsActivity.SECTION_PDF || section == SettingsActivity.SECTION_TEXT) {
-            menu.findItem(R.id.action_home)?.isVisible = false
+        // Replace the single overflow action, keeping the two document pages search-only.
+        menu.findItem(R.id.action_home)?.isVisible = false
+        menu.findItem(R.id.library_more).apply {
+            isVisible = section != SettingsActivity.SECTION_PDF && section != SettingsActivity.SECTION_TEXT
+            setOnMenuItemClickListener {
+                val activity = requireActivity()
+                LibrarySheet(activity).apply {
+                    group(R.string.app_name, R.mipmap.launcher_icon, listOf(
+                        LibrarySheet.Action(R.id.action_home, R.string.text_open_ordo, R.mipmap.launcher_icon) {
+                            goHome(activity)
+                        }
+                    ))
+                    show()
+                }
+                true
+            }
         }
         val item = menu.findItem(R.id.action_search)
         searchItem = item

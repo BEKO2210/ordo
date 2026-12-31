@@ -59,7 +59,7 @@ menu() { video_menu "$1"; }
 part() { ui texts | grep -E -- "$1" >/dev/null; }
 settings_pick() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-    ui tap actionSettings >/dev/null
+    video_library_settings >/dev/null
     scroll_to "$1"; ui tap "$1" >/dev/null
     ui tap "$2" >/dev/null; sleep 1.5 # deliberate: the choice is taken over before the next step leaves the screen
     back 1; back 1
@@ -67,7 +67,7 @@ settings_pick() {
 
 # 1. The settings page has the Picture group with both rows and their defaults.
 a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-ui tap actionSettings >/dev/null
+video_library_settings >/dev/null
 check "the settings have Picture enhancement, balanced by default" scroll_to "Ausgewogen|Balanced"
 # Its row can sit below the fold (Tab A8, 21.11.2026).
 check "and Match frame rate, only when seamless by default" scroll_to "Nur nahtlos|Only when seamless" 3

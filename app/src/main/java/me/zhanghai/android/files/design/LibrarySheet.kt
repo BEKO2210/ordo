@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.design
 
 import android.app.Activity
+import android.content.res.ColorStateList
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
 import android.view.ViewOutlineProvider
@@ -16,10 +17,11 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.core.view.children
 import androidx.core.view.descendants
+import androidx.core.view.doOnLayout
 import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
+import com.google.android.material.shape.MaterialShapeDrawable
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -31,7 +33,8 @@ import me.zhanghai.android.files.viewer.video.showVideoSheet
 internal class LibrarySheet(
     private val activity: Activity,
     @StringRes title: Int = R.string.file_list_selection_more,
-    @DrawableRes icon: Int = R.drawable.more_vertical_icon_white_24dp
+    @DrawableRes icon: Int = R.drawable.more_vertical_icon_white_24dp,
+    private val compactPairs: Boolean = false
 ) {
     private val sheet = KlangSheet(activity, icon, title)
     private val grid = sheet.grid()
@@ -49,7 +52,16 @@ internal class LibrarySheet(
         if (activity.window.attributes.flags and secure != 0) sheet.dialog.window?.addFlags(secure)
     }
 
-    class Action(@StringRes val title: Int, @DrawableRes val icon: Int, val run: () -> Unit)
+    class Action private constructor(
+        val id: Int, @DrawableRes val icon: Int, val label: (Activity) -> CharSequence, val run: () -> Unit
+    ) {
+        constructor(id: Int, @StringRes title: Int, @DrawableRes icon: Int, run: () -> Unit) :
+            this(id, icon, { it.getString(title) }, run)
+        constructor(@StringRes title: Int, @DrawableRes icon: Int, run: () -> Unit) :
+            this(View.NO_ID, title, icon, run)
+        constructor(item: android.view.MenuItem, @DrawableRes icon: Int, run: () -> Unit) :
+            this(item.itemId, icon, { item.title ?: "" }, run)
+    }
 
     fun group(
         @StringRes title: Int, @DrawableRes icon: Int, actions: List<Action> = emptyList(),
@@ -78,7 +90,7 @@ internal class LibrarySheet(
                 gravity = Gravity.CENTER_VERTICAL
                 addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
             }
-            sheet.textButton(line, activity.getString(shortcut.title), shortcut.icon) { choose(shortcut.run) }
+            sheet.textButton(line, shortcut.label(activity).toString(), shortcut.icon) { choose(shortcut.run) }
                 .apply { (layoutParams as LinearLayout.LayoutParams).topMargin = 0 }
             card.addView(line, 0)
         }
@@ -88,11 +100,12 @@ internal class LibrarySheet(
     /** Classic keeps the music sheet's icon-and-word rows. Give a long label a whole row. */
     private fun classicRows(card: LinearLayout, actions: List<Action>) {
         val label = TextView(activity, null, 0, R.style.Widget_Ordo_Klang_Title).apply { textSize = 12f }
-        val wide = actions.any { label.paint.measureText(activity.getString(it.title)) > dp(98) }
+        val wide = actions.any { label.paint.measureText(it.label(activity).toString()) > dp(98) }
         for (pair in actions.chunked(if (wide) 1 else 2)) {
             val line = LinearLayout(activity).apply { isBaselineAligned = false }
             for (action in pair) {
-                val row = sheet.row(line, action.icon, activity.getString(action.title)) { choose(action.run) }
+                val row = sheet.row(line, action.icon, action.label(activity).toString()) { choose(action.run) }
+                row.id = action.id
                 row.layoutParams = LinearLayout.LayoutParams(0, -1, 1f)
                 row.minimumHeight = dp(48)
                 row.descendants.filterIsInstance<TextView>().first().textSize = if (wide) 14f else 12f
@@ -111,14 +124,22 @@ internal class LibrarySheet(
     private fun tiles(card: LinearLayout, actions: List<Action>) {
         val menu = PopupMenu(activity, card).menu
         val items = actions.mapIndexed { index, action ->
-            menu.add(0, index + 1, index, action.title).setIcon(action.icon)
+            // VideoMoreTiles recognises the player's Delete by id and gives it its own final row.
+            menu.add(0, action.id.takeUnless { it == View.NO_ID } ?: index + 1, index, action.label(activity)).setIcon(action.icon)
         }
         val columns = VideoMoreTiles.columns(sheet, items)
-        val perRow = if (columns == 1) 1 else if (items.size == 4) 2 else minOf(columns, items.size)
-        VideoMoreTiles.add(sheet, card, items, perRow) { choose(actions[it.itemId - 1].run) }
-        card.children.drop(1).filterIsInstance<LinearLayout>().flatMap { it.children }.forEachIndexed { index, tile ->
-            val views = (tile as LinearLayout).descendants
-            if (perRow == 2 && items.size == 4) {
+        val count = items.count { it.itemId != R.id.actionDelete }.coerceAtLeast(1)
+        val perRow = if (columns == 1) 1 else if (count == 4) 2 else minOf(columns, count)
+        VideoMoreTiles.add(sheet, card, items, perRow) { choose(actions[items.indexOf(it)].run) }
+        val ordered = actions.sortedBy { it.id == R.id.actionDelete }
+        card.descendants.filterIsInstance<LinearLayout>().filter { it.isClickable }.forEachIndexed { index, tile ->
+            tile.id = ordered[index].id
+            val views = tile.descendants
+            if (perRow == 2 && compactPairs && items.size == 2) {
+                // Both rows of gallery choices still fit above the app group on a small phone.
+                tile.setPadding(0, 0, 0, 0)
+                views.filterIsInstance<ImageView>().first().layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
+            } else if (perRow == 2 && items.size == 4) {
                 tile.orientation = LinearLayout.HORIZONTAL
                 tile.gravity = Gravity.CENTER_VERTICAL
                 tile.setPadding(0, 0, 0, 0)
@@ -131,7 +152,7 @@ internal class LibrarySheet(
                 }
             }
             if (perRow > 1) views.filterIsInstance<TextView>().first().minLines = 1
-            if (actions[index].icon == R.mipmap.launcher_icon) {
+            if (ordered[index].icon == R.mipmap.launcher_icon) {
                 views.filterIsInstance<ImageView>().first().apply {
                     setImageResource(R.mipmap.launcher_icon)
                     setPadding(dp(6), dp(6), dp(6), dp(6))
@@ -232,7 +253,14 @@ internal class LibrarySheet(
         }
     }
 
-    fun show() = sheet.showVideoSheet()
+    fun show(surfaceColor: Int? = null) {
+        sheet.showVideoSheet()
+        if (surfaceColor == null) return
+        val surface = sheet.dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        surface.doOnLayout {
+            (it.background as? MaterialShapeDrawable)?.fillColor = ColorStateList.valueOf(surfaceColor)
+        }
+    }
 }
 
 /** The icon itself, with the same mask on the preview and on the way back to Ordo. */

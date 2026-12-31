@@ -38,6 +38,7 @@ import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.MediaLibrary
 import me.zhanghai.android.files.theme.custom.AppAccent
 import me.zhanghai.android.files.theme.custom.CustomAccent
 import me.zhanghai.android.files.util.valueCompat
@@ -168,13 +169,14 @@ open class AccentPreference @JvmOverloads constructor(
             key == context.getString(R.string.pref_key_pdf_accent) -> me.zhanghai.android.files.viewer.pdf.PdfPreviews.viewMode == "grid"
             else -> null
         }
+        preview.media = MediaLibrary.entries.firstOrNull { key == context.getString(it.accentKey) }
         preview.setAccent(previewColor, false)
         preview.alpha = if (isEnabled) 1f else DISABLED_ALPHA
-        if (preview.pdfGrid == null) preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
+        if (preview.pdfGrid == null && preview.media == null) preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
         row.removeAllViews()
-        row.alignColumns = preview.pdfGrid != null
+        row.alignColumns = preview.pdfGrid != null || preview.media != null
         if (row.alignColumns) {
             (row.layoutParams as ViewGroup.MarginLayoutParams).apply {
                 marginStart = 0

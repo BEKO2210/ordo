@@ -35,9 +35,14 @@ import java.util.Locale
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.assertActions
+import me.zhanghai.android.files.testing.assertLibrary
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.showSystemBars
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
@@ -140,6 +145,29 @@ class VideoLookTest {
     }
 
     private fun Activity.heroes() = findViewById<RecyclerView>(R.id.recyclerView).tree().filter { it.id == R.id.videoHero }.toList()
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-port-night-xhdpi")
+    fun libraryDark() = libraryMenu("night")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-port-notnight-xhdpi")
+    fun libraryLight() = libraryMenu("notnight")
+
+    private fun libraryMenu(mode: String) {
+        val activity = library()
+        showSystemBars(activity)
+        settleLayout(activity)
+        activity.pictures()
+        saveScreenshot(activity, "video-home-$mode")
+        val sheet = activity.findViewById<Toolbar>(R.id.toolbar).openMore()
+        dialog()
+        saveScreenshot(activity, "video-mehr-$mode", sheet.window)
+        sheet.assertLibrary(R.string.launcher_video_label)
+        sheet.assertActions(R.id.actionShowAsList, R.id.actionUnwatchedOnly, R.id.actionSettings, R.id.action_home)
+        sheet.dismiss()
+        if (shots != null) showMore("player-$mode")
+    }
 
     private fun showLibrary(name: String, started: Collection<Int> = listOf(1)): VideoLauncherActivity {
         val activity = library(started)

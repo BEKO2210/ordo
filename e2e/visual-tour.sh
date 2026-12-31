@@ -209,7 +209,7 @@ s_klang() { s_music_player && ui tap actionSound >/dev/null && ui see equalizerE
 s_video_library() {
     a shell am force-stop "$PKG"
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-    wait_on viewer.video.VideoLauncherActivity 10 && ui see actionSettings
+    wait_on viewer.video.VideoLauncherActivity 10 && ui see library_more
 }
 s_video_player() {
     folder "$TOUR" tour-clip.mp4 && ui tap tour-clip.mp4 >/dev/null && wait_on viewer.video.VideoPlayerActivity 8 &&

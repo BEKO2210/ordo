@@ -14,8 +14,11 @@ name: Audio player + tag editor (cancel), video player + its More sheet and file
     id: "playPause"
 - takeScreenshot: flow12-audio-player
 - tapOn:
-    text: "Weitere Optionen"
-    index: 0
+    id: "library_more"
+- assertVisible:
+    id: "actionQueue"
+- assertVisible:
+    id: "actionDelete"
 - takeScreenshot: flow12-audio-menu
 - tapOn: "Infos bearbeiten"
 - assertVisible: "Ordo E2E Ton"

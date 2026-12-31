@@ -74,12 +74,15 @@ die vorhandenen Knöpfe, auch wenn sie erst nach einer Änderung aktiv werden.
 | Dateiauswahl oben | keine weitere Aktion | Alle auswählen |
 | Dateiauswahl unten | Verschieben, Kopieren, Teilen, Löschen, Mehr | ebenso |
 | Dateidialog und Einfügen | je nach Auftrag Auswählen, Speichern oder Hierher verschieben | ebenso |
-| Apps, Einstellungen, Ordo Text auf der Startseite | Suche | ebenso |
+| Apps | Suche | ebenso |
+| Einstellungen | Suche und Mehr mit „Ordo öffnen“, bei PDF und Text nur Suche | ebenso |
+| Startseite von Ordo PDF und Ordo Text | Suche, Mehr | ebenso |
 | Speicheranalyse | im Ordner Öffnen, bei Auswahl Löschen | ebenso |
 | Papierkorb mit Inhalt | keine weitere Aktion | Auswählen |
 | Entsperrter Tresor | Tresor sperren | ebenso |
 | Auswahl im Papierkorb oder Tresor | Wiederherstellen, Endgültig löschen | ebenso |
-| Galerie | Suche | Auswählen, Suche |
+| Galerie | Suche, Mehr | ebenso, Auswählen steht unter Mehr |
+| Bildbetrachter oben | Mehr | ebenso |
 | Galerieauswahl oben | Suche | Alle auswählen |
 | Galerieauswahl unten | Teilen, Löschen, Mehr | Teilen, Verschieben, Löschen |
 | Bildbetrachter unten | Teilen, Löschen | Teilen, Info, Löschen |
@@ -88,12 +91,12 @@ die vorhandenen Knöpfe, auch wenn sie erst nach einer Änderung aktiv werden.
 | PDF | Suche, Dunkel, Mehr | Seite, Suchen, Dunkel, Mehr |
 | Texteditor bei bearbeitbarer Datei | Speichern | Speichern bei Änderungen |
 | Textsuche und ab 1.6.0 PDF-Suche | voriger Treffer, nächster Treffer, Schließen | ebenso |
-| Musikbibliothek | Suche, auf Albumseiten zusätzlich Alle bearbeiten, bei eigenen Wiedergabelisten Liste löschen | ebenso |
+| Musikbibliothek | Suche, Mehr, auf Albumseiten zusätzlich Alle bearbeiten, bei eigenen Wiedergabelisten Liste löschen | ebenso |
 | Musikauswahl ohne Warteschlange | Zur Wiedergabeliste, ab 1.6.0 zusätzlich Abspielen | ebenso |
 | Musikauswahl mit Warteschlange | Als Nächstes spielen, Zur Warteschlange, Zur Wiedergabeliste, ab 1.6.0 zusätzlich Abspielen | ebenso |
 | Musikinformationen | Speichern | ebenso |
-| Musikplayer | Fernseher, Ausgabegerät, Klang, bei lokaler Datei auch Favorit | unten Klang, Warteschlange, Fernseher |
-| Videobibliothek | Suche, Einstellungen | ebenso |
+| Musikplayer | Fernseher, Ausgabegerät, Klang, bei lokaler Datei auch Favorit, Mehr | oben Mehr, unten Klang, Warteschlange, Fernseher |
+| Videobibliothek | Suche, Mehr | ebenso |
 | Videoauswahl | Abspielen, Teilen, auf dem Tablet zusätzlich Papierkorb | ebenso |
 | Videoplayer oben | Fernseher, Untertitel, Mehr | ebenso |
 | Videowerkzeuge | Tempo, Bildgröße, Wiederholen, Sperren, auf dem Handy Drehen, außerdem Zurück und Weiter | Tempo, Bildgröße, Wiederholen, Sperren, auf dem Handy Drehen |

@@ -13,6 +13,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
 import androidx.core.view.descendants
+import me.zhanghai.android.files.testing.assertLibrary
 import org.robolectric.shadows.ShadowDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
@@ -131,10 +132,12 @@ class PdfHomeLookTest : NewDesignScreens() {
             val activity = open()
             activity.findViewById<View>(R.id.dismissOffer).performClick()
             settle(activity)
+            saveScreenshot(activity, "pdf-home-$mode")
             assertTrue(activity.toolbar.menu.performIdentifierAction(R.id.pdf_more, 0))
             settle(activity)
             val dialog = ShadowDialog.getLatestDialog()
             saveScreenshot(activity, "bibliothek-$mode", dialog.window)
+            dialog.assertLibrary(R.string.launcher_pdf_label)
             val labels = (dialog.window!!.decorView as ViewGroup).descendants.filterIsInstance<TextView>().toList()
             for (text in labels.filter { it.isShown && it.text.isNotEmpty() }) {
                 val rect = android.graphics.Rect()

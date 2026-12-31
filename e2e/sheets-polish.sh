@@ -52,7 +52,7 @@ for orient in portrait landscape; do
 
     # Ordo Video settings and the Upscaling sheet.
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-    ui tap actionSettings >/dev/null; sleep 2; shot 01-video-settings # deliberate: the screenshot waits for the end of the slide-in animation
+    video_library_settings >/dev/null; sleep 2; shot 01-video-settings # deliberate: the screenshot waits for the end of the slide-in animation
     # One more swipe: a Samsung taskbar covers the bottom row, and a tap there opens the app drawer.
     scroll_to "Hochskalieren|Upscaling" 6 >/dev/null
     read -r W H < <(screen_size); a shell input swipe $((W / 2)) $((H / 2)) $((W / 2)) $((H / 3)) 400; sleep 1.5; still_muted

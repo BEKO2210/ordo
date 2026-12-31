@@ -6,6 +6,9 @@
 package me.zhanghai.android.files.viewer.audio
 
 import androidx.core.content.res.ResourcesCompat
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.design.MediaLibrary
+import me.zhanghai.android.files.design.playlistActions
 import me.zhanghai.android.files.home.HomeCategory
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -1104,13 +1107,10 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         menu.setGroupVisible(R.id.groupSelection, selecting)
         searchItem.isVisible = !selecting
         menu.findItem(R.id.actionEditAll).isVisible = !selecting && shownGroup != null
-        menu.findItem(R.id.actionShowAsList).isVisible = Settings.isNewDesign && !selecting && shownGroup == null
+        menu.findItem(R.id.library_more).isVisible = !selecting
+        menu.findItem(R.id.action_home).isVisible = selecting
         menu.findItem(R.id.actionDeletePlaylist).isVisible =
             !selecting && playlistName != null && playlistName != PlaylistStore.FAVORITES_FILE
-        menu.findItem(R.id.actionRenamePlaylist).isVisible =
-            !selecting && playlistName != null && playlistName != PlaylistStore.FAVORITES_FILE
-        menu.findItem(R.id.actionReorderPlaylist).isVisible = !selecting && playlistName != null
-        menu.findItem(R.id.actionNewPlaylist).isVisible = !selecting && section == SECTION_PLAYLISTS && playlistName == null
         if (selecting) {
             val queued = (controller?.mediaItemCount ?: 0) > 0
             menu.findItem(R.id.actionSelectionPlayNext).isVisible = queued
@@ -1127,9 +1127,32 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         )
     }
 
+    private fun showLibrary() {
+        val name = playlistName
+        MediaLibrary.MUSIC.show(this, buildList {
+            if (shownGroup != null) {
+                add(Action(R.id.actionEditAll, R.string.music_edit_tags_all, R.drawable.tag_edit_icon_white_24dp) {
+                    onToolbarItem(R.id.actionEditAll)
+                })
+            } else {
+                if (Settings.isNewDesign) add(Action(R.id.actionShowAsList, R.string.gallery_show_as_list, R.drawable.design_list_icon_24dp) {
+                    onToolbarItem(R.id.actionShowAsList)
+                })
+                add(Action(R.string.settings_music_extra_folders_title, R.drawable.directory_line_icon_24dp) {
+                    startActivitySafe(SettingsActivity.createIntent(
+                        SettingsActivity.SECTION_MUSIC, getString(R.string.pref_key_music_extra_folders)
+                    ))
+                })
+            }
+            playlistActions(section == SECTION_PLAYLISTS && name == null, name != null,
+                name != PlaylistStore.FAVORITES_FILE, ::onToolbarItem)
+        })
+    }
+
     private fun onToolbarItem(itemId: Int): Boolean {
         val paths = selection.toList()
         when (itemId) {
+            R.id.library_more -> showLibrary()
             R.id.action_home -> navigateHome()
             R.id.actionShowAsList -> startActivitySafe(FileListActivity.createCategoryIntent(HomeCategory.AUDIO))
             R.id.actionEditAll -> shownGroup?.let {

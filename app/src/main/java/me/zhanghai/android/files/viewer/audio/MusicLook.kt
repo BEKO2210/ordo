@@ -41,6 +41,9 @@ import me.zhanghai.android.files.databinding.MusicLibraryAlbumBinding
 import me.zhanghai.android.files.databinding.MusicLibraryHeaderBinding
 import me.zhanghai.android.files.databinding.MusicLibraryRowBinding
 import me.zhanghai.android.files.design.EdgeFadeHorizontalScrollView
+import me.zhanghai.android.files.design.keepHeadline
+import me.zhanghai.android.files.design.pageMargin
+import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.PersistentDrawerLayout
@@ -100,7 +103,10 @@ internal class MusicLook(private val activity: Activity, private val binding: Mu
         content.toolbar.apply {
             // The name stands beside the round buttons instead of in a tall header of its own.
             setTitleTextAppearance(activity, R.style.TextAppearance_Ordo_Display_Music)
-            val letters = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 28f, resources.displayMetrics)
+            val size = if (resources.configuration.screenWidthDp >= 600) 32f else 24f
+            roundButtons(labelsOnly = true)
+            keepHeadline(pageMargin(activity), size, oneLine = true)
+            val letters = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, resources.displayMetrics)
             layoutParams.height = maxOf(layoutParams.height, (letters * 1.7f).toInt())
         }
     }

@@ -7,8 +7,10 @@ name: Image editor crop aspects, rotate, flip, straighten, undo, redo, compare, 
     text: "Bilder"
     index: 0
 - tapOn: "e2e-image.png, .*"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - assertVisible: "Zuschnitt|Crop"
 - tapOn: "Zuschnitt|Crop"
 - tapOn: "Frei|Free"

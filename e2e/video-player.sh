@@ -302,7 +302,7 @@ PY
 }
 set_video_colour() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-    if ! ui tap actionSettings >/dev/null || ! wait_on settings.SettingsActivity 6 || ! scroll_to "$1" 8 ||
+    if ! video_library_settings >/dev/null || ! wait_on settings.SettingsActivity 6 || ! scroll_to "$1" 8 ||
         ! ui tap "$1" >/dev/null; then
         fail "Ordo Video's colour setting opens and accepts $1"; finish
     fi
@@ -328,7 +328,7 @@ check "Ordo Video's own colour tints the play button or the seek line ($c_ordo -
 # Ordo Video's settings page has its groups; the player's ⋮ › Video info names resolution and codec in plain words
 # (each row is one node "label: value" for TalkBack).
 a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-if ! ui tap actionSettings >/dev/null || ! wait_on settings.SettingsActivity 6 || ! scroll_to "Am Ende|At the end" 8; then
+if ! video_library_settings >/dev/null || ! wait_on settings.SettingsActivity 6 || ! scroll_to "Am Ende|At the end" 8; then
     fail "Ordo Video's settings offer the end of a video"; finish
 fi
 pass "Ordo Video's settings offer the end of a video"

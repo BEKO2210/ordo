@@ -16,6 +16,8 @@ a shell am force-stop "$PKG"
 a shell am start -W -n "$PKG/me.zhanghai.android.files.$SETTINGS" >/dev/null
 sleep 2
 guard
+check_or_abort "settings has a labelled More beside Search" eval 'ui wait library_more 8 && ui has action_search && ui tap library_more && ui wait action_home 5'
+back 1
 if ! ui wait "$AI" 8 >/dev/null || ! ui tap action_search >/dev/null; then
     fail "the settings toolbar has a search"; finish
 fi

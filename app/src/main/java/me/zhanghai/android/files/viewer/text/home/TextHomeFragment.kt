@@ -14,6 +14,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
@@ -54,7 +55,6 @@ import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.SettingsActivity
-import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.launchSafe
@@ -83,6 +83,15 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     private lateinit var adapter: TextHomeAdapter
     private var searchItem: MenuItem? = null
     private val storageAccess = GalleryStorageAccess(this) { viewModel.load() }
+
+    private var hideNewOnScroll = false
+    private val accessibility get() = requireContext().getSystemService(AccessibilityManager::class.java)
+    private val explorationListener = AccessibilityManager.TouchExplorationStateChangeListener { updateNewButton() }
+
+    private fun updateNewButton() {
+        binding.newButton.isVisible = storageAccess.hasAccess() && !viewModel.selecting &&
+            (!hideNewOnScroll || accessibility.isTouchExplorationEnabled)
+    }
 
     private var newKind = NewText.NOTE
     private lateinit var selectionBar: View
@@ -169,10 +178,13 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
         binding.newButton.backgroundTintList = ColorStateList.valueOf(palette.accent)
         binding.newButton.setTextColor(palette.onAccent)
         binding.newButton.iconTint = ColorStateList.valueOf(palette.onAccent)
-        val create = IconLabelButton(binding.newButton)
+        hideNewOnScroll = false
         binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(list: RecyclerView, dx: Int, dy: Int) {
-                if (dy != 0 || !list.canScrollVertically(-1)) create.showLabel(dy < 0 || !list.canScrollVertically(-1))
+                val hide = list.canScrollVertically(-1) && (dy > 0 || dy == 0 && hideNewOnScroll)
+                if (hideNewOnScroll == hide) return
+                hideNewOnScroll = hide
+                updateNewButton()
             }
         })
         binding.accessButton.setOnClickListener { storageAccess.request() }
@@ -191,10 +203,13 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
     // Again on every return: a text may have been written meanwhile.
     override fun onStart() {
         super.onStart()
+        accessibility.addTouchExplorationStateChangeListener(explorationListener)
+        updateNewButton()
         viewModel.load()
     }
 
     override fun onStop() {
+        accessibility.removeTouchExplorationStateChangeListener(explorationListener)
         super.onStop()
         showJob?.cancel()
         adapter.submit(emptyList())
@@ -359,7 +374,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
             else -> viewModel.folder?.let { File(it).name } ?: getString(R.string.ordo_text_title)
         }
         searchItem?.let { it.isVisible = !picking || it.isActionViewExpanded }
-        binding.newButton.isVisible = storageAccess.hasAccess() && !picking
+        updateNewButton()
         selectionBar.isVisible = selected.isNotEmpty()
         adapter.notifyDataSetChanged()
         if (selected.isEmpty()) return

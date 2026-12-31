@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.os.Environment
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
@@ -26,9 +27,11 @@ import me.zhanghai.android.files.design.Look
 import me.zhanghai.android.files.design.NewDesignScreens
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.assertLibrary
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.showSystemBars
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextDraft
 import me.zhanghai.android.files.viewer.text.TextDrafts
@@ -149,18 +152,22 @@ class TextHomeLookTest : NewDesignScreens() {
                 "# Abendessen\n- [x] Kartoffeln\n- [x] Rosmarin\n- [ ] Feta\n- [ ] Trauben\n\n**Für vier**")
         }
         TextDrafts.drain()
+        // The S21 showed just the generic file icon on returning with a missing original.
+        assertTrue(draft.delete())
         for (mode in listOf("notnight", "night")) {
             RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$mode-xxhdpi")
             textGrid = true
             val activity = launch<TextLauncherActivity>()
             fun loaded() = list(activity).children.flatMap { (it as ViewGroup).descendants }
                 .filterIsInstance<TextView>().count { it.text.contains("Kartoffeln") || it.text.contains("route()") } == 2
+            showSystemBars(activity)
             await(activity) { loaded() }
             saveScreenshot(activity, "raster-$mode")
             assertTrue(activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.pdf_more, 0))
             settleLayout(activity)
             val dialog = ShadowDialog.getLatestDialog()
             saveScreenshot(activity, "mehr-$mode", dialog.window)
+            dialog.assertLibrary(R.string.ordo_text_title)
             val views = (dialog.window!!.decorView as ViewGroup).descendants
             val paper = me.zhanghai.android.files.viewer.text.TextPaper.current(activity)
             assertTrue(views.filterIsInstance<TextView>().any { it.text == activity.getString(paper.label) })
@@ -209,16 +216,25 @@ class TextHomeLookTest : NewDesignScreens() {
                 if (look == Look.PHONE_360) {
                     assertTrue(list(activity).canScrollVertically(-1))
                     val create = activity.findViewById<TextView>(R.id.newButton)
-                    assertTrue(create.text.isEmpty())
-                    assertEquals(48 * dp, create.width.toFloat(), 1f)
-                    assertEquals(activity.getString(R.string.text_tool_new), create.contentDescription)
+                    assertFalse(create.isShown)
                     shoot(activity, "text-home-scrolled-$design", look, sound = false)
-                    list(activity).scrollBy(0, 10000)
+                    list(activity).scrollBy(0, -50)
                     settleLayout(activity)
-                    val last = list(activity).findViewHolderForAdapterPosition(list(activity).adapter!!.itemCount - 1)!!.itemView
-                    assertTrue(bounds(last).bottom <= bounds(create).top)
+                    assertTrue(create.isShown)
+                    val accessibility = shadowOf(activity.getSystemService(AccessibilityManager::class.java))
+                    accessibility.setTouchExplorationEnabled(true)
+                    try {
+                        list(activity).scrollBy(0, 10000)
+                        settleLayout(activity)
+                        assertTrue(create.isShown)
+                        val last = list(activity).findViewHolderForAdapterPosition(list(activity).adapter!!.itemCount - 1)!!.itemView
+                        assertTrue(bounds(last).bottom <= bounds(create).top)
+                    } finally {
+                        accessibility.setTouchExplorationEnabled(false)
+                    }
                     list(activity).scrollBy(0, -10000)
                     settleLayout(activity)
+                    assertTrue(create.isShown)
                     assertTrue(create.text.isNotEmpty())
                 }
             }

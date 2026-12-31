@@ -316,6 +316,17 @@ environment.
 
 Open: the file-job property test follows as a device test (instrumentation/e2e), because `LinuxCopyMove` uses native syscalls that are not available on the JVM.
 
+### Ordo Text on the S21, 31 December 2026
+
+Use a disposable local Markdown file. Change the first line to a distinctive word, leave the editor via Text home
+without saving and close Ordo. Remove the original outside Ordo. Reopen Ordo Text. The draft card under Continue
+writing must show the new first line. Repeat with a second file so the older draft moves to Not saved and verify
+both previews. Hidden files, trash and vault files must have no preview. Discard only the test drafts afterwards.
+
+With enough cards to scroll, scroll down in grid and list. New disappears. Scroll a little towards the top and
+New returns. Enable TalkBack and repeat. New remains visible and the last name and folder can be read in full at
+the bottom. Restore the original TalkBack setting.
+
 ## Real servers
 
 `RealServerCopyTest` and `RealServerFileJobTest` are unit tests against OpenSSH, Samba and Apache WebDAV, with a plug in

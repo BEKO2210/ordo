@@ -7,8 +7,10 @@ name: Gallery thumbnails show a saved edit and clear it after reset
     text: "Bilder"
     index: 0
 - tapOn: "e2e-image.png, .*"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - assertVisible: "Zuschnitt|Crop"
 - tapOn: "Licht|Light"
 - tapOn: "Belichtung|Exposure"
@@ -22,8 +24,10 @@ name: Gallery thumbnails show a saved edit and clear it after reset
 - back
 - assertVisible: "e2e-image.png, .*(Bearbeitet|Edited)"
 - tapOn: "e2e-image.png, .*"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"

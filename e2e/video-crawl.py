@@ -167,10 +167,13 @@ def open_library():
 
 def open_settings():
     open_library()
-    for n in dump():
-        if n["id"] == "actionSettings":
-            tap(n)
-            time.sleep(1)
+    for action in ("library_more", "actionSettings"):
+        for n in dump():
+            if n["id"] == action:
+                tap(n)
+                time.sleep(1)
+                break
+        else:
             return
 
 

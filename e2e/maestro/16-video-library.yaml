@@ -10,8 +10,9 @@ name: Ordo Video library, its menu, search and the selection menu (nothing is pl
 - runFlow: sub/bottom.yaml
 - takeScreenshot: flow16-video-library-bottom
 - tapOn:
-    text: "Weitere Optionen"
-    index: 0
+    id: "library_more"
+- assertVisible:
+    id: "actionUnwatchedOnly"
 - takeScreenshot: flow16-video-menu
 - pressKey: Back
 - tapOn:

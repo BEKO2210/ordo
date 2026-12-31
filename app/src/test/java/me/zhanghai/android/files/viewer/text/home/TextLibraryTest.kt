@@ -8,12 +8,14 @@ import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
+import java8.nio.file.spi.FileSystemProvider
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileSortOptions
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.trash.Trash
@@ -202,6 +204,39 @@ class TextLibraryTest {
         assertEquals(2, note.getSpans(0, note.length, StyleSpan::class.java).size)
         val code = TextPreviews.format("val x = 42", TextKind.CODE, 0xff115533.toInt()) as Spanned
         assertTrue(code.getSpans(0, code.length, ForegroundColorSpan::class.java).map { it.foregroundColor }.distinct().size > 1)
+    }
+
+    @Test
+    fun draftPreviewsSurviveMissingOriginalsButNeverRevealHiddenOrVaultFiles() = runBlocking {
+        val missing = file("note.md", "# saved")
+        val hidden = file(".private/hidden.md")
+        if (FileSystemProvider.installedProviders().none { it.scheme == "content" }) {
+            FileSystemProvider.installProvider(ContentFileSystemProvider)
+        }
+        val vault = Paths.get(URI("content://${context.packageName}.vault/token"))
+        try {
+            Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
+            remember(missing, "# current")
+            remember(hidden, "hidden")
+            TextDrafts.keep("vault") { TextDraft(TextOrigin(nameOf(vault), null, null, 0, null), "UTF-8", 1, "secret") }
+            TextDrafts.drain()
+            assertTrue(missing.delete())
+            assertTrue(hidden.delete())
+            val drafts = TextLibrary.drafts()
+            assertTrue(drafts.none { it.draft == "vault" })
+            assertNull(TextPreviews.load(drafts.single { it.path == hidden.path }, 0))
+            val current = drafts.single { it.path == missing.path }
+            assertEquals("current", TextPreviews.load(current, 0).toString())
+            assertFalse(missing.isPublicText())
+            assertTrue(missing.mkdirs())
+            assertEquals("current", TextPreviews.load(current, 0).toString())
+            forget(missing)
+            assertNull(TextPreviews.load(current, 0))
+        } finally {
+            forget(missing)
+            forget(hidden)
+            TextDrafts.forget("vault")
+        }
     }
 
     @Test

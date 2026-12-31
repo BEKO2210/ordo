@@ -6,6 +6,13 @@ name: Ordo Musik library, its tabs, song menu, sound sheet, sleep timer, search 
 - tapOn: "Ordo Musik"
 - assertVisible: "Titel"
 - takeScreenshot: flow15-music-songs
+- tapOn:
+    id: "library_more"
+- assertVisible: "Bibliothek"
+- assertVisible: "Aussehen"
+- assertVisible: "Ordo öffnen"
+- takeScreenshot: flow15-music-menu
+- pressKey: Back
 - runFlow: sub/bottom.yaml
 - takeScreenshot: flow15-music-songs-bottom
 - tapOn: "Alben"

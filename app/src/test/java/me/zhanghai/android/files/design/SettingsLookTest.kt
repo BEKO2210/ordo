@@ -18,6 +18,8 @@ import androidx.recyclerview.widget.RecyclerView
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.testing.assertActions
+import me.zhanghai.android.files.testing.openMore
 import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.util.getColorByAttr
 import org.junit.Assert.assertEquals
@@ -28,6 +30,18 @@ import org.junit.Test
 /** The settings in the new design, on every kind of screen. */
 class SettingsLookTest : NewDesignScreens() {
     private fun SettingsActivity.list(): RecyclerView = findViewById(androidx.preference.R.id.recycler_view)
+
+    @Test
+    fun settingsMoreKeepsTheHomeAction() = onEach(Look.PHONE_360) {
+        val activity = launch<SettingsActivity>()
+        settle(activity)
+        val bar = activity.findViewById<Toolbar>(R.id.toolbar)
+        assertTrue(bar.menu.findItem(R.id.action_search).isVisible)
+        assertTrue(!bar.menu.findItem(R.id.action_home).isVisible)
+        val dialog = bar.openMore()
+        dialog.assertActions(R.id.action_home)
+        dialog.dismiss()
+    }
 
     @Test
     fun overview() = onEach { look ->

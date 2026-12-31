@@ -19,7 +19,10 @@ import java.io.File
 import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioQueueRequests
+import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -224,13 +227,21 @@ class MusicLauncherPlaylistsTest {
         assertTrue(File(playlistDir, "Roadtrip.m3u8").readText().contains("02.mp3"))
 
         activity.selectTab(3)
+        activity.findViewById<Toolbar>(R.id.toolbar).openMore().apply {
+            assertActions(R.id.actionNewPlaylist, R.id.actionSettings, R.id.action_home)
+            dismiss()
+        }
         activity.row("Roadtrip").performClick()
         activity.waitForText("Zweites Lied")
         assertFalse("Erstes Lied" in activity.shown())
         val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
         assertTrue(toolbar.menu.findItem(R.id.actionDeletePlaylist).isVisible)
 
-        activity.toolbarAction(R.id.actionDeletePlaylist)
+        toolbar.openMore().apply {
+            assertActions(R.id.actionRenamePlaylist, R.id.actionReorderPlaylist, R.id.actionDeletePlaylist,
+                R.id.actionSettings, R.id.action_home)
+            tapAction(R.id.actionDeletePlaylist)
+        }
         latestDialog().getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         waitFor("the file gone") { !File(playlistDir, "Roadtrip.m3u8").exists() }
         waitFor("no playlists") {
