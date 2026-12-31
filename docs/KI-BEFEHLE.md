@@ -9,6 +9,8 @@ zeigt eine Vorschau und führt erst nach Bestätigung aus.
 <!-- generated:interface-languages -->
 Ordo bietet 36 Sprachvarianten. Befehle kannst du auf Deutsch oder Englisch schreiben. In den maschinell übersetzten Oberflächen bleiben die Beispielbefehle auf Englisch.
 
+Im Eingabefeld brechen lange Befehle vor dem Sendepfeil um. Das gilt auch für vorgegebene Befehle in der Vorschau.
+
 Die Vorschau zeigt bis zu fünf Dateinamen. „Alle N Dateien anzeigen“ öffnet vor der Bestätigung einen
 scrollbaren Material-Dialog mit Name, Größe aus der Vorschau und vollständigem übergeordnetem Ordner jeder
 Datei. Die Schaltfläche ist auch bei kürzeren Listen verfügbar. Die Liste verwendet wiederverwendbare Zeilen;
