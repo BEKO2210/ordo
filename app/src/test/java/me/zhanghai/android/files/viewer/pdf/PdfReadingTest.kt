@@ -1188,6 +1188,17 @@ open class PdfReadingTest {
         waitFor("the search for $query") { count.isNotEmpty() && "…" !in count }
     }
 
+    @Test fun theArabicHarbourSearchHasOneHit() {
+        RuntimeEnvironment.setQualifiers("ar-w360dp-h800dp")
+        // The Cairo demo as returned by GetUnicode, each word's boxes going left to right.
+        texts = { if (it == 2) "يقتلن دنع ءانيملا" else "" }
+        val activity = open()
+        activity.search("الميناء")
+        val one = java.text.NumberFormat.getIntegerInstance().format(1)
+        assertEquals("$one/$one", activity.count)
+        assertEquals(2, activity.shownPage)
+    }
+
     @Test fun theSearchStartsAtThePageThatIsReadAndGoesRound() {
         val activity = open()
         activity.goToPage(3)

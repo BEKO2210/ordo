@@ -22,6 +22,8 @@ The bottom bar in the new design offers Page, Find, Dark and More. Page lets you
 
 Press and hold a word to select text, and move the handles to change the selection within the page. Then copy it. Scanned pages without text say so. When you zoom in, the visible part is redrawn sharply, even on large plans. Links in the PDF lead to their page and back; before opening a web or email address, Ordo shows you where it leads and asks. “Find” shows how often a word occurs and jumps forward and back. Upper and lower case and accents make no difference.
 
+Type Arabic, Hebrew and Persian words as usual. If the PDF supplies the letters of a word in reverse order, search uses their positions on the page. The highlight follows the matching letters.
+
 If a page fails to load, tap “Retry” on that page. For documents longer than 65,000 pages, Ordo shows a notice and opens only the first 65,000. Search covers those pages. You can turn pages while Ordo searches. When you rotate the screen, the search resumes from the current match. If the drawing service repeatedly becomes unavailable, search stops and keeps the matches found so far.
 
 When Ordo detects that an open file has changed or been replaced, it shows a notice, reloads the file and discards the selection, search and entered password. Detection depends on the information available from the storage provider. If you delete an open file, you may still be able to read it until you rotate the screen or reopen the document.
