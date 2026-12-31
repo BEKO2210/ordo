@@ -1,8 +1,8 @@
 #!/bin/bash
 # Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later
 # farm: orient=once timeout=900
-# The reports #629, #631, #632 and #633, WRITES: creates /storage/emulated/0/ordo-e2e-sel-* (three tagless WAVs, two
-# clips made by ffmpeg on the host, a picture) and removes it afterwards.
+# The reports #629, #631, #632, #633, #668 and #669, WRITES: creates /storage/emulated/0/ordo-e2e-sel-* (three
+# tagless WAVs, two clips, an audio-only WebM and a picture) and removes it afterwards.
 #   1. A song from the file list: the arrow at the top of the player ("Back") leads to the list, the music plays on and
 #      the mini player is there.
 #   2. Ordo Music: two of three songs selected, "Play": the queue holds these two and no others. "Clear queue" stops the
@@ -66,6 +66,7 @@ for n in one two; do
         -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -shortest "$tmp/ordovsel-$n.mp4" || echo "FAIL ffmpeg clip $n"
 done
 ffmpeg -v error -f lavfi -i "color=c=teal:size=640x480" -frames:v 1 "$tmp/$icon" || exit 1
+ffmpeg -v error -i "$tmp/ordoesel-one.wav" -c:a libopus "$tmp/sound.webm" || exit 1
 a shell "mkdir $DIR" || exit 1
 made_dir=1
 a push "$tmp/." "$DIR/" >/dev/null
@@ -161,6 +162,34 @@ media_key PAUSE
 check_or_abort "it is still the last video" eval 'controls && ui has "$last"'
 check_or_abort "repeat off: the last video ends with Watch again" \
     eval 'ui tap repeat && a shell input keyevent KEYCODE_MEDIA_PLAY && ui wait endReplay 28'
+a shell am force-stop "$PKG"
+
+# #668, #669. The file list's own selection and Android's chooser.
+choose_player() {
+    open_dir "$DIR"
+    find_row "$1" && mv_row_menu "$1" && ui tap "Öffnen mit|Open with" && eventually 10 sheet_open
+}
+play_files() {
+    open_dir "$DIR"
+    find_row "$1" && mv_select "$@" && mv_more "Abspielen|Play"
+}
+if [ "$music" = 1 ]; then
+    check_or_abort "Open with offers the music player" choose_player ordoesel-one.wav
+    OWN_SCREEN=$PLAYER check_or_abort "Ordo takes its own WAV back" pick_own "Musik-Player|Music player" choose_player ordoesel-one.wav
+    check "the returned WAV plays" playing
+    check_or_abort "Play in the file list opens Music" eval 'play_files ordoesel-three.wav ordoesel-one.wav && wait_on "$PLAYER" 8 && playing'
+    check_or_abort "the selection queue opens" open_queue
+    check "only the two selected songs play" eval 'ui has ordoesel-one title && ui has ordoesel-three title && ! ui has ordoesel-two'
+    open_dir "$DIR"
+    check_or_abort "an audio-only WebM opens in Music" eval 'find_row sound.webm && ui tap sound.webm && wait_on "$PLAYER" 8 && playing'
+    check_or_abort "Play detects audio-only WebM too" eval 'play_files sound.webm && wait_on "$PLAYER" 8 && playing'
+fi
+check_or_abort "Open with offers the video player" choose_player ordovsel-one.mp4
+OWN_SCREEN=$VIDEO check_or_abort "Ordo takes its own MP4 back" pick_own "Videoplayer|Video player" choose_player ordovsel-one.mp4
+check "the returned MP4 plays" playing
+check_or_abort "two checked clips play as a list" eval 'play_files ordovsel-two.mp4 ordovsel-one.mp4 && wait_on "$VIDEO" 8 && playing'
+media_key PAUSE
+check "the selection has a next video" eval 'controls && ui tap next && eventually 5 ui disabled "Nächstes Video|Next video"'
 a shell am force-stop "$PKG"
 
 # 4. #629

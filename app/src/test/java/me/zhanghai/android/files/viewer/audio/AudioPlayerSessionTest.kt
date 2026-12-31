@@ -30,9 +30,11 @@ import java.io.File
 import java.lang.reflect.Proxy
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.putPlayerQueue
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.busyWorkers
@@ -139,6 +141,25 @@ class AudioPlayerSessionTest {
     }
 
     private fun AudioPlayerActivity.player(): Player = queuePlayer()!!
+
+    @Test
+    fun fileListSelectionPlaysInOrderAfterShuffleAndRepeatOne() {
+        if (FileSystemProvider.installedProviders().none { it.scheme == "content" }) {
+            FileSystemProvider.installProvider(ContentFileSystemProvider)
+        }
+        val player = launchShared().player()
+        player.shuffleModeEnabled = true
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        waitFor("the old modes") { player.shuffleModeEnabled && player.repeatMode == Player.REPEAT_MODE_ONE }
+        val paths = listOf("first", "second").map { java8.nio.file.Paths.get(java.net.URI.create(song(it).toString())) }
+        val intent = Intent(context, AudioPlayerActivity::class.java)
+        intent.putPlayerQueue(paths, 0, playlist = true)
+        controllers += Robolectric.buildActivity(AudioPlayerActivity::class.java, intent).setup()
+        waitFor("the selection") { player.mediaItemCount == 2 }
+        assertFalse(player.shuffleModeEnabled)
+        assertEquals(Player.REPEAT_MODE_OFF, player.repeatMode)
+        assertEquals(1, player.nextMediaItemIndex)
+    }
 
     private fun AudioPlayerActivity.lyricsView(): PlayerLyricsView {
         fun find(view: View): PlayerLyricsView? {

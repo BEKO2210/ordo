@@ -7,7 +7,11 @@
 
 ## 打开
 
-文件列表中的视频（`MimeType.isVideo`）会打开 `viewer/video/VideoPlayerActivity`。播放队列是同一文件夹内、按当前可见顺序排列、从所点视频开始的视频；超过 1000 个时只保留其周围的一个窗口（`audioQueue`，与音乐播放器相同）。队列不放在 Intent 里：`AudioQueueRequests` 在进程内保存，Intent 只带一个 token（与音乐共用同一类，未泛化：diff 更小）。token 在播放器关闭前一直有效，以便重建的 Activity 能找回；进程结束后只剩实例状态里的那一个视频。快捷方式（`OpenFileLaunchActivity`）会打开只含该视频的队列；如果在“用其他应用打开”中勾选了视频，则打开那个应用（#629）。压缩包里的视频仍通过 `FileJobService.open` 交给其他应用；“打开方式”仍会列出所有应用。
+图标、分类和选择菜单都将 `.webm` 视为视频。Ordo 只在打开本地 WebM 文件时才在后台检查轨道。若全部为音轨，文件会在 Ordo Music 中打开。若有视频轨或无法确定，则仍由 Ordo Video 打开。点按**更多 › 播放**时，若选中的视频全部只有音轨，Ordo Music 会播放整个选择，否则由 Ordo Video 播放。将 WebM 与 MP3 等音乐文件一起选中时，菜单不显示“播放”。
+
+文件列表中的视频（`MimeType.isVideo`）会打开 `viewer/video/VideoPlayerActivity`。播放队列是同一文件夹内、按当前可见顺序排列、从所点视频开始的视频；超过 1000 个时只保留其周围的一个窗口（`audioQueue`，与音乐播放器相同）。队列不放在 Intent 里：`AudioQueueRequests` 在进程内保存，Intent 只带一个 token（与音乐共用同一类，未泛化：diff 更小）。token 在播放器关闭前一直有效，以便重建的 Activity 能找回；进程结束后只剩实例状态里的那一个视频。快捷方式（`OpenFileLaunchActivity`）会打开只含该视频的队列；如果在“用其他应用打开”中勾选了视频，则打开那个应用（#629）。
+
+在**打开方式**里也可以选择 Ordo 自带的查看器。Ordo 会记住文件提供程序的完整 URI，允许在 120 秒内用同一地址返回一次。保险库和 `Android/media` 中的文件除外。对于压缩包内的文件，Ordo 会打开 `FileJobService.open` 创建的只读副本。
 
 在 Android 8 及更高版本中，快捷方式会授予所选应用读取权限。旧快捷方式在 Android 更新前仍像 Android 7 一样在 Ordo 中打开。 进程结束后，所选视频中只保留当前视频，此时“全部循环”只会重复播放这一个视频。已保存的播放列表不受影响。
 

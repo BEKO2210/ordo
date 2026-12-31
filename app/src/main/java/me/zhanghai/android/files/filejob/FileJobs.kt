@@ -121,6 +121,8 @@ import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.filelist.putPlayerQueue
 import me.zhanghai.android.files.filelist.name
+import me.zhanghai.android.files.player.hasOnlyAudioTracks
+import me.zhanghai.android.files.player.isLocalWebm
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -2332,7 +2334,8 @@ class OpenFileJob(
                     if (own && mimeType.isImage) {
                         setClass(service, ImageViewerActivity::class.java)
                         ImageViewerActivity.putExtras(this, listOf(file), 0)
-                    } else if (own && mimeType.isPlayableAudio) {
+                    } else if (own && (mimeType.isPlayableAudio ||
+                            mimeType.isVideo && file.isLocalWebm && file.hasOnlyAudioTracks())) {
                         setClass(service, AudioPlayerActivity::class.java)
                     } else if (own && mimeType.isVideo) {
                         setClass(service, VideoPlayerActivity::class.java)
@@ -2355,6 +2358,7 @@ class OpenFileJob(
                             initialIntents += Intent(it).apply { extraPath = file }
                                 .setClass(service, TextEditorInternalActivity::class.java)
                         }
+                        OpenWith.remember(file, mimeType, it.data)
                         it.withChooser(*initialIntents.toTypedArray()).withoutExportedTextEditor(service)
                     } else {
                         it

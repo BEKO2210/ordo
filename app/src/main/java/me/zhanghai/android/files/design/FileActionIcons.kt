@@ -13,6 +13,7 @@ import me.zhanghai.android.files.R
 @DrawableRes
 fun fileActionIcon(item: MenuItem): Int = when (item.itemId) {
     R.id.action_share -> R.drawable.share_line_icon_24dp
+    R.id.actionPlaySelection -> R.drawable.play_icon_24dp
     // In an archive "copy" takes the files out of it, and says so.
     R.id.action_copy, R.id.action_copy_to -> R.drawable.copy_line_icon_24dp
     R.id.action_cut, R.id.action_move_to -> R.drawable.move_line_icon_24dp

@@ -684,7 +684,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // A file may have gone into the vault while Media3 was connecting.
         val queue = resolveLaunchQueue() ?: return finish()
         queueStarted = true
-        AudioQueueRequests.release(intent.getStringExtra(EXTRA_QUEUE_TOKEN))
+        val token = intent.getStringExtra(EXTRA_QUEUE_TOKEN)
+        // A selection from the file list plays through in display order, whatever the previous song used.
+        if (AudioQueueRequests.from(token)?.playlist == true) {
+            player.shuffleModeEnabled = false
+            if (player.repeatMode == Player.REPEAT_MODE_ONE) player.repeatMode = Player.REPEAT_MODE_OFF
+        }
+        AudioQueueRequests.release(token)
         player.setMediaItems(queue.items, queue.startIndex, 0L)
         player.prepare()
         player.play()
@@ -1522,10 +1528,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         private const val ARTWORK_LAYOUT_SPLIT = "split"
 
         /** The queue stays in this process; the intent only carries the token to take it over. */
-        fun putExtras(intent: Intent, paths: List<Path>, position: Int) {
+        fun putExtras(intent: Intent, paths: List<Path>, position: Int, playlist: Boolean = false) {
             intent.putExtra(
                 EXTRA_QUEUE_TOKEN,
-                AudioQueueRequests.register(AudioQueueRequests.Request(paths, position))
+                AudioQueueRequests.register(AudioQueueRequests.Request(paths, position, playlist = playlist))
             )
         }
 

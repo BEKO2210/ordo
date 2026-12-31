@@ -7,6 +7,8 @@ As of 19.11.2026. This document describes the code, not a device test. Plan and 
 
 ## Opening
 
+The icon, category and selection menu treat `.webm` as video. Ordo checks the tracks of local WebM files in the background only when you open them. Ordo Music opens a file if all tracks are audio. A video track or an uncertain result keeps it in Ordo Video. **More › Play** sends the entire selection to Music if every selected video contains only audio. Otherwise Video plays the selection. Selecting WebM alongside music files such as MP3 hides Play.
+
 A video from the file list (`MimeType.isVideo`) opens `viewer/video/VideoPlayerActivity`. The queue is
 the videos in the same folder in visible order, starting from the one you tapped; with more than 1000, a window around it
 (`audioQueue`, like the music player). It does not travel in the Intent: `AudioQueueRequests` holds it in-process; the Intent
@@ -16,7 +18,8 @@ the video from the instance state remains. Shortcuts (`OpenFileLaunchActivity`) 
 or the other app if videos are ticked under “Open with other apps” (#629).
 
 On Android 8 and later a shortcut gives the chosen app read access. Until Android updates older shortcuts, they still open in Ordo as on Android 7. After the process ends, only the current video from the selection remains. “Repeat all” then repeats just that video. Saved playlists are unaffected.
-Videos in archives still go to other apps via `FileJobService.open` as before; “Open with” still lists all apps.
+
+**Open with** also offers Ordo’s own viewers. Ordo remembers the exact file provider URI for 120 seconds and accepts it back once. Vault files and files under `Android/media` are excluded. For an archive entry, Ordo opens the read-only copy from `FileJobService.open`.
 
 The Activity is exported for `video/*`. From other apps it plays only a `content://` URI with a read grant, never
 one from Ordo’s own providers; `file://` and path extras are rejected (message and close). A `content://` video starts

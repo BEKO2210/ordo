@@ -82,6 +82,7 @@ import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.toUserMessage
 import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -100,7 +101,6 @@ import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.args
-import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createViewIntent
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
@@ -118,7 +118,6 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
-import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.document.documentTool
 import me.zhanghai.android.files.viewer.text.TextEditorViewModel.Home
@@ -581,7 +580,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }, shortcut = tools)
             sheet.group(R.string.apps_open, R.drawable.open_with_line_icon_24dp, buildList {
                 if (local) add(Action(R.string.pdf_tool_open_with, R.drawable.open_with_line_icon_24dp) {
-                    checked { startActivitySafe(path.createOpenIntent(MimeType.guessFromPath(path.toString())).withChooser().withoutExportedTextEditor(activity)) }
+                    checked { startActivitySafe(OpenWith.chooser(path, MimeType.guessFromPath(path.toString())).withoutExportedTextEditor(activity)) }
                 })
                 add(Action(R.string.text_tool_start, R.drawable.settings_home_icon_white_24dp) {
                     if (!guardHome(Home.TEXT)) openTextHome()
