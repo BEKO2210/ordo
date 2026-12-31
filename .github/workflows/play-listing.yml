@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download store-images --pattern 'store-images-*.tar' --dir "$RUNNER_TEMP"
-          for f in "$RUNNER_TEMP"/store-images-*.tar; do tar -tf "$f" | grep -q '^fastlane/metadata/android/' || exit 1; done
+          for f in "$RUNNER_TEMP"/store-images-*.tar; do tar -tf "$f" fastlane/metadata/android >/dev/null; done
           find fastlane/metadata/android -type d \( -name phoneScreenshots -o -name sevenInchScreenshots -o -name tenInchScreenshots \) -prune -exec rm -r {} +
           for f in "$RUNNER_TEMP"/store-images-*.tar; do tar -xf "$f"; done
           test "$(find fastlane/metadata/android -path '*phoneScreenshots*' -name '*.jpg' | wc -l)" -ge 288
