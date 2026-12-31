@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-30**.
+Stand der neuesten Quelldaten: **2026-12-31**.
 
 ## Aktuelle Version
 
@@ -289,6 +289,24 @@ Issues:
 
 ## Änderungen seit v1\.6\.0
 
+- [\#667 Ordo 1\.7\.0](https://github.com/BEKO2210/ordo/pull/667)
+- [\#666 PDF search works in Arabic, Hebrew and Persian](https://github.com/BEKO2210/ordo/pull/666)
+- [\#664 24 more languages](https://github.com/BEKO2210/ordo/pull/664)
+- [\#665 Words no longer disappear behind the send button](https://github.com/BEKO2210/ordo/pull/665)
+- [\#662 AI commands find the folder you name](https://github.com/BEKO2210/ordo/pull/662)
+- [\#663 One menu system for all five apps](https://github.com/BEKO2210/ordo/pull/663)
+- [\#661 Files with broken characters in their name](https://github.com/BEKO2210/ordo/pull/661)
+- [\#660 Open files in a window of their own](https://github.com/BEKO2210/ordo/pull/660)
+- [\#656 Ordo Video: see where you land while seeking](https://github.com/BEKO2210/ordo/pull/656)
+- [\#659 New app icons](https://github.com/BEKO2210/ordo/pull/659)
+- [\#658 Ordo Text: the same system as Ordo PDF](https://github.com/BEKO2210/ordo/pull/658)
+- [\#657 Storage analysis: odd file names no longer crash the scan](https://github.com/BEKO2210/ordo/pull/657)
+- [\#653 Ordo PDF header and menu, shorter hints](https://github.com/BEKO2210/ordo/pull/653)
+- [\#650 Ordo PDF: an app of its own](https://github.com/BEKO2210/ordo/pull/650)
+- [\#655 Vault: closing no longer depends on timing](https://github.com/BEKO2210/ordo/pull/655)
+- [\#654 Play Store: new pictures in twelve languages](https://github.com/BEKO2210/ordo/pull/654)
+- [\#652 Vault: a rename reaches every window before the new path is shown](https://github.com/BEKO2210/ordo/pull/652)
+- [\#651 Translations: a second look at eight languages](https://github.com/BEKO2210/ordo/pull/651)
 - [\#647 Website: Ordo 1\.6\.0](https://github.com/BEKO2210/ordo/pull/647)
 - [\#649 AccentPageTest: no drawing left over from the night run](https://github.com/BEKO2210/ordo/pull/649)
 - [\#646 Ordo 1\.6\.1](https://github.com/BEKO2210/ordo/pull/646)
