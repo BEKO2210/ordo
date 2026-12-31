@@ -321,6 +321,7 @@ class TextEditorBarsLookTest : NewDesignScreens() {
 
     private fun assertStateFits(toolbar: Toolbar, look: String) {
         val state = toolbar.children.filterIsInstance<TextView>().last { it.text == toolbar.subtitle }
+        assertTrue(look, state.isShown)
         assertTrue(look, state.lineCount in 1..2)
         assertEquals(look, state.text.length, state.layout.getLineEnd(state.lineCount - 1))
         assertWhole(state, look)
@@ -331,6 +332,14 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         val dp = toolbar.resources.displayMetrics.density
         assertEquals(look, toolbar.context.getString(R.string.save), save.text.toString())
         assertTrue(look, save.isShown && save.height >= 47.5 * dp && save.width >= 47.5 * dp)
+        // centreBarLabel can change padding after layout. TextView rebuilds its text layout
+        // on draw, which saveScreenshot skips when ORDO_SHOTS is unset.
+        val bitmap = Bitmap.createBitmap(save.width, save.height, Bitmap.Config.ARGB_8888)
+        try {
+            save.draw(Canvas(bitmap))
+        } finally {
+            bitmap.recycle()
+        }
         assertWhole(save, look)
         val title = toolbar.children.filterIsInstance<TextView>().first { it.text.toString() == toolbar.title.toString() }
         assertTrue("$look: room for the name", title.isShown && title.width >= 48 * dp)
