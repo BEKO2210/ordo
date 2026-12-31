@@ -1357,7 +1357,6 @@
     <string name="pdf_viewer_replaced">PDF-tiedosto muuttui. Ladataan uudelleen.</string>
     <string name="pdf_viewer_limit">Vain ensimmäiset %1$,d sivua ovat käytettävissä.</string>
     <string name="pdf_viewer_no_access">Ordolla ei enää ole tiedoston lukuoikeutta. Avaa tiedosto uudelleen alkuperäisestä sovelluksesta.</string>
-    <string name="home_customize_recent">Viimeisimmät tiedostot</string>
     <string name="home_recent_view_grid">Ruudukko</string>
     <string name="home_recent_view_row">Vaakarivi</string>
     <string name="home_recent_view_hidden">Piilota</string>
@@ -1376,7 +1375,6 @@
     <string name="home_tile_analysis">Tallennustilan analyysi</string>
     <string name="home_tile_analysis_short">Analyysi</string>
     <string name="home_search_hint">Hae tiedostoja</string>
-    <string name="home_show_quick_access">Näytä pikakäyttö</string>
     <string name="drag_handle_description">Muuta järjestystä vetämällä</string>
     <string name="audio_player_title">Musiikkisoitin</string>
     <string name="audio_player_unknown_title">Tuntematon kappale</string>

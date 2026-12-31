@@ -1351,7 +1351,6 @@
     <string name="pdf_viewer_replaced">PDF dosyası değişti. Yeniden yükleniyor.</string>
     <string name="pdf_viewer_limit">Yalnızca ilk %1$,d sayfa görüntülenebilir.</string>
     <string name="pdf_viewer_no_access">Ordo artık bu dosyayı okuyamıyor olabilir. Dosyayı geldiği uygulamadan tekrar açın.</string>
-    <string name="home_customize_recent">Son dosyalar</string>
     <string name="home_recent_view_grid">Izgara</string>
     <string name="home_recent_view_row">Yatay</string>
     <string name="home_recent_view_hidden">Gizle</string>
@@ -1370,7 +1369,6 @@
     <string name="home_tile_analysis">Depolama analizi</string>
     <string name="home_tile_analysis_short">Analiz</string>
     <string name="home_search_hint">Dosyalarda ara</string>
-    <string name="home_show_quick_access">Hızlı erişimi göster</string>
     <string name="drag_handle_description">Sıralamak için sürükleyin</string>
     <string name="audio_player_title">Müzik çalar</string>
     <string name="audio_player_unknown_title">Bilinmeyen parça</string>

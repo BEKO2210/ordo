@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">تغيّر ملف PDF. تجري إعادة تحميله الآن.</string>
     <string name="pdf_viewer_limit">تتوفر أول %1$,d صفحة فقط.</string>
     <string name="pdf_viewer_no_access">لم يعد لدى Ordo إذن بقراءة هذا الملف. افتحه مجددًا من التطبيق الذي أرسله.</string>
-    <string name="home_customize_recent">الملفات الأخيرة</string>
     <string name="home_recent_view_grid">شبكة</string>
     <string name="home_recent_view_row">أفقي</string>
     <string name="home_recent_view_hidden">أخفِ</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">تحليل التخزين</string>
     <string name="home_tile_analysis_short">التحليل</string>
     <string name="home_search_hint">ابحث في الملفات</string>
-    <string name="home_show_quick_access">أظهر الوصول السريع</string>
     <string name="drag_handle_description">اسحب لإعادة الترتيب</string>
     <string name="audio_player_title">مشغّل الموسيقى</string>
     <string name="audio_player_unknown_title">عنوان غير معروف</string>

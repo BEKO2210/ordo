@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">O PDF cambiou. Volvendo cargalo.</string>
     <string name="pdf_viewer_limit">Só están dispoñibles as primeiras %1$,d páxinas.</string>
     <string name="pdf_viewer_no_access">Ordo xa non ten permiso para ler este ficheiro. Ábreo de novo desde a aplicación de orixe.</string>
-    <string name="home_customize_recent">Ficheiros recentes</string>
     <string name="home_recent_view_grid">Cuadrícula</string>
     <string name="home_recent_view_row">Horizontal</string>
     <string name="home_recent_view_hidden">Ocultar</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Análise do almacenamento</string>
     <string name="home_tile_analysis_short">Análise</string>
     <string name="home_search_hint">Buscar ficheiros</string>
-    <string name="home_show_quick_access">Mostrar o acceso rápido</string>
     <string name="drag_handle_description">Arrastra para cambiar a orde</string>
     <string name="audio_player_title">Reprodutor de música</string>
     <string name="audio_player_unknown_title">Título descoñecido</string>

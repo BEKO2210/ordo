@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">PDF-filen er endret. Laster den inn på nytt.</string>
     <string name="pdf_viewer_limit">Bare de første %1$,d sidene er tilgjengelige.</string>
     <string name="pdf_viewer_no_access">Ordo har ikke lenger lesetilgang til denne filen. Åpne den på nytt fra appen den kom fra.</string>
-    <string name="home_customize_recent">Nylig brukte filer</string>
     <string name="home_recent_view_grid">Rutenett</string>
     <string name="home_recent_view_row">Vannrett</string>
     <string name="home_recent_view_hidden">Skjul</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Lagringsanalyse</string>
     <string name="home_tile_analysis_short">Analyse</string>
     <string name="home_search_hint">Søk etter filer</string>
-    <string name="home_show_quick_access">Vis hurtigtilgang</string>
     <string name="drag_handle_description">Dra for å endre rekkefølgen</string>
     <string name="audio_player_title">Musikkspiller</string>
     <string name="audio_player_unknown_title">Ukjent tittel</string>

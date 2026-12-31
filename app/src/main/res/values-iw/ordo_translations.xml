@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">קובץ ה־PDF השתנה. מתבצעת טעינה מחדש.</string>
     <string name="pdf_viewer_limit">רק %1$,d העמודים הראשונים זמינים.</string>
     <string name="pdf_viewer_no_access">ל־Ordo אין עוד הרשאה לקרוא את הקובץ. יש לפתוח אותו מחדש מהאפליקציה שממנה הגיע.</string>
-    <string name="home_customize_recent">קבצים אחרונים</string>
     <string name="home_recent_view_grid">רשת</string>
     <string name="home_recent_view_row">אופקי</string>
     <string name="home_recent_view_hidden">הסתרה</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">ניתוח אחסון</string>
     <string name="home_tile_analysis_short">ניתוח</string>
     <string name="home_search_hint">חיפוש קבצים</string>
-    <string name="home_show_quick_access">הצגת גישה מהירה</string>
     <string name="drag_handle_description">גרירה לשינוי הסדר</string>
     <string name="audio_player_title">נגן מוזיקה</string>
     <string name="audio_player_unknown_title">שם לא ידוע</string>

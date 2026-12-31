@@ -1335,7 +1335,6 @@
     <string name="pdf_viewer_replaced">PDF pasikeitė. Įkeliamas iš naujo.</string>
     <string name="pdf_viewer_limit">Prieinami tik pirmieji %1$,d psl.</string>
     <string name="pdf_viewer_no_access">„Ordo“ nebeturi leidimo skaityti šio failo. Atidarykite jį dar kartą iš programos, iš kurios jis gautas.</string>
-    <string name="home_customize_recent">Neseniai naudoti failai</string>
     <string name="home_recent_view_grid">Tinklelis</string>
     <string name="home_recent_view_row">Horizontaliai</string>
     <string name="home_recent_view_hidden">Slėpti</string>
@@ -1354,7 +1353,6 @@
     <string name="home_tile_analysis">Saugyklos analizė</string>
     <string name="home_tile_analysis_short">Analizė</string>
     <string name="home_search_hint">Ieškoti failų</string>
-    <string name="home_show_quick_access">Rodyti sparčiąją prieigą</string>
     <string name="drag_handle_description">Vilkite norėdami pakeisti tvarką</string>
     <string name="audio_player_title">Muzikos grotuvas</string>
     <string name="audio_player_unknown_title">Nežinomas pavadinimas</string>

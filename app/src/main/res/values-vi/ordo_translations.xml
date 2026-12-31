@@ -1338,7 +1338,6 @@
     <string name="pdf_viewer_replaced">PDF đã thay đổi. Đang tải lại.</string>
     <string name="pdf_viewer_limit">Chỉ có thể xem %1$,d trang đầu tiên.</string>
     <string name="pdf_viewer_no_access">Ordo không còn quyền đọc tệp này. Hãy mở lại tệp từ ứng dụng nguồn.</string>
-    <string name="home_customize_recent">Tệp gần đây</string>
     <string name="home_recent_view_grid">Lưới</string>
     <string name="home_recent_view_row">Hàng ngang</string>
     <string name="home_recent_view_hidden">Ẩn</string>
@@ -1357,7 +1356,6 @@
     <string name="home_tile_analysis">Phân tích kho lưu trữ</string>
     <string name="home_tile_analysis_short">Phân tích</string>
     <string name="home_search_hint">Tìm tệp</string>
-    <string name="home_show_quick_access">Hiện mục truy cập nhanh</string>
     <string name="drag_handle_description">Kéo để đổi thứ tự</string>
     <string name="audio_player_title">Trình phát nhạc</string>
     <string name="audio_player_unknown_title">Không rõ tên bài hát</string>

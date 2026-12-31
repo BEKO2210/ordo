@@ -1344,7 +1344,6 @@
     <string name="pdf_viewer_replaced">PDF تغییر کرده است. در حال بارگیری مجدد.</string>
     <string name="pdf_viewer_limit">فقط %1$,d صفحهٔ نخست در دسترس است.</string>
     <string name="pdf_viewer_no_access">Ordo دیگر اجازهٔ خواندن این پرونده را ندارد. آن را دوباره از برنامهٔ مبدأ باز کنید.</string>
-    <string name="home_customize_recent">پرونده‌های اخیر</string>
     <string name="home_recent_view_grid">شبکه‌ای</string>
     <string name="home_recent_view_row">افقی</string>
     <string name="home_recent_view_hidden">پنهان کردن</string>
@@ -1363,7 +1362,6 @@
     <string name="home_tile_analysis">تحلیل ذخیره‌ساز</string>
     <string name="home_tile_analysis_short">تحلیل</string>
     <string name="home_search_hint">جست‌وجوی پرونده‌ها</string>
-    <string name="home_show_quick_access">نمایش دسترسی سریع</string>
     <string name="drag_handle_description">برای تغییر ترتیب بکشید</string>
     <string name="audio_player_title">پخش‌کنندهٔ موسیقی</string>
     <string name="audio_player_unknown_title">عنوان نامشخص</string>

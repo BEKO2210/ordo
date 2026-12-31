@@ -1513,7 +1513,6 @@
     <string name="pdf_viewer_replaced">PDFa aldatu da. Berriro kargatzen ari da.</string>
     <string name="pdf_viewer_limit">Lehen %1$,d orrialdeak soilik daude erabilgarri.</string>
     <string name="pdf_viewer_no_access">Ordok jada ez du fitxategi hau irakurtzeko baimenik. Ireki berriro jatorrizko aplikaziotik.</string>
-    <string name="home_customize_recent">Azken fitxategiak</string>
     <string name="home_recent_view_grid">Sareta</string>
     <string name="home_recent_view_row">Horizontala</string>
     <string name="home_recent_view_hidden">Ezkutatu</string>
@@ -1532,7 +1531,6 @@
     <string name="home_tile_analysis">Biltegiratzearen analisia</string>
     <string name="home_tile_analysis_short">Analisia</string>
     <string name="home_search_hint">Bilatu fitxategiak</string>
-    <string name="home_show_quick_access">Erakutsi sarbide bizkorra</string>
     <string name="drag_handle_description">Arrastatu ordena aldatzeko</string>
     <string name="audio_player_title">Musika-erreproduzigailua</string>
     <string name="audio_player_unknown_title">Izenburu ezezaguna</string>

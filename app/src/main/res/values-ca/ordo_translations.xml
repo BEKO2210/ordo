@@ -1300,7 +1300,6 @@
     <string name="pdf_viewer_replaced">El PDF ha canviat. S’està tornant a carregar.</string>
     <string name="pdf_viewer_limit">Només estan disponibles les primeres %1$,d pàgines.</string>
     <string name="pdf_viewer_no_access">Ordo ja no té permís per llegir aquest fitxer. Torna’l a obrir des de l’aplicació d’origen.</string>
-    <string name="home_customize_recent">Fitxers recents</string>
     <string name="home_recent_view_grid">Quadrícula</string>
     <string name="home_recent_view_row">Horitzontal</string>
     <string name="home_recent_view_hidden">Amaga</string>
@@ -1319,7 +1318,6 @@
     <string name="home_tile_analysis">Anàlisi de l’emmagatzematge</string>
     <string name="home_tile_analysis_short">Anàlisi</string>
     <string name="home_search_hint">Cerca fitxers</string>
-    <string name="home_show_quick_access">Mostra l’accés ràpid</string>
     <string name="drag_handle_description">Arrossega per reordenar</string>
     <string name="audio_player_title">Reproductor de música</string>
     <string name="audio_player_unknown_title">Títol desconegut</string>

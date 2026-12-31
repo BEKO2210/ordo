@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">De pdf is gewijzigd en wordt opnieuw geladen.</string>
     <string name="pdf_viewer_limit">Alleen de eerste %1$,d pagina’s zijn beschikbaar.</string>
     <string name="pdf_viewer_no_access">Ordo heeft geen leestoegang meer tot dit bestand. Open het opnieuw vanuit de oorspronkelijke app.</string>
-    <string name="home_customize_recent">Recente bestanden</string>
     <string name="home_recent_view_grid">Raster</string>
     <string name="home_recent_view_row">Horizontaal</string>
     <string name="home_recent_view_hidden">Verbergen</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Opslaganalyse</string>
     <string name="home_tile_analysis_short">Analyse</string>
     <string name="home_search_hint">Bestanden zoeken</string>
-    <string name="home_show_quick_access">Snelle toegang tonen</string>
     <string name="drag_handle_description">Sleep om de volgorde te wijzigen</string>
     <string name="audio_player_title">Muziekspeler</string>
     <string name="audio_player_unknown_title">Onbekende titel</string>

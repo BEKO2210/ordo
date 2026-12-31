@@ -68,7 +68,11 @@ class VideoSettingsResourcesTest {
         val finished = File("../utils/translations/complete.txt").readText().split(Regex("\\s+")).count { it.isNotEmpty() }
         assertEquals(finished + 4, named.size)
         for ((file, entries) in named) {
-            assertEquals(file, VideoPrefs.SPEEDS, entries.map { it.substringBefore('×').replace(',', '.').toFloat() })
+            assertEquals(file, VideoPrefs.SPEEDS, entries.map { entry ->
+                // Persian writes its own digits and decimal sign.
+                entry.substringBefore('×').trim().map { if (it.isDigit()) Character.digit(it, 10).toString() else if (it == ',' || it == '٫') "." else it.toString() }
+                    .joinToString("").toFloat()
+            })
         }
     }
 
