@@ -29,6 +29,8 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The lyrics layer of the music player: synced lines with the playing one emphasised, a long press (or TalkBack's
@@ -87,6 +89,20 @@ class PlayerLyricsViewTest {
             if (child is ViewGroup) findText(child, text)?.let { return it }
         }
         return null
+    }
+
+    @Test
+    @Config(qualifiers = "ar")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun lyricsFollowTheFirstStrongCharacterOfEachLine() {
+        val lrc = "[00:01.00]- איזה יום יפה!\n[00:05.00]123 Hello!\n[00:09.00]123 مرحبا!"
+        view.show(Lyrics(parseLrc(lrc, trimEnabled = true, multiLineEnabled = false)!!,
+            LyricsSource.SIDECAR_LRC), Color.WHITE, Color.LTGRAY, Color.BLACK)
+        layOut()
+        assertEquals(listOf(true, false, true), (0..2).map {
+            val layout = line(it)!!.layout
+            layout.isRtlCharAt(layout.text.indexOf('!'))
+        })
     }
 
     @Test

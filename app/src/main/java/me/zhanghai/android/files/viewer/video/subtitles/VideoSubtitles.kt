@@ -14,6 +14,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.SpannableStringBuilder
 import android.text.Spanned
+import android.text.TextDirectionHeuristics
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.text.style.UnderlineSpan
@@ -578,7 +579,7 @@ class VideoSubtitles(
             )
             if (!force && cues == shownCues) return
             shownCues = cues
-            playerView.subtitleView?.setCues(intoPicture(cues, shownRatio))
+            playerView.subtitleView?.setTextCues(intoPicture(cues, shownRatio))
             return
         }
         val timeline = timeline ?: return
@@ -589,7 +590,7 @@ class VideoSubtitles(
         )
         if (!force && cues == shownCues) return
         shownCues = cues
-        playerView.subtitleView?.setCues(intoPicture(cues, shownRatio))
+        playerView.subtitleView?.setTextCues(intoPicture(cues, shownRatio))
     }
 
     // The speed before "slow down for fast text"; 0 while it is not slowed.
@@ -828,4 +829,27 @@ class VideoSubtitles(
             return output.toByteArray()
         }
     }
+}
+
+/**
+ * Media3 1.11.1 wraps each line as LTR in BidiUtils.wrapText. Isolate RTL lines inside that wrapper
+ * only when drawing, so the extra characters never count towards reading time.
+ */
+@OptIn(UnstableApi::class)
+internal fun SubtitleView.setTextCues(cues: List<Cue>) {
+    setCues(cues.map { cue ->
+        val text = cue.text ?: return@map cue
+        var result: SpannableStringBuilder? = null
+        // Work backwards to keep the original offsets and spans, including styles spanning several lines.
+        var end = text.length
+        for (start in text.length downTo 0) {
+            if (start > 0 && text[start - 1] != '\n' && text[start - 1] != '\r') continue
+            if (TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(text, start, end - start)) {
+                if (result == null) result = SpannableStringBuilder(text)
+                result.insert(end, "\u2069").insert(start, "\u2067") // PDI, then RLI
+            }
+            end = start - 1
+        }
+        if (result == null) cue else cue.buildUpon().setText(result).build()
+    })
 }

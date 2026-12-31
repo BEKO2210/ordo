@@ -607,6 +607,9 @@ then), Styles of the file (ASS/SSA keep their own colours, fonts, sizes) and Res
   `PlayerView` (`SubtitleTimeline`); the player’s text tracks are off meanwhile. ASS: text and position only
   (`\an`, `\pos`), no effects. At most 8 MB per file.
 - **Delay** ±0.1 s / ±1 s (at most ±10 min) only shifts lookup on the timeline, without reload.
+- **Reading direction.** In subtitle files and embedded text tracks, the first strong character sets the direction
+  of each line. A leading dialogue dash or number has no effect. Exclamation marks in Arabic, Hebrew and Persian
+  sentences appear on the left even when the app is in English.
 - **Text tracks in the film** (SRT, ASS, WebVTT, TX3G, CEA in MKV/MP4) Ordo draws itself: `Player.Listener.onCues`
   puts each cue group with its time into an `EmbeddedCueQueue` (tested in `EmbeddedCueQueueTest`: delay,
   pause, speed, seek, reading aid); every 50 ms the group for playback position − delay is shown. Pause and speed
