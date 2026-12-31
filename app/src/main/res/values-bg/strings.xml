@@ -11,22 +11,22 @@
 
     <string name="close">Затваряне</string>
     <string name="copy">Копиране</string>
-    <string name="cut">Изрязване</string>
+    <string name="cut">Преместване</string>
     <string name="default_">По подразбиране</string>
     <string name="delete">Изтриване</string>
-    <string name="discard">Отказ</string>
+    <string name="discard">Отхвърляне</string>
     <string name="edit">Редактиране</string>
     <string name="empty">Празно</string>
     <string name="empty_placeholder">(Празно)</string>
     <string name="error">Грешка</string>
     <string name="hide">Скриване</string>
     <string name="install">Инсталиране</string>
-    <string name="keep_editing">Продължаване редактирането</string>
+    <string name="keep_editing">Продължаване на редактирането</string>
     <string name="loading">Зареждане…</string>
     <string name="maybe_later">По-късно</string>
-    <string name="merge">Обединаване</string>
+    <string name="merge">Обединяване</string>
     <string name="none">Няма</string>
-    <string name="open_navigation_drawer">Отваря менюто</string>
+    <string name="open_navigation_drawer">Отваряне на страничното меню</string>
     <string name="paste">Поставяне</string>
     <string name="refresh">Презареждане</string>
     <string name="reload">Презареждане</string>
@@ -34,7 +34,7 @@
     <string name="rename">Преименуване</string>
     <string name="replace">Замяна</string>
     <string name="reset">Нулиране</string>
-    <string name="retry">Повтаряне</string>
+    <string name="retry">Нов опит</string>
     <string name="save">Запазване</string>
     <string name="search">Търсене</string>
     <string name="select">Избиране</string>
@@ -57,28 +57,28 @@
         <item quantity="other">%1$,d байта</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Необходими са права за управление на всички файлове. Дайте достъп в последващите системни настройки.</string>
+    <string name="all_files_access_rationale_message">Необходими са права за управление на всички файлове. Дайте достъп на следващия екран на системните настройки.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Необходими са права за достъп до файлове. Докоснете „Разрешаване“ в следващия системен прозорец</string>
-    <string name="storage_permission_permanently_denied_message">Необходими са права за достъпа до файлове. Разрешете правото „ХРАНИЛИЩЕ“ в системните настройки.</string>
+    <string name="storage_permission_rationale_message">Необходими са права за достъп до файлове. Докоснете „Разрешаване“ в следващия системен прозорец.</string>
+    <string name="storage_permission_permanently_denied_message">Необходими са права за достъп до файлове. Дайте разрешение за „Хранилище“ в системните настройки.</string>
     <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Необходими са права за изпращане на известия относно действия с файлове. Докоснете „Разрешаване“ в следващия системен прозорец</string>
-    <string name="notification_permission_permanently_denied_message">Необходими са права за изпращане на известия относно действия с файлове. Дайте правото „Известия“ в следващия системен прозорец</string>
+    <string name="notification_permission_rationale_message">Необходимо е разрешение за показване на известия за операции с файлове. Докоснете „Разрешаване“ в следващия системен прозорец.</string>
+    <string name="notification_permission_permanently_denied_message">Необходимо е разрешение за показване на известия за операции с файлове. Дайте разрешение за „Известия“ в системните настройки.</string>
 
     <string name="notification_channel_background_activity_start_name">Действия на заден план</string>
-    <string name="notification_channel_background_activity_start_description">Изпълняване на действия докато приложението е на заден план</string>
+    <string name="notification_channel_background_activity_start_description">Изпълнение на действия, докато приложението е на заден план</string>
     <string name="notification_channel_file_job_name">Действия с файлове</string>
     <string name="notification_channel_file_job_description">Показване и управление на действия с файлове</string>
-    <string name="notification_channel_ftp_server_name">Сървър на FTP</string>
-    <string name="notification_channel_ftp_server_description">Показване и управление на сървър на FTP</string>
+    <string name="notification_channel_ftp_server_name">FTP сървър</string>
+    <string name="notification_channel_ftp_server_description">Показване и управление на FTP сървъра</string>
 
     <string name="file_action_archive_password_title">Необходима е парола</string>
-    <string name="file_action_archive_password_message_format">Файлът „%1$s“ е защитен с парола</string>
+    <string name="file_action_archive_password_message_format">Файлът „%1$s“ е защитен с парола.</string>
     <string name="file_action_archive_password_error_empty">Паролата не може да е празна</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
-        <item quantity="one">Подготвя се за компресиране %1$,d файл (%2$s)</item>
-        <item quantity="other">Подготвят се за компресиране %1$,d файла (%2$s)</item>
+        <item quantity="one">Подготовка за компресиране на %1$,d файл (%2$s)</item>
+        <item quantity="other">Подготовка за компресиране на %1$,d файла (%2$s)</item>
     </plurals>
     <string name="file_job_archive_notification_title_one_format">Компресиране на „%1$s“ в „%2$s“</string>
     <plurals name="file_job_archive_notification_title_multiple_format">
@@ -86,37 +86,37 @@
         <item quantity="other">Компресиране на %1$,d файла в „%2$s“</item>
     </plurals>
     <plurals name="file_job_copy_scan_notification_title_format">
-        <item quantity="one">Подготвя се за копиране %1$,d файл (%2$s)</item>
-        <item quantity="other">Подготвят се за копиране %1$,d файла (%2$s)</item>
+        <item quantity="one">Подготовка за копиране на %1$,d файл (%2$s)</item>
+        <item quantity="other">Подготовка за копиране на %1$,d файла (%2$s)</item>
     </plurals>
-    <string name="file_job_copy_notification_title_one_format">Копиране на %1$s в %2$s</string>
+    <string name="file_job_copy_notification_title_one_format">Копиране на „%1$s“ в „%2$s“</string>
     <plurals name="file_job_copy_notification_title_multiple_format">
         <item quantity="one">Копиране на %1$,d файл в „%2$s“</item>
         <item quantity="other">Копиране на %1$,d файла в „%2$s“</item>
     </plurals>
     <plurals name="file_job_extract_scan_notification_title_format">
-        <item quantity="one">Приготвя се за извличане %1$,d файл (%2$s)</item>
-        <item quantity="other">Подготвят се за извличане %1$,d файла (%2$s)</item>
+        <item quantity="one">Подготовка за извличане на %1$,d файл (%2$s)</item>
+        <item quantity="other">Подготовка за извличане на %1$,d файла (%2$s)</item>
     </plurals>
     <string name="file_job_extract_notification_title_one_format">Извличане на „%1$s“ в „%2$s“</string>
     <plurals name="file_job_extract_notification_title_multiple_format">
-        <item quantity="one">Извличане на %1$,d файл в “%2$s”</item>
+        <item quantity="one">Извличане на %1$,d файл в „%2$s“</item>
         <item quantity="other">Извличане на %1$,d файла в „%2$s“</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
-        <item quantity="one">Подготвя се за преместване %1$,d файл (%2$s)</item>
-        <item quantity="other">Подготвят се за преместване %1$,d файла (%2$s)</item>
+        <item quantity="one">Подготовка за преместване на %1$,d файл (%2$s)</item>
+        <item quantity="other">Подготовка за преместване на %1$,d файла (%2$s)</item>
     </plurals>
     <string name="file_job_move_notification_title_one_format">Преместване на „%1$s“ в „%2$s“</string>
     <plurals name="file_job_move_notification_title_multiple_format">
-        <item quantity="one">Преместване на %1$,d файл към „%2$s“</item>
-        <item quantity="other">Преместване на %1$,d файла към „%2$s“</item>
+        <item quantity="one">Преместване на %1$,d файл в „%2$s“</item>
+        <item quantity="other">Преместване на %1$,d файла в „%2$s“</item>
     </plurals>
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
     <plurals name="file_job_delete_scan_notification_title_format">
-        <item quantity="one">Подготвя се за изтриване %1$,d файл</item>
-        <item quantity="other">Подготвят се за изтриване %1$,d файла</item>
+        <item quantity="one">Подготовка за изтриване на %1$,d файл</item>
+        <item quantity="other">Подготовка за изтриване на %1$,d файла</item>
     </plurals>
     <string name="file_job_delete_notification_title_one_format">Изтриване на „%1$s“</string>
     <plurals name="file_job_delete_notification_title_multiple_format">
@@ -124,17 +124,17 @@
         <item quantity="other">Изтриване на %1$,d файла</item>
     </plurals>
     <plurals name="file_job_set_owner_scan_notification_title_format">
-        <item quantity="one">Подготвя се за смяна на притежателя %1$,d файл</item>
-        <item quantity="other">Подготвят се за смяна на притежателя %1$,d файла</item>
+        <item quantity="one">Подготовка за промяна на собственика на %1$,d файл</item>
+        <item quantity="other">Подготовка за промяна на собственика на %1$,d файла</item>
     </plurals>
-    <string name="file_job_set_owner_notification_title_one_format">Промяна на притежателя на „%1$s“</string>
+    <string name="file_job_set_owner_notification_title_one_format">Промяна на собственика на „%1$s“</string>
     <plurals name="file_job_set_owner_notification_title_multiple_format">
-        <item quantity="one">Промяна на притежателя на %1$,d файл</item>
-        <item quantity="other">Промяна на притежателя на %1$,d файла</item>
+        <item quantity="one">Промяна на собственика на %1$,d файл</item>
+        <item quantity="other">Промяна на собственика на %1$,d файла</item>
     </plurals>
     <plurals name="file_job_set_group_scan_notification_title_format">
-        <item quantity="one">Подготвя се за промяна на групата %1$,d файл</item>
-        <item quantity="other">Подготвят се за промяна на групата %1$,d файла</item>
+        <item quantity="one">Подготовка за промяна на групата на %1$,d файл</item>
+        <item quantity="other">Подготовка за промяна на групата на %1$,d файла</item>
     </plurals>
     <string name="file_job_set_group_notification_title_one_format">Промяна на групата на „%1$s“</string>
     <plurals name="file_job_set_group_notification_title_multiple_format">
@@ -142,8 +142,8 @@
         <item quantity="other">Промяна на групата на %1$,d файла</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
-        <item quantity="one">Подготвят се за промяна на правата %1$,d файл</item>
-        <item quantity="other">Подготвят се за промяна на правата %1$,d файла</item>
+        <item quantity="one">Подготовка за промяна на правата на %1$,d файл</item>
+        <item quantity="other">Подготовка за промяна на правата на %1$,d файла</item>
     </plurals>
     <string name="file_job_set_mode_notification_title_one_format">Промяна на правата на „%1$s“</string>
     <plurals name="file_job_set_mode_notification_title_multiple_format">
@@ -151,22 +151,22 @@
         <item quantity="other">Промяна на правата на %1$,d файла</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
-        <item quantity="one">Подготвя се за смяна на контекста на SELinux %1$,d файл</item>
-        <item quantity="other">Подготвят се за смяна на контекста на SELinux %1$,d файла</item>
+        <item quantity="one">Подготовка за промяна на контекста на SELinux за %1$,d файл</item>
+        <item quantity="other">Подготовка за промяна на контекста на SELinux за %1$,d файла</item>
     </plurals>
-    <string name="file_job_set_selinux_context_notification_title_one_format">Промяна на контекста на SELinux на „%1$s“</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">Промяна на контекста на SELinux за „%1$s“</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
-        <item quantity="one">Промяна на SELinux контекста на %1$,d файл</item>
-        <item quantity="other">Промяна на контекста на SELinux на %1$,d файла</item>
+        <item quantity="one">Промяна на контекста на SELinux за %1$,d файл</item>
+        <item quantity="other">Промяна на контекста на SELinux за %1$,d файла</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
-        <item quantity="one">Подготвя се за възстановяване на контекста на SELinux %1$,d файл</item>
-        <item quantity="other">Подготвят се за възстановяване на контекста на SELinux %1$,d файла</item>
+        <item quantity="one">Подготовка за възстановяване на контекста на SELinux за %1$,d файл</item>
+        <item quantity="other">Подготовка за възстановяване на контекста на SELinux за %1$,d файла</item>
     </plurals>
-    <string name="file_job_restore_selinux_context_notification_title_one_format">Възстановяване на контекста на SELinux „%1$s“</string>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">Възстановяване на контекста на SELinux за „%1$s“</string>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
-        <item quantity="one">Възстановяване на SELinux контекста за %1$,d файл</item>
-        <item quantity="other">Възстановяване на контекста на SELinux %1$,d файла</item>
+        <item quantity="one">Възстановяване на контекста на SELinux за %1$,d файл</item>
+        <item quantity="other">Възстановяване на контекста на SELinux за %1$,d файла</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Записване на „%1$s“</string>
@@ -180,78 +180,78 @@
     <string name="file_job_cannot_extract_over_itself_title">Файлът не може да бъде извлечен върху себе си</string>
     <string name="file_job_cannot_move_over_itself_title">Файлът не може да бъде преместен върху себе си</string>
     <string name="file_job_cannot_copy_move_over_itself_message">Изходният файл би бил презаписан от целевия.</string>
-    <string name="file_job_replace_title_format">Заменяне на файла „%1$s“?</string>
-    <string name="file_job_replace_message_format">Друг файл със същото име вече съществува в “%1$s”.\nПри презаписване ще бъде заменено и съдържанието му.</string>
+    <string name="file_job_replace_title_format">Да се замени ли файлът „%1$s“?</string>
+    <string name="file_job_replace_message_format">В „%1$s“ вече има файл със същото име.\nПри замяна съдържанието му ще бъде презаписано.</string>
     <string name="file_job_replace_target_name">Оригинален файл</string>
     <string name="file_job_replace_source_name">Замяна с</string>
-    <string name="file_job_merge_title_format">Обединяване на папката “%1$s”?</string>
-    <string name="file_job_merge_copy_message_format">Обединяването ще поиска потвърждение, преди да замени всички файлове в папката, които са в конфликт с копираните файлове.</string>
-    <string name="file_job_merge_extract_message_format">Обединяването ще поиска потвърждение, преди да замени всички файлове в папката, които са в конфликт с извличаните файлове.</string>
-    <string name="file_job_merge_move_message_format">Обединяването ще поиска потвърждение, преди да замени всички файлове в папката, които са в конфликт с преместваните файлове.</string>
+    <string name="file_job_merge_title_format">Да се обедини ли папката „%1$s“?</string>
+    <string name="file_job_merge_copy_message_format">При обединяването ще се иска потвърждение преди замяната на файлове със същите имена като копираните.</string>
+    <string name="file_job_merge_extract_message_format">При обединяването ще се иска потвърждение преди замяната на файлове със същите имена като извличаните.</string>
+    <string name="file_job_merge_move_message_format">При обединяването ще се иска потвърждение преди замяната на файлове със същите имена като преместваните.</string>
     <string name="file_job_merge_target_name">Оригинална папка</string>
     <string name="file_job_merge_source_name">Обединяване с</string>
-    <string name="file_job_conflict_show_name">Избиране на ново име</string>
+    <string name="file_job_conflict_show_name">Изберете ново име за целевия файл или папка</string>
     <string name="file_job_conflict_name_hint">Ново име</string>
-    <string name="file_job_archive_error_title_format">Грешка при компресирането на “%1$s”</string>
-    <string name="file_job_archive_error_message_format">Възникна грешка докато файлът се компресираше в “%1$s”.\n%2$s</string>
-    <string name="file_job_copy_error_title_format">Грешка при копирането на “%1$s”</string>
-    <string name="file_job_copy_error_message_format">Възникна грешка докато файлът се копираше в “%1$s”.\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Грешка при извличането на “%1$s”</string>
-    <string name="file_job_extract_error_message_format">Възникна грешка при извличането на файлът в “%1$s”.\n%2$s</string>
-    <string name="file_job_move_error_title_format">Грешка при преместването на “%1$s”</string>
-    <string name="file_job_move_error_message_format">Възникна грешка при преместването на файла в “%1$s”.\n%2$s</string>
+    <string name="file_job_archive_error_title_format">Грешка при компресирането на „%1$s“</string>
+    <string name="file_job_archive_error_message_format">Грешка при компресиране на файла в „%1$s“.\n%2$s</string>
+    <string name="file_job_copy_error_title_format">Грешка при копирането на „%1$s“</string>
+    <string name="file_job_copy_error_message_format">Грешка при копиране на файла в „%1$s“.\n%2$s</string>
+    <string name="file_job_extract_error_title_format">Грешка при извличането на „%1$s“</string>
+    <string name="file_job_extract_error_message_format">Грешка при извличане на файла в „%1$s“.\n%2$s</string>
+    <string name="file_job_move_error_title_format">Грешка при преместването на „%1$s“</string>
+    <string name="file_job_move_error_message_format">Възникна грешка при преместването на файла в „%1$s“.\n%2$s</string>
     <string name="file_job_delete_error_title">Грешка при изтриване</string>
-    <string name="file_job_delete_error_message_format">Възникна грешка при изтриването на “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Възникна грешка при преименуването на “%1$s”</string>
-    <string name="file_job_rename_error_message_format">Възникна грешка при преименуването на файла на “%1$s”\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Грешка при смяната на притежателя на “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Възникна грешка при смяната на притежателя на “%1$s”.\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Грешка при промяна на групата на “%1$s”</string>
-    <string name="file_job_set_group_error_message_format">Възникна грешка при промяната на групата на “%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Грешка при промяната на правата на “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Възникна грешка при промяна на правата на “%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Грешка при промяна на SELinux контекста на “%1$s”</string>
-    <string name="file_job_set_selinux_context_error_message_format">Възникна грешка при промяната на SELinux контекста на “%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Грешка при възстановяване на SELinux контекста</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Възникна грешка при възстановяване на SELinux контекста на “%1$s”.\n%2$s</string>
-    <string name="file_job_write_error_title">Грешка при писане</string>
-    <string name="file_job_write_error_message_format">Възникна грешка при писането на “%1$s”.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Възникна грешка при получаването на информация за “%1$s”.</string>
-    <string name="file_job_remount_format">Закачане “%1$s” за писане и четене</string>
-    <string name="file_job_remount_loading_format">Закачане “%1$s” за писане и четене…</string>
-    <string name="file_job_remount_success_format">“%1$s” беше закачено за писане и четене</string>
-    <string name="file_job_action_all">Прилагане за всички файлове</string>
+    <string name="file_job_delete_error_message_format">Възникна грешка при изтриването на „%1$s“.\n%2$s</string>
+    <string name="file_job_rename_error_title_format">Грешка при преименуване на „%1$s“</string>
+    <string name="file_job_rename_error_message_format">Възникна грешка при преименуването на файла на „%1$s“.\n%2$s</string>
+    <string name="file_job_set_owner_error_title_format">Грешка при смяната на собственика на „%1$s“</string>
+    <string name="file_job_set_owner_error_message_format">Грешка при задаване на „%1$s“ като собственик.\n%2$s</string>
+    <string name="file_job_set_group_error_title_format">Грешка при промяна на групата на „%1$s“</string>
+    <string name="file_job_set_group_error_message_format">Грешка при задаване на „%1$s“ като група.\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">Грешка при промяната на правата на „%1$s“</string>
+    <string name="file_job_set_mode_error_message_format">Грешка при задаване на права „%1$s“.\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">Грешка при промяна на контекста на SELinux за „%1$s“</string>
+    <string name="file_job_set_selinux_context_error_message_format">Грешка при задаване на контекст на SELinux „%1$s“.\n%2$s</string>
+    <string name="file_job_restore_selinux_context_error_title">Грешка при възстановяване на контекста на SELinux</string>
+    <string name="file_job_restore_selinux_context_error_message_format">Възникна грешка при възстановяване на контекста на SELinux за „%1$s“.\n%2$s</string>
+    <string name="file_job_write_error_title">Грешка при записване</string>
+    <string name="file_job_write_error_message_format">Грешка при записване на „%1$s“.\n%2$s</string>
+    <string name="file_job_get_information_error_message_format">Възникна грешка при получаването на информация за „%1$s“.</string>
+    <string name="file_job_remount_format">Повторно монтиране на „%1$s“ за четене и запис</string>
+    <string name="file_job_remount_loading_format">Повторно монтиране на „%1$s“ за четене и запис…</string>
+    <string name="file_job_remount_success_format">„%1$s“ е монтирано повторно за четене и запис</string>
+    <string name="file_job_action_all">Прилагане на действието към всички файлове</string>
 
-    <string name="file_open_apk_message">Този файл е пакет на Андроид. Искате да го инсталирате или да видите съдържанието му?</string>
+    <string name="file_open_apk_message">Този файл е пакет за Android. Искате ли да го инсталирате или да видите съдържанието му?</string>
     <string name="file_open_as_title">Отваряне като…</string>
-    <string name="file_open_as_title_format">Отваряне на “%1$s” като</string>
+    <string name="file_open_as_title_format">Отваряне на „%1$s“ като</string>
     <string name="file_open_as_type_text">Текст</string>
     <string name="file_open_as_type_image">Изображение</string>
     <string name="file_open_as_type_audio">Аудио</string>
     <string name="file_open_as_type_video">Видео</string>
     <string name="file_open_as_type_directory">Папка</string>
     <string name="file_open_as_type_any">Друго</string>
-    <string name="file_install_apk_from_background_title_format">Приложението „%1$s” е готово да бъде инсталирано</string>
-    <string name="file_install_apk_from_background_text">Натиснете за инсталиране</string>
+    <string name="file_install_apk_from_background_title_format">Приложението „%1$s“ е готово да бъде инсталирано</string>
+    <string name="file_install_apk_from_background_text">Докоснете за инсталиране</string>
     <string name="file_open_from_background_title_format">Файлът „%1$s“ е готов да бъде отворен</string>
-    <string name="file_open_from_background_text">Натиснете за отворяне</string>
-    <string name="file_name_error_empty">Файлът не може да е празен</string>
+    <string name="file_open_from_background_text">Докоснете за отваряне</string>
+    <string name="file_name_error_empty">Името на файла не може да е празно</string>
     <string name="file_name_error_invalid">Невалидно име на файл</string>
     <string name="file_name_error_already_exists">Файл с това име вече съществува</string>
-    <string name="file_replace_message_format">Заменяне на „%1$s“?</string>
-    <string name="file_delete_message_file_format">Изтриване на “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Изтриване на папката „%1$s“ и нейното съдържание?</string>
+    <string name="file_replace_message_format">Да се замени ли „%1$s“?</string>
+    <string name="file_delete_message_file_format">Да се изтрие ли „%1$s“?</string>
+    <string name="file_delete_message_directory_format">Да се изтрие ли папката „%1$s“ с цялото ѝ съдържание? Скритите файлове в нея също ще бъдат изтрити.</string>
     <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Премахване на %1$,d файл?</item>
-        <item quantity="other">Премахване на %1$,d файла?</item>
+        <item quantity="one">Изтриване на %1$,d файл?</item>
+        <item quantity="other">Изтриване на %1$,d файла?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Премахване на %1$,d папка и съдържанието ѝ?</item>
-        <item quantity="other">Премахване на %1$,d папки и съдържанието им?</item>
+        <item quantity="one">Изтриване на %1$,d папка и съдържанието ѝ? Скритите файлове в тази папка също ще бъдат изтрити.</item>
+        <item quantity="other">Изтриване на %1$,d папки и съдържанието им? Скритите файлове в тези папки също ще бъдат изтрити.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Премахване на %1$,d елемент?</item>
-        <item quantity="other">Премахване на %1$,d елемента?</item>
+        <item quantity="one">Изтриване на %1$,d елемент? Скритите файлове в тези папки също ще бъдат изтрити.</item>
+        <item quantity="other">Изтриване на %1$,d елемента? Скритите файлове в тези папки също ще бъдат изтрити.</item>
     </plurals>
     <string name="file_create_archive_title">Създаване на архив</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -278,12 +278,12 @@
     </plurals>
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="one">%1$,d файл</item>
-        <item quantity="other">%1$,d файлове</item>
+        <item quantity="other">%1$,d файла</item>
     </plurals>
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Пътят не може да е празен</string>
-    <string name="file_list_path_error_invalid">Неприемлив път</string>
-    <string name="file_list_action_view_sort">Преглед и сортиране</string>
+    <string name="file_list_path_error_invalid">Невалиден път</string>
+    <string name="file_list_action_view_sort">Изглед и сортиране</string>
     <string name="file_list_action_view_list">Списък</string>
     <string name="file_list_action_view_grid">Решетка</string>
     <string name="file_list_action_sort_by_name">Име</string>
@@ -295,18 +295,18 @@
     <string name="file_list_action_view_sort_path_specific">Само за тази папка</string>
     <string name="file_list_action_new_task">Нов прозорец</string>
     <string name="file_list_action_navigate_up">Нагоре</string>
-    <string name="file_list_action_navigate_to">Отваряне на</string>
+    <string name="file_list_action_navigate_to">Отиване до</string>
     <string name="file_list_action_show_hidden_files">Показване на скрити файлове</string>
     <string name="file_list_action_copy_path">Копиране на път</string>
     <string name="file_list_action_open_in_terminal">Отваряне в терминал</string>
     <string name="file_list_action_add_bookmark">Добавяне на отметка</string>
     <string name="file_list_action_create_shortcut">Създаване на пряк път</string>
-    <string name="file_list_breadcrumb_action_open_in_new_task">Отваряне в нов прозорез</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_breadcrumb_action_open_in_new_task">Отваряне в нов прозорец</string>
+    <string name="file_list_select_title_format">Избрани: %1$,d</string>
     <string name="file_list_create_file_name_hint">Име на файл</string>
-    <string name="file_list_open_current_directory_format">Избиране на „%1$s”</string>
-    <string name="file_list_paste_move_title_format">Преместване на %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Копиране на %1$,d</string>
+    <string name="file_list_open_current_directory_format">Избиране на „%1$s“</string>
+    <string name="file_list_paste_move_title_format">Избрани: %1$,d</string>
+    <string name="file_list_paste_copy_title_format">Избрани: %1$,d</string>
     <string name="file_list_paste_extract_title_format">Извличане на %1$,d</string>
     <string name="file_list_paste_action_extract_here">Извличане тук</string>
     <string name="file_list_empty">Няма файлове</string>
@@ -319,12 +319,12 @@
     <string name="file_item_action_archive">Компресиране</string>
     <string name="file_item_action_properties">Свойства</string>
 
-    <string name="file_properties_title_format">Свойства на “%1$s”</string>
+    <string name="file_properties_title_format">Свойства на „%1$s“</string>
     <string name="file_properties_basic">Основни</string>
     <string name="file_properties_basic_name">Име</string>
     <string name="file_properties_basic_type">Вид</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Препратка към %1$s(%2$s)</string>
+    <string name="file_properties_basic_type_symbolic_link_format">Препратка към %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Цел на препратката</string>
     <string name="file_properties_basic_size">Размер</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
@@ -334,7 +334,7 @@
         <item quantity="other">%1$,d елемента, общо %2$s</item>
     </plurals>
     <string name="file_properties_basic_last_modification_time">Последна промяна</string>
-    <string name="file_properties_basic_parent_directory">Предишна папка</string>
+    <string name="file_properties_basic_parent_directory">Родителска папка</string>
     <string name="file_properties_basic_archive_file">Архивен файл</string>
     <string name="file_properties_basic_archive_entry">Запис в архива</string>
     <string name="file_properties_basic_free_space">Свободно пространство</string>
@@ -342,42 +342,42 @@
     <string name="file_properties_permission_owner">Собственик</string>
     <string name="file_properties_permission_group">Група</string>
     <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
-    <string name="file_properties_permission_set_owner_title">Промяна на собственик</string>
-    <string name="file_properties_permission_set_group_title">Промяна на група</string>
+    <string name="file_properties_permission_set_owner_title">Промяна на собственика</string>
+    <string name="file_properties_permission_set_group_title">Промяна на групата</string>
     <string name="file_properties_permission_set_principal_filter_hint">Въведете име или ID</string>
     <string name="file_properties_permission_set_principal_system">Система</string>
     <string name="file_properties_permission_mode">Права</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
-    <string name="file_properties_permission_set_mode_title">Промяна на права</string>
+    <string name="file_properties_permission_set_mode_title">Промяна на правата</string>
     <string name="file_properties_permission_set_mode_others">Други</string>
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
         <item>Четене</item>
-        <item>Писане</item>
-        <item>Изпълняване</item>
+        <item>Запис</item>
+        <item>Изпълнение</item>
     </string-array>
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
         <item>Четене</item>
-        <item>Писане</item>
+        <item>Запис</item>
         <item>Търсене</item>
     </string-array>
     <string name="file_properties_permission_set_mode_special">Специални</string>
     <string-array name="file_properties_permission_set_mode_special_mode_bits">
         <item>Задаване на UID</item>
         <item>Задаване на GID</item>
-        <item>Лепкав бит</item>
+        <item>Sticky bit</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">Да не се добавя „Изпълняване“ рекурсивно</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Без добавяне на „Изпълнение“ за файловете в папката</string>
     <string name="file_properties_permission_selinux_context">Контекст на SELinux</string>
-    <string name="file_properties_permission_set_selinux_context_title">Смяна на контекста на SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_title">Промяна на контекста на SELinux</string>
     <string name="file_properties_permission_set_selinux_context_restore">Възстановяване</string>
-    <string name="file_properties_permission_recursive">Рекурсивно прилагане</string>
+    <string name="file_properties_permission_recursive">Прилагане и към файловете в папката</string>
     <string name="file_properties_image">Изображение</string>
     <string name="file_properties_media_dimensions">Размери</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
-    <string name="file_properties_media_date_time">Направена на</string>
+    <string name="file_properties_media_date_time">Заснето на</string>
     <string name="file_properties_media_coordinates">Координати</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
-    <string name="file_properties_media_address">Местоположене</string>
+    <string name="file_properties_media_address">Местоположение</string>
     <string name="file_properties_image_gps_altitude">Височина</string>
     <string name="file_properties_image_gps_altitude_format">%1$,.3f м</string>
     <string name="file_properties_image_equipment">Камера</string>
@@ -386,41 +386,41 @@
     <string name="file_properties_image_shutter_speed">Скорост на затвора</string>
     <string name="file_properties_image_focal_length">Фокусно разстояние</string>
     <string name="file_properties_image_focal_length_format">%1$.2f мм</string>
-    <string name="file_properties_image_photographic_sensitivity">Еквивалент по ISO</string>
+    <string name="file_properties_image_photographic_sensitivity">Еквивалентна ISO чувствителност</string>
     <string name="file_properties_image_photographic_sensitivity_format">ISO %1$d</string>
     <string name="file_properties_image_software">Софтуер</string>
     <string name="file_properties_image_description">Описание</string>
     <string name="file_properties_image_artist">Създател</string>
     <string name="file_properties_image_copyright">Авторски права</string>
     <string name="file_properties_audio">Аудио</string>
-    <string name="file_properties_media_title">Име</string>
-    <string name="file_properties_audio_artist">Артист</string>
+    <string name="file_properties_media_title">Заглавие</string>
+    <string name="file_properties_audio_artist">Изпълнител</string>
     <string name="file_properties_audio_album">Албум</string>
-    <string name="file_properties_audio_album_artist">Артист на албума</string>
+    <string name="file_properties_audio_album_artist">Изпълнител на албума</string>
     <string name="file_properties_audio_composer">Композитор</string>
     <string name="file_properties_audio_disc_number">Диск</string>
-    <string name="file_properties_audio_track_number">Песен</string>
+    <string name="file_properties_audio_track_number">Номер на песента</string>
     <string name="file_properties_audio_year">Година</string>
     <string name="file_properties_audio_genre">Жанр</string>
     <string name="file_properties_media_duration">Времетраене</string>
-    <string name="file_properties_media_bit_rate">Скорост на данните</string>
-    <string name="file_properties_media_bit_rate_format">%1$d Кб/с</string>
+    <string name="file_properties_media_bit_rate">Битрейт</string>
+    <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
     <string name="file_properties_audio_sample_rate">Честота на дискретизация</string>
     <string name="file_properties_audio_sample_rate_format">%1$d Хц</string>
     <string name="file_properties_video">Видео</string>
     <string name="file_properties_apk">APK</string>
     <string name="file_properties_apk_label">Име</string>
     <string name="file_properties_apk_package_name">Име на пакета</string>
-    <string name="file_properties_apk_version">Издание</string>
+    <string name="file_properties_apk_version">Версия</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
     <string name="file_properties_apk_min_sdk_version">Минимална версия на системата</string>
     <string name="file_properties_apk_target_sdk_version">Целева версия на системата</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
-    <string name="file_properties_apk_requested_permissions">Права</string>
-    <string name="file_properties_apk_requested_permissions_zero">Няма заявени права</string>
+    <string name="file_properties_apk_requested_permissions">Разрешения</string>
+    <string name="file_properties_apk_requested_permissions_zero">Няма заявени разрешения</string>
     <plurals name="file_properties_apk_requested_permissions_positive_format">
-        <item quantity="one">Заявен %1$,d право</item>
-        <item quantity="other">Поискани са %1$,d права</item>
+        <item quantity="one">Заявено е %1$,d разрешение</item>
+        <item quantity="other">Заявени са %1$,d разрешения</item>
     </plurals>
     <string name="file_properties_apk_signature_digests">Подписи</string>
     <string name="file_properties_apk_signature_digests_empty">Няма валидни подписи</string>
@@ -436,41 +436,41 @@
     <string name="storage_list_empty">Няма хранилища</string>
     <string name="storage_add_storage_title">Добавяне на хранилище</string>
     <string name="storage_add_storage_document_tree">Външно хранилище</string>
-    <string name="storage_add_storage_ftp_server">Сървър за FTP</string>
-    <string name="storage_add_storage_sftp_server">Сървър за SFTP</string>
-    <string name="storage_add_storage_smb_server">Сървър за SMB</string>
-    <string name="storage_add_storage_webdav_server">Сървър за WebDAV</string>
-    <string name="storage_edit_device_storage_title">Редактиране на хранилище</string>
+    <string name="storage_add_storage_ftp_server">FTP сървър</string>
+    <string name="storage_add_storage_sftp_server">SFTP сървър</string>
+    <string name="storage_add_storage_smb_server">SMB сървър</string>
+    <string name="storage_add_storage_webdav_server">WebDAV сървър</string>
+    <string name="storage_edit_device_storage_title">Редактиране на хранилището на устройството</string>
     <string name="storage_edit_device_storage_name">Име</string>
     <string name="storage_edit_device_storage_path">Път</string>
-    <string name="storage_add_external_storage_shortcut_title">Добавяне на препратка към външно хранилище</string>
-    <string name="storage_edit_external_storage_shortcut_title">Промяна на препратка към външно хранилище</string>
+    <string name="storage_add_external_storage_shortcut_title">Добавяне на пряк път към външно хранилище</string>
+    <string name="storage_edit_external_storage_shortcut_title">Редактиране на пряк път към външно хранилище</string>
     <string name="storage_edit_external_storage_shortcut_root_id">Дял от хранилището</string>
     <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Въведете дял от хранилището</string>
     <string name="storage_edit_external_storage_shortcut_path">Път</string>
     <string name="storage_add_document_tree_title">Добавяне на външно хранилище</string>
-    <string name="storage_edit_document_tree_title">Редакция на външно хранилище</string>
+    <string name="storage_edit_document_tree_title">Редактиране на външно хранилище</string>
     <string name="storage_edit_document_tree_name">Име</string>
     <string name="storage_edit_document_tree_uri">URI</string>
     <string name="storage_edit_document_tree_path">Път</string>
-    <string name="storage_edit_ftp_server_title_edit">Променяне на сървър за FTP</string>
-    <string name="storage_edit_ftp_server_title_add">Нов сървър за FTP</string>
-    <string name="storage_edit_ftp_server_host">Име на машина</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Въведете име на машина</string>
-    <string name="storage_edit_ftp_server_host_error_invalid">Недействително име на машина</string>
+    <string name="storage_edit_ftp_server_title_edit">Редактиране на FTP сървър</string>
+    <string name="storage_edit_ftp_server_title_add">Добавяне на FTP сървър</string>
+    <string name="storage_edit_ftp_server_host">Име на хост</string>
+    <string name="storage_edit_ftp_server_host_error_empty">Въведете име на хост</string>
+    <string name="storage_edit_ftp_server_host_error_invalid">Невалидно име на хост</string>
     <string name="storage_edit_ftp_server_port">Порт</string>
-    <string name="storage_edit_ftp_server_port_error_invalid">Неприемлив порт</string>
+    <string name="storage_edit_ftp_server_port_error_invalid">Невалиден порт</string>
     <string name="storage_edit_ftp_server_path">Път</string>
     <string name="storage_edit_ftp_server_path_placeholder">Може да бъде празно</string>
-    <string name="storage_edit_ftp_server_name">Наименование</string>
-    <string name="storage_edit_ftp_server_name_placeholder">Използване на името на машина</string>
+    <string name="storage_edit_ftp_server_name">Име</string>
+    <string name="storage_edit_ftp_server_name_placeholder">Използвайте името на хоста</string>
     <string name="storage_edit_ftp_server_protocol">Протокол</string>
     <string name="storage_edit_ftp_server_authentication_type">Удостоверяване</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Парола</item>
         <item>Анонимно</item>
     </string-array>
-    <string name="storage_edit_ftp_server_username">Потребител</string>
+    <string name="storage_edit_ftp_server_username">Потребителско име</string>
     <string name="storage_edit_ftp_server_username_error_empty">Въведете потребителско име</string>
     <string name="storage_edit_ftp_server_password">Парола</string>
     <string name="storage_edit_ftp_server_mode">Режим</string>
@@ -478,85 +478,85 @@
         <item>Активен</item>
         <item>Пасивен</item>
     </string-array>
-    <string name="storage_edit_ftp_server_encoding">Кодиране на знаците</string>
+    <string name="storage_edit_ftp_server_encoding">Кодировка</string>
     <string name="storage_edit_ftp_server_connect_and_add">Свързване и добавяне</string>
     <string name="storage_edit_ftp_server_add">Добавяне</string>
-    <string name="storage_edit_sftp_server_title_edit">Променяне на сървър за SFTP</string>
-    <string name="storage_edit_sftp_server_title_add">Нов сървър за SFTP</string>
-    <string name="storage_edit_sftp_server_host">Име на машина</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Въведете име на машина</string>
-    <string name="storage_edit_sftp_server_host_error_invalid">Недействително име на машина</string>
+    <string name="storage_edit_sftp_server_title_edit">Редактиране на SFTP сървър</string>
+    <string name="storage_edit_sftp_server_title_add">Добавяне на SFTP сървър</string>
+    <string name="storage_edit_sftp_server_host">Име на хост</string>
+    <string name="storage_edit_sftp_server_host_error_empty">Въведете име на хост</string>
+    <string name="storage_edit_sftp_server_host_error_invalid">Невалидно име на хост</string>
     <string name="storage_edit_sftp_server_port">Порт</string>
-    <string name="storage_edit_sftp_server_port_error_invalid">Неприемлив порт</string>
+    <string name="storage_edit_sftp_server_port_error_invalid">Невалиден порт</string>
     <string name="storage_edit_sftp_server_path">Път</string>
     <string name="storage_edit_sftp_server_path_placeholder">Може да бъде празно</string>
     <string name="storage_edit_sftp_server_name">Име</string>
-    <string name="storage_edit_sftp_server_name_placeholder">Използване на името на машина</string>
+    <string name="storage_edit_sftp_server_name_placeholder">Използвайте името на хоста</string>
     <string name="storage_edit_sftp_server_authentication_type">Удостоверяване</string>
     <string-array name="storage_edit_sftp_server_authentication_type_entries">
         <item>Парола</item>
-        <item>Явен ключ</item>
+        <item>Публичен ключ</item>
     </string-array>
-    <string name="storage_edit_sftp_server_username">Потребител</string>
+    <string name="storage_edit_sftp_server_username">Потребителско име</string>
     <string name="storage_edit_sftp_server_username_error_empty">Въведете потребителско име</string>
     <string name="storage_edit_sftp_server_password">Парола</string>
-    <string name="storage_edit_sftp_server_private_key">Скрит ключ</string>
+    <string name="storage_edit_sftp_server_private_key">Частен ключ</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Отваряне на файл</string>
-    <string name="storage_edit_sftp_server_private_key_error_empty">Въведете скрит ключ</string>
-    <string name="storage_edit_sftp_server_private_key_error_invalid">Неприемлив скрит ключ</string>
-    <string name="storage_edit_sftp_server_private_key_password">Парола на скрития ключ</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">Въведете частен ключ</string>
+    <string name="storage_edit_sftp_server_private_key_error_invalid">Невалиден частен ключ</string>
+    <string name="storage_edit_sftp_server_private_key_password">Парола за частния ключ</string>
     <string name="storage_edit_sftp_server_private_key_password_placeholder">Може да бъде празно</string>
-    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Неприемлива парола за скрит ключ</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Невалидна парола за частния ключ</string>
     <string name="storage_edit_sftp_server_connect_and_add">Свързване и добавяне</string>
     <string name="storage_edit_sftp_server_add">Добавяне</string>
     <string name="storage_add_lan_smb_server_loading">Търсене на SMB сървъри…</string>
     <string name="storage_add_lan_smb_server_add">Ръчно добавяне</string>
-    <string name="storage_edit_smb_server_title_edit">Редакция на SMB сървър</string>
+    <string name="storage_edit_smb_server_title_edit">Редактиране на SMB сървър</string>
     <string name="storage_edit_smb_server_title_add">Добавяне на SMB сървър</string>
-    <string name="storage_edit_smb_server_host">Име на машина</string>
-    <string name="storage_edit_smb_server_host_error_empty">Въведете име на машина</string>
-    <string name="storage_edit_smb_server_host_error_invalid">Недействително име на машина</string>
+    <string name="storage_edit_smb_server_host">Име на хост</string>
+    <string name="storage_edit_smb_server_host_error_empty">Въведете име на хост</string>
+    <string name="storage_edit_smb_server_host_error_invalid">Невалидно име на хост</string>
     <string name="storage_edit_smb_server_port">Порт</string>
-    <string name="storage_edit_smb_server_port_error_invalid">Неприемлив порт</string>
+    <string name="storage_edit_smb_server_port_error_invalid">Невалиден порт</string>
     <string name="storage_edit_smb_server_path">Път</string>
     <string name="storage_edit_smb_server_path_placeholder">Може да бъде празно</string>
     <string name="storage_edit_smb_server_name">Име</string>
-    <string name="storage_edit_smb_server_name_placeholder">Използване на името на машина</string>
-    <string name="storage_edit_smb_server_authentication_type">Вид удостоверяване</string>
+    <string name="storage_edit_smb_server_name_placeholder">Използвайте името на хоста</string>
+    <string name="storage_edit_smb_server_authentication_type">Удостоверяване</string>
     <string-array name="storage_edit_smb_server_authentication_type_entries">
         <item>Парола</item>
         <item>Гост</item>
-        <item>Анонимен</item>
+        <item>Анонимно</item>
     </string-array>
-    <string name="storage_edit_smb_server_username">Потребител</string>
+    <string name="storage_edit_smb_server_username">Потребителско име</string>
     <string name="storage_edit_smb_server_username_error_empty">Въведете потребителско име</string>
     <string name="storage_edit_smb_server_password">Парола</string>
     <string name="storage_edit_smb_server_domain">Домейн</string>
     <string name="storage_edit_smb_server_connect_and_add">Свързване и добавяне</string>
     <string name="storage_edit_smb_server_add">Добавяне</string>
-    <string name="storage_edit_webdav_server_title_edit">Променяне на сървър за WebDAV</string>
-    <string name="storage_edit_webdav_server_title_add">Нов сървър за WebDAV</string>
-    <string name="storage_edit_webdav_server_host">Име на машина</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Въведете име на машина</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Недействително име на машина</string>
+    <string name="storage_edit_webdav_server_title_edit">Редактиране на WebDAV сървър</string>
+    <string name="storage_edit_webdav_server_title_add">Добавяне на WebDAV сървър</string>
+    <string name="storage_edit_webdav_server_host">Име на хост</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Въведете име на хост</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Невалидно име на хост</string>
     <string name="storage_edit_webdav_server_port">Порт</string>
-    <string name="storage_edit_webdav_server_port_error_invalid">Неприемлив порт</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">Невалиден порт</string>
     <string name="storage_edit_webdav_server_path">Път</string>
     <string name="storage_edit_webdav_server_path_placeholder">Може да бъде празно</string>
     <string name="storage_edit_webdav_server_name">Име</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Използване на името на машина</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Използвайте името на хоста</string>
     <string name="storage_edit_webdav_server_protocol">Протокол</string>
-    <string name="storage_edit_webdav_server_authentication_type">Вид удостоверяване</string>
+    <string name="storage_edit_webdav_server_authentication_type">Удостоверяване</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Парола</item>
-        <item>Код за достъп</item>
-        <item>Няма</item>
+        <item>Токен за достъп</item>
+        <item>Без удостоверяване</item>
     </string-array>
-    <string name="storage_edit_webdav_server_username">Потребител</string>
+    <string name="storage_edit_webdav_server_username">Потребителско име</string>
     <string name="storage_edit_webdav_server_username_error_empty">Въведете потребителско име</string>
     <string name="storage_edit_webdav_server_password">Парола</string>
-    <string name="storage_edit_webdav_server_access_token">Код за достъп</string>
-    <string name="storage_edit_webdav_server_access_token_error_empty">Въведете код за достъп</string>
+    <string name="storage_edit_webdav_server_access_token">Токен за достъп</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Въведете токен за достъп</string>
     <string name="storage_edit_webdav_server_connect_and_add">Свързване и добавяне</string>
     <string name="storage_edit_webdav_server_add">Добавяне</string>
 
@@ -569,104 +569,104 @@
     <string name="navigation_standard_directory_movies">Филми</string>
     <string name="navigation_standard_directory_music">Музика</string>
     <string name="navigation_standard_directory_notifications">Известия</string>
-    <string name="navigation_standard_directory_pictures">Картини</string>
-    <string name="navigation_standard_directory_podcasts">Podcasts</string>
-    <string name="navigation_standard_directory_ringtones">Тонове за звънене</string>
+    <string name="navigation_standard_directory_pictures">Изображения</string>
+    <string name="navigation_standard_directory_podcasts">Подкасти</string>
+    <string name="navigation_standard_directory_ringtones">Мелодии за звънене</string>
     <string name="navigation_standard_directory_qq">QQ</string>
     <string name="navigation_standard_directory_tim">TIM</string>
     <string name="navigation_standard_directory_wechat">WeChat</string>
-    <string name="navigation_edit_bookmark_directory_title">Отмятане на папка</string>
+    <string name="navigation_edit_bookmark_directory_title">Отметка за папка</string>
     <string name="navigation_edit_bookmark_directory_name">Име</string>
     <string name="navigation_edit_bookmark_directory_path">Път</string>
     <string name="archive_viewer_title">Преглед на архиви</string>
-    <string name="image_viewer_title">Преглед на изображение</string>
+    <string name="image_viewer_title">Преглед на изображения</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Запазване като</string>
     <string name="save_as_error">Грешка при запазване на файла</string>
     <string name="save_as_success_format">Файлът „%1$s“ е запазен в „%2$s“</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
-    <string name="text_editor_save_success">Запазен</string>
+    <string name="text_editor_save_success">Запазено</string>
     <string name="text_editor_reload_message">Сигурни ли сте, че желаете да презаредите? Незапазените промени в документа ще бъдат загубени.</string>
-    <string name="text_editor_encoding">Кодиране на знаците</string>
+    <string name="text_editor_encoding">Кодировка</string>
     <string name="text_editor_close_message">Сигурни ли сте, че желаете да отхвърлите незапазените промени в документа?</string>
 
-    <string name="ftp_server_title">Сървър за FTP</string>
-    <string name="ftp_server_unencrypted_warning">Предаването не е криптирано. Използвайте сървъра само в надеждни мрежи и го изключвайте след употреба.</string>
+    <string name="ftp_server_title">FTP сървър</string>
+    <string name="ftp_server_unencrypted_warning">Прехвърлянето на файлове не е криптирано. Използвайте сървъра само в надеждни мрежи и го изключвайте след употреба.</string>
     <string name="ftp_server_state_title">Състояние</string>
     <string name="ftp_server_state_summary_starting">Стартиране…</string>
-    <string name="ftp_server_state_summary_running">Работещ</string>
+    <string name="ftp_server_state_summary_running">Работи</string>
     <string name="ftp_server_state_summary_stopping">Спиране…</string>
     <string name="ftp_server_state_summary_stopped">Не е стартиран</string>
     <string name="ftp_server_url_title">URL</string>
-    <string name="ftp_server_url_summary_no_local_inet_address">Местният адрес по IP е неизвестен</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">Локалният IP адрес е неизвестен</string>
     <string name="ftp_server_url_menu_copy_url">Копиране на URL</string>
     <string name="ftp_server_url_menu_copy_password">Копиране на парола</string>
     <string name="ftp_server_add_tile_title">Добавяне към бързите настройки</string>
-    <string name="ftp_server_add_tile_result_added">Добавено „Сървър за FTP“ в бързите настройки</string>
-    <string name="ftp_server_add_tile_result_already_added">Вече има „Сървър за FTP“ в бързите настройки</string>
-    <string name="ftp_server_add_tile_result_error">Грешка при добавяне на „Сървър за FTP“ в бързите настройки</string>
+    <string name="ftp_server_add_tile_result_added">„FTP сървър“ е добавен към бързите настройки</string>
+    <string name="ftp_server_add_tile_result_already_added">„FTP сървър“ вече е добавен към бързите настройки</string>
+    <string name="ftp_server_add_tile_result_error">Грешка при добавяне на „FTP сървър“ към бързите настройки</string>
     <string name="ftp_server_configuration_title">Настройки</string>
-    <string name="ftp_server_anonymous_login_title">Анонимно вписване</string>
-    <string name="ftp_server_username_title">Потребител</string>
+    <string name="ftp_server_anonymous_login_title">Анонимен вход</string>
+    <string name="ftp_server_username_title">Потребителско име</string>
     <string name="ftp_server_password_title">Парола</string>
     <string name="ftp_server_port_title">Порт</string>
     <string name="ftp_server_home_directory_title">Коренова папка</string>
-    <string name="ftp_server_writable_title">Разрешаване на писане</string>
+    <string name="ftp_server_writable_title">Разрешаване на запис</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_interface_title">Интерфейс</string>
     <string name="settings_locale_title">Език</string>
     <string name="settings_theme_color_title">Цвят на темата</string>
     <string name="settings_theme_color_summary">Цвят, който се ползва най-често в приложението</string>
-    <string name="settings_material_design_3_title">Материален дизайн 3</string>
+    <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">Нощен режим</string>
     <string-array name="settings_night_mode_entries">
-        <item>Спрямо системата</item>
-        <item>Изк.</item>
+        <item>Според системата</item>
+        <item>Изкл.</item>
         <item>Вкл.</item>
-        <item>Според времето</item>
-        <item>Според пестенето на батерия</item>
+        <item>Според часа</item>
+        <item>Според режима за пестене на батерията</item>
     </string-array>
-    <string name="settings_black_night_mode">Тъмен нощен режим</string>
-    <string name="settings_file_list_animation_title">Анимиране на списъка на файлове</string>
+    <string name="settings_black_night_mode">Черен нощен режим</string>
+    <string name="settings_file_list_animation_title">Анимиране на списъка с файлове</string>
     <string name="settings_file_name_ellipsize_title">Показване на дълги имена на файлове</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Многоточие в началото</item>
         <item>Многоточие в средата</item>
         <item>Многоточие в края</item>
-        <item>Плъзгане</item>
+        <item>Превъртане на текста</item>
     </string-array>
     <string name="settings_behavior_title">Поведение</string>
     <string name="settings_default_directory_title">Папка по подразбиране</string>
     <string name="settings_standard_directories_title">Стандартни папки</string>
-    <string name="settings_standard_directories_summary_empty">Няма стандартни папки</string>
+    <string name="settings_standard_directories_summary_empty">Няма активирани стандартни папки</string>
     <string name="settings_bookmark_directory_screenshots">Екранни снимки</string>
-    <string name="settings_bookmark_directories_title">Отметнати папки</string>
-    <string name="settings_bookmark_directories_summary_empty">Няма отметнати папки</string>
-    <string name="settings_root_strategy_title">Достъп от суперпотребителя</string>
+    <string name="settings_bookmark_directories_title">Папки в отметките</string>
+    <string name="settings_bookmark_directories_summary_empty">Няма папки в отметките</string>
+    <string name="settings_root_strategy_title">Режим на достъп като суперпотребител</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">В момента се извършва действие с %1$,d файл и промяната на режима за достъп до правата на суперпотребителя може да доведе до неочаквана грешка. Сигурни ли сте, че желаете да промените режима сега?</item>
-        <item quantity="other">В момента се извършват действия с %1$,d файла и промяната на режима за достъп до правата на суперпотребителя може да доведе до неочаквани грешки. Сигурни ли сте, че желаете да промените режима сега?</item>
+        <item quantity="one">В момента се изпълнява %1$,d операция с файлове. Промяната на режима на достъп като суперпотребител може да доведе до неочаквана грешка. Сигурни ли сте, че искате да промените режима сега?</item>
+        <item quantity="other">В момента се изпълняват %1$,d операции с файлове. Промяната на режима на достъп като суперпотребител може да доведе до неочаквана грешка. Сигурни ли сте, че искате да промените режима сега?</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
         <item>Само нормален достъп</item>
         <item>Автоматичен</item>
-        <item>Само достъп от суперпотребител</item>
+        <item>Само достъп като суперпотребител</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Кодиране на имената на архиви</string>
-    <string name="settings_open_apk_default_action_title">Отваряне на пакет на Андроид</string>
+    <string name="settings_archive_file_name_encoding_title">Кодировка на имената на файловете в архивите</string>
+    <string name="settings_open_apk_default_action_title">Отваряне на пакет за Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Инсталиране</item>
         <item>Преглед на съдържанието</item>
-        <item>Питане за действие</item>
+        <item>Питане какво да се направи</item>
     </string-array>
-    <string name="settings_read_remote_files_for_thumbnail_title">Четене на отдалечени файлове за миниатюри</string>
+    <string name="settings_read_remote_files_for_thumbnail_title">Четене на отдалечени файлове за създаване на миниатюри</string>
 
     <string name="about_title">Относно</string>
     <string name="about_version_title">Версия</string>
     <string name="about_github_title">Преглед в GitHub</string>
     <string name="about_licenses_title">Лицензи</string>
     <string name="about_privacy_policy_title">Политика за поверителност</string>
-    <string name="about_author_title">Автор</string>
+    <string name="about_author_title">Базирано на Material Files от</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Следване в GitHub</string>
     <string name="about_author_twitter_title">Следване в Twitter</string>

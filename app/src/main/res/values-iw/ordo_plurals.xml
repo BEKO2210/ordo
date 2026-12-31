@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d קובץ · %2$s</item>
+        <item quantity="two">%1$d קבצים · %2$s</item>
+        <item quantity="other">%1$d קבצים · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">הצגת קובץ אחד</item>
+        <item quantity="two">הצגת כל %1$d הקבצים</item>
+        <item quantity="other">הצגת כל %1$d הקבצים</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">קובץ שיושפע (%1$d)</item>
+        <item quantity="two">קבצים שיושפעו (%1$d)</item>
+        <item quantity="other">קבצים שיושפעו (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">מלפני יותר מ־%d יום</item>
+        <item quantity="two">מלפני יותר מ־%d ימים</item>
+        <item quantity="other">מלפני יותר מ־%d ימים</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">מלפני יותר מ־%d שבוע</item>
+        <item quantity="two">מלפני יותר מ־%d שבועות</item>
+        <item quantity="other">מלפני יותר מ־%d שבועות</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">מלפני יותר מ־%d חודש</item>
+        <item quantity="two">מלפני יותר מ־%d חודשים</item>
+        <item quantity="other">מלפני יותר מ־%d חודשים</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">מלפני יותר מ־%d שנה</item>
+        <item quantity="two">מלפני יותר מ־%d שנים</item>
+        <item quantity="other">מלפני יותר מ־%d שנים</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">באמת להעביר %d קובץ לאשפה?</item>
+        <item quantity="two">באמת להעביר %d קבצים לאשפה?</item>
+        <item quantity="other">באמת להעביר %d קבצים לאשפה?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d קובץ הועבר</item>
+        <item quantity="two">%d קבצים הועברו</item>
+        <item quantity="other">%d קבצים הועברו</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d קובץ הועתק</item>
+        <item quantity="two">%d קבצים הועתקו</item>
+        <item quantity="other">%d קבצים הועתקו</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d קובץ הועבר לאשפה</item>
+        <item quantity="two">%d קבצים הועברו לאשפה</item>
+        <item quantity="other">%d קבצים הועברו לאשפה</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d קובץ מוין</item>
+        <item quantity="two">%d קבצים מוינו</item>
+        <item quantity="other">%d קבצים מוינו</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d דקה</item>
+        <item quantity="two">%d דקות</item>
+        <item quantity="other">%d דקות</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d שנייה</item>
+        <item quantity="two">%d שניות</item>
+        <item quantity="other">%d שניות</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">דולג על %d קובץ</item>
+        <item quantity="two">דולג על %d קבצים</item>
+        <item quantity="other">דולג על %d קבצים</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d קובץ הוחזר</item>
+        <item quantity="two">%d קבצים הוחזרו</item>
+        <item quantity="other">%d קבצים הוחזרו</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">מאתמול</item>
+        <item quantity="two">מ־%d הימים האחרונים</item>
+        <item quantity="other">מ־%d הימים האחרונים</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">מהשבוע האחרון</item>
+        <item quantity="two">מ־%d השבועות האחרונים</item>
+        <item quantity="other">מ־%d השבועות האחרונים</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">מהחודש האחרון</item>
+        <item quantity="two">מ־%d החודשים האחרונים</item>
+        <item quantity="other">מ־%d החודשים האחרונים</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">מהשנה האחרונה</item>
+        <item quantity="two">מ־%d השנים האחרונות</item>
+        <item quantity="other">מ־%d השנים האחרונות</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">ישנים יותר מ־%d יום</item>
+        <item quantity="two">ישנים יותר מ־%d ימים</item>
+        <item quantity="other">ישנים יותר מ־%d ימים</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">ישנים יותר מ־%d שבוע</item>
+        <item quantity="two">ישנים יותר מ־%d שבועות</item>
+        <item quantity="other">ישנים יותר מ־%d שבועות</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">ישנים יותר מ־%d חודש</item>
+        <item quantity="two">ישנים יותר מ־%d חודשים</item>
+        <item quantity="other">ישנים יותר מ־%d חודשים</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">ישנים יותר מ־%d שנה</item>
+        <item quantity="two">ישנים יותר מ־%d שנים</item>
+        <item quantity="other">ישנים יותר מ־%d שנים</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">הקובץ הראשון</item>
+        <item quantity="two">%d הראשונים</item>
+        <item quantity="other">%d הראשונים</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">השתנו ביממה האחרונה</item>
+        <item quantity="two">השתנו במהלך %d הימים האחרונים</item>
+        <item quantity="other">השתנו במהלך %d הימים האחרונים</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">השתנו בשבוע האחרון</item>
+        <item quantity="two">השתנו במהלך %d השבועות האחרונים</item>
+        <item quantity="other">השתנו במהלך %d השבועות האחרונים</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">השתנו בחודש האחרון</item>
+        <item quantity="two">השתנו במהלך %d החודשים האחרונים</item>
+        <item quantity="other">השתנו במהלך %d החודשים האחרונים</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">השתנו בשנה האחרונה</item>
+        <item quantity="two">השתנו במהלך %d השנים האחרונות</item>
+        <item quantity="other">השתנו במהלך %d השנים האחרונות</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">רק הקובץ הגדול ביותר</item>
+        <item quantity="two">רק %d הגדולים ביותר</item>
+        <item quantity="other">רק %d הגדולים ביותר</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">רק הקובץ הישן ביותר</item>
+        <item quantity="two">רק %d הישנים ביותר</item>
+        <item quantity="other">רק %d הישנים ביותר</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">רק הקובץ הקטן ביותר</item>
+        <item quantity="two">רק %d הקטנים ביותר</item>
+        <item quantity="other">רק %d הקטנים ביותר</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">רק הקובץ החדש ביותר</item>
+        <item quantity="two">רק %d החדשים ביותר</item>
+        <item quantity="other">רק %d החדשים ביותר</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d קובץ השתנה מאז התצוגה המקדימה ונשאר כפי שהוא</item>
+        <item quantity="two">%d קבצים השתנו מאז התצוגה המקדימה ונשארו כפי שהם</item>
+        <item quantity="other">%d קבצים השתנו מאז התצוגה המקדימה ונשארו כפי שהם</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d קובץ · %2$s</item>
+        <item quantity="two">%1$,d קבצים · %2$s</item>
+        <item quantity="other">%1$,d קבצים · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">עוד %d תיקייה</item>
+        <item quantity="two">עוד %d תיקיות</item>
+        <item quantity="other">עוד %d תיקיות</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d תיקייה</item>
+        <item quantity="two">%,d תיקיות</item>
+        <item quantity="other">%,d תיקיות</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d קובץ</item>
+        <item quantity="two">%,d קבצים</item>
+        <item quantity="other">%,d קבצים</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">קובץ</item>
+        <item quantity="two">קבצים</item>
+        <item quantity="other">קבצים</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d סוג קטן יותר</item>
+        <item quantity="two">%d סוגים קטנים יותר</item>
+        <item quantity="other">%d סוגים קטנים יותר</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">להעביר %1$d תיקייה ריקה לאשפה?</item>
+        <item quantity="two">להעביר %1$d תיקיות ריקות לאשפה?</item>
+        <item quantity="other">להעביר %1$d תיקיות ריקות לאשפה?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">למחוק %1$d תיקייה ריקה לצמיתות? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="two">למחוק %1$d תיקיות ריקות לצמיתות? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="other">למחוק %1$d תיקיות ריקות לצמיתות? לא ניתן לבטל פעולה זו.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d שיר</item>
+        <item quantity="two">%d שירים</item>
+        <item quantity="other">%d שירים</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">נבחר שיר אחד</item>
+        <item quantity="two">נבחרו %d שירים</item>
+        <item quantity="other">נבחרו %d שירים</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">נמצאה הגדרה אחת</item>
+        <item quantity="two">נמצאו %d הגדרות</item>
+        <item quantity="other">נמצאו %d הגדרות</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d פריט מוסתר</item>
+        <item quantity="two">%1$,d פריטים מוסתרים</item>
+        <item quantity="other">%1$,d פריטים מוסתרים</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d פריט הוסתר מהרשימה</item>
+        <item quantity="two">%1$,d פריטים הוסתרו מהרשימה</item>
+        <item quantity="other">%1$,d פריטים הוסתרו מהרשימה</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d פריט</item>
+        <item quantity="two">%1$,d פריטים</item>
+        <item quantity="other">%1$,d פריטים</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d תמונה</item>
+        <item quantity="two">%1$d תמונות</item>
+        <item quantity="other">%1$d תמונות</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">לפני %1$d שנה</item>
+        <item quantity="two">לפני %1$d שנים</item>
+        <item quantity="other">לפני %1$d שנים</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="two">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d קובץ יוצפן ויוסר מהתיקייה שלו. לאחר מכן הוא יישמר רק בכספת במכשיר הזה. יש לשחזר אותו לפני הסרת Ordo.</item>
+        <item quantity="two">%1$d קבצים יוצפנו ויוסרו מהתיקיות שלהם. לאחר מכן הם יישמרו רק בכספת במכשיר הזה. יש לשחזר אותם לפני הסרת Ordo.</item>
+        <item quantity="other">%1$d קבצים יוצפנו ויוסרו מהתיקיות שלהם. לאחר מכן הם יישמרו רק בכספת במכשיר הזה. יש לשחזר אותם לפני הסרת Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d קובץ, רק עם סיסמה</item>
+        <item quantity="two">%1$d קבצים, רק עם סיסמה</item>
+        <item quantity="other">%1$d קבצים, רק עם סיסמה</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d קובץ גובה (%2$s)</item>
+        <item quantity="two">%1$d קבצים גובו (%2$s)</item>
+        <item quantity="other">%1$d קבצים גובו (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">לא ניתן היה לגבות %1$d קובץ והוא חסר בגיבוי:\n%2$s</item>
+        <item quantity="two">לא ניתן היה לגבות %1$d קבצים והם חסרים בגיבוי:\n%2$s</item>
+        <item quantity="other">לא ניתן היה לגבות %1$d קבצים והם חסרים בגיבוי:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d קובץ · %2$s</item>
+        <item quantity="two">%1$d קבצים · %2$s</item>
+        <item quantity="other">%1$d קבצים · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">הגיבוי מכיל גם %1$d קובץ מהכספת. הוא לא שוחזר כי הכספת נשארה נעולה. כדי לשחזר אותו, יש לשחזר שוב את הגיבוי ולפתוח את הכספת.</item>
+        <item quantity="two">הגיבוי מכיל גם %1$d קבצים מהכספת. הם לא שוחזרו כי הכספת נשארה נעולה. כדי לשחזר אותם, יש לשחזר שוב את הגיבוי ולפתוח את הכספת.</item>
+        <item quantity="other">הגיבוי מכיל גם %1$d קבצים מהכספת. הם לא שוחזרו כי הכספת נשארה נעולה. כדי לשחזר אותם, יש לשחזר שוב את הגיבוי ולפתוח את הכספת.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">הגיבוי מכיל גם %1$d קובץ מהכספת. הוא ישוחזר לכספת בהצפנה המותאמת למכשיר זה. Ordo תבקש תחילה לפתוח את הכספת. אפשר גם לשחזר רק את שאר הקבצים.</item>
+        <item quantity="two">הגיבוי מכיל גם %1$d קבצים מהכספת. הם ישוחזרו לכספת בהצפנה המותאמת למכשיר זה. Ordo תבקש תחילה לפתוח את הכספת. אפשר גם לשחזר רק את שאר הקבצים.</item>
+        <item quantity="other">הגיבוי מכיל גם %1$d קבצים מהכספת. הם ישוחזרו לכספת בהצפנה המותאמת למכשיר זה. Ordo תבקש תחילה לפתוח את הכספת. אפשר גם לשחזר רק את שאר הקבצים.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d קובץ שוחזר לכספת.</item>
+        <item quantity="two">%1$d קבצים שוחזרו לכספת.</item>
+        <item quantity="other">%1$d קבצים שוחזרו לכספת.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">להעביר פריט אחד לאשפה?</item>
+        <item quantity="two">להעביר %1$d פריטים לאשפה?</item>
+        <item quantity="other">להעביר %1$d פריטים לאשפה?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">למחוק פריט אחד לצמיתות? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="two">למחוק %1$d פריטים לצמיתות? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="other">למחוק %1$d פריטים לצמיתות? לא ניתן לבטל פעולה זו.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">למחוק לצמיתות את כל תוכן האשפה (פריט אחד)? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="two">למחוק לצמיתות את כל %1$d הפריטים באשפה? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="other">למחוק לצמיתות את כל %1$d הפריטים באשפה? לא ניתן לבטל פעולה זו.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">קובץ אחד שוחזר בשם חדש כי שמו כבר היה בשימוש.</item>
+        <item quantity="two">%1$d קבצים שוחזרו בשמות חדשים כי שמותיהם כבר היו בשימוש.</item>
+        <item quantity="other">%1$d קבצים שוחזרו בשמות חדשים כי שמותיהם כבר היו בשימוש.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">עותק אחד · ניתן לפנות %2$s</item>
+        <item quantity="two">%1$d עותקים · ניתן לפנות %2$s</item>
+        <item quantity="other">%1$d עותקים · ניתן לפנות %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">להעביר קובץ אחד (%2$s) לאשפה?</item>
+        <item quantity="two">להעביר %1$d קבצים (%2$s) לאשפה?</item>
+        <item quantity="other">להעביר %1$d קבצים (%2$s) לאשפה?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">למחוק לצמיתות קובץ אחד (%2$s)? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="two">למחוק לצמיתות %1$d קבצים (%2$s)? לא ניתן לבטל פעולה זו.</item>
+        <item quantity="other">למחוק לצמיתות %1$d קבצים (%2$s)? לא ניתן לבטל פעולה זו.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d אפליקציה</item>
+        <item quantity="two">%1$d אפליקציות</item>
+        <item quantity="other">%1$d אפליקציות</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d תוצאה</item>
+        <item quantity="two">%1$d תוצאות</item>
+        <item quantity="other">%1$d תוצאות</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">הועתק קובץ אחד.</item>
+        <item quantity="two">הועתקו %1$,d קבצים.</item>
+        <item quantity="other">הועתקו %1$,d קבצים.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">הועבר קובץ אחד.</item>
+        <item quantity="two">הועברו %1$,d קבצים.</item>
+        <item quantity="other">הועברו %1$,d קבצים.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">חולץ קובץ אחד.</item>
+        <item quantity="two">חולצו %1$,d קבצים.</item>
+        <item quantity="other">חולצו %1$,d קבצים.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">נארז קובץ אחד.</item>
+        <item quantity="two">נארזו %1$,d קבצים.</item>
+        <item quantity="other">נארזו %1$,d קבצים.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">דולג על %1$,d.</item>
+        <item quantity="two">דולג על %1$,d.</item>
+        <item quantity="other">דולג על %1$,d.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">הותאם שם אחד עקב תווים שאינם מותרים במיקום זה.</item>
+        <item quantity="two">הותאמו %1$,d שמות עקב תווים שאינם מותרים במיקום זה.</item>
+        <item quantity="other">הותאמו %1$,d שמות עקב תווים שאינם מותרים במיקום זה.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">למחוק לצמיתות עותק אחד?</item>
+        <item quantity="two">למחוק לצמיתות %1$d עותקים?</item>
+        <item quantity="other">למחוק לצמיתות %1$d עותקים?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">להעביר עותק אחד לאשפה?</item>
+        <item quantity="two">להעביר %1$d עותקים לאשפה?</item>
+        <item quantity="other">להעביר %1$d עותקים לאשפה?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">למחוק עותק אחד?</item>
+        <item quantity="two">למחוק %1$d עותקים?</item>
+        <item quantity="other">למחוק %1$d עותקים?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">ועוד %1$d</item>
+        <item quantity="two">ועוד %1$d</item>
+        <item quantity="other">ועוד %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">נמחק עותק אחד. בכל קבוצה נשאר עותק אחד.</item>
+        <item quantity="two">נמחקו %1$d עותקים. בכל קבוצה נשאר עותק אחד.</item>
+        <item quantity="other">נמחקו %1$d עותקים. בכל קבוצה נשאר עותק אחד.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">נמחק עותק אחד, %2$d לצמיתות. בכל קבוצה נשאר עותק אחד.</item>
+        <item quantity="two">נמחקו %1$d עותקים, מתוכם %2$d לצמיתות. בכל קבוצה נשאר עותק אחד.</item>
+        <item quantity="other">נמחקו %1$d עותקים, מתוכם %2$d לצמיתות. בכל קבוצה נשאר עותק אחד.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d טקסט</item>
+        <item quantity="two">%d טקסטים</item>
+        <item quantity="other">%d טקסטים</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d פריט הועבר לאשפה</item>
+        <item quantity="two">%1$d פריטים הועברו לאשפה</item>
+        <item quantity="other">%1$d פריטים הועברו לאשפה</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d עונה</item>
+        <item quantity="two">%1$d עונות</item>
+        <item quantity="other">%1$d עונות</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d פרק</item>
+        <item quantity="two">%1$d פרקים</item>
+        <item quantity="other">%1$d פרקים</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d נבחר</item>
+        <item quantity="two">%1$d נבחרו</item>
+        <item quantity="other">%1$d נבחרו</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">להעביר סרטון אחד לאשפה?</item>
+        <item quantity="two">להעביר %1$d סרטונים לאשפה?</item>
+        <item quantity="other">להעביר %1$d סרטונים לאשפה?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">למחוק סרטון אחד?</item>
+        <item quantity="two">למחוק %1$d סרטונים?</item>
+        <item quantity="other">למחוק %1$d סרטונים?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">מ־%1$s ל־%2$d ערוץ באמצעות צמצום ערוצים ב־Android</item>
+        <item quantity="two">מ־%1$s ל־%2$d ערוצים באמצעות צמצום ערוצים ב־Android</item>
+        <item quantity="other">מ־%1$s ל־%2$d ערוצים באמצעות צמצום ערוצים ב־Android</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s במסך %2$s Hz: תזמון אחיד ב־%3$s (%4$d מחזור vsync לפריים, %5$d פריימים)</item>
+        <item quantity="two">%1$s במסך %2$s Hz: תזמון אחיד ב־%3$s (%4$d מחזורי vsync לפריים, %5$d פריימים)</item>
+        <item quantity="other">%1$s במסך %2$s Hz: תזמון אחיד ב־%3$s (%4$d מחזורי vsync לפריים, %5$d פריימים)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d מאגר נתונים בשנייה האחרונה</item>
+        <item quantity="two">%1$s ms · %2$s ms, %3$d מאגרי נתונים בשנייה האחרונה</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d מאגרי נתונים בשנייה האחרונה</item>
+    </plurals>
+</resources>

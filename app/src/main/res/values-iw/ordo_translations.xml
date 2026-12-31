@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">מאת %1$s</string>
+    <string name="about_developer_role">פיתוח · GitHub</string>
+    <string name="ai_open">מתן פקודה ל־Ordo</string>
+    <string name="ai_title">מה Ordo אמורה לעשות?</string>
+    <string name="ai_subtitle">אפשר להקליד או להכתיב פקודה. Ordo תציג את כל הפעולות לפני ביצוע השינויים.</string>
+    <string name="ai_hint">למשל MP3s from Download to Music</string>
+    <string name="ai_send">שליחה</string>
+    <string-array name="ai_thinking">
+        <item>קורא את הפקודה…</item>
+        <item>מתכנן את הפעולות…</item>
+        <item>כמעט מוכן…</item>
+    </string-array>
+    <string name="ai_finding_files">מחפש קבצים…</string>
+    <string name="ai_action_move">העברה</string>
+    <string name="ai_action_copy">העתקה</string>
+    <string name="ai_action_delete">העברה לאשפה</string>
+    <string name="ai_action_organize">סידור</string>
+    <string name="ai_route_from_to">מ־%1$s אל %2$s</string>
+    <string name="ai_route_from">מתוך %1$s</string>
+    <string name="ai_route_by_type">מיון %1$s לתיקיות לפי סוג</string>
+    <string name="ai_route_by_month">מיון %1$s לתיקיות לפי חודש</string>
+    <string name="ai_internal_storage">אחסון פנימי</string>
+    <string name="ai_note_trash">הקבצים יועברו לאשפה ויהיה אפשר לשחזר אותם במשך %d ימים.</string>
+    <string name="ai_note_trash_never">הקבצים יועברו לאשפה ויישארו בה עד לריקונה.</string>
+    <string name="ai_note_new_folder">תיווצר התיקייה ״%s״.</string>
+    <string name="ai_edit">שינוי</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">השם מכיל ״%s״</string>
+    <string name="ai_filter_larger">גדולים מ־%1$d %2$s</string>
+    <string name="ai_filter_duplicates">עותקים נוספים בלבד (המקור נשאר)</string>
+    <string name="ai_large_delete_text">מתוך %1$s, בסך הכול %2$s. זו מחיקה בהיקף גדול. כדאי לוודא שזו הכוונה.</string>
+    <string name="ai_kind_audio">שמע</string>
+    <string name="ai_kind_video">סרטונים</string>
+    <string name="ai_kind_image">תמונות</string>
+    <string name="ai_kind_document">מסמכים</string>
+    <string name="ai_kind_archive">ארכיונים</string>
+    <string name="ai_kind_other">אחר</string>
+    <string name="ai_ask_source">לאיזו תיקייה הכוונה?</string>
+    <string name="ai_ask_destination">לאן הקבצים צריכים להגיע?</string>
+    <string name="ai_ask_text">אפשר לבחור תיקייה או להוסיף אותה לפקודה.</string>
+    <string name="ai_refused_unsupported_title">Ordo עדיין לא יכולה לבצע פעולה זו</string>
+    <string name="ai_refused_unsupported_text">Ordo יכולה להעביר, להעתיק, לסדר ולהעביר קבצים לאשפה.</string>
+    <string name="ai_refused_delete_title">עדיף לבקש במפורש</string>
+    <string name="ai_refused_delete_text">למחיקת קבצים יש לבקש זאת במפורש, למשל ״Delete …״.</string>
+    <string name="ai_refused_protected_title">התיקייה הזו מוגנת</string>
+    <string name="ai_refused_protected_text">תיקיות מערכת, תיקיות מוסתרות ותמונות מהמצלמה נשארות ללא שינוי. אם הכוונה למצלמה, יש לציין זאת במפורש.</string>
+    <string name="ai_refused_trash_off_title">האשפה מושבתת</string>
+    <string name="ai_refused_trash_off_text">Ordo מוחקת קבצים באמצעות העברתם לאשפה בלבד. יש להפעיל אותה תחילה בהגדרות.</string>
+    <string name="ai_no_files_title">אין קבצים תואמים</string>
+    <string name="ai_no_files_text">אין ב־%s קבצים שתואמים לפקודה.</string>
+    <string name="ai_undo">ביטול פעולה</string>
+    <string name="ai_setup_title">הגדרת Ordo AI</string>
+    <string name="ai_setup_subtitle">אפשר לתת פקודות בשפה חופשית. Ordo תהפוך אותן לתוכנית פעולה לאישור.</string>
+    <string name="ai_setup_privacy">הכול פועל בטלפון בלבד. הקבצים והפקודות לעולם לא יוצאים מהמכשיר.</string>
+    <string name="ai_check_ram">זיכרון: %1$s (נדרש %2$s)</string>
+    <string name="ai_check_space">מקום פנוי: %1$s (נדרש %2$s)</string>
+    <string name="ai_needs_more_memory">במכשיר יש %1$s זיכרון (RAM), ונדרש לפחות %2$s.</string>
+    <string name="ai_needs_instead">אפשר לחפש, למיין ולסדר קבצים ב־Ordo גם בלי AI.</string>
+    <string name="ai_needs_free_memory">כרגע יש רק %1$s זיכרון פנוי, ול־AI נדרש כ־%2$s. כדאי לסגור אפליקציות אחרות ולנסות שוב.</string>
+    <string name="ai_check_device_ok">מעבד 64 סיביות</string>
+    <string name="ai_check_device_bad">נדרש מעבד 64 סיביות</string>
+    <string name="ai_check_device_old">נדרש מעבד חדש יותר</string>
+    <string name="ai_setup_download">הורדת מודל ה־AI דרך Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">אי אפשר להפעיל את Ordo AI בטלפון הזה</string>
+    <string name="ai_setup_retry">ניסיון הורדה נוסף</string>
+    <string name="ai_download_progress">%1$s מתוך %2$s · %3$d %% · ההורדה ממשיכה ברקע</string>
+    <string name="ai_download_paused">ההורדה מושהית – בהמתנה לחיבור</string>
+    <string name="ai_download_failed">ההורדה נעצרה. יש לבדוק את החיבור ולנסות שוב.</string>
+    <string name="ai_verifying">בודק את ההורדה…</string>
+    <string name="ai_verify_failed">הקובץ שהורד היה פגום והוסר. יש לנסות שוב.</string>
+    <string name="ai_ready">הכול מוכן. אפשר לתת פקודה ראשונה.</string>
+    <string name="ai_starting">מפעיל את ה־AI…</string>
+    <string name="ai_start_failed_title">הפעלת ה־AI נכשלה</string>
+    <string name="ai_start_failed_text">יש לסגור אפליקציות אחרות כדי לפנות זיכרון ולנסות שוב.</string>
+    <string name="ai_retry">ניסיון נוסף</string>
+    <string name="ai_phase_download">שלב 2 מתוך 3 · הורדה</string>
+    <string name="ai_phase_verify">שלב 3 מתוך 3 · בדיקת בטיחות</string>
+    <string name="ai_phase_ready">מוכן</string>
+    <string name="ai_download_progress_rate">%1$s מתוך %2$s · %3$s לשנייה · זמן שנותר: %4$s</string>
+    <string name="ai_download_starting">התחברות…</string>
+    <string name="ai_running">Ordo מבצעת את התוכנית…</string>
+    <string name="ai_interrupted_title">הפקודה האחרונה נקטעה</string>
+    <string name="ai_interrupted_text">ייתכן שחלק מהקבצים כבר הועברו או הועתקו. יש לבדוק את התיקיות לפני הפעלת פקודה נוספת.</string>
+    <string name="ai_ask_which">יש כמה תיקיות בשם הזה. באיזו מהן מדובר?</string>
+    <string name="ai_check_passed">התנאי התקיים</string>
+    <string name="ai_check_failed">התנאי לא התקיים</string>
+    <string name="ai_download_no_space">אין מספיק מקום פנוי. יש לפנות מקום ולנסות שוב.</string>
+    <string name="ai_download_waiting_wifi">בהמתנה לחיבור Wi-Fi</string>
+    <string name="ai_mobile_data">הורדה דרך נתונים סלולריים</string>
+    <string name="ai_remove_title">הסרת מודל AI</string>
+    <string name="ai_remove_text">ההסרה תפנה %s. אפשר להוריד את המודל שוב בכל עת.</string>
+    <string name="ai_remove_confirm">הסרה</string>
+    <string name="ai_removed">מודל AI הוסר</string>
+    <string name="ai_show_files">קבצים</string>
+    <string name="ai_show_extension">קובצי %s</string>
+    <string name="ai_show_larger">מעל %1$d %2$s</string>
+    <string name="ai_show_today">מהיום</string>
+    <string name="ai_show_named">בשם ״%s״</string>
+    <string name="ai_show_word">עם ״%s״</string>
+    <string name="ai_show_in">בתוך %s</string>
+    <string name="ai_show_largest_first">הגדולים תחילה</string>
+    <string name="ai_show_newest_first">החדשים תחילה</string>
+    <string name="ai_show_text_note">כרגע החיפוש בקובצי PDF ו־Office מתבצע לפי שם בלבד.</string>
+    <string name="ai_show_capped">נמצאו קבצים רבים. Ordo הפסיקה את החיפוש לפני סיומו ומציגה רק חלק מהתוצאות.</string>
+    <string name="ai_hint_title">Ordo עדיין לא יכולה לדעת זאת</string>
+    <string name="ai_hint_opened">אין לי מידע על מועד הפתיחה האחרון של קובץ. אפשר להציג קבצים שלא השתנו במשך חודש.</string>
+    <string name="ai_hint_opened_action">הצגת קבצים שלא השתנו</string>
+    <string name="ai_hint_work">אין לי דרך לדעת אילו קבצים מיועדים לעבודה. יש לציין מילה מהשם או מהתוכן, למשל שם החברה.</string>
+    <string name="ai_hint_conversation">אין לי עדיין זיכרון של פקודות קודמות. יש לציין בדיוק באילו קבצים מדובר.</string>
+    <string name="ai_hint_searched">היסטוריית החיפושים אינה נשמרת. יש לציין מילה משם הקובץ.</string>
+    <string name="ai_hint_habit">עדיין אין לי יכולת ללמוד הרגלים. יש לציין איך למיין, למשל לפי סוג או חודש.</string>
+    <string name="ai_hint_dismiss">יש להקיש כדי לכתוב פקודה חדשה</string>
+    <string name="ai_filter_word">מכיל ״%s״</string>
+    <string name="ai_filter_today">השתנו היום</string>
+    <string name="ai_net_ask_title">שאלה קצרה</string>
+    <string name="ai_net_ask_refine">יש לערוך את הפקודה למעלה ולשלוח אותה שוב.</string>
+    <string name="ai_net_ask_model">באילו קבצים מדובר? אפשר לציין למשל תיקייה או טווח זמן.</string>
+    <string name="ai_net_ask_no_source">באיזו תיקייה להשתמש? יש לציין את שמה, למשל ״from Download״.</string>
+    <string name="ai_net_ask_no_dest">לאן הקבצים צריכים להגיע? יש לציין תיקייה, למשל ״to Documents״.</string>
+    <string name="ai_net_ask_ambiguous_folder">נמצאו כמה תיקיות מתאימות (%1$s). באיזו מהן מדובר?</string>
+    <string name="ai_net_ask_unknown_folder">לא נמצאה תיקייה בשם ״%1$s״. מה שמה המדויק?</string>
+    <string name="ai_net_ask_uncovered">מה הכוונה ב־״%1$s״? אם זה חלק משם הקובץ, יש לכתוב ״with %1$s in the name״.</string>
+    <string name="ai_net_ask_no_reading">לא נמצאו קבצים המתאימים ל־״%1$s״. האם זה חלק משם הקובץ? אחרת, יש לציין תיקייה או טווח זמן.</string>
+    <string name="ai_net_ask_without">להמשיך בלי %1$s</string>
+    <string name="ai_net_left_out">%1$s הושמט מהפעולה. יש לבדוק את הקבצים.</string>
+    <string name="ai_net_ask_exception">האם יש קבצים שצריכים להישאר כפי שהם? אפשר לציין חריגים רק בעזרת ״except״, למשל ״Delete all PDFs in Download except Invoice״.</string>
+    <string name="ai_net_ask_vague_time">מה הכוונה ב־״%1$s״? יש לציין טווח מדויק יותר, למשל ״older than a year״.</string>
+    <string name="ai_net_ask_vague_size">לאיזה גודל הכוונה ב־״%1$s״? למשל ״larger than 100 MB״.</string>
+    <string name="ai_net_refuse_memory">אין לי זיכרון של פקודות או חיפושים קודמים. יש לציין בדיוק באילו קבצים מדובר.</string>
+    <string name="ai_net_refuse_archive">עדיין אי אפשר לדחוס או לחלץ קבצים באמצעות פקודה.</string>
+    <string name="ai_net_refuse_convert">אין לי אפשרות להמיר או למזג קבצים.</string>
+    <string name="ai_net_refuse_rename">עדיין אי אפשר לשנות שם באמצעות פקודה. יש ללחוץ לחיצה ארוכה על הקובץ ולבחור ב־״שינוי שם״.</string>
+    <string name="ai_net_refuse_share">אי אפשר לשתף או לשלוח קבצים באמצעות פקודה. יש ללחוץ לחיצה ארוכה על הקובץ ולבחור ב־״שיתוף״.</string>
+    <string name="ai_net_refuse_open">אי אפשר לפתוח, להפעיל או להדפיס קבצים באמצעות פקודה. אפשר להציג את הקובץ ואז להקיש עליו.</string>
+    <string name="ai_net_refuse_restore">אי אפשר לשחזר קבצים באמצעות פקודה. הקבצים שנמחקו נמצאים באשפה ואפשר לשחזר אותם משם.</string>
+    <string name="ai_net_refuse_edit">אין לי אפשרות לערוך קבצים.</string>
+    <string name="ai_show_between">מ־%1$s עד %2$s</string>
+    <string name="ai_show_since">מאז %1$s</string>
+    <string name="ai_show_until">עד %1$s</string>
+    <string name="ai_show_min_size">החל מ־%1$s</string>
+    <string name="ai_show_max_size">עד %1$s</string>
+    <string name="ai_show_terms">עם ״%1$s״</string>
+    <string name="ai_show_without">ללא %1$s</string>
+    <string name="ai_show_oldest_first">מהישן לחדש</string>
+    <string name="ai_show_smallest_first">מהקטן לגדול</string>
+    <string name="ai_download_not_published">התוסף לפקודות AI עדיין לא זמין. הוא יגיע בעדכון עתידי.</string>
+    <string name="ai_net_none">Ordo יכולה למצוא ולהציג קבצים, להעביר, להעתיק, לסדר ולהעביר אותם לאשפה.</string>
+    <string name="ai_net_quoted">״%1$s״</string>
+    <string name="ai_net_dropped">לא נמצאו תוצאות עם %1$s יחד, ולכן החיפוש בוצע רק עבור %2$s.</string>
+    <string name="ai_net_dropped_all">לא נמצאו תוצאות עבור %1$s, ולכן מוצגות כל שאר התוצאות המתאימות.</string>
+    <string name="ai_net_count_warning">המספר שצוין הוא %1$d, אך נמצאו %2$d. כדאי לבדוק היטב את הרשימה.</string>
+    <string name="analysis_usage_title">אחסון</string>
+    <string name="analysis_usage_subtitle">%1$s מתוך %2$s</string>
+    <string name="analysis_usage_center_label">בשימוש</string>
+    <string name="analysis_kind_image">תמונות</string>
+    <string name="analysis_kind_audio">שמע</string>
+    <string name="analysis_kind_document">מסמכים</string>
+    <string name="analysis_kind_video">סרטונים</string>
+    <string name="analysis_kind_apps">קובצי APK</string>
+    <string name="analysis_kind_other">קבצים אחרים</string>
+    <string name="analysis_kind_system">מערכת ונתוני אפליקציות</string>
+    <string name="analysis_kind_free">פנוי</string>
+    <string name="analysis_cleanup_title">אפשרויות ניקוי</string>
+    <string name="analysis_cleanup_headline">אפשר לפנות %s בבטחה</string>
+    <string name="analysis_cleanup_none">אין מה לנקות – הכול מסודר.</string>
+    <string name="analysis_cleanup_duplicates">קבצים כפולים</string>
+    <string name="analysis_cleanup_large">קבצים גדולים</string>
+    <string name="analysis_cleanup_old">ללא שינוי במשך 6 חודשים</string>
+    <string name="analysis_cleanup_apks">קובצי APK</string>
+    <string name="analysis_cleanup_trash">אשפה</string>
+    <string name="analysis_cleanup_thumbnails">מטמון תמונות ממוזערות</string>
+    <string name="analysis_cleanup_thumbnails_hint">הגלריה תיצור אותן מחדש לפי הצורך</string>
+    <string name="analysis_cleanup_system_trash">אשפת Android</string>
+    <string name="analysis_cleanup_system_trash_hint">קבצים שנמחקו באפליקציות אחרות. Android מרוקנת את האשפה לאחר 30 יום</string>
+    <string name="analysis_cleanup_empty_folders">תיקיות ריקות</string>
+    <string name="analysis_view">הצגה</string>
+    <string name="analysis_suggestions_title">הצעות</string>
+    <string name="analysis_suggestion_old_downloads">הורדות מלפני יותר מ־6 חודשים</string>
+    <string name="analysis_suggestion_download_apks">קובצי APK בתיקיית ״Download״</string>
+    <string name="analysis_preview">תצוגה מקדימה</string>
+    <string name="analysis_treemap_title">מה תופס מקום באחסון</string>
+    <string name="analysis_treemap_subtitle">התיקיות הגדולות ביותר – יש להקיש על תיקייה לפתיחתה</string>
+    <string name="analysis_growth_title">קבצים חדשים בכל חודש</string>
+    <string name="analysis_growth_subtitle">ממוצע של %1$s בחודש · %2$s החודש</string>
+    <string name="analysis_kind_mine">הקבצים שלי</string>
+    <string name="analysis_cleanup_safe_none">כדאי לבדוק את הקבצים לפני מחיקתם.</string>
+    <string name="analysis_cleanup_review">כדאי לבדוק</string>
+    <string name="analysis_folder_apps">קובצי אפליקציות (%s)</string>
+    <string name="analysis_folder_hidden">%s (מוסתרת)</string>
+    <string name="analysis_usage_mine_hint">תמונות, סרטונים, מוזיקה, הורדות וכל הקבצים האישיים</string>
+    <string name="analysis_usage_system_hint">Android, האפליקציות והנתונים שלהן</string>
+    <string name="analysis_usage_free_hint">מקום לתמונות, לאפליקציות ולעדכונים חדשים</string>
+    <string name="analysis_open_folder">פתיחה ברשימת הקבצים</string>
+    <string name="analysis_share_of_files">%s מהקבצים שלי</string>
+    <string name="analysis_share_of_folder">%1$s מתוך %2$s</string>
+    <string name="analysis_files_subtitle">יש להקיש על הטבעת לפרטים או על שורה להצגת הקבצים שלה</string>
+    <string name="analysis_scan_walking">סריקת האחסון</string>
+    <string name="analysis_scan_comparing">חיפוש קבצים כפולים</string>
+    <string name="analysis_chart_show_each">הצגה בנפרד</string>
+    <string name="analysis_chart_all_types">כל הסוגים</string>
+    <string name="analysis_tile_loose">קבצים ללא תיקייה</string>
+    <string name="analysis_tile_direct">קבצים בתיקיית %s</string>
+    <string name="analysis_map_hint">יש להקיש על אריח לפרטים</string>
+    <string name="cast_title">הפעלה בטלוויזיה</string>
+    <string name="cast_searching">חיפוש טלוויזיות ורמקולים ברשת ה־Wi-Fi הזו…</string>
+    <string name="cast_none_found">עדיין לא נמצאה טלוויזיה. הטלפון והטלוויזיה צריכים להיות מחוברים לאותה רשת Wi-Fi.</string>
+    <string name="cast_this_phone">הטלפון הזה</string>
+    <string name="cast_this_phone_summary">הפעלה כאן</string>
+    <string name="cast_connecting">מתבצע חיבור…</string>
+    <string name="cast_playing_here">מתנגן כעת</string>
+    <string name="cast_stop">הפסקת השידור</string>
+    <string name="cast_chip">מתנגן ב־%1$s</string>
+    <string name="cast_chip_connecting">מתבצע חיבור ל־%1$s…</string>
+    <string name="cast_privacy">Ordo שולחת לטלוויזיה הזו את השיר שמתנגן, את תמונת העטיפה אם קיימת ואת שם השיר (או שם הקובץ אם אין שם לשיר), וכן את שם האמן, האלבום ומספר הרצועה אם הם מופיעים בקובץ. רק לטלוויזיה הזו ורק בזמן ההשמעה.</string>
+    <string name="cast_effects_note">אפקטים קוליים פועלים רק בטלפון הזה.</string>
+    <string name="cast_error_connect">לא ניתן להתחבר ל־%1$s.</string>
+    <string name="ai_net_and">" וגם "</string>
+    <string name="cast_error_identity">לא היה ניתן לאמת ש־%1$s הוא מכשיר Cast מקורי, ולכן Ordo לא התחברה אליו.</string>
+    <string name="cast_changed_title">האם זה באמת %1$s?</string>
+    <string name="cast_changed_message">%1$s מזוהה כמכשיר שונה מהפעם הקודמת. יש להתחבר רק אם המכשיר הוחלף או אופס.</string>
+    <string name="cast_changed_connect">להתחבר בכל זאת</string>
+    <string name="cast_unfamiliar">מכשיר שונה מבעבר</string>
+    <string name="cast_error_lost">החיבור אל %1$s אבד. ההשמעה הושהתה בטלפון הזה.</string>
+    <string name="music_recently_added">נוספו לאחרונה</string>
+    <string name="music_playing_from">מתוך ״%1$s״</string>
+    <string name="music_play_on">השמעה באמצעות</string>
+    <string name="music_output_system">אוזניות, Bluetooth, רמקול</string>
+    <string name="music_curve_hint">ללחוץ על נקודה לרגע ואז לגרור</string>
+    <string name="music_tone_voices">קולות</string>
+    <string name="page_settings_appearance">צבעים, מצב כהה, שפה</string>
+    <string name="page_settings_launcher_icons">סמלי האפליקציה וצבעיהם</string>
+    <string name="page_settings_storage">מיקומים וסימניות</string>
+    <string name="page_settings_trash">משך שמירת קבצים שנמחקו</string>
+    <string name="page_form_address">כתובת</string>
+    <string name="page_form_host">כתובת השרת</string>
+    <string name="page_form_sign_in_with">כניסה באמצעות</string>
+    <string name="page_form_login">כניסה</string>
+    <string name="page_form_more">עוד</string>
+    <string name="page_form_connect">התחברות</string>
+    <string name="page_form_save_unchecked">שמירה ללא בדיקה</string>
+    <string name="page_storages_hint">כל המיקומים ש־Ordo יכולה לפתוח: המכשיר, כרטיסי SD ושרתים, למשל NAS ביתי.</string>
+    <string name="page_bookmarks_hint">תיקיות בשימוש תכוף, למשל חשבוניות. הן יופיעו בתפריט הצד.</string>
+    <string name="text_editor_unsaved">לא נשמר</string>
+    <string name="settings_pictures_start">תצוגה ראשונית</string>
+    <string name="settings_pictures_start_last">כמו בפעם האחרונה</string>
+    <string name="settings_pictures_size">גודל התמונות</string>
+    <string name="settings_pictures_size_small">קטן</string>
+    <string name="settings_pictures_size_normal">רגיל</string>
+    <string name="settings_pictures_size_large">גדול</string>
+    <string name="settings_pictures_hidden">אלבומים מוסתרים</string>
+    <string name="settings_pictures_hide">הסתרת אלבומים</string>
+    <string name="settings_pictures_hidden_none">כל האלבומים מוצגים</string>
+    <string name="settings_pictures_hidden_count">מוסתרים: %1$d</string>
+    <string name="settings_pictures_show_again">להקיש כדי להציג שוב</string>
+    <string name="settings_pictures_hide_hint">האלבומים המסומנים יוסתרו מציר הזמן ומרשימת האלבומים. דבר לא יימחק, ועדיין יהיה אפשר למצוא את התמונות בחיפוש, במנהל הקבצים ובאפליקציות אחרות.</string>
+    <string name="gallery_all_hidden">כל האלבומים מוסתרים. אפשר להציג אותם שוב בהגדרות.</string>
+    <string name="settings_pictures_export">עותקים מיוצאים</string>
+    <string name="settings_pictures_strip_on">העותק אינו כולל את מיקום הצילום ופרטי המצלמה</string>
+    <string name="settings_pictures_strip_off">העותק שומר את מיקום הצילום ופרטי המצלמה</string>
+    <string name="headphones_title">אוזניות</string>
+    <string name="headphones_entry_summary">כבוי · צליל היקפי וירטואלי, צליל מלא בעוצמה נמוכה, תיקון צליל האוזניות</string>
+    <string name="headphones_open">פתיחת הגדרות אוזניות</string>
+    <string name="headphones_virtual_surround">צליל היקפי וירטואלי</string>
+    <string name="headphones_virtual_surround_summary">צליל 5.1 ו־7.1 נשמע כאילו הוא מגיע מרמקולים מסביב, במקום מתוך הראש. פועל עם אוזניות בלבד וכאשר השמע המרחבי של Android אינו פעיל. במוזיקה, החל מהשיר הבא.</string>
+    <string name="headphones_virtual_surround_format">צליל היקפי וירטואלי: צליל %1$s נשמע כאילו הוא מגיע מרמקולים מסביב</string>
+    <string name="headphones_calibration_title">מהי עוצמת השמע באוזניות?</string>
+    <string name="headphones_calibration_summary">התאמת ״צליל מלא בעוצמה נמוכה״ לאוזניות. יש לבחור ״חזק יותר״ אם הצליל באוזניות חזק כבר בעוצמה נמוכה.</string>
+    <string name="headphones_calibration_quieter">חלש יותר</string>
+    <string name="headphones_calibration_normal">רגיל</string>
+    <string name="headphones_calibration_louder">חזק יותר</string>
+    <string name="headphones_correction_title">תיקון צליל האוזניות</string>
+    <string name="headphones_correction_summary">איזון הצליל של דגם האוזניות לפי מדידות AutoEq. פועל רק כשהאוזניות מחוברות.</string>
+    <string name="headphones_correction_search">חיפוש דגם, למשל HD 650</string>
+    <string name="headphones_correction_off">כיבוי התיקון</string>
+    <string name="headphones_correction_state">תיקון: %1$s</string>
+    <string name="headphones_correction_source">מדידה של %1$s</string>
+    <string name="headphones_correction_selected">%1$s, נבחר</string>
+    <string name="headphones_correction_none">לא נמצא דגם</string>
+    <string name="headphones_correction_more">מוצגים %1$d מתוך %2$d. אפשר להקליד עוד כדי לצמצם את התוצאות.</string>
+    <string name="headphones_correction_count">%1$d דגמים</string>
+    <string name="home_storage_open">פתיחה</string>
+    <string name="home_storage_analyze">ניתוח</string>
+    <string name="image_editor_title">עריכת תמונה</string>
+    <string name="image_editor_crop">חיתוך וסיבוב</string>
+    <string name="image_editor_crop_tool">חיתוך</string>
+    <string name="image_editor_light">תאורה</string>
+    <string name="image_editor_color">צבע</string>
+    <string name="image_editor_heal">ריטוש</string>
+    <string name="image_editor_heal_description">לעבור במברשת על האזור כדי להסיר פגם</string>
+    <string name="image_editor_heal_limit_reached">אפשר לרטש עד 64 אזורים.</string>
+    <string name="image_editor_curves">עקומות</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">סגנונות</string>
+    <string name="image_editor_strength">עוצמה</string>
+    <string name="image_editor_import_lut">ייבוא</string>
+    <string name="image_editor_lut_import_error">לא ניתן לייבא את הסגנון הזה (‎.cube).</string>
+    <string name="image_editor_brush_point_budget_reached">אין מקום למשיכות מברשת נוספות.</string>
+    <string name="image_editor_look_warm">חם</string>
+    <string name="image_editor_look_cool">קר</string>
+    <string name="image_editor_look_faded">דהוי</string>
+    <string name="image_editor_look_contrast">ניגודיות+</string>
+    <string name="image_editor_look_mono">שחור ולבן</string>
+    <string name="image_editor_look_film">פילם</string>
+    <string name="image_editor_look_none">ללא</string>
+    <string name="image_editor_save_look">שמירת סגנון</string>
+    <string name="image_editor_look_name">שם</string>
+    <string name="image_editor_look_saved">הסגנון נשמר</string>
+    <string name="image_editor_look_save_error">לא ניתן לשמור את הסגנון.</string>
+    <string name="image_editor_look_options">שינוי שם או מחיקה</string>
+    <string name="image_editor_look_delete_confirm">למחוק את הסגנון ״%1$s״?</string>
+    <string name="image_editor_exposure">חשיפה</string>
+    <string name="image_editor_contrast">ניגודיות</string>
+    <string name="image_editor_levels">רמות</string>
+    <string name="image_editor_temperature">טמפרטורת צבע</string>
+    <string name="image_editor_tint">גוון</string>
+    <string name="image_editor_saturation">רוויה</string>
+    <string name="image_editor_vibrance">רוויה טבעית</string>
+    <string name="image_editor_hue">גוון</string>
+    <string name="image_editor_lightness">בהירות</string>
+    <string name="image_editor_straighten">יישור</string>
+    <string name="image_editor_rotate">סיבוב ב־90°</string>
+    <string name="image_editor_flip">היפוך</string>
+    <string name="image_editor_free">חופשי</string>
+    <string name="image_editor_original">מקור</string>
+    <string name="image_editor_compare">השוואה לפני ואחרי</string>
+    <string name="image_editor_edited">לאחר עריכה</string>
+    <string name="image_editor_undo">ביטול פעולה</string>
+    <string name="image_editor_redo">ביצוע מחדש</string>
+    <string name="image_editor_reset_all">איפוס הכול</string>
+    <string name="image_editor_panel_bottom">לוח בתחתית</string>
+    <string name="image_editor_tools">כלים</string>
+    <string name="image_editor_export_copy">ייצוא עותק</string>
+    <string name="image_editor_leave_title">לשמור את השינויים?</string>
+    <string name="image_editor_cancel">ביטול</string>
+    <string name="image_editor_open">פתיחה</string>
+    <string name="image_editor_exporting">התמונה מיוצאת</string>
+    <string name="image_export_format">פורמט</string>
+    <string name="image_export_auto">אוטומטי (PNG לתמונות PNG ולתמונות עם שקיפות, JPEG לכל השאר)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">גודל</string>
+    <string name="image_export_original_size">גודל מקורי</string>
+    <string name="image_export_long_edge_4096">צלע ארוכה 4096 px</string>
+    <string name="image_export_long_edge_2048">צלע ארוכה 2048 px</string>
+    <string name="image_export_long_edge_1080">צלע ארוכה 1080 px</string>
+    <string name="image_export_strip_metadata">הסרת פרטי מיקום ומצלמה</string>
+    <string name="image_editor_exported">העותק יוצא</string>
+    <string name="image_editor_error">לא ניתן לערוך את התמונה.</string>
+    <string name="image_editor_source_missing">התמונה כבר לא קיימת. השינויים עדיין פתוחים לעריכה, אך לא ניתן לשמור אותם.</string>
+    <string name="image_editor_decrease">הפחתת %1$s</string>
+    <string name="image_editor_increase">הגברת %1$s</string>
+    <string name="image_editor_hsl_range">טווח גוונים ב־%1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">לא ניתן להציג חלק מהעריכות שנשמרו.</string>
+    <string name="image_recipe_copy">העתקת הגדרות</string>
+    <string name="image_recipe_paste">הדבקת הגדרות</string>
+    <string name="image_recipe_include_crop_rotation">החלת חיתוך וסיבוב</string>
+    <string name="image_recipe_export_copies">ייצוא גם כעותקים</string>
+    <string name="image_recipe_paste_dialog_title">הדבקת הגדרות</string>
+    <string name="image_recipe_copied">ההגדרות הועתקו</string>
+    <string name="image_recipe_copy_error">לא ניתן להעתיק את ההגדרות</string>
+    <string name="image_recipe_batch_progress_title">החלת הגדרות תמונה</string>
+    <string name="image_recipe_batch_progress_format">%1$d מתוך %2$d תמונות</string>
+    <string name="image_recipe_batch_result_title">הגדרות התמונה הוחלו</string>
+    <string name="image_recipe_batch_result_summary">%1$d הושלמו, %2$d דולגו, %3$d נכשלו</string>
+    <string name="image_recipe_read_error">לא ניתן לקרוא את התמונה</string>
+    <string name="image_recipe_decode_error">לא ניתן לפתוח את התמונה</string>
+    <string name="image_recipe_saved_unreadable">לא ניתן לקרוא את העריכה שנשמרה</string>
+    <string name="image_editor_draft_unreadable">לא ניתן היה לשחזר חלק מהשינויים שלא נשמרו.</string>
+    <string name="image_recipe_export_failed">ההגדרות הוחלו, אך העותק לא יוצא: %1$s</string>
+    <string name="image_editor_highlights">אזורים בהירים</string>
+    <string name="image_editor_shadows">צללים</string>
+    <string name="image_editor_whites">גוונים לבנים</string>
+    <string name="image_editor_blacks">גוונים שחורים</string>
+    <string name="image_editor_effects">אפקטים</string>
+    <string name="image_editor_vignette">הכהיית שוליים</string>
+    <string name="image_editor_grain">גרעיניות</string>
+    <string name="image_editor_sharpen">חידוד</string>
+    <string name="image_editor_vignette_midpoint">נקודת אמצע</string>
+    <string name="image_editor_vignette_feather">ריכוך שוליים</string>
+    <string name="image_editor_grain_size">גודל גרגרים</string>
+    <string name="image_editor_sharpen_radius">רדיוס</string>
+    <string name="image_editor_sharpen_masking">מיסוך</string>
+    <string name="image_editor_detail">פרטים</string>
+    <string name="image_editor_noise_luminance">הפחתת רעש</string>
+    <string name="image_editor_noise_color">הפחתת רעש צבע</string>
+    <string name="image_editor_grading">עיצוב צבעים</string>
+    <string name="image_editor_midtones">גווני ביניים</string>
+    <string name="image_editor_grading_balance">איזון</string>
+    <string name="image_editor_grading_blend">מיזוג</string>
+    <string name="image_editor_clarity">בהירות פרטים</string>
+    <string name="image_editor_texture">מרקם</string>
+    <string name="image_editor_dehaze">הפחתת אובך</string>
+    <string name="image_editor_whole_picture">כל התמונה</string>
+    <string name="image_editor_layer_opacity">אטימות</string>
+    <string name="image_editor_layer_hide">להסתיר</string>
+    <string name="image_editor_layer_show">להציג</string>
+    <string name="image_editor_layer_hidden">מוסתרת</string>
+    <string name="image_editor_layer_up">להעביר למעלה</string>
+    <string name="image_editor_layer_down">להעביר למטה</string>
+    <string name="image_editor_auto">אוטומטי</string>
+    <string name="image_editor_histogram">היסטוגרמה</string>
+    <string name="image_editor_highlights_clipped">אזורים בהירים שנשרפו: %1$s</string>
+    <string name="image_editor_shadows_clipped">אזורים כהים שאיבדו פרטים: %1$s</string>
+    <string name="image_viewer_share_which">איזו גרסה לשתף?</string>
+    <string name="image_viewer_share_preparing">הכנת התמונה הערוכה</string>
+    <string name="image_viewer_share_edited_error">לא ניתן לשתף את התמונה הערוכה.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">להקיש לבחירה</string>
+    <string name="image_editor_ai_subject">זיהוי נושא</string>
+    <string name="image_editor_ai_erase">הסרת אובייקט</string>
+    <string name="image_editor_ai_upscale">הגדלה ×4</string>
+    <string name="image_editor_ai_tap_hint">יש להקיש על מה שרוצים לשמור. כל הקשה מוסיפה לבחירה.</string>
+    <string name="image_editor_ai_subject_hint">מזהה את הנושא המרכזי בתמונה.</string>
+    <string name="image_editor_ai_quick_instead">במכשיר הזה מופעלת הגרסה המהירה במקום זאת.</string>
+    <string name="image_editor_ai_erase_hint">יש לצבוע את האזור המיועד להסרה.</string>
+    <string name="image_editor_ai_quality">איכות מרבית</string>
+    <string name="image_editor_ai_upscale_hint">מגדיל את התמונה פי 4, עד 32 מגה־פיקסל.</string>
+    <string name="image_editor_ai_save_cutout">לגזור</string>
+    <string name="image_editor_ai_clear">לנקות</string>
+    <string name="image_editor_ai_erase_run">להסיר</string>
+    <string name="image_editor_ai_upscale_run">להגדיל</string>
+    <string name="image_editor_ai_saving_cutout">גזירת נושא התמונה</string>
+    <string name="image_editor_ai_failed">כלי ה־AI לא הצליח לסיים את הפעולה. התמונה נשארה ללא שינוי.</string>
+    <string name="image_editor_object_removed">האובייקט הוסר</string>
+    <string name="image_editor_background_removed">הרקע הוסר</string>
+    <string name="image_editor_cut_out">הנושא נגזר</string>
+    <string name="image_editor_enlarged">התמונה הוגדלה</string>
+    <string name="image_editor_save_new_picture">הפעולה שומרת תמונה חדשה. המקור נשאר ללא שינוי.</string>
+    <string name="image_editor_picture_saved">נשמרה כתמונה חדשה. המקור נשאר ללא שינוי.</string>
+    <string name="image_editor_selection_empty">טרם נבחר אזור</string>
+    <string name="image_editor_selection_ready">האזור נבחר</string>
+    <string name="image_editor_ai_erasing">הסרת האובייקט</string>
+    <string name="image_editor_ai_upscaling">הגדלת התמונה</string>
+    <string name="image_editor_ai_unsupported">כלי ה־AI לתמונות דורשים מכשיר 64 סיביות.</string>
+    <string name="image_editor_ai_download">הורדה (%1$s)</string>
+    <string name="image_editor_ai_download_text">המודל (%1$s) יורד פעם אחת ולאחר מכן פועל במכשיר הזה. התמונה לעולם לא יוצאת מהמכשיר.</string>
+    <string name="image_editor_ai_download_progress">%1$s מתוך %2$s</string>
+    <string name="image_editor_ai_download_not_found">המודל אינו זמין כרגע. כדאי לנסות שוב מאוחר יותר.</string>
+    <string name="image_editor_ai_remove_models">הסרת מודלי AI‏ (%1$s)</string>
+    <string name="image_viewer_details">פרטים</string>
+    <string name="image_viewer_details_lens">עדשה</string>
+    <string name="image_viewer_details_exposure">חשיפה</string>
+    <string name="image_viewer_details_show_on_map">להציג במפה</string>
+    <string name="image_export_too_large">התמונה גדולה מדי לייצוא בגודלה המקורי. יש לבחור גודל קטן יותר.</string>
+    <string name="image_editor_ai_studio">כלי AI</string>
+    <string name="image_editor_ai_studio_text">כל הפעולות מתבצעות במכשיר</string>
+    <string name="image_editor_ai_card_cutout">הסרת רקע</string>
+    <string name="image_editor_ai_card_cutout_text">רק הנושא נשאר</string>
+    <string name="image_editor_ai_card_erase_text">לצבוע את האזור להסרה</string>
+    <string name="image_editor_ai_card_upscale_text">יותר פיקסלים, יותר פרטים</string>
+    <string name="image_editor_ai_card_auto">שיפור אוטומטי</string>
+    <string name="image_editor_ai_card_auto_text">תאורה וניגודיות</string>
+    <string name="image_editor_ai_card_heal_text">מספיקה הקשה אחת</string>
+    <string name="image_editor_ai_card_download">הורדה חד־פעמית של %1$s</string>
+    <string name="image_editor_reset_value">איפוס ערך</string>
+    <string name="image_editor_ai_card_tap">גזירת נושא</string>
+    <string name="image_editor_ai_mobile_data">הורדה דרך נתונים סלולריים</string>
+    <string name="image_editor_ai_card_tap_text">להקיש על מה שרוצים לשמור</string>
+    <string name="image_editor_show_clipping">הצגת אובדן פרטים בחשיפה</string>
+    <string name="image_editor_crop_corner_top_left">הפינה השמאלית העליונה של החיתוך</string>
+    <string name="image_editor_crop_corner_top_right">הפינה הימנית העליונה של החיתוך</string>
+    <string name="image_editor_crop_corner_bottom_right">הפינה הימנית התחתונה של החיתוך</string>
+    <string name="image_editor_crop_corner_bottom_left">הפינה השמאלית התחתונה של החיתוך</string>
+    <string name="image_editor_crop_edge_top">הקצה העליון של החיתוך</string>
+    <string name="image_editor_crop_edge_right">הקצה הימני של החיתוך</string>
+    <string name="image_editor_crop_edge_bottom">הקצה התחתון של החיתוך</string>
+    <string name="image_editor_crop_edge_left">הקצה השמאלי של החיתוך</string>
+    <string name="image_editor_crop_move">הזזת מסגרת החיתוך</string>
+    <string name="image_editor_before">לפני</string>
+    <string name="image_editor_after">אחרי</string>
+    <string name="image_editor_hue_red">אדום</string>
+    <string name="image_editor_hue_orange">כתום</string>
+    <string name="image_editor_hue_lime">ירוק ליים</string>
+    <string name="image_editor_hue_green">ירוק</string>
+    <string name="image_editor_hue_cyan">ציאן</string>
+    <string name="image_editor_hue_blue">כחול</string>
+    <string name="image_editor_hue_violet">סגול</string>
+    <string name="image_editor_hue_pink">ורוד</string>
+    <string name="image_editor_tool_filter">מסננים</string>
+    <string name="image_editor_tool_spots">הסרת כתמים</string>
+    <string name="image_editor_tool_part">חלק מהתמונה</string>
+    <string name="image_editor_tool_colors">צבעים</string>
+    <string name="image_editor_tool_tint">גוון צבע</string>
+    <string name="image_editor_hint_erase">יש לצבוע את האזור להסרה</string>
+    <string name="image_editor_hint_tap">יש להקיש על מה שרוצים לשמור</string>
+    <string name="image_editor_hint_heal">יש להקיש על הכתם</string>
+    <string name="image_editor_hint_curves">יש לגרור את הקו: למעלה להבהרה, למטה להכהיה</string>
+    <string name="image_editor_hint_area">יש לגרור להזזה ולמשוך נקודה לשינוי הגודל</string>
+    <string name="image_editor_hint_area_brush">יש לצבוע את האזור לשינוי</string>
+    <string name="image_editor_ai_quality_slow">איכות מרבית (זמן עיבוד ארוך יותר)</string>
+    <string name="image_editor_ai_finding">איתור נושא התמונה…</string>
+    <string name="image_editor_area_title">איזה חלק לשנות?</string>
+    <string name="image_editor_area_gradient">מעבר הדרגתי</string>
+    <string name="image_editor_area_gradient_example">למשל, שמיים</string>
+    <string name="image_editor_area_circle">עיגול</string>
+    <string name="image_editor_area_circle_example">למשל, פנים</string>
+    <string name="image_editor_area_brush_example">צביעה ידנית</string>
+    <string name="image_editor_area_more">אזור נוסף</string>
+    <string name="image_editor_area_show">הצגת האזור</string>
+    <string name="image_editor_channel_all">הכול</string>
+    <string name="image_editor_turn">סיבוב</string>
+    <string name="image_editor_save_copy">שמירת עותק</string>
+    <string name="legal_title">מידע משפטי ופרטיות</string>
+    <string name="legal_imprint_title">מידע משפטי</string>
+    <string name="legal_privacy_title">מדיניות פרטיות</string>
+    <string-array name="legal_imprint_titles">
+        <item>ספק השירות (סעיף 5 לחוק DDG בגרמניה)</item>
+        <item>פרטי קשר</item>
+        <item>הגורם האחראי לתוכן</item>
+        <item>קוד פתוח ואחריות משפטית</item>
+        <item>יישוב סכסוכים</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nגרמניה</item>
+        <item>דוא״ל: belkis.aslani@gmail.com\nטלפון: ‎+49 176 81462526</item>
+        <item>Belkis Aslani, בכתובת המפורטת לעיל.</item>
+        <item>Ordo היא תוכנה חופשית בקוד פתוח. האפליקציה מופצת תחת הרישיון הציבורי הכללי של GNU, גרסה 3 ואילך. היא מסופקת ללא אחריות, ככל שהחוק מאפשר זאת.\n\nקוד המקור: https://github.com/BEKO2210/ordo\n\nOrdo מבוססת על ״Material Files״ מאת Hai Zhang.</item>
+        <item>אין מצדי השתתפות או חובה להשתתף בהליכים ליישוב סכסוכים בפני גוף בוררות צרכני.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>בקצרה</item>
+        <item>הגורם האחראי לעיבוד הנתונים</item>
+        <item>הרשאות</item>
+        <item>נתונים במכשיר</item>
+        <item>כספת</item>
+        <item>גיבוי</item>
+        <item>שרתים אישיים</item>
+        <item>פקודות AI</item>
+        <item>Google Play</item>
+        <item>אתר האינטרנט</item>
+        <item>יצירת קשר בדוא״ל</item>
+        <item>הזכויות שלך</item>
+        <item>עדכון אחרון</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>ב־Ordo אין פרסומות, מעקב או איסוף נתוני ניתוח שימוש, והאפליקציה אינה שולחת אליי את הקבצים שלך. הקבצים נשארים במכשיר, אלא אם מופעל קובץ בטלוויזיה, נשלח קובץ לשרת שהוגדר על ידך או ששרת ה־FTP המובנה נשאר פעיל. Ordo אינה יוצרת חיבור לרשת ביוזמתה. היא מתחברת רק לפי בקשתך: לשרת שהוגדר על ידך; באמצעות שרת ה־FTP המובנה כל עוד הוא פעיל, כדי שמכשיר אחר ברשת יוכל לקבל קבצים; בעת חיפוש מחשבים ברשת ה־Wi-Fi, באמצעות בדיקה בכל כתובת ברשת הביתית אם קיימת בה תיקייה משותפת; בעת פתיחת האפשרות ״הפעלה בטלוויזיה״, באמצעות חיפוש טלוויזיה ברשת ה־Wi-Fi, ורק לאחר בחירתה, באמצעות שליחת השיר או הסרטון, תמונת העטיפה או הכתוביות והכותרת לטלוויזיה שנבחרה (בשיר נשלחים גם שם האמן, שם האלבום ומספר הרצועה, אם הם קיימים בקובץ; אם אין כותרת בקובץ, שם הקובץ משמש ככותרת; לא נשלחים קבצים נוספים). העברת הקבצים אינה מוצפנת ומתבצעת בתוך הרשת הביתית. בעת הגדרת פקודות AI מתבצעת הורדה חד־פעמית של מודל השפה, ובעת הקשה על ״טעינה״ תחת ״בידוד דיבור מתקדם״ בנגן הווידאו מתבצעת הורדה חד־פעמית של מודל דיבור קטן. בהורדת מודל הדיבור נשלחים גם פרטי החיבור שמוסיפה Android, בהם גרסת Android ודגם הטלפון, וכתובת ה־IP שלך גלויה לשרת. בעת הקשה על דירוג האפליקציה, שיתוף או שליחת משוב, Ordo פותחת את החנות, את תפריט השיתוף או דף ב־GitHub. המשוב כולל מראש את גרסת האפליקציה, יצרן הטלפון, דגם הטלפון וגרסת Android, ללא שמות קבצים. בעת הקשה על ״הצגת כתובת״ בתמונה או בסרטון הכוללים נתוני מיקום, Ordo פונה לשירות איתור הכתובות של המכשיר.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nגרמניה\nדוא״ל: belkis.aslani@gmail.com</item>
+        <item>Ordo מבקשת רק את ההרשאות הנחוצות למנהל קבצים:\n\n• גישה לכל הקבצים: הצגה, העתקה, העברה, שינוי שם ומחיקה של קבצים.\n• הצגת אפליקציות מותקנות: הצגת רשימת האפליקציות ופתיחת קבצים באפליקציה המתאימה.\n• התקנה והסרה של אפליקציות: רק בעת הפעלת הפעולה ב־Ordo.\n• אינטרנט ומצב רשת Wi-Fi: לשרתים שהוגדרו על ידך, לשרת ה־FTP המובנה, לחיפוש מחשבים ברשת ה־Wi-Fi, להפעלה בטלוויזיה, להורדה החד־פעמית של מודל ה־AI ולמודל הדיבור האופציונלי בנגן הווידאו.\n• התראות ושירות ברקע: מאפשרים למשימות ממושכות להמשיך לפעול ולהציג את התקדמותן. שירות מאותו סוג מאפשר גם להמשיך לנגן מוזיקה, להמשיך להשמיע את השמע של סרטון לאחר יציאה ממנו ולהשאיר את שרת ה־FTP פעיל.\n• הגדרות שמע: להעברת מוזיקה ללא שינוי להתקן שמע מסוג USB.\n• טביעת אצבע או נעילת מסך: Android מבצעת את האימות. ל־Ordo נמסר רק אם האימות הצליח.\n• קיצורי דרך: רק בעת הוספת קיצור דרך למסך הבית.</item>
+        <item>Ordo שומרת נתונים במכשיר בלבד: ההגדרות, הסימניות ופרטי ההתחברות לשרתים שהוגדרו על ידך. קבצים שנמחקו נשארים בתיקייה ״‎.OrdoTrash״ באותו אמצעי אחסון, בדרך כלל למשך 30 יום.\n\nOrdo אינה שולחת נתונים אלה אליי או לגורם אחר. Ordo אינה נכללת בגיבוי של Android: ההגדרות, פרטי ההתחברות והכספת לעולם אינם מועברים לחשבון Google או לטלפון חדש בעת העברת נתונים.\n\nבעת הסרת Ordo, מערכת Android מוחקת את נתוני האפליקציה מהמכשיר.\n\nבמאפיינים של תמונה או סרטון הכוללים נתוני מיקום, Ordo מציגה תחילה רק את קואורדינטות המיקום. איתור כתובת מתבצע רק לאחר הקשה על ״הצגת כתובת״. Ordo פונה אז לשירות איתור הכתובות של המכשיר, שבדרך כלל שולח את הקואורדינטות ל־Google. Ordo עצמה אינה שומרת או שולחת אותן.</item>
+        <item>Ordo מצפינה את הקבצים בכספת באמצעות AES-256 ושומרת אותם באחסון המוגן של האפליקציה. מפתח ההצפנה נשאר במאגר המפתחות של המכשיר ולעולם אינו יוצא ממנו.\n\nבעת העברת קובץ לכספת, Ordo שומרת את מיקומו הקודם בצורה מוצפנת עד להסרת עקבותיו מחוץ לכספת: היסטוריית ההפעלה, רשומות ברשימות השמעה ותצוגות מקדימות במטמון. אם האפליקציה נסגרת בינתיים, התהליך נמשך בהפעלה הבאה.\n\nחשוב: הסרת Ordo או ניקוי נתוני האפליקציה יגרמו לאובדן הקבצים בכספת. יש להוציא אותם מהכספת או לגבות אותם תחילה.</item>
+        <item>גיבוי הוא קובץ ZIP הנשמר במיקום שנבחר, למשל בכונן USB. ניתן להצפין אותו באמצעות סיסמה (AES-256). Ordo אינה שומרת את הסיסמה.\n\nאם נבחר אחסון בענן, כגון Google Drive, העברת הקובץ מתבצעת באמצעות האפליקציה של ספק השירות. מדיניות הפרטיות של ספק השירות חלה על ההעברה.</item>
+        <item>בעת הגדרת שרת (FTP, SFTP, SMB או WebDAV), Ordo מתחברת אליו ישירות. למפעיל השרת יש גישה לכתובת ה־IP שלך ולקבצים המועברים. שרתי FTP ו־SMB ושרת WebDAV שכתובתו הוזנה ככתובת HTTP עשויים לפעול ללא הצפנה. אין מעורבות של גורם נוסף.\n\nשרת ה־FTP המובנה פועל רק כל עוד הוא מופעל. בזמן זה מכשיר אחר ברשת יכול לקבל קבצים, והעברתם אינה מוצפנת.\n\nבעת חיפוש מחשבים ברשת ה־Wi-Fi, Ordo בודקת בכל כתובת ברשת הביתית אם קיימת בה תיקייה משותפת. במהלך החיפוש לא נשלחים קבצים. שום מידע מהחיפוש אינו נשלח אליי.\n\nבעת פתיחת האפשרות ״הפעלה בטלוויזיה״, Ordo מחפשת טלוויזיה ברשת ה־Wi-Fi ועדיין אינה מתחברת אליה. לאחר בחירת טלוויזיה, נשלחים אליה השיר או הסרטון המופעל, תמונת העטיפה או הכתוביות והכותרת. עבור שיר נשלחים גם שם האמן, שם האלבום ומספר הרצועה, אם הם קיימים בקובץ. אם אין כותרת בקובץ, שם הקובץ משמש ככותרת. לא נשלחים קבצים נוספים, והשליחה מתבצעת רק לטלוויזיה שנבחרה ורק בזמן ההפעלה. גם שינויים בעוצמת הקול נשלחים לטלוויזיה. העברת הקבצים מתבצעת בתוך הרשת הביתית ואינה מוצפנת. שום מידע מהפעולה אינו נשלח אליי.</item>
+        <item>פקודות AI כבויות עד להגדרתן. לאחר ההגדרה, Ordo מבקשת משירות ההורדות של Android להוריד מ־Hugging Face (Hugging Face, Inc., ארה״ב) באופן חד־פעמי את מודל השפה Qwen3.5-4B (כ־2.6 GB), או בטלפונים עם פחות זיכרון את המודל הקטן יותר Qwen3.5-2B שאומן במיוחד עבור Ordo (כ־1.2 GB). כתובת ה־IP שלך גלויה ל־Hugging Face לצורך אספקת הקובץ (סעיף ‎6(1)(f)‏ ל־GDPR): https://huggingface.co/privacy\n\nOrdo עצמה מציינת את הקובץ הקבוע להורדה, את כותרת ההורדה ״Ordo KI״, אם מותר להשתמש בנתונים סלולריים ואת תיקיית היעד במכשיר. היא אינה מוסיפה שמות של קבצים שלך, פקודות שלך או פרטי חשבון. שירות ההורדות של Android מוסיף פרטי חיבור משלו, שאינם נקבעים על ידי Ordo. לאחר מכן ה־AI פועל במכשיר בלבד. הפקודות ושמות הקבצים שלך לעולם אינם יוצאים ממנו. ניתן להסיר את המודל בכל עת בחלונית ה־AI.\n\nכלי ה־AI בעורך התמונות פועל באותה דרך וגם הוא כבוי עד לשימוש בו: כל אחד מהמודלים שלו מורד באופן חד־פעמי ממאגר המודלים של Ordo ב־Hugging Face, בעת השימוש הראשון בחלק המתאים של הכלי ולאחר אישור ההורדה. התמונות שלך לעולם אינן מועלות, והמודלים פועלים במכשיר בלבד. ניתן להסיר אותם בכל עת בכלי ה־AI.\n\nבידוד דיבור מתקדם בנגן הווידאו כבוי עד להקשה על ״טעינה״ ואישור ההורדה. לאחר מכן Ordo מורידה באופן חד־פעמי מודל דיבור קטן (כ־8 MB) מ־GitHub (GitHub, Inc., ארה״ב). כתובת ה־IP שלך גלויה ל־GitHub לצורך אספקת הקובץ (סעיף ‎6(1)(f)‏ ל־GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo מבקשת את הקובץ הקבוע הזה. היא אינה מוסיפה שמות של קבצים שלך, פקודות שלך או פרטי חשבון. Android מוסיפה את פרטי החיבור הרגילים שלה, בהם גרסת Android ודגם הטלפון. GitHub עשויה להפנות את הבקשה לשרת אחר, ו־Ordo פועלת בהתאם להפניה. לא נבדק איזה שרת משיב במקרה כזה. לאחר מכן המודל פועל במכשיר בלבד.</item>
+        <item>בעת הורדת Ordo מ־Google Play, חברת Google מעבדת נתונים בהתאם לכללים שלה: https://policies.google.com/privacy\n\nGoogle מספקת לי רק נתונים מצטברים, כגון נתוני התקנות ודוחות קריסה אם הותרה שליחתם ב־Android. אין באפשרותי לזהות איש באמצעותם.</item>
+        <item>האתר של Ordo מתארח ב־GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). בעת פתיחת האתר, GitHub מעבדת נתונים טכניים כגון כתובת ה־IP שלך לצורך אספקת האתר והגנה עליו. הבסיס המשפטי הוא סעיף ‎6(1)(f)‏ ל־GDPR. חברת GitHub מעבדת נתונים גם בארה״ב ומסתמכת על מסגרת פרטיות הנתונים בין האיחוד האירופי לארה״ב ועל סעיפים חוזיים סטנדרטיים.\n\nהאתר אינו משתמש בעוגיות ואינו טוען דבר מספקים אחרים.\n\nמידע נוסף: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>בעת פנייה אליי בדוא״ל, כתובת הדוא״ל ותוכן ההודעה מעובדים על ידי לצורך מתן מענה (סעיף ‎6(1)(f)‏ ל־GDPR). הם נמחקים על ידי לאחר סיום הטיפול בפנייה. ספק הדוא״ל שלי הוא Proton AG בשווייץ.\n\nאם Ordo נסגרה באופן בלתי צפוי, היא שואלת פעם אחת בהפעלה הבאה אם לשלוח דוח קריסה. רק לאחר הקשה על ״שליחה״ נפתחת אפליקציית הדוא״ל עם הדוח: גרסת האפליקציה, דגם הטלפון, גרסת Android, שעת הקריסה ופרטים טכניים של השגיאה, ללא קבצים. ניתן לקרוא את הדוח תחילה. הודעות שגיאה העלולות לכלול שמות קבצים אינן נכללות בדוח, ו־Ordo מוחקת את הדוח לאחר קבלת ההחלטה. אם אפשרות זו מבוטלת בהגדרות, Ordo מוחקת דוחות ממתינים ואינה שומרת דוחות חדשים.</item>
+        <item>עומדות לך הזכויות לעיון בנתונים (סעיף 15 ל־GDPR), לתיקון (סעיף 16), למחיקה (סעיף 17), להגבלת העיבוד (סעיף 18), לניידות נתונים (סעיף 20) ולהתנגדות (סעיף 21). למימוש הזכויות ניתן לפנות אליי בדוא״ל.\n\nניתן גם להגיש תלונה לרשות פיקוח (סעיף 77 ל־GDPR). הרשות המפקחת עליי היא נציבות הגנת המידע וחופש המידע של באדן־וירטמברג: https://www.baden-wuerttemberg.datenschutz.de\n\nמכיוון ש־Ordo אינה שולחת אליי נתונים, אין ברשותי נתונים עליך שמקורם באפליקציה.</item>
+        <item>6 בדצמבר 2026. נוסח זה מתעדכן על ידי כאשר האפליקציה משתנה. הנוסח המחייב הוא הנוסח בגרמנית.</item>
+    </string-array>
+    <string name="onboarding_skip">דילוג</string>
+    <string name="onboarding_next">הבא</string>
+    <string name="onboarding_start">קדימה</string>
+    <string name="onboarding_allow">מתן גישה</string>
+    <string name="onboarding_page">עמוד %1$d מתוך %2$d</string>
+    <string name="onboarding_welcome_title">ברוכים הבאים ל־Ordo</string>
+    <string name="onboarding_access_title">גישה לקבצים</string>
+    <string name="onboarding_access_done">הגישה אושרה. הכול מוכן.</string>
+    <string name="tour_welcome_text">הקבצים שלך, בסדר מופתי.</string>
+    <string name="tour_look_title">בחירת מראה</string>
+    <string name="tour_look_text">אפשר לשנות בכל עת בהגדרות.</string>
+    <string name="tour_pictures_title">תמונות זוהרות</string>
+    <string name="tour_pictures_text">תאורה, צבע וסגנונות בנגיעה. התמונה המקורית נשארת ללא שינוי.</string>
+    <string name="tour_before">לפני</string>
+    <string name="tour_after">אחרי</string>
+    <string name="tour_music_title">המוזיקה שלך, הצליל שלך</string>
+    <string name="tour_music_text">להאזין לשירים עם אקולייזר ומילות השירים.</string>
+    <string name="tour_command_title">פשוט להגיד מה רוצים</string>
+    <string name="tour_command_text">Ordo מציגה תחילה את התוכנית ומתחילה לאחר קבלת אישור.</string>
+    <string name="tour_command_note">נדרש טלפון עם 12 GB זיכרון והורדה חד־פעמית של 2.6 GB.</string>
+    <string name="tour_vault_title">מה שפרטי נשאר פרטי</string>
+    <string name="tour_vault_text">הכספת מצפינה את הקבצים ונפתחת רק באמצעות נעילת המסך.</string>
+    <string name="tour_access_why">Ordo זקוקה לגישה כדי להציג, למיין ולהגן על הקבצים.</string>
+    <string name="tour_access_private">הכול נשאר בטלפון: בלי חשבון, בלי פרסומות ובלי מעקב.</string>
+    <string name="tour_access_row">מתן גישה לניהול כל הקבצים</string>
+    <string name="tour_access_switch">Android פותחת עמוד שבו יש להפעיל את המתג ואז לחזור.</string>
+    <string name="tour_access_dialog">Android מבקשת אישור פעם אחת.</string>
+    <string name="tour_access_denied">ללא גישה, Ordo לא יכולה להציג קבצים. אפשר לאשר גישה בכל עת.</string>
+    <string name="tour_ready_title">הכול מוכן</string>
+    <string name="tour_ready_text">שימוש מהנה ב־Ordo!</string>
+    <string name="settings_tour_title">צפייה בסיור</string>
+    <string name="settings_tour_summary">היכרות עם Ordo בחצי דקה</string>
+    <string name="settings_group_general">כללי</string>
+    <string name="settings_group_files">קבצים</string>
+    <string name="settings_group_more">עוד</string>
+    <string name="settings_section_appearance">מראה</string>
+    <string name="settings_section_appearance_summary">צבע הדגשה, מצב כהה, סרגל חיפוש, הנפשות ושפה</string>
+    <string name="settings_section_ai">עוזר בינה מלאכותית</string>
+    <string name="settings_section_ai_summary">מהירות ומודל שפה מקומי</string>
+    <string name="settings_section_files">קבצים ותצוגה</string>
+    <string name="settings_section_files_summary">מסך פתיחה, שמות קבצים, ארכיונים וקובצי APK</string>
+    <string name="settings_section_storage">אחסון ותיקיות</string>
+    <string name="settings_section_storage_summary">רשימת אמצעי אחסון, תיקיות סטנדרטיות וסימניות</string>
+    <string name="settings_section_trash_summary">שמירת קבצים שנמחקו לזמן מוגבל</string>
+    <string name="settings_link_ftp_server_summary">שיתוף קבצים ברשת ה־Wi-Fi שלך</string>
+    <string name="settings_link_legal_summary">מדיניות פרטיות ורישיונות</string>
+    <string name="settings_about_summary">גרסה %1$s</string>
+    <string name="settings_wallpaper_colors_title">צבעי הטפט</string>
+    <string name="settings_wallpaper_colors_summary">שימוש בצבעי הטפט במקום בצבעי Ordo</string>
+    <string name="settings_accent_title">צבע הדגשה</string>
+    <string-array name="settings_accent_entries">
+        <item>זוהר הקוטב</item>
+        <item>תכלת</item>
+        <item>כחול</item>
+        <item>סגול</item>
+        <item>פוקסיה</item>
+        <item>ורוד</item>
+        <item>אדום אודם</item>
+        <item>כתום</item>
+        <item>ענבר</item>
+        <item>ירוק ליים</item>
+        <item>מנטה</item>
+        <item>טורקיז</item>
+    </string-array>
+    <string name="settings_accent_custom_title">צבע מותאם אישית</string>
+    <string name="settings_accent_custom_summary">בחירה חופשית של צבע הדגשה</string>
+    <string name="settings_accent_custom_note">Ordo מתאימה את הבהירות כדי שהטקסט יישאר קריא.</string>
+    <string name="settings_accent_custom_hex">קוד הקסדצימלי</string>
+    <string name="settings_accent_custom_hex_helper">שישה תווים, למשל #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">יש להזין שישה תווים (0–9, A–F)</string>
+    <string name="settings_accent_custom_apply">שימוש בצבע</string>
+    <string name="settings_accent_custom_swatch">%1$s, זוג %2$d מתוך %3$d</string>
+    <string name="settings_accent_custom_source">זוגות צבעים מאת Combo Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>אדום</item>
+        <item>כתום</item>
+        <item>צהוב</item>
+        <item>ירוק ליים</item>
+        <item>ירוק</item>
+        <item>טורקיז כהה</item>
+        <item>ציאן</item>
+        <item>כחול</item>
+        <item>אינדיגו</item>
+        <item>סגול</item>
+        <item>מגנטה</item>
+        <item>ורוד</item>
+    </string-array>
+    <string name="settings_design_title">עיצוב</string>
+    <string-array name="settings_design_entries">
+        <item>חדש – צבעוני וברור</item>
+        <item>קלאסי – רגוע ופשוט</item>
+    </string-array>
+    <string name="settings_home_header_position_title">סרגל חיפוש במסך הבית</string>
+    <string name="settings_home_customize_summary">סידור, הצגה או הסתרה של מקטעים</string>
+    <string name="settings_home_tiles_title">אריחים במסך הבית</string>
+    <string name="settings_home_tiles_summary">%1$d מתוך %2$d מוצגים</string>
+    <string name="settings_home_tiles_keep_one">יש להשאיר לפחות אריח אחד במסך הבית</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>למעלה</item>
+        <item>למטה – בהישג האגודל</item>
+    </string-array>
+    <string name="settings_motion_title">הנפשות</string>
+    <string-array name="settings_motion_entries">
+        <item>מלאות – כל האפקטים</item>
+        <item>עדינות – מעברים בלבד</item>
+        <item>ללא הנפשות</item>
+    </string-array>
+    <string name="settings_ai_speed_title">מהירות</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>טורבו – מהירות מרבית, זמינות ממושכת</item>
+        <item>מאוזנת</item>
+        <item>מתונה – איטית יותר, מפחיתה את התחממות הטלפון</item>
+    </string-array>
+    <string name="settings_ai_model_title">מודל שפה במכשיר</string>
+    <string name="settings_ai_model_ready">מוכן · %1$s במכשיר זה</string>
+    <string name="settings_ai_model_missing">טרם הוגדר. יש להקיש להגדרה</string>
+    <string name="settings_ai_model_downloading">מתבצעת הורדה… %1$d %%</string>
+    <string name="settings_ai_model_verifying">מתבצעת בדיקת ההורדה…</string>
+    <string name="settings_ai_model_failed">ההגדרה נעצרה. יש להקיש לניסיון חוזר</string>
+    <string name="settings_ai_privacy_summary">Ordo מעבדת את הפקודות במכשיר זה. הפקודות לעולם אינן נשלחות לשום מקום.</string>
+    <string name="settings_section_launcher_icons">אפליקציות מובנות</string>
+    <string name="settings_section_launcher_icons_summary">סמלים נפרדים לאפליקציות המובנות וצבעי הסמלים</string>
+    <string name="launcher_icons_info">Ordo לעולם אינה מפעילה סמל באופן אוטומטי.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">נגן וספרייה</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">סמל נפרד ברשימת האפליקציות לגישה ישירה לספריית המוזיקה</string>
+    <string name="launcher_video_summary">סמל נפרד ברשימת האפליקציות לגישה ישירה לכל הסרטונים</string>
+    <string name="launcher_images_summary">סמל נפרד ברשימת האפליקציות לגישה ישירה לתמונות ולעורך</string>
+    <string name="launcher_coming_soon">יהיה זמין כשהאפליקציה תהיה מוכנה</string>
+    <string name="launcher_soon_title">בקרוב</string>
+    <string name="launcher_icon_failed">לא ניתן לשנות את הסמל.</string>
+    <string name="launcher_colors_title">צבעי סמלים</string>
+    <string name="launcher_color_description">צבע הסמל %1$s</string>
+    <string name="launcher_color_off_summary">ייכנס לתוקף עם הפעלת הסמל</string>
+    <string name="launcher_color_pending_summary">ישתנה ביציאה מ־Ordo</string>
+    <string name="launcher_color_changed_message">צבע הסמל של ״%1$s״ עכשיו הוא %2$s. העדכון במסך הבית עשוי להימשך רגע, ובחלק מהמערכות יש להוסיף את הסמל מחדש.</string>
+    <string name="launcher_color_saved_message">נשמר. הסמל של ״%1$s״ יקבל את הצבע %2$s עם הפעלתו.</string>
+    <string name="launcher_color_blue">כחול</string>
+    <string name="launcher_color_teal">טורקיז</string>
+    <string name="launcher_color_green">ירוק</string>
+    <string name="launcher_color_amber">ענבר</string>
+    <string name="launcher_color_red">אדום</string>
+    <string name="launcher_color_pink">ורוד</string>
+    <string name="launcher_color_violet">סגול</string>
+    <string name="launcher_color_graphite">גרפיט</string>
+    <string name="launcher_music_start_title">מוזיקה</string>
+    <string name="music_tab_songs">שירים</string>
+    <string name="music_tab_albums">אלבומים</string>
+    <string name="music_tab_artists">אמנים</string>
+    <string name="music_tab_folders">תיקיות</string>
+    <string name="music_shuffle_all">ניגון אקראי של הכול (%1$d)</string>
+    <string name="music_shuffle">ניגון אקראי</string>
+    <string name="music_unknown_album">אלבום לא ידוע</string>
+    <string name="music_search_hint">חיפוש מוזיקה</string>
+    <string name="music_empty">עדיין לא נמצאה מוזיקה. יש להוסיף שירים לתיקייה כמו Music או Download והם יופיעו כאן.</string>
+    <string name="music_no_results">לא נמצאו תוצאות עבור ״%1$s״</string>
+    <string name="music_access_message">יש לאפשר גישה לאחסון כדי ש־Ordo תוכל למצוא את המוזיקה.</string>
+    <string name="music_play_next">לנגן כשיר הבא</string>
+    <string name="music_add_to_queue">להוסיף לתור</string>
+    <string name="music_show_file">הצגה בתיקייה</string>
+    <string name="music_more_options">אפשרויות נוספות עבור %1$s</string>
+    <string name="music_has_lyrics">מילות השיר זמינות</string>
+    <string name="music_added_next">ינוגן כשיר הבא</string>
+    <string name="music_added_to_queue">נוסף לתור</string>
+    <string name="music_nav_library">ספרייה</string>
+    <string name="music_nav_recent">נוגנו לאחרונה</string>
+    <string name="music_nav_most">נוגנו הכי הרבה</string>
+    <string name="music_nav_files">מעבר למנהל הקבצים</string>
+    <string name="music_history_empty">עדיין לא נוגנה מוזיקה. השירים שינוגנו יופיעו כאן.</string>
+    <string name="music_edit_tags">עריכת פרטים</string>
+    <string name="music_edit_tags_all">עריכת הכול</string>
+    <string name="music_tag_change_cover">החלפת עטיפה</string>
+    <string name="music_tag_remove_cover">הסרה</string>
+    <string name="music_tag_edit_copy">עריכת עותק</string>
+    <string name="music_tag_save">שמירה</string>
+    <string name="music_tag_title">שם השיר</string>
+    <string name="music_tag_artist">אמן</string>
+    <string name="music_tag_album">אלבום</string>
+    <string name="music_tag_album_artist">אמן האלבום</string>
+    <string name="music_tag_track">רצועה</string>
+    <string name="music_tag_track_total">מתוך</string>
+    <string name="music_tag_disc">דיסק</string>
+    <string name="music_tag_year">שנה</string>
+    <string name="music_tag_genre">ז׳אנר</string>
+    <string name="music_tag_lyrics">מילות השיר</string>
+    <string name="music_tag_several">כמה ערכים שונים</string>
+    <string name="music_tag_error_year">ארבע ספרות, למשל 2026</string>
+    <string name="music_tag_error_number">מספר בין 1 ל־999</string>
+    <string name="music_tag_error_track">גבוה ממספר הרצועות</string>
+    <string name="music_tag_readonly_format">Ordo עדיין לא תומכת בעריכת פרטים של קובצי %1$s, ולכן ניתן רק לצפות בהם כאן. העריכה נתמכת ב־MP3, FLAC, Ogg Vorbis ו־M4A.</string>
+    <string name="music_tag_readonly_storage">ל־Ordo אין הרשאה לשנות את הקובץ במיקומו הנוכחי (למשל בכרטיס SD ללא הרשאת גישה או בתיקייה מוגנת). אפשר לערוך עותק בתיקיית Music.</string>
+    <string name="music_tag_readonly_android">עריכת פרטי מוזיקה דורשת Android 8 ומעלה.</string>
+    <string name="music_tag_preview_title">לשמור את השינויים?</string>
+    <string name="music_tag_preview_files">ב־%1$d קבצים</string>
+    <string name="music_tag_preview_change">%1$s: שינוי מ־%2$s ל־%3$s</string>
+    <string name="music_tag_preview_empty">ריק</string>
+    <string name="music_tag_preview_cover_new">עטיפה: תמונה חדשה</string>
+    <string name="music_tag_preview_cover_removed">עטיפה: הוסרה</string>
+    <string name="music_tag_nothing_changed">לא בוצעו שינויים.</string>
+    <string name="music_tag_saving">מתבצעת שמירה…</string>
+    <string name="music_tag_saved">הפרטים נשמרו</string>
+    <string name="music_tag_undo">ביטול פעולה</string>
+    <string name="music_tag_undone">הפרטים הקודמים שוחזרו</string>
+    <string name="music_tag_failed">השמירה נכשלה, הקובץ לא השתנה: %1$s</string>
+    <string name="launcher_icon_enabled_message">האפשרות ״%1$s״ מופעלת. ייתכן שיחלוף רגע עד שהסמל יופיע ברשימת האפליקציות.</string>
+    <string name="launcher_icon_disabled_message">האפשרות ״%1$s״ כבויה. הסמל ייעלם לאחר שרשימת האפליקציות תתעדכן.</string>
+    <string name="music_tag_restore_error">לא ניתן היה לשחזר את הגיבוי</string>
+    <string name="music_tag_cover_too_large">התמונה גדולה מ־10 MB. יש לבחור תמונה קטנה יותר.</string>
+    <string name="music_tag_read_failed">Ordo לא הצליחה לקרוא את פרטי הקובץ.</string>
+    <string name="music_nav_favorites">מועדפים</string>
+    <string name="music_nav_playlists">רשימות השמעה</string>
+    <string name="music_favorite_add">הוספה למועדפים</string>
+    <string name="music_favorite_remove">הסרה מהמועדפים</string>
+    <string name="music_favorite_added">נוסף למועדפים</string>
+    <string name="music_favorite_removed">הוסר מהמועדפים</string>
+    <string name="music_playlist_add">הוספה לרשימת השמעה…</string>
+    <string name="music_playlist_new">רשימת השמעה חדשה</string>
+    <string name="music_playlist_name">שם</string>
+    <string name="music_playlist_added">נוסף ל־״%1$s״</string>
+    <string name="music_playlist_remove">הסרה מרשימת ההשמעה</string>
+    <string name="music_playlist_delete">מחיקת רשימת השמעה</string>
+    <string name="music_playlist_delete_confirm">למחוק את ״%1$s״? השירים עצמם יישארו.</string>
+    <string name="music_playlist_failed">לא ניתן היה לשמור את רשימת ההשמעה.</string>
+    <string name="music_playlists_empty">אין עדיין רשימות השמעה. ליצירת רשימה, יש להקיש על ⋮ ליד שיר או ללחוץ לחיצה ממושכת על שיר כדי לבחור כמה שירים.</string>
+    <string name="music_favorites_empty">אין עדיין מועדפים. יש להקיש על הלב בנגן או על ⋮ ליד שיר.</string>
+    <string name="music_selection_close">סיום בחירה</string>
+    <string name="music_now_playing">מתנגן כעת: %1$s, %2$s. פתיחת הנגן</string>
+    <string name="music_mini_player_close">עצירת ההשמעה</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">ספרייה</string>
+    <string name="settings_music_extra_folders_title">תיקיות מוזיקה נוספות</string>
+    <string name="settings_music_extra_folders_none">אין תיקיות נוספות</string>
+    <string name="settings_music_extra_folders_add">הוספת תיקייה</string>
+    <string name="settings_music_extra_folders_remove">הסרה</string>
+    <string name="settings_music_extra_folders_remove_named">הסרת %1$s</string>
+    <string name="settings_music_extra_folders_local_only">יש לבחור תיקייה במכשיר זה או בהתקן אחסון מחובר</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">כמו ב־Ordo</string>
+    <string name="settings_app_accent_title">צבע</string>
+    <string name="settings_music_cover_colors_title">צבעים מתמונת העטיפה</string>
+    <string name="settings_music_cover_colors_on">הנגן והנגן המוקטן מקבלים את צבעי עטיפת השיר שמתנגן</string>
+    <string name="settings_music_cover_colors_off">הנגן משתמש בצבע ההדגשה שנבחר בהמשך</string>
+    <string name="settings_music_preview_cover">הנגן המוקטן בצבעי עטיפת השיר שמתנגן</string>
+    <string name="settings_music_preview_accent">הנגן המוקטן בצבע ההדגשה שנבחר</string>
+    <string name="settings_music_icon_colors_title">צבע הסמל של Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">צבע הסמל של האפליקציה במסך הבית</string>
+    <string name="settings_music_effects_title">אפקטים חזותיים</string>
+    <string-array name="settings_music_effects_entries">
+        <item>מרביים (צריכת סוללה מעט גבוהה יותר)</item>
+        <item>מאוזנים</item>
+        <item>חיסכון בסוללה</item>
+    </string-array>
+    <string name="settings_rate_title">דירוג Ordo</string>
+    <string name="settings_rate_summary">ב־Google Play – עוזר לאחרים למצוא את Ordo</string>
+    <string name="settings_share_title">שיתוף Ordo</string>
+    <string name="settings_share_summary">שליחת הקישור לחברים</string>
+    <string name="settings_share_text">מנהל הקבצים שלי הוא Ordo, אפליקציה חינמית ללא פרסומות או מעקב: %1$s</string>
+    <string name="settings_feedback_title">שליחת משוב או דיווח על תקלה</string>
+    <string name="settings_feedback_summary">פומבי ב־GitHub, כולל רק את גרסת האפליקציה וסוג המכשיר</string>
+    <string name="settings_feedback_body">מה קרה, או מה היית רוצה?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Ordo מוצאת חן בעיניך? דירוג יעזור לאחרים למצוא את האפליקציה.</string>
+    <string name="rate_hint_action">דירוג</string>
+    <string name="settings_search_hint">חיפוש בהגדרות</string>
+    <string name="settings_search_empty">לא נמצאו הגדרות</string>
+    <string name="launcher_navigation_title">בתפריט הצד</string>
+    <string name="launcher_navigation_summary">בחירת האפליקציות המובנות שיופיעו בתפריט הצד</string>
+    <string name="launcher_navigation_none">ללא</string>
+    <string name="navigation_images_subtitle">גלריה ועורך תמונות</string>
+    <string name="settings_offer_crash_reports_title">הצעה לשליחת דוחות קריסה</string>
+    <string name="settings_offer_crash_reports_summary">לאחר סגירה בלתי צפויה של Ordo, תופיע בקשה חד־פעמית לשליחת דוח בדוא״ל. דבר לא יישלח ללא הקשה לאישור.</string>
+    <string name="crash_report_title">Ordo נסגרה באופן בלתי צפוי</string>
+    <string name="crash_report_message">לשלוח דוח? הדוח כולל את גרסת האפליקציה, דגם הטלפון, גרסת Android ופרטי השגיאה, ללא קבצים. אפשר לקרוא אותו לפני השליחה בדוא״ל.</string>
+    <string name="crash_report_show">הצגת הדוח</string>
+    <string name="crash_report_send">שליחה</string>
+    <string name="crash_report_not_now">לא עכשיו</string>
+    <string name="crash_report_never">לא לשאול שוב</string>
+    <string name="crash_report_subject">דוח קריסה של Ordo</string>
+    <string name="settings_open_in_other_apps_title">פתיחה באפליקציות אחרות</string>
+    <string name="settings_open_in_other_apps_hint">הקשה על קובץ מסוג מסומן תפתח אותו באפליקציה שתיבחר ב־Android. יתר הקבצים ייפתחו ב־Ordo עצמה. האפשרות ״פתיחה באמצעות״ בתפריט הקובץ תמיד מציעה את שתי האפשרויות.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>תמונות</item>
+        <item>מוזיקה</item>
+        <item>סרטונים</item>
+        <item>קובצי PDF</item>
+        <item>קובצי טקסט</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">כל הקבצים נפתחים ב־Ordo</string>
+    <string name="settings_open_in_other_apps_some">פתיחה באפליקציות אחרות: %1$s</string>
+    <string name="playlist_reorder">שינוי סדר ברשימת ההשמעה</string>
+    <string name="playlist_saved">רשימת ההשמעה נשמרה</string>
+    <string name="playlist_deleted">רשימת ההשמעה נמחקה</string>
+    <string name="playlist_removed">הוסר מרשימת ההשמעה</string>
+    <string name="playlist_delete_confirm">למחוק את ״%1$s״? הקבצים עצמם יישארו.</string>
+    <string name="playlist_empty">אין עדיין רשימות השמעה.</string>
+    <string name="video_play_as_music">השמעה כמוזיקה</string>
+    <string name="video_add_to_music_playlist">הוספה לרשימת השמעה של מוזיקה…</string>
+    <string name="video_no_audio">אין רצועת שמע ב־״%1$s״.</string>
+    <string name="too_many_files">יותר מדי קבצים בבת אחת. יש לבחור פחות קבצים.</string>
+    <string name="file_open_unavailable">קובץ זה אינו זמין עוד</string>
+    <string name="file_list_pick_private">אי אפשר לשתף את הקבצים הפרטיים של Ordo עם אפליקציות אחרות</string>
+    <string name="file_list_folder_gone">התיקייה הזו כבר לא קיימת</string>
+    <string name="file_job_write_notification_title">כתיבה</string>
+    <string name="file_job_cannot_replace_type_message">אי אפשר להחליף תיקייה בקובץ או קובץ בתיקייה.</string>
+    <string name="file_job_read_error_message_format">לא ניתן לקרוא את ״%1$s״.\n%2$s</string>
+    <string name="file_job_write_changed_title">הקובץ השתנה</string>
+    <string name="file_job_write_changed_message_format">אפליקציה אחרת שינתה או הסירה את ״%1$s״ לאחר פתיחתו. להחליף אותו בגרסה הערוכה?</string>
+    <string name="file_share_from_background_title_format">״%1$s״ מוכן לשיתוף</string>
+    <string name="file_share_from_background_text">הקשה לשיתוף</string>
+    <string name="file_list_action_create_link">קישור</string>
+    <string name="file_create_link_title">קישור חדש</string>
+    <string name="file_list_title_link_target">יעד הקישור</string>
+    <string name="link_target_not_allowed">לא ניתן ליצור קישור ליעד זה.</string>
+    <string name="link_missing_title">היעד לא נמצא</string>
+    <string name="link_missing_message">התיקייה או הקובץ שאליהם מפנה הקישור אינם נמצאים ביעד. ייתכן שהועברו, ששמם שונה או שנמחקו.</string>
+    <string name="link_unreachable_title">אין גישה לשרת</string>
+    <string name="link_unreachable_message">השרת שאליו מפנה הקישור אינו מגיב כרגע. כדאי לנסות שוב מאוחר יותר או לבחור יעד חדש.</string>
+    <string name="link_broken_title">לא ניתן לפתוח את הקישור</string>
+    <string name="link_broken_message">הקישור פגום או מפנה למיקום שלא ניתן לפתוח באמצעות קישור ב־Ordo.</string>
+    <string name="link_choose_target">בחירת יעד חדש</string>
+    <string name="link_confirm_title">לפתוח את הקובץ?</string>
+    <string name="link_confirm_message_format">הקישור מפנה לקובץ שנפתח באפליקציה אחרת או בתוכנת ההתקנה.\n\nקובץ: %1$s\nמיקום: %2$s</string>
+    <string name="file_list_empty_hidden_only">פריטים מוסתרים בלבד</string>
+    <string name="file_list_action_size_small">קטן</string>
+    <string name="file_list_action_size_medium">בינוני</string>
+    <string name="file_list_action_size_large">גדול</string>
+    <string name="file_list_action_hide_from_view">הסתרה מהרשימה</string>
+    <string name="file_list_action_unhide_from_view">הצגה מחדש ברשימה</string>
+    <string name="file_list_hide_from_view_limit_message">רשימת ההסתרה מלאה (5,000 פריטים). דבר לא הוסתר.</string>
+    <string name="colour_world_title">עולם הצבעים</string>
+    <string name="colour_world_ordo">צבעי Ordo</string>
+    <string name="colour_world_number">מס׳ %1$s</string>
+    <string name="colour_world_text">אחת מתוך 1,000,000 ערכות צבעים. טקסט לבן קריא בכולן.</string>
+    <string name="colour_world_shuffle">בחירה אקראית</string>
+    <string name="colour_world_back">חזרה לערכה הקודמת</string>
+    <string name="colour_world_apply">שימוש בערכה זו</string>
+    <string name="colour_world_enter">הזנת מספר</string>
+    <string name="colour_world_enter_hint">1 עד 1,000,000, כמו ב־Combo Studio</string>
+    <string name="colour_world_number_description">עולם צבעים %1$s, יש להקיש להזנת מספר</string>
+    <string name="file_list_view_title">תצוגה</string>
+    <string name="file_list_sort_title">מיון לפי</string>
+    <string name="file_list_sort_chip_format">מיון: %1$s</string>
+    <string name="file_list_view_chip_format">תצוגה: %1$s</string>
+    <string name="file_list_error_title">לא ניתן להציג את התיקייה</string>
+    <string name="file_list_empty_title">מקום למשהו חדש</string>
+    <string name="file_list_empty_text">אפשר ליצור כאן משהו חדש או להעביר קבצים לתיקייה.</string>
+    <string name="file_list_empty_create">יצירת קובץ או תיקייה</string>
+    <string name="file_properties_media_address_show">הצגת כתובת</string>
+    <string name="file_properties_media_address_hint">נעשה שימוש בשירות הכתובות של המכשיר, לרוב של Google. הקואורדינטות נשלחות רק בעת הקשה.</string>
+    <string name="file_properties_media_address_loading">איתור כתובת…</string>
+    <string name="file_properties_media_address_failed">לא נמצאה כתובת כרגע. יש לבדוק את החיבור ולנסות שוב.</string>
+    <string name="file_properties_media_address_unavailable">אין שירות כתובות במכשיר זה.</string>
+    <string name="storage_remove_title_format">להסיר את ״%1$s״?</string>
+    <string name="storage_remove_server_message">Ordo תסיר את הכתובת ואת פרטי ההתחברות. דבר לא יימחק מהשרת.</string>
+    <string name="storage_remove_folder_message">Ordo תסיר את התיקייה מרשימת האחסון. התיקייה והקבצים שבה יישארו במקומם.</string>
+    <string name="storage_removed_format">הפריט ״%1$s״ הוסר</string>
+    <string name="storage_add_document_tree_permission_failed">לא ניתן היה לשמור את הרשאת הגישה לתיקייה.</string>
+    <string name="extract_open_with_title">חילוץ</string>
+    <string name="extract_open_with_error">לא ניתן לקרוא את הארכיון</string>
+    <string name="extract_open_with_copying">העתקת ארכיון</string>
+    <string name="extract_open_with_no_space">אין מספיק שטח אחסון פנוי לחילוץ הארכיון</string>
+    <string name="text_editor_external_refused">ניתן לפתוח ב־Ordo רק קבצים מהאחסון המשותף או תוכן ששותף מאפליקציה אחרת.</string>
+    <string name="music_tag_discard">לבטל שינויים שלא נשמרו בפרטי השיר?</string>
+    <string name="music_tag_changed">אחד השירים השתנה. יש להעתיק את השינויים, לפתוח שוב את השיר ולנסות שנית.</string>
+    <string name="text_editor_lossy_save_message">לא ניתן לשמור חלק מהתווים בקובץ בקידוד שנבחר. השמירה תחליף אותם ועלולה לפגוע בקובץ.</string>
+    <string name="text_editor_encode_failed">לא ניתן לשמור את הטקסט בקידוד זה. יש לבחור קידוד אחר ולשמור שוב.</string>
+    <string name="text_editor_save_anyway">שמירה בכל זאת</string>
+    <string name="settings_show_home_on_start_title">הצגת מסך הבית בעת ההפעלה</string>
+    <string name="home_title">בית</string>
+    <string name="home_recent">קבצים אחרונים</string>
+    <string name="documents_root_summary">הסימניות שלך</string>
+    <string name="documents_recent_summary">בשימוש לאחרונה ב־Ordo</string>
+    <string name="home_recent_empty">אין קבצים אחרונים</string>
+    <string name="home_recent_file_actions">פעולות בקובץ %1$s</string>
+    <string name="file_action_show_in_folder">הצגה בתיקייה</string>
+    <string name="home_recent_move">העברה</string>
+    <string name="home_categories">קטגוריות</string>
+    <string name="home_storage">אחסון</string>
+    <string name="home_quick_access">גישה מהירה</string>
+    <string name="home_quick_access_actions">פעולות בגישה המהירה עבור %1$s</string>
+    <string name="home_quick_access_remove">הסרה מהגישה המהירה</string>
+    <string name="home_quick_access_removed">הפריט %1$s הוסר מהגישה המהירה. התיקייה והקבצים שבה נשארו ללא שינוי.</string>
+    <string name="home_permission_message">יש לאפשר גישה לאחסון כדי להציג קבצים, קטגוריות ושימוש באחסון.</string>
+    <string name="home_permission_action">מתן גישה</string>
+    <string name="home_category_images">תמונות</string>
+    <string name="home_screenshots">צילומי מסך</string>
+    <string name="gallery_today">היום</string>
+    <string name="gallery_yesterday">אתמול</string>
+    <string name="gallery_timeline">ציר זמן</string>
+    <string name="gallery_albums">אלבומים</string>
+    <string name="gallery_memories">זיכרונות</string>
+    <string name="gallery_search_hint">שם או תאריך</string>
+    <string name="gallery_no_results">לא נמצאו תמונות תואמות</string>
+    <string name="gallery_show_as_list">להציג כרשימה</string>
+    <string name="gallery_empty">אין עדיין תמונות</string>
+    <string name="gallery_permission_message">יש לאפשר גישה לאחסון כדי להציג תמונות.</string>
+    <string name="gallery_load_error">לא ניתן היה לטעון את התמונות.</string>
+    <string name="gallery_selected">נבחרו</string>
+    <string name="gallery_thumbnail_unavailable">תצוגה מקדימה לא זמינה</string>
+    <string name="home_category_videos">סרטונים</string>
+    <string name="home_category_audio">שמע</string>
+    <string name="home_category_documents">מסמכים</string>
+    <string name="home_category_downloads">הורדות</string>
+    <string name="home_category_apks">קובצי APK</string>
+    <string name="home_category_archives">ארכיונים</string>
+    <string name="home_storage_free">%1$s פנויים</string>
+    <string name="home_storage_other">אחר</string>
+    <string name="home_storage_used">%1$s בשימוש</string>
+    <string name="home_storage_of">מתוך %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s בשימוש מתוך %2$s</string>
+    <string name="navigation_vault">כספת</string>
+    <string name="vault_title">כספת</string>
+    <string name="vault_locked_title">הכספת נעולה</string>
+    <string name="vault_locked_message">יש לבטל את נעילת הכספת באמצעות טביעת אצבע או נעילת המסך כדי להציג את הקבצים.</string>
+    <string name="vault_unlock_action">פתיחת הכספת</string>
+    <string name="vault_lock_action">נעילת הכספת</string>
+    <string name="vault_prompt_title">פתיחת הכספת</string>
+    <string name="vault_no_screen_lock_title">יש להגדיר תחילה נעילת מסך</string>
+    <string name="vault_no_screen_lock_message">הכספת מגינה על הקבצים באמצעות נעילת המסך. יש להגדיר קוד PIN, דפוס או טביעת אצבע כדי להשתמש בה.</string>
+    <string name="vault_open_settings_action">לפתוח את הגדרות האבטחה</string>
+    <string name="vault_empty">אין עדיין קבצים בכספת.\nכדי להגן על קבצים, יש לבחור אותם ולהקיש על ״העברה לכספת״.</string>
+    <string name="vault_notice">הקבצים בכספת קיימים רק במכשיר הזה. יש לשחזר אותם לפני הסרת Ordo או ניקוי נתוני האפליקציה, אחרת הם יאבדו.</string>
+    <string name="vault_item_description_format">נוסף ב־%1$s · %2$s\nמתוך %3$s</string>
+    <string name="vault_recovered_file_name">קובץ ששוחזר</string>
+    <string name="vault_item_recovered_description_format">נוסף ב־%1$s · %2$s\nשם הקובץ והתיקייה חסרים. הקובץ ישוחזר לתיקיית Download.</string>
+    <string name="vault_damaged_file_name">קובץ פגום</string>
+    <string name="vault_item_damaged_description_format">נוסף ב־%1$s · %2$s\nלא ניתן לשחזר את הקובץ. ניתן רק למחוק אותו.</string>
+    <string name="vault_restore_damaged_skipped">שחזור שאר הקבצים מתבצע. הקבצים הפגומים נשארים בכספת.</string>
+    <string name="vault_pdf_android7_unsupported">לא ניתן לפתוח קובצי PDF בכספת בגרסת Android זו.</string>
+    <string name="vault_move_action">העברה לכספת</string>
+    <string name="vault_move_title">להעביר לכספת?</string>
+    <string name="vault_move_confirm_action">העברה</string>
+    <string name="vault_error_message">לא ניתן לפתוח את הכספת. יש להפעיל מחדש את המכשיר ולנסות שוב.</string>
+    <string name="vault_key_lost_message">מפתח ההצפנה של הכספת אבד, למשל בעקבות התקנה מחדש או איפוס האחסון המאובטח במכשיר. לא ניתן עוד לפתוח את הקבצים שבה. ניתן לשחזר קבצים שנשמרו בגיבוי.</string>
+    <string name="file_job_vault_move_notification_title">העברה לכספת</string>
+    <string name="file_job_vault_restore_notification_title">שחזור מהכספת</string>
+    <string name="file_job_vault_error_title">שגיאה בהעברה לכספת</string>
+    <string name="file_job_vault_error_message_format">אירעה שגיאה בקובץ ״%1$s״.\n%2$s</string>
+    <string name="home_vault_summary_short">מוצפנת</string>
+    <string name="home_cloud">ענן</string>
+    <string name="home_cloud_summary_short">פתיחת אפליקציות</string>
+    <string name="home_cloud_title">אפליקציות ענן</string>
+    <string name="home_cloud_note">Ordo רק פותחת את האפליקציה. אין לה גישה לקבצים בענן.</string>
+    <string name="home_cloud_empty">לא נמצאו אפליקציות ענן במכשיר. Ordo מזהה את Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive ו־Box. לאחר התקנת אחת מהן היא תופיע כאן.</string>
+    <string name="home_vault_summary">מוגנת באמצעות נעילת המסך</string>
+    <string name="navigation_backup">גיבוי</string>
+    <string name="backup_title">גיבוי</string>
+    <string name="home_backup_summary">גיבוי לכונן USB או לענן</string>
+    <string name="backup_target_title">היכן לשמור?</string>
+    <string name="backup_target_usb">כונן USB</string>
+    <string name="backup_target_usb_waiting">יש לחבר כונן USB. הוא יופיע כאן אוטומטית.</string>
+    <string name="backup_target_usb_connected_format">מחובר · %1$s פנויים</string>
+    <string name="backup_target_usb_connected">מחובר. יש לבחור אותו בשלב הבא.</string>
+    <string name="backup_target_sd">כרטיס SD</string>
+    <string name="backup_target_sd_summary_format">במכשיר הזה · %1$s פנויים. כונן USB בטוח יותר כי הוא נשמר בנפרד מהטלפון.</string>
+    <string name="backup_target_other">Google Drive או מיקום אחר</string>
+    <string name="backup_target_other_summary">בחירת המיקום בשלב הבא</string>
+    <string name="backup_target_usb_missing_error">טרם נמצא כונן USB. יש לחבר כונן או לבחור מיקום אחר.</string>
+    <string name="backup_content_title">מה לגבות?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">הוספת תיקייה</string>
+    <string name="backup_remove_folder_format">להסיר את %1$s מהרשימה</string>
+    <string name="backup_folder_removed">התיקייה הוסרה מהרשימה. הקבצים שלה יישארו במקומם.</string>
+    <string name="backup_folder_unavailable">לא זמינה</string>
+    <string name="backup_folder_unavailable_error">אחת התיקיות שנבחרו אינה זמינה. יש לחבר מחדש את אמצעי האחסון שבו היא נמצאת או לבטל את בחירתה.</string>
+    <string name="backup_folder_removed_undo">ביטול פעולה</string>
+    <string name="backup_add_folder_error">לא ניתן לגבות תיקייה זו. יש לבחור תיקייה במכשיר.</string>
+    <string name="backup_content_empty_error">יש לבחור לפחות תיקייה אחת.</string>
+    <string name="backup_protection_title">הגנה</string>
+    <string name="backup_encrypt">הצפנה באמצעות סיסמה</string>
+    <string name="backup_encrypt_summary">רק לך תהיה אפשרות לפתוח את הגיבוי</string>
+    <string name="backup_encrypt_vault_summary">הצפנה זו נדרשת עבור הכספת: ההצפנה של הכספת נשארת במכשיר הזה. בגיבוי, רק הסיסמה הזו מגינה עליה.</string>
+    <string name="backup_password_hint">סיסמה</string>
+    <string name="backup_password_repeat_hint">אימות סיסמה</string>
+    <string name="backup_password_short_error">הסיסמה חייבת לכלול לפחות 8 תווים.</string>
+    <string name="backup_password_short_vault_error">בגיבוי שכולל כספת, הסיסמה חייבת לכלול לפחות 12 תווים. כך יהיה הרבה יותר קשה לנחש אותה.</string>
+    <string name="backup_password_mismatch_error">הסיסמאות אינן תואמות.</string>
+    <string name="backup_password_notice">חשוב לזכור היטב את הסיסמה. בלעדיה אין לאיש אפשרות לפתוח את הגיבוי, גם לא לך. שמות הקבצים יישארו קריאים.</string>
+    <string name="backup_start_action">גיבוי עכשיו</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">פתיחת הכספת לצורך הגיבוי</string>
+    <string name="backup_notification_title">גיבוי מתבצע</string>
+    <string name="backup_running_title">מתבצע גיבוי…</string>
+    <string name="backup_counting">ספירת קבצים…</string>
+    <string name="backup_running_notice">הגיבוי ממשיך גם לאחר היציאה מ־Ordo. יש לנתק כונן USB רק לאחר סיום הגיבוי.</string>
+    <string name="backup_cancel_action">ביטול הגיבוי</string>
+    <string name="backup_done_toast">הגיבוי הושלם</string>
+    <string name="backup_done_restore_hint">אפשר לשחזר את הגיבוי ממסך זה בכל עת.</string>
+    <string name="backup_done_action">סיום</string>
+    <string name="backup_failed_title">הגיבוי לא הושלם</string>
+    <string name="backup_failed_empty">אין קבצים בתיקיות שנבחרו.</string>
+    <string name="backup_failed_large">גודל הגיבוי עולה על 4 GB. כונני USB רבים אינם תומכים בקבצים בגודל זה. יש לבחור פחות תיקיות או מיקום אחר.</string>
+    <string name="backup_failed_name_taken">כבר קיים גיבוי או קובץ אחר בשם זה. יש לבחור שם קובץ חדש.</string>
+    <string name="backup_failed_message">יש לוודא שכונן ה־USB עדיין מחובר ושיש בו מספיק מקום, ולנסות שוב.</string>
+    <string name="backup_failed_space_format">אין מספיק מקום. הגיבוי דורש %1$s, אך יש רק %2$s פנויים. יש לבחור פחות תיקיות או מיקום אחר.</string>
+    <string name="backup_failed_read_format">לא ניתן היה לקרוא את הקובץ ״%1$s״ במלואו, ולכן הגיבוי הופסק. יש לבדוק את הקובץ או להוציא את התיקייה שלו מהגיבוי ולנסות שוב.</string>
+    <string name="backup_failed_target_gone">קובץ הגיבוי חסר, ריק או השתנה. יש לבדוק את יעד הגיבוי ולנסות שוב.</string>
+    <string name="backup_retry_action">ניסיון חוזר</string>
+    <string name="file_job_timeout_title">הפעולה הופסקה</string>
+    <string name="file_job_timeout_message">Android הפסיקה את הפעולה לאחר 6 שעות ברקע. יש להפעיל אותה מחדש ולהשאיר את Ordo פתוחה בזמן ביצועה.</string>
+    <string name="restore_section_title">שחזור מגיבוי</string>
+    <string name="restore_choose_title">בחירת קובץ גיבוי ZIP</string>
+    <string name="restore_choose_summary">Ordo תבדוק את הגיבוי ותציג מה יקרה לפני כתיבת קבצים</string>
+    <string name="restore_checking_title">בדיקת הגיבוי…</string>
+    <string name="restore_checking_message">כל הקבצים נבדקים לפני תחילת הכתיבה.</string>
+    <string name="restore_password_title">נדרשת סיסמה</string>
+    <string name="restore_password_message">גיבוי זה מוצפן. יש להזין את הסיסמה שלו כדי לאפשר ל־Ordo לבדוק אותו.</string>
+    <string name="restore_password_action">בדיקת הגיבוי</string>
+    <string name="restore_password_empty_error">יש להזין את סיסמת הגיבוי.</string>
+    <string name="restore_preview_title">מוכן לשחזור</string>
+    <string name="restore_preview_destination_format">הקבצים ישוחזרו לתיקיות המקוריות שלהם תחת %1$s.</string>
+    <string name="restore_conflict_rule">קבצים קיימים לעולם אינם מוחלפים. אם כבר קיים קובץ באותו נתיב ובעל תוכן זהה, מדלגים עליו. אם תוכנו שונה, התוספת ״(restored)״ תופיע לפני הסיומת של הקובץ המשוחזר.</string>
+    <string name="restore_without_vault_message">לשחזר את שאר הקבצים ללא קובצי הכספת?</string>
+    <string name="restore_without_vault_action">שחזור ללא קובצי הכספת</string>
+    <string name="restore_vault_prompt_title">פתיחת הכספת לצורך השחזור</string>
+    <string name="restore_confirm_action">שחזור עכשיו</string>
+    <string name="restore_choose_another_action">בחירת גיבוי אחר</string>
+    <string name="restore_cancel_action">ביטול השחזור</string>
+    <string name="restore_running_title">מתבצע שחזור…</string>
+    <string name="restore_running_notice">השחזור ממשיך גם לאחר היציאה מ־Ordo. קבצים קיימים אינם מוחלפים.</string>
+    <string name="restore_notification_title">השחזור מתבצע</string>
+    <string name="restore_done_title">השחזור הושלם</string>
+    <string name="restore_done_with_problems_title">השחזור הושלם עם שגיאות</string>
+    <string name="restore_counts_format">%1$d שוחזרו · %2$d דולגו · %3$d נכשלו</string>
+    <string name="restore_done_detail">הקבצים שדולגו כבר היו קיימים באותו נתיב עם תוכן זהה.</string>
+    <string name="restore_done_failed_detail">לא ניתן היה לכתוב חלק מהקבצים. יש לבדוק את שטח האחסון הפנוי ולנסות לשחזר שוב.</string>
+    <string name="restore_failed_title">השחזור הופסק</string>
+    <string name="restore_retry_password_action">הזנת הסיסמה שוב</string>
+    <string name="restore_error_wrong_password">לא ניתן היה לפתוח את הגיבוי באמצעות הסיסמה. השחזור הופסק ולא נכתבו קבצים נוספים.</string>
+    <string name="restore_error_corrupt_archive">הגיבוי פגום או לא שלם. השחזור הופסק ולא נכתבו קבצים נוספים.</string>
+    <string name="restore_error_unsafe_archive">הגיבוי מכיל קובץ שעלול להיות מסוכן, ולכן Ordo לא שחזרה את הגיבוי.</string>
+    <string name="restore_error_read_archive">Ordo לא הצליחה לקרוא את הגיבוי. יש לוודא שהוא עדיין זמין ולנסות שוב.</string>
+    <string name="restore_error_write">לא ניתן היה לשחזר אחד הקבצים. השחזור הופסק. קבצים ששוחזרו נשארו במקומם וקבצים קיימים לא הוחלפו. יש לבדוק את שטח האחסון הפנוי ולנסות שוב.</string>
+    <string name="restore_error_changed_archive">הגיבוי השתנה לאחר הבדיקה של Ordo. השחזור הופסק ולא נכתבו קבצים נוספים.</string>
+    <string name="restore_error_empty">גיבוי זה אינו מכיל קבצים לשחזור.</string>
+    <string name="restore_error_vault_only">גיבוי זה מכיל רק קובצי כספת. לא ניתן לשחזר אותם בבטחה מכיוון שהגיבוי אינו מכיל את כל המידע הדרוש ליצירה מחדש של הכספת.</string>
+    <string name="restore_error_cancelled">השחזור בוטל. קבצים שכבר נכתבו נשארו במקומם.</string>
+    <string name="navigation_trash">אשפה</string>
+    <string name="trash_title">אשפה</string>
+    <string name="trash_empty">האשפה ריקה</string>
+    <string name="trash_empty_retention_days">קבצים שנמחקו נשארים כאן למשך %1$d ימים ולאחר מכן נמחקים לצמיתות.</string>
+    <string name="trash_empty_retention_never">קבצים שנמחקו נשארים כאן עד לריקון האשפה.</string>
+    <string name="trash_selected_format">פריטים בבחירה: %1$d</string>
+    <string name="trash_item_description_format">נמחק ב־%1$s · %2$s\nמתוך %3$s</string>
+    <string name="trash_restore_action">שחזור</string>
+    <string name="trash_move_action">העברה לאשפה</string>
+    <string name="trash_delete_permanently_action">מחיקה לצמיתות</string>
+    <string name="trash_empty_action">ריקון האשפה</string>
+    <string name="trash_move_message_one_format">להעביר את ״%1$s״ לאשפה?</string>
+    <string name="trash_move_message_directory_format">להעביר את התיקייה ״%1$s״ ואת תוכנה לאשפה?</string>
+    <string name="trash_move_message_directory_hidden_format">להעביר את התיקייה ״%1$s״ לאשפה, כולל קבצים מוסתרים?</string>
+    <string name="trash_move_hidden_contents">גם הקבצים המוסתרים בתיקיות יועברו לאשפה.</string>
+    <string name="trash_not_supported_message">לא ניתן להעביר קבצים אלה לאשפה. הם יימחקו לצמיתות.</string>
+    <string name="file_job_trash_error_title">שגיאה בהעברה לאשפה</string>
+    <string name="file_job_restore_trash_error_title">שגיאה בשחזור</string>
+    <string name="file_job_restore_error_message_format">אירעה שגיאה בשחזור ״%1$s״.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">״%1$s״ כבר קיים כאן. שוחזר בשם ״%2$s״.</string>
+    <string name="settings_trash_title">אשפה</string>
+    <string name="settings_trash_enabled_title">העברת קבצים שנמחקו לאשפה</string>
+    <string name="settings_trash_enabled_summary">ניתן לשחזר קבצים מהאחסון הפנימי ומכרטיסי SD</string>
+    <string name="settings_trash_offer_permanent_title">הצעת האפשרות ״מחיקה לצמיתות״</string>
+    <string name="settings_trash_offer_permanent_summary">הצגת לחצן למחיקה ללא העברה לאשפה</string>
+    <string name="settings_trash_retention_title">ריקון האשפה אוטומטית</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>לאחר 7 ימים</item>
+        <item>לאחר 30 ימים</item>
+        <item>לאחר 90 ימים</item>
+        <item>אף פעם</item>
+    </string-array>
+    <string name="navigation_analysis">ניתוח אחסון</string>
+    <string name="analysis_title">ניתוח אחסון</string>
+    <string name="analysis_tab_folders">תיקיות</string>
+    <string name="analysis_empty">לא נמצאו פריטים</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">פריטים בבחירה: %1$d · %2$s</string>
+    <string name="analysis_delete">מחיקה</string>
+    <string name="analysis_select_all_but_newest">בחירת עותקים מיותרים</string>
+    <string name="duplicate_rule">עותק אחד תמיד נשמר.</string>
+    <string name="analysis_interrupted_deletion">Ordo נסגרה לפני הצגת תוצאות הניקוי. ייתכן שחלק מהקבצים נמחקו לצמיתות. יש לבדוק את התיקיות ואת האשפה. האפשרות ״ביטול פעולה״ אינה זמינה עוד.</string>
+    <string name="duplicate_only">עותק יחיד, נשמר</string>
+    <string name="duplicate_kept">שמירה</string>
+    <string name="analysis_installed_apks">קובצי APK שגרסתם או גרסה חדשה יותר כבר מותקנת</string>
+    <string name="analysis_permanent">לצמיתות</string>
+    <string name="analysis_removed">נמחקו לצמיתות: %1$d</string>
+    <string name="analysis_skipped">הפריט לא הוסר כי השתנה או שלא ניתן היה לאמת אותו. יש לסרוק שוב.</string>
+    <string name="analysis_trash_space">שטח אחסון מתפנה רק בריקון האשפה. יש לפתוח ״אפשרויות ניקוי״ ולהיכנס ל״אשפה״.</string>
+    <string name="duplicate_in">%1$s בתוך %2$s</string>
+    <string name="duplicate_away">הסרה: %1$s</string>
+    <string name="duplicate_stays">שמירה: %1$s</string>
+    <string name="duplicate_unsafe">הקבוצה לא טופלה. קובץ חסר, השתנה או שלא ניתן לאמת שהוא עותק זהה ונפרד. יש לסרוק שוב.</string>
+    <string name="duplicate_failed">לא ניתן היה להסיר חלק מהקבצים.</string>
+    <string name="duplicate_which">הסימון ״שמירה״ מציין איזה עותק יישאר.</string>
+    <string name="duplicate_remove">הסרה</string>
+    <string name="duplicate_permanent">למחוק עותק זה לצמיתות?</string>
+    <string name="duplicate_trash">להעביר עותק זה לאשפה?</string>
+    <string name="duplicate_undo_brief">האפשרות ״ביטול פעולה״ זמינה לזמן קצר בלבד.</string>
+    <string name="duplicate_space">שטח אחסון מתפנה רק בריקון האשפה.</string>
+    <string name="duplicate_deleted">העותק נמחק. %1$s נשאר בתוך %2$s.</string>
+    <string name="analysis_trash_undo">האפשרות ״ביטול פעולה״ זמינה לזמן קצר לשחזור קבצים מהאשפה.</string>
+    <string name="duplicate_last_warning">הבחירה כוללת את כל העותקים הידועים, כולל האחרון. %1$s</string>
+    <string name="duplicate_checking">בדיקת קבצים כפולים…</string>
+    <string name="analysis_cancelled">הפעולה בוטלה.</string>
+    <string name="analysis_deleting">הסרת קבצים…</string>
+    <string name="duplicate_undo_failed">לא ניתן היה לשחזר חלק מהעותקים. יש לבדוק את התיקיות.</string>
+    <string name="analysis_scan_failed">הניתוח הופסק: לא ניתן עוד לקרוא מהאחסון.</string>
+    <string name="analysis_choose_storage">בחירת אחסון</string>
+    <string name="analysis_rescan">סריקה מחדש</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s לשנייה · נותרו %3$s</string>
+    <string name="file_list_action_search_content">חיפוש בתוכן הקבצים</string>
+    <string name="file_list_action_search_regex">ביטוי רגולרי</string>
+    <string name="navigation_apps">אפליקציות</string>
+    <string name="apps_title">אפליקציות</string>
+    <string name="apps_empty">לא נמצאו אפליקציות</string>
+    <string name="apps_search_hint">חיפוש אפליקציות</string>
+    <string name="apps_show_system">הצגת אפליקציות מערכת</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">פתיחה</string>
+    <string name="apps_info">פרטי האפליקציה</string>
+    <string name="apps_backup">שמירת APK</string>
+    <string name="apps_uninstall">הסרת התקנה</string>
+    <string name="apps_backup_done">קובץ ה־APK נשמר</string>
+    <string name="apps_backup_failed">לא ניתן היה לשמור את קובץ ה־APK</string>
+    <string name="file_list_paste_action_move_here">העברה לכאן</string>
+    <string name="file_list_paste_action_copy_here">העתקה לכאן</string>
+    <string name="home_storage_internal">אחסון פנימי</string>
+    <string name="storage_volume_usb">כונן USB</string>
+    <string name="storage_volume_sd">כרטיס SD</string>
+    <string name="storage_access_title">מתן גישה לאחסון זה</string>
+    <string name="storage_access_message_format">Android מגינה על ״%1$s״, ולכן נדרשת הרשאה חד־פעמית ל־Ordo. במסך הבא יש לבחור ב־״%1$s״ ולהקיש על ״בחירה״ או ״אפשר״.</string>
+    <string name="storage_access_continue">המשך</string>
+    <string name="storage_access_wrong_format">לא נבחר ״%1$s״. יש לבחור בתפריט את ״%1$s״ עצמו ולא תיקייה בתוכו.</string>
+    <string name="file_action_copy_to">העתקה אל…</string>
+    <string name="file_action_move_to">העברה אל…</string>
+    <string name="file_list_selection_more">עוד</string>
+    <string name="batch_rename_title_format">שינוי שם של %1$d פריטים</string>
+    <string name="batch_rename_pattern_hint">שם חדש ({n} = מספר)</string>
+    <string name="batch_rename_default_pattern">קובץ_{n}</string>
+    <string name="pdf_viewer_title">מציג PDF</string>
+    <string name="pdf_viewer_page_format">עמוד %1$d מתוך %2$d</string>
+    <string name="pdf_viewer_unavailable">ל־Ordo אין אפשרות לפתוח קובצי PDF בבטחה במכשיר זה. הקובץ לא נפתח.</string>
+    <string name="pdf_viewer_stopped">Ordo הפסיקה לנסות לפתוח את קובץ ה־PDF. ייתכן שנדרשים יותר מדי זיכרון או זמן.</string>
+    <string name="pdf_viewer_error">לא ניתן לפתוח את קובץ ה־PDF. ייתכן שהוא פגום או מוגן בסיסמה.</string>
+    <string name="pdf_viewer_page_error_format">לא ניתן להציג את עמוד %1$d. ייתכן שהוא פגום או גדול מדי.</string>
+    <string name="pdf_viewer_go_to_page">מעבר לעמוד</string>
+    <string name="pdf_viewer_page_label">עמוד</string>
+    <string name="pdf_viewer_page_count_format">מתוך %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">יש להזין מספר עמוד בין 1 ל־%1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">המשך מעמוד %1$d</string>
+    <string name="pdf_viewer_dark">כהה</string>
+    <string name="pdf_viewer_dark_pages">עמודים כהים</string>
+    <string name="pdf_viewer_no_text">אין בעמוד זה טקסט לבחירה. ייתכן שזו סריקה.</string>
+    <string name="pdf_viewer_text_error">לא ניתן לקרוא את הטקסט בעמוד זה.</string>
+    <string name="pdf_viewer_find_no_text">אין טקסט בקובץ ה־PDF. ייתכן שזו סריקה.</string>
+    <string name="pdf_viewer_find_gaps">לא נמצאו תוצאות. לא ניתן לחפש בחלק מהעמודים.</string>
+    <string name="pdf_viewer_match_format">תוצאה %1$d מתוך %2$d</string>
+    <string name="pdf_viewer_toggle_bars">הצגה או הסתרה של הסרגל</string>
+    <string name="pdf_viewer_continuous">גלילה רציפה</string>
+    <string name="pdf_viewer_outline">תוכן עניינים</string>
+    <string name="pdf_viewer_back_to_page_format">חזרה לעמוד %1$d</string>
+    <string name="pdf_viewer_link_title">לפתוח את הקישור?</string>
+    <string name="pdf_viewer_link_message_format">הקישור מוביל אל %1$s.\n\nכתובת מלאה: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">הקישור פותח את אפליקציית הדוא״ל עם הודעה אל %1$s.</string>
+    <string name="pdf_viewer_password_message">קובץ ה־PDF מוגן בסיסמה. Ordo אינה שומרת את הסיסמה.</string>
+    <string name="pdf_viewer_password_wrong">סיסמה שגויה. יש לנסות שוב.</string>
+    <string name="pdf_viewer_find_gave_up">החיפוש הופסק. Ordo לא הצליחה לקרוא מספר עמודים.</string>
+    <string name="pdf_viewer_replaced">קובץ ה־PDF השתנה. מתבצעת טעינה מחדש.</string>
+    <string name="pdf_viewer_limit">רק %1$,d העמודים הראשונים זמינים.</string>
+    <string name="pdf_viewer_no_access">ל־Ordo אין עוד הרשאה לקרוא את הקובץ. יש לפתוח אותו מחדש מהאפליקציה שממנה הגיע.</string>
+    <string name="home_customize_recent">קבצים אחרונים</string>
+    <string name="home_recent_view_grid">רשת</string>
+    <string name="home_recent_view_row">אופקי</string>
+    <string name="home_recent_view_hidden">הסתרה</string>
+    <string name="home_customize_title">התאמה אישית של מסך הבית</string>
+    <string name="home_customize_hint">המתגים מציגים או מסתירים חלקים, והחיצים משנים את סדרם. השינויים חלים מיד.</string>
+    <string name="home_customize_tiles_button">בחירת אריחי קטגוריות</string>
+    <string name="home_customize_reset_done">מסך הבית אופס</string>
+    <string name="home_customize_tiles">אריחי קטגוריות</string>
+    <string name="home_customize_move_up">העברת ״%1$s״ למעלה</string>
+    <string name="home_customize_move_down">העברת ״%1$s״ למטה</string>
+    <string name="home_customize_move">העברת ״%1$s״</string>
+    <string name="home_customize_moved">״%1$s״ במיקום %2$d מתוך %3$d</string>
+    <string name="home_customize_shown">מוצג</string>
+    <string name="home_customize_hidden">מוסתר</string>
+    <string name="home_tiles_hint">האריחים המסומנים מופיעים במסך הבית.</string>
+    <string name="home_tile_analysis">ניתוח אחסון</string>
+    <string name="home_tile_analysis_short">ניתוח</string>
+    <string name="home_search_hint">חיפוש קבצים</string>
+    <string name="home_show_quick_access">הצגת גישה מהירה</string>
+    <string name="drag_handle_description">גרירה לשינוי הסדר</string>
+    <string name="audio_player_title">נגן מוזיקה</string>
+    <string name="audio_player_unknown_title">שם לא ידוע</string>
+    <string name="audio_player_unknown_artist">אמן לא ידוע</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">ניגון</string>
+    <string name="audio_player_pause">השהיה</string>
+    <string name="audio_player_previous">הקודם</string>
+    <string name="audio_player_next">הבא</string>
+    <string name="audio_player_shuffle">סדר אקראי</string>
+    <string name="audio_player_shuffle_on">סדר אקראי מופעל</string>
+    <string name="audio_player_shuffle_off">סדר אקראי כבוי</string>
+    <string name="audio_player_repeat">חזרה</string>
+    <string name="audio_player_repeat_off">חזרה כבויה</string>
+    <string name="audio_player_repeat_all">חזרה על הכול</string>
+    <string name="audio_player_repeat_one">חזרה על השיר הנוכחי</string>
+    <string name="audio_player_position">מיקום בהשמעה</string>
+    <string name="music_queue">תור השמעה</string>
+    <string name="music_queue_next">הבאים בתור · %1$d</string>
+    <string name="music_queue_move_up">העברה למעלה</string>
+    <string name="music_queue_move_down">העברה למטה</string>
+    <string name="music_queue_remove">הסרה מהתור</string>
+    <string name="music_queue_limit">רק %1$d השירים הראשונים שנבחרו יושמעו.</string>
+    <string name="music_queue_clear">ניקוי התור</string>
+    <string name="music_queue_cleared">התור נוקה</string>
+    <string name="music_lyrics">מילות השיר</string>
+    <string name="music_lyrics_close">סגירת מילות השיר</string>
+    <string name="music_lyrics_jump">מעבר לכאן</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s מתוך %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">שינוי המהירות מושבת במצב השמעה bit-perfect</string>
+    <string name="audio_player_external_refused">ב־Ordo ניתן להשמיע רק שמע ששותף מאפליקציות אחרות.</string>
+    <string name="audio_player_error">לא ניתן לנגן את השיר הזה.</string>
+    <string name="audio_player_connection_error">לא ניתן לפתוח את הנגן.</string>
+    <string name="music_resume_notice">המשך מ־%1$s</string>
+    <string name="music_resume_from_start">מההתחלה</string>
+    <string name="audio_sound_title">צליל</string>
+    <string name="audio_sound_checking">בדיקת אפקטי שמע…</string>
+    <string name="audio_sound_equalizer">אקולייזר</string>
+    <string name="audio_sound_curve_hint">יש ללחוץ על נקודת הבקרה למשך 150 ms ואז לגרור.</string>
+    <string name="audio_sound_fine_tune">כוונון עדין</string>
+    <string name="audio_sound_collapsed">מכווץ</string>
+    <string name="audio_sound_expanded">מורחב</string>
+    <string name="audio_sound_fine_tune_collapsed">הכוונון העדין סגור</string>
+    <string name="audio_sound_fine_tune_expanded">הכוונון העדין פתוח</string>
+    <string name="audio_sound_off">כבוי</string>
+    <string name="audio_sound_pre_gain">הגבר מקדים</string>
+    <string name="audio_sound_bass_boost">הגברת בס</string>
+    <string name="audio_sound_effects_heading">אפקטים</string>
+    <string name="audio_sound_bass_summary">הדגשת התדרים הנמוכים</string>
+    <string name="audio_sound_strength">עוצמה</string>
+    <string name="audio_sound_normalization_heading">עוצמת שמע</string>
+    <string name="audio_sound_normalization">איזון עוצמת השמע</string>
+    <string name="audio_sound_normalization_summary">לפי תגיות ReplayGain / R128, או מדידה חד-פעמית בקבצים ללא תגיות אלו</string>
+    <string name="audio_sound_normalization_preamp">קדם-מגבר</string>
+    <string name="audio_sound_playback_heading">נגינה</string>
+    <string name="audio_output_title">נגינה באמצעות…</string>
+    <string name="audio_sound_speed">קצב</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">דילוג על שקט</string>
+    <string name="audio_sound_skip_silence_summary">דילוג על קטעים שקטים</string>
+    <string name="audio_sound_mono">שמע מונו</string>
+    <string name="audio_sound_mono_summary">שילוב שני ערוצי השמע</string>
+    <string name="audio_sound_balance">איזון ערוצים</string>
+    <string name="audio_sound_balance_recenter">איפוס למרכז</string>
+    <string name="audio_sound_balance_center">מרכז</string>
+    <string name="audio_sound_balance_left">שמאל %1$d %%</string>
+    <string name="audio_sound_balance_right">ימין %1$d %%</string>
+    <string name="audio_sound_focus_title">כשאפליקציות אחרות משמיעות שמע</string>
+    <string name="audio_sound_focus_summary">בחירת הפעולה כשאפליקציה אחרת משמיעה שמע</string>
+    <string name="audio_sound_focus_duck">הנמכת עוצמת השמע של Ordo</string>
+    <string name="audio_sound_focus_pause">השהיית Ordo</string>
+    <string name="audio_sound_resume_headphones">המשך השמעה בחיבור אוזניות</string>
+    <string name="audio_sound_headphones_summary">עם חיבור האוזניות ההשמעה שהושהתה מתחדשת</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect דרך USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">כל שיר מועבר ללא שינוי ל־USB DAC שתומך בכך. בזמן הפעולה, אפקטי השמע, איזון עוצמת השמע ומגביל העוצמה&#160;מושבתים.</string>
+    <string name="audio_sound_bypassed">Bit-perfect דרך USB DAC – עיבוד השמע מושבת בשיר זה</string>
+    <string name="audio_sound_bit_perfect_song_not">ה־DAC אינו תומך בנגינת השיר הזה ללא שינוי, ולכן השיר מנוגן כרגיל עם כל הגדרות השמע.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Offload</string>
+    <string name="audio_sound_sleep_heading">טיימר שינה</string>
+    <string name="audio_sound_sleep_summary">השהיה לאחר פרק זמן או בסיום הרצועה</string>
+    <string name="audio_sleep_off">כבוי</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">סיום הרצועה</string>
+    <string name="audio_sound_decrease">הפחתת %1$s</string>
+    <string name="audio_sound_increase">הגברת %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">האקולייזר אינו זמין במכשיר זה</string>
+    <string name="audio_preset_flat">שטוח</string>
+    <string name="audio_preset_bass">בס</string>
+    <string name="audio_preset_treble">צלילים גבוהים</string>
+    <string name="audio_preset_vocal">שירה</string>
+    <string name="audio_preset_rock">רוק</string>
+    <string name="audio_preset_pop">פופ</string>
+    <string name="audio_preset_jazz">ג׳אז</string>
+    <string name="audio_preset_classical">קלאסי</string>
+    <string name="audio_preset_night">לילה</string>
+    <string name="audio_preset_custom">מותאם אישית</string>
+    <string name="audio_sound_presets">הגדרות מוכנות מראש</string>
+    <string name="audio_sound_status_custom">הגדרה מותאמת אישית</string>
+    <string name="audio_sound_curve_off">האקולייזר כבוי</string>
+    <string name="audio_sound_reset">איפוס</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f דציבלים</string>
+    <string name="audio_frequency_hz_spoken">%1$d הרץ</string>
+    <string name="audio_frequency_khz_spoken">%1$d קילו־הרץ</string>
+    <string name="audio_sound_unavailable_row">%1$s: לא זמין במכשיר הזה</string>
+    <string name="audio_sound_speed_hint">גובה הצליל נשאר קבוע</string>
+    <string name="audio_sound_speed_fine">כוונון עדין (0.05×)</string>
+    <string name="audio_sleep_remaining">נותרו %1$d דקות</string>
+    <string name="audio_sleep_until_end">עד סוף הרצועה</string>
+    <string name="audio_sleep_cancel">ביטול טיימר שינה</string>
+    <string name="audio_sound_focus_pause_short">השהיה</string>
+    <string name="audio_sound_focus_duck_short">הנמכת עוצמה</string>
+    <string name="audio_sound_balance_picture">איזון: מהרמקול השמאלי לימני</string>
+    <string name="audio_sound_crossfeed">הדמיית חלל באוזניות</string>
+    <string name="audio_sound_crossfeed_summary">יוצר תחושה שהמוזיקה מגיעה מלפנים, מחוץ לראש. לאוזניות בלבד.</string>
+    <string name="audio_sound_width">רוחב סטריאו</string>
+    <string name="audio_sound_width_summary">0 % מונו, 100 % מקורי, 150 % רחב</string>
+    <string name="audio_sound_reverb">הדהוד</string>
+    <string name="audio_sound_reverb_summary">יוצר תחושה של מוזיקה המתנגנת בחלל</string>
+    <string name="audio_sound_reverb_mix">מידת ההדהוד</string>
+    <string name="audio_reverb_room">חדר</string>
+    <string name="audio_reverb_studio">אולפן</string>
+    <string name="audio_reverb_club">מועדון</string>
+    <string name="audio_reverb_hall">אולם קונצרטים</string>
+    <string name="audio_sound_warmth">חמימות אנלוגית</string>
+    <string name="audio_sound_warmth_summary">מרכך בעדינות שיאי עוצמה, כמו בסרט מגנטי או בשפופרות</string>
+    <string name="audio_sound_clarity">בהירות</string>
+    <string name="audio_sound_clarity_summary">מבליט פרטים שקטים ללא הגברה מופרזת</string>
+    <string name="audio_sound_level">רמה</string>
+    <string name="audio_sound_level_light">עדינה</string>
+    <string name="audio_sound_level_medium">בינונית</string>
+    <string name="audio_sound_level_strong">חזקה</string>
+    <string name="audio_sound_on">פעיל</string>
+    <string name="audio_sound_mono_greyed">כבוי כשמצב מונו פעיל</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">סוף הרצועה</string>
+    <string name="audio_sound_highs">השלמת תדרים גבוהים חסרים</string>
+    <string name="audio_sound_highs_summary">משלים בעוצמה נמוכה תדרים גבוהים שאבדו בקבצים דחוסים מאוד, רק מעל תדר החיתוך</string>
+    <string name="audio_sound_highs_found">זוהה תדר חיתוך של %1$.1f kHz, התדרים שמעליו הושלמו</string>
+    <string name="audio_sound_highs_none">לא זוהו תדרים גבוהים חסרים, לא נוספו תדרים</string>
+    <string name="audio_sound_quiet">צליל מלא בעוצמה נמוכה</string>
+    <string name="audio_sound_quiet_summary">מגביר בעדינות את הבס והטרבל בעוצמה נמוכה</string>
+    <string name="audio_sound_quiet_value">הגברת בס עד +%1$d dB בעוצמה זו</string>
+    <string name="settings_folder_color_title">צבע התיקייה</string>
+    <string name="folder_color_theme">צבע ערכת הנושא</string>
+    <string name="folder_color_yellow">צהוב</string>
+    <string name="folder_color_orange">כתום</string>
+    <string name="folder_color_red">אדום</string>
+    <string name="folder_color_pink">ורוד</string>
+    <string name="folder_color_purple">סגול</string>
+    <string name="folder_color_blue">כחול</string>
+    <string name="folder_color_teal">טורקיז</string>
+    <string name="folder_color_green">ירוק</string>
+    <string name="folder_color_lime">ירוק ליים</string>
+    <string name="folder_color_description">צבע התיקייה: %1$s</string>
+    <string name="folder_color_default">ברירת מחדל</string>
+    <string name="image_editor_local">התאמה מקומית</string>
+    <string name="image_editor_local_number">התאמה מקומית %1$d</string>
+    <string name="image_editor_linear_gradient">מעבר הדרגתי קווי</string>
+    <string name="image_editor_radial_gradient">מעבר הדרגתי רדיאלי</string>
+    <string name="image_editor_brush">מברשת</string>
+    <string name="image_editor_brush_size">גודל המברשת</string>
+    <string name="image_editor_softness">רכות</string>
+    <string name="image_editor_eraser">מחק</string>
+    <string name="image_editor_show_mask">הצגת מסכה</string>
+    <string name="image_editor_invert">היפוך</string>
+    <string name="image_editor_delete_local">מחיקת התאמה מקומית</string>
+    <string name="image_editor_add_local">הוספת התאמה מקומית</string>
+    <string name="image_editor_add_local_hint">אפשר להוסיף התאמה מקומית לעריכת אזורים מסוימים בתמונה</string>
+    <string name="image_editor_local_deleted">ההתאמה המקומית נמחקה</string>
+    <string name="image_editor_more_local_options">אפשרויות נוספות להתאמה מקומית</string>
+    <string name="image_editor_paint">צביעה</string>
+    <string name="image_editor_erase">מחיקה</string>
+    <string name="image_editor_state_on">פעיל</string>
+    <string name="image_editor_state_off">כבוי</string>
+    <string name="image_editor_local_pin">התאמה מקומית %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">התאמה מקומית %1$d, %2$s, מסומנת</string>
+    <string name="settings_terminal_app_title">אפליקציית מסוף</string>
+    <string name="terminal_app_ask">לשאול בכל פעם</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">להשתמש תמיד באפליקציה הזו</string>
+    <string name="terminal_chooser_open">פתיחה</string>
+    <string name="termux_permission_title">מתן הרשאה להרצת פקודות Termux</string>
+    <string name="termux_permission_message">ל־Ordo נדרשת הרשאה לפתיחת מסוף Termux בתיקייה הזו.</string>
+    <string name="termux_permission_settings_message">בהגדרות האפליקציה יש לאפשר ל־Ordo להריץ פקודות של Termux ואז לחזור לכאן.</string>
+    <string name="termux_permission_required">אין אפשרות לפתוח את Termux ללא הרשאה להרצת פקודות.</string>
+    <string name="termux_error_external_apps_title">Termux חוסם את Ordo</string>
+    <string name="termux_error_external_apps_message">Termux עדיין לא מקבל פקודות מאפליקציות אחרות. יש להדביק שורה זו ב־Termux פעם אחת ולנסות שוב.</string>
+    <string name="termux_error_storage_title">אין אפשרות לפתוח תיקייה זו ב־Termux</string>
+    <string name="termux_error_storage_message">ל־Termux עדיין אין גישה לקבצים. יש להדביק פקודה זו ב־Termux, לאפשר גישה ולנסות שוב.</string>
+    <string name="termux_error_not_installed_title">Termux לא נמצא</string>
+    <string name="termux_error_not_installed_message">יש להתקין את Termux מ־F-Droid או מ־GitHub. הגרסה בחנות Play ישנה מדי לשימוש עם Ordo.</string>
+    <string name="termux_error_other_title">פתיחת התיקייה ב־Termux נכשלה</string>
+    <string name="termux_error_copy_and_open">העתקה ופתיחת Termux</string>
+    <string name="termux_error_get_termux">הורדת Termux</string>
+    <string name="termux_error_copied">הפקודה הועתקה</string>
+    <string name="file_job_space_title">אין מספיק מקום</string>
+    <string name="file_job_space_message_format">נדרשים %1$s, אך יש רק %2$s פנויים. יש למחוק משהו תחילה או לבחור מיקום אחר.</string>
+    <string name="file_job_space_try">לנסות בכל זאת</string>
+    <string name="file_job_interrupted_title_format">ההעתקה אל ״%1$s״ נקטעה</string>
+    <string name="file_job_interrupted_message">חלק מהקבצים חסרים שם. יש לשמור את קובצי המקור ולהתחיל מחדש.</string>
+    <string name="file_job_older_version_title_format">קיימת גרסה ישנה יותר של ״%1$s״</string>
+    <string name="file_job_older_version_message_format">עקב הפסקה בפעולה, הגרסה הישנה נשארה באותה תיקייה בשם ״%1$s״. קבצים ששמם מתחיל בנקודה מופיעים רק כשהצגת קבצים מוסתרים מופעלת. יש להשוות בין שתי הגרסאות ולמחוק את זו שאינה נחוצה.</string>
+    <string name="file_job_reason_root">תיקייה זו שייכת למערכת Android. ניתן לפתוח אותה רק במכשיר עם גישת root.</string>
+    <string name="file_job_reason_pending_replacement">Ordo לא יכולה להשלים בבטחה את החלפת הקובץ. יש לבדוק את שתי הגרסאות לפני העברתו לכספת.</string>
+    <string name="vault_open_other_app">לאפשר לאפליקציה אחרת לקרוא את הקובץ מהכספת?</string>
+    <string name="file_job_reason_in_use">אפליקציה אחרת עדיין כותבת לקובץ זה. יש להמתין לסיום הפעולה ולנסות שוב.</string>
+    <string name="file_job_reason_name">השם אינו מותר במיקום זה. יש לשנות את שם הקובץ ולנסות שוב.</string>
+    <string name="file_job_reason_full">האחסון מלא. יש לפנות מקום ולנסות שוב.</string>
+    <string name="file_job_reason_too_big">גודל הקובץ עולה על 4 GB. הכונן מפורמט כ־FAT32 ואינו תומך בקבצים בגודל זה.</string>
+    <string name="file_job_reason_drive">הכונן אינו מגיב. יש לוודא שהוא עדיין מחובר ולנסות שוב.</string>
+    <string name="file_job_reason_read_only">מיקום זה מיועד לקריאה בלבד ואין אפשרות לשמור בו דבר. יש לבחור מיקום אחר.</string>
+    <string name="file_job_reason_access">אין הרשאת גישה למיקום זה. יש לבחור מיקום אחר או לבדוק את הרשאות האפליקציה או השרת.</string>
+    <string name="file_job_reason_gone">הקובץ או התיקייה אינם נמצאים עוד במיקום זה. הם הועברו או נמחקו בינתיים.</string>
+    <string name="file_job_reason_server_removed">שרת זה כבר אינו מוגדר ב־Ordo. יש להוסיף אותו מחדש כדי לפתוח אותו.</string>
+    <string name="file_job_reason_connection">החיבור נותק. יש לבדוק את החיבור ל־Wi-Fi ואת השרת ולנסות שוב.</string>
+    <string name="file_job_reason_unknown">הפעולה נכשלה. יש לנסות שוב.</string>
+    <string name="archive_open_text">הצגת התוכן ללא חילוץ</string>
+    <string name="archive_extract">חילוץ</string>
+    <string name="archive_extract_text">חילוץ הקבצים לתיקייה</string>
+    <string name="file_job_write_recovery_kept_format">הקובץ המקורי נשמר ב־%1$s. Ordo לא הצליחה להשלים את השחזור. יש לפתוח תיקייה זו כדי לשחזר את העותק.</string>
+    <string name="image_unit_incomplete">לא ניתן היה להעביר או להסיר חלק מעריכות התמונות. ייתכן שקובצי המקור נשמרו. יש לבדוק את המקור והיעד לפני מחיקה.</string>
+    <string name="image_unit_replace_failed">לא ניתן היה לשמור בבטחה את התמונה הקיימת ואת העריכה שלה. ההחלפה הופסקה.</string>
+    <string name="navigation_home">בית</string>
+    <string name="file_list_show_in_folder_hidden">קובץ זה מוסתר. כדי לראות אותו, יש להפעיל את האפשרות ״הצגת קבצים מוסתרים״.</string>
+    <string name="ftp_password_copied">הסיסמה הועתקה</string>
+    <string name="ftp_password_unavailable">לא ניתן לקרוא את סיסמת ה־FTP. יש לנסות שוב מאוחר יותר או להגדיר סיסמה חדשה.</string>
+    <string name="server_credentials_not_saved">לא ניתן היה לשמור את הגדרות השרת בצורה מאובטחת. השינויים עלולים ללכת לאיבוד בעת הפעלה מחדש של האפליקציה.</string>
+    <string name="text_editor_page_lost">העורך הפסיק להגיב. יש לבדוק את הטקסט שמופיע למטה ולשמור שוב.</string>
+    <string name="text_editor_find">חיפוש והחלפה</string>
+    <string name="text_editor_find_hint">חיפוש</string>
+    <string name="text_editor_replace_hint">החלפה ב</string>
+    <string name="text_editor_replace_all">החלפת הכול</string>
+    <string name="text_editor_match_case">הבחנה בין אותיות גדולות וקטנות</string>
+    <string name="text_editor_whole_word">מילה שלמה</string>
+    <string name="text_editor_next_match">ההתאמה הבאה</string>
+    <string name="text_editor_previous_match">ההתאמה הקודמת</string>
+    <string name="text_editor_no_match">אין התאמות</string>
+    <string name="text_editor_bad_expression">הביטוי אינו תקין</string>
+    <string name="text_editor_go_to_line">מעבר לשורה</string>
+    <string name="text_editor_line">שורה</string>
+    <string name="text_editor_line_numbers">מספרי שורות</string>
+    <string name="text_editor_wrap">גלישת שורות</string>
+    <string name="text_editor_text_size">גודל הטקסט</string>
+    <string name="text_editor_indent">הגדלת הזחה</string>
+    <string name="text_editor_outdent">הקטנת הזחה</string>
+    <string name="text_editor_draft_lost">הטקסט שלא נשמר בחלון הזה אינו זמין עוד עקב שמירה או ויתור עליו בחלון אחר, או עקב כשל בשמירת הטיוטה. יש לבדוק את הקובץ לפני ההמשך.</string>
+    <string name="text_editor_plain">טקסט</string>
+    <string name="text_editor_formatted">תצוגה מעוצבת</string>
+    <string name="text_editor_beside">טקסט ותצוגה מעוצבת זה לצד זה</string>
+    <string name="text_editor_italic">כתב נטוי</string>
+    <string name="text_editor_quote">ציטוט</string>
+    <string name="text_editor_rule">קו מפריד</string>
+    <string name="text_editor_code_block">בלוק קוד</string>
+    <string name="text_editor_brackets">סוגריים</string>
+    <string name="text_editor_comment">הערה</string>
+    <string name="text_editor_signs">תווים</string>
+    <string name="text_editor_bigger">הגדלה</string>
+    <string name="text_editor_smaller">הקטנה</string>
+    <string name="text_editor_wrong">משהו כאן אינו תקין</string>
+    <string name="text_editor_bracket_open">חסר סוגר תואם לסגירה</string>
+    <string name="text_editor_bracket_close">הסוגר הזה אינו מתאים כאן</string>
+    <string name="text_editor_tag_open">תג הסגירה ‎&lt;/%1$s&gt;‏ חסר</string>
+    <string name="text_editor_tag_close">אין תג פתיחה תואם עבור ‎&lt;/%1$s&gt;‏</string>
+    <string name="text_editor_rows_more">כאן מוצגות רק 2,000 השורות הראשונות. כל השורות זמינות תחת ״טקסט״.</string>
+    <string name="text_editor_bold">מודגש</string>
+    <string name="text_editor_heading">כותרת</string>
+    <string name="text_editor_list">רשימה</string>
+    <string name="text_editor_task">משימה</string>
+    <string name="text_editor_link">קישור</string>
+    <string name="text_editor_table">טבלה</string>
+    <string name="text_editor_open_link">לפתוח את הקישור?</string>
+    <string name="text_editor_draft_back">השינויים שלא נשמרו שוחזרו</string>
+    <string name="text_editor_draft_ask">יש טקסט שלא נשמר עבור קובץ זה, וייתכן שהקובץ השתנה מאז. בכל בחירה, דבר לא יימחק. הטקסט זמין ב־Ordo Text תחת ״לא נשמר״.</string>
+    <string name="text_editor_draft_show">הצגת טקסט שלא נשמר</string>
+    <string name="text_editor_draft_file">הקובץ הנוכחי</string>
+    <string name="text_editor_draft_more">יש עוד טקסט שלא נשמר עבור קובץ זה. הוא זמין ב־Ordo Text תחת ״לא נשמר״.</string>
+    <string name="text_editor_draft_failed">לא ניתן היה לשמור בבטחה את הטקסט כטיוטה. יש לשמור את הקובץ לפני היציאה.</string>
+    <string name="text_editor_draft_older">לא ניתן היה לשמור את מה שהוקלד לאחרונה. זוהי גרסה קודמת של הטקסט שלא נשמר.</string>
+    <string name="text_editor_size_limit">‏Ordo Text שומר טקסטים בגודל של עד 1 MB. הטקסט הזה מתקרב למגבלה או חורג ממנה. שום דבר לא אבד. אפשר לקצר את הטקסט או להעביר חלק ממנו לקובץ אחר.</string>
+    <string name="text_editor_draft_not_its">שייך למקום אחר</string>
+    <string name="text_editor_drafts_left">טקסטים נוספים שממתינים להחלטה: %1$d</string>
+    <string name="text_editor_draft_undeleted">לא ניתן היה למחוק את הטקסט שלא נשמר. הוא נשאר תחת ״לא נשמר״.</string>
+    <string name="text_home_notes">פתקים</string>
+    <string name="text_home_code">קוד</string>
+    <string name="text_home_code_contents">קוד, נתונים ויומנים</string>
+    <string name="text_open_ordo">פתיחת Ordo</string>
+    <string name="text_home_no_notes">אין עדיין פתקים</string>
+    <string name="text_home_no_code">אין קוד, קובצי נתונים או יומנים</string>
+    <string name="text_home_no_folders">אין תיקיות עם טקסטים</string>
+    <string name="text_home_all">הכול</string>
+    <string name="text_home_all_texts">כל הטקסטים</string>
+    <string name="text_home_show_all">הצגת הכול</string>
+    <string name="text_home_less">צמצום התצוגה</string>
+    <string name="text_home_descending">סדר יורד</string>
+    <string name="text_home_folders">תיקיות</string>
+    <string name="text_home_edited">נערכו לאחרונה</string>
+    <string name="text_home_line">שורה %1$s</string>
+    <string name="text_home_access">יש לאפשר גישה לאחסון כדי ש־Ordo תוכל למצוא את הטקסטים.</string>
+    <string name="text_home_empty">אין עדיין טקסטים במכשיר. לכתיבת טקסט, יש להקיש על הפלוס.</string>
+    <string name="text_home_search_hint">חיפוש בשמות ובטקסטים</string>
+    <string name="text_home_new">טקסט חדש</string>
+    <string name="text_home_new_name">פתק חדש</string>
+    <string name="text_home_discard_message">הטקסט שנכתב ולא נשמר יאבד. הקובץ עצמו יישאר ללא שינוי.</string>
+    <string name="navigation_text_subtitle">פתקים וקוד</string>
+    <string name="launcher_text_summary">סמל נפרד ברשימת האפליקציות לגישה ישירה לטקסטים</string>
+    <string name="settings_text_wrap_summary">כבוי: שורות ארוכות ממשיכות מעבר לרוחב המסך</string>
+    <string name="settings_text_remember">זכירת טקסטים שנערכו</string>
+    <string name="settings_text_remember_summary">דרך ״נערכו לאחרונה״ אפשר לחזור לשורה שבה נסגר הטקסט. קבצים מוסתרים וקבצים בכספת לעולם לא מופיעים ברשימה.</string>
+    <string name="file_job_reason_unsaved_text">ב־Ordo Text יש טקסט שלא נשמר, שמשויך לקובץ הזה או עשוי להיות משויך אליו. יש לשמור או לבטל את השינויים ולנסות שוב.</string>
+    <string name="text_editor_link_unseen">הקישור לא נפתח כי כתובתו מסתירה את היעד שלו.</string>
+    <string name="text_editor_link_host">מוביל אל %1$s</string>
+    <string name="trash_undo_action">ביטול פעולה</string>
+    <string name="video_settings_background">המשך הפעלה ברקע</string>
+    <string-array name="video_settings_background_entries">
+        <item>כבוי</item>
+        <item>שמע בלבד</item>
+    </string-array>
+    <string name="video_settings_pip">תמונה בתוך תמונה</string>
+    <string name="video_settings_pip_summary">בעת מעבר למסך הבית, הסרטון ממשיך להתנגן בחלון קטן</string>
+    <string name="video_settings_back_pip">המשך הפעלה בחלון קטן בחזרה למסך הקודם</string>
+    <string name="video_settings_back_pip_summary">בעת חזרה למסך הקודם, הסרטון ממשיך להתנגן בחלון קטן</string>
+    <string name="video_settings_back_pip_unsupported">לא זמין: המכשיר אינו תומך בתמונה בתוך תמונה</string>
+    <string name="video_settings_back_pip_denied">לא זמין: האפשרות ״תמונה בתוך תמונה״ של Ordo מושבתת בהגדרות המערכת</string>
+    <string name="video_background_channel">הפעלת סרטונים</string>
+    <string name="video_player_pip">תמונה בתוך תמונה</string>
+    <string name="video_player_sleep_timer">טיימר שינה</string>
+    <string name="video_sleep_off">כבוי</string>
+    <string name="video_sleep_minutes_format">%1$d דק׳</string>
+    <string name="video_sleep_end_of_video">סוף הסרטון</string>
+    <string name="video_sleep_remaining_format">הפסקה בעוד %1$d דק׳</string>
+    <string name="video_sleep_remaining_end">הפסקה בסוף הסרטון הנוכחי</string>
+    <string name="video_sleep_set_format">הפעלת הסרטון תיפסק בעוד %1$d דק׳.</string>
+    <string name="video_sleep_set_end">ההפעלה תיפסק בסוף הסרטון.</string>
+    <string name="video_sleep_cancelled">טיימר השינה כבוי.</string>
+    <string name="video_library_series">סדרות</string>
+    <string name="video_library_films">סרטים</string>
+    <string name="video_library_recent">נוספו לאחרונה</string>
+    <string name="video_library_season_format">עונה %1$d</string>
+    <string name="video_library_episode_format">פרק %1$d</string>
+    <string name="video_library_next_episode_format">הפרק הבא · עונה %1$d פרק %2$d</string>
+    <string name="video_library_next_episode_description_format">הפרק הבא: עונה %1$d, פרק %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">נצפו</string>
+    <string name="video_library_unwatched">טרם נצפו</string>
+    <string name="video_library_unwatched_only">רק סרטונים שטרם נצפו</string>
+    <string name="video_library_search">חיפוש</string>
+    <string name="video_library_search_hint">סרטונים, תיקיות, סדרות</string>
+    <string name="video_library_results">תוצאות</string>
+    <string name="video_library_no_results">אין סרטונים שתואמים לחיפוש.</string>
+    <string name="video_library_no_unwatched">כל הסרטונים כאן כבר נצפו.</string>
+    <string name="video_library_select">בחירה</string>
+    <string name="video_library_vault_title">סרטון בכספת</string>
+    <string name="video_library_deselect">ביטול בחירה</string>
+    <string name="video_library_selected">נבחרו</string>
+    <string name="video_library_close_selection">סגירת מצב בחירה</string>
+    <string name="video_library_play_selection">ניגון</string>
+    <string name="video_library_mark_watched">סימון כנצפה</string>
+    <string name="video_library_mark_unwatched">סימון כלא נצפה</string>
+    <string name="video_library_share">שיתוף</string>
+    <string name="video_library_trash">העברה לאשפה</string>
+    <string name="video_library_delete">מחיקה</string>
+    <string name="video_library_trash_message">אפשר לשחזר אותם מהאשפה של Ordo.</string>
+    <string name="video_library_delete_message">האשפה מושבתת, ולכן אי אפשר לבטל את המחיקה.</string>
+    <string name="video_look_also_started">גם בצפייה חלקית</string>
+    <string name="video_look_lock">נעילה</string>
+    <string name="video_look_rotate">סיבוב</string>
+    <string name="video_look_voices_summary">מגביר את הדיבור ביחס למוזיקה ולרעשי הרקע</string>
+    <string name="video_look_voices_state">עכשיו קל יותר לשמוע את הדיבור</string>
+    <string name="video_look_understand_summary">מגביר את הדיבור וממתן סצנות רועשות. גם כתוביות עוזרות.</string>
+    <string name="video_look_level_measured">עוצמת הקול של הסרט נמדדת ומאוזנת</string>
+    <string name="video_look_curve_hint">יש ללחוץ ממושכות על נקודה ולגרור אותה למעלה או למטה</string>
+    <string name="video_look_isolate_summary">מפריד בטלפון בין הדיבור למוזיקה ולרעשי הרקע ומנמיך את שאר הצלילים. מיועד לסרטים בלבד, לא למוזיקה.</string>
+    <string name="video_network_buffering_format">בטעינה… %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">החיבור נותק. מתבצע חיבור מחדש…</string>
+    <string name="video_network_error_unreachable">השרת אינו נגיש. Ordo תנסה שוב ברגע שהחיבור לרשת יתחדש.</string>
+    <string name="video_network_error_missing">הסרטון הזה כבר לא נמצא בשרת.</string>
+    <string name="video_library_network">רשת</string>
+    <string name="video_library_network_empty">אין סרטונים בתיקיות השרת שנוספו לסימניות.</string>
+    <string name="video_cast_privacy">Ordo שולחת לטלוויזיה הזו את הסרטון, שמו והכתוביות שלו, אם ישנן. רק לטלוויזיה הזו ורק בזמן הניגון.</string>
+    <string name="video_cast_no_screen">למכשיר %1$s אין מסך. יש לבחור טלוויזיה.</string>
+    <string name="video_cast_format_unsupported">טלוויזיות לא יכולות לנגן סרטוני %1$s. הפורמטים MP4, WebM ו־MKV נתמכים.</string>
+    <string name="video_cast_error_format">הטלוויזיה לא יכולה לנגן את הסרטון הזה. אפשר לנסות פורמט אחר או לצפות כאן.</string>
+    <string name="video_cast_error_lost">החיבור אל %1$s נותק. הסרטון מושהה כאן.</string>
+    <string name="video_cast_watch_here">צפייה בטלפון הזה</string>
+    <string name="video_cast_loading">בטעינה בטלוויזיה…</string>
+    <string name="video_cast_paused">מושהה</string>
+    <string name="video_cast_subtitles">כתוביות</string>
+    <string name="video_cast_volume_format">עוצמת קול %1$d %%</string>
+    <string name="video_cast_volume_down">הנמכה</string>
+    <string name="video_cast_volume_up">הגברה</string>
+    <string name="video_cast_continues_here">%1$s ניגון הסרטון נמשך כאן.</string>
+    <string name="video_settings_cat_picture">תמונה</string>
+    <string name="video_settings_frame_rate">התאמת קצב פריימים</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>כבוי</item>
+        <item>רק ללא הפרעה לצפייה</item>
+        <item>תמיד (המסך עשוי להחשיך לרגע)</item>
+    </string-array>
+    <string name="video_settings_picture">שיפור תמונה</string>
+    <string-array name="video_settings_picture_entries">
+        <item>כבוי</item>
+        <item>מאוזן</item>
+        <item>מרבי</item>
+    </string-array>
+    <string name="video_settings_hdr">תצוגת HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>אוטומטי</item>
+        <item>כבוי (Android מבצעת את ההמרה)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">המרת %1$s ל־SDR באמצעות Ordo עבור המסך הזה: שיא בהירות שנמדד %2$s nits, יעד %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">המרת %1$s ל־SDR באמצעות Ordo עבור המסך הזה: שיא הבהירות נמדד כעת, יעד %2$s nits</string>
+    <string name="video_signal_stages_hdr">המרה מ־HDR ל־SDR בלבד (עקומת BT.2408 Annex 5, מדידת שיא בהירות בכל סצנה)</string>
+    <string name="video_signal_hdr_slow_format">עבור %1$s, ההמרה ל־SDR מתבצעת באמצעות Android: ההמרה באמצעות Ordo הייתה איטית מדי כאן (%2$s ms לפריים, מגבלה של %3$s ms)</string>
+    <string name="video_hdr_slow_notice">המרת HDR איטית מדי במכשיר הזה. לכן Android מבצעת את המרת הסרטון.</string>
+    <string name="video_meter_pass_hdr">המרה מ־HDR ל־SDR</string>
+    <string name="video_picture_toggle">שיפור תמונה</string>
+    <string name="video_picture_on">שיפור תמונה מופעל</string>
+    <string name="video_picture_off">שיפור תמונה כבוי</string>
+    <string name="video_picture_on_idle_format">שיפור תמונה מופעל, אך אינו בשימוש כאן: %1$s</string>
+    <string name="video_picture_too_slow_notice">שיפור התמונה הושהה. המכשיר לא עומד בקצב הנדרש לשיפור הסרטון הזה.</string>
+    <string name="video_software_slow_notice">הסרטון הזה מפוענח באמצעות תוכנה ועלול להתנגן באופן מקוטע במכשיר הזה.</string>
+    <string name="video_picture_off_no_video">עדיין אין תמונה</string>
+    <string name="video_picture_off_hdr">סרטון HDR</string>
+    <string name="video_picture_off_drm">סרטון מוגן</string>
+    <string name="video_picture_off_software">פענוח בתוכנה דורש את כל כוח העיבוד</string>
+    <string name="video_picture_off_setting">כובה בהגדרות</string>
+    <string name="video_picture_off_switched">כובה</string>
+    <string name="video_picture_off_too_slow">המכשיר לא עמד בקצב העיבוד</string>
+    <string name="video_picture_off_not_smaller">רזולוציית הסרטון אינה נמוכה מזו של המסך</string>
+    <string name="video_picture_off_failed">המעבד הגרפי לא הצליח להפעיל את השיפור</string>
+    <string name="video_signal_title">מסלול האות</string>
+    <string name="video_signal_picture">תמונה</string>
+    <string name="video_signal_sound">צליל</string>
+    <string name="video_signal_decoder">מפענח</string>
+    <string name="video_signal_codec">פורמט</string>
+    <string name="video_signal_resolution">רזולוציה</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">קצב פריימים</string>
+    <string name="video_signal_enhancement">שיפור תמונה</string>
+    <string name="video_signal_dropped">פריימים שדולגו</string>
+    <string name="video_signal_result">תוצאה</string>
+    <string name="video_signal_sound_stages">שלבי עיבוד הצליל</string>
+    <string name="video_signal_output">פלט</string>
+    <string name="video_signal_sample_rate">קצב דגימה</string>
+    <string name="video_signal_channels">ערוצים</string>
+    <string name="video_signal_hardware_format">חומרה · %1$s</string>
+    <string name="video_signal_software_format">תוכנה, צריכת סוללה גבוהה יותר · %1$s</string>
+    <string name="video_signal_ffmpeg_format">פענוח בתוכנה (FFmpeg), כי השבב אינו תומך בניגון הפורמט הזה · %1$s</string>
+    <string name="video_signal_passthrough">ללא עיבוד: זרם הנתונים מועבר למכשיר ללא שינוי</string>
+    <string name="video_signal_resolution_scaled_format">מ־%1$s ל־%2$s, המסך מתאים את הגודל</string>
+    <string name="video_signal_resolution_lanczos_format">מ־%1$s ל־%2$s באמצעות Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, פיקסל מול פיקסל</string>
+    <string name="video_signal_sdr">לא (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, מוצג ישירות במסך</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, מומר על ידי Android ל־SDR בהתאם למסך (מיפוי גוונים)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · מסך %2$s Hz · התאמה: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">לא ידוע · מסך %1$s Hz · התאמה: %2$s</string>
+    <string name="video_signal_stages_balanced">הגדלת רזולוציה (Lanczos 3), חידוד (CAS), החלקת מעברי צבע, דיתרינג · מאוזן</string>
+    <string name="video_signal_stages_max">הגדלת רזולוציה (Lanczos 3), חידוד (CAS), החלקת מעברי צבע, דיתרינג · מרבי</string>
+    <string name="video_signal_off_format">כבוי: %1$s</string>
+    <string name="video_signal_untouched">ללא שינוי</string>
+    <string name="video_signal_changed_format">שינויים: %1$s</string>
+    <string name="video_signal_change_enhanced">שיפור תמונה</string>
+    <string name="video_signal_change_tone_mapped">המרת HDR ל־SDR</string>
+    <string name="video_signal_change_stages">שלבי עיבוד הצליל</string>
+    <string name="video_signal_change_speed">מהירות</string>
+    <string name="video_signal_change_resampled">המרת קצב דגימה</string>
+    <string name="video_signal_change_downmixed">מיקס למספר ערוצים קטן יותר</string>
+    <string name="video_signal_change_spatialized">שמע מרחבי</string>
+    <string name="video_signal_none">ללא</string>
+    <string name="video_signal_speed_format">מהירות %1$s, גובה הצליל נשמר</string>
+    <string name="video_signal_rate_same_format">%1$s, ללא שינוי</string>
+    <string name="video_signal_rate_converted_format">מ־%1$s ל־%2$s בהמרה של Android</string>
+    <string name="video_signal_channels_spatial_format">מ־%1$s לשמע המרחבי של המערכת</string>
+    <string name="video_signal_device_speaker">רמקול הטלפון</string>
+    <string name="video_signal_device_wired">אוזניות חוטיות</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">שמע דרך USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">מכשיר אחר</string>
+    <string name="video_signal_bit_perfect">ללא שינוי בביטים</string>
+    <string name="video_signal_offload">פענוח בשבב השמע (offload)</string>
+    <string name="video_signal_waiting">בהמתנה לניגון</string>
+    <string name="video_info_signal_path">מסלול האות</string>
+    <string name="video_settings_ambient_gamma">התאמת גאמה לתאורת החדר (ניסיוני)</string>
+    <string name="video_settings_ambient_gamma_summary">הבהרת גוני ביניים בחדרים מוארים (ITU-R BT.2390), רק כששיפור התמונה פעיל</string>
+    <string name="video_signal_pacing">תזמון פריימים</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s במסך %2$s Hz: תבנית pulldown ביחס %3$d:%4$d ב־%5$s מהפריימים, %6$s ארוכים (צפי: %7$s, %8$d פריימים)</string>
+    <string name="video_signal_pacing_measuring">מתבצעת מדידה…</string>
+    <string name="video_signal_ambient">תאורת החדר</string>
+    <string name="video_signal_ambient_format">תאורה של %1$s lx קובעת גאמה של %2$s (ערך ייחוס %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, התאמת הגאמה פעילה רק כששיפור התמונה פעיל</string>
+    <string name="video_picture_adjust_menu">התאמת תמונה</string>
+    <string name="video_picture_adjust_title">תמונה</string>
+    <string name="video_picture_adjust_brightness">בהירות</string>
+    <string name="video_picture_adjust_contrast">ניגודיות</string>
+    <string name="video_picture_adjust_saturation">רוויה</string>
+    <string name="video_picture_adjust_temperature">טמפרטורת צבע</string>
+    <string name="video_picture_adjust_sharpness">חדות</string>
+    <string name="video_picture_adjust_less_format">הפחתת %1$s</string>
+    <string name="video_picture_adjust_more_format">הגברת %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">איפוס</string>
+    <string name="video_picture_adjust_unavailable">לא זמין לסרטוני HDR או לסרטונים מוגנים.</string>
+    <string name="video_picture_adjust_not_remembered">השינויים חלים כעת, אך אינם נשמרים לסרטון זה.</string>
+    <string name="video_picture_deinterlace">הסרת שזירה</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>אוטומטי</item>
+        <item>פעיל</item>
+        <item>כבוי</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">הסרטון שזור. במצב אוטומטי השזירה מוסרת.</string>
+    <string name="video_picture_deinterlace_detected_progressive">הסרטון מכיל פריימים מלאים. המצב האוטומטי אינו משנה אותם.</string>
+    <string name="video_picture_deinterlace_detected_unknown">לא מצוין בקובץ אם הסרטון שזור. כדאי להפעיל אם מופיעים קווים דמויי מסרק בזמן תנועה.</string>
+    <string name="video_settings_upscaler">הגדלת רזולוציה</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>רגיל (Lanczos)</item>
+        <item>שיפור פרטים פלוס: סרטים</item>
+        <item>שיפור פרטים פלוס: אנימציה</item>
+        <item>אוטומטי</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">שיפור פרטים פלוס פועל במכשיר בלבד, מהגדלה של 1.5×. במקרה של האטה מוגזמת, מתבצע מעבר ל־Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 מגדיל את התמונה במהירות ובחדות בכל מכשיר.</item>
+        <item>רשת נוירונים קטנה משחזרת פרטים עדינים בסרטים ובסדרות. צורכת יותר סוללה.</item>
+        <item>רשת נוירונים לשיפור קווים נקיים ומשטחי צבע אחידים. צורכת יותר סוללה.</item>
+        <item>בחירה לפי הסרטון: שיפור פרטים פלוס כשהמכשיר מהיר מספיק, מצב אנימציה לאנימה, ובשאר המקרים Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">שיפור פרטים פלוס הושהה: המכשיר לא עומד בקצב של הסרטון. ההגדלה מתבצעת באמצעות Lanczos.</string>
+    <string name="video_signal_upscaler">הגדלת רזולוציה</string>
+    <string name="video_signal_upscaler_detail_format">שיפור פרטים פלוס %1$s, ואז Lanczos 3</string>
+    <string name="video_signal_upscaler_film">סרטים (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">אנימציה (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (שיפור פרטים פלוס מהגדלה של 1.5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (שיפור פרטים פלוס היה איטי מדי במכשיר הזה)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (שיפור פרטים פלוס דורש OpenGL ES 3 עם טקסטורות בנקודה צפה)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms פנויים</string>
+    <string name="video_signal_upscaler_auto_measuring">מתבצעת מדידת זמן</string>
+    <string name="video_signal_upscaler_auto_film_format">אוטומטי: שיפור פרטים פלוס לסרטים, עקב הגדלה מ־%1$s ל־%2$s ונתוני זמן: %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">אוטומטי: שיפור פרטים פלוס לאנימציה, עקב זיהוי אנימה, הגדלה מ־%1$s ל־%2$s ונתוני זמן: %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">אוטומטי: שיפור פרטים פלוס לסרטים, כי זוהתה אנימה אך הרשת לאנימציה איטית מדי במכשיר הזה, הגדלה מ־%1$s ל־%2$s ונתוני זמן: %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">אוטומטי: Lanczos 3 במהלך מדידת הביצועים של שיפור פרטים פלוס ברקע</string>
+    <string name="video_signal_upscaler_auto_slow_format">אוטומטי: Lanczos 3, כי שיפור פרטים פלוס דורש במכשיר הזה %1$s ms (יעד: %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">אוטומטי: Lanczos 3, כי שיפור פרטים פלוס היה איטי מדי במכשיר הזה</string>
+    <string name="video_signal_upscaler_auto_small_format">אוטומטי: Lanczos 3, כי ההגדלה היא %1$s× בלבד</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">אוטומטי: Lanczos 3, כי הסרטון ב־HDR או מוגן מפני העתקה, או כי שיפור התמונה כבוי</string>
+    <string name="video_signal_upscaler_auto_unsupported">אוטומטי: Lanczos 3, כי המכשיר אינו תומך ב־OpenGL ES 3 עם טקסטורות בנקודה צפה</string>
+    <string name="video_meter_title">מדידות</string>
+    <string name="video_meter_off">כבוי. יש להקיש להתחלת המדידה.</string>
+    <string name="video_meter_on">מתבצעת מדידה. יש להקיש לעצירה.</string>
+    <string name="video_meter_expanded">מורחב</string>
+    <string name="video_meter_collapsed">מכווץ</string>
+    <string name="video_meter_timer">מדידת זמן</string>
+    <string name="video_meter_timer_gpu">טיימר GPU ‏(EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">שעון CPU עם glFinish (אין טיימר GPU במכשיר הזה)</string>
+    <string name="video_meter_timer_none">אין שלב עיבוד תמונה פעיל</string>
+    <string name="video_meter_gpu">זמן עיבוד GPU לפריים (ממוצע · מרבי)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">שיפור פרטים פלוס</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">שיפור תמונה</string>
+    <string name="video_meter_no_gpu">אין עדיין נתונים</string>
+    <string name="video_meter_dropped">פריימים שדולגו מתחילת הניגון</string>
+    <string name="video_meter_headroom">מרווח תרמי</string>
+    <string name="video_meter_headroom_format">%1$s (המכשיר מגביל ביצועים ב־1.00)</string>
+    <string name="video_meter_headroom_unknown">נדרש Android 11</string>
+    <string name="video_meter_audio">עיבוד שמע לכל מאגר נתונים (ממוצע · מרבי)</string>
+    <string name="video_meter_audio_idle">אין מאגרי נתונים בשנייה האחרונה</string>
+    <string name="video_meter_underruns">הפסקות עקב מחסור בנתוני שמע</string>
+    <string name="video_meter_duration">משך המדידה</string>
+    <string name="video_meter_share">שיתוף כ־CSV</string>
+    <string name="video_player_title">נגן וידאו</string>
+    <string name="video_player_back">חזרה</string>
+    <string name="video_player_play">ניגון</string>
+    <string name="video_player_pause">השהיה</string>
+    <string name="video_player_rewind">10 שניות אחורה</string>
+    <string name="video_player_forward">10 שניות קדימה</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">מיקום בניגון</string>
+    <string name="video_player_progress_format">%1$s מתוך %2$s</string>
+    <string name="video_player_show_remaining">הצגת הזמן שנותר</string>
+    <string name="video_player_show_elapsed">הצגת הזמן שחלף</string>
+    <string name="video_player_show_controls">הצגת פקדים</string>
+    <string name="video_player_previous">הסרטון הקודם</string>
+    <string name="video_player_next">הסרטון הבא</string>
+    <string name="video_player_speed">מהירות</string>
+    <string name="video_player_speed_title">מהירות ניגון</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">מצב תצוגה</string>
+    <string name="video_player_resize_fit">התאמה למסך</string>
+    <string name="video_player_resize_fill">מילוי המסך</string>
+    <string name="video_player_resize_stretch">מתיחה</string>
+    <string name="video_player_rotate">סיבוב המסך</string>
+    <string name="video_player_lock">נעילת פקדים</string>
+    <string name="video_player_locked">נעול</string>
+    <string name="video_player_unlock">ביטול נעילה</string>
+    <string name="video_player_unlock_hint">לחיצה ממושכת לביטול הנעילה</string>
+    <string name="video_player_resume_format">להמשיך מ־%1$s</string>
+    <string name="video_player_open_with">פתיחה באפליקציה אחרת</string>
+    <string name="video_player_file_info">פרטי הסרטון</string>
+    <string name="video_player_external_refused">Ordo מנגנת רק סרטונים ששותפו מאפליקציות אחרות.</string>
+    <string name="video_player_error_format">Ordo אינה יכולה לנגן סרטונים בפורמט הזה.</string>
+    <string name="video_player_error_damaged">נראה שהקובץ פגום או לא שלם.</string>
+    <string name="video_player_error_read">Ordo אינה יכולה לקרוא את הקובץ הזה.</string>
+    <string name="video_player_error">לא ניתן לנגן את הסרטון הזה.</string>
+    <string name="video_player_brightness_format">בהירות %1$d %%</string>
+    <string name="video_player_volume_format">עוצמת קול %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">חזרה</string>
+    <string name="video_player_repeat_stop">לעצור בסיום</string>
+    <string name="video_player_repeat_one">לנגן את הסרטון בלולאה</string>
+    <string name="video_player_repeat_next">לנגן את הסרטון הבא אוטומטית</string>
+    <string name="video_player_watch_again">לצפות שוב</string>
+    <string name="video_player_error_device_format">המכשיר לא יכול לנגן סרטונים בפורמט הזה (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">רצועת השמע %1$s אינה נתמכת במכשיר הזה.</string>
+    <string name="video_player_audio_switched_format">רצועת השמע %1$s אינה נתמכת במכשיר הזה. רצועת שמע אחרת מתנגנת.</string>
+    <string name="video_settings_cat_playback">ניגון</string>
+    <string name="video_settings_cat_gestures">מחוות</string>
+    <string name="video_settings_cat_sound">צליל</string>
+    <string name="video_settings_cat_library">ספרייה</string>
+    <string name="video_settings_cat_privacy">פרטיות</string>
+    <string name="video_settings_end">בסיום הסרטון</string>
+    <string name="video_settings_resume">המשך ניגון</string>
+    <string name="video_settings_speed">מהירות ברירת מחדל</string>
+    <string name="video_settings_jump">דילוג בהקשה כפולה</string>
+    <string name="video_settings_resize">מצב תצוגה בתחילת הניגון</string>
+    <string name="video_settings_orientation">כיוון המסך</string>
+    <string name="video_settings_keep_screen_on">השארת המסך דולק</string>
+    <string name="video_settings_keep_screen_on_summary">בזמן ניגון סרטון</string>
+    <string name="video_settings_g_brightness">החלקה לשינוי הבהירות</string>
+    <string name="video_settings_g_brightness_summary">למעלה ולמטה בחצי השמאלי</string>
+    <string name="video_settings_g_volume">החלקה לשינוי עוצמת הקול</string>
+    <string name="video_settings_g_volume_summary">למעלה ולמטה בחצי הימני</string>
+    <string name="video_settings_g_seek">החלקה לשינוי מיקום הניגון</string>
+    <string name="video_settings_g_seek_summary">החלקה אופקית, מעבר למיקום החדש בהרמת האצבע</string>
+    <string name="video_settings_g_double_tap">הקשה כפולה לדילוג</string>
+    <string name="video_settings_g_double_tap_summary">בצד שמאל אחורה, בצד ימין קדימה</string>
+    <string name="video_settings_g_hold">לחיצה ממושכת להאצת הניגון</string>
+    <string name="video_settings_g_hold_summary">ניגון מהיר יותר כל עוד האצבע על התמונה</string>
+    <string name="video_settings_hold_speed">מהירות בלחיצה ממושכת</string>
+    <string name="video_settings_remember_brightness">שמירת הבהירות</string>
+    <string name="video_settings_remember_brightness_summary">הסרטון הבא יתחיל בבהירות האחרונה שנקבעה בהחלקה</string>
+    <string name="video_settings_audio_language">שפת שמע מועדפת</string>
+    <string name="video_settings_sort">מיון לפי</string>
+    <string name="video_settings_view">תצוגה</string>
+    <string name="video_settings_show_continue">הצגת ״המשך צפייה״</string>
+    <string name="video_settings_show_continue_summary">בראש הספרייה</string>
+    <string name="video_settings_camera_names">שמות ברורים לסרטוני מצלמה</string>
+    <string name="video_settings_camera_names_summary">״VID_20261118_141941״ יוצג כתאריך ושעה</string>
+    <string name="video_settings_hidden_folders">תיקיות מוסתרות</string>
+    <string name="video_settings_hidden_folders_none">אין</string>
+    <string name="video_settings_clear_history">ניקוי ״המשך צפייה״</string>
+    <string name="video_settings_clear_history_summary">מחיקת נקודות העצירה בכל הסרטונים</string>
+    <string name="video_settings_clear_history_confirm">למחוק את נקודות העצירה בכל הסרטונים?</string>
+    <string name="video_settings_clear_history_action">ניקוי</string>
+    <string name="video_settings_clear_history_done">רשימת ״המשך צפייה״ ריקה.</string>
+    <string name="video_settings_no_history">ללא שמירת מיקום הניגון</string>
+    <string name="video_settings_no_history_summary">הסרטונים יתחילו תמיד מההתחלה</string>
+    <string-array name="video_settings_end_entries">
+        <item>לעצור בסיום</item>
+        <item>לנגן את הסרטון בלולאה</item>
+        <item>לנגן את הסרטון הבא אוטומטית</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>לשאול</item>
+        <item>תמיד אוטומטית</item>
+        <item>אף פעם</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (רגיל)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>התאמה למסך</item>
+        <item>מילוי המסך</item>
+        <item>מתיחה</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>לפי הסרטון</item>
+        <item>לפי המערכת</item>
+        <item>תמיד לרוחב</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>שפת המכשיר</item>
+        <item>שפת המקור</item>
+        <item>גרמנית</item>
+        <item>אנגלית</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>החדשים ביותר</item>
+        <item>שם</item>
+        <item>גודל</item>
+        <item>משך</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>רשת</item>
+        <item>רשימה</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d שניות אחורה</string>
+    <string name="video_player_seek_ahead_n">%1$d שניות קדימה</string>
+    <string name="video_info_title">פרטי הסרטון</string>
+    <string name="video_info_name">כותרת</string>
+    <string name="video_info_file_name">שם הקובץ</string>
+    <string name="video_info_duration">משך</string>
+    <string name="video_info_resolution">רזולוציה</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">קודק וידאו</string>
+    <string name="video_info_bitrate">קצב סיביות</string>
+    <string name="video_info_audio">רצועות שמע</string>
+    <string name="video_info_subtitles">כתוביות</string>
+    <string name="video_info_size">גודל</string>
+    <string name="video_info_folder">תיקייה</string>
+    <string name="video_info_recorded">תאריך צילום</string>
+    <string name="video_info_yes">כן</string>
+    <string name="video_info_no">לא</string>
+    <string name="video_info_none">אין</string>
+    <string name="video_info_copied">הועתק</string>
+    <string name="video_info_not_playable">לא ניתן לניגון במכשיר הזה</string>
+    <string name="video_info_all_details">כל פרטי הקובץ</string>
+    <string name="video_library_continue">המשך צפייה</string>
+    <string name="video_library_all">הכול</string>
+    <string name="video_library_all_videos">כל הסרטונים</string>
+    <string name="video_library_folders">תיקיות</string>
+    <string name="video_library_left_format">נותרו %1$s</string>
+    <string name="video_library_empty">עדיין לא נמצאו סרטונים. כדי שיופיעו כאן, יש לשים אותם בתיקייה כמו Movies, DCIM או Download.</string>
+    <string name="video_library_access_message">יש לאפשר גישה לאחסון כדי ש־Ordo תוכל למצוא את הסרטונים.</string>
+    <string name="video_more_button">אפשרויות נוספות</string>
+    <string name="video_more_title">עוד</string>
+    <string name="video_more_picture_sound">תמונה וצליל</string>
+    <string name="video_more_playback">הפעלה</string>
+    <string name="video_more_file">קובץ</string>
+    <string name="video_seek_chapters">פרקים</string>
+    <string name="video_seek_chapter_untitled">פרק %1$d</string>
+    <string name="video_seek_chapter_current">מתנגן כעת</string>
+    <string name="video_seek_frame_mode">פריים אחר פריים</string>
+    <string name="video_seek_frame_back">הפריים הקודם</string>
+    <string name="video_seek_frame_ahead">הפריים הבא</string>
+    <string name="video_seek_frame_close">סיום מעבר בין פריימים</string>
+    <string name="video_seek_frame_format">פריים %1$d</string>
+    <string name="video_seek_ab_set_a">הגדרת תחילת הלולאה (A)</string>
+    <string name="video_seek_ab_set_b">הגדרת סוף הלולאה (B)</string>
+    <string name="video_seek_ab_clear">סיום לולאת A-B</string>
+    <string name="video_seek_ab_a_format">נקודה A בזמן %1$s. כעת יש להגדיר את B.</string>
+    <string name="video_seek_ab_looping_format">הפעלה חוזרת בין %1$s ל־%2$s</string>
+    <string name="video_seek_ab_cleared">לולאת A-B הסתיימה</string>
+    <string name="video_seek_ab_too_short">יש להגדיר את B קצת יותר רחוק מ־A</string>
+    <string name="video_seek_snapshot">שמירת פריים</string>
+    <string name="video_seek_snapshot_saved">הפריים נשמר בתיקיית Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">פתיחה</string>
+    <string name="video_seek_snapshot_failed">לא ניתן לשמור את הפריים</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">הגדלה %1$s. יש להקיש לאיפוס.</string>
+    <string name="video_sound_menu">צליל</string>
+    <string name="video_sound_own_settings">לסרטונים בלבד – צליל המוזיקה נשאר ללא שינוי</string>
+    <string name="video_sound_dialog">דיבור ברור</string>
+    <string name="video_sound_dialog_summary">מגביר את הדיבור לרמה הגבוהה ב־10 LU (קל) או ב־15 LU (חזק) מהמוזיקה ומהרעשים</string>
+    <string name="video_sound_dialog_light">קל · 10 LU</string>
+    <string name="video_sound_dialog_strong">חזק · 15 LU</string>
+    <string name="video_sound_dialog_state">הקולות כעת חזקים ב־%1$s LU משאר הצלילים (לפני כן: %2$s LU)</string>
+    <string name="video_sound_understand">שמיעה ברורה יותר של הדיבור</string>
+    <string name="video_sound_understand_summary">הגברת הדיבור לרמה הגבוהה ב־15 LU משאר הצלילים והפעלת מצב לילה בהקשה אחת. גם כתוביות יכולות לעזור.</string>
+    <string name="loudness_target_original">מקורי · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">בדרכים · −16 LUFS</string>
+    <string name="video_sound_level_measured">יעד %1$s LUFS · סרט זה %2$s LUFS</string>
+    <string name="video_sound_night">מצב לילה</string>
+    <string name="video_sound_night_summary">מחליש סצנות רועשות ומגביר דיבור שקט</string>
+    <string name="video_sound_bass_summary">הדגשת צלילים נמוכים ברמקולים קטנים</string>
+    <string name="video_sound_surround_format">מיקס של Ordo: צליל %1$s מותאם לשני רמקולים תוך שמירה על בהירות הדיבור</string>
+    <string name="video_sound_spatial_held_back_format">מיקס של Ordo: כשמפעילים את ״דיבור ברור״, מצב לילה או מונו, Ordo מערבלת את השמע %1$s במקום להשתמש בשמע המרחבי של המערכת</string>
+    <string name="video_sound_spatial_format">שמע מרחבי של המערכת: צליל %1$s מועבר ל־Android ללא שינוי</string>
+    <string name="video_sound_level">אחידות עוצמת הקול</string>
+    <string name="video_sound_level_summary">מודד את עוצמת הקול של כל סרט פעם אחת ברקע, כדי שסרטים שקטים ורועשים יתנגנו בעוצמה דומה</string>
+    <string name="video_audio_track_menu">רצועת שמע</string>
+    <string name="video_audio_track_title">רצועת שמע</string>
+    <string name="video_audio_track_unknown_language">רצועה %1$d</string>
+    <string name="video_audio_track_channels">%1$d ערוצים</string>
+    <string name="video_audio_track_unplayable">לא ניתן לנגן במכשיר הזה</string>
+    <string name="video_audio_track_none">לסרטון הזה אין רצועת שמע.</string>
+    <string name="video_audio_sync">סנכרון שמע</string>
+    <string name="video_audio_sync_summary">אם תנועות השפתיים והקול אינם תואמים, אפשר להקדים או לאחר את השמע בצעדים של 50 ms. ההגדרה נשמרת לכל פלט שמע בנפרד, למשל לאוזניות Bluetooth.</string>
+    <string name="video_audio_sync_zero">מסונכרן (0 ms)</string>
+    <string name="video_audio_sync_later">השמע מושהה ב־%1$d ms</string>
+    <string name="video_audio_sync_earlier">השמע מוקדם ב־%1$d ms</string>
+    <string name="video_audio_sync_earlier_button">הקדמת השמע</string>
+    <string name="video_audio_sync_later_button">השהיית השמע</string>
+    <string name="video_audio_sync_device">חל על: %1$s</string>
+    <string name="video_audio_sync_speaker">רמקול המכשיר</string>
+    <string name="video_audio_sync_unknown_device">פלט שמע זה</string>
+    <string name="video_audio_sync_reset">איפוס</string>
+    <string name="video_sound_balance_left_button">יותר לשמאל</string>
+    <string name="video_sound_balance_right_button">יותר לימין</string>
+    <string name="video_signal_stage_downmix">מיקס Ordo לסטריאו</string>
+    <string name="video_sound_isolate">בידוד דיבור מתקדם</string>
+    <string name="video_sound_isolate_summary">מודל דיבור במכשיר מפריד את הקולות מהמוזיקה ומהאפקטים ומחליש את שאר הצלילים ב־9 dB. לסרטים בלבד, לא למוזיקה.</string>
+    <string name="video_sound_isolate_downloading">טעינת המודל… %1$d %%</string>
+    <string name="video_sound_isolate_failed">לא ניתן לטעון את המודל. יש לבדוק את החיבור ולנסות שוב.</string>
+    <string name="video_sound_isolate_idle">פועל רק עם שמע בתדר דגימה של 48 kHz. הסרט הזה מתנגן ללא שינוי.</string>
+    <string name="video_sound_isolate_note">כבוי כברירת מחדל. בהפעלה הראשונה, Ordo תבקש אישור להורדה חד־פעמית של המודל מ־GitHub (8 MB, DeepFilterNet3, MIT או Apache 2.0). לאחר מכן המודל פועל ללא אינטרנט.</string>
+    <string name="video_sound_isolate_confirm_title">לטעון את מודל הדיבור?</string>
+    <string name="video_sound_isolate_confirm_message">בידוד דיבור מתקדם דורש את המודל DeepFilterNet3 (8 MB, MIT או Apache 2.0). Ordo מורידה אותו פעם אחת מ־GitHub. לאחר מכן הוא פועל במכשיר ללא אינטרנט. אפשר לשלב את הבידוד עם ״דיבור ברור״.</string>
+    <string name="video_sound_isolate_confirm_load">טעינה</string>
+    <string name="video_subtitles_title">כתוביות</string>
+    <string name="video_subtitles_off">כבוי</string>
+    <string name="video_subtitles_load">טעינת כתוביות…</string>
+    <string name="video_subtitles_forced">כפויות</string>
+    <string name="video_subtitles_track_format">רצועה %1$d</string>
+    <string name="video_subtitles_delay">השהיה</string>
+    <string name="video_subtitles_earlier_format">להקדים ב־%1$s</string>
+    <string name="video_subtitles_later_format">לאחר ב־%1$s</string>
+    <string name="video_subtitles_delay_text_only">שינוי התזמון זמין רק בכתוביות טקסט.</string>
+    <string name="video_subtitles_charset">קידוד תווים</string>
+    <string name="video_subtitles_charset_auto_format">אוטומטי (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>מערב אירופה (Windows-1252)</item>
+        <item>מערב אירופה (ISO-8859-15)</item>
+        <item>מרכז אירופה (Windows-1250)</item>
+        <item>קירילי (Windows-1251)</item>
+        <item>יוונית (Windows-1253)</item>
+        <item>טורקית (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">גודל</string>
+    <string name="video_subtitles_size_smaller">קטן יותר</string>
+    <string name="video_subtitles_size_larger">גדול יותר</string>
+    <string name="video_subtitles_style">סגנון הכתוביות</string>
+    <string name="video_subtitles_style_system">כמו במערכת</string>
+    <string name="video_subtitles_style_system_summary">הגדרות הכתוביות של Android (נגישות › כתוביות)</string>
+    <string name="video_subtitles_style_file">סגנונות הקובץ</string>
+    <string name="video_subtitles_style_file_summary">הצבעים, הגופנים והגדלים המקוריים של קובצי ASS ו־SSA נשמרים</string>
+    <string name="video_subtitles_style_reset">איפוס הסגנון</string>
+    <string name="video_subtitles_preview_text">שלום מקלן –\nכך נראות הכתוביות.</string>
+    <string name="video_subtitles_preview_description">תצוגה מקדימה של כתוביות על תמונה בהירה ועל תמונה כהה</string>
+    <string name="video_subtitles_font">גופן</string>
+    <string-array name="video_subtitles_font_names">
+        <item>רגיל</item>
+        <item>משקל בינוני</item>
+        <item>צר</item>
+        <item>סריפי</item>
+    </string-array>
+    <string name="video_subtitles_position">גובה</string>
+    <string name="video_subtitles_position_summary">מרחק מתחתית התמונה</string>
+    <string name="video_subtitles_position_lower">נמוך יותר</string>
+    <string name="video_subtitles_position_higher">גבוה יותר</string>
+    <string name="video_subtitles_background">מסגרת</string>
+    <string-array name="video_subtitles_background_names">
+        <item>קו מתאר</item>
+        <item>צל</item>
+        <item>תיבה</item>
+    </string-array>
+    <string name="video_subtitles_color">צבע</string>
+    <string-array name="video_subtitles_color_names">
+        <item>לבן</item>
+        <item>צהוב</item>
+        <item>ציאן</item>
+        <item>ירוק</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">רצועת הכתוביות מורכבת מתמונות, ולכן שינוי הגודל והצבע אינו משפיע עליה.</string>
+    <string name="video_subtitles_not_subtitle">זה אינו קובץ כתוביות (SRT, VTT, ASS, SSA או TTML).</string>
+    <string name="video_subtitles_read_error">לא ניתן לקרוא את הכתוביות.</string>
+    <string name="video_subtitles_too_large">קובץ הכתוביות גדול מדי.</string>
+    <string name="video_settings_cat_subtitles">כתוביות</string>
+    <string name="video_settings_subtitle_language">שפת כתוביות מועדפת</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>שפת המכשיר</item>
+        <item>גרמנית</item>
+        <item>אנגלית</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">כתוביות אוטומטיות</string>
+    <string name="video_settings_subtitles_auto_summary">כאשר השמע בשפה אחרת, יוצגו כתוביות בשפה המועדפת. תינתן עדיפות לקובץ כתוביות לצד הסרטון, ובהיעדרו לרצועת כתוביות בתוך הסרטון.</string>
+    <string name="video_settings_subtitle_reading">סיוע בקריאה</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>כבוי</item>
+        <item>רגיל (17 תווים בשנייה)</item>
+        <item>איטי (13 תווים בשנייה)</item>
+        <item>מהיר (20 תווים בשנייה)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">האטה זמנית כשקצב הכתוביות מהיר</string>
+    <string name="video_settings_subtitle_slow_down_summary">כאשר שורת כתוביות מוצגת מהר מהקצב שנקבע בסיוע בקריאה, הסרטון מתנגן במהירות 0.9×. גובה הצליל נשאר זהה.</string>
+    <string name="video_settings_subtitle_sounds">הצגת תיאורי צלילים</string>
+    <string name="video_settings_subtitle_sounds_summary">הערות כגון [מוזיקה] או (טריקת דלת) בקובצי כתוביות</string>
+    <string name="video_settings_subtitle_speaker_colors">צביעת שמות הדוברים</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">לכל שם דובר, כגון ‎ANNA:‏, יוקצה צבע משלו – צהוב, ציאן או ירוק</string>
+</resources>

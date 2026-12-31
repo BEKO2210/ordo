@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d fitxer · %2$s</item>
+        <item quantity="many">%1$d fitxers · %2$s</item>
+        <item quantity="other">%1$d fitxers · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Mostra %1$d fitxer</item>
+        <item quantity="many">Mostra tots els %1$d fitxers</item>
+        <item quantity="other">Mostra tots els %1$d fitxers</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Fitxer afectat (%1$d)</item>
+        <item quantity="many">Fitxers afectats (%1$d)</item>
+        <item quantity="other">Fitxers afectats (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">De fa més de %d dia</item>
+        <item quantity="many">De fa més de %d dies</item>
+        <item quantity="other">De fa més de %d dies</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">De fa més de %d setmana</item>
+        <item quantity="many">De fa més de %d setmanes</item>
+        <item quantity="other">De fa més de %d setmanes</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">De fa més de %d mes</item>
+        <item quantity="many">De fa més de %d mesos</item>
+        <item quantity="other">De fa més de %d mesos</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">De fa més de %d any</item>
+        <item quantity="many">De fa més de %d anys</item>
+        <item quantity="other">De fa més de %d anys</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Segur que vols moure %d fitxer a la paperera?</item>
+        <item quantity="many">Segur que vols moure %d fitxers a la paperera?</item>
+        <item quantity="other">Segur que vols moure %d fitxers a la paperera?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d fitxer mogut</item>
+        <item quantity="many">%d fitxers moguts</item>
+        <item quantity="other">%d fitxers moguts</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d fitxer copiat</item>
+        <item quantity="many">%d fitxers copiats</item>
+        <item quantity="other">%d fitxers copiats</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d fitxer mogut a la paperera</item>
+        <item quantity="many">%d fitxers moguts a la paperera</item>
+        <item quantity="other">%d fitxers moguts a la paperera</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d fitxer classificat</item>
+        <item quantity="many">%d fitxers classificats</item>
+        <item quantity="other">%d fitxers classificats</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="many">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d omès</item>
+        <item quantity="many">%d omesos</item>
+        <item quantity="other">%d omesos</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d fitxer retornat al seu lloc</item>
+        <item quantity="many">%d fitxers retornats al seu lloc</item>
+        <item quantity="other">%d fitxers retornats al seu lloc</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">des d’ahir</item>
+        <item quantity="many">dels últims %d dies</item>
+        <item quantity="other">dels últims %d dies</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">de l’última setmana</item>
+        <item quantity="many">de les últimes %d setmanes</item>
+        <item quantity="other">de les últimes %d setmanes</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">de l’últim mes</item>
+        <item quantity="many">dels últims %d mesos</item>
+        <item quantity="other">dels últims %d mesos</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">de l’últim any</item>
+        <item quantity="many">dels últims %d anys</item>
+        <item quantity="other">dels últims %d anys</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">de fa més de %d dia</item>
+        <item quantity="many">de fa més de %d dies</item>
+        <item quantity="other">de fa més de %d dies</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">de fa més de %d setmana</item>
+        <item quantity="many">de fa més de %d setmanes</item>
+        <item quantity="other">de fa més de %d setmanes</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">de fa més de %d mes</item>
+        <item quantity="many">de fa més de %d mesos</item>
+        <item quantity="other">de fa més de %d mesos</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">de fa més de %d any</item>
+        <item quantity="many">de fa més de %d anys</item>
+        <item quantity="other">de fa més de %d anys</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">el primer fitxer</item>
+        <item quantity="many">els %d primers</item>
+        <item quantity="other">els %d primers</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Modificats en l’últim dia</item>
+        <item quantity="many">Modificats en els últims %d dies</item>
+        <item quantity="other">Modificats en els últims %d dies</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Modificats en l’última setmana</item>
+        <item quantity="many">Modificats en les últimes %d setmanes</item>
+        <item quantity="other">Modificats en les últimes %d setmanes</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Modificats en l’últim mes</item>
+        <item quantity="many">Modificats en els últims %d mesos</item>
+        <item quantity="other">Modificats en els últims %d mesos</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Modificats en l’últim any</item>
+        <item quantity="many">Modificats en els últims %d anys</item>
+        <item quantity="other">Modificats en els últims %d anys</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Només el més gran</item>
+        <item quantity="many">Només els %d més grans</item>
+        <item quantity="other">Només els %d més grans</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Només el més antic</item>
+        <item quantity="many">Només els %d més antics</item>
+        <item quantity="other">Només els %d més antics</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Només el més petit</item>
+        <item quantity="many">Només els %d més petits</item>
+        <item quantity="other">Només els %d més petits</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Només el més recent</item>
+        <item quantity="many">Només els %d més recents</item>
+        <item quantity="other">Només els %d més recents</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d fitxer ha canviat des de la previsualització i s’ha deixat intacte</item>
+        <item quantity="many">%d fitxers han canviat des de la previsualització i s’han deixat intactes</item>
+        <item quantity="other">%d fitxers han canviat des de la previsualització i s’han deixat intactes</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d fitxer · %2$s</item>
+        <item quantity="many">%1$,d fitxers · %2$s</item>
+        <item quantity="other">%1$,d fitxers · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d carpeta més</item>
+        <item quantity="many">%d carpetes més</item>
+        <item quantity="other">%d carpetes més</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d carpeta</item>
+        <item quantity="many">%,d carpetes</item>
+        <item quantity="other">%,d carpetes</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d fitxer</item>
+        <item quantity="many">%,d fitxers</item>
+        <item quantity="other">%,d fitxers</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">fitxer</item>
+        <item quantity="many">fitxers</item>
+        <item quantity="other">fitxers</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d tipus més petit</item>
+        <item quantity="many">%d tipus més petits</item>
+        <item quantity="other">%d tipus més petits</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Vols moure %1$d carpeta buida a la paperera?</item>
+        <item quantity="many">Vols moure %1$d carpetes buides a la paperera?</item>
+        <item quantity="other">Vols moure %1$d carpetes buides a la paperera?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Vols suprimir definitivament %1$d carpeta buida? No ho podràs desfer.</item>
+        <item quantity="many">Vols suprimir definitivament %1$d carpetes buides? No ho podràs desfer.</item>
+        <item quantity="other">Vols suprimir definitivament %1$d carpetes buides? No ho podràs desfer.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d cançó</item>
+        <item quantity="many">%d cançons</item>
+        <item quantity="other">%d cançons</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d seleccionada</item>
+        <item quantity="many">%d seleccionades</item>
+        <item quantity="other">%d seleccionades</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d opció trobada</item>
+        <item quantity="many">%d opcions trobades</item>
+        <item quantity="other">%d opcions trobades</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Selecciona un fitxer</item>
+        <item quantity="many">Selecciona fitxers</item>
+        <item quantity="other">Selecciona fitxers</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Selecciona una carpeta</item>
+        <item quantity="many">Selecciona carpetes</item>
+        <item quantity="other">Selecciona carpetes</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d element ocult</item>
+        <item quantity="many">%1$,d elements ocults</item>
+        <item quantity="other">%1$,d elements ocults</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">S’ha amagat %1$,d element de la llista</item>
+        <item quantity="many">S’han amagat %1$,d elements de la llista</item>
+        <item quantity="other">S’han amagat %1$,d elements de la llista</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d element</item>
+        <item quantity="many">%1$,d elements</item>
+        <item quantity="other">%1$,d elements</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d imatge</item>
+        <item quantity="many">%1$d imatges</item>
+        <item quantity="other">%1$d imatges</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Fa %1$d any</item>
+        <item quantity="many">Fa %1$d anys</item>
+        <item quantity="other">Fa %1$d anys</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="many">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">Es xifrarà %1$d fitxer i es retirarà de la seva carpeta. A partir d’aleshores, només existirà a la caixa forta d’aquest dispositiu. Restaura’l abans de desinstal·lar Ordo.</item>
+        <item quantity="many">Es xifraran %1$d fitxers i es retiraran de les seves carpetes. A partir d’aleshores, només existiran a la caixa forta d’aquest dispositiu. Restaura’ls abans de desinstal·lar Ordo.</item>
+        <item quantity="other">Es xifraran %1$d fitxers i es retiraran de les seves carpetes. A partir d’aleshores, només existiran a la caixa forta d’aquest dispositiu. Restaura’ls abans de desinstal·lar Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d fitxer, només amb contrasenya</item>
+        <item quantity="many">%1$d fitxers, només amb contrasenya</item>
+        <item quantity="other">%1$d fitxers, només amb contrasenya</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d fitxer copiat (%2$s)</item>
+        <item quantity="many">%1$d fitxers copiats (%2$s)</item>
+        <item quantity="other">%1$d fitxers copiats (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">No s’ha pogut copiar %1$d fitxer i falta a la còpia de seguretat:\n%2$s</item>
+        <item quantity="many">No s’han pogut copiar %1$d fitxers i falten a la còpia de seguretat:\n%2$s</item>
+        <item quantity="other">No s’han pogut copiar %1$d fitxers i falten a la còpia de seguretat:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d fitxer · %2$s</item>
+        <item quantity="many">%1$d fitxers · %2$s</item>
+        <item quantity="other">%1$d fitxers · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">La còpia de seguretat també conté %1$d fitxer de la caixa forta. S’ha omès perquè la caixa forta estava bloquejada. Torna a restaurar la còpia i desbloqueja la caixa forta per recuperar-lo.</item>
+        <item quantity="many">La còpia de seguretat també conté %1$d fitxers de la caixa forta. S’han omès perquè la caixa forta estava bloquejada. Torna a restaurar la còpia i desbloqueja la caixa forta per recuperar-los.</item>
+        <item quantity="other">La còpia de seguretat també conté %1$d fitxers de la caixa forta. S’han omès perquè la caixa forta estava bloquejada. Torna a restaurar la còpia i desbloqueja la caixa forta per recuperar-los.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">La còpia de seguretat també conté %1$d fitxer de la caixa forta. Tornarà a la caixa forta, xifrat per a aquest dispositiu. Ordo et demanarà que desbloquegis la caixa forta primer. També pots restaurar només la resta de fitxers.</item>
+        <item quantity="many">La còpia de seguretat també conté %1$d fitxers de la caixa forta. Tornaran a la caixa forta, xifrats per a aquest dispositiu. Ordo et demanarà que desbloquegis la caixa forta primer. També pots restaurar només la resta de fitxers.</item>
+        <item quantity="other">La còpia de seguretat també conté %1$d fitxers de la caixa forta. Tornaran a la caixa forta, xifrats per a aquest dispositiu. Ordo et demanarà que desbloquegis la caixa forta primer. També pots restaurar només la resta de fitxers.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d fitxer ha tornat a la caixa forta.</item>
+        <item quantity="many">%1$d fitxers han tornat a la caixa forta.</item>
+        <item quantity="other">%1$d fitxers han tornat a la caixa forta.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Vols moure %1$d element a la paperera?</item>
+        <item quantity="many">Vols moure %1$d elements a la paperera?</item>
+        <item quantity="other">Vols moure %1$d elements a la paperera?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Vols suprimir definitivament %1$d element? Aquesta acció no es pot desfer.</item>
+        <item quantity="many">Vols suprimir definitivament %1$d elements? Aquesta acció no es pot desfer.</item>
+        <item quantity="other">Vols suprimir definitivament %1$d elements? Aquesta acció no es pot desfer.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Vols suprimir definitivament l’únic element de la paperera (%1$d)? Aquesta acció no es pot desfer.</item>
+        <item quantity="many">Vols suprimir definitivament els %1$d elements de la paperera? Aquesta acció no es pot desfer.</item>
+        <item quantity="other">Vols suprimir definitivament els %1$d elements de la paperera? Aquesta acció no es pot desfer.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">S’ha restaurat %1$d fitxer amb un nom nou perquè el seu nom ja estava en ús.</item>
+        <item quantity="many">S’han restaurat %1$d fitxers amb noms nous perquè els seus noms ja estaven en ús.</item>
+        <item quantity="other">S’han restaurat %1$d fitxers amb noms nous perquè els seus noms ja estaven en ús.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d còpia · Es poden alliberar %2$s</item>
+        <item quantity="many">%1$d còpies · Es poden alliberar %2$s</item>
+        <item quantity="other">%1$d còpies · Es poden alliberar %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Vols moure %1$d fitxer (%2$s) a la paperera?</item>
+        <item quantity="many">Vols moure %1$d fitxers (%2$s) a la paperera?</item>
+        <item quantity="other">Vols moure %1$d fitxers (%2$s) a la paperera?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Vols suprimir definitivament %1$d fitxer (%2$s)? Aquesta acció no es pot desfer.</item>
+        <item quantity="many">Vols suprimir definitivament %1$d fitxers (%2$s)? Aquesta acció no es pot desfer.</item>
+        <item quantity="other">Vols suprimir definitivament %1$d fitxers (%2$s)? Aquesta acció no es pot desfer.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d aplicació</item>
+        <item quantity="many">%1$d aplicacions</item>
+        <item quantity="other">%1$d aplicacions</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d coincidència</item>
+        <item quantity="many">%1$d coincidències</item>
+        <item quantity="other">%1$d coincidències</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d fitxer copiat.</item>
+        <item quantity="many">%1$,d fitxers copiats.</item>
+        <item quantity="other">%1$,d fitxers copiats.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d fitxer mogut.</item>
+        <item quantity="many">%1$,d fitxers moguts.</item>
+        <item quantity="other">%1$,d fitxers moguts.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d fitxer extret.</item>
+        <item quantity="many">%1$,d fitxers extrets.</item>
+        <item quantity="other">%1$,d fitxers extrets.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d fitxer empaquetat.</item>
+        <item quantity="many">%1$,d fitxers empaquetats.</item>
+        <item quantity="other">%1$,d fitxers empaquetats.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">Se n’ha omès %1$,d.</item>
+        <item quantity="many">Se n’han omès %1$,d.</item>
+        <item quantity="other">Se n’han omès %1$,d.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">S’ha adaptat %1$,d nom perquè alguns caràcters no hi estan permesos.</item>
+        <item quantity="many">S’han adaptat %1$,d noms perquè alguns caràcters no hi estan permesos.</item>
+        <item quantity="other">S’han adaptat %1$,d noms perquè alguns caràcters no hi estan permesos.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Vols suprimir definitivament %1$d còpia?</item>
+        <item quantity="many">Vols suprimir definitivament %1$d còpies?</item>
+        <item quantity="other">Vols suprimir definitivament %1$d còpies?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Vols moure %1$d còpia a la paperera?</item>
+        <item quantity="many">Vols moure %1$d còpies a la paperera?</item>
+        <item quantity="other">Vols moure %1$d còpies a la paperera?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Vols suprimir %1$d còpia?</item>
+        <item quantity="many">Vols suprimir %1$d còpies?</item>
+        <item quantity="other">Vols suprimir %1$d còpies?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">i %1$d més</item>
+        <item quantity="many">i %1$d més</item>
+        <item quantity="other">i %1$d més</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d còpia suprimida. Se’n conserva una de cada grup.</item>
+        <item quantity="many">%1$d còpies suprimides. Se’n conserva una de cada grup.</item>
+        <item quantity="other">%1$d còpies suprimides. Se’n conserva una de cada grup.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d còpia suprimida, %2$d definitivament. Se’n conserva una de cada grup.</item>
+        <item quantity="many">%1$d còpies suprimides, %2$d definitivament. Se’n conserva una de cada grup.</item>
+        <item quantity="other">%1$d còpies suprimides, %2$d definitivament. Se’n conserva una de cada grup.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d text</item>
+        <item quantity="many">%d textos</item>
+        <item quantity="other">%d textos</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d element mogut a la paperera</item>
+        <item quantity="many">%1$d elements moguts a la paperera</item>
+        <item quantity="other">%1$d elements moguts a la paperera</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="many">%1$d temporades</item>
+        <item quantity="other">%1$d temporades</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d episodi</item>
+        <item quantity="many">%1$d episodis</item>
+        <item quantity="other">%1$d episodis</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d seleccionat</item>
+        <item quantity="many">%1$d seleccionats</item>
+        <item quantity="other">%1$d seleccionats</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Vols moure %1$d vídeo a la paperera?</item>
+        <item quantity="many">Vols moure %1$d vídeos a la paperera?</item>
+        <item quantity="other">Vols moure %1$d vídeos a la paperera?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Vols suprimir %1$d vídeo?</item>
+        <item quantity="many">Vols suprimir %1$d vídeos?</item>
+        <item quantity="other">Vols suprimir %1$d vídeos?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android redueix la mescla a %2$d canal</item>
+        <item quantity="many">%1$s → Android redueix la mescla a %2$d canals</item>
+        <item quantity="other">%1$s → Android redueix la mescla a %2$d canals</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s a %2$s Hz: %3$s amb cadència regular (%4$d vsync per fotograma, %5$d fotogrames)</item>
+        <item quantity="many">%1$s a %2$s Hz: %3$s amb cadència regular (%4$d vsync per fotograma, %5$d fotogrames)</item>
+        <item quantity="other">%1$s a %2$s Hz: %3$s amb cadència regular (%4$d vsync per fotograma, %5$d fotogrames)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d búfer en el darrer segon</item>
+        <item quantity="many">%1$s ms · %2$s ms, %3$d búfers en el darrer segon</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d búfers en el darrer segon</item>
+    </plurals>
+</resources>
