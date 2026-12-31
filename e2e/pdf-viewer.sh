@@ -129,12 +129,22 @@ if not reference.exists():
     im.save(reference)
 PY
 }
+# A page turned by a swipe may sit a little higher or lower (the bars leave, Galaxy S21): only ask for white paper here.
+drawn() {
+    screenshot "$tmp/d.png" && python3 -I - "$tmp/d.png" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("L"); w, h = im.size
+p = im.crop((w // 5, h // 4, w * 4 // 5, h * 3 // 4)).histogram()
+sys.exit(0 if sum(p[236:]) / sum(p) > 0.4 else 1)
+PY
+}
 swipe_page() {
-    eventually 6 white_share || return 1
+    eventually 6 drawn || return 1
     a shell input swipe $((W * ${1} / 10)) $((H / 2)) $((W * ${2} / 10)) $((H / 2)) 300 || return 1
     # The page number is on the page and in the header; a slow screen read can miss the first look.
     ui wait "Seite $3 von 3|Page $3 of 3" 12 || return 1
-    eventually 6 white_share
+    eventually 6 drawn
 }
 
 a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \

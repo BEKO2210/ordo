@@ -166,7 +166,8 @@ push_checked "$tmp/e2e-long.txt" "$DIR/e2e-long.txt" || exit 3
 scan "$DIR/e2e-long.txt"
 before=$(a shell md5sum "$DIR/e2e-long.txt")
 a shell am force-stop "$PKG"; start
-check_or_abort "large text appears in Ordo Text" eventually 15 ui has e2e-long.txt
+eventually 15 ui has "Alle Texte.*|All texts.*" >/dev/null
+check_or_abort "large text appears in Ordo Text" scroll_to e2e-long.txt 6
 ui tap e2e-long.txt nameText >/dev/null
 check_or_abort "16 MiB opens read-only" ui wait readOnlyHint 20
 check "no save action or editor" eval '! ui has action_save && ! ui has textEdit'
