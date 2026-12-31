@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">Il PDF è cambiato. Ricaricamento in corso.</string>
     <string name="pdf_viewer_limit">Sono disponibili solo le prime %1$,d pagine.</string>
     <string name="pdf_viewer_no_access">Ordo potrebbe non avere più accesso a questo file. Riaprilo dall’app di origine.</string>
-    <string name="home_customize_recent">File recenti</string>
     <string name="home_recent_view_grid">Griglia</string>
     <string name="home_recent_view_row">Orizzontale</string>
     <string name="home_recent_view_hidden">Nascondi</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Analisi archiviazione</string>
     <string name="home_tile_analysis_short">Analisi</string>
     <string name="home_search_hint">Cerca file</string>
-    <string name="home_show_quick_access">Mostra accesso rapido</string>
     <string name="drag_handle_description">Trascina per riordinare</string>
     <string name="audio_player_title">Lettore musicale</string>
     <string name="audio_player_unknown_title">Titolo sconosciuto</string>

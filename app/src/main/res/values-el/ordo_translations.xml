@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">Το PDF άλλαξε. Γίνεται επαναφόρτωση.</string>
     <string name="pdf_viewer_limit">Είναι διαθέσιμες μόνο οι πρώτες %1$,d σελίδες.</string>
     <string name="pdf_viewer_no_access">Το Ordo δεν έχει πλέον άδεια ανάγνωσης αυτού του αρχείου. Ανοίξτε το ξανά από την εφαρμογή προέλευσής του.</string>
-    <string name="home_customize_recent">Πρόσφατα αρχεία</string>
     <string name="home_recent_view_grid">Πλέγμα</string>
     <string name="home_recent_view_row">Οριζόντια</string>
     <string name="home_recent_view_hidden">Απόκρυψη</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Ανάλυση χώρου αποθήκευσης</string>
     <string name="home_tile_analysis_short">Ανάλυση</string>
     <string name="home_search_hint">Αναζήτηση αρχείων</string>
-    <string name="home_show_quick_access">Εμφάνιση γρήγορης πρόσβασης</string>
     <string name="drag_handle_description">Σύρετε για αλλαγή σειράς</string>
     <string name="audio_player_title">Αναπαραγωγή μουσικής</string>
     <string name="audio_player_unknown_title">Άγνωστος τίτλος</string>

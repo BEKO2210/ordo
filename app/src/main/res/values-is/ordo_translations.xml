@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">PDF-skráin breyttist. Hleð henni aftur.</string>
     <string name="pdf_viewer_limit">Aðeins fyrstu %1$,d síðurnar eru tiltækar.</string>
     <string name="pdf_viewer_no_access">Ordo hefur ekki lengur lesaðgang að þessari skrá. Opnaðu hana aftur úr upprunaforritinu.</string>
-    <string name="home_customize_recent">Nýlegar skrár</string>
     <string name="home_recent_view_grid">Reitasýn</string>
     <string name="home_recent_view_row">Lárétt</string>
     <string name="home_recent_view_hidden">Fela</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Greining geymslurýmis</string>
     <string name="home_tile_analysis_short">Greining</string>
     <string name="home_search_hint">Leita að skrám</string>
-    <string name="home_show_quick_access">Sýna flýtiaðgang</string>
     <string name="drag_handle_description">Dragðu til að breyta röð</string>
     <string name="audio_player_title">Tónlistarspilari</string>
     <string name="audio_player_unknown_title">Óþekkt heiti</string>

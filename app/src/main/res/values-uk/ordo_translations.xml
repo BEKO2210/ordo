@@ -1248,7 +1248,6 @@
     <string name="pdf_viewer_replaced">PDF змінився. Повторне завантаження.</string>
     <string name="pdf_viewer_limit">Доступні лише сторінки 1–%1$,d.</string>
     <string name="pdf_viewer_no_access">Ordo більше не має дозволу на читання цього файла. Відкрийте його знову із застосунку, з якого він надійшов.</string>
-    <string name="home_customize_recent">Нещодавні файли</string>
     <string name="home_recent_view_grid">Сітка</string>
     <string name="home_recent_view_row">Горизонтально</string>
     <string name="home_recent_view_hidden">Приховати</string>
@@ -1267,7 +1266,6 @@
     <string name="home_tile_analysis">Аналіз сховища</string>
     <string name="home_tile_analysis_short">Аналіз</string>
     <string name="home_search_hint">Пошук файлів</string>
-    <string name="home_show_quick_access">Показати швидкий доступ</string>
     <string name="drag_handle_description">Перетягніть, щоб змінити порядок</string>
     <string name="audio_player_title">Музичний програвач</string>
     <string name="audio_player_unknown_title">Невідома назва</string>

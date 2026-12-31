@@ -1329,7 +1329,6 @@
     <string name="pdf_viewer_replaced">PDF-ul a fost modificat. Se reîncarcă.</string>
     <string name="pdf_viewer_limit">Sunt disponibile doar primele %1$,d de pagini.</string>
     <string name="pdf_viewer_no_access">Ordo nu mai are permisiunea de a citi acest fișier. Deschide-l din nou din aplicația de origine.</string>
-    <string name="home_customize_recent">Fișiere recente</string>
     <string name="home_recent_view_grid">Grilă</string>
     <string name="home_recent_view_row">Orizontal</string>
     <string name="home_recent_view_hidden">Ascunde</string>
@@ -1348,7 +1347,6 @@
     <string name="home_tile_analysis">Analiza stocării</string>
     <string name="home_tile_analysis_short">Analiză</string>
     <string name="home_search_hint">Caută fișiere</string>
-    <string name="home_show_quick_access">Afișează accesul rapid</string>
     <string name="drag_handle_description">Trage pentru a schimba ordinea</string>
     <string name="audio_player_title">Player muzical</string>
     <string name="audio_player_unknown_title">Titlu necunoscut</string>

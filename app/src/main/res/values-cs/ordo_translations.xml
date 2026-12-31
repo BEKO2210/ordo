@@ -1255,7 +1255,6 @@
     <string name="pdf_viewer_replaced">PDF se změnilo. Načítá se znovu.</string>
     <string name="pdf_viewer_limit">K dispozici jsou pouze strany 1 až %1$,d.</string>
     <string name="pdf_viewer_no_access">Ordo už nemá oprávnění číst tento soubor. Otevřete ho znovu z původní aplikace.</string>
-    <string name="home_customize_recent">Nedávné soubory</string>
     <string name="home_recent_view_grid">Mřížka</string>
     <string name="home_recent_view_row">Vodorovně</string>
     <string name="home_recent_view_hidden">Skrýt</string>
@@ -1274,7 +1273,6 @@
     <string name="home_tile_analysis">Analýza úložiště</string>
     <string name="home_tile_analysis_short">Analýza</string>
     <string name="home_search_hint">Hledat soubory</string>
-    <string name="home_show_quick_access">Zobrazit rychlý přístup</string>
     <string name="drag_handle_description">Přetažením změníte pořadí</string>
     <string name="audio_player_title">Hudební přehrávač</string>
     <string name="audio_player_unknown_title">Neznámý název</string>

@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">A PDF megváltozott. Újratöltés…</string>
     <string name="pdf_viewer_limit">Csak az első %1$,d oldal érhető el.</string>
     <string name="pdf_viewer_no_access">Az Ordónak már nincs olvasási jogosultsága ehhez a fájlhoz. Nyisd meg újra abból az alkalmazásból, amelyből származik.</string>
-    <string name="home_customize_recent">Legutóbbi fájlok</string>
     <string name="home_recent_view_grid">Rács</string>
     <string name="home_recent_view_row">Vízszintes</string>
     <string name="home_recent_view_hidden">Elrejtés</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Tároló elemzése</string>
     <string name="home_tile_analysis_short">Elemzés</string>
     <string name="home_search_hint">Fájlok keresése</string>
-    <string name="home_show_quick_access">Gyorselérés megjelenítése</string>
     <string name="drag_handle_description">Húzd át a sorrend módosításához</string>
     <string name="audio_player_title">Zenelejátszó</string>
     <string name="audio_player_unknown_title">Ismeretlen cím</string>

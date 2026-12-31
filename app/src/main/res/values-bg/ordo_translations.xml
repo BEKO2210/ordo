@@ -1249,7 +1249,6 @@
     <string name="pdf_viewer_replaced">PDF файлът е променен. Зарежда се отново.</string>
     <string name="pdf_viewer_limit">Достъпни са само първите %1$,d страници.</string>
     <string name="pdf_viewer_no_access">Ordo вече няма разрешение да чете този файл. Отворете го отново от приложението, от което идва.</string>
-    <string name="home_customize_recent">Скорошни файлове</string>
     <string name="home_recent_view_grid">Мрежа</string>
     <string name="home_recent_view_row">Хоризонтално</string>
     <string name="home_recent_view_hidden">Скриване</string>
@@ -1268,7 +1267,6 @@
     <string name="home_tile_analysis">Анализ на хранилището</string>
     <string name="home_tile_analysis_short">Анализ</string>
     <string name="home_search_hint">Търсене на файлове</string>
-    <string name="home_show_quick_access">Показване на бързия достъп</string>
     <string name="drag_handle_description">Плъзнете за пренареждане</string>
     <string name="audio_player_title">Музикален плейър</string>
     <string name="audio_player_unknown_title">Неизвестно заглавие</string>
