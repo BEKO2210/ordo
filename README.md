@@ -142,6 +142,8 @@ Only APKs with the same or a newer version installed count towards safe cleanup.
 
 **Ordo Music** organises songs, albums, artists, folders, playlists and favourites; audiobooks and podcasts remember your position. If you tap Play with more than 1,000 songs selected, Ordo lets you know that only the first 1,000 will play. Its cover-aware player keeps lyrics and the queue close, while a 10-band equalizer, presets, ReplayGain and a fading sleep timer shape every session. A speed button in the player shows the current speed and opens the choice; in bit-perfect playback it stays at 1×, dimmed, and explains why on a tap. **Ordo Video** plays local files and network shares, remembers your position, groups series episodes and supports subtitles, multiple audio tracks, picture-in-picture, Chromecast and Google TV. Each subtitle line follows the direction of its first strong character, regardless of the app language.
 
+When you rename or move files or entire folders in Ordo, audiobooks, podcasts and videos keep their playback positions. Ordo also updates playlists and favourites.
+
 <p align="center">
   <img src="docs/screenshots/en/pairs/library-albums.webp" width="49%" alt="Music library with album covers, new and classic">
   <img src="docs/screenshots/en/pairs/player-dark.webp" width="49%" alt="Player in the colours of the cover, new and classic">

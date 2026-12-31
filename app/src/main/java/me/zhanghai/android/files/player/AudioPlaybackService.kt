@@ -61,6 +61,9 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.player.cast.CastManager
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.viewer.MediaNames
 import me.zhanghai.android.files.player.cast.CastPlayback
 import me.zhanghai.android.files.player.cast.CastPlayer
@@ -368,7 +371,7 @@ class AudioPlaybackService : MediaSessionService() {
                 // Until the stored place is read: this item stands at 0 now, and that must not be written over it.
                 resumingMediaId = mediaItem.mediaId
                 resumeFromStoreAfterFileCheck(
-                    mediaItem.mediaId, player.currentPosition,
+                    mediaItem.mediaId, player.currentPosition, storedId = queueNames.current(mediaItem),
                     isWanted = { player.currentMediaItem?.mediaId == mediaItem.mediaId }
                 ) { position ->
                     if (position == null && resumingMediaId == mediaItem.mediaId) resumingMediaId = null
@@ -413,10 +416,9 @@ class AudioPlaybackService : MediaSessionService() {
         if (!player.isPlaying || mediaId == lastCountedMediaId) return
         lastCountedMediaId = mediaId
         val now = System.currentTimeMillis()
-        ioExecutor.execute {
-            RateOrdo.recordSuccess(applicationContext)
-            if (!mediaId.startsWith("content:")) playHistory.record(mediaId, now)
-        }
+        ioExecutor.execute { RateOrdo.recordSuccess(applicationContext) }
+        val name = player.currentMediaItem?.let(queueNames::current) ?: return
+        if (isOwnMediaId(name)) MediaMemory.save(name) { playHistory.record(it, now) }
     }
 
     override fun onCreate() {
@@ -891,9 +893,10 @@ class AudioPlaybackService : MediaSessionService() {
         val paths = ArrayList<String>(count)
         for (index in 0 until count) {
             val item = state.items[index]
-            if (isPersistable(item)) {
+            val name = queueNames.current(item)?.let(MediaMemory::current)
+            if (isPersistable(item) && name != null && "/${Trash.DIRECTORY_NAME}/" !in name) {
                 indices[index] = paths.size
-                paths += queueNames.current(item)
+                paths += name
             } else {
                 indices[index] = -1
             }
@@ -951,7 +954,20 @@ class AudioPlaybackService : MediaSessionService() {
             if (position <= LongFormPositionStore.RESUME_MIN_MS) return
             resumingMediaId = null
         }
-        saveLongForm(mediaId, position, duration)
+        val name = queueNames.current(state.items[state.currentIndex]) ?: return
+        saveLongForm(name, position, duration)
+    }
+
+    private fun followPositions(changes: PathChanges) {
+        longFormEntries = longFormEntries?.let { LongFormPositionStore.follow(it, changes) }
+        val marked = markedLongForm.mapNotNull { (id, value) -> changes.after(id)?.let { it to value } }
+        markedLongForm.clear()
+        markedLongForm.putAll(marked)
+        for ((id, position) in pendingLongForm.drain()) {
+            val name = changes.after(id) ?: continue
+            pendingLongForm.put(name, position.positionMs, position.durationMs)
+            if (name != id) lookUpMarked(name)
+        }
     }
 
     private fun saveLongForm(mediaId: String, positionMs: Long, durationMs: Long) {
@@ -965,7 +981,7 @@ class AudioPlaybackService : MediaSessionService() {
         pendingLongForm.remove(mediaId)
         val now = System.currentTimeMillis()
         longFormEntries = LongFormPositionStore.update(entries, mediaId, positionMs, durationMs, now)
-        ioExecutor.execute { longForm?.save(mediaId, positionMs, durationMs, now) }
+        MediaMemory.save(mediaId) { longForm?.save(it, positionMs, durationMs, now) }
     }
 
     // The answer comes later: save the latest position seen for that item, not the first or whatever plays by then.
@@ -990,7 +1006,7 @@ class AudioPlaybackService : MediaSessionService() {
                     pendingLongForm.put(mediaId, pending.positionMs, pending.durationMs)
                     return@post
                 }
-                if (mediaId == activePlayer.currentMediaItem?.mediaId) persistLongFormPosition()
+                if (mediaId == activePlayer.currentMediaItem?.let(queueNames::current)) persistLongFormPosition()
                 else saveLongForm(mediaId, pending.positionMs, pending.durationMs)
             }
         }
@@ -1009,16 +1025,18 @@ class AudioPlaybackService : MediaSessionService() {
         newPosition: Player.PositionInfo,
         reason: Int
     ) {
-        val old = oldPosition.mediaItem?.mediaId?.takeIf { isOwnMediaId(it) } ?: return
+        val item = oldPosition.mediaItem ?: return
+        val old = item.mediaId.takeIf(::isOwnMediaId) ?: return
+        val name = queueNames.current(item) ?: return
         val duration = if (old == trackedMediaId) trackedDurationMs else 0L
         if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
             // Heard to the end: stored as finished, it never resumes.
             val end = duration.takeIf { it > 0 } ?: oldPosition.positionMs
-            saveLongForm(old, end, end)
+            saveLongForm(name, end, end)
         } else if (LongFormPositionStore.leftMediaItem(
                 old, newPosition.mediaItem?.mediaId, oldPosition.mediaItemIndex, newPosition.mediaItemIndex
             ) && !(old == resumingMediaId && oldPosition.positionMs <= LongFormPositionStore.RESUME_MIN_MS)) {
-            saveLongForm(old, oldPosition.positionMs, duration)
+            saveLongForm(name, oldPosition.positionMs, duration)
         }
     }
 
@@ -1029,10 +1047,11 @@ class AudioPlaybackService : MediaSessionService() {
     private fun resumeFromStore(
         mediaId: String,
         startMs: Long,
-        slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS
+        slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS,
+        storedId: String = mediaId
     ): Long? {
         if (!isOwnMediaId(mediaId)) return null
-        val entry = longFormEntries?.find { it.pathUri == mediaId }
+        val entry = longFormEntries?.find { it.pathUri == storedId }
         val position = LongFormPositionStore.resumeStart(entry, startMs, slackMs)
             ?: return null
         resumingMediaId = mediaId
@@ -1050,14 +1069,16 @@ class AudioPlaybackService : MediaSessionService() {
         resumedMediaId = null
         resumedAtMs = 0L
         publishExtras()
-        pendingLongForm.remove(mediaId)
-        forgetLongForm(mediaId)
+        player.currentMediaItem?.let(queueNames::current)?.let {
+            pendingLongForm.remove(it)
+            forgetLongForm(it)
+        }
         player.seekTo(0L)
     }
 
     private fun forgetLongForm(mediaId: String) {
         longFormEntries = longFormEntries?.filter { it.pathUri != mediaId }
-        ioExecutor.execute { longForm?.forget(mediaId) }
+        MediaMemory.save(mediaId) { longForm?.forget(it) }
     }
 
     /**
@@ -1082,7 +1103,7 @@ class AudioPlaybackService : MediaSessionService() {
         longFormEntries = longFormEntries?.filter { it.pathUri !in mediaIds }
         if (!isRemoved) return
         // Removing the current track may have enqueued a final position.
-        ioExecutor.execute { longForm?.forget(mediaIds) }
+        FilePlaceStore.enqueue { longForm?.forget(mediaIds) }
         lastQueue = null
         if (mediaSession.player.mediaItemCount == 0) {
             player.stop()
@@ -1099,21 +1120,22 @@ class AudioPlaybackService : MediaSessionService() {
         mediaId: String,
         startMs: Long,
         slackMs: Long = LongFormPositionStore.FROM_START_SLACK_MS,
+        storedId: String? = mediaId,
         // Asked when the file has been looked at: by then the user may be somewhere else in the queue.
         isWanted: () -> Boolean = { true },
         result: (Long?) -> Unit
     ) {
-        if (mediaId.isEmpty() || !isOwnMediaId(mediaId)) {
+        if (storedId == null || mediaId.isEmpty() || !isOwnMediaId(mediaId)) {
             result(null)
             return
         }
         whenLongFormReady {
             ioExecutor.execute {
-                val exists = localFileExists(mediaId)
+                val exists = localFileExists(storedId)
                 handler.post {
                     if (destroyed) return@post
-                    if (!exists) forgetLongForm(mediaId)
-                    result(if (exists && isWanted()) resumeFromStore(mediaId, startMs, slackMs) else null)
+                    if (!exists) forgetLongForm(storedId)
+                    result(if (exists && isWanted()) resumeFromStore(mediaId, startMs, slackMs, storedId) else null)
                 }
             }
         }
@@ -1461,8 +1483,14 @@ class AudioPlaybackService : MediaSessionService() {
         // Only the original MediaItem (also held by Cast and Undo) follows that rename.
         private val queueNames = MediaNames<MediaItem>(IdentityHashMap()) { it.mediaId }
 
+        /** The controller has a copy of the playing item. Only the service has the decoder's identity. */
+        internal fun currentName(mediaId: String): String? {
+            val item = running?.activePlayer?.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return null
+            return queueNames.current(item)?.let(MediaMemory::current)
+        }
+
         /** Keep the persisted paths usable across a restart. Leave the live decoder and its position alone. */
-        internal fun follow(context: Context, changes: PathChanges) {
+        internal fun follow(changes: PathChanges) {
             val items = sequence {
                 running?.let { service ->
                     for (queue in setOf(service.player, service.mediaSession.player)) {
@@ -1472,7 +1500,8 @@ class AudioPlaybackService : MediaSessionService() {
                 yieldAll(clearedQueue?.state?.mediaItems.orEmpty())
             }
             queueNames.follow(items, changes)
-            PlaybackStateStore(context).follow(changes)?.let { running?.lastQueue = it }
+            running?.followPositions(changes)
+            running?.lastQueue = null
         }
 
         internal fun forgetOpen(paths: Set<String>, fromPlayer: Boolean = false) {

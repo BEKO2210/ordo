@@ -11,7 +11,8 @@ import java.net.URI
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.app.application
-import me.zhanghai.android.files.viewer.MediaWindow
+import me.zhanghai.android.files.viewer.MediaMemory
+import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.trash.Trash
@@ -41,22 +42,42 @@ internal fun mayRemember(file: Path, externalRoots: List<String>?): Boolean =
  * with a folder they are in. The order of the calls is kept. Should the process end in between, a draft stays under its last name.
  */
 internal object TextMemory {
-    fun moved(source: Path, target: Path) {
+    fun moved(source: Path, target: Path, finishingDirectory: Boolean = false) {
         val from = nameOf(source)
         val to = nameOf(target)
         // On Android 7–10, even a local card may have been renamed through its document tree.
         val local = VolumeAccess.directPath(target).isLinuxPath
-        follow(PathChanges(mapOf(from to to)), "/${Trash.DIRECTORY_NAME}/" !in to, local)
+        val sourcePath = FolderColors.key(source)
+        val targetPath = FolderColors.key(target)
+        val paths = when {
+            sourcePath != null -> mapOf(sourcePath to targetPath)
+            // A non-local file can still overwrite a local file with watched marks or playlist entries.
+            targetPath != null && !finishingDirectory -> mapOf(targetPath to null)
+            else -> emptyMap()
+        }
+        follow(
+            PathChanges(mapOf(from to to)), PathChanges(paths), "/${Trash.DIRECTORY_NAME}/" !in to,
+            local, finishingDirectory
+        )
         if (!local) forgetPlaces(from)
     }
 
     /** Local names only. A window, draft or saved queue never sees a staging path. */
     fun moved(changes: Map<Path, Path>) {
-        follow(PathChanges(changes.entries.associate { nameOf(it.key) to nameOf(it.value) }), true)
+        val paths = changes.mapNotNull { (from, to) -> FolderColors.key(from)?.let { it to FolderColors.key(to) } }
+        follow(PathChanges(changes.entries.associate { nameOf(it.key) to nameOf(it.value) }), PathChanges(paths.toMap()), true)
     }
 
     /** For good. What was typed and not saved was not in the file: it stays under "Not saved". */
-    fun deleted(path: Path) = forgetPlaces(nameOf(path))
+    fun deleted(path: Path, batched: Boolean = false) {
+        val uri = nameOf(path)
+        forgetPlaces(uri)
+        // DeleteFileJob already cleans all removed files in one go (DeletedFiles).
+        if (batched) return
+        val changes = PathChanges(mapOf(uri to null))
+        val paths = FolderColors.key(path)?.let { mapOf(it to null) }.orEmpty()
+        MediaMemory.follow(changes, PathChanges(paths)) { players(changes, true) }
+    }
 
     private fun forgetPlaces(from: String) = places { Renamed.of(it, from, null) }
 
@@ -67,16 +88,24 @@ internal object TextMemory {
     }
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    private fun follow(changes: PathChanges, mediaMove: Boolean, local: Boolean = true) {
+    private fun players(changes: PathChanges, mediaMove: Boolean) {
+        if (mediaMove) AudioQueueRequests.follow(changes)
+        VideoPlayerActivity.follow(changes)
+        AudioPlaybackService.follow(changes)
+    }
+
+    private fun follow(
+        changes: PathChanges, paths: PathChanges, mediaMove: Boolean, local: Boolean = true,
+        finishingDirectory: Boolean = false
+    ) {
         // Windows first: what they keep from now on is kept under the new name.
         if (mediaMove) ImageViewerPathsViewModel.follow(changes)
         TextEditorViewModel.windows.forEach { it.follow(changes) }
         TextEditorActivity.followPdfs(changes)
-        // Trash is reversible. Never replace a saved song by the trash payload.
-        if (mediaMove) MediaWindow.dispatch {
-            AudioQueueRequests.follow(changes)
-            VideoPlayerActivity.follow(changes)
-            AudioPlaybackService.follow(application, changes)
+        // A recursive move reports the children first. They already belong at the destination.
+        val media = if (finishingDirectory) changes else changes.replacingTargets()
+        MediaMemory.follow(media, if (finishingDirectory) paths else paths.replacingTargets()) {
+            players(media, mediaMove)
         }
         TextDrafts.rename(changes)
         PdfShelf(application).moved(changes)

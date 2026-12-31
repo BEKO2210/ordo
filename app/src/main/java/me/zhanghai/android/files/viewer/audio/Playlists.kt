@@ -13,6 +13,7 @@ import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.util.TextCharset
 import me.zhanghai.android.files.util.utf8Prefix
+import me.zhanghai.android.files.viewer.PathChanges
 
 /**
  * Ordo Music's playlists and favourites: plain M3U8 files in Music/Playlists, so other music apps read them too.
@@ -20,11 +21,21 @@ import me.zhanghai.android.files.util.utf8Prefix
  * the plain .m3u files other apps write. Favourites are the playlist [FAVORITES_FILE].
  */
 class PlaylistStore(val dir: File) {
-    class Undo internal constructor(private val restore: (Set<String>) -> Unit) {
-        private val forgotten = HashSet<String>()
+    class Undo internal constructor(
+        originals: () -> Collection<String>, private val restore: (Map<String, String?>) -> Unit
+    ) {
+        private val tracks by lazy(originals)
+        private val moved = mutableMapOf<String, String?>()
         init { undos[this] = true }
-        fun restore() = synchronized(READ_MODIFY_WRITE_LOCK) { restore(forgotten) }
-        internal fun forget(path: String) { forgotten += path }
+        fun restore() = synchronized(READ_MODIFY_WRITE_LOCK) { restore(moved) }
+
+        internal fun follow(changes: PathChanges) {
+            for (original in tracks) {
+                val current = moved.getOrDefault(original, original) ?: continue
+                val next = changes.after(current)
+                if (current != next) moved[original] = next
+            }
+        }
     }
 
     fun rename(name: String, title: String): String = synchronized(READ_MODIFY_WRITE_LOCK) {
@@ -42,11 +53,9 @@ class PlaylistStore(val dir: File) {
     fun deleteWithUndo(name: String): Undo = synchronized(READ_MODIFY_WRITE_LOCK) {
         val bytes = bytesOf(name)
         delete(name)
-        Undo { forgotten ->
+        Undo({ M3u.parse(TextCharset.decode(bytes).text, dir).distinct() }) { moved ->
             if (File(dir, name).exists()) throw IOException("Playlist already exists")
-            val restored = if (forgotten.isEmpty()) bytes else transform(bytes) { text ->
-                M3u.take(text, dir, forgotten.mapTo(hashSetOf(), M3u::normalize))
-            }
+            val restored = if (moved.isEmpty()) bytes else transform(bytes) { M3u.follow(it, dir, moved) }
             save(name, restored)
         }
     }
@@ -60,11 +69,11 @@ class PlaylistStore(val dir: File) {
                 rest
             }
         }
-        Undo { forgotten ->
+        Undo({ removed.map { it.first } }) { moved ->
             if (!File(dir, name).isFile) throw IOException("Playlist no longer exists")
             edit(name) { original ->
                 removed.asReversed().fold(original) { text, (path, entries) ->
-                    if (path in forgotten) text else M3u.putBack(text, dir, path, entries)
+                    moved.getOrDefault(path, path)?.let { M3u.putBack(text, dir, it, entries) } ?: text
                 }
             }
         }
@@ -203,7 +212,7 @@ class PlaylistStore(val dir: File) {
     }
 
     /** One pass over each playlist, so A → B and B → A do not collapse into one track. */
-    internal fun follow(paths: Map<String, String>): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+    internal fun follow(paths: Map<String, String?>): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
         buildList {
             val renamed = paths.values.toHashSet()
             for (name in names()) try {
@@ -249,7 +258,11 @@ class PlaylistStore(val dir: File) {
         fun forgetUndo(path: String) = forgetUndo(setOf(path))
 
         internal fun forgetUndo(paths: Set<String>) = synchronized(READ_MODIFY_WRITE_LOCK) {
-            undos.keys.forEach { paths.forEach(it::forget) }
+            if (undos.isNotEmpty()) followUndo(PathChanges(paths.associateWith { null }))
+        }
+
+        internal fun followUndo(changes: PathChanges) = synchronized(READ_MODIFY_WRITE_LOCK) {
+            undos.keys.forEach { it.follow(changes) }
         }
 
         /** A file name for a new playlist: what the user typed, without characters a file name can't have. */
@@ -288,12 +301,20 @@ object M3u {
         }.joinToString("") + pending.joinToString("")
     }
 
-    internal fun follow(text: String, baseDir: File, paths: Map<String, String>): String =
-        lines(text).joinToString("") { raw ->
-            val old = parse(raw, baseDir).singleOrNull() ?: return@joinToString raw
-            val source = generateSequence(old) { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) }
-                .firstOrNull(paths::containsKey) ?: return@joinToString raw
-            val target = paths.getValue(source) + old.removePrefix(source)
+    internal fun follow(text: String, baseDir: File, paths: Map<String, String?>): String {
+        val changes = PathChanges(paths)
+        val rest = mutableListOf<String>()
+        for (raw in lines(text)) {
+            val old = parse(raw, baseDir).singleOrNull()
+            val target = old?.let(changes::after)
+            if (target == old) {
+                rest += raw
+                continue
+            }
+            if (target == null) {
+                takeInfo(rest)
+                continue
+            }
             if ('\r' in target || '\n' in target) throw IOException("A playlist entry must fit on one line")
             val name = raw.trimEnd('\r', '\n')
             val next = when {
@@ -301,8 +322,10 @@ object M3u {
                 name.startsWith('/') -> target
                 else -> line(target, baseDir)
             }
-            next + raw.drop(name.length)
+            rest += next + raw.drop(name.length)
         }
+        return rest.joinToString("")
+    }
 
     fun parse(text: String, baseDir: File): List<String> =
         text.removePrefix("\uFEFF").lineSequence()
@@ -394,12 +417,17 @@ object M3u {
                 rest += line
                 continue
             }
-            val comments = rest.takeLastWhile { it.trimStart().startsWith("#") }
-            val info = comments.dropWhile { !it.trimStart().startsWith("#EXTINF") }
-            repeat(info.size) { rest.removeAt(rest.lastIndex) }
+            val info = takeInfo(rest)
             keep?.invoke(path, Entry(rest.size, info.joinToString("") + line), info.size + 1)
         }
         return rest.joinToString("")
+    }
+
+    private fun takeInfo(rest: MutableList<String>): List<String> {
+        val comments = rest.takeLastWhile { it.trimStart().startsWith("#") }
+        val info = comments.dropWhile { !it.trimStart().startsWith("#EXTINF") }
+        repeat(info.size) { rest.removeAt(rest.lastIndex) }
+        return info
     }
 
     /** Undoes [take], also for a song that is at another [path] now. */

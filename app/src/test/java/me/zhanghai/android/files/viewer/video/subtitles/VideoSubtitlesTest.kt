@@ -41,6 +41,7 @@ import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -279,6 +280,7 @@ class VideoSubtitlesTest {
         val colour = text.getSpans(0, text.length, ForegroundColorSpan::class.java).single()
         assertEquals("ANNA:", text.subSequence(text.getSpanStart(colour), text.getSpanEnd(colour)).toString())
         // Chosen by the viewer: remembered for this film.
+        FilePlaceStore.drain()
         assertEquals(choice, store.read(id)?.choice)
     }
 
@@ -303,6 +305,7 @@ class VideoSubtitlesTest {
         subtitles.changeDelay(2_000)
         assertEquals(2_000, subtitles.delayMs)
         assertEquals(emptyList<Cue>(), shownCues())
+        FilePlaceStore.drain()
         assertEquals(2_000L, store.read(id)?.delayMs)
         // A file runs early without asking the renderer ahead: that is only for tracks inside the film.
         assertEquals(0L, lead.leadUs)
@@ -326,6 +329,7 @@ class VideoSubtitlesTest {
         subtitles.changeCharset("windows-1251")
         waitFor("the file read again") { subtitles.usedCharset == "windows-1251" }
         assertEquals("windows-1251", subtitles.charsetOverride)
+        FilePlaceStore.drain()
         assertEquals("windows-1251", store.read(id)?.charset)
         assertEquals("GrьЯe", shownText())
 
@@ -405,6 +409,7 @@ class VideoSubtitlesTest {
         assertEquals(emptyList<Cue>(), shownCues())
         assertTrue(C.TRACK_TYPE_TEXT in player.trackSelectionParameters.disabledTrackTypes)
         assertEquals(SubtitleChoice.Off, subtitles.currentChoice())
+        FilePlaceStore.drain()
         assertEquals(SubtitleChoice.Off, store.read(id)?.choice)
     }
 

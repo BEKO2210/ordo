@@ -54,6 +54,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
@@ -321,10 +322,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 }
                 true
             } else if (item.itemId == R.id.actionFavorite) {
-                val path = favoritePath
+                val path = currentFilePath()
                 if (path != null) {
                     lifecycleScope.launch {
-                        val now = withContext(Dispatchers.IO) { runCatching { playlists.toggleFavorite(path) }.getOrNull() }
+                        val now = withContext(Dispatchers.IO) {
+                            FilePlaceStore.drain()
+                            runCatching { playlists.toggleFavorite(path) }.getOrNull()
+                        }
                         if (now == null) {
                             Snackbar.make(binding.root, R.string.music_playlist_failed, Snackbar.LENGTH_LONG).show()
                             return@launch
@@ -718,7 +722,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     /** The playing song as a local file of Ordo's own; null for a content:// song of another app. */
     private fun currentFilePath(): String? =
-        controller?.currentMediaItem?.mediaId
+        controller?.currentMediaItem?.mediaId?.let(AudioPlaybackService::currentName)
             ?.let { runCatching { java.net.URI.create(it) }.getOrNull() }
             ?.takeIf { it.scheme == "file" }?.path
 

@@ -21,6 +21,7 @@ import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.player.isPlayableAudioMimeType
 import me.zhanghai.android.files.player.songTitle
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.valueCompat
 
 /**
@@ -148,6 +149,7 @@ internal fun additionalMusicCandidates(
         // Do not follow a link out of the selected tree or loop through one back to an ancestor.
         .onEnter { directory ->
             val path = runCatching { directory.canonicalPath }.getOrNull() ?: return@onEnter false
+            if ("/${Trash.DIRECTORY_NAME}/" in "$path/") return@onEnter false
             (path == rootPath || path.startsWith(rootPrefix)) && visitedDirectories.add(path)
         }
         .onFail { _, _ -> }

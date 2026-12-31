@@ -25,6 +25,8 @@ import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.testing.busyWorkers
@@ -116,6 +118,29 @@ class VideoPlayerFileTest {
         val activity = launch(urlaub, resume = true)
         waitFor("the saved place") { activity.player()!!.currentPosition == 45_000L }
         assertFalse(activity.findViewById<View>(R.id.resumePill).isShown)
+    }
+
+    @Test
+    fun aPlayingVideoSavesUnderItsNewNameWithTheNewFileTime() {
+        val original = film("old.mp4")
+        val moved = File(temp.newFolder("card"), "new.mp4")
+        val oldKey = VideoResumeStore.key(nio(original).toUri().toString(), original.length(), original.lastModified())
+        remember(original, 45_000)
+        val activity = launch(original, resume = true)
+        waitFor("the saved place") { activity.player()!!.currentPosition == 45_000L }
+        assertTrue(original.renameTo(moved))
+        assertTrue(moved.setLastModified(1_700_000_000_000))
+        TextMemory.moved(nio(original), nio(moved))
+        // The dummy file has no real duration. Supply the progress normally reported by the decoder.
+        val type = VideoPlayerActivity::class.java
+        assertEquals(nio(moved), type.getDeclaredMethod("currentPath").apply { isAccessible = true }.invoke(activity))
+        type.getDeclaredField("trackedDuration").apply { isAccessible = true }.setLong(activity, 120_000)
+        type.getDeclaredField("trackedPosition").apply { isAccessible = true }.setLong(activity, 65_000)
+        type.getDeclaredMethod("saveResume").apply { isAccessible = true }.invoke(activity)
+        FilePlaceStore.drain()
+        val store = VideoResumeStore(RuntimeEnvironment.getApplication())
+        assertEquals(null, store.read(oldKey))
+        assertEquals(65_000L, store.read(VideoResumeStore.key(nio(moved).toUri().toString(), moved.length(), moved.lastModified())))
     }
 
     @Test

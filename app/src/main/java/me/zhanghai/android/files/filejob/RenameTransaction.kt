@@ -34,7 +34,6 @@ import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.undisguised
 import me.zhanghai.android.files.util.withNameSuffix
-import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.text.TextMemory
 import org.json.JSONArray
 
@@ -411,7 +410,5 @@ internal object RenameTransaction {
         val paths = entries.filter { exactName(it.from) && exactName(it.to) }
             .associate { it.from.toString() to it.to.toString() }
         MediaScanner.scanPaths((paths.keys + paths.values).toList())
-        val failures = listOf(PlaylistStore.music(), PlaylistStore.video()).flatMap { it.follow(paths) }
-        if (failures.isNotEmpty()) mainExecutor.execute { application.showToast(R.string.music_playlist_failed) }
     }
 }

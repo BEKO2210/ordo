@@ -40,6 +40,7 @@ import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.player.output.MixerOption
 import me.zhanghai.android.files.player.output.OutputPlan
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -465,6 +466,31 @@ class AudioPlaybackServiceTest {
     private fun File.mediaId() = Paths.get(path).toUri().toString()
 
     @Test
+    fun aRunningBookSavesOnlyAtItsNewNameAndTheVaultCanStillForgetIt() {
+        val player = startService().player
+        val old = tempFile()
+        val renamed = tempFile()
+        val positions = LongFormPositionStore(context)
+        @Suppress("UNCHECKED_CAST")
+        val marked = AudioPlaybackService::class.java.getDeclaredField("markedLongForm")
+            .apply { isAccessible = true }.get(controller.get()) as MutableMap<String, Boolean>
+        marked[old.mediaId()] = true
+        val ready = AudioPlaybackService::class.java.getDeclaredField("longFormEntries").apply { isAccessible = true }
+        until { ready.get(controller.get()) != null }
+        player.setMediaItems(listOf(item(old.mediaId())), 0, 60_000L)
+        until { positions.read().any { it.positionMs == 60_000L } }
+        assertTrue(old.renameTo(renamed))
+        TextMemory.moved(Paths.get(old.path), Paths.get(renamed.path))
+        player.seekTo(120_000L)
+        until { positions.read().any { it.positionMs == 120_000L } }
+        FilePlaceStore.drain()
+        assertEquals(renamed.mediaId(), positions.read().single().pathUri)
+        goIntoTheVault(renamed)
+        FilePlaceStore.drain()
+        assertTrue(positions.read().isEmpty())
+    }
+
+    @Test
     fun vaultRenameBackRemovesTheSongFromLiveAndSavedQueues() {
         val player = startService().player
         val a = tempFile()
@@ -522,6 +548,7 @@ class AudioPlaybackServiceTest {
         player.setMediaItem(item(a.mediaId()))
         idle()
         TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        FilePlaceStore.drain()
         assertEquals(listOf(b.mediaId()), store.read()!!.paths)
         // The new item has the same ID, even the list of IDs is unchanged.
         player.setMediaItem(item(a.mediaId()))

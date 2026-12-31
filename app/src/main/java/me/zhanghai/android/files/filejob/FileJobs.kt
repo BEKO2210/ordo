@@ -1616,6 +1616,7 @@ class DeleteFileJob(
             val original = if (entry == null) item else entry.originalForDeletion(file)
             val video = regularFile && original != null && hasVideoThumbnail(original, if (entry == null) null else file)
             if (!delete(item, transferInfo, actionAllInfo, checkEmpty = checkEmpty)) return false
+            if (entry != null) deletedFiles.deleted(item, video)
             if (original != null) deletedFiles.deleted(original, video)
             return true
         }
@@ -1698,7 +1699,8 @@ private fun FileJob.delete(
                     FolderColors.delete(path)
                     HiddenFromView.delete(path)
                 }
-                if (movedTo != null) TextMemory.moved(path, movedTo) else TextMemory.deleted(path)
+                if (movedTo != null) TextMemory.moved(path, movedTo, finishingDirectory = true)
+                else TextMemory.deleted(path, batched = true)
             }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()

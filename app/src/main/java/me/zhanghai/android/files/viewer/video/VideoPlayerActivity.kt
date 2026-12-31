@@ -51,6 +51,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
@@ -480,7 +481,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.playerView.player = player
         picture = VideoPicture(
             this, binding.playerView, ::showPictureNotice, { videoSound?.signalStages().orEmpty() },
-            { meter -> videoSound?.setMeter(meter?.let { it::addAudio }) }, hdrGraph, pictureAdjustStore
+            { meter -> videoSound?.setMeter(meter?.let { it::addAudio }) }, hdrGraph, pictureAdjustStore, mediaWindow.names::current
         ).also {
             it.attach(player)
             moreMenu.findItem(R.id.actionPictureEnhance)?.isChecked = it.switchedOn
@@ -502,7 +503,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         player.shuffleModeEnabled = savedInstanceState?.getBoolean("shuffle")
             ?: (AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN))?.shuffle == true)
         // Before the items: it hears the first one start (files next to it, the remembered choice).
-        subtitles = VideoSubtitles(this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore)
+        subtitles = VideoSubtitles(
+            this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore, mediaWindow.names::current
+        )
             .apply { holdActive = { speedBeforeHold > 0f } }
         // "Besser verstehen" (#98) also switches subtitles on (#99); without any, the sheet's hint says they help.
         sound.onUnderstandBetter = { on ->
@@ -1375,7 +1378,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         Util.getStringForTime(timeBuilder, timeFormatter, milliseconds.coerceAtLeast(0L))
 
     /** The current video as an Ordo path; null for a content:// video of another app. */
-    private fun currentPath(): Path? = player?.currentMediaItem?.mediaId?.let(::ordoPath)
+    private fun currentPath(): Path? = player?.currentMediaItem?.mediaId
+        ?.let(mediaWindow.names::current)?.let(MediaMemory::current)?.let(::ordoPath)
 
     private fun ordoPath(mediaId: String): Path? =
         mediaId.takeIf { !it.startsWith("${ContentResolver.SCHEME_CONTENT}:") }
@@ -1411,22 +1415,35 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Looping one video passes its end again and again: that never makes it "watched".
         if (repeatMode == VideoRepeatMode.ONE &&
             !VideoResumeStore.isWorthKeeping(trackedPosition, trackedDuration)) return
-        val key = trackedMediaId?.let { resumeKeys[it] } ?: return
-        resumeStore.write(key, trackedPosition, trackedDuration)
-        watchedStore.onProgress(key, trackedPosition, trackedDuration)
+        val id = trackedMediaId ?: return
+        val oldKey = resumeKeys[id] ?: return
+        val name = mediaWindow.names.current(id) ?: return
+        val position = trackedPosition
+        val duration = trackedDuration
+        MediaMemory.save(name) { uri ->
+            val key = MediaMemory.resumeKey(uri, oldKey) ?: return@save
+            resumeStore.write(key, position, duration)
+            watchedStore.onProgress(key, position, duration)
+        }
     }
 
     /** Finds the video's key in the background; a saved place shows as a pill for 5 s, a tap goes there. */
     private fun offerResume(item: MediaItem, showPill: Boolean) {
         val mediaId = item.mediaId
-        val path = ordoPath(mediaId) ?: return
+        val name = mediaWindow.names.current(mediaId) ?: return
+        val path = ordoPath(name) ?: return
         val offer = lifecycleScope.launch {
             val key = withContext(Dispatchers.IO) {
                 runCatching {
                     val attributes = path.readAttributes(BasicFileAttributes::class.java)
-                    VideoResumeStore.key(mediaId, attributes.size(), attributes.lastModifiedTime().toMillis())
+                    VideoResumeStore.key(name, attributes.size(), attributes.lastModifiedTime().toMillis())
                 }.getOrNull()
-            } ?: return@launch
+            }
+            if (mediaWindow.names.current(mediaId) != name) {
+                if (player?.currentMediaItem?.mediaId == mediaId) offerResume(item, showPill)
+                return@launch
+            }
+            if (key == null) return@launch
             resumeKeys[mediaId] = key
             if (!showPill || startsAtBeginning()) return@launch
             val resume = VideoPrefs.resume(Settings.VIDEO_RESUME.valueCompat)
@@ -1868,6 +1885,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
                 } ?: screen.pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
                 screen.mediaWindow.names.follow(ids, changes)
+                screen.subtitles?.follow(changes)
             }
         }
 

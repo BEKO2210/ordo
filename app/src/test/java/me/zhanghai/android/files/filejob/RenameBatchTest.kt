@@ -20,6 +20,7 @@ import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.startJournalsAgain
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import org.junit.After
 import org.junit.Assert.*
@@ -171,8 +172,10 @@ class RenameBatchTest {
         list.writeText(old)
         try {
             val undo = RenameBatch.apply(preview("x02.mp3", "x01.mp3"))
+            FilePlaceStore.drain()
             assertEquals(old.substringBefore("$dir/") + "$dir/x02.mp3\r\n$dir/x01.mp3", list.readText())
             RenameBatch.apply(undo)
+            FilePlaceStore.drain()
             assertEquals(old, list.readText())
         } finally {
             list.delete()

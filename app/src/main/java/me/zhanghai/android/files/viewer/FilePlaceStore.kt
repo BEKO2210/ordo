@@ -127,9 +127,9 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         /** Coordinate related writes with moves and the vault's synchronous removal. */
         fun enqueue(action: () -> Unit) = executor.execute(action)
 
-        /** Waits until every queued save has finished; for tests that then read the preferences. */
+        /** Wait for previous moves and saves before taking a vault snapshot or inspecting the stores. */
         fun drain() {
-            executor.submit<Unit> { }.get()
+            if (Thread.currentThread() !== workerThread) executor.submit<Unit> { }.get()
         }
     }
 }
@@ -152,8 +152,17 @@ internal sealed interface Renamed {
 
 /** A single lookup in the original names. A → B, B → C must leave the first item at B.
  * URI segments are separated by literal slashes, including for descendants of renamed folders. */
-internal class PathChanges(private val paths: Map<String, String>) : (String) -> Renamed {
+internal class PathChanges(val paths: Map<String, String?>) : (String) -> Renamed {
     val single = paths.keys.singleOrNull()
+
+    /** A destination used to belong to a different file. In a swap both names are sources first. */
+    fun replacingTargets(): PathChanges = PathChanges(paths.values.filterNotNull().associateWith { null } + paths)
+
+    fun after(name: String): String? = when (val next = invoke(name)) {
+        Renamed.Same -> name
+        Renamed.Gone -> null
+        is Renamed.To -> next.name
+    }
 
     override fun invoke(name: String): Renamed {
         if (single != null) return Renamed.of(name, single, paths.getValue(single))
@@ -161,6 +170,7 @@ internal class PathChanges(private val paths: Map<String, String>) : (String) ->
         while (source.isNotEmpty()) {
             val to = paths[source]
             if (to != null) return Renamed.To(to + name.substring(source.length))
+            if (source in paths) return Renamed.Gone
             source = source.substringBeforeLast('/', "")
         }
         return Renamed.Same
