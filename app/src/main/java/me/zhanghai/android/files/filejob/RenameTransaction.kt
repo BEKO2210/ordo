@@ -6,8 +6,10 @@ import android.system.OsConstants
 import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
+import java8.nio.file.DirectoryIteratorException
 import java8.nio.file.FileAlreadyExistsException
 import java8.nio.file.Files
+import java8.nio.file.NoSuchFileException
 import java8.nio.file.NotDirectoryException
 import java8.nio.file.Path
 import me.zhanghai.android.files.R
@@ -327,22 +329,33 @@ internal object RenameTransaction {
         }
     }
 
-    // A finished job needs only a spare check. Its original parent link may no longer
-    // resolve, or may now point somewhere else. Inspect the recorded physical directory.
-    private fun RenameRoute.hasSpare(): Boolean {
-        val name = spare ?: return false
-        return try {
-            FileSnapshot.existing(realFolder?.resolve(name.fileName) ?: name) != null
-        } catch (_: NotDirectoryException) {
-            false // A regular file has replaced an ancestor.
+    // Read each physical folder once. A missing folder only proves absence if its
+    // volume is still readable. An unavailable card must keep its recovery record.
+    private fun hasSpare(routes: List<RenameRoute>): Boolean {
+        val groups = routes.filter { it.spare != null }.groupBy { it.realFolder ?: it.folder }
+        for ((folder, group) in groups) {
+            val names = group.mapTo(hashSetOf()) { it.spare!!.fileName }
+            try {
+                if (Files.newDirectoryStream(folder).use { files -> files.any { it.fileName in names } }) return true
+            } catch (e: IOException) {
+                if (e !is NoSuchFileException && e !is NotDirectoryException) throw e
+                // Older journals have only the path. Only infer known Android mount points.
+                val root = group.first().volumeRoot ?: generateSequence(folder) { it.parent }.firstOrNull {
+                    it.parent?.toString() in setOf("/storage", "/storage/emulated", "/mnt/media_rw")
+                } ?: throw e
+                Files.newDirectoryStream(root).use { it.iterator().hasNext() }
+            }
         }
+        return false
     }
 
     private fun retire(journal: PartFileJournal, record: String, routes: List<RenameRoute>) {
         try {
-            if (routes.any { it.hasSpare() }) throw IOException("Pending rename")
+            if (hasSpare(routes)) throw IOException("Pending rename")
             for (route in routes.distinctBy { it.folder }) route.removeTicket()
             journal.forget(record)
+        } catch (_: DirectoryIteratorException) {
+            warnCleanup(routes)
         } catch (_: IOException) {
             warnCleanup(routes)
         }
@@ -358,7 +371,7 @@ internal object RenameTransaction {
             try {
                 val ticket = group.first().ticketFile()
                 val finished = complete || ticket?.length() == 0L
-                if (finished && group.none { it.hasSpare() }) continue
+                if (finished && !hasSpare(group)) continue
                 val active = !finished && ticket != null
                 checkFolders(group)
                 val names = if (active && completed == null) {

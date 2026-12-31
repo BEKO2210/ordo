@@ -9,7 +9,7 @@ Select the files and choose **More → Rename**. In Ordo PDF, select PDFs from t
 
 ## Before you confirm
 
-Scroll through the preview. Long names wrap. If a name takes more than three lines, Ordo shortens unchanged parts where possible. Tap a shortened name to see it in full. Adjacent image recipes and matching subtitles follow their files in separate preview rows without taking a number. The button counts only changed items. Tap **Show issues** to jump to the first conflict. Empty, long, invalid, taken and duplicate names or ambiguous matches prevent confirmation.
+The field stays in view as you type, even when the preview shows errors. Scroll through the preview. Long names wrap. If a name takes more than three lines, Ordo shortens unchanged parts where possible. Tap a shortened name to see it in full. Adjacent image recipes and matching subtitles follow their files in separate preview rows without taking a number. The button counts only changed items. Tap **Show issues** to jump to the first conflict. Empty, long, invalid, taken and duplicate names or ambiguous matches prevent confirmation.
 
 ## Safety and availability
 
@@ -17,7 +17,7 @@ On directly writable local storage from Android 11, Ordo rechecks the group befo
 
 Ordo uses free names directly and starts a chain at the free end. Only a swap or a longer cycle needs an extra name in the same folder. It is visible and contains as much of the original name as fits and an Ordo identifier.
 
-On cancellation Ordo restores the original names. After a restart it checks each pending step. If a pending step needs a missing card, reinsert the card and reopen Ordo. Once a rename has finished or been rolled back and no temporary name remains, Ordo releases the names even if a folder is missing or a link is broken.
+On cancellation Ordo restores the original names. After a restart it checks each pending step. If the memory card is missing, reinsert it and reopen Ordo. Ordo then checks the original folder for any remaining temporary names. If the folder was deleted and the card is readable, Ordo releases the names of the completed or rolled-back operation.
 
 If Ordo cannot identify a visible file with confidence, it leaves the name unchanged and shows you both names to check. If the original name is taken or a temporary file remains, Ordo can save the file under a free name such as `Film (2).mkv`. All names in the operation stay reserved. Ordo alerts you if it cannot clear the rename log.
 

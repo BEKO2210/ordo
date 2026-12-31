@@ -951,4 +951,84 @@ class RenameRecoveryTest {
         assertEquals("new file", dir.readText())
         assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
     }
+
+    private fun swapOnCard() {
+        SyscallLog.volumes = listOf(dir.path)
+        assertTrue(File(dir, "Album").mkdir())
+        write("Album/x01", "one")
+        write("Album/x02", "two")
+        leaveComplete("Album/x02", "Album/x01")
+    }
+
+    @Test fun completeSwapWaitsForTheCardAndThenRestoresItsSpare() {
+        swapOnCard()
+        val route = RenameRoute.decode(record).single()
+        val spare = route.spare!!.toFile()
+        assertTrue(route.entries.first().to.toFile().renameTo(spare))
+        val unplugged = File(folder.root, "unplugged")
+        assertTrue(dir.renameTo(unplugged))
+        putBackReplacedFiles()
+        assertTrue("rename-batch:complete:" in record)
+        assertTrue(dir.parentFile!!.canRead())
+        assertTrue(unplugged.renameTo(dir))
+        remount()
+        putBackReplacedFiles()
+        assertFalse(spare.exists())
+        assertEquals("one", File(dir, "Album/x02").readText())
+        assertEquals("two", File(dir, "Album/x01").readText())
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun completeSwapReleasesADeletedFolderOnAReadableCard() {
+        swapOnCard()
+        assertTrue(File(dir, "Album").deleteRecursively())
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+    }
+
+    @Test fun completeSwapWaitsUntilThePhysicalFolderCanBeRead() {
+        swapOnCard()
+        SyscallLog.before = {
+            if (it == "opendir $dir/Album") throw SyscallException("opendir", OsConstants.EACCES)
+        }
+        putBackReplacedFiles()
+        assertTrue("rename-batch:complete:" in record)
+        remount()
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun revokedSwapDoesNotForgetASpareOnAnUnpluggedCard() {
+        SyscallLog.volumes = listOf(dir.path)
+        write("x01")
+        write("x02")
+        stopAtRename(2, plan("x02", "x01"))
+        val route = RenameRoute.decode(record).single()
+        File(application.noBackupFilesDir, "rename-${route.ticket}").writeText("")
+        val unplugged = File(folder.root, "unplugged")
+        assertTrue(dir.renameTo(unplugged))
+        remount()
+        putBackReplacedFiles()
+        assertTrue("rename-batch:active:" in record)
+        assertTrue(unplugged.renameTo(dir))
+        putBackReplacedFiles()
+        assertEquals(setOf("x01", "x02"), snapshot().values.toSet())
+        assertFalse(route.spare!!.toFile().exists())
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun previousSwapRecordCanReleaseADeletedFolderOnlyAfterTheCardReturns() {
+        val card = "/storage/ABCD-9876"
+        val album = "$card/Album"
+        val header = JSONArray(listOf("$album/spare", album, java.util.UUID.randomUUID().toString()))
+        val row = JSONArray(listOf("$album/a", "$album/b", "old stamp", false))
+        journal.writeText("rename-batch:complete:" + JSONArray().put(JSONArray().put(header).put(row)) + "\n")
+        remount()
+        putBackReplacedFiles()
+        assertTrue("rename-batch:complete:" in record)
+        SyscallLog.onlyForTheProvider = mapOf(card to dir.path)
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+    }
 }

@@ -4,6 +4,7 @@ package me.zhanghai.android.files.filelist
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
@@ -115,7 +116,20 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
                 readable(inactive, context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
             ))
         }
-        val layout = LinearLayoutManager(dialog.context)
+        val layout = object : LinearLayoutManager(dialog.context) {
+            // The IME looks for the next editor when opening an input connection.
+            // RecyclerView can then scroll a preview row into view and recycle the form.
+            override fun requestChildRectangleOnScreen(
+                parent: RecyclerView, child: View, rect: Rect, immediate: Boolean, focusedChildVisible: Boolean
+            ): Boolean {
+                val editor = parent.findFocus() as? EditText
+                    ?: return super.requestChildRectangleOnScreen(parent, child, rect, immediate, focusedChildVisible)
+                if (!child.hasFocus() || child !is ViewGroup) return false
+                val bounds = Rect(0, 0, editor.width, editor.height)
+                child.offsetDescendantRectToMyCoords(editor, bounds)
+                return super.requestChildRectangleOnScreen(parent, child, bounds, true, focusedChildVisible)
+            }
+        }
         sheet.renameList.layoutManager = layout
         fields = BatchRenameDialogBinding.inflate(inflater, sheet.renameList, false)
         val f = fields
@@ -156,11 +170,32 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
         var preview: Plan? = null
         var changingMode = false
 
+        // Keep the list's viewport stable while the keyboard is up. Toggling GONE on
+        // each keystroke can scroll the focused header out of the RecyclerView.
+        fun hideIssues() {
+            sheet.renameIssues.visibility = if (f.root.findFocus() is EditText) View.INVISIBLE else View.GONE
+        }
+        fun revealEditor() {
+            val editor = f.root.findFocus() as? EditText ?: return
+            editor.post {
+                if (editor.hasFocus()) {
+                    editor.requestRectangleOnScreen(Rect(0, 0, editor.width, editor.height), true)
+                }
+            }
+        }
+        sheet.root.viewTreeObserver.addOnGlobalFocusChangeListener { _, _ ->
+            if (!sheet.renameIssues.isVisible) hideIssues()
+            revealEditor()
+        }
+        sheet.renameList.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top < oldBottom - oldTop) revealEditor()
+        }
+
         fun show(plan: Plan) {
             preview = plan
             adapter.display(plan.rows)
             val problems = plan.rows.count { it.problem != null }
-            sheet.renameIssues.isVisible = problems > 0
+            if (problems > 0) sheet.renameIssues.isVisible = true else hideIssues()
             sheet.renameIssues.text = getString(R.string.batch_issues, problems)
             sheet.renameIssues.setOnClickListener {
                 if (preview !== plan || problems == 0) return@setOnClickListener
@@ -189,7 +224,7 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
             if (changingMode) return
             computation?.cancel()
             preview = null
-            sheet.renameIssues.isVisible = false
+            hideIssues()
             sheet.renameAccept.isEnabled = false
             val rule = Rule(mode, f.patternEdit.text.toString(), f.otherEdit.text.toString(),
                 f.startValue.text.toString().toIntOrNull() ?: -1, f.digitsValue.text.toString().toIntOrNull() ?: 0,
@@ -262,6 +297,7 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
             f.otherEdit.setText(inputs[next.ordinal][1])
             changingMode = false
             update()
+            revealEditor()
         }
         cards.forEachIndexed { i, card ->
             card.radio()

@@ -8,6 +8,7 @@ import java.io.IOException
 import java.io.InterruptedIOException
 import java.security.MessageDigest
 import java.util.UUID
+import java8.nio.file.AccessDeniedException
 import java8.nio.file.Files
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
@@ -16,6 +17,7 @@ import me.zhanghai.android.files.filejob.RenameBatch.Move
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.toJournalPath
 import me.zhanghai.android.files.provider.common.toJournalString
+import me.zhanghai.android.files.provider.linux.LinuxFileKey
 import me.zhanghai.android.files.provider.linux.LinuxPath
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
@@ -26,7 +28,8 @@ import org.json.JSONArray
 /** A chain runs from its free end. Only a closed cycle has to make a free slot first.
  * After each syscall, the free slot is the source of the last successful step. */
 internal class RenameRoute(
-    val entries: List<Entry>, val spare: Path?, val realFolder: Path?, val ticket: UUID? = null
+    val entries: List<Entry>, val spare: Path?, val realFolder: Path?, val ticket: UUID? = null,
+    val volumeRoot: Path? = null
 ) {
     val folder: Path get() = entries.first().from.parent!!
 
@@ -52,19 +55,38 @@ internal class RenameRoute(
     }
 
     fun encode() = JSONArray().apply {
-        put(JSONArray(listOf(spare?.toJournalString().orEmpty(), realFolder?.toJournalString().orEmpty(),
-            ticket?.toString().orEmpty())))
+        val header = JSONArray(listOf(spare?.toJournalString().orEmpty(), realFolder?.toJournalString().orEmpty(),
+            ticket?.toString().orEmpty()))
+        volumeRoot?.let { header.put(it.toJournalString()) }
+        put(header)
         for (e in entries) {
             put(JSONArray(listOf(e.from.toJournalString(), e.to.toJournalString(), e.stamp, e.privateEdit)))
         }
     }
 
     companion object {
+        // The mount boundary can only be found while the volume is present. Persist the
+        // path, never a device number. Android can deny access above the shared root.
+        private fun volumeRoot(folder: LinuxPath): Path {
+            val key = FileSnapshot.read(folder).key as LinuxFileKey
+            var root = folder
+            while (true) {
+                val parent = root.parent ?: return root
+                try {
+                    if (!key.onSameDevice(FileSnapshot.read(parent).key as LinuxFileKey)) return root
+                } catch (_: AccessDeniedException) {
+                    return root
+                }
+                root = parent
+            }
+        }
+
         fun order(moves: List<Move>, occupied: Map<Path, Move>): List<RenameRoute> = buildList {
             val movesByTarget = moves.associateBy { it.to }
             val predecessor = occupied.entries.associate { (target, move) -> move.from to movesByTarget.getValue(target) }
             val used = hashSetOf<Path>()
             val folders = mutableMapOf<Path, Pair<LinuxPath, UUID>>()
+            val roots = mutableMapOf<LinuxPath, Path>()
             fun visit(start: Move, cycle: Boolean) {
                 val group = mutableListOf<Entry>()
                 var next = start
@@ -86,7 +108,8 @@ internal class RenameRoute(
                 } else null
                 val folder = start.from.parent!!
                 val (real, ticket) = folders.getOrPut(folder) { RenameBatch.realFolder(folder) to UUID.randomUUID() }
-                add(RenameRoute(entries, spare, real, ticket))
+                val root = if (cycle) roots.getOrPut(real) { volumeRoot(real) } else null
+                add(RenameRoute(entries, spare, real, ticket, root))
             }
             for (move in moves) if (move.to !in occupied) visit(move, false)
             for (move in moves) if (move.from !in used) visit(move, true)
@@ -115,7 +138,8 @@ internal class RenameRoute(
                     }
                     val header = group.getJSONArray(0)
                     RenameRoute(entries, header.getString(0).takeIf { it.isNotEmpty() }?.toJournalPath(),
-                        header.getString(1).toJournalPath(), header.optString(2).takeIf { it.isNotEmpty() }?.let(UUID::fromString))
+                        header.getString(1).toJournalPath(), header.optString(2).takeIf { it.isNotEmpty() }?.let(UUID::fromString),
+                        header.optString(3).takeIf { it.isNotEmpty() }?.toJournalPath())
                 }
             }
         }
