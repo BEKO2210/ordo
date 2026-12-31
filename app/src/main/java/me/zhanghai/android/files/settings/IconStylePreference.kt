@@ -53,25 +53,26 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
+        val viewContext = holder.itemView.context
         val row = holder.findViewById(R.id.icon_style_cards) as LinearLayout
         row.removeAllViews()
         cards.clear()
-        val cardRadius = dp(12).toFloat()
-        val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.WHITE)
+        val cardRadius = dp(12, viewContext).toFloat()
+        val surface = MaterialColors.getColor(viewContext, com.google.android.material.R.attr.colorSurface, Color.WHITE)
         for (style in IconStyle.entries) {
-            val card = MaterialCardView(context).apply {
+            val card = MaterialCardView(viewContext).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginStart = dp(2)
-                    marginEnd = dp(2)
+                    marginStart = dp(2, viewContext)
+                    marginEnd = dp(2, viewContext)
                 }
                 radius = cardRadius
                 cardElevation = 0f
                 setCardBackgroundColor(surface)
                 isCheckable = true
-                minimumHeight = dp(60)
-                contentDescription = context.getString(style.labelRes)
+                minimumHeight = dp(60, viewContext)
+                contentDescription = viewContext.getString(style.labelRes)
                 addView(
-                    cardContent(style),
+                    cardContent(style, viewContext),
                     ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 )
                 ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
@@ -86,19 +87,19 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
                     if (style == selectedStyle || onChoose?.invoke(style) != true) return@setOnClickListener
                     performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     selectedStyle = style
-                    updateCards()
+                    updateCards(viewContext)
                 }
             }
             row.addView(card)
             cards += style to card
         }
-        updateCards()
+        updateCards(viewContext)
     }
 
-    private fun cardContent(style: IconStyle): View = LinearLayout(context).apply {
+    private fun cardContent(style: IconStyle, context: Context): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
-        setPadding(dp(3), dp(6), dp(3), dp(6))
+        setPadding(dp(3, context), dp(6, context), dp(3, context), dp(6, context))
 
         addView(TextView(context).apply {
             text = context.getString(style.labelRes)
@@ -117,14 +118,14 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 setImageDrawable(LauncherIcons.icon(context, prefix, IconColor.BLUE, style))
-            }, LinearLayout.LayoutParams(0, dp(17), 1f))
+            }, LinearLayout.LayoutParams(0, dp(17, context), 1f))
         }
-        addView(icons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(19)).apply {
-            topMargin = dp(2)
+        addView(icons, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(19, context)).apply {
+            topMargin = dp(2, context)
         })
     }
 
-    private fun updateCards() {
+    private fun updateCards(context: Context = cards.firstOrNull()?.second?.context ?: this.context) {
         val outline = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutline, Color.GRAY)
         val selected = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.BLUE)
         cards.forEach { (style, card) ->
@@ -136,5 +137,6 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
         }
     }
 
-    private fun dp(value: Int): Int = (value * context.resources.displayMetrics.density + 0.5f).toInt()
+    private fun dp(value: Int, context: Context = this.context): Int =
+        (value * context.resources.displayMetrics.density + 0.5f).toInt()
 }

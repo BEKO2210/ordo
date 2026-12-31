@@ -8,6 +8,7 @@ package me.zhanghai.android.files.settings
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.card.MaterialCardView
 import me.zhanghai.android.files.R
@@ -63,14 +64,15 @@ class LauncherIconsPreferenceFragmentTest {
     @Test
     fun styleCardsShowFiveIconsAndChangeOnlyAfterAnAcceptedChoice() {
         val context = RuntimeEnvironment.getApplication()
+        val themedContext = ContextThemeWrapper(context, R.style.Theme_MaterialFiles)
         var accept = false
         val preference = IconStylePreference(context).apply {
             title = context.getString(R.string.launcher_icon_style_title)
             show(IconStyle.FOLD)
             setOnChoose { accept }
         }
-        val root = LayoutInflater.from(context).inflate(
-            R.layout.icon_style_preference, FrameLayout(context), false
+        val root = LayoutInflater.from(themedContext).inflate(
+            R.layout.icon_style_preference, FrameLayout(themedContext), false
         )
         preference.onBindViewHolder(PreferenceViewHolder.createInstanceForTests(root))
         val row = root.findViewById<LinearLayout>(R.id.icon_style_cards)
