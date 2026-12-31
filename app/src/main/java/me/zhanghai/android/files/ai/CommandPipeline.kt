@@ -15,7 +15,7 @@ import kotlin.coroutines.cancellation.CancellationException
  * (test ai/bench/AiBench) call the same functions, so the benchmark measures the app's own path.
  */
 internal object CommandPipeline {
-    /** Folder paths the net designs read; the shipped design needs none. */
+    /** Only the original Today design needs no folder names. */
     fun folders(design: CommandDesign, root: File): List<String> =
         if (design === CommandDesign.Today) emptyList() else folderNames(root)
 
@@ -25,9 +25,30 @@ internal object CommandPipeline {
      */
     fun decide(
         design: CommandDesign, text: String, answer: String?, folders: List<String>, now: LocalDateTime,
-        count: (CommandPlan) -> Int, onError: (RuntimeException) -> Unit = {}
+        count: (CommandPlan) -> Int, root: File? = null, onError: (RuntimeException) -> Unit = {}
     ): NetOutcome? = try {
-        design.decide(text, answer, folders, now, count)?.let { outcome ->
+        // The frozen net keeps path components intact. Mark only known folders in a folder position
+        // as directories, so "Reisefotos aus Reisefotos" still has its first word as a filter.
+        val command = folderWords(text, folders) { name ->
+            if (CommandNet.splitCompounds(name.lowercase()) != name.lowercase()) "$name/" else name
+        }
+        // A WhatsApp search may read its media, but these paths are never general folder candidates.
+        // "none" can also become a read-only storage question in the net.
+        val known = if (root != null && text.contains("whatsapp", true) &&
+            CommandNetPlan.raw(answer)?.get("action") in setOf("show", "none")) {
+            val media = CommandNetLexicon.WA.trimEnd('/')
+            val places = listOf(media.substringBeforeLast('/'), media) +
+                CommandNetLexicon.MESSENGER.values.flatten().distinct().map { "$media/$it" }
+            folders + places.filter { File(root, it).isDirectory }
+        } else folders
+        val outcome = design.decide(command, answer, known, now, count)
+        if (outcome == null) {
+            // K+R can shorten "Android/Pictures" to "Pictures". Check the original words and
+            // answer before handing a change to the legacy path. A question may have become "show".
+            if (answer != null && namesProtected(text, answer) &&
+                plan(design, text, answer, folders)?.action in CommandCheck.ACTIONS) NetOutcome.Refuse(PROTECTED)
+            else null
+        } else {
             // The frozen net resolves "Download/../Android/data" or "/etc" to some real folder; such a path is refused
             // before that, as CommandCheck refuses it for the shipped design.
             if (outcome !is NetOutcome.Refuse && escapesStorage(text, answer, folders)) NetOutcome.Refuse(PROTECTED)
@@ -104,7 +125,29 @@ internal object CommandPipeline {
 
     /** The model's plan put right by the design's rules; null when the answer is no plan. */
     fun plan(design: CommandDesign, text: String, answer: String, folders: List<String>): CommandPlan? =
-        CommandPlan.parse(answer)?.let { design.fix(text, it, folders) }
+        CommandPlan.parse(answer)?.let { raw ->
+            val fixed = design.fix(text, raw, folders)
+            // Debug K+R reads qualifiers separately. Keep its folder and safety decisions, but read
+            // filters without the two resolved names. Never discard filters supplied by the model.
+            val rest = folderWords(text, listOf(fixed.source, fixed.destination)) { "" }
+            if (rest == text) return@let fixed
+            val filters = design.fix(rest, raw, emptyList())
+            fixed.copy(nameContains = filters.nameContains, contentContains = filters.contentContains,
+                kinds = filters.kinds, extensions = filters.extensions)
+        }
+
+    private val FOLDER_WORD = Regex(
+        """(?<![\p{L}\p{N}_./-])((?:aus|from|in|im|von|vom|inside|within|nach|to|into|ins|zu|zum|zur|ordner|folder|verzeichnis|directory)\s+""" +
+            """(?:(?:den|dem|der|die|das|the|my|meinen|meinem|meiner|ordner|folder)\s+)*)(\p{L}+)(?![\p{L}\p{N}_/-]|\.\p{L})""",
+        RegexOption.IGNORE_CASE
+    )
+
+    private fun folderWords(text: String, folders: List<String>, replace: (String) -> String) =
+        FOLDER_WORD.replace(text) { match ->
+            val name = match.groupValues[2]
+            if (folders.any { it.substringAfterLast('/').equals(name, true) }) match.groupValues[1] + replace(name)
+            else match.value
+        }
 
     /**
      * The check already refused every protected folder except a camera folder the user named, so a folder that is
@@ -123,12 +166,13 @@ internal object CommandPipeline {
             for (child in dir.listFiles() ?: return) {
                 if (!child.isDirectory || child.name.startsWith(".")) continue
                 val relative = child.path.removePrefix("$rootPath/")
-                if (relative == "Android/data" || relative == "Android/obb") continue
+                if (CommandCheck.isProtected(child, root, cameraNamed = relative.equals("DCIM/Camera", true))) continue
                 out += relative
                 walk(child, depth + 1)
             }
         }
         walk(root, 0)
-        return out.sorted()
+        // K+R takes the first equally long match. Keep explicit paths and put shallow names first.
+        return out.sortedWith(compareBy<String> { path -> path.count { it == '/' } }.thenBy { it })
     }
 }

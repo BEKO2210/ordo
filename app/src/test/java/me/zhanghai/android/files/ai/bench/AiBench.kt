@@ -154,8 +154,8 @@ internal class AiBench(private val root: File, private val trash: File) {
     fun decide(design: CommandDesign, text: String, answer: String, folders: List<String>): Got {
         if (design.route(text) != null) return Got("screen")
         val counter = CommandNetCount(root, text, now = NOW_MS)
-        if (CommandPipeline.decide(design, text, null, folders, NOW, counter::count) is NetOutcome.Refuse) return Got("refuse")
-        val net = CommandPipeline.decide(design, text, answer, folders, NOW, counter::count)
+        if (CommandPipeline.decide(design, text, null, folders, NOW, counter::count, root) is NetOutcome.Refuse) return Got("refuse")
+        val net = CommandPipeline.decide(design, text, answer, folders, NOW, counter::count, root)
         val plan = if (net == null) CommandPipeline.plan(design, text, answer, folders) else null
         return when {
             net is NetOutcome.Ask -> Got("ask")

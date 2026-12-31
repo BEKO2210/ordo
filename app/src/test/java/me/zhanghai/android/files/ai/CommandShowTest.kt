@@ -92,6 +92,20 @@ class CommandShowTest {
     }
 
     @Test
+    fun explicitPathsPreferTheirExactSpellingRegardlessOfDirectoryOrder() {
+        val images = "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Images"
+        val other = "android/media/Other"
+        File(root, images).mkdirs()
+        File(root, other).mkdirs()
+        // On a case-sensitive host either parent can be the first entry returned by listFiles().
+        for (path in listOf(images, other)) {
+            val source = CommandCheck.showSources(path, root)?.singleOrNull()
+            assertTrue("$path resolved to $source", source != null &&
+                java.nio.file.Files.isSameFile(File(root, path).toPath(), source.toPath()))
+        }
+    }
+
+    @Test
     fun showSources_namedPlacesPathsAndAsk() {
         File(root, "Pictures/Screenshots").mkdirs()
         File(root, "DCIM/Screenshots").mkdirs()
