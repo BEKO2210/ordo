@@ -6,6 +6,8 @@ Editor selbst arbeitet, steht in [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.
 **Wege hinein:** das eigene Symbol (Einstellungen › „Eingebaute Apps“, acht Farben, ab Werk aus), das Seitenmenü und die Kachel „Ordo Text“ auf der Startseite
 (ab Werk ausgeblendet). Bauweise wie bei Ordo Bilder: `launcher.TextAlias` und sieben Farben, Ziel `viewer.text.home.TextLauncherActivity`, nicht exportiert.
 
+Beim ersten Start kannst du das eigene Symbol direkt einschalten oder den Hinweis ausblenden. Später findest du den Schalter unter Einstellungen › Eingebaute Apps.
+
 Die Dateiliste erkennt dieselben Textendungen wie Ordo Text, etwa `.kt`, `.csv` und `.log.3`. Deine Wahl unter „Mit anderen Apps öffnen“ hat Vorrang. Bei lokalen `.ts`-Dateien unterscheidet Ordo weiterhin Videos von TypeScript.
 
 Bei einem Tipp auf eine Webseite (`.html`, `.htm`, `.xhtml`) in der Dateiliste öffnet Android den Browser oder fragt nach einer App. Wenn keine andere App die Datei öffnen kann, zeigt Ordo Text den Quelltext. Den siehst du auch, wenn du über „Öffnen mit“ Ordo Text wählst oder die Datei direkt in Ordo Text öffnest.
@@ -14,15 +16,22 @@ Unter „Code“ findest du auch E-Mails (`.eml`), Untertitel, Konfigurationsdat
 
 Ordo übernimmt beim Update ausdrücklich eingeschaltete Zeilennummern und Zeilenumbrüche, wenn sie sich vom früheren Standard unterscheiden lassen. Auch beim Umbenennen auf SD-Karten bleiben Ansicht und Zeile erhalten. Im Tresor erkennt Ordo Textdateien wie in der Dateiliste am Namen und am Dateityp. Für andere Apps fragt Ordo vor der App-Auswahl nach. Bei einem offenen Ersetzungsauftrag nimmt Ordo eindeutig zugeordnete Sicherungen als eigene Dateien in den Tresor mit. Bei unklarer Zuordnung stoppt der Vorgang.
 
-Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
+Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Ist neben „Speichern“ wenig Platz, kann der Hinweis im neuen Design auf zwei Zeilen stehen. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
 
 **Startseite, von oben nach unten:**
 
 „Alle“, „Notizen“, „Code“ und „Ordner“ bleiben beim Scrollen in einer Reihe unter dem Titel. „Code“ enthält auch Daten und Protokolle.
-Jeder Eintrag hat zwei Zeilen. Lange Ordnerpfade werden in der Mitte gekürzt. Bei Entwürfen ohne Dateinamen stehen die ersten Worte über Zeit und Ordner.
-Beim Scrollen nach unten wird „Neuer Text“ zum Plus. Am Listenende bleibt Platz für den Knopf.
-„Nicht gespeichert“ und „Zuletzt bearbeitet“ zeigen zunächst je drei Einträge. „Alle anzeigen“ klappt den jeweiligen Abschnitt auf. Ungespeicherte Texte erscheinen nur im ersten der beiden Abschnitte.
+
+„Weiterschreiben“ zeigt den jüngsten Entwurf oder zuletzt bearbeiteten Text mit Dateiname, Zeile und Datum. Ein Tipp führt zur gemerkten Zeile. Nicht gespeicherte Änderungen sind gekennzeichnet. Die übrigen Entwürfe und zuletzt bearbeiteten Texte stehen darunter. „Alle anzeigen“ erweitert den jeweiligen Abschnitt.
+
+Über „Mehr“ wechselst du zwischen Raster und Liste, wählst Dateien aus und sortierst sie. Halte eine Datei gedrückt, um sie anzuheften oder zu teilen. Die Stecknadel kennzeichnet angeheftete Dateien. Unter „Aussehen“ wählst du Farbe, Symbol und Papier. Neben den Musterblättern steht der Name der gewählten Papierfarbe. Beim ersten Start kannst du Ordo Text zum Startbildschirm hinzufügen.
 „Alle Texte“ zählt die Dateien und lässt sich nach Name, Änderungsdatum, Typ oder Größe auf- und absteigend sortieren.
+
+Die Karten zeigen Überschriften, Fettdruck und Aufgaben oder farbigen Code. Für sichtbare Karten liest Ordo im Hintergrund bis zu 4 KiB. Für versteckte Dateien, Papierkorb und Tresor gibt es keine Vorschau. Bei zu großen, binären oder unlesbaren Dateien steht ein Symbol. Beim Wechsel in den Tresor verschwinden Vorschau, Pin und Verlaufseintrag.
+
+„Neu“ bietet Notiz, Liste und Code. Die Liste beginnt mit einer leeren Markdown-Aufgabe. Beim Scrollen nach unten wird der Knopf zum Plus.
+
+Im Editor findest du unter „Mehr“ die Ansichten und Schalter zum Schreiben. Unter „Aussehen“ zeigt eine Musterseite sofort, wie Schriftgröße, Zeilenhöhe und Papier zusammenwirken. In der Gruppe „Datei“ öffnet „Bearbeiten“ unter anderem Zeichensatz und Neuladen. Unter „Öffnen“ führt „Text-Start“ zu Ordo Text und „Ordo öffnen“ zu Ordo. Im neuen Design stehen Zeilensprung und Suche unten. Beim Schreiben erscheint dort die Formatleiste. Sobald du etwas änderst, erscheint „Speichern“ neben dem Namen.
 
 Ordo Text übernimmt Design und Farbe von Ordo. In den Einstellungen von Ordo Text lässt sich eine eigene Farbe wählen und mit „Wie Ordo“ zurücksetzen.
 Die Farbe gilt auch für die Schreibmarke, die Auswahl und den Umschalter „Text | Formatiert“.
@@ -69,6 +78,6 @@ Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch off
 **Größe:** Ordo Text öffnet und speichert Texte bis 1 MB und warnt vorher. Ein größerer wird nicht gekürzt, sondern bleibt unter „Nicht gespeichert“.
 
 **Mehrere Texte:** Jeder Text aus Ordo Text bekommt eine eigene Karte in der App-Übersicht; derselbe Text kommt auf seine Karte zurück. „Zurück“ führt zur
-Startseite von Ordo Text. Dorthin führt auch „Startseite“ im Editor. „Ordo öffnen“ führt im Editor und auf der Startseite von Ordo Text zu Ordo.
+Startseite von Ordo Text. Dorthin führt auch „Text-Start“ im Editor. „Ordo öffnen“ führt im Editor und auf der Startseite von Ordo Text zu Ordo.
 
 **Tests:** `TextLibraryTest`, `UnsavedTextTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; Gerät: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

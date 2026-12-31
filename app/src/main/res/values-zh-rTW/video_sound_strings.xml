@@ -27,7 +27,7 @@
     <string name="video_audio_track_unplayable">此裝置無法播放</string>
     <string name="video_audio_track_none">此影片沒有音軌。</string>
     <string name="video_audio_sync">音訊同步</string>
-    <string name="video_audio_sync_summary">如果口型和聲音對不上，請以 50 毫秒為步長調整聲音。Ordo 會為每個輸出裝置（如藍牙耳機）分別記住設定。</string>
+    <string name="video_audio_sync_summary">每次 50 毫秒，依輸出裝置儲存</string>
     <string name="video_audio_sync_zero">已同步（0 毫秒）</string>
     <string name="video_audio_sync_later">聲音延後 %1$d 毫秒</string>
     <string name="video_audio_sync_earlier">聲音提前 %1$d 毫秒</string>
@@ -41,7 +41,7 @@
     <string name="video_sound_balance_right_button">偏右</string>
     <string name="video_signal_stage_downmix">Ordo 混縮為立體聲</string>
     <string name="video_sound_isolate">對白分離增強</string>
-    <string name="video_sound_isolate_summary">裝置上的語音模型會將人聲與音樂和音效分離，並把其餘聲音降低 9\u00A0dB。適用於影片，不適用於音樂。</string>
+    <string name="video_sound_isolate_summary">將電影中對白以外的聲音降低 9 dB</string>
     <string name="video_sound_isolate_downloading">正在載入模型… %1$d %%</string>
     <string name="video_sound_isolate_failed">無法載入模型。請檢查網路連線後重試。</string>
     <string name="video_sound_isolate_idle">僅適用於 48 kHz 聲音。此影片將原樣播放。</string>

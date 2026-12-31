@@ -42,6 +42,8 @@ import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -76,6 +78,7 @@ import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
 import me.zhanghai.android.files.viewer.text.home.TextKind
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
+import me.zhanghai.android.files.viewer.text.home.TextPins
 
 class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
     override val appAccent get() = Settings.TEXT_ACCENT
@@ -174,8 +177,11 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
     @Suppress("DEPRECATION")
     fun describeCard(file: Path?) {
         if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false)) return
+        val prefix = BuiltInApp.TEXT.aliasPrefix!!
+        val icon = LauncherIcons.iconRes(prefix, LauncherIcons.chosenColor(this, prefix), LauncherIcons.chosenStyle(this))!!
         setTaskDescription(ActivityManager.TaskDescription(
-            file?.fileName?.toString() ?: getString(R.string.ordo_text_title), getDrawable(R.mipmap.ic_launcher_text)!!.toBitmap(96, 96)
+            file?.fileName?.toString() ?: getString(R.string.ordo_text_title),
+            getDrawable(icon)!!.toBitmap(96, 96)
         ))
     }
 
@@ -436,7 +442,9 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
         private fun forgetInWindows(path: Path) {
             val name = nameOf(path)
             // Queued: the job may have been cancelled right after the file was moved.
-            TextPlaceStore(application).scheduleRename { Renamed.of(it, name, null) }
+            for (store in listOf(TextPlaceStore(application), TextViewStore(application), TextPins())) {
+                store.scheduleRename { Renamed.of(it, name, null) }
+            }
             TextHomeViewModel.gone.update { it + 1 }
             val type = MimeType.guessFromPath(path.toString())
             if (type.isImage) mainExecutor.execute { for (editor in editors.keys) editor.fragment.forgetPictures() }

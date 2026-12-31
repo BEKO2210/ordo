@@ -4,9 +4,9 @@
      from Ordo Musik's audio_sound_* strings. -->
 <resources>
     <string name="video_sound_menu">Sound</string>
-    <string name="video_sound_own_settings">Only for videos – your music sound stays as it is</string>
+    <string name="video_sound_own_settings">Only affects videos</string>
     <string name="video_sound_dialog">Clear dialogue</string>
-    <string name="video_sound_dialog_summary">Moves voices 10 LU (Light) or 15 LU (Strong) above music and noise</string>
+    <string name="video_sound_dialog_summary">Voices 10 or 15 LU above the background</string>
     <string name="video_sound_dialog_light">Light · 10 LU</string>
     <string name="video_sound_dialog_strong">Strong · 15 LU</string>
     <string name="video_sound_dialog_state">Voices now %1$s LU above the rest (before: %2$s LU)</string>
@@ -22,7 +22,7 @@
     <string name="video_sound_spatial_held_back_format">Ordo mix: %1$s sound is mixed by Ordo while clear dialogue, night mode or mono is on, instead of the system\'s spatial audio</string>
     <string name="video_sound_spatial_format">System spatial audio: %1$s sound goes to Android unchanged</string>
     <string name="video_sound_level">Even out volume</string>
-    <string name="video_sound_level_summary">Measures each film once in the background, so quiet and loud films play alike</string>
+    <string name="video_sound_level_summary">Measures each film once to match volume</string>
     <string name="video_audio_track_menu">Audio track</string>
     <string name="video_audio_track_title">Audio track</string>
     <string name="video_audio_track_unknown_language">Track %1$d</string>
@@ -30,7 +30,7 @@
     <string name="video_audio_track_unplayable">can\'t play on this device</string>
     <string name="video_audio_track_none">This video has no audio track.</string>
     <string name="video_audio_sync">Audio sync</string>
-    <string name="video_audio_sync_summary">If lips and voice don\'t match, move the sound in 50 ms steps. Ordo remembers it for each output, such as your Bluetooth headphones.</string>
+    <string name="video_audio_sync_summary">50 ms steps, saved per output</string>
     <string name="video_audio_sync_zero">In sync (0 ms)</string>
     <string name="video_audio_sync_later">Sound %1$d ms later</string>
     <string name="video_audio_sync_earlier">Sound %1$d ms earlier</string>
@@ -44,10 +44,10 @@
     <string name="video_sound_balance_right_button">More right</string>
     <string name="video_signal_stage_downmix">Ordo mix to stereo</string>
     <string name="video_sound_isolate">Dialogue isolation plus</string>
-    <string name="video_sound_isolate_summary">A speech model on this device separates voices from music and effects and turns the rest down by 9\u00A0dB. For films, not for music.</string>
+    <string name="video_sound_isolate_summary">Lowers everything but speech by 9 dB in films</string>
     <string name="video_sound_isolate_downloading">Loading model … %1$d %%</string>
     <string name="video_sound_isolate_failed">The model could not be loaded. Check the connection and try again.</string>
-    <string name="video_sound_isolate_idle">Works on 48 kHz sound only. This film plays unchanged.</string>
+    <string name="video_sound_isolate_idle">Off for this film · Requires 48 kHz</string>
     <string name="video_sound_isolate_note">Off by default. The first time you switch it on, Ordo asks before loading the model once from GitHub (8\u00A0MB, DeepFilterNet3, MIT or Apache 2.0). It then runs offline.</string>
     <string name="video_sound_isolate_confirm_title">Load the speech model?</string>
     <string name="video_sound_isolate_confirm_message">Dialogue isolation plus needs the DeepFilterNet3 model (8\u00A0MB, MIT or Apache 2.0). Ordo loads it once from GitHub; after that it runs offline on this device. Works together with Clear dialogue.</string>

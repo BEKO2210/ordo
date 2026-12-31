@@ -36,15 +36,22 @@ und die Barrierefreiheit hängt an diesen Stufen. Ihr Verhältnis zueinander lie
 In jeder Zeile gibt es genau zwei Ebenen: Titel 16 sp (bodyLarge), Info-Text 12 sp (bodySmall, gedämpfte Farbe)
 direkt darunter, höchstens zwei Zeilen, nie unter einem Bedienelement. Silbentrennung ist aus; ein Wort wird nie geteilt.
 
+Kurze Anleitungen stehen bei normaler Schrift in einer Zeile. Bei größerer Schrift dürfen sie umbrechen.
+Im klassischen Bildeditor, bei KI-Befehlen, beim Anpassen der Startseite und bei der Wahl anderer Apps öffnet
+die Info-Taste zusätzliche Erklärungen. TalkBack kann diese direkt am Hinweis vorlesen. Unter kurzen Listen mit
+Speicherorten oder Lesezeichen steht im neuen Design eine Kurzfassung. Leere Listen behalten ihre Beispiele.
+Warnungen vor Datenverlust und Hinweise zum Datenschutz stehen weiterhin bei der jeweiligen Entscheidung.
+
 ## Titelleisten in beiden Designs
 
 Zurück und das ⋮-Menü haben denselben Abstand zum jeweiligen Rand wie in der Dateiliste.
 Der Toolbar-Stil zentriert die Aktionen im Bereich unter der Statusleiste. Bei beschrifteten
 Auswahlknöpfen zählt die Mitte von Symbol und Wort zusammen. Die Tippfläche bleibt dabei stehen.
-Im PDF-Betrachter haben Dateiname und Seitenangabe je eine Zeile. Ein langer Dateiname wird gekürzt.
-Wenn der Platz für die ausgeschriebene Seitenangabe fehlt, trennt ein Schrägstrich die aktuelle Seite
-von der Gesamtzahl. Bei sehr großen Zahlen kann auch der Pfeil entfallen. Ein Tipp auf die
-Seitenangabe öffnet weiterhin die Seitenauswahl. TalkBack liest die vollständige Angabe vor.
+Im neuen Design teilen sich beschriftete Aktionen eine deckende Fläche. Das Symbol steht neben dem Wort.
+Im PDF-Leser stehen Zurück, Dateiname und Seitenangabe auf einer Linie. Die vier Werkzeuge unten haben
+gleich viel Platz. Ihre Wörter stehen mittig unter den Symbolen auf einer gemeinsamen Grundlinie.
+Im klassischen Design bleibt die Seitenangabe unter dem Namen. Ein Tipp auf die Seitenangabe öffnet
+die Seitenauswahl. TalkBack liest die vollständige Angabe vor.
 
 `ToolbarGeometryTest` prüft die gezeichneten Inhalte, die Tippflächen und die Ränder in beiden
 Designs mit Robolectric. Er gleicht die gemessenen Leisten mit den XML-Layouts ab und prüft, welche
@@ -78,7 +85,7 @@ die vorhandenen Knöpfe, auch wenn sie erst nach einer Änderung aktiv werden.
 | Bildbetrachter unten | Teilen, Löschen | Teilen, Info, Löschen |
 | Bildeditor | Rückgängig, Wiederholen, Als Kopie exportieren, Speichern. Bei 412 dp und auf dem Tablet auch Vergleichen | Rückgängig, Wiederholen, Speichern, Mehr |
 | Bildwerkzeuge | auf dem Handy zwölf Werkzeuge in der verschiebbaren Reihe | ebenso, im geöffneten Werkzeug Abbrechen, Fertig und Mehr |
-| PDF | Dunkelmodus, ab 1.6.0 auch Suche | ebenso |
+| PDF | Suche, Dunkel, Mehr | Seite, Suchen, Dunkel, Mehr |
 | Texteditor bei bearbeitbarer Datei | Speichern | Speichern bei Änderungen |
 | Textsuche und ab 1.6.0 PDF-Suche | voriger Treffer, nächster Treffer, Schließen | ebenso |
 | Musikbibliothek | Suche, auf Albumseiten zusätzlich Alle bearbeiten, bei eigenen Wiedergabelisten Liste löschen | ebenso |

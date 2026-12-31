@@ -129,10 +129,11 @@ fun TextView.keepWordsWhole() {
     }
 }
 
-/** One quiet line in the middle of a page that has little on it: what belongs here, with an example. */
-fun TextView.asPageHint(@StringRes text: Int) {
-    setText(text)
-    TextViewCompat.setTextAppearance(this, R.style.TextAppearance_Ordo_Page_Row)
+/** Keep the example on empty pages and for TalkBack. Below existing entries only a short label is needed. */
+fun TextView.asPageHint(@StringRes full: Int, @StringRes short: Int, empty: Boolean) {
+    setText(if (empty) full else short)
+    contentDescription = if (empty) null else context.getString(full)
+    TextViewCompat.setTextAppearance(this, if (empty) R.style.TextAppearance_Ordo_Page_Row else R.style.TextAppearance_Ordo_Page_Info)
     setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
     gravity = Gravity.CENTER
     maxWidth = context.dpToDimensionPixelSize(377)

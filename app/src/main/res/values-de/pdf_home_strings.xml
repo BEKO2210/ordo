@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="document_offer_icon">%1$s auf den Startbildschirm</string>
+    <string name="launcher_pdf_summary">App-Symbol direkt zu PDFs</string>
+    <string name="pdf_all">Alle PDFs</string>
+    <string name="pdf_continue">Weiterlesen</string>
+    <string name="pdf_pinned">Angeheftet</string>
+    <string name="pdf_recent">Zuletzt</string>
+    <string name="pdf_pin">Anheften</string>
+    <string name="pdf_unpin">Loslösen</string>
+    <string name="pdf_empty">Noch keine PDFs</string>
+    <string name="pdf_no_pins">Halte eine PDF gedrückt, um sie hier anzuheften.</string>
+    <string name="pdf_no_recent">Hier erscheinen deine zuletzt geöffneten PDFs.</string>
+    <string name="pdf_access">Erlaube den Zugriff auf den Speicher, damit Ordo deine PDFs findet.</string>
+    <string name="pdf_search">PDFs nach Namen suchen</string>
+    <string name="pdf_previews">Erste Seite als Vorschau</string>
+    <string name="pdf_remember">Zuletzt geöffnete PDFs merken</string>
+    <string name="pdf_remember_summary">Beim Ausschalten werden der Verlauf und die gemerkten Seiten gelöscht.</string>
+    <string name="document_add_icon">Hinzufügen</string>
+    <string name="pdf_empty_message">Hier findest du die PDFs, die du auf diesem Gerät speicherst.</string>
+    <string name="pdf_pages_badge">%1$d S.</string>
+</resources>

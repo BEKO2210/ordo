@@ -39,14 +39,14 @@
     <string name="ai_filter_name">Nome contém “%s”</string>
     <string name="ai_filter_larger">Maior que %1$d %2$s</string>
     <string name="ai_filter_duplicates">Apenas cópias extras (o original permanece)</string>
-    <string name="ai_large_delete_text">De %1$s, %2$s no total. É muita coisa para excluir, então confirme se era isso mesmo que você queria.</string>
+    <string name="ai_large_delete_text">De %1$s, %2$s no total. Muitos arquivos serão movidos para a lixeira. Confira se selecionou os arquivos certos.</string>
     <string name="ai_kind_audio">Áudio</string>
     <string name="ai_kind_video">Vídeos</string>
     <string name="ai_kind_image">Imagens</string>
     <string name="ai_kind_document">Documentos</string>
     <string name="ai_kind_archive">Compactados</string>
     <string name="ai_kind_other">Outros</string>
-    <string name="ai_ask_source">Qual pasta você quer dizer?</string>
+    <string name="ai_ask_source">A qual pasta você se refere?</string>
     <string name="ai_ask_destination">Para onde os arquivos devem ir?</string>
     <string name="ai_ask_text">Escolha uma pasta ou adicione-a ao seu comando.</string>
     <string name="ai_refused_unsupported_title">O Ordo ainda não consegue fazer isso</string>
@@ -54,7 +54,7 @@
     <string name="ai_refused_delete_title">Melhor confirmar antes</string>
     <string name="ai_refused_delete_text">Quer excluir arquivos? Então diga isso claramente, por ex.: “Delete …”.</string>
     <string name="ai_refused_protected_title">Esta pasta está protegida</string>
-    <string name="ai_refused_protected_text">Pastas do sistema, pastas ocultas e fotos da câmera não são alteradas. Cite a câmera se for o que você quer.</string>
+    <string name="ai_refused_protected_text">Pastas do sistema, pastas ocultas e fotos da câmera não são alteradas. Se quiser incluir essas fotos, mencione a câmera no comando.</string>
     <string name="ai_refused_trash_off_title">A lixeira está desativada</string>
     <string name="ai_refused_trash_off_text">O Ordo só exclui movendo para a lixeira. Ative-a primeiro nas configurações.</string>
     <string name="ai_no_files_title">Nenhum arquivo correspondente</string>
@@ -65,8 +65,8 @@
     <string name="ai_setup_privacy">Funciona totalmente no seu celular. Seus arquivos e comandos nunca saem do dispositivo.</string>
     <string name="ai_check_ram">Memória RAM: %1$s (requer %2$s)</string>
     <string name="ai_check_space">Espaço livre: %1$s (precisa de %2$s)</string>
-    <string name="ai_needs_more_memory">Seu dispositivo tem %1$s de memória RAM, mas isso requer pelo menos %2$s.</string>
-    <string name="ai_needs_instead">Encontrar, organizar e limpar arquivos no Ordo também funciona sem IA.</string>
+    <string name="ai_needs_more_memory">Seu dispositivo tem %1$s de memória RAM, mas a IA precisa de pelo menos %2$s.</string>
+    <string name="ai_needs_instead">Você também pode encontrar, organizar e limpar arquivos no Ordo sem IA.</string>
     <string name="ai_needs_free_memory">No momento, só há %1$s de memória RAM livre, e a IA precisa de cerca de %2$s. Feche outros apps e tente novamente.</string>
     <string name="ai_check_device_ok">Processador de 64 bits</string>
     <string name="ai_check_device_bad">Precisa de um processador de 64 bits</string>
@@ -87,7 +87,7 @@
     <string name="ai_phase_download">Etapa 2 de 3 · Download</string>
     <string name="ai_phase_verify">Etapa 3 de 3 · Verificação de segurança</string>
     <string name="ai_phase_ready">Pronto</string>
-    <string name="ai_download_progress_rate">%1$s de %2$s · %3$s/s · %4$s restantes</string>
+    <string name="ai_download_progress_rate">%1$s de %2$s · %3$s/s · Tempo restante: %4$s</string>
     <string name="ai_download_starting">Conectando…</string>
     <string name="ai_running">O Ordo está executando o plano…</string>
     <string name="ai_ask_which">Várias pastas têm esse nome. Qual delas?</string>
@@ -110,7 +110,7 @@
     <string name="ai_show_largest_first">maiores primeiro</string>
     <string name="ai_show_newest_first">mais recentes primeiro</string>
     <string name="ai_show_text_note">Por enquanto, arquivos PDF e Office são pesquisados apenas pelo nome.</string>
-    <string name="ai_show_capped">Muitos arquivos: o Ordo parou antes e mostra apenas parte dos resultados.</string>
+    <string name="ai_show_capped">Há muitos arquivos. O Ordo interrompeu a busca e mostra apenas parte dos resultados.</string>
     <string name="ai_hint_title">O Ordo ainda não tem como saber isso</string>
     <string name="ai_hint_opened">Não consigo ver quando você abriu um arquivo pela última vez. Posso mostrar arquivos sem alterações há um mês.</string>
     <string name="ai_hint_opened_action">Mostrar arquivos sem alterações</string>
@@ -120,27 +120,27 @@
     <string name="ai_hint_habit">Ainda não aprendo hábitos. Diga como organizar, por exemplo, por tipo ou por mês.</string>
     <string name="ai_hint_dismiss">Toque para escrever um novo comando</string>
     <string name="ai_filter_word">Contém “%s”</string>
-    <string name="ai_filter_today">Alterado hoje</string>
+    <string name="ai_filter_today">Modificados hoje</string>
     <string name="ai_net_ask_title">Pergunta rápida</string>
     <string name="ai_net_ask_refine">Altere seu comando acima e envie novamente.</string>
-    <string name="ai_net_ask_model">Quais arquivos você quer dizer? Informe a pasta ou um período, por exemplo.</string>
-    <string name="ai_net_ask_no_source">Qual pasta devo usar? Informe o nome, por exemplo, “de Download”.</string>
-    <string name="ai_net_ask_no_dest">Para onde os arquivos devem ir? Informe a pasta, por exemplo, “para Documentos”.</string>
-    <string name="ai_net_ask_ambiguous_folder">Várias pastas correspondem: %1$s. Qual delas você quer dizer?</string>
+    <string name="ai_net_ask_model">A quais arquivos você se refere? Informe a pasta ou um período, por exemplo.</string>
+    <string name="ai_net_ask_no_source">Qual pasta devo usar? Informe o nome, por exemplo, “from Download”.</string>
+    <string name="ai_net_ask_no_dest">Para onde os arquivos devem ir? Informe a pasta, por exemplo, “to Documents”.</string>
+    <string name="ai_net_ask_ambiguous_folder">Encontrei várias pastas: %1$s. Qual delas você quer usar?</string>
     <string name="ai_net_ask_unknown_folder">Não encontro uma pasta chamada “%1$s”. Qual é o nome exato?</string>
-    <string name="ai_net_ask_uncovered">O que você quer dizer com “%1$s”? Se estiver no nome do arquivo, diga “com %1$s no nome”.</string>
+    <string name="ai_net_ask_uncovered">O que você quer dizer com “%1$s”? Se estiver no nome do arquivo, diga “with %1$s in the name”.</string>
     <string name="ai_net_ask_no_reading">Não encontro nenhum arquivo para “%1$s”. Está no nome do arquivo? Caso contrário, informe a pasta ou um período.</string>
     <string name="ai_net_ask_without">Continuar sem %1$s</string>
     <string name="ai_net_left_out">Deixei %1$s de fora. Confira os arquivos.</string>
     <string name="ai_net_ask_exception">Alguns arquivos devem permanecer como estão? Só entendo isso com “except”, por exemplo: “Delete all PDFs in Download except Invoice”.</string>
-    <string name="ai_net_ask_vague_time">O que “%1$s” significa para você? Seja mais específico, por exemplo: “há mais de um ano”.</string>
-    <string name="ai_net_ask_vague_size">Qual tamanho você considera “%1$s”? Por exemplo: “maior que 100 MB”.</string>
+    <string name="ai_net_ask_vague_time">O que “%1$s” significa para você? Seja mais específico, por exemplo: “older than a year”.</string>
+    <string name="ai_net_ask_vague_size">Qual tamanho você considera “%1$s”? Por exemplo: “larger than 100 MB”.</string>
     <string name="ai_net_refuse_memory">Não me lembro de comandos ou pesquisas anteriores. Diga exatamente quais arquivos você quer.</string>
     <string name="ai_net_refuse_archive">Ainda não consigo compactar nem descompactar arquivos.</string>
     <string name="ai_net_refuse_convert">Não consigo converter nem mesclar arquivos.</string>
     <string name="ai_net_refuse_rename">Ainda não consigo renomear por comando. Toque e segure o arquivo e escolha “Renomear”.</string>
     <string name="ai_net_refuse_share">Não consigo compartilhar nem enviar por comando. Toque e segure o arquivo e escolha “Compartilhar”.</string>
-    <string name="ai_net_refuse_open">Não consigo abrir, reproduzir nem imprimir por comando. Posso mostrar o arquivo para você tocar nele.</string>
+    <string name="ai_net_refuse_open">Não consigo abrir, reproduzir nem imprimir por comando. Posso mostrar o arquivo, e é só tocar nele.</string>
     <string name="ai_net_refuse_restore">Não consigo restaurar arquivos por comando. Tudo o que você excluiu está na lixeira e pode ser restaurado por lá.</string>
     <string name="ai_net_refuse_edit">Não consigo editar arquivos.</string>
     <string name="ai_show_between">%1$s a %2$s</string>
@@ -155,14 +155,14 @@
     <string name="ai_download_not_published">O complemento para comandos de IA ainda não está disponível. Ele chegará em uma atualização futura.</string>
     <string name="ai_net_none">O Ordo pode encontrar e mostrar arquivos, movê-los, copiá-los, organizá-los e colocá-los na lixeira.</string>
     <string name="ai_net_quoted">“%1$s”</string>
-    <string name="ai_net_dropped">Não encontrei nada junto com %1$s, então pesquisei apenas por %2$s.</string>
-    <string name="ai_net_dropped_all">Não encontrei nada para %1$s, então estou mostrando todo o restante que corresponde.</string>
+    <string name="ai_net_dropped">Não encontrei resultados que combinassem %1$s, então pesquisei apenas por %2$s.</string>
+    <string name="ai_net_dropped_all">Não encontrei resultados para %1$s, então estou mostrando todos os outros arquivos encontrados.</string>
     <string name="ai_net_count_warning">Você informou %1$d, mas encontrei %2$d. Confira a lista com atenção.</string>
     <string-array name="ai_examples_preview">
         <item>Show me last week’s PDFs</item>
         <item>Where is my phone bill?</item>
     </string-array>
-    <string name="ai_net_and">\" e \"</string>
+    <string name="ai_net_and">" e "</string>
     <string name="analysis_usage_title">Armazenamento</string>
     <string name="analysis_usage_subtitle">%1$s de %2$s</string>
     <string name="analysis_usage_center_label">usado</string>
@@ -174,7 +174,7 @@
     <string name="analysis_kind_other">Outros arquivos</string>
     <string name="analysis_kind_system">Dados do sistema e dos apps</string>
     <string name="analysis_kind_free">Livre</string>
-    <string name="analysis_cleanup_title">Potencial de limpeza</string>
+    <string name="analysis_cleanup_title">Espaço a liberar</string>
     <string name="analysis_cleanup_headline">%s que você pode liberar com segurança</string>
     <string name="analysis_cleanup_none">Nada para limpar – está tudo organizado.</string>
     <string name="analysis_cleanup_duplicates">Duplicados</string>
@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">Abrir na lista de arquivos</string>
     <string name="analysis_share_of_files">%s dos seus arquivos</string>
     <string name="analysis_share_of_folder">%1$s de %2$s</string>
-    <string name="analysis_files_subtitle">Toque no anel para ver detalhes e em uma linha para ver os arquivos</string>
+    <string name="analysis_files_subtitle">Anel para detalhes, linha para arquivos</string>
     <string name="analysis_scan_walking">Lendo seu armazenamento</string>
     <string name="analysis_scan_comparing">Procurando duplicados</string>
     <string name="analysis_chart_show_each">Mostrar separadamente</string>
@@ -228,7 +228,7 @@
     <string name="cast_chip">Reproduzindo em %1$s</string>
     <string name="cast_chip_connecting">Conectando a %1$s…</string>
     <string name="cast_privacy">O Ordo envia para esta TV a música em reprodução, a capa, quando disponível, e o título (ou o nome do arquivo, se não houver título), além do artista, álbum e número da faixa, quando o arquivo tiver essas informações. Somente para esta TV e apenas durante a reprodução.</string>
-    <string name="cast_effects_note">Os efeitos sonoros só funcionam neste celular.</string>
+    <string name="cast_effects_note">Efeitos só neste celular</string>
     <string name="cast_error_connect">Não foi possível acessar %1$s.</string>
     <string name="cast_error_identity">%1$s não conseguiu provar que é um dispositivo Cast autêntico, então o Ordo não se conectou.</string>
     <string name="cast_changed_title">É mesmo %1$s?</string>
@@ -237,25 +237,25 @@
     <string name="cast_unfamiliar">Dispositivo diferente do anterior</string>
     <string name="cast_error_lost">A conexão com %1$s foi perdida. Sua música está pausada aqui.</string>
     <string name="headphones_title">Fones de ouvido</string>
-    <string name="headphones_entry_summary">Desativado · oferece surround virtual, som encorpado em volume baixo e correção para fones de ouvido</string>
+    <string name="headphones_entry_summary">Off · Surround, volume baixo e correção</string>
     <string name="headphones_open">Abrir configurações dos fones de ouvido</string>
     <string name="headphones_virtual_surround">Surround virtual</string>
-    <string name="headphones_virtual_surround_summary">O áudio 5.1 e 7.1 soa como alto-falantes ao seu redor, em vez de dentro da sua cabeça. Somente com fones de ouvido e quando o Android ainda não estiver usando áudio espacial. Música: a partir da próxima faixa.</string>
-    <string name="headphones_virtual_surround_format">Surround virtual: o som %1$s toca como alto-falantes ao seu redor</string>
+    <string name="headphones_virtual_surround_summary">Ouça som 5.1 e 7.1 ao seu redor com fones de ouvido</string>
+    <string name="headphones_virtual_surround_format">Surround virtual: o som %1$s parece vir de alto-falantes ao seu redor</string>
     <string name="headphones_calibration_title">Como é o volume dos seus fones de ouvido?</string>
-    <string name="headphones_calibration_summary">Ajusta “Som encorpado em volume baixo” aos seus fones de ouvido. Escolha “Mais alto” se eles já ficarem altos em volume baixo.</string>
+    <string name="headphones_calibration_summary">Escolha “Mais alto” se o som já for alto com o volume baixo</string>
     <string name="headphones_calibration_quieter">Mais baixo</string>
     <string name="headphones_calibration_normal">Normal</string>
     <string name="headphones_calibration_louder">Mais alto</string>
     <string name="headphones_correction_title">Correção de fones de ouvido</string>
-    <string name="headphones_correction_summary">Equilibra o som do seu modelo com base nas medições do AutoEq. Funciona apenas com fones de ouvido conectados.</string>
+    <string name="headphones_correction_summary">Ajusta os fones conectados com medições do AutoEq</string>
     <string name="headphones_correction_search">Pesquisar modelo, ex.: HD 650</string>
     <string name="headphones_correction_off">Desativar correção</string>
     <string name="headphones_correction_state">Correção: %1$s</string>
     <string name="headphones_correction_source">Medido por %1$s</string>
     <string name="headphones_correction_selected">%1$s, selecionado</string>
     <string name="headphones_correction_none">Nenhum modelo encontrado</string>
-    <string name="headphones_correction_more">Mostrando %1$d de %2$d. Digite mais para refinar.</string>
+    <string name="headphones_correction_more">%1$d de %2$d · Digite para filtrar</string>
     <string name="headphones_correction_count">%1$d modelos</string>
     <string name="home_storage_open">Abrir</string>
     <string name="home_storage_analyze">Analisar</string>
@@ -314,7 +314,7 @@
     <string name="image_editor_open">Abrir</string>
     <string name="image_editor_exporting">Exportando imagem</string>
     <string name="image_export_format">Formato</string>
-    <string name="image_export_auto">Automático (PNG para imagens PNG e transparentes; caso contrário, JPEG)</string>
+    <string name="image_export_auto">Automático (PNG para imagens em PNG ou com transparência, JPEG nos demais casos)</string>
     <string name="image_export_jpeg">JPEG</string>
     <string name="image_export_png">PNG</string>
     <string name="image_export_webp">WebP</string>
@@ -326,7 +326,7 @@
     <string name="image_export_strip_metadata">Remover localização e dados da câmera</string>
     <string name="image_editor_exported">Cópia exportada</string>
     <string name="image_editor_error">Não foi possível editar a imagem.</string>
-    <string name="image_editor_source_missing">A imagem não existe mais. Suas alterações continuam abertas, mas não podem ser salvas.</string>
+    <string name="image_editor_source_missing">A imagem não existe mais. Suas alterações continuam no editor, mas não podem ser salvas.</string>
     <string name="image_editor_decrease">Diminuir %1$s</string>
     <string name="image_editor_increase">Aumentar %1$s</string>
     <string name="image_editor_hsl_range">Faixa de matiz em %1$d°</string>
@@ -392,7 +392,7 @@
     <string name="image_editor_ai_upscale">Ampliar ×4</string>
     <string name="image_editor_ai_tap_hint">Toque no que você quer manter. Cada toque aumenta a seleção.</string>
     <string name="image_editor_ai_subject_hint">Encontra o objeto principal da imagem.</string>
-    <string name="image_editor_ai_quick_instead">Aqui, a versão rápida é usada no lugar.</string>
+    <string name="image_editor_ai_quick_instead">Aqui, o app usa a versão rápida.</string>
     <string name="image_editor_ai_erase_hint">Pinte sobre o que deve desaparecer.</string>
     <string name="image_editor_ai_quality">Melhor qualidade</string>
     <string name="image_editor_ai_upscale_hint">Amplia a imagem 4 vezes, até 32 megapixels.</string>
@@ -456,19 +456,19 @@
         <item>Última atualização</item>
     </string-array>
     <string-array name="legal_privacy_texts">
-        <item>O Ordo não tem anúncios, rastreamento nem análise de dados, e não envia seus arquivos para mim. Seus arquivos permanecem no seu dispositivo, a menos que você reproduza um na TV, envie-o para um servidor configurado por você ou deixe o servidor FTP integrado ativado. O Ordo não abre nenhuma conexão de rede por conta própria. Ele só se conecta quando você solicita: a um servidor configurado por você; pelo servidor FTP integrado enquanto você o mantiver ligado, para que outro dispositivo na sua rede possa buscar arquivos; ao procurar computadores no seu Wi-Fi, consultando cada endereço da sua rede doméstica para verificar se há uma pasta compartilhada; ao abrir Reproduzir na TV, procurando uma TV no seu Wi-Fi e, somente depois que você escolher uma, enviando a essa TV a música ou o vídeo, sua capa ou legendas e o título (para uma música, também o artista, o álbum e o número da faixa, quando o arquivo tiver essas informações; se o arquivo não tiver título, usa-se o nome do arquivo; nenhum outro arquivo é enviado). A transferência do arquivo não é criptografada e permanece na sua rede doméstica. Uma única vez, caso você configure os comandos de IA, ele baixa o modelo de linguagem, e uma única vez, caso você toque em Carregar em Isolamento de diálogo plus no reprodutor de vídeo, um pequeno modelo de voz. Esse download do modelo de voz também envia os detalhes de conexão adicionados pelo Android, incluindo a versão do Android e o modelo do celular, e o servidor vê seu endereço IP. Se você tocar para avaliar o app, compartilhá-lo ou enviar feedback, o Ordo abre a loja, a folha de compartilhamento ou uma página do GitHub. O feedback já inclui a versão do app, o fabricante e o modelo do celular e a versão do Android, sem nomes de arquivos. Se você tocar em “Mostrar endereço” em uma foto ou vídeo que contenha localização, o Ordo consulta o serviço de endereços do seu dispositivo.</item>
+        <item>O Ordo não tem anúncios, rastreamento nem análise de dados, e não envia seus arquivos para mim. Seus arquivos permanecem no seu dispositivo, a menos que você reproduza um na TV, envie-o para um servidor configurado por você ou deixe o servidor FTP integrado ativado. O Ordo não abre nenhuma conexão de rede por conta própria. Ele só se conecta quando você solicita: a um servidor configurado por você; pelo servidor FTP integrado enquanto você o mantiver ligado, para que outro dispositivo na sua rede possa buscar arquivos; ao procurar computadores no seu Wi-Fi, consultando cada endereço da sua rede doméstica para verificar se há uma pasta compartilhada; ao abrir Reproduzir na TV, procurando uma TV no seu Wi-Fi e, somente depois que você escolher uma, enviando a essa TV a música ou o vídeo, sua capa ou legendas e o título (para uma música, também o artista, o álbum e o número da faixa, quando o arquivo tiver essas informações; se o arquivo não tiver título, usa-se o nome do arquivo; nenhum outro arquivo é enviado). A transferência do arquivo não é criptografada e permanece na sua rede doméstica. Uma única vez, caso você configure os comandos de IA, ele baixa o modelo de linguagem, e uma única vez, caso você toque em Carregar em Isolamento de diálogo plus no reprodutor de vídeo, um pequeno modelo de voz. Esse download do modelo de voz também envia os detalhes de conexão adicionados pelo Android, incluindo a versão do Android e o modelo do celular, e o servidor vê seu endereço IP. Se você tocar para avaliar o app, compartilhá-lo ou enviar feedback, o Ordo abre a loja, o menu de compartilhamento ou uma página do GitHub. O feedback já inclui a versão do app, o fabricante e o modelo do celular e a versão do Android, sem nomes de arquivos. Se você tocar em “Mostrar endereço” em uma foto ou vídeo que contenha localização, o Ordo consulta o serviço de endereços do seu dispositivo.</item>
         <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAlemanha\nE-mail: belkis.aslani@gmail.com</item>
         <item>O Ordo só solicita o que um gerenciador de arquivos precisa:\n\n• Acesso a todos os arquivos: mostrar, copiar, mover, renomear e excluir arquivos.\n• Ver apps instalados: mostrar a visão geral de apps e abrir arquivos com o app adequado.\n• Instalar e remover apps: somente quando você iniciar isso no Ordo.\n• Internet e estado do Wi-Fi: para servidores configurados por você, para o servidor FTP integrado, para buscar computadores no seu Wi-Fi, para Reproduzir na TV, para o download único do modelo de IA e para o modelo de voz opcional no reprodutor de vídeo.\n• Notificações e serviço em segundo plano: tarefas longas continuam em execução e mostram seu progresso. O mesmo tipo de serviço mantém a música tocando, mantém o áudio de um vídeo quando você sai dele e mantém o servidor FTP em execução.\n• Configurações de áudio: para que a música seja enviada sem alterações a um dispositivo de som USB.\n• Impressão digital ou bloqueio de tela: o Android faz a verificação. O Ordo só fica sabendo se ela foi bem-sucedida.\n• Atalhos: somente quando você adiciona um à sua tela inicial.</item>
         <item>O Ordo armazena dados apenas no seu dispositivo: suas configurações, favoritos e os dados de acesso dos servidores que você configurar. Arquivos excluídos ficam na pasta “.OrdoTrash” no mesmo armazenamento, geralmente por 30 dias.\n\nO Ordo não envia nada disso para mim nem para terceiros. O Ordo é excluído do backup do Android: configurações, dados de acesso e o cofre nunca vão para sua conta Google nem para um celular novo durante uma transferência.\n\nQuando você desinstala o Ordo, o Android apaga os dados do app no dispositivo.\n\nNas propriedades de uma foto ou vídeo que contenha localização, o Ordo mostra primeiro apenas as coordenadas. Ele só busca um endereço quando você toca em “Mostrar endereço”. Nesse caso, o Ordo consulta o serviço de endereços do seu dispositivo, que geralmente envia as coordenadas ao Google. O Ordo em si não as armazena nem as envia.</item>
-        <item>O Ordo criptografa os arquivos no cofre com AES-256 e os mantém no armazenamento protegido do app. A chave fica no armazenamento de chaves (keystore) do seu dispositivo e nunca sai dele.\n\nImportante: se você desinstalar o Ordo ou limpar os dados do app, os arquivos no cofre serão perdidos. Retire-os ou faça backup antes.</item>
-        <item>Um backup é um arquivo ZIP no local que você escolher, por exemplo, em um pen drive USB. Se quiser, o Ordo o criptografa com sua senha (AES-256). O Ordo não armazena a senha.\n\nSe você escolher um armazenamento em nuvem como o Google Drive, o app desse provedor transfere o arquivo. Aplica-se a política de privacidade do provedor.</item>
-        <item>Quando você configura um servidor (FTP, SFTP, SMB ou WebDAV), o Ordo se conecta diretamente a ele. O operador do servidor vê seu endereço IP e os arquivos que você transfere. FTP, um servidor WebDAV inserido como endereço web comum e SMB podem funcionar sem criptografia. Nenhuma outra parte está envolvida.\n\nO servidor FTP integrado só funciona enquanto você o mantiver ativado. Enquanto estiver ligado, outro dispositivo na sua rede pode buscar arquivos, e essa transferência não é criptografada.\n\nSe você procurar computadores no seu Wi-Fi, o Ordo consulta cada endereço da sua rede doméstica para verificar se há uma pasta compartilhada. Essa busca não envia arquivos. Nada dela é enviado para mim.\n\nQuando você abre Reproduzir na TV, o Ordo procura uma TV no seu Wi-Fi e ainda não se conecta a nenhuma. Depois que você escolher uma, essa TV recebe a música ou o vídeo em reprodução, sua capa ou legendas e o título. Para uma música, também recebe o artista, o álbum e o número da faixa, quando o arquivo tiver essas informações. Se o arquivo não tiver título, o título será o nome do arquivo. Nenhum outro arquivo, apenas para essa TV e apenas durante a reprodução. Quando você altera o volume, a TV também recebe essa alteração. A transferência do arquivo permanece na sua rede doméstica e não é criptografada. Nada disso é enviado para mim.</item>
-        <item>Os comandos de IA ficam desativados até você configurá-los. O Ordo então solicita uma única vez ao serviço de downloads do Android o modelo de linguagem Qwen3.5-4B (cerca de 2,6 GB) ou, em celulares com menos memória, o menor Qwen3.5-2B com treinamento próprio do Ordo (cerca de 1,2 GB), do Hugging Face (Hugging Face, Inc., EUA). O Hugging Face vê seu endereço IP para entregar o arquivo (Art. 6(1)(f) do GDPR): https://huggingface.co/privacy\n\nO próprio Ordo informa apenas esse arquivo fixo, o título do download “Ordo KI”, se dados móveis são permitidos e a pasta no seu dispositivo. Ele não inclui nomes dos seus arquivos, seus comandos nem uma conta. O serviço de downloads do Android adiciona seus próprios detalhes de conexão; o Ordo não os define. Depois disso, a IA roda apenas no seu dispositivo. Seus comandos e nomes de arquivos nunca saem dele. Você pode remover o modelo no painel de IA a qualquer momento.\n\nA ferramenta de IA no editor de imagens funciona da mesma maneira e também fica desativada até você usá-la: cada um dos seus modelos é baixado uma única vez, do repositório de modelos do próprio Ordo no Hugging Face, na primeira vez em que você usa essa parte da ferramenta e confirma. Suas imagens nunca são enviadas; os modelos rodam apenas no seu dispositivo. Você pode removê-los na ferramenta de IA a qualquer momento.\n\nO Isolamento de diálogo plus no reprodutor de vídeo fica desativado até você tocar em Carregar e confirmar. O Ordo então baixa uma única vez um pequeno modelo de voz (cerca de 8 MB) do GitHub (GitHub, Inc., EUA). O GitHub vê seu endereço IP para entregar o arquivo (Art. 6(1)(f) do GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nO Ordo solicita esse arquivo fixo. Ele não inclui nomes dos seus arquivos, seus comandos nem uma conta. O Android adiciona seus detalhes usuais de conexão, incluindo a versão do Android e o modelo do celular. O GitHub pode redirecionar a solicitação, e o Ordo segue esse redirecionamento. Qual servidor responde nesse caso não foi medido. Depois disso, o modelo roda apenas no seu dispositivo.</item>
-        <item>Quando você baixa o Ordo pelo Google Play, o Google processa dados segundo suas próprias regras: https://policies.google.com/privacy\n\nO Google me fornece apenas números resumidos, como instalações e relatórios de falhas, caso você tenha permitido isso no Android. Não é possível identificar ninguém por meio deles.</item>
+        <item>O Ordo criptografa os arquivos no cofre com AES-256 e os mantém no armazenamento protegido do app. A chave fica no armazenamento de chaves (keystore) do seu dispositivo e nunca sai dele.\n\nQuando você move um arquivo para o cofre, o Ordo guarda o local original de forma criptografada até remover os vestígios do arquivo fora do cofre: histórico de reprodução, entradas em playlists e prévias armazenadas em cache. Se o app for fechado durante esse processo, ele retoma a tarefa na próxima inicialização.\n\nImportante: se você desinstalar o Ordo ou limpar os dados do app, os arquivos no cofre serão perdidos. Retire-os ou faça backup antes.</item>
+        <item>Um backup é um arquivo ZIP no local que você escolher, por exemplo, em uma unidade USB. Se quiser, o Ordo o criptografa com sua senha (AES-256). O Ordo não armazena a senha.\n\nSe você escolher um armazenamento em nuvem como o Google Drive, o app desse provedor transfere o arquivo. Aplica-se a política de privacidade do provedor.</item>
+        <item>Quando você configura um servidor (FTP, SFTP, SMB ou WebDAV), o Ordo se conecta diretamente a ele. O operador do servidor vê seu endereço IP e os arquivos que você transfere. FTP, um servidor WebDAV inserido como endereço web comum e SMB podem funcionar sem criptografia. Nenhuma outra parte está envolvida.\n\nO servidor FTP integrado só funciona enquanto você o mantiver ativado. Enquanto estiver ligado, outro dispositivo na sua rede pode buscar arquivos, e essa transferência não é criptografada.\n\nSe você procurar computadores no seu Wi-Fi, o Ordo consulta cada endereço da sua rede doméstica para verificar se há uma pasta compartilhada. Essa busca não envia arquivos. Nenhuma informação dessa busca é enviada para mim.\n\nQuando você abre Reproduzir na TV, o Ordo procura uma TV no seu Wi-Fi e ainda não se conecta a nenhuma. Depois que você escolher uma, essa TV recebe a música ou o vídeo em reprodução, sua capa ou legendas e o título. Para uma música, também recebe o artista, o álbum e o número da faixa, quando o arquivo tiver essas informações. Se o arquivo não tiver título, o título será o nome do arquivo. Nenhum outro arquivo é enviado, e a transmissão ocorre apenas para essa TV e durante a reprodução. Quando você altera o volume, a TV também recebe essa alteração. A transferência do arquivo permanece na sua rede doméstica e não é criptografada. Nada disso é enviado para mim.</item>
+        <item>Os comandos de IA ficam desativados até você configurá-los. O Ordo então solicita uma única vez ao serviço de downloads do Android o modelo de linguagem Qwen3.5-4B (cerca de 2,6 GB) ou, em celulares com menos memória, o menor Qwen3.5-2B com treinamento próprio do Ordo (cerca de 1,2 GB), do Hugging Face (Hugging Face, Inc., EUA). O Hugging Face vê seu endereço IP para entregar o arquivo (Art. 6(1)(f) do GDPR): https://huggingface.co/privacy\n\nO próprio Ordo especifica apenas o arquivo a ser baixado, o título do download “Ordo KI”, se o uso de dados móveis é permitido e a pasta no seu dispositivo. Ele não inclui nomes dos seus arquivos, seus comandos nem uma conta. O serviço de downloads do Android adiciona seus próprios detalhes de conexão; o Ordo não os define. Depois disso, a IA roda apenas no seu dispositivo. Seus comandos e nomes de arquivos nunca saem dele. Você pode remover o modelo no painel de IA a qualquer momento.\n\nA ferramenta de IA no editor de imagens funciona da mesma maneira e também fica desativada até você usá-la: cada um dos seus modelos é baixado uma única vez, do repositório de modelos do próprio Ordo no Hugging Face, na primeira vez em que você usa essa parte da ferramenta e confirma. Suas imagens nunca são enviadas; os modelos rodam apenas no seu dispositivo. Você pode removê-los na ferramenta de IA a qualquer momento.\n\nO Isolamento de diálogo plus no reprodutor de vídeo fica desativado até você tocar em Carregar e confirmar. O Ordo então baixa uma única vez um pequeno modelo de voz (cerca de 8 MB) do GitHub (GitHub, Inc., EUA). O GitHub vê seu endereço IP para entregar o arquivo (Art. 6(1)(f) do GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nO Ordo solicita esse arquivo específico. Ele não inclui nomes dos seus arquivos, seus comandos nem uma conta. O Android adiciona seus detalhes usuais de conexão, incluindo a versão do Android e o modelo do celular. O GitHub pode redirecionar a solicitação, e o Ordo segue esse redirecionamento. Não foi verificado qual servidor responde nesse caso. Depois disso, o modelo roda apenas no seu dispositivo.</item>
+        <item>Quando você baixa o Ordo pelo Google Play, o Google processa dados segundo suas próprias regras: https://policies.google.com/privacy\n\nO Google me fornece apenas dados agregados, como instalações e relatórios de falhas, caso você tenha permitido isso no Android. Não é possível identificar ninguém por meio deles.</item>
         <item>O site do Ordo é hospedado no GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, EUA). Quando você o acessa, o GitHub processa dados técnicos, como seu endereço IP, para entregar e proteger o site. A base legal é o Art. 6(1)(f) do GDPR. O GitHub também processa dados nos EUA e se baseia no EU-US Data Privacy Framework e em cláusulas contratuais padrão.\n\nO site não define cookies e não carrega nada de outros provedores.\n\nMais informações: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>Quando você me envia um e-mail, processo seu endereço e sua mensagem para responder (Art. 6(1)(f) do GDPR). Eu os excluo assim que sua solicitação for resolvida. Meu provedor de e-mail é a Proton AG, na Suíça.\n\nSe o Ordo for fechado inesperadamente, ele pergunta uma vez na próxima inicialização se deve enviar um relatório de falha. Somente se você tocar em Enviar o seu app de e-mail será aberto com o relatório: a versão do app, o modelo do celular, a versão do Android, o horário e os detalhes técnicos do erro, sem nenhum arquivo. Você pode ler o relatório antes e desativar essa pergunta nas configurações.</item>
+        <item>Quando você me envia um e-mail, processo seu endereço e sua mensagem para responder (Art. 6(1)(f) do GDPR). Eu os excluo assim que sua solicitação for resolvida. Meu provedor de e-mail é a Proton AG, na Suíça.\n\nSe o Ordo for fechado inesperadamente, ele pergunta uma vez na próxima inicialização se deve enviar um relatório de falha. Somente se você tocar em Enviar o seu app de e-mail será aberto com o relatório: a versão do app, o modelo do celular, a versão do Android, o horário e os detalhes técnicos do erro, sem nenhum arquivo. Você pode ler o relatório antes. As mensagens de erro, que podem conter nomes de arquivos, são omitidas, e o Ordo exclui o relatório assim que você toma sua decisão. Se você desativar essa pergunta nas configurações, o Ordo descarta os relatórios pendentes e não salva novos relatórios.</item>
         <item>Você tem direito de acesso (Art. 15 do GDPR), retificação (Art. 16), exclusão (Art. 17), restrição de tratamento (Art. 18), portabilidade de dados (Art. 20) e oposição (Art. 21). Envie-me um e-mail para exercê-los.\n\nVocê também pode apresentar uma reclamação a uma autoridade supervisora (Art. 77 do GDPR). A autoridade responsável no meu caso é o Comissário Estadual de Proteção de Dados e Liberdade de Informação de Baden-Württemberg: https://www.baden-wuerttemberg.datenschutz.de\n\nComo o Ordo não me envia nenhum dado, não possuo dados sobre você provenientes do app.</item>
-        <item>6 de dezembro de 2026. Atualizo este texto quando o app muda. A versão em alemão é a juridicamente vinculante.</item>
+        <item>6 de dezembro de 2026. Atualizo este texto quando o app muda. A versão em alemão é a que tem validade jurídica.</item>
     </string-array>
     <string name="onboarding_skip">Pular</string>
     <string name="onboarding_next">Próxima</string>
@@ -476,7 +476,7 @@
     <string name="onboarding_allow">Permitir acesso</string>
     <string name="onboarding_page">Página %1$d de %2$d</string>
     <string name="onboarding_welcome_title">Boas-vindas ao Ordo</string>
-    <string name="onboarding_ai_example">Mova todos os MP3s de Download para Música</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
     <string name="onboarding_access_title">Acesso aos seus arquivos</string>
     <string name="onboarding_access_done">Acesso concedido. Tudo pronto.</string>
     <string name="tour_welcome_text">Seus arquivos, bem organizados.</string>
@@ -490,14 +490,14 @@
     <string name="tour_music_text">Ouça suas músicas com equalizador e letras.</string>
     <string name="tour_command_title">É só dizer o que você quer</string>
     <string name="tour_command_text">O Ordo mostra primeiro o plano e começa quando você concorda.</string>
-    <string name="tour_command_plan">Download → Música</string>
+    <string name="tour_command_plan">Download → Music</string>
     <string name="tour_command_note">Precisa de um celular com 12 GB de memória e um único download de 2,6 GB.</string>
     <string name="tour_vault_title">O que é privado continua privado</string>
     <string name="tour_vault_text">O cofre criptografa seus arquivos e só abre com o bloqueio de tela.</string>
     <string name="tour_access_why">O Ordo precisa de acesso para mostrar, organizar e proteger seus arquivos.</string>
     <string name="tour_access_private">Tudo fica no seu celular: sem conta, sem anúncios, sem rastreamento.</string>
     <string name="tour_access_row">Permitir acesso para gerenciar todos os arquivos</string>
-    <string name="tour_access_switch">O Android abre uma página: ative o botão e volte.</string>
+    <string name="tour_access_switch">O Android abre uma página: ative a opção e volte.</string>
     <string name="tour_access_dialog">O Android pergunta uma vez.</string>
     <string name="tour_access_denied">Sem acesso, o Ordo não consegue mostrar arquivos. Você pode permitir quando quiser.</string>
     <string name="tour_ready_title">Tudo pronto</string>
@@ -508,7 +508,7 @@
     <string name="settings_group_files">Arquivos</string>
     <string name="settings_group_more">Mais</string>
     <string name="settings_section_appearance">Aparência</string>
-    <string name="settings_section_appearance_summary">Cor de destaque, modo escuro, barra de pesquisa, movimento, idioma</string>
+    <string name="settings_section_appearance_summary">Cor de destaque, modo escuro, pesquisa, animações e idioma</string>
     <string name="settings_section_ai">Assistente de IA</string>
     <string name="settings_section_ai_summary">Velocidade e modelo de linguagem no dispositivo</string>
     <string name="settings_section_files">Arquivos e visualização</string>
@@ -520,7 +520,7 @@
     <string name="settings_link_legal_summary">Política de privacidade e licenças</string>
     <string name="settings_about_summary">Versão %1$s</string>
     <string name="settings_wallpaper_colors_title">Cores do papel de parede</string>
-    <string name="settings_wallpaper_colors_summary">Usar as cores do seu papel de parede em vez das cores do Ordo</string>
+    <string name="settings_wallpaper_colors_summary">Usar as cores do papel de parede</string>
     <string name="settings_accent_title">Cor de destaque</string>
     <string-array name="settings_accent_entries">
         <item>Aurora</item>
@@ -532,13 +532,13 @@
         <item>Vermelho rubi</item>
         <item>Laranja</item>
         <item>Âmbar</item>
-        <item>Lima</item>
+        <item>Verde-limão</item>
         <item>Menta</item>
         <item>Turquesa</item>
     </string-array>
     <string name="settings_accent_custom_title">Cor personalizada</string>
     <string name="settings_accent_custom_summary">Escolha qualquer cor como destaque</string>
-    <string name="settings_accent_custom_note">O Ordo ajusta o brilho para que o texto continue legível.</string>
+    <string name="settings_accent_custom_note">Brilho ajustado para facilitar a leitura</string>
     <string name="settings_accent_custom_hex">Código hexadecimal</string>
     <string name="settings_accent_custom_hex_helper">Seis caracteres, por exemplo #1D4ED8</string>
     <string name="settings_accent_custom_hex_error">Digite seis caracteres (0–9,\u00A0A–F)</string>
@@ -549,7 +549,7 @@
         <item>Vermelho</item>
         <item>Laranja</item>
         <item>Amarelo</item>
-        <item>Lima</item>
+        <item>Verde-limão</item>
         <item>Verde</item>
         <item>Turquesa</item>
         <item>Ciano</item>
@@ -575,9 +575,9 @@
     </string-array>
     <string name="settings_motion_title">Animações</string>
     <string-array name="settings_motion_entries">
-        <item>Completo – todos os efeitos</item>
-        <item>Sutil – apenas transições</item>
-        <item>Desativado</item>
+        <item>Completas – todos os efeitos</item>
+        <item>Sutis – apenas transições</item>
+        <item>Desativadas</item>
     </string-array>
     <string name="settings_ai_speed_title">Velocidade</string>
     <string-array name="settings_ai_speed_entries">
@@ -595,14 +595,21 @@
     <string name="settings_section_launcher_icons">Apps integrados</string>
     <string name="settings_section_launcher_icons_summary">Ícones próprios para apps integrados e cores dos ícones</string>
     <string name="launcher_icons_info">O Ordo nunca ativa um ícone sozinho.</string>
+    <string name="launcher_icon_style_title">Estilo dos ícones</string>
+    <string name="launcher_icon_style_summary">Pulso usa a cor escolhida para cada app. Intársia e Dobra são azuis.</string>
+    <string name="launcher_color_style_summary">As cores aplicam-se ao Pulso; Intársia e Dobra permanecem azuis.</string>
+    <string name="launcher_icon_style_pulse">Pulso</string>
+    <string name="launcher_icon_style_inlay">Intársia</string>
+    <string name="launcher_icon_style_fold">Dobra</string>
+    <string name="launcher_icon_style_changed_message">Os ícones dos apps agora usam %1$s. O ícone principal do Ordo não muda.</string>
     <string name="launcher_music_label">Ordo Música</string>
     <string name="launcher_video_label">Ordo Vídeo</string>
     <string name="navigation_app_subtitle">Reprodutor e biblioteca</string>
     <string name="launcher_images_label">Ordo Imagens</string>
-    <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_music_summary">Ícone próprio na sua lista de apps, direto para sua biblioteca de músicas</string>
-    <string name="launcher_video_summary">Ícone próprio na sua lista de apps, direto para todos os seus vídeos</string>
-    <string name="launcher_images_summary">Ícone próprio na sua lista de apps, direto para suas imagens e o editor</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
+    <string name="launcher_music_summary">Ícone para abrir música</string>
+    <string name="launcher_video_summary">Ícone para abrir vídeos</string>
+    <string name="launcher_images_summary">Ícone para abrir fotos e editor</string>
     <string name="launcher_coming_soon">Disponível assim que o app ficar pronto</string>
     <string name="launcher_soon_title">Em breve</string>
     <string name="launcher_icon_enabled_message">“%1$s” está ativado. A tela inicial pode levar um instante para exibir o ícone.</string>
@@ -613,7 +620,7 @@
     <string name="launcher_color_off_summary">Aplicada assim que você ativar o ícone</string>
     <string name="launcher_color_pending_summary">Muda assim que você sair do Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” agora está com o ícone na cor %2$s. A tela inicial pode levar um instante e, em alguns casos, você precisa adicionar o ícone novamente.</string>
-    <string name="launcher_color_saved_message">Salvo. “%1$s” ficará com o ícone na cor %2$s quando você ativá-lo.</string>
+    <string name="launcher_color_saved_message">Salvo. “%1$s” usa a cor %2$s no estilo Pulso.</string>
     <string name="launcher_color_blue">Azul</string>
     <string name="launcher_color_teal">Turquesa</string>
     <string name="launcher_color_green">Verde</string>
@@ -645,7 +652,7 @@
     <string name="music_nav_recent">Tocadas recentemente</string>
     <string name="music_nav_most">Mais tocadas</string>
     <string name="music_nav_files">Ir para o gerenciador de arquivos</string>
-    <string name="music_history_empty">Nada tocado ainda. O que você ouvir aparece aqui.</string>
+    <string name="music_history_empty">Você ainda não ouviu nada. O que você ouvir aparece aqui.</string>
     <string name="music_edit_tags">Editar informações</string>
     <string name="music_edit_tags_all">Editar tudo</string>
     <string name="music_tag_change_cover">Alterar capa</string>
@@ -679,7 +686,7 @@
     <string name="music_tag_saving">Salvando…</string>
     <string name="music_tag_saved">Informações salvas</string>
     <string name="music_tag_undo">Desfazer</string>
-    <string name="music_tag_undone">As informações anteriores voltaram</string>
+    <string name="music_tag_undone">Informações anteriores restauradas</string>
     <string name="music_tag_failed">Não foi salvo, o arquivo permanece inalterado: %1$s</string>
     <string name="music_tag_restore_error">Não foi possível restaurar o backup</string>
     <string name="music_tag_cover_too_large">Esta imagem tem mais de 10 MB. Escolha uma menor.</string>
@@ -715,15 +722,15 @@
     <string name="settings_accent_same_as_ordo">Igual ao Ordo</string>
     <string name="settings_app_accent_title">Cor</string>
     <string name="settings_music_cover_colors_title">Cores da capa</string>
-    <string name="settings_music_cover_colors_on">O player e o miniplayer usam as cores da capa da música em reprodução</string>
+    <string name="settings_music_cover_colors_on">Cores da capa nos dois players</string>
     <string name="settings_music_cover_colors_off">O player usa a cor de destaque escolhida abaixo</string>
-    <string name="settings_music_preview_cover">O miniplayer com as cores da capa em reprodução</string>
+    <string name="settings_music_preview_cover">O miniplayer com as cores da capa da música em reprodução</string>
     <string name="settings_music_preview_accent">O miniplayer com a cor de destaque escolhida</string>
     <string name="settings_music_icon_colors_title">Cor do ícone do Ordo Música</string>
     <string name="settings_music_icon_colors_summary">A cor do próprio ícone na tela inicial</string>
     <string name="settings_music_effects_title">Efeitos visuais</string>
     <string-array name="settings_music_effects_entries">
-        <item>Máximo (um pouco mais de bateria)</item>
+        <item>Máximo (consome um pouco mais de bateria)</item>
         <item>Equilibrado</item>
         <item>Econômico (poupa bateria)</item>
     </string-array>
@@ -734,7 +741,7 @@
     <string name="settings_share_text">Eu uso o Ordo, um gerenciador de arquivos gratuito, sem anúncios nem rastreamento: %1$s</string>
     <string name="settings_feedback_title">Enviar feedback ou relatar um erro</string>
     <string name="settings_feedback_summary">Público no GitHub, apenas com a versão do app e o tipo de dispositivo</string>
-    <string name="settings_feedback_body">O que aconteceu ou o que você gostaria?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="settings_feedback_body">O que aconteceu ou o que você gostaria de sugerir?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
     <string name="rate_hint_text">Está gostando do Ordo? Uma avaliação ajuda outras pessoas a encontrá-lo.</string>
     <string name="rate_hint_action">Avaliar</string>
     <string name="settings_search_hint">Pesquisar nas configurações</string>
@@ -748,10 +755,11 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">Oferecer envio de relatórios de falha</string>
     <string name="settings_offer_crash_reports_summary">Depois que o Ordo fechar inesperadamente, perguntar uma vez se você quer enviar um relatório por e-mail. Nada é enviado sem você tocar para confirmar.</string>
-    <string name="crash_report_title">Ordo foi fechado inesperadamente</string>
+    <string name="crash_report_title">O Ordo fechou inesperadamente</string>
     <string name="crash_report_message">Enviar um relatório? Ele contém a versão do app, o modelo do celular, a versão do Android e os detalhes do erro, mas nenhum arquivo. Você pode lê-lo antes; ele será enviado por e-mail.</string>
     <string name="crash_report_show">Mostrar relatório</string>
     <string name="crash_report_send">Enviar</string>
@@ -785,12 +793,12 @@
     <string name="colour_world_title">Mundo das cores</string>
     <string name="colour_world_ordo">Cores do Ordo</string>
     <string name="colour_world_number">Nº %1$s</string>
-    <string name="colour_world_text">Uma entre 1.000.000. O texto branco fica legível em todas elas.</string>
+    <string name="colour_world_text">Um milhão de temas legíveis</string>
     <string name="colour_world_shuffle">Misturar</string>
     <string name="colour_world_back">Voltar à anterior</string>
     <string name="colour_world_apply">Usar esta</string>
     <string name="colour_world_enter">Digite um número</string>
-    <string name="colour_world_enter_hint">1 a 1.000.000, os mesmos do Combo Studio</string>
+    <string name="colour_world_enter_hint">1–1.000.000 como no Combo Studio</string>
     <string name="colour_world_number_description">Mundo das cores %1$s, toque para digitar um número</string>
     <string name="file_list_view_title">Visualização</string>
     <string name="file_list_sort_title">Ordenar por</string>
@@ -801,7 +809,7 @@
     <string name="file_list_empty_text">Crie algo aqui ou mova arquivos para esta pasta.</string>
     <string name="file_list_empty_create">Criar arquivo ou pasta</string>
     <string name="file_properties_media_address_show">Mostrar endereço</string>
-    <string name="file_properties_media_address_hint">Usa o serviço de endereços do seu dispositivo, geralmente o Google. As coordenadas só são enviadas quando você toca.</string>
+    <string name="file_properties_media_address_hint">Usa o serviço de endereços do seu dispositivo, geralmente o do Google. As coordenadas só são enviadas quando você toca.</string>
     <string name="file_properties_media_address_loading">Buscando endereço…</string>
     <string name="file_properties_media_address_failed">Não foi possível encontrar um endereço agora. Verifique sua conexão e tente novamente.</string>
     <string name="file_properties_media_address_unavailable">Este dispositivo não tem um serviço de endereços.</string>
@@ -812,7 +820,7 @@
     <string name="extract_open_with_no_space">Não há espaço livre suficiente para extrair este arquivo compactado</string>
     <string name="text_editor_external_refused">Ordo só abre arquivos do armazenamento compartilhado ou conteúdo compartilhado por outro app.</string>
     <string name="text_editor_lossy_save_message">Alguns caracteres deste arquivo não podem ser armazenados na codificação escolhida. Ao salvar, eles serão substituídos, o que pode danificar o arquivo.</string>
-    <string name="text_editor_encode_failed">Esta codificação não pode salvar o texto. Escolha outra codificação e salve novamente.</string>
+    <string name="text_editor_encode_failed">Não é possível salvar o texto com esta codificação. Escolha outra codificação e salve novamente.</string>
     <string name="text_editor_save_anyway">Salvar mesmo assim</string>
     <string name="settings_show_home_on_start_title">Mostrar tela inicial ao iniciar</string>
     <string name="home_title">Início</string>
@@ -820,7 +828,7 @@
     <string name="documents_root_summary">Seus favoritos</string>
     <string name="documents_recent_summary">Usados recentemente no Ordo</string>
     <string name="home_recent_empty">Nenhum arquivo recente</string>
-    <string name="home_recent_file_actions">Ações de arquivo para %1$s</string>
+    <string name="home_recent_file_actions">Ações para o arquivo %1$s</string>
     <string name="file_action_show_in_folder">Mostrar na pasta</string>
     <string name="home_recent_move">Mover</string>
     <string name="home_categories">Categorias</string>
@@ -828,7 +836,7 @@
     <string name="home_quick_access">Acesso rápido</string>
     <string name="home_quick_access_actions">Ações de acesso rápido para %1$s</string>
     <string name="home_quick_access_remove">Remover do acesso rápido</string>
-    <string name="home_quick_access_removed">%1$s removido do acesso rápido. A pasta e seus arquivos permanecem intactos.</string>
+    <string name="home_quick_access_removed">Pasta %1$s removida do acesso rápido. A pasta e seus arquivos permanecem intactos.</string>
     <string name="home_permission_message">Permita o acesso ao armazenamento para mostrar seus arquivos, categorias e o uso do armazenamento.</string>
     <string name="home_permission_action">Permitir acesso</string>
     <string name="home_category_images">Imagens</string>
@@ -898,7 +906,7 @@
     <string name="backup_target_usb">Unidade USB</string>
     <string name="backup_target_usb_waiting">Conecte uma unidade USB. Ela aparecerá aqui automaticamente.</string>
     <string name="backup_target_usb_connected_format">Conectada · %1$s livres</string>
-    <string name="backup_target_usb_connected">Conectada. Você a escolhe na próxima etapa.</string>
+    <string name="backup_target_usb_connected">Conectada. Selecione a unidade na próxima etapa.</string>
     <string name="backup_target_sd">Cartão SD</string>
     <string name="backup_target_sd_summary_format">Neste dispositivo · %1$s livres. Uma unidade USB é mais segura: ela fica separada do celular.</string>
     <string name="backup_target_other">Google Drive ou outro local</string>
@@ -917,7 +925,7 @@
     <string name="backup_protection_title">Proteção</string>
     <string name="backup_encrypt">Criptografar com senha</string>
     <string name="backup_encrypt_summary">Só você pode abrir o backup</string>
-    <string name="backup_encrypt_vault_summary">Necessário para o cofre: a criptografia própria dele fica neste dispositivo. No backup, apenas esta senha o protege.</string>
+    <string name="backup_encrypt_vault_summary">Necessário para o cofre: a criptografia do cofre fica vinculada a este dispositivo. No backup, apenas esta senha protege seus arquivos.</string>
     <string name="backup_password_hint">Senha</string>
     <string name="backup_password_repeat_hint">Repetir senha</string>
     <string name="backup_password_short_error">A senha precisa ter pelo menos 8 caracteres.</string>
@@ -975,7 +983,7 @@
     <string name="restore_error_corrupt_archive">O backup está danificado ou incompleto. A restauração foi interrompida e nenhum outro arquivo foi gravado.</string>
     <string name="restore_error_unsafe_archive">Este backup contém um arquivo que pode não ser seguro, por isso o Ordo não o restaurou.</string>
     <string name="restore_error_read_archive">O Ordo não conseguiu ler este backup. Verifique se ele ainda está disponível e tente novamente.</string>
-    <string name="restore_error_write">Não foi possível restaurar um arquivo. A restauração foi interrompida; os arquivos concluídos permanecem no lugar e os existentes não foram substituídos. Verifique o espaço disponível e tente novamente.</string>
+    <string name="restore_error_write">Não foi possível restaurar um arquivo. A restauração foi interrompida. Os arquivos já restaurados permanecem no lugar e os existentes não foram substituídos. Verifique o espaço disponível e tente novamente.</string>
     <string name="restore_error_changed_archive">O backup foi alterado depois que o Ordo o verificou. A restauração foi interrompida e nenhum outro arquivo foi gravado.</string>
     <string name="restore_error_empty">Este backup não contém arquivos para restaurar.</string>
     <string name="restore_error_vault_only">Este backup contém somente arquivos do cofre. Eles não podem ser restaurados com segurança porque o backup não contém informações suficientes para reconstruir o cofre.</string>
@@ -1048,7 +1056,7 @@
     <string name="analysis_scan_failed">Análise interrompida: o armazenamento não pode mais ser lido.</string>
     <string name="analysis_choose_storage">Escolher armazenamento</string>
     <string name="analysis_rescan">Analisar novamente</string>
-    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s restantes</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · Tempo restante: %3$s</string>
     <string name="file_list_action_search_content">Pesquisar no conteúdo dos arquivos</string>
     <string name="file_list_action_search_regex">Expressão regular</string>
     <string name="navigation_apps">Apps</string>
@@ -1071,7 +1079,7 @@
     <string name="storage_access_title">Permitir acesso a este armazenamento</string>
     <string name="storage_access_message_format">O Android protege “%1$s”, por isso o Ordo precisa da sua permissão uma vez. Na próxima tela, escolha “%1$s” e toque em “Selecionar” ou “Permitir”.</string>
     <string name="storage_access_continue">Continuar</string>
-    <string name="storage_access_wrong_format">Esse não era “%1$s”. Escolha no menu o próprio “%1$s”, não uma pasta dentro dele.</string>
+    <string name="storage_access_wrong_format">Você não selecionou “%1$s”. Selecione “%1$s” diretamente no menu, sem escolher uma pasta dentro dele.</string>
     <string name="file_action_copy_to">Copiar para…</string>
     <string name="file_action_move_to">Mover para…</string>
     <string name="file_list_selection_more">Mais</string>
@@ -1090,7 +1098,7 @@
     <string name="pdf_viewer_page_range_error_format">Digite um número de página de 1 a %1$d.</string>
     <string name="pdf_viewer_resume_notice_format">Continua na página %1$d</string>
     <string name="pdf_viewer_dark">Escuro</string>
-    <string name="pdf_viewer_dark_pages">Páginas em escuro</string>
+    <string name="pdf_viewer_dark_pages">Páginas escuras</string>
     <string name="pdf_viewer_no_text">Esta página não tem texto para selecionar. Talvez seja uma digitalização.</string>
     <string name="pdf_viewer_text_error">Não é possível ler o texto desta página.</string>
     <string name="pdf_viewer_find_no_text">Este PDF não tem texto. Talvez seja uma digitalização.</string>
@@ -1111,7 +1119,7 @@
     <string name="pdf_viewer_no_access">O Ordo não pode mais ler este arquivo. Abra-o novamente no app de origem.</string>
     <plurals name="pdf_viewer_matches_format">
         <item quantity="one">%1$d ocorrência</item>
-        <item quantity="many">%1$d de ocorrências</item>
+        <item quantity="many">%1$d ocorrências</item>
         <item quantity="other">%1$d ocorrências</item>
     </plurals>
     <string name="home_customize_recent">Arquivos recentes</string>
@@ -1119,7 +1127,7 @@
     <string name="home_recent_view_row">Horizontal</string>
     <string name="home_recent_view_hidden">Ocultar</string>
     <string name="home_customize_title">Personalizar tela inicial</string>
-    <string name="home_customize_hint">As chaves mostram ou ocultam uma seção, e as setas mudam a ordem. As alterações são aplicadas imediatamente.</string>
+    <string name="home_customize_hint">Use os controles para mostrar ou ocultar seções e as setas para mudar a ordem. As alterações são aplicadas imediatamente.</string>
     <string name="home_customize_tiles_button">Escolher blocos de categorias</string>
     <string name="home_customize_reset_done">Tela inicial redefinida</string>
     <string name="home_customize_tiles">Blocos de categorias</string>
@@ -1161,20 +1169,20 @@
     <string name="music_queue_cleared">Fila limpa</string>
     <string name="music_lyrics">Letra</string>
     <string name="music_lyrics_close">Fechar letra</string>
-    <string name="music_lyrics_jump">Ir para cá</string>
+    <string name="music_lyrics_jump">Ir para este trecho</string>
     <string name="audio_player_seek_back">−10 s</string>
     <string name="audio_player_seek_forward">+10 s</string>
     <string name="audio_player_progress_format">%1$s de %2$s</string>
-    <string name="audio_player_speed_bit_perfect_off">A velocidade fica desativada na reprodução bit-perfect</string>
+    <string name="audio_player_speed_bit_perfect_off">O ajuste de velocidade fica desativado na reprodução bit-perfect</string>
     <string name="audio_player_external_refused">O Ordo só reproduz áudios compartilhados por outros apps.</string>
     <string name="audio_player_error">Não foi possível reproduzir esta música.</string>
-    <string name="audio_player_connection_error">Não foi possível abrir o reprodutor.</string>
+    <string name="audio_player_connection_error">Não foi possível abrir o player.</string>
     <string name="music_resume_notice">Continua em %1$s</string>
     <string name="music_resume_from_start">Do início</string>
     <string name="audio_sound_title">Som</string>
     <string name="audio_sound_checking">Verificando efeitos sonoros…</string>
     <string name="audio_sound_equalizer">Equalizador</string>
-    <string name="audio_sound_curve_hint">Segure um controle por 150\u00A0ms e arraste.</string>
+    <string name="audio_sound_curve_hint">Segure 150 ms e arraste</string>
     <string name="audio_sound_fine_tune">Ajuste fino</string>
     <string name="audio_sound_collapsed">Recolhido</string>
     <string name="audio_sound_expanded">Expandido</string>
@@ -1188,14 +1196,14 @@
     <string name="audio_sound_strength">Intensidade</string>
     <string name="audio_sound_normalization_heading">Volume</string>
     <string name="audio_sound_normalization">Nivelar volume</string>
-    <string name="audio_sound_normalization_summary">Tags ReplayGain / R128, ou medição única em arquivos sem tags</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 ou medição única</string>
     <string name="audio_sound_normalization_preamp">Pré-amp</string>
     <string name="audio_sound_playback_heading">Reprodução</string>
     <string name="audio_output_title">Reproduzir em…</string>
     <string name="audio_sound_speed">Velocidade</string>
     <string name="audio_sound_speed_value">%1$.2f×</string>
     <string name="audio_sound_skip_silence">Pular silêncios</string>
-    <string name="audio_sound_skip_silence_summary">Avança por trechos silenciosos</string>
+    <string name="audio_sound_skip_silence_summary">Pula trechos com volume baixo</string>
     <string name="audio_sound_mono">Áudio mono</string>
     <string name="audio_sound_mono_summary">Combina os dois canais</string>
     <string name="audio_sound_balance">Balanço</string>
@@ -1208,11 +1216,11 @@
     <string name="audio_sound_focus_duck">Diminuir o volume do Ordo</string>
     <string name="audio_sound_focus_pause">Pausar o Ordo</string>
     <string name="audio_sound_resume_headphones">Retomar ao conectar fones de ouvido</string>
-    <string name="audio_sound_headphones_summary">Continua a reprodução pausada após conectar</string>
+    <string name="audio_sound_headphones_summary">Retoma a reprodução pausada ao conectar os fones de ouvido</string>
     <string name="audio_sound_bit_perfect">Bit-perfect para USB DAC</string>
-    <string name="audio_sound_bit_perfect_summary">Envia cada música sem alterações a um USB DAC compatível. Enquanto isso estiver ativo, efeitos sonoros, nivelamento de volume e limitador ficam desativados.</string>
-    <string name="audio_sound_bypassed">Bit-perfect para USB DAC – ajustes de som ignorados nesta música</string>
-    <string name="audio_sound_bit_perfect_song_not">O DAC não consegue reproduzir esta música sem alterações, então ela toca normalmente com todas as configurações de som.</string>
+    <string name="audio_sound_bit_perfect_summary">DAC USB direto sem efeitos, ajuste ou limite</string>
+    <string name="audio_sound_bypassed">DAC USB sem efeitos</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC incompatível · Efeitos ativos</string>
     <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
     <string name="audio_output_offload">Offload</string>
     <string name="audio_sound_sleep_heading">Temporizador para dormir</string>
@@ -1246,17 +1254,17 @@
     <string name="audio_frequency_khz_spoken">%1$d quilohertz</string>
     <string name="audio_sound_unavailable_row">%1$s: não está disponível neste dispositivo</string>
     <string name="audio_sound_speed_hint">O tom permanece igual</string>
-    <string name="audio_sound_speed_fine">Ajuste fino (0.05×)</string>
+    <string name="audio_sound_speed_fine">Ajuste fino (0,05×)</string>
     <string name="audio_sleep_remaining">%1$d min restantes</string>
     <string name="audio_sleep_until_end">Até o fim da faixa</string>
-    <string name="audio_sleep_cancel">Cancelar timer de suspensão</string>
+    <string name="audio_sleep_cancel">Cancelar temporizador para dormir</string>
     <string name="audio_sound_focus_pause_short">Pausar</string>
     <string name="audio_sound_focus_duck_short">Mais baixo</string>
-    <string name="audio_sound_balance_picture">Balanço: alto-falante esquerdo para o direito</string>
+    <string name="audio_sound_balance_picture">Balanço: do alto-falante esquerdo ao direito</string>
     <string name="audio_sound_crossfeed">Som ambiente para fones de ouvido</string>
-    <string name="audio_sound_crossfeed_summary">Traz a música da sua cabeça para a frente. Somente com fones de ouvido.</string>
-    <string name="audio_sound_width">Amplitude estéreo</string>
-    <string name="audio_sound_width_summary">0 % é mono, 100 % é o original, 150 % é amplo</string>
+    <string name="audio_sound_crossfeed_summary">Cria a sensação de que a música vem de um ponto à sua frente. Somente com fones de ouvido.</string>
+    <string name="audio_sound_width">Largura estéreo</string>
+    <string name="audio_sound_width_summary">0 % é mono, 100 % mantém a largura original, 150 % amplia o estéreo</string>
     <string name="audio_sound_reverb">Reverberação</string>
     <string name="audio_sound_reverb_summary">Coloca a música em um ambiente</string>
     <string name="audio_sound_reverb_mix">Mix de reverberação</string>
@@ -1278,9 +1286,9 @@
     <string name="audio_sound_percent">%1$d %%</string>
     <string name="audio_sleep_end_track_short">Fim da faixa</string>
     <string name="audio_sound_highs">Preencher agudos ausentes</string>
-    <string name="audio_sound_highs_summary">Adiciona os agudos ausentes em arquivos muito compactados, de forma sutil e somente acima do corte</string>
-    <string name="audio_sound_highs_found">Corte detectado em %1$.1f kHz, preenchimento acima dele</string>
-    <string name="audio_sound_highs_none">Nenhum agudo ausente detectado, nada será adicionado</string>
+    <string name="audio_sound_highs_summary">Repõe suavemente os agudos perdidos na compressão</string>
+    <string name="audio_sound_highs_found">Adiciona acima de %1$.1f kHz</string>
+    <string name="audio_sound_highs_none">Agudos completos</string>
     <string name="audio_sound_quiet">Som encorpado em volume baixo</string>
     <string name="audio_sound_quiet_summary">Em volume baixo, aumenta suavemente os graves e agudos</string>
     <string name="audio_sound_quiet_value">até +%1$d dB de graves neste volume</string>
@@ -1294,7 +1302,7 @@
     <string name="folder_color_blue">Azul</string>
     <string name="folder_color_teal">Verde-azulado</string>
     <string name="folder_color_green">Verde</string>
-    <string name="folder_color_lime">Lima</string>
+    <string name="folder_color_lime">Verde-limão</string>
     <string name="folder_color_description">Cor da pasta: %1$s</string>
     <string name="folder_color_default">Padrão</string>
     <string name="image_editor_local">Ajuste local</string>
@@ -1309,7 +1317,7 @@
     <string name="image_editor_invert">Inverter</string>
     <string name="image_editor_delete_local">Excluir ajuste local</string>
     <string name="image_editor_add_local">Adicionar ajuste local</string>
-    <string name="image_editor_add_local_hint">Adicione um ajuste local para editar partes específicas da imagem</string>
+    <string name="image_editor_add_local_hint">Escolha a área a editar</string>
     <string name="image_editor_local_deleted">Ajuste local excluído</string>
     <string name="image_editor_more_local_options">Mais opções de ajuste local</string>
     <string name="image_editor_paint">Pintar</string>
@@ -1344,14 +1352,14 @@
     <string name="termux_error_get_termux">Baixar o Termux</string>
     <string name="termux_error_copied">Comando copiado</string>
     <string name="file_job_space_title">Espaço insuficiente</string>
-    <string name="file_job_space_message_format">Isso precisa de %1$s, mas há apenas %2$s de espaço livre. Exclua algo primeiro ou escolha outro local.</string>
+    <string name="file_job_space_message_format">Esta operação precisa de %1$s, mas há apenas %2$s de espaço livre. Exclua algo primeiro ou escolha outro local.</string>
     <string name="file_job_space_try">Tentar mesmo assim</string>
     <string name="file_job_interrupted_title_format">A cópia para “%1$s” foi interrompida</string>
     <string name="file_job_interrupted_message">Faltam alguns arquivos lá. Mantenha os originais e comece novamente.</string>
     <string name="file_job_older_version_title_format">Há uma versão mais antiga de “%1$s”</string>
-    <string name="file_job_older_version_message_format">Após uma interrupção, ela ficou na mesma pasta como “%1$s”. Arquivos que começam com um ponto só aparecem quando os arquivos ocultos são exibidos. Compare os dois e exclua o que você não precisa.</string>
+    <string name="file_job_older_version_message_format">Após uma interrupção, a versão anterior ficou na mesma pasta com o nome “%1$s”. Arquivos cujo nome começa com ponto só aparecem se você ativar a exibição de arquivos ocultos. Compare as duas versões e exclua a que não precisar.</string>
     <string name="file_job_reason_root">Esta pasta pertence ao próprio Android. Ela só pode ser aberta em um dispositivo com acesso root.</string>
-    <string name="file_job_reason_in_use">Outro app ainda está gravando neste arquivo. Aguarde ele terminar e tente novamente.</string>
+    <string name="file_job_reason_in_use">Outro app ainda está gravando neste arquivo. Aguarde até que termine e tente novamente.</string>
     <string name="file_job_reason_name">Esse nome não é permitido lá. Renomeie o arquivo e tente novamente.</string>
     <string name="file_job_reason_full">O armazenamento está cheio. Libere espaço e tente novamente.</string>
     <string name="file_job_reason_too_big">O arquivo tem mais de 4 GB. Esta unidade não suporta arquivos desse tamanho porque está formatada em FAT32.</string>
@@ -1376,11 +1384,11 @@
         <item>Apenas som</item>
     </string-array>
     <string name="video_settings_pip">Picture-in-picture</string>
-    <string name="video_settings_pip_summary">Ao ir para a tela inicial enquanto um vídeo é reproduzido, ele continua em uma janela pequena</string>
+    <string name="video_settings_pip_summary">Continua em janela ao ir para o início</string>
     <string name="video_settings_back_pip">Continuar em janela pequena ao voltar</string>
-    <string name="video_settings_back_pip_summary">Ao voltar enquanto um vídeo é reproduzido, ele continua em uma janela pequena</string>
-    <string name="video_settings_back_pip_unsupported">Indisponível: este dispositivo não é compatível com picture-in-picture</string>
-    <string name="video_settings_back_pip_denied">Indisponível: o picture-in-picture está desativado para o Ordo nas configurações do sistema</string>
+    <string name="video_settings_back_pip_summary">Ao voltar, o vídeo continua em janela</string>
+    <string name="video_settings_back_pip_unsupported">Dispositivo sem picture-in-picture</string>
+    <string name="video_settings_back_pip_denied">Picture-in-picture do Ordo desativado no Android</string>
     <string name="video_background_channel">Reprodução de vídeo</string>
     <string name="video_player_pip">Picture-in-picture</string>
     <string name="video_player_sleep_timer">Temporizador para dormir</string>
@@ -1468,12 +1476,12 @@
     <string name="video_picture_on">Aprimoramento de imagem ativado</string>
     <string name="video_picture_off">Aprimoramento de imagem desativado</string>
     <string name="video_picture_on_idle_format">Aprimoramento de imagem ativado, não usado aqui: %1$s</string>
-    <string name="video_picture_too_slow_notice">Aprimoramento de imagem pausado: este dispositivo não consegue acompanhar neste vídeo.</string>
+    <string name="video_picture_too_slow_notice">Aprimoramento de imagem pausado: este dispositivo não consegue processar este vídeo com rapidez suficiente.</string>
     <string name="video_software_slow_notice">Este vídeo é decodificado por software e pode engasgar neste dispositivo.</string>
     <string name="video_picture_off_no_video">ainda sem imagem</string>
     <string name="video_picture_off_hdr">vídeo HDR</string>
     <string name="video_picture_off_drm">vídeo protegido</string>
-    <string name="video_picture_off_software">a decodificação por software precisa de todo o desempenho</string>
+    <string name="video_picture_off_software">a decodificação por software exige toda a capacidade de processamento</string>
     <string name="video_picture_off_setting">desativado nas configurações</string>
     <string name="video_picture_off_switched">desativado</string>
     <string name="video_picture_off_too_slow">o dispositivo não conseguiu acompanhar</string>
@@ -1504,8 +1512,8 @@
     <string name="video_signal_sdr">Não (SDR)</string>
     <string name="video_signal_hdr_direct_format">%1$s, exibido diretamente pela tela</string>
     <string name="video_signal_hdr_mapped_format">%1$s, o Android converte para SDR nesta tela (mapeamento de tons)</string>
-    <string name="video_signal_frame_rate_format">%1$s fps · tela %2$s Hz · correspondência: %3$s</string>
-    <string name="video_signal_frame_rate_unknown_format">desconhecida · tela %1$s Hz · correspondência: %2$s</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · tela %2$s Hz · ajuste: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">desconhecida · tela %1$s Hz · ajuste: %2$s</string>
     <string name="video_signal_stages_balanced">Ampliação (Lanczos 3), nitidez (CAS), redução de faixas, pontilhamento · equilibrado</string>
     <string name="video_signal_stages_max">Ampliação (Lanczos 3), nitidez (CAS), redução de faixas, pontilhamento · máximo</string>
     <string name="video_signal_off_format">Desativado: %1$s</string>
@@ -1516,7 +1524,7 @@
     <string name="video_signal_change_stages">etapas de som</string>
     <string name="video_signal_change_speed">velocidade</string>
     <string name="video_signal_change_resampled">taxa de amostragem convertida</string>
-    <string name="video_signal_change_downmixed">mixagem reduzida</string>
+    <string name="video_signal_change_downmixed">redução de canais</string>
     <string name="video_signal_change_spatialized">áudio espacial</string>
     <string name="video_signal_none">Nenhum</string>
     <string name="video_signal_speed_format">Velocidade %1$s, tom mantido</string>
@@ -1534,7 +1542,7 @@
     <string name="video_signal_waiting">Aguardando a reprodução</string>
     <string name="video_info_signal_path">Caminho do sinal</string>
     <string name="video_settings_ambient_gamma">Adaptar gama à luz ambiente (experimental)</string>
-    <string name="video_settings_ambient_gamma_summary">Clareia os tons médios em ambientes iluminados (ITU-R BT.2390), somente durante o aprimoramento de imagem</string>
+    <string name="video_settings_ambient_gamma_summary">Com melhoria, clareia tons médios em locais claros</string>
     <string name="video_signal_pacing">Cadência de quadros</string>
     <string name="video_signal_pacing_pulldown_format">%1$s em %2$s Hz: pulldown %3$d:%4$d em %5$s dos quadros, duração de %6$s (esperado: %7$s, %8$d quadros)</string>
     <string name="video_signal_pacing_measuring">Medindo …</string>
@@ -1546,28 +1554,28 @@
     <string name="video_picture_adjust_brightness">Brilho</string>
     <string name="video_picture_adjust_contrast">Contraste</string>
     <string name="video_picture_adjust_saturation">Saturação</string>
-    <string name="video_picture_adjust_temperature">Temperatura da cor</string>
+    <string name="video_picture_adjust_temperature">Temperatura de cor</string>
     <string name="video_picture_adjust_sharpness">Nitidez</string>
     <string name="video_picture_adjust_less_format">%1$s a menos</string>
     <string name="video_picture_adjust_more_format">%1$s a mais</string>
     <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
     <string name="video_picture_adjust_reset">Redefinir</string>
     <string name="video_picture_adjust_unavailable">Não é possível em vídeos HDR ou protegidos.</string>
-    <string name="video_picture_adjust_not_remembered">As alterações são aplicadas agora, mas não ficam salvas para este vídeo.</string>
+    <string name="video_picture_adjust_not_remembered">Alterações só desta vez</string>
     <string name="video_picture_deinterlace">Remover entrelaçamento</string>
     <string-array name="video_picture_deinterlace_names">
         <item>Automático</item>
         <item>Ativado</item>
         <item>Desativado</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">Este vídeo é entrelaçado: o modo automático remove o entrelaçamento.</string>
-    <string name="video_picture_deinterlace_detected_progressive">Este vídeo tem quadros completos: o modo automático não faz alterações.</string>
-    <string name="video_picture_deinterlace_detected_unknown">O arquivo não informa se é entrelaçado. Ative esta opção se você vir linhas serrilhadas quando houver movimento.</string>
+    <string name="video_picture_deinterlace_detected_interlaced">Automático remove o entrelaçamento</string>
+    <string name="video_picture_deinterlace_detected_progressive">Automático mantém quadros inteiros</string>
+    <string name="video_picture_deinterlace_detected_unknown">Sem dados · Ative se vir linhas de pente</string>
     <string name="video_settings_upscaler">Ampliação</string>
     <string-array name="video_settings_upscaler_entries">
         <item>Padrão (Lanczos)</item>
-        <item>Detalhe plus: filme</item>
-        <item>Detalhe plus: desenho animado</item>
+        <item>Detail plus: filme</item>
+        <item>Detail plus: desenho animado</item>
         <item>Automático</item>
     </string-array>
     <string name="video_settings_upscaler_info">O Detail plus é processado somente no dispositivo, a partir de uma ampliação de 1,5×. Se ficar lento demais, o Lanczos assume.</string>
@@ -1575,9 +1583,9 @@
         <item>Lanczos 3 amplia com nitidez e rapidez, em qualquer dispositivo.</item>
         <item>Uma pequena rede neural recupera detalhes finos em filmes e séries. Consome mais bateria.</item>
         <item>Uma rede neural para traços limpos e cores sólidas. Consome mais bateria.</item>
-        <item>Escolhe para cada vídeo: Detalhe plus quando o dispositivo for rápido o suficiente, desenho animado para anime ou Lanczos nos demais casos.</item>
+        <item>Escolhe para cada vídeo: Detail plus quando o dispositivo for rápido o suficiente, desenho animado para anime ou Lanczos nos demais casos.</item>
     </string-array>
-    <string name="video_detail_plus_slow_notice">Detail plus pausado: este dispositivo não acompanha este vídeo. O Lanczos faz a ampliação.</string>
+    <string name="video_detail_plus_slow_notice">Detail plus pausado: este dispositivo não consegue processar este vídeo com rapidez suficiente. O Lanczos faz a ampliação.</string>
     <string name="video_signal_upscaler">Ampliação</string>
     <string name="video_signal_upscaler_detail_format">Detail plus %1$s, depois Lanczos 3</string>
     <string name="video_signal_upscaler_film">filme (FSRCNNX x2)</string>
@@ -1591,7 +1599,7 @@
     <string name="video_signal_upscaler_auto_film_format">Automático: Detail plus para filme, pois %1$s → %2$s e %3$s</string>
     <string name="video_signal_upscaler_auto_anime_format">Automático: Detail plus para desenho animado, pois um anime foi detectado, %1$s → %2$s e %3$s</string>
     <string name="video_signal_upscaler_auto_anime_film_format">Automático: Detail plus para filme, pois um anime foi detectado, mas a rede para desenhos animados é lenta demais aqui, %1$s → %2$s e %3$s</string>
-    <string name="video_signal_upscaler_auto_measuring_offscreen">Automático: Lanczos 3 enquanto o Detail plus é medido em segundo plano</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automático: Lanczos 3 enquanto o desempenho do Detail plus é medido em segundo plano</string>
     <string name="video_signal_upscaler_auto_slow_format">Automático: Lanczos 3, pois o Detail plus precisaria de %1$s ms aqui (meta: %2$s ms)</string>
     <string name="video_signal_upscaler_auto_slow_unknown">Automático: Lanczos 3, pois o Detail plus estava lento demais aqui</string>
     <string name="video_signal_upscaler_auto_small_format">Automático: Lanczos 3, pois a ampliação é de apenas %1$s×</string>
@@ -1608,17 +1616,17 @@
     <string name="video_meter_timer_none">Nenhum processamento de imagem em andamento</string>
     <string name="video_meter_gpu">Tempo de GPU por quadro (média · máximo)</string>
     <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
-    <string name="video_meter_pass_detail">Detalhes plus</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
     <string name="video_meter_pass_lanczos">Lanczos</string>
     <string name="video_meter_pass_enhance">Aprimoramento</string>
     <string name="video_meter_no_gpu">Ainda sem valores</string>
-    <string name="video_meter_dropped">Quadros perdidos desde o início</string>
+    <string name="video_meter_dropped">Quadros descartados desde o início</string>
     <string name="video_meter_headroom">Margem térmica</string>
-    <string name="video_meter_headroom_format">%1$s (o dispositivo reduz o desempenho em 1,00)</string>
+    <string name="video_meter_headroom_format">%1$s (o dispositivo reduz o desempenho ao atingir 1,00)</string>
     <string name="video_meter_headroom_unknown">Requer Android 11</string>
     <string name="video_meter_audio">Processamento de áudio por buffer (média · máximo)</string>
     <string name="video_meter_audio_idle">Nenhum buffer no último segundo</string>
-    <string name="video_meter_underruns">Subfluxos de áudio</string>
+    <string name="video_meter_underruns">Falhas no buffer de áudio</string>
     <string name="video_meter_duration">Tempo de medição</string>
     <string name="video_meter_share">Compartilhar como CSV</string>
     <string name="video_player_title">Reprodutor de vídeo</string>
@@ -1687,20 +1695,20 @@
     <string name="video_settings_g_volume">Deslizar para ajustar o volume</string>
     <string name="video_settings_g_volume_summary">Para cima e para baixo na metade direita</string>
     <string name="video_settings_g_seek">Deslizar para avançar ou voltar</string>
-    <string name="video_settings_g_seek_summary">Para os lados, salta quando você soltar</string>
-    <string name="video_settings_g_double_tap">Toque duplo para saltar</string>
+    <string name="video_settings_g_seek_summary">Deslize na horizontal e solte para avançar ou voltar</string>
+    <string name="video_settings_g_double_tap">Toque duplo para avançar ou voltar</string>
     <string name="video_settings_g_double_tap_summary">Lado esquerdo volta, lado direito avança</string>
     <string name="video_settings_g_hold">Segurar para acelerar</string>
     <string name="video_settings_g_hold_summary">Mais rápido enquanto você mantiver o dedo na imagem</string>
     <string name="video_settings_hold_speed">Velocidade ao segurar</string>
     <string name="video_settings_remember_brightness">Lembrar brilho</string>
-    <string name="video_settings_remember_brightness_summary">O próximo vídeo inicia com o último brilho ajustado ao deslizar</string>
+    <string name="video_settings_remember_brightness_summary">O próximo vídeo usa o brilho ajustado por gesto</string>
     <string name="video_settings_audio_language">Idioma de áudio preferido</string>
     <string name="video_settings_sort">Ordenar por</string>
     <string name="video_settings_view">Visualização</string>
     <string name="video_settings_show_continue">Mostrar “Continuar assistindo”</string>
     <string name="video_settings_show_continue_summary">No topo da biblioteca</string>
-    <string name="video_settings_camera_names">Nomes legíveis da câmera</string>
+    <string name="video_settings_camera_names">Nomes legíveis dos vídeos da câmera</string>
     <string name="video_settings_camera_names_summary">“VID_20261118_141941” aparece como data e hora</string>
     <string name="video_settings_hidden_folders">Pastas ocultas</string>
     <string name="video_settings_hidden_folders_none">Nenhuma</string>
@@ -1793,7 +1801,7 @@
     <string name="video_library_all">Todos</string>
     <string name="video_library_all_videos">Todos os vídeos</string>
     <string name="video_library_folders">Pastas</string>
-    <string name="video_library_left_format">Restam %1$s</string>
+    <string name="video_library_left_format">Tempo restante: %1$s</string>
     <string name="video_library_empty">Nenhum vídeo encontrado ainda. Coloque vídeos em uma pasta como Movies, DCIM ou Download para que apareçam aqui.</string>
     <string name="video_library_access_message">Permita o acesso ao armazenamento para que o Ordo encontre seus vídeos.</string>
     <string name="video_more_button">Mais opções</string>
@@ -1807,7 +1815,7 @@
     <string name="video_seek_frame_mode">Quadro a quadro</string>
     <string name="video_seek_frame_back">Quadro anterior</string>
     <string name="video_seek_frame_ahead">Próximo quadro</string>
-    <string name="video_seek_frame_close">Encerrar quadro a quadro</string>
+    <string name="video_seek_frame_close">Sair do modo quadro a quadro</string>
     <string name="video_seek_frame_format">Quadro %1$d</string>
     <string name="video_seek_ab_set_a">Definir início da repetição (A)</string>
     <string name="video_seek_ab_set_b">Definir fim da repetição (B)</string>
@@ -1823,9 +1831,9 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Toque para redefinir.</string>
     <string name="video_sound_menu">Som</string>
-    <string name="video_sound_own_settings">Só para vídeos – o som das suas músicas não muda</string>
+    <string name="video_sound_own_settings">Só para vídeos</string>
     <string name="video_sound_dialog">Diálogo nítido</string>
-    <string name="video_sound_dialog_summary">Deixa as vozes 10 LU (Leve) ou 15 LU (Forte) acima da música e dos ruídos</string>
+    <string name="video_sound_dialog_summary">Vozes 10 ou 15 LU acima do fundo</string>
     <string name="video_sound_dialog_light">Leve · 10 LU</string>
     <string name="video_sound_dialog_strong">Forte · 15 LU</string>
     <string name="video_sound_dialog_state">Agora as vozes estão %1$s LU acima do restante (antes: %2$s LU)</string>
@@ -1835,13 +1843,13 @@
     <string name="loudness_target_on_the_go">Em movimento · −16 LUFS</string>
     <string name="video_sound_level_measured">Alvo %1$s LUFS · este filme %2$s LUFS</string>
     <string name="video_sound_night">Modo noturno</string>
-    <string name="video_sound_night_summary">Suaviza cenas altas e realça falas baixas</string>
+    <string name="video_sound_night_summary">Reduz o volume de cenas barulhentas e aumenta o das falas mais baixas</string>
     <string name="video_sound_bass_summary">Mais graves para alto-falantes pequenos</string>
     <string name="video_sound_surround_format">Mixagem do Ordo: o áudio %1$s é mixado para dois alto-falantes, mantendo as vozes nítidas</string>
     <string name="video_sound_spatial_held_back_format">Mixagem do Ordo: o áudio %1$s é mixado pelo Ordo enquanto Diálogo nítido, modo noturno ou mono estiver ativo, em vez do áudio espacial do sistema</string>
     <string name="video_sound_spatial_format">Áudio espacial do sistema: o áudio %1$s é enviado ao Android sem alterações</string>
     <string name="video_sound_level">Nivelar volume</string>
-    <string name="video_sound_level_summary">Mede cada filme uma vez em segundo plano, para que filmes baixos e altos tenham volumes semelhantes</string>
+    <string name="video_sound_level_summary">Mede cada filme uma vez e nivela o volume</string>
     <string name="video_audio_track_menu">Faixa de áudio</string>
     <string name="video_audio_track_title">Faixa de áudio</string>
     <string name="video_audio_track_unknown_language">Faixa %1$d</string>
@@ -1849,7 +1857,7 @@
     <string name="video_audio_track_unplayable">não pode ser reproduzida neste dispositivo</string>
     <string name="video_audio_track_none">Este vídeo não tem faixa de áudio.</string>
     <string name="video_audio_sync">Sincronização de áudio</string>
-    <string name="video_audio_sync_summary">Se os lábios e a voz não coincidirem, ajuste o som em intervalos de 50 ms. O Ordo memoriza o ajuste para cada saída, como seus fones de ouvido Bluetooth.</string>
+    <string name="video_audio_sync_summary">Passos de 50 ms, ajuste salvo por saída</string>
     <string name="video_audio_sync_zero">Sincronizado (0 ms)</string>
     <string name="video_audio_sync_later">Som %1$d ms mais tarde</string>
     <string name="video_audio_sync_earlier">Som %1$d ms mais cedo</string>
@@ -1863,11 +1871,11 @@
     <string name="video_sound_balance_right_button">Mais para a direita</string>
     <string name="video_signal_stage_downmix">Mixagem do Ordo para estéreo</string>
     <string name="video_sound_isolate">Isolamento de diálogo plus</string>
-    <string name="video_sound_isolate_summary">Um modelo de fala neste dispositivo separa as vozes da música e dos efeitos e reduz o restante em 9 dB. Para filmes, não para música.</string>
+    <string name="video_sound_isolate_summary">Reduz o fundo em 9 dB nos filmes</string>
     <string name="video_sound_isolate_downloading">Baixando modelo … %1$d %%</string>
     <string name="video_sound_isolate_failed">Não foi possível baixar o modelo. Verifique a conexão e tente novamente.</string>
-    <string name="video_sound_isolate_idle">Funciona apenas com áudio de 48 kHz. Este filme é reproduzido sem alterações.</string>
-    <string name="video_sound_isolate_note">Desativado por padrão. Na primeira vez que você ativar, o Ordo pedirá confirmação antes de baixar o modelo uma vez do GitHub (8 MB, DeepFilterNet3, MIT ou Apache 2.0). Depois, ele funcionará offline.</string>
+    <string name="video_sound_isolate_idle">Inativo · Só com 48 kHz</string>
+    <string name="video_sound_isolate_note">Desativado por padrão. Na primeira vez que você ativar o recurso, o Ordo pedirá confirmação para baixar o modelo do GitHub (8 MB, DeepFilterNet3, MIT ou Apache 2.0). Depois desse único download, o recurso funcionará offline.</string>
     <string name="video_sound_isolate_confirm_title">Baixar o modelo de fala?</string>
     <string name="video_sound_isolate_confirm_message">O Isolamento de diálogo plus precisa do modelo DeepFilterNet3 (8 MB, MIT ou Apache 2.0). O Ordo baixa o modelo uma vez do GitHub; depois, ele funciona offline neste dispositivo. Funciona junto com Diálogo nítido.</string>
     <string name="video_sound_isolate_confirm_load">Baixar</string>
@@ -1879,7 +1887,7 @@
     <string name="video_subtitles_delay">Atraso</string>
     <string name="video_subtitles_earlier_format">Mostrar %1$s mais cedo</string>
     <string name="video_subtitles_later_format">Mostrar %1$s mais tarde</string>
-    <string name="video_subtitles_delay_text_only">O ajuste funciona apenas com legendas de texto.</string>
+    <string name="video_subtitles_delay_text_only">Só se deslocam legendas de texto</string>
     <string name="video_subtitles_charset">Codificação de caracteres</string>
     <string name="video_subtitles_charset_auto_format">Automática (%1$s)</string>
     <string-array name="video_subtitles_charset_names">
@@ -1896,12 +1904,12 @@
     <string name="video_subtitles_size_larger">Maior</string>
     <string name="video_subtitles_style">Estilo das legendas</string>
     <string name="video_subtitles_style_system">Igual ao sistema</string>
-    <string name="video_subtitles_style_system_summary">Configurações de legenda do Android (Acessibilidade › Legendas)</string>
+    <string name="video_subtitles_style_system_summary">Usa a acessibilidade do Android</string>
     <string name="video_subtitles_style_file">Estilo do arquivo</string>
-    <string name="video_subtitles_style_file_summary">Arquivos ASS e SSA mantêm suas próprias cores, fontes e tamanhos</string>
+    <string name="video_subtitles_style_file_summary">Mantém cores, fontes e tamanhos ASS/SSA</string>
     <string name="video_subtitles_style_reset">Redefinir estilo</string>
     <string name="video_subtitles_preview_text">Saudações de Colônia –\né assim que as legendas ficam.</string>
-    <string name="video_subtitles_preview_description">Prévia das legendas sobre imagem clara e escura</string>
+    <string name="video_subtitles_preview_description">Prévia das legendas sobre uma imagem clara e outra escura</string>
     <string name="video_subtitles_font">Fonte</string>
     <string-array name="video_subtitles_font_names">
         <item>Padrão</item>
@@ -1926,7 +1934,7 @@
         <item>Ciano</item>
         <item>Verde</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">Esta faixa é feita de imagens, portanto tamanho e cor não a alteram.</string>
+    <string name="video_subtitles_bitmap_note">Legendas de imagem têm cor e tamanho fixos</string>
     <string name="video_subtitles_not_subtitle">Este arquivo não é um arquivo de legenda (SRT, VTT, ASS, SSA ou TTML).</string>
     <string name="video_subtitles_read_error">Não foi possível ler as legendas.</string>
     <string name="video_subtitles_too_large">O arquivo de legenda é grande demais.</string>
@@ -1938,7 +1946,7 @@
         <item>Inglês</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Legendas automáticas</string>
-    <string name="video_settings_subtitles_auto_summary">Quando o áudio estiver em outro idioma, as legendas no seu idioma serão ativadas: primeiro um arquivo ao lado do vídeo, depois uma faixa interna.</string>
+    <string name="video_settings_subtitles_auto_summary">Áudio em outro idioma · Arquivo antes da faixa</string>
     <string name="video_settings_subtitle_reading">Auxílio de leitura</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Desativado</item>
@@ -1946,16 +1954,16 @@
         <item>Lento (13 caracteres por segundo)</item>
         <item>Rápido (20 caracteres por segundo)</item>
     </string-array>
-    <string name="video_settings_subtitle_slow_down">Desacelerar brevemente em textos rápidos</string>
-    <string name="video_settings_subtitle_slow_down_summary">Enquanto uma linha de legenda for mais rápida do que o auxílio de leitura permite, o vídeo reproduz em 0,9×. O tom do áudio permanece o mesmo.</string>
+    <string name="video_settings_subtitle_slow_down">Desacelerar um pouco quando as legendas passam rápido</string>
+    <string name="video_settings_subtitle_slow_down_summary">Legendas rápidas: vídeo a 0,9× sem mudar o tom</string>
     <string name="video_settings_subtitle_sounds">Mostrar descrições de som</string>
-    <string name="video_settings_subtitle_sounds_summary">Anotações como [MÚSICA] ou (PORTA BATE) em arquivos de legenda</string>
+    <string name="video_settings_subtitle_sounds_summary">Mostra indicações como [MÚSICA]</string>
     <string name="video_settings_subtitle_speaker_colors">Colorir nomes de quem fala</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Cada nome, como ANNA:, recebe sua própria cor: amarelo, ciano, verde</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Cada nome tem uma cor</string>
     <string name="image_editor_ai_studio">Ferramentas de IA</string>
     <string name="image_editor_ai_studio_text">Tudo acontece no seu dispositivo</string>
     <string name="image_editor_ai_card_cutout">Remover fundo</string>
-    <string name="image_editor_ai_card_cutout_text">Só o motivo fica</string>
+    <string name="image_editor_ai_card_cutout_text">Só fica o elemento principal</string>
     <string name="image_editor_ai_card_erase_text">É só pintar por cima</string>
     <string name="image_editor_ai_card_upscale_text">Mais pixels, mais detalhes</string>
     <string name="image_editor_ai_card_auto">Melhorar automaticamente</string>
@@ -1965,7 +1973,7 @@
     <string name="image_editor_reset_value">Redefinir valor</string>
     <string name="image_editor_ai_card_tap">Recortar</string>
     <string name="image_editor_ai_mobile_data">Baixar com dados móveis</string>
-    <string name="image_editor_ai_card_tap_text">Toque no que fica</string>
+    <string name="image_editor_ai_card_tap_text">Toque no que deseja manter</string>
     <string name="image_editor_show_clipping">Mostrar tons cortados</string>
     <string name="image_editor_crop_corner_top_left">Canto superior esquerdo do corte</string>
     <string name="image_editor_crop_corner_top_right">Canto superior direito do corte</string>
@@ -1980,7 +1988,7 @@
     <string name="image_editor_after">Depois</string>
     <string name="image_editor_hue_red">Vermelho</string>
     <string name="image_editor_hue_orange">Laranja</string>
-    <string name="image_editor_hue_lime">Lima</string>
+    <string name="image_editor_hue_lime">Verde-limão</string>
     <string name="image_editor_hue_green">Verde</string>
     <string name="image_editor_hue_cyan">Ciano</string>
     <string name="image_editor_hue_blue">Azul</string>
@@ -1994,11 +2002,11 @@
     <string name="image_editor_hint_erase">Pinte sobre o que deve sumir</string>
     <string name="image_editor_hint_tap">Toque no que deve ficar</string>
     <string name="image_editor_hint_heal">Toque em uma mancha</string>
-    <string name="image_editor_hint_curves">Puxe a linha: para cima clareia, para baixo escurece</string>
-    <string name="image_editor_hint_area">Arraste para mover, puxe um ponto para ampliar</string>
+    <string name="image_editor_hint_curves">Subir clareia, descer escurece</string>
+    <string name="image_editor_hint_area">Arraste · Redimensione pelo ponto</string>
     <string name="image_editor_hint_area_brush">Pinte sobre a parte que quer mudar</string>
     <string name="image_editor_ai_quality_slow">Melhor qualidade (demora mais)</string>
-    <string name="image_editor_ai_finding">Procurando o motivo …</string>
+    <string name="image_editor_ai_finding">Procurando o elemento principal…</string>
     <string name="image_editor_area_title">Que parte você quer mudar?</string>
     <string name="image_editor_area_gradient">Gradiente</string>
     <string name="image_editor_area_gradient_example">ex.: céu</string>
@@ -2017,7 +2025,7 @@
     <string name="ai_interrupted_text">Alguns arquivos talvez já tenham sido movidos ou copiados. Confira as pastas antes de executar um comando de novo.</string>
     <string name="file_job_write_recovery_kept_format">O arquivo original está guardado em %1$s. O Ordo não conseguiu concluir a restauração. Abra esta pasta para recuperar a cópia.</string>
     <string name="vault_pdf_android7_unsupported">Os PDFs do cofre não podem ser abertos nesta versão do Android.</string>
-    <string name="image_unit_incomplete">Não foi possível transferir ou remover algumas edições. Os ficheiros de origem podem ter sido mantidos. Verifique a origem e o destino antes de eliminar qualquer coisa.</string>
+    <string name="image_unit_incomplete">Não foi possível transferir ou remover algumas edições de imagens. Os arquivos de origem podem ter sido mantidos. Verifique a origem e o destino antes de excluir qualquer coisa.</string>
     <string name="image_unit_replace_failed">Não foi possível preservar com segurança a imagem existente e a edição. A substituição foi interrompida.</string>
     <string name="navigation_home">Início</string>
     <string name="playlist_reorder">Reordenar lista</string>
@@ -2045,7 +2053,7 @@
     </plurals>
     <string name="file_list_hide_from_view_limit_message">A lista de ocultos está cheia (5.000 entradas). Nada foi ocultado.</string>
     <string name="music_tag_discard">Descartar as alterações não salvas nas informações da música?</string>
-    <string name="music_tag_changed">Uma música foi alterada. Copie suas alterações, abra a música de novo e tente novamente.</string>
+    <string name="music_tag_changed">Uma música foi alterada. Copie suas alterações, reabra a música e tente novamente.</string>
     <string name="backup_failed_target_gone">O arquivo de backup não foi encontrado, está vazio ou foi alterado. Verifique o destino e tente novamente.</string>
     <string name="trash_move_message_directory_hidden_format">Mover a pasta “%1$s” para a lixeira, incluindo os arquivos ocultos?</string>
     <string name="trash_move_hidden_contents">Os arquivos ocultos nas pastas também serão movidos para a lixeira.</string>
@@ -2057,14 +2065,33 @@
     <string name="file_list_title_link_target">Destino do link</string>
     <string name="link_target_not_allowed">Um link não pode levar até lá.</string>
     <string name="link_missing_title">Destino não encontrado</string>
-    <string name="link_missing_message">A pasta ou o arquivo para onde este link leva não está lá. Pode ter sido movido, renomeado ou excluído.</string>
+    <string name="link_missing_message">A pasta ou o arquivo de destino deste link não foi encontrado. Pode ter sido movido, renomeado ou apagado.</string>
     <string name="link_unreachable_title">Servidor inacessível</string>
     <string name="link_unreachable_message">O servidor para onde este link leva não está respondendo agora. Tente mais tarde ou escolha um novo destino.</string>
     <string name="link_broken_title">Não é possível abrir o link</string>
-    <string name="link_broken_message">Este link está danificado ou leva a um lugar que o Ordo não abre por links.</string>
+    <string name="link_broken_message">Este link está danificado ou aponta para um destino que o Ordo não permite abrir por meio de links.</string>
     <string name="link_choose_target">Escolher novo destino</string>
     <string name="link_confirm_title">Abrir este arquivo?</string>
     <string name="link_confirm_message_format">Este link leva a um arquivo que é aberto em outro app ou no instalador.\n\nArquivo: %1$s\nLocal: %2$s</string>
     <string name="file_job_reason_pending_replacement">O Ordo não pode concluir a substituição deste arquivo com segurança. Verifique as duas versões antes de movê-lo para o cofre.</string>
-    <string name="vault_open_other_app">Permitir que outro aplicativo leia este arquivo do cofre?</string>
+    <string name="vault_open_other_app">Permitir que outro app leia este arquivo do cofre?</string>
+    <string name="document_offer_icon">%1$s na tela inicial</string>
+    <string name="launcher_pdf_summary">Abra seus PDFs diretamente na lista de apps</string>
+    <string name="pdf_all">Todos os PDFs</string>
+    <string name="pdf_continue">Continuar lendo</string>
+    <string name="pdf_pinned">Fixados</string>
+    <string name="pdf_recent">Recentes</string>
+    <string name="pdf_pin">Fixar</string>
+    <string name="pdf_unpin">Desafixar</string>
+    <string name="pdf_empty">Nenhum PDF ainda</string>
+    <string name="pdf_no_pins">Toque e segure um PDF para fixá-lo aqui.</string>
+    <string name="pdf_no_recent">Os PDFs abertos recentemente aparecerão aqui.</string>
+    <string name="pdf_access">Permita o acesso ao armazenamento para que o Ordo encontre seus PDFs.</string>
+    <string name="pdf_search">Buscar PDFs por nome</string>
+    <string name="pdf_previews">Prévia da primeira página</string>
+    <string name="pdf_remember">Lembrar PDFs recentes</string>
+    <string name="pdf_remember_summary">Desativar esta opção apaga o histórico e as posições de leitura.</string>
+    <string name="document_add_icon">Adicionar</string>
+    <string name="pdf_empty_message">Os PDFs que você salvar neste dispositivo aparecerão aqui.</string>
+    <string name="pdf_pages_badge">%1$d pág.</string>
 </resources>

@@ -67,6 +67,12 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         executor.execute { if (isNew || pathUri in preferences) saveUnlocked(pathUri, place(), nowMs) }
     }
 
+    /** Explicit pins have no reading position and must never evict one another. One write for a whole selection. */
+    fun pinAll(uris: Collection<String>) = onStoreThread {
+        val value = VideoResumeStore.encode(0, System.currentTimeMillis())
+        preferences.edit { uris.forEach { putString(it, value) } }
+    }
+
     fun forgetIfGone(pathUri: String) {
         onStoreThread {
             if (!pathUriExists(pathUri)) preferences.edit { remove(pathUri) }
@@ -115,6 +121,9 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
                 workerThread = it
             }
         }
+
+        /** Coordinate related writes with moves and the vault's synchronous removal. */
+        fun enqueue(action: () -> Unit) = executor.execute(action)
 
         /** Waits until every queued save has finished; for tests that then read the preferences. */
         fun drain() {

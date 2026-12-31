@@ -53,6 +53,7 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.gallery.ImagesLauncherActivity
 import me.zhanghai.android.files.viewer.audio.MusicLauncherActivity
+import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
 import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 
@@ -102,7 +103,8 @@ private val builtInAppItems: List<NavigationItem>
             BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
             BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent()),
             BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.TEXT, TextLauncherActivity::class.createIntent())
+            BuiltInAppItem(BuiltInApp.TEXT, TextLauncherActivity::class.createIntent()),
+            BuiltInAppItem(BuiltInApp.PDF, PdfLauncherActivity::class.createIntent())
         ).filter { it.app.name in shown }
     }
 
@@ -119,7 +121,9 @@ private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : 
 
     // The launcher icon in the colour the user chose for it, so the menu entry looks like the app on the home screen.
     override fun getIcon(context: Context): Drawable? =
-        app.aliasPrefix?.let { LauncherIcons.icon(context, it, LauncherIcons.chosenColor(context, it)) }
+        app.aliasPrefix?.let {
+            LauncherIcons.icon(context, it, LauncherIcons.chosenColor(context, it), LauncherIcons.chosenStyle(context))
+        }
             ?: super.getIcon(context)
 
     override val tintsIcon: Boolean
@@ -131,6 +135,7 @@ private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : 
     override fun getSubtitle(context: Context): String = context.getString(
         when (app) {
             BuiltInApp.IMAGES -> R.string.navigation_images_subtitle
+            BuiltInApp.PDF -> R.string.pdf_all
             BuiltInApp.TEXT -> R.string.navigation_text_subtitle
             else -> R.string.navigation_app_subtitle
         }

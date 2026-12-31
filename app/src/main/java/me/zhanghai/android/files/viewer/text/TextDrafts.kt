@@ -334,6 +334,20 @@ internal object TextDrafts {
         return prefix.trim().replace(Regex("""[\s\p{Z}]+"""), " ").takeIf { it.isNotEmpty() }
     }
 
+    /** Read-only access for one visible cover. Never fall back to the file when its draft has gone. */
+    fun prefix(id: String, path: Path, limit: Int, read: (java.io.InputStream, Boolean) -> String?): String? = onWorker {
+        val head = heads()[id] ?: return@onWorker null
+        if (head.origin.name != nameOf(path) || head.origin.name in leaving || isTrash(head.origin.name)) return@onWorker null
+        unwritten[id]?.let { return@onWorker it.text.take(limit / 4) }
+        val source = file(id).takeIf { it.exists() } ?: File(cache, id + ENDING)
+        if (source.length() > TextEditorViewModel.MAX_FILE_SIZE + limit) return@onWorker null
+        try {
+            source.inputStream().use { read(it, !head.isNameless) }
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     fun read(id: String): TextDraft? = onWorker {
         heads()[id]?.let { head -> readText(id)?.let { TextDraft(head.origin, head.encoding, head.line, it) } }
     }

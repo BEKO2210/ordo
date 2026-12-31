@@ -6,6 +6,8 @@ Ziel: Ein kleines Modell auf dem Gerät macht aus einem getippten oder diktierte
 (`move`, `copy`, `delete`, `organize` oder `none`). Das Modell fasst nie Dateien an. Die App prüft den Plan,
 zeigt eine Vorschau und führt erst nach Bestätigung aus.
 
+Ordo versteht Befehle auf Deutsch und Englisch. Wenn die App auf Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch (Brasilien), Russisch oder Spanisch eingestellt ist, bleiben Beispielbefehle in der Einführung und in Rückfragen auf Englisch.
+
 Die Vorschau zeigt bis zu fünf Dateinamen. „Alle N Dateien anzeigen“ öffnet vor der Bestätigung einen
 scrollbaren Material-Dialog mit Name, Größe aus der Vorschau und vollständigem übergeordnetem Ordner jeder
 Datei. Die Schaltfläche ist auch bei kürzeren Listen verfügbar. Die Liste verwendet wiederverwendbare Zeilen;
@@ -161,7 +163,7 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), App-Build mit KleidiAI, 4 Threads:
   nichts mehr von Ordo zu sehen ist.
 - **Angaben vor dem Laden:** KI-Befehle und Bild-KI sagen über dieselbe Stelle (`DeviceMemory`), wie viel Arbeitsspeicher
   nötig ist und wie viel das Gerät hat, in den Größen von der Verpackung (4, 6, 8, 12 GB), dazu Download und freien
-  Speicherplatz. Reicht es nicht, steht dort ein Satz mit beiden Zahlen und was ohne KI geht.
+  Speicherplatz. Die Info-Taste neben dem kurzen Hinweis erklärt den Befehl oder die Einrichtung. Fehlt Arbeitsspeicher, zeigt sie beide Zahlen und erklärt, was ohne KI geht.
 
 ## Zeigen/Suchen: Infrastruktur (16.11.2026, für Nutzer aus)
 

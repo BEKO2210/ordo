@@ -26,9 +26,9 @@
     <string name="video_subtitles_size_larger">Größer</string>
     <string name="video_subtitles_style">Untertitel-Stil</string>
     <string name="video_subtitles_style_system">Wie System</string>
-    <string name="video_subtitles_style_system_summary">Die Untertitel-Einstellungen von Android (Bedienungshilfen › Untertitel)</string>
+    <string name="video_subtitles_style_system_summary">Nutzt Androids Bedienungshilfen</string>
     <string name="video_subtitles_style_file">Stil der Datei</string>
-    <string name="video_subtitles_style_file_summary">ASS- und SSA-Dateien behalten ihre eigenen Farben, Schriften und Größen</string>
+    <string name="video_subtitles_style_file_summary">ASS/SSA behalten Farbe, Schrift und Größe</string>
     <string name="video_subtitles_style_reset">Stil zurücksetzen</string>
     <string name="video_subtitles_preview_text">Grüße aus Köln –\nso sehen Untertitel aus.</string>
     <string name="video_subtitles_preview_description">Vorschau der Untertitel auf hellem und dunklem Bild</string>
@@ -56,7 +56,7 @@
         <item>Cyan</item>
         <item>Grün</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">Diese Spur besteht aus Bildern, Größe und Farbe ändern sie nicht.</string>
+    <string name="video_subtitles_bitmap_note">Bilduntertitel haben feste Größe und Farbe</string>
     <string name="video_subtitles_not_subtitle">Diese Datei ist keine Untertitel-Datei (SRT, VTT, ASS, SSA oder TTML).</string>
     <string name="video_subtitles_read_error">Die Untertitel ließen sich nicht lesen.</string>
     <string name="video_subtitles_too_large">Die Untertitel-Datei ist zu groß.</string>
@@ -69,7 +69,7 @@
         <item>Englisch</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Untertitel automatisch an</string>
-    <string name="video_settings_subtitles_auto_summary">Ist der Ton in einer anderen Sprache, kommen Untertitel in deiner Sprache: zuerst eine Datei neben dem Video, dann eine Spur im Video.</string>
+    <string name="video_settings_subtitles_auto_summary">Bei Fremdsprache erst Datei, dann Spur</string>
     <string name="video_settings_subtitle_reading">Lese-Hilfe</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Aus</item>
@@ -78,9 +78,9 @@
         <item>Schnell (20 Zeichen pro Sekunde)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">Bei schnellem Text kurz langsamer</string>
-    <string name="video_settings_subtitle_slow_down_summary">Ist eine Untertitel-Zeile schneller, als die Lese-Hilfe erlaubt, läuft das Video so lange mit 0,9×. Die Tonhöhe bleibt gleich.</string>
+    <string name="video_settings_subtitle_slow_down_summary">Bei schnellem Text 0,9×, Tonhöhe bleibt</string>
     <string name="video_settings_subtitle_sounds">Geräuschbeschreibungen zeigen</string>
-    <string name="video_settings_subtitle_sounds_summary">Hinweise wie [MUSIK] oder (TÜR KNALLT) in Untertitel-Dateien</string>
+    <string name="video_settings_subtitle_sounds_summary">Zeigt Hinweise wie [MUSIK]</string>
     <string name="video_settings_subtitle_speaker_colors">Sprechernamen farbig</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">Jeder Name wie ANNA: bekommt eine eigene Farbe: Gelb, Cyan, Grün</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Jeder Name hat eine eigene Farbe</string>
 </resources>

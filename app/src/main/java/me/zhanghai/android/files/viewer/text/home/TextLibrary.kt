@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text.home
 
 import android.content.Context
+import me.zhanghai.android.files.viewer.document.DocumentFile
 import androidx.annotation.StringRes
 import java.io.File
 import java8.nio.file.Path
@@ -67,13 +68,11 @@ enum class TextKind(@StringRes val labelRes: Int) {
 
 /** A text of the phone. With a [line] (from 0) it is one that was written on; [draft] names what was written if it is not saved. */
 class TextFile(
-    val path: String, val kind: TextKind, val size: Long, val timeMs: Long, val line: Int? = null, val draft: String? = null,
+    override val path: String, val kind: TextKind, override val size: Long, override val timeMs: Long, val line: Int? = null, val draft: String? = null,
     /** Where it is for the editor: also a text on a server can have a draft. */
     val file: Path = Paths.get(path), private val preview: String? = null
-) {
-    val name: String get() = path.substringAfterLast('/')
+) : DocumentFile {
     val title: String get() = preview ?: name
-    val folder: String get() = path.substringBeforeLast('/')
 }
 
 /** Where Ordo Text knows its texts from: the phone's own index, and what the editor remembers. Nothing here walks through folders. */

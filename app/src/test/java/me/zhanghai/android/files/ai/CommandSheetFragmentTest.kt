@@ -804,7 +804,7 @@ class CommandSheetFragmentTest {
         // the button leads to something that works on this device
         assertTrue(find<View>(R.id.setupButton)!!.isEnabled)
         assertEquals(context.getString(R.string.home_tile_analysis), text(R.id.setupButton))
-        assertTrue(context.getString(R.string.ai_needs_instead) in text(R.id.downloadText))
+        assertTrue(context.getString(R.string.ai_needs_instead) in find<View>(R.id.subtitleText)!!.contentDescription.toString())
         assertFalse(shown(R.id.mobileDataButton))
     }
 
@@ -816,7 +816,14 @@ class CommandSheetFragmentTest {
         open(CommandSheetFragment())
         waitFor("the setup") { shown(R.id.setupLayout) }
         val least = DeviceMemory.boxGigabytes(CommandModel.minRam)
-        assertEquals("Your device has 4 GB of memory (RAM), but this needs at least $least GB.", text(R.id.subtitleText).replace('\u00a0', ' '))
+        assertEquals(context.getString(R.string.ai_ram_short), text(R.id.subtitleText))
+        val full = find<View>(R.id.subtitleText)!!.contentDescription.toString()
+        assertTrue(full.replace('\u00a0', ' ').contains("Your device has 4 GB of memory (RAM), but this needs at least $least GB."))
+        find<View>(R.id.hintInfo)!!.performClick()
+        val sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        assertTrue(sheet.isShowing)
+        assertEquals(full, sheet.findViewById<TextView>(android.R.id.message)!!.text.toString())
+        sheet.dismiss()
         assertEquals("Memory: 4 GB (needs $least GB)", text(R.id.checkRam).replace('\u00a0', ' '))
         assertTrue(text(R.id.checkSpace).startsWith("Free space:"))
     }

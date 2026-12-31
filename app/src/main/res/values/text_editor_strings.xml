@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">This bracket doesn’t fit here</string>
     <string name="text_editor_tag_open">The end tag &lt;/%1$s&gt; is missing</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; has no start tag</string>
-    <string name="text_editor_rows_more">Only the first 2,000 rows are shown here. You find all of them under “Text”.</string>
+    <string name="text_editor_rows_more">First 2,000 rows · All in “Text”</string>
     <string name="text_editor_bold">Bold</string>
     <string name="text_editor_heading">Heading</string>
     <string name="text_editor_list">List</string>

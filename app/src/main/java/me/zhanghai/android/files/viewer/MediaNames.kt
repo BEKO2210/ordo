@@ -5,9 +5,9 @@
 
 package me.zhanghai.android.files.viewer
 
-import android.os.Looper
 import androidx.lifecycle.ViewModel
-import me.zhanghai.android.files.app.mainExecutor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 
 /** A decoder can still be reading the old ID after a rename. Keep only the names of open items,
  * local to their window or queue, so opening another file at the old name is independent. Main thread only. */
@@ -44,9 +44,11 @@ internal class MediaWindow : ViewModel() {
     val names = MediaNames<String>(mutableMapOf()) { it }
 
     companion object {
-        /** A main-thread move must precede even a synchronous vault cleanup on the same thread. */
+        // Players and windows belong on main. Run inline there, before synchronous vault cleanup.
+        // A fast withContext can return without queuing a continuation, so image windows record
+        // renames and vault matches on the file worker before this hand-off.
         fun dispatch(action: () -> Unit) {
-            if (Looper.myLooper() == Looper.getMainLooper()) action() else mainExecutor.execute(action)
+            Dispatchers.Main.immediate.asExecutor().execute(action)
         }
     }
 }

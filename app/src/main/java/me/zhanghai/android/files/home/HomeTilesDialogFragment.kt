@@ -27,13 +27,15 @@ class HomeTilesDialogFragment : AppCompatDialogFragment() {
         val builder = MaterialAlertDialogBuilder(requireContext(), theme)
         val inflater = LayoutInflater.from(builder.context)
         val binding = HomeCustomizeDialogBinding.inflate(inflater)
-        binding.hint.setText(R.string.home_tiles_hint)
+        binding.hint.subtitleText.setText(R.string.home_tiles_short)
+        binding.hint.subtitleText.contentDescription = getString(R.string.home_tiles_hint)
+        binding.hint.hintInfo.isVisible = false
         binding.tilesButton.isVisible = false
         val hidden = Settings.HOME_HIDDEN_TILES.valueCompat
         val extra = Settings.HOME_EXTRA_TILES.valueCompat
         for (sign in HomeTiles.SIGNS) {
             val row = HomeTileChoiceRowBinding.inflate(inflater, binding.rows, true)
-            row.icon.setTileSign(sign.iconRes, sign.colorRes)
+            row.icon.setTileSign(HomeTiles.iconRes(requireContext(), sign.key), sign.colorRes)
             row.title.setText(sign.titleRes)
             // The boxes share one id: restored after a rotation, all would show the last one's state.
             row.check.isSaveEnabled = false

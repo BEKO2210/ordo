@@ -62,15 +62,9 @@
                 app:tint="?android:textColorSecondary" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/subtitleText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_related"
-            android:hyphenationFrequency="none"
-            android:text="@string/ai_subtitle"
-            android:textAppearance="?textAppearanceCaption"
-            android:textColor="?android:textColorSecondary" />
+        <include
+            android:id="@+id/commandHint"
+            layout="@layout/short_hint" />
 
         <!-- First run: device check and model download -->
         <LinearLayout

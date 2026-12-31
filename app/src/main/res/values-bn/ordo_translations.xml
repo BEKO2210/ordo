@@ -22,7 +22,7 @@
         <item>প্রায় শেষ…</item>
     </string-array>
     <string name="ai_finding_files">ফাইল খোঁজা হচ্ছে…</string>
-    <string name="ai_action_move">সরান</string>
+    <string name="ai_action_move">স্থানান্তর করুন</string>
     <string name="ai_action_copy">কপি করুন</string>
     <string name="ai_action_delete">ট্র্যাশে সরান</string>
     <string name="ai_action_organize">গুছিয়ে নিন</string>
@@ -39,7 +39,7 @@
     <string name="ai_filter_name">নামে “%s” আছে</string>
     <string name="ai_filter_larger">%1$d %2$s-এর চেয়ে বড়</string>
     <string name="ai_filter_duplicates">শুধু অতিরিক্ত কপিগুলো (আসলটি থাকবে)</string>
-    <string name="ai_large_delete_text">%1$s থেকে মোট %2$s মুছে ফেলা হবে। এটি একটি বড় মুছে ফেলার কাজ, তাই আপনি এটিই চেয়েছেন কি না নিশ্চিত হয়ে নিন।</string>
+    <string name="ai_large_delete_text">%1$s থেকে মোট %2$s ট্র্যাশে যাবে। এতগুলো ফাইল সত্যিই ট্র্যাশে সরাতে চান কি না দেখে নিন।</string>
     <string name="ai_kind_audio">অডিও</string>
     <string name="ai_kind_video">ভিডিও</string>
     <string name="ai_kind_image">ছবি</string>
@@ -50,11 +50,11 @@
     <string name="ai_ask_destination">ফাইলগুলো কোথায় যাবে?</string>
     <string name="ai_ask_text">একটি ফোল্ডার বেছে নিন অথবা আপনার কমান্ডে এটি যোগ করুন।</string>
     <string name="ai_refused_unsupported_title">Ordo এখনো এটি করতে পারে না</string>
-    <string name="ai_refused_unsupported_text">Ordo ফাইল সরাতে, কপি করতে, গোছাতে এবং ট্র্যাশে পাঠাতে পারে।</string>
+    <string name="ai_refused_unsupported_text">Ordo ফাইল সরাতে, কপি করতে, গোছাতে এবং ট্র্যাশে সরাতে পারে।</string>
     <string name="ai_refused_delete_title">আগে জেনে নেওয়া ভালো</string>
     <string name="ai_refused_delete_text">আপনি কি ফাইল মুছতে চান? তাহলে স্পষ্ট করে বলুন, যেমন “Delete …”।</string>
     <string name="ai_refused_protected_title">এই ফোল্ডারটি সুরক্ষিত</string>
-    <string name="ai_refused_protected_text">সিস্টেম ফোল্ডার, লুকানো ফোল্ডার এবং আপনার ক্যামেরার ছবিগুলো অপরিবর্তিত থাকে। ক্যামেরার কথা বোঝাতে চাইলে স্পষ্টভাবে ক্যামেরার নাম বলুন।</string>
+    <string name="ai_refused_protected_text">সিস্টেম ফোল্ডার, লুকানো ফোল্ডার এবং আপনার ক্যামেরার ছবিগুলো অপরিবর্তিত থাকে। ক্যামেরার কথা বোঝাতে চাইলে স্পষ্টভাবে ক্যামেরা উল্লেখ করুন।</string>
     <string name="ai_refused_trash_off_title">ট্র্যাশ বন্ধ আছে</string>
     <string name="ai_refused_trash_off_text">Ordo ফাইল মুছলে তা শুধু ট্র্যাশে যায়। আগে সেটিংস থেকে এটি চালু করুন।</string>
     <string name="ai_no_files_title">কোনো ফাইল মেলেনি</string>
@@ -117,31 +117,31 @@
     <string name="ai_hint_work">কোন ফাইলগুলো আপনার কাজের, তা আমি জানি না। নাম বা ভেতরের লেখার কোনো একটি শব্দ বলুন, যেমন কোম্পানির নাম।</string>
     <string name="ai_hint_conversation">আমি এখনো আগের কমান্ডগুলো মনে রাখতে পারি না। ঠিক কোন ফাইলগুলোর কথা বলছেন তা স্পষ্ট করে বলুন।</string>
     <string name="ai_hint_searched">আমি সার্চ হিস্ট্রি সংরক্ষণ করি না। ফাইলের নামের একটি শব্দ বলুন।</string>
-    <string name="ai_hint_habit">আমি এখনো আপনার অভ্যাস শিখি না। কীভাবে সাজাব তা বলুন, যেমন ধরন বা মাস অনুযায়ী।</string>
+    <string name="ai_hint_habit">আমি এখনো আপনার ব্যবহারের ধরন বুঝতে পারি না। কীভাবে সাজাব তা বলুন, যেমন ধরন বা মাস অনুযায়ী।</string>
     <string name="ai_hint_dismiss">নতুন কমান্ড লিখতে ট্যাপ করুন</string>
     <string name="ai_filter_word">“%s” আছে</string>
     <string name="ai_filter_today">আজ পরিবর্তিত</string>
     <string name="ai_net_ask_title">ছোট একটি প্রশ্ন</string>
     <string name="ai_net_ask_refine">ওপরের কমান্ডটি পরিবর্তন করে আবার পাঠান।</string>
     <string name="ai_net_ask_model">আপনি কোন ফাইলগুলোর কথা বলছেন? যেমন, ফোল্ডারের নাম বা নির্দিষ্ট সময়সীমা বলুন।</string>
-    <string name="ai_net_ask_no_source">কোন ফোল্ডারটি ব্যবহার করব? সেটির নাম বলুন, যেমন “Download থেকে”।</string>
-    <string name="ai_net_ask_no_dest">ফাইলগুলো কোথায় যাবে? ফোল্ডারটির নাম বলুন, যেমন “Documents-এ”।</string>
+    <string name="ai_net_ask_no_source">কোন ফোল্ডারটি ব্যবহার করব? সেটির নাম বলুন, যেমন “from Download”।</string>
+    <string name="ai_net_ask_no_dest">ফাইলগুলো কোথায় যাবে? ফোল্ডারটির নাম বলুন, যেমন “to Documents”।</string>
     <string name="ai_net_ask_ambiguous_folder">একাধিক ফোল্ডার মিলেছে: %1$s। আপনি কোনটির কথা বলছেন?</string>
     <string name="ai_net_ask_unknown_folder">“%1$s” নামে কোনো ফোল্ডার খুঁজে পাচ্ছি না। এটির সঠিক নাম কী?</string>
-    <string name="ai_net_ask_uncovered">“%1$s” বলতে আপনি কী বোঝাতে চাইছেন? এটি ফাইলের নামে থাকলে বলুন “নামে %1$s আছে”।</string>
+    <string name="ai_net_ask_uncovered">“%1$s” বলতে আপনি কী বোঝাতে চাইছেন? এটি ফাইলের নামে থাকলে বলুন “with %1$s in the name”।</string>
     <string name="ai_net_ask_no_reading">“%1$s”-এর জন্য কোনো ফাইল খুঁজে পাচ্ছি না। এটি কি ফাইলের নামে আছে? না হলে ফোল্ডার বা সময়সীমা বলুন।</string>
     <string name="ai_net_ask_without">%1$s ছাড়া চালিয়ে যান</string>
     <string name="ai_net_left_out">আমি %1$s বাদ দিয়েছি। ফাইলগুলো ভালো করে দেখে নিন।</string>
     <string name="ai_net_ask_exception">কিছু ফাইল কি যেমন আছে তেমনই থাকবে? আমি এটি শুধু “except” দিয়ে বুঝতে পারি, যেমন “Delete all PDFs in Download except Invoice”।</string>
-    <string name="ai_net_ask_vague_time">আপনার কাছে “%1$s” বলতে কী বোঝায়? আরেকটু নির্দিষ্ট করে বলুন, যেমন “এক বছরের বেশি পুরনো”।</string>
-    <string name="ai_net_ask_vague_size">আপনার কাছে “%1$s” কত বড়? যেমন “১০০ MB-এর বেশি”।</string>
+    <string name="ai_net_ask_vague_time">আপনার কাছে “%1$s” বলতে কী বোঝায়? আরেকটু নির্দিষ্ট করে বলুন, যেমন “older than a year”।</string>
+    <string name="ai_net_ask_vague_size">আপনার কাছে “%1$s” কত বড়? যেমন “larger than 100 MB”।</string>
     <string name="ai_net_refuse_memory">আমি আগের কমান্ড বা সার্চ মনে রাখি না। অনুগ্রহ করে ঠিক কোন ফাইলগুলোর কথা বলছেন তা বলুন।</string>
     <string name="ai_net_refuse_archive">আমি এখনো ফাইল ZIP বা আনজিপ করতে পারি না।</string>
     <string name="ai_net_refuse_convert">আমি ফাইল কনভার্ট বা মার্জ করতে পারি না।</string>
-    <string name="ai_net_refuse_rename">আমি এখনো কমান্ড দিয়ে নাম পরিবর্তন করতে পারি না। ফাইলটি চেপে ধরে রাখুন এবং “নাম পরিবর্তন” বেছে নিন।</string>
-    <string name="ai_net_refuse_share">আমি কমান্ড দিয়ে শেয়ার বা পাঠাতে পারি না। ফাইলটি চেপে ধরে রাখুন এবং “শেয়ার” বেছে নিন।</string>
+    <string name="ai_net_refuse_rename">আমি এখনো কমান্ড দিয়ে নাম পরিবর্তন করতে পারি না। ফাইলটি চেপে ধরে রাখুন এবং “নাম পরিবর্তন করুন” বেছে নিন।</string>
+    <string name="ai_net_refuse_share">আমি কমান্ড দিয়ে শেয়ার বা পাঠাতে পারি না। ফাইলটি চেপে ধরে রাখুন এবং “শেয়ার করুন” বেছে নিন।</string>
     <string name="ai_net_refuse_open">আমি কমান্ড দিয়ে খুলতে, প্লে করতে বা প্রিন্ট করতে পারি না। আমি আপনাকে ফাইলটি দেখাতে পারি, তারপর শুধু ট্যাপ করুন।</string>
-    <string name="ai_net_refuse_restore">আমি কমান্ড দিয়ে ফাইল রিস্টোর করতে পারি না। আপনি যা মুছেছেন তা ট্র্যাশে আছে, সেখান থেকেই রিস্টোর করতে পারবেন।</string>
+    <string name="ai_net_refuse_restore">আমি কমান্ড দিয়ে ফাইল পুনরুদ্ধার করতে পারি না। আপনি যা মুছেছেন তা ট্র্যাশে আছে, সেখান থেকেই পুনরুদ্ধার করতে পারবেন।</string>
     <string name="ai_net_refuse_edit">আমি ফাইল এডিট করতে পারি না।</string>
     <string name="ai_show_between">%1$s থেকে %2$s</string>
     <string name="ai_show_since">%1$s থেকে</string>
@@ -150,7 +150,7 @@
     <string name="ai_show_max_size">%1$s পর্যন্ত</string>
     <string name="ai_show_terms">“%1$s” সহ</string>
     <string name="ai_show_without">%1$s ছাড়া</string>
-    <string name="ai_show_oldest_first">সবচেয়ে পুরনো আগে</string>
+    <string name="ai_show_oldest_first">সবচেয়ে পুরোনোগুলো আগে</string>
     <string name="ai_show_smallest_first">সবচেয়ে ছোট আগে</string>
     <string name="ai_download_not_published">AI কমান্ডের অ্যাড-অন এখনো পাওয়া যাচ্ছে না। এটি পরবর্তী আপডেটে আসবে।</string>
     <string name="ai_net_none">Ordo ফাইল খুঁজে বের করতে ও দেখাতে, সরাতে, কপি করতে, গুছিয়ে রাখতে এবং ট্র্যাশে ফেলতে পারে।</string>
@@ -189,13 +189,13 @@
     <string name="analysis_cleanup_empty_folders">খালি ফোল্ডার</string>
     <string name="analysis_view">দেখুন</string>
     <string name="analysis_suggestions_title">পরামর্শ</string>
-    <string name="analysis_suggestion_old_downloads">৬ মাসের বেশি পুরনো ডাউনলোড</string>
+    <string name="analysis_suggestion_old_downloads">৬ মাসের বেশি পুরোনো ডাউনলোড</string>
     <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
     <string name="analysis_suggestion_download_apks">“Download”-এ থাকা APK ফাইল</string>
     <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">প্রিভিউ</string>
     <string name="analysis_treemap_title">স্টোরেজ কোথায় ব্যবহৃত হচ্ছে</string>
-    <string name="analysis_treemap_subtitle">সবচেয়ে বড় ফোল্ডার – খুলতে যেকোনোটিতে ট্যাপ করুন</string>
+    <string name="analysis_treemap_subtitle">খুলতে বড় ফোল্ডারে ট্যাপ করুন</string>
     <string name="analysis_growth_title">প্রতি মাসে নতুন</string>
     <string name="analysis_growth_subtitle">মাসে গড়ে %1$s · এই মাসে %2$s</string>
     <string name="analysis_kind_mine">আপনার ফাইল</string>
@@ -204,12 +204,12 @@
     <string name="analysis_folder_apps">অ্যাপ ফাইল (%s)</string>
     <string name="analysis_folder_hidden">%s (লুকানো)</string>
     <string name="analysis_usage_mine_hint">ছবি, ভিডিও, মিউজিক, ডাউনলোড: যা কিছু আপনি নিজে রেখেছেন</string>
-    <string name="analysis_usage_system_hint">Android নিজে, আপনার অ্যাপ এবং সেগুলোর ডেটা</string>
+    <string name="analysis_usage_system_hint">Android সিস্টেম, আপনার অ্যাপ এবং সেগুলোর ডেটা</string>
     <string name="analysis_usage_free_hint">নতুন ছবি, অ্যাপ এবং আপডেটের জন্য জায়গা</string>
     <string name="analysis_open_folder">ফাইল তালিকায় খুলুন</string>
     <string name="analysis_share_of_files">আপনার ফাইলের %s</string>
     <string name="analysis_share_of_folder">%2$s-এর %1$s</string>
-    <string name="analysis_files_subtitle">বিস্তারিত দেখতে রিংয়ে ট্যাপ করুন, ফাইল দেখতে সারিতে</string>
+    <string name="analysis_files_subtitle">বিবরণে রিং, ফাইলে সারি চাপুন</string>
     <string name="analysis_scan_walking">স্টোরেজ স্ক্যান করা হচ্ছে</string>
     <string name="analysis_scan_comparing">ডুপ্লিকেট খোঁজা হচ্ছে</string>
     <string name="analysis_chart_show_each">আলাদা করে দেখান</string>
@@ -218,8 +218,8 @@
     <string name="analysis_tile_direct">%s-এর ফাইল</string>
     <string name="analysis_map_hint">বিস্তারিত দেখতে একটি টাইলে ট্যাপ করুন</string>
     <string name="cast_title">টিভিতে প্লে করুন</string>
-    <string name="cast_searching">এই Wi-Fi-এ টিভি ও স্পিকার খোঁজা হচ্ছে…</string>
-    <string name="cast_none_found">এখনো কোনো টিভি পাওয়া যায়নি। আপনার ফোন ও টিভি একই Wi-Fi-এ যুক্ত থাকতে হবে।</string>
+    <string name="cast_searching">এই Wi-Fi-তে টিভি ও স্পিকার খোঁজা হচ্ছে…</string>
+    <string name="cast_none_found">এখনো কোনো টিভি পাওয়া যায়নি। আপনার ফোন ও টিভি একই Wi-Fi-তে যুক্ত থাকতে হবে।</string>
     <string name="cast_this_phone">এই ফোন</string>
     <string name="cast_this_phone_summary">এখানে প্লে হয়</string>
     <string name="cast_connecting">কানেক্ট হচ্ছে…</string>
@@ -237,13 +237,13 @@
     <string name="cast_unfamiliar">আগের চেয়ে ভিন্ন ডিভাইস</string>
     <string name="cast_error_lost">%1$s-এর সাথে সংযোগ বিচ্ছিন্ন হয়ে গেছে। আপনার মিউজিক এখানে পজ করা হয়েছে।</string>
     <string name="headphones_title">হেডফোন</string>
-    <string name="headphones_entry_summary">বন্ধ · ভার্চুয়াল সারাউন্ড, কম ভলিউমে পূর্ণ সাউন্ড ও হেডফোন কারেকশন দেয়</string>
+    <string name="headphones_entry_summary">বন্ধ · সারাউন্ড, কম ভলিউম ও সংশোধন</string>
     <string name="headphones_open">হেডফোন সেটিংস খুলুন</string>
     <string name="headphones_virtual_surround">ভার্চুয়াল সারাউন্ড</string>
-    <string name="headphones_virtual_surround_summary">5.1 ও 7.1 সাউন্ড মাথার ভেতরের বদলে আপনার চারপাশে থাকা স্পিকারের মতো শোনায়। শুধু হেডফোনে, এবং Android আগে থেকেই স্প্যাশিয়াল অডিও চালু না রাখলে কাজ করে। মিউজিক: পরের ট্র্যাক থেকে।</string>
+    <string name="headphones_virtual_surround_summary">হেডফোনে চারপাশে ৫.১ ও ৭.১ শুনুন</string>
     <string name="headphones_virtual_surround_format">ভার্চুয়াল সারাউন্ড: %1$s সাউন্ড আপনার চারপাশে থাকা স্পিকারের মতো শোনাবে</string>
     <string name="headphones_calibration_title">আপনার হেডফোনের সাউন্ড কতটা জোরে হয়?</string>
-    <string name="headphones_calibration_summary">আপনার হেডফোন অনুযায়ী “কম ভলিউমে পূর্ণ সাউন্ড” টিউন করে। কম ভলিউমেই সাউন্ড জোরে হলে “আরও জোরে” বেছে নিন।</string>
+    <string name="headphones_calibration_summary">কম ভলিউমেও জোরে শোনালে বেশি জোরে বাছুন</string>
     <string name="headphones_calibration_quieter">আরও আস্তে</string>
     <string name="headphones_calibration_normal">স্বাভাবিক</string>
     <string name="headphones_calibration_louder">আরও জোরে</string>
@@ -255,7 +255,7 @@
     <string name="headphones_correction_source">%1$s দ্বারা পরিমাপ করা</string>
     <string name="headphones_correction_selected">%1$s, নির্বাচিত</string>
     <string name="headphones_correction_none">কোনো মডেল পাওয়া যায়নি</string>
-    <string name="headphones_correction_more">%2$dটির মধ্যে %1$dটি দেখানো হচ্ছে। নির্দিষ্ট করতে আরও টাইপ করুন।</string>
+    <string name="headphones_correction_more">%2$dটির মধ্যে %1$d · আরও লিখুন</string>
     <string name="headphones_correction_count">%1$dটি মডেল</string>
     <string name="home_storage_open">খুলুন</string>
     <string name="home_storage_analyze">বিশ্লেষণ করুন</string>
@@ -278,14 +278,14 @@
     <string name="image_editor_look_cool">শীতল</string>
     <string name="image_editor_look_faded">ফেডেড</string>
     <string name="image_editor_look_contrast">কনট্রাস্ট+</string>
-    <string name="image_editor_look_mono">ব্ল্যাক ও হোয়াইট</string>
+    <string name="image_editor_look_mono">সাদা-কালো</string>
     <string name="image_editor_look_film">ফিল্ম</string>
     <string name="image_editor_look_none">কোনোটিই নয়</string>
     <string name="image_editor_save_look">লুক সেভ করুন</string>
     <string name="image_editor_look_name">নাম</string>
     <string name="image_editor_look_saved">লুক সেভ হয়েছে</string>
     <string name="image_editor_look_save_error">লুকটি সেভ করা যায়নি।</string>
-    <string name="image_editor_look_options">নাম পরিবর্তন বা মুছুন</string>
+    <string name="image_editor_look_options">নাম পরিবর্তন করুন বা মুছুন</string>
     <string name="image_editor_look_delete_confirm">“%1$s” লুকটি মুছে ফেলবেন?</string>
     <string name="image_editor_exposure">এক্সপোজার</string>
     <string name="image_editor_contrast">কনট্রাস্ট</string>
@@ -342,7 +342,7 @@
     <string name="image_recipe_batch_progress_title">ছবির সেটিংস প্রয়োগ হচ্ছে</string>
     <string name="image_recipe_batch_progress_format">%2$dটির মধ্যে %1$dটি ছবি</string>
     <string name="image_recipe_batch_result_title">ছবির সেটিংস প্রয়োগ হয়েছে</string>
-    <string name="image_recipe_batch_result_summary">%1$dটি সম্পন্ন, %2$dটি এড়ানো হয়েছে, %3$dটি ব্যর্থ</string>
+    <string name="image_recipe_batch_result_summary">%1$dটি সম্পন্ন, %2$dটি বাদ দেওয়া হয়েছে, %3$dটি ব্যর্থ</string>
     <string name="image_recipe_read_error">ছবিটি পড়া যাচ্ছে না</string>
     <string name="image_recipe_decode_error">ছবিটি খোলা যাচ্ছে না</string>
     <string name="image_recipe_saved_unreadable">সেভ করা এডিটটি পড়া যাচ্ছে না</string>
@@ -401,10 +401,10 @@
     <string name="image_editor_ai_erase_run">সরান</string>
     <string name="image_editor_ai_upscale_run">আপস্কেল করুন</string>
     <string name="image_editor_ai_saving_cutout">কাটা হচ্ছে</string>
-    <string name="image_editor_ai_failed">এআই টুলটি কাজ শেষ করতে পারেনি। আপনার ছবি বদলায়নি।</string>
+    <string name="image_editor_ai_failed">AI টুলটি কাজ শেষ করতে পারেনি। আপনার ছবি বদলায়নি।</string>
     <string name="image_editor_object_removed">বস্তু সরানো হয়েছে</string>
-    <string name="image_editor_background_removed">পটভূমি সরানো হয়েছে</string>
-    <string name="image_editor_cut_out">বিষয়টি কেটে নেওয়া হয়েছে</string>
+    <string name="image_editor_background_removed">ব্যাকগ্রাউন্ড সরানো হয়েছে</string>
+    <string name="image_editor_cut_out">সাবজেক্ট কেটে নেওয়া হয়েছে</string>
     <string name="image_editor_enlarged">ছবি বড় করা হয়েছে</string>
     <string name="image_editor_save_new_picture">নতুন ছবি সেভ হবে। আসল ছবি অপরিবর্তিত থাকবে।</string>
     <string name="image_editor_picture_saved">নতুন ছবি হিসেবে সেভ হয়েছে। আপনার আসল ছবি অপরিবর্তিত আছে।</string>
@@ -422,7 +422,7 @@
     <string name="image_viewer_details_lens">লেন্স</string>
     <string name="image_viewer_details_exposure">এক্সপোজার</string>
     <string name="image_viewer_details_show_on_map">ম্যাপে দেখান</string>
-    <string name="image_export_too_large">মূল আকারে এক্সপোর্ট করার জন্য ছবিটি অনেক বড়। একটি ছোট আকার বেছে নিন।</string>
+    <string name="image_export_too_large">ছবিটি আসল আকারে এক্সপোর্ট করার পক্ষে খুব বড়। ছোট আকার বেছে নিন।</string>
     <string name="legal_title">আইনি বিজ্ঞপ্তি ও গোপনীয়তা</string>
     <string name="legal_imprint_title">আইনি বিজ্ঞপ্তি</string>
     <string name="legal_privacy_title">গোপনীয়তা নীতি</string>
@@ -436,7 +436,7 @@
     <string-array name="legal_imprint_texts">
         <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nজার্মানি</item>
         <item>ইমেইল: belkis.aslani@gmail.com\nফোন: +49 176 81462526</item>
-        <item>Belkis Aslani, ঠিকানা উপরে উল্লেখিত।</item>
+        <item>Belkis Aslani, ঠিকানা উপরে উল্লিখিত।</item>
         <item>Ordo বিনামূল্যের এবং ওপেন সোর্স। অ্যাপটি GNU General Public License, সংস্করণ 3 বা পরবর্তী সংস্করণের অধীনে লাইসেন্সপ্রাপ্ত। আইনের অনুমোদিত সীমা পর্যন্ত এটি কোনো ওয়ারেন্টি ছাড়াই প্রদান করা হয়।\n\nসোর্স কোড: https://github.com/BEKO2210/ordo\n\nOrdo, Hai Zhang-এর “Material Files”-এর ওপর ভিত্তি করে তৈরি।</item>
         <item>আমি কোনো ভোক্তা সালিশি বোর্ডের সামনে বিরোধ নিষ্পত্তি প্রক্রিয়ায় অংশগ্রহণ করি না এবং তা করতে বাধ্যও নই।</item>
     </string-array>
@@ -456,17 +456,17 @@
         <item>সর্বশেষ আপডেট</item>
     </string-array>
     <string-array name="legal_privacy_texts">
-        <item>Ordo-তে কোনো বিজ্ঞাপন, ট্র্যাকিং বা অ্যানালিটিক্স নেই এবং এটি আপনার ফাইল আমার কাছে পাঠায় না। আপনি কোনো ফাইল টিভিতে না চালালে, আপনার সেট আপ করা সার্ভারে না পাঠালে বা বিল্ট-ইন FTP সার্ভার চালু না রাখলে আপনার ফাইলগুলো আপনার ডিভাইসেই থাকে। Ordo নিজে থেকে কোনো নেটওয়ার্ক সংযোগ তৈরি করে না। এটি কেবল তখনই সংযোগ করে যখন আপনি চান: আপনার সেট আপ করা কোনো সার্ভারে; বিল্ট-ইন FTP সার্ভার চালু থাকাকালীন, যাতে আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে; আপনার Wi-Fi-এ কম্পিউটার খোঁজার সময়, আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে; “টিভিতে চালান” খুললে আপনার Wi-Fi-এ টিভি খোঁজার মাধ্যমে এবং কেবল আপনি একটি টিভি বেছে নেওয়ার পরই সেই টিভিতে গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠিয়ে (গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়; ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হিসেবে যায়; অন্য কোনো ফাইল নয়)। ফাইল স্থানান্তর এনক্রিপ্ট করা থাকে না এবং আপনার হোম নেটওয়ার্কের মধ্যেই সীমাবদ্ধ থাকে। আপনি AI কমান্ড সেট আপ করলে একবার ল্যাঙ্গুয়েজ মডেল ডাউনলোড হয়, এবং ভিডিও প্লেয়ারে “ডায়ালগ আইসোলেশন প্লাস”-এর অধীনে “লোড করুন”-এ ট্যাপ করলে একবার একটি ছোট স্পিচ মডেল ডাউনলোড হয়। সেই স্পিচ মডেল ডাউনলোডের সময় Android-এর যোগ করা সংযোগের তথ্যও যায়, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে, এবং সার্ভার আপনার IP ঠিকানা দেখতে পায়। আপনি অ্যাপটিকে রেটিং দিতে, শেয়ার করতে বা মতামত পাঠাতে ট্যাপ করলে Ordo স্টোর, শেয়ার শিট বা একটি GitHub পেজ খোলে। মতামতে আগে থেকেই অ্যাপের সংস্করণ, ফোনের নির্মাতা ও মডেল এবং Android সংস্করণ যুক্ত থাকে, তবে কোনো ফাইলের নাম থাকে না। লোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওতে “ঠিকানা দেখান”-এ ট্যাপ করলে Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুসন্ধান করে।</item>
+        <item>Ordo-তে কোনো বিজ্ঞাপন, ট্র্যাকিং বা অ্যানালিটিক্স নেই এবং এটি আপনার ফাইল আমার কাছে পাঠায় না। আপনি কোনো ফাইল টিভিতে না চালালে, আপনার সেট আপ করা সার্ভারে না পাঠালে বা বিল্ট-ইন FTP সার্ভার চালু না রাখলে আপনার ফাইলগুলো আপনার ডিভাইসেই থাকে। Ordo নিজে থেকে কোনো নেটওয়ার্ক সংযোগ তৈরি করে না। এটি কেবল তখনই সংযোগ করে যখন আপনি চান: আপনার সেট আপ করা কোনো সার্ভারে; বিল্ট-ইন FTP সার্ভার চালু থাকাকালীন, যাতে আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে; আপনার Wi-Fi-তে কম্পিউটার খোঁজার সময়, আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে; “টিভিতে চালান” খুললে আপনার Wi-Fi-তে টিভি খোঁজার মাধ্যমে এবং কেবল আপনি একটি টিভি বেছে নেওয়ার পরই সেই টিভিতে গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠিয়ে (গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়; ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হিসেবে যায়; অন্য কোনো ফাইল নয়)। ফাইল স্থানান্তর এনক্রিপ্ট করা থাকে না এবং আপনার হোম নেটওয়ার্কের মধ্যেই সীমাবদ্ধ থাকে। আপনি AI কমান্ড সেট আপ করলে একবার ল্যাঙ্গুয়েজ মডেল ডাউনলোড হয়, এবং ভিডিও প্লেয়ারে “ডায়ালগ আইসোলেশন প্লাস”-এর অধীনে “লোড করুন”-এ ট্যাপ করলে একবার একটি ছোট স্পিচ মডেল ডাউনলোড হয়। সেই স্পিচ মডেল ডাউনলোডের সময় Android-এর যোগ করা সংযোগের তথ্যও যায়, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে, এবং সার্ভার আপনার IP ঠিকানা দেখতে পায়। আপনি অ্যাপটিকে রেটিং দিতে, শেয়ার করতে বা মতামত পাঠাতে ট্যাপ করলে Ordo স্টোর, শেয়ার শিট বা একটি GitHub পেজ খোলে। মতামতে আগে থেকেই অ্যাপের সংস্করণ, ফোনের নির্মাতা ও মডেল এবং Android সংস্করণ যুক্ত থাকে, তবে কোনো ফাইলের নাম থাকে না। লোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওতে “ঠিকানা দেখান”-এ ট্যাপ করলে Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুসন্ধান করে।</item>
         <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nজার্মানি\nইমেইল: belkis.aslani@gmail.com</item>
-        <item>একটি ফাইল ম্যানেজারের যা প্রয়োজন, Ordo কেবল সেই অনুমতিগুলোই চায়:\n\n• সব ফাইলে অ্যাক্সেস: ফাইল দেখা, কপি করা, সরানো, নাম পরিবর্তন ও মুছে ফেলার জন্য।\n• ইনস্টল করা অ্যাপ দেখা: অ্যাপের তালিকা দেখানো এবং সঠিক অ্যাপ দিয়ে ফাইল খোলার জন্য।\n• অ্যাপ ইনস্টল ও অপসারণ: কেবল যখন আপনি Ordo-এর ভেতর থেকে তা শুরু করেন।\n• ইন্টারনেট ও Wi-Fi অবস্থা: আপনার সেট আপ করা সার্ভার, বিল্ট-ইন FTP সার্ভার, Wi-Fi-এ কম্পিউটার খোঁজা, টিভিতে চালানো, AI মডেলের একবারের ডাউনলোড এবং ভিডিও প্লেয়ারের ঐচ্ছিক স্পিচ মডেলের জন্য।\n• নোটিফিকেশন ও ব্যাকগ্রাউন্ড সার্ভিস: দীর্ঘমেয়াদি কাজগুলো চালু রাখা ও অগ্রগতি দেখানোর জন্য। একই ধরনের সার্ভিস মিউজিক চালু রাখে, ভিডিও ছেড়ে বেরিয়ে এলেও ভিডিওর শব্দ চালু রাখে এবং FTP সার্ভার চালু রাখে।\n• অডিও সেটিংস: যাতে মিউজিক অপরিবর্তিত অবস্থায় USB সাউন্ড ডিভাইসে যেতে পারে।\n• ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক: যাচাইয়ের কাজটি Android করে। Ordo কেবল জানতে পারে তা সফল হয়েছে কি না।\n• শর্টকাট: কেবল যখন আপনি হোম স্ক্রীনে কোনো শর্টকাট যোগ করেন।</item>
-        <item>Ordo কেবল আপনার ডিভাইসেই ডেটা সংরক্ষণ করে: আপনার সেটিংস, বুকমার্ক এবং আপনার সেট আপ করা সার্ভারের সাইন-ইন তথ্য। মুছে ফেলা ফাইলগুলো একই স্টোরেজের “.OrdoTrash” ফোল্ডারে থাকে, সাধারণত ৩০ দিনের জন্য।\n\nOrdo এর কোনো কিছুই আমার বা অন্য কারও কাছে পাঠায় না। Ordo Android ব্যাকআপের আওতার বাইরে রাখা হয়েছে: সেটিংস, সাইন-ইন তথ্য এবং ভল্ট কখনোই আপনার Google অ্যাকাউন্টে বা ডেটা স্থানান্তরের সময় নতুন ফোনে যায় না।\n\nআপনি Ordo আনইনস্টল করলে Android ডিভাইস থেকে অ্যাপের ডেটা মুছে ফেলে।\n\nলোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওর প্রপার্টিজে Ordo প্রথমে কেবল স্থানাঙ্ক দেখায়। আপনি “ঠিকানা দেখান”-এ ট্যাপ করলেই কেবল এটি ঠিকানা খোঁজে। তখন Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুরোধ পাঠায়, যা সাধারণত স্থানাঙ্কগুলো Google-এ পাঠায়। Ordo নিজে এগুলো সংরক্ষণ বা প্রেরণ করে না।</item>
-        <item>ভল্টের ফাইলগুলো Ordo AES-256 দিয়ে এনক্রিপ্ট করে এবং অ্যাপের সুরক্ষিত স্টোরেজে রাখে। এর কী আপনার ডিভাইসের কী-স্টোরে থাকে এবং কখনোই সেখান থেকে বাইরে যায় না।\n\nগুরুত্বপূর্ণ: আপনি যদি Ordo আনইনস্টল করেন বা অ্যাপের ডেটা মুছে ফেলেন, তবে ভল্টের ফাইলগুলো হারিয়ে যাবে। তাই আগে সেগুলো বের করে নিন বা ব্যাকআপ রাখুন।</item>
+        <item>একটি ফাইল ম্যানেজারের যা প্রয়োজন, Ordo কেবল সেই অনুমতিগুলোই চায়:\n\n• সব ফাইলে অ্যাক্সেস: ফাইল দেখা, কপি করা, সরানো, নাম পরিবর্তন ও মুছে ফেলার জন্য।\n• ইনস্টল করা অ্যাপ দেখা: অ্যাপের তালিকা দেখানো এবং সঠিক অ্যাপ দিয়ে ফাইল খোলার জন্য।\n• অ্যাপ ইনস্টল ও অপসারণ: কেবল যখন আপনি Ordo-এর ভেতর থেকে তা শুরু করেন।\n• ইন্টারনেট ও Wi-Fi অবস্থা: আপনার সেট আপ করা সার্ভার, বিল্ট-ইন FTP সার্ভার, Wi-Fi-তে কম্পিউটার খোঁজা, টিভিতে চালানো, AI মডেলের একবারের ডাউনলোড এবং ভিডিও প্লেয়ারের ঐচ্ছিক স্পিচ মডেলের জন্য।\n• নোটিফিকেশন ও ব্যাকগ্রাউন্ড সার্ভিস: দীর্ঘমেয়াদি কাজগুলো চালু রাখা ও অগ্রগতি দেখানোর জন্য। একই ধরনের সার্ভিস মিউজিক চালু রাখে, ভিডিও ছেড়ে বেরিয়ে এলেও ভিডিওর শব্দ চালু রাখে এবং FTP সার্ভার চালু রাখে।\n• অডিও সেটিংস: যাতে মিউজিক অপরিবর্তিত অবস্থায় USB সাউন্ড ডিভাইসে যেতে পারে।\n• ফিঙ্গারপ্রিন্ট বা স্ক্রীন লক: যাচাইয়ের কাজটি Android করে। Ordo কেবল জানতে পারে তা সফল হয়েছে কি না।\n• শর্টকাট: কেবল যখন আপনি হোম স্ক্রীনে কোনো শর্টকাট যোগ করেন।</item>
+        <item>Ordo কেবল আপনার ডিভাইসেই ডেটা সংরক্ষণ করে: আপনার সেটিংস, বুকমার্ক এবং আপনার সেট আপ করা সার্ভারের সাইন-ইন তথ্য। মুছে ফেলা ফাইলগুলো একই স্টোরেজের “.OrdoTrash” ফোল্ডারে থাকে, সাধারণত ৩০ দিনের জন্য।\n\nOrdo এর কোনো কিছুই আমার বা অন্য কারও কাছে পাঠায় না। Ordo-কে Android ব্যাকআপের আওতার বাইরে রাখা হয়েছে: সেটিংস, সাইন-ইন তথ্য এবং ভল্ট কখনোই আপনার Google অ্যাকাউন্টে বা ডেটা স্থানান্তরের সময় নতুন ফোনে যায় না।\n\nআপনি Ordo আনইনস্টল করলে Android ডিভাইস থেকে অ্যাপের ডেটা মুছে ফেলে।\n\nলোকেশন তথ্যযুক্ত কোনো ছবি বা ভিডিওর প্রপার্টিজে Ordo প্রথমে কেবল স্থানাঙ্ক দেখায়। আপনি “ঠিকানা দেখান”-এ ট্যাপ করলেই কেবল এটি ঠিকানা খোঁজে। তখন Ordo আপনার ডিভাইসের ঠিকানা পরিষেবায় অনুরোধ পাঠায়, যা সাধারণত স্থানাঙ্কগুলো Google-এ পাঠায়। Ordo নিজে এগুলো সংরক্ষণ বা প্রেরণ করে না।</item>
+        <item>ভল্টের ফাইলগুলো Ordo AES-256 দিয়ে এনক্রিপ্ট করে এবং অ্যাপের সুরক্ষিত স্টোরেজে রাখে। এর কী আপনার ডিভাইসের কী-স্টোরে থাকে এবং কখনোই সেখান থেকে বাইরে যায় না।\n\nআপনি কোনো ফাইল ভল্টে সরালে বাইরের চিহ্নগুলো (প্লেব্যাক হিস্ট্রি, প্লেলিস্টের এন্ট্রি ও ক্যাশ করা প্রিভিউ) মুছে না ফেলা পর্যন্ত Ordo এনক্রিপ্ট করা অবস্থায় ফাইলটির আগের অবস্থান মনে রাখে। এর মধ্যে অ্যাপ বন্ধ হয়ে গেলে পরের বার চালু হলে কাজটি আবার চালিয়ে যায়।\n\nগুরুত্বপূর্ণ: আপনি যদি Ordo আনইনস্টল করেন বা অ্যাপের ডেটা মুছে ফেলেন, তবে ভল্টের ফাইলগুলো হারিয়ে যাবে। তাই আগে সেগুলো বের করে নিন বা ব্যাকআপ রাখুন।</item>
         <item>ব্যাকআপ হলো আপনার বেছে নেওয়া স্থানে (যেমন একটি USB ড্রাইভে) তৈরি একটি ZIP ফাইল। আপনি চাইলে Ordo আপনার পাসওয়ার্ড দিয়ে এটি এনক্রিপ্ট করে (AES-256)। Ordo পাসওয়ার্ড সংরক্ষণ করে না।\n\nআপনি যদি Google Drive-এর মতো ক্লাউড স্টোরেজ বেছে নেন, তবে সেই প্রদানকারীর অ্যাপ ফাইলটি স্থানান্তর করে। এক্ষেত্রে সেই প্রদানকারীর গোপনীয়তা নীতি প্রযোজ্য হয়।</item>
-        <item>আপনি যখন কোনো সার্ভার (FTP, SFTP, SMB বা WebDAV) সেট আপ করেন, Ordo সরাসরি সেটির সাথে সংযুক্ত হয়। সার্ভারের পরিচালনাকারী আপনার IP ঠিকানা এবং আপনার স্থানান্তরিত ফাইলগুলো দেখতে পায়। FTP, সাধারণ ওয়েব ঠিকানা হিসেবে যুক্ত করা WebDAV সার্ভার এবং SMB এনক্রিপশন ছাড়াই চলতে পারে। এতে অন্য কেউ জড়িত থাকে না।\n\nবিল্ট-ইন FTP সার্ভার কেবল ততক্ষণই চলে যতক্ষণ আপনি এটি চালু রাখেন। এটি চালু থাকাকালীন আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে, এবং সেই স্থানান্তর এনক্রিপ্ট করা থাকে না।\n\nআপনি আপনার Wi-Fi-এ কম্পিউটার খুঁজলে Ordo আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে। এই অনুসন্ধানে কোনো ফাইল পাঠানো হয় না এবং এর কোনো তথ্যই আমার কাছে আসে না।\n\nআপনি যখন “টিভিতে চালান” খোলেন, Ordo আপনার Wi-Fi-এ টিভি খোঁজে কিন্তু তখনও কোনোটির সাথে সংযুক্ত হয় না। আপনি একটি টিভি বেছে নেওয়ার পর সেই টিভিতে চলমান গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠানো হয়। গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়। ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হয়। অন্য কোনো ফাইল নয়, কেবল সেই টিভিতেই এবং কেবল চলাকালীন সময়েই এগুলো যায়। আপনি ভলিউম পরিবর্তন করলে টিভি সেটিও পায়। ফাইল স্থানান্তর আপনার হোম নেটওয়ার্কেই থাকে এবং এনক্রিপ্ট করা হয় না। এর কোনো কিছুই আমার কাছে পাঠানো হয় না।</item>
+        <item>আপনি যখন কোনো সার্ভার (FTP, SFTP, SMB বা WebDAV) সেট আপ করেন, Ordo সরাসরি সেটির সাথে সংযুক্ত হয়। সার্ভারের পরিচালনাকারী আপনার IP ঠিকানা এবং আপনার স্থানান্তরিত ফাইলগুলো দেখতে পায়। FTP, সাধারণ ওয়েব ঠিকানা হিসেবে যুক্ত করা WebDAV সার্ভার এবং SMB এনক্রিপশন ছাড়াই চলতে পারে। এতে অন্য কেউ জড়িত থাকে না।\n\nবিল্ট-ইন FTP সার্ভার কেবল ততক্ষণই চলে যতক্ষণ আপনি এটি চালু রাখেন। এটি চালু থাকাকালীন আপনার নেটওয়ার্কের অন্য ডিভাইস ফাইল নিতে পারে, এবং সেই স্থানান্তর এনক্রিপ্ট করা থাকে না।\n\nআপনি আপনার Wi-Fi-তে কম্পিউটার খুঁজলে Ordo আপনার হোম নেটওয়ার্কের প্রতিটি ঠিকানায় কোনো শেয়ার করা ফোল্ডার আছে কি না তা জিজ্ঞাসা করে। এই অনুসন্ধানে কোনো ফাইল পাঠানো হয় না এবং এর কোনো তথ্যই আমার কাছে আসে না।\n\nআপনি যখন “টিভিতে চালান” খোলেন, Ordo আপনার Wi-Fi-তে টিভি খোঁজে কিন্তু তখনও কোনোটির সাথে সংযুক্ত হয় না। আপনি একটি টিভি বেছে নেওয়ার পর সেই টিভিতে চলমান গান বা ভিডিও, তার কভার বা সাবটাইটেল এবং শিরোনাম পাঠানো হয়। গানের ক্ষেত্রে ফাইলে থাকলে শিল্পী, অ্যালবাম ও ট্র্যাক নম্বরও পাঠানো হয়। ফাইলে শিরোনাম না থাকলে ফাইলের নামই শিরোনাম হয়। অন্য কোনো ফাইল নয়, কেবল সেই টিভিতেই এবং কেবল চলাকালীন সময়েই এগুলো যায়। আপনি ভলিউম পরিবর্তন করলে টিভি সেটিও পায়। ফাইল স্থানান্তর আপনার হোম নেটওয়ার্কেই থাকে এবং এনক্রিপ্ট করা হয় না। এর কোনো কিছুই আমার কাছে পাঠানো হয় না।</item>
         <item>আপনি সেট আপ না করা পর্যন্ত AI কমান্ড বন্ধ থাকে। সেট আপ করলে Ordo Android-এর ডাউনলোড সার্ভিসের মাধ্যমে Hugging Face (Hugging Face, Inc., USA) থেকে একবার Qwen3.5-4B ল্যাঙ্গুয়েজ মডেলটি (প্রায় 2.6 GB), অথবা কম মেমরির ফোনে Ordo-র নিজস্ব প্রশিক্ষণসহ ছোট Qwen3.5-2B (প্রায় 1.2 GB), ডাউনলোডের অনুরোধ করে। ফাইলটি সরবরাহ করার জন্য Hugging Face আপনার IP ঠিকানা দেখতে পায় (Art. 6(1)(f) GDPR): https://huggingface.co/privacy\n\nOrdo নিজে কেবল সেই নির্দিষ্ট ফাইলটির নাম, ডাউনলোড শিরোনাম “Ordo KI”, মোবাইল ডেটা অনুমোদিত কি না এবং আপনার ডিভাইসের ফোল্ডারটি নির্ধারণ করে দেয়। এটি আপনার ফাইলের নাম, কমান্ড বা কোনো অ্যাকাউন্ট তথ্য যোগ করে না। Android-এর ডাউনলোড সার্ভিস নিজস্ব সংযোগের তথ্য যোগ করে; Ordo সেগুলো নির্ধারণ করে না। এরপর AI কেবল আপনার ডিভাইসেই চলে। আপনার কমান্ড ও ফাইলের নাম কখনোই ডিভাইসের বাইরে যায় না। আপনি যেকোনো সময় AI শিট থেকে মডেলটি মুছে ফেলতে পারেন।\n\nছবি এডিটরের AI টুলটিও একইভাবে কাজ করে এবং ব্যবহার না করা পর্যন্ত বন্ধ থাকে: আপনি প্রথমবার টুলটির কোনো অংশ ব্যবহার করে নিশ্চিত করলে তার প্রতিটি মডেল Hugging Face-এ থাকা Ordo-এর নিজস্ব মডেল রিপোজিটরি থেকে একবার ডাউনলোড হয়। আপনার ছবি কখনোই আপলোড করা হয় না; মডেলগুলো কেবল আপনার ডিভাইসেই চলে। আপনি যেকোনো সময় AI টুল থেকে সেগুলো মুছে ফেলতে পারেন।\n\nভিডিও প্লেয়ারের “ডায়ালগ আইসোলেশন প্লাস” বন্ধ থাকে যতক্ষণ না আপনি “লোড করুন”-এ ট্যাপ করে নিশ্চিত করেন। তখন Ordo GitHub (GitHub, Inc., USA) থেকে একবার একটি ছোট স্পিচ মডেল (প্রায় 8 MB) ডাউনলোড করে। ফাইলটি সরবরাহ করার জন্য GitHub আপনার IP ঠিকানা দেখতে পায় (Art. 6(1)(f) GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo কেবল সেই নির্দিষ্ট ফাইলটির জন্য অনুরোধ পাঠায়। এটি আপনার ফাইলের নাম, কমান্ড বা কোনো অ্যাকাউন্ট যোগ করে না। Android তার স্বাভাবিক সংযোগের তথ্য যোগ করে, যার মধ্যে Android সংস্করণ ও ফোনের মডেল থাকে। GitHub অনুরোধটি অন্য সার্ভারে পাঠাতে পারে এবং Ordo সেটি অনুসরণ করে। এরপর কোন সার্ভার উত্তর দেয় তা পরিমাপ করা হয়নি। এরপর মডেলটি কেবল আপনার ডিভাইসেই চলে।</item>
         <item>আপনি Google Play থেকে Ordo ডাউনলোড করলে Google নিজস্ব নিয়ম অনুযায়ী ডেটা প্রক্রিয়াকরণ করে: https://policies.google.com/privacy\n\nGoogle আমাকে কেবল সামগ্রিক পরিসংখ্যান দেয়, যেমন ইনস্টল সংখ্যা এবং আপনি Android-এ অনুমতি দিয়ে থাকলে ক্র্যাশ রিপোর্ট। এগুলো থেকে আমি কাউকে শনাক্ত করতে পারি না।</item>
         <item>Ordo-এর ওয়েবসাইটটি GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA)-এ হোস্ট করা হয়েছে। আপনি এটি খুললে সাইটটি সরবরাহ ও সুরক্ষিত রাখার জন্য GitHub আপনার IP ঠিকানার মতো প্রযুক্তিগত ডেটা প্রক্রিয়াকরণ করে। এর আইনি ভিত্তি হলো Art. 6(1)(f) GDPR। GitHub যুক্তরাষ্ট্রেও ডেটা প্রক্রিয়াকরণ করে এবং এর জন্য EU-US Data Privacy Framework ও স্ট্যান্ডার্ড কন্ট্র্যাকচুয়াল ক্লজ অনুসরণ করে।\n\nসাইটটি কোনো কুকি সেট করে না এবং অন্য কোনো প্রদানকারীর কাছ থেকে কিছু লোড করে না।\n\nআরও জানুন: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
-        <item>আপনি আমাকে ইমেইল করলে উত্তর দেওয়ার জন্য আমি আপনার ইমেইল ঠিকানা ও বার্তা প্রক্রিয়াকরণ করি (Art. 6(1)(f) GDPR)। আপনার অনুরোধের সমাধান হয়ে গেলে আমি সেগুলো মুছে ফেলি। আমার ইমেইল প্রদানকারী হলো সুইজারল্যান্ডের Proton AG।\n\nOrdo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে পরের বার খোলার সময় একবার জিজ্ঞাসা করে আপনি ক্র্যাশ রিপোর্ট পাঠাতে চান কি না। কেবল আপনি “পাঠান”-এ ট্যাপ করলেই রিপোর্টসহ আপনার ইমেইল অ্যাপ খোলে, যাতে থাকে অ্যাপের সংস্করণ, ফোনের মডেল, Android সংস্করণ, সময় এবং প্রযুক্তিগত ত্রুটির বিবরণ—কিন্তু কোনো ফাইল নয়। আপনি পাঠানোর আগে রিপোর্টটি পড়ে দেখতে পারেন এবং সেটিংস থেকে এই প্রশ্নটি বন্ধও করতে পারেন।</item>
+        <item>আপনি আমাকে ইমেইল করলে উত্তর দেওয়ার জন্য আমি আপনার ইমেইল ঠিকানা ও বার্তা প্রক্রিয়াকরণ করি (Art. 6(1)(f) GDPR)। আপনার অনুরোধের সমাধান হয়ে গেলে আমি সেগুলো মুছে ফেলি। আমার ইমেইল প্রদানকারী হলো সুইজারল্যান্ডের Proton AG।\n\nOrdo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে পরের বার খোলার সময় একবার জিজ্ঞাসা করে আপনি ক্র্যাশ রিপোর্ট পাঠাতে চান কি না। কেবল আপনি “পাঠান”-এ ট্যাপ করলেই রিপোর্টসহ আপনার ইমেইল অ্যাপ খোলে, যাতে থাকে অ্যাপের সংস্করণ, ফোনের মডেল, Android সংস্করণ, সময় এবং প্রযুক্তিগত ত্রুটির বিবরণ—কিন্তু কোনো ফাইল নয়। আপনি আগে রিপোর্টটি পড়ে দেখতে পারেন। ত্রুটির বার্তাগুলোতে ফাইলের নাম থাকতে পারে বলে সেগুলো বাদ দেওয়া হয়, এবং আপনি সিদ্ধান্ত নেওয়ার পর Ordo রিপোর্টটি মুছে ফেলে। আপনি সেটিংস থেকে এই প্রশ্নটি বন্ধ করে দিলে Ordo অপেক্ষমাণ রিপোর্টগুলো বাতিল করে দেয় এবং নতুন কোনো রিপোর্ট সংরক্ষণ করে না।</item>
         <item>আপনার তথ্য জানার অধিকার (Art. 15 GDPR), সংশোধনের অধিকার (Art. 16), মুছে ফেলার অধিকার (Art. 17), প্রক্রিয়াকরণ সীমিত করার অধিকার (Art. 18), ডেটা পোর্টেবিলিটির অধিকার (Art. 20) এবং আপত্তির অধিকার (Art. 21) রয়েছে। এগুলো ব্যবহার করতে আমাকে ইমেইল করুন।\n\nআপনি কোনো তদারকি কর্তৃপক্ষের কাছেও অভিযোগ করতে পারেন (Art. 77 GDPR)। আমার ক্ষেত্রে দায়িত্বপ্রাপ্ত কর্তৃপক্ষ হলো Baden-Württemberg-এর State Commissioner for Data Protection and Freedom of Information: https://www.baden-wuerttemberg.datenschutz.de\n\nযেহেতু Ordo আমার কাছে কোনো ডেটা পাঠায় না, তাই অ্যাপটি থেকে আপনার সম্পর্কে আমার কাছে কোনো ডেটা সংরক্ষিত নেই।</item>
         <item>৬ ডিসেম্বর ২০২৬। অ্যাপে পরিবর্তন এলে আমি এই লেখাটি আপডেট করি। জার্মান সংস্করণটিই চূড়ান্ত ও বাধ্যতামূলক।</item>
     </string-array>
@@ -506,7 +506,7 @@
     <string name="onboarding_allow">অ্যাক্সেসের অনুমতি দিন</string>
     <string name="onboarding_page">%2$d-এর মধ্যে পৃষ্ঠা %1$d</string>
     <string name="onboarding_welcome_title">Ordo-তে স্বাগতম</string>
-    <string name="onboarding_ai_example">Download থেকে সব MP3 Music-এ সরান</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
     <string name="onboarding_access_title">আপনার ফাইলগুলোর অ্যাক্সেস</string>
     <string name="onboarding_access_done">অ্যাক্সেসের অনুমতি দেওয়া হয়েছে। সবকিছু প্রস্তুত।</string>
     <string name="tour_welcome_text">আপনার ফাইল, সুন্দর করে সাজানো।</string>
@@ -523,7 +523,7 @@
     <string name="tour_command_plan">Download → Music</string>
     <string name="tour_command_note">12 GB মেমোরির ফোন এবং একবার 2.6 GB ডাউনলোড দরকার।</string>
     <string name="tour_vault_title">ব্যক্তিগত জিনিস ব্যক্তিগতই থাকে</string>
-    <string name="tour_vault_text">ভল্ট আপনার ফাইল এনক্রিপ্ট করে এবং শুধু আপনার স্ক্রিন লক দিয়ে খোলে।</string>
+    <string name="tour_vault_text">ভল্ট আপনার ফাইল এনক্রিপ্ট করে এবং শুধু আপনার স্ক্রীন লক দিয়ে খোলে।</string>
     <string name="tour_access_why">আপনার ফাইল দেখাতে, সাজাতে ও সুরক্ষিত রাখতে Ordo-র অ্যাক্সেস দরকার।</string>
     <string name="tour_access_private">সবকিছু আপনার ফোনেই থাকে: অ্যাকাউন্ট নেই, বিজ্ঞাপন নেই, ট্র্যাকিং নেই।</string>
     <string name="tour_access_row">সব ফাইল ম্যানেজ করার অ্যাক্সেস দিন</string>
@@ -546,7 +546,7 @@
     <string name="settings_section_storage">স্টোরেজ ও ফোল্ডার</string>
     <string name="settings_section_storage_summary">স্টোরেজ তালিকা, স্ট্যান্ডার্ড ফোল্ডার, বুকমার্ক</string>
     <string name="settings_section_trash_summary">মুছে ফেলা ফাইল কিছুদিনের জন্য রেখে দিন</string>
-    <string name="settings_link_ftp_server_summary">আপনার Wi-Fi-এ ফাইল শেয়ার করুন</string>
+    <string name="settings_link_ftp_server_summary">আপনার Wi-Fi-তে ফাইল শেয়ার করুন</string>
     <string name="settings_link_legal_summary">গোপনীয়তা নীতি ও লাইসেন্স</string>
     <string name="settings_about_summary">ভার্সন %1$s</string>
     <string name="settings_wallpaper_colors_title">ওয়ালপেপারের রঙ</string>
@@ -568,7 +568,7 @@
     </string-array>
     <string name="settings_accent_custom_title">কাস্টম রঙ</string>
     <string name="settings_accent_custom_summary">অ্যাকসেন্ট হিসেবে যেকোনো রঙ বেছে নিন</string>
-    <string name="settings_accent_custom_note">লেখা স্পষ্ট রাখার জন্য Ordo নিজেই উজ্জ্বলতা সামঞ্জস্য করে।</string>
+    <string name="settings_accent_custom_note">লেখা পড়তে উজ্জ্বলতা বদলায়</string>
     <string name="settings_accent_custom_hex">হেক্স কোড</string>
     <string name="settings_accent_custom_hex_helper">৬টি ক্যারেক্টার, যেমন #1D4ED8</string>
     <string name="settings_accent_custom_hex_error">৬টি ক্যারেক্টার লিখুন (0–9, A–F)</string>
@@ -624,15 +624,22 @@
     <string name="settings_ai_privacy_summary">Ordo এই ডিভাইসেই আপনার কমান্ড বোঝে। এগুলো কখনোই কোথাও পাঠানো হয় না।</string>
     <string name="settings_section_launcher_icons">বিল্ট-ইন অ্যাপ</string>
     <string name="settings_section_launcher_icons_summary">বিল্ট-ইন অ্যাপের নিজস্ব আইকন এবং আইকনের রঙ</string>
-    <string name="launcher_icons_info">Ordo কখনো নিজে থেকে কোনো আইকন চালু করে না।</string>
+    <string name="launcher_icons_info">শুধু আপনিই আইকন চালু করেন</string>
+    <string name="launcher_icon_style_title">আইকনের ধরন</string>
+    <string name="launcher_icon_style_summary">পালস প্রতিটি অ্যাপের বেছে নেওয়া রং ব্যবহার করে। ইনলে ও ভাঁজ নীল।</string>
+    <string name="launcher_color_style_summary">রং পালসের ক্ষেত্রে প্রযোজ্য; ইনলে ও ভাঁজ নীলই থাকে।</string>
+    <string name="launcher_icon_style_pulse">পালস</string>
+    <string name="launcher_icon_style_inlay">ইনলে</string>
+    <string name="launcher_icon_style_fold">ভাঁজ</string>
+    <string name="launcher_icon_style_changed_message">অ্যাপ আইকন এখন %1$s ব্যবহার করে। Ordo-র মূল আইকন অপরিবর্তিত।</string>
     <string name="launcher_music_label">Ordo মিউজিক</string>
     <string name="launcher_video_label">Ordo ভিডিও</string>
     <string name="navigation_app_subtitle">প্লেয়ার ও লাইব্রেরি</string>
     <string name="launcher_images_label">Ordo ছবি</string>
-    <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_music_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার মিউজিক লাইব্রেরিতে</string>
-    <string name="launcher_video_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার সব ভিডিওতে</string>
-    <string name="launcher_images_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার ছবি ও এডিটরে</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
+    <string name="launcher_music_summary">গান খোলার আইকন</string>
+    <string name="launcher_video_summary">ভিডিও খোলার আইকন</string>
+    <string name="launcher_images_summary">ছবি ও এডিটর খোলার আইকন</string>
     <string name="launcher_coming_soon">অ্যাপটি তৈরি হলেই আসছে</string>
     <string name="launcher_soon_title">শীঘ্রই আসছে</string>
     <string name="launcher_icon_enabled_message">“%1$s” চালু হয়েছে। আইকনটি দেখাতে আপনার লঞ্চারের কিছুক্ষণ সময় লাগতে পারে।</string>
@@ -643,7 +650,7 @@
     <string name="launcher_color_off_summary">আইকনটি চালু করলেই এটি প্রয়োগ হবে</string>
     <string name="launcher_color_pending_summary">আপনি Ordo থেকে বের হলেই পরিবর্তিত হবে</string>
     <string name="launcher_color_changed_message">“%1$s”-এর আইকনের রঙ এখন %2$s। আপনার হোম স্ক্রীনে আপডেট হতে কিছুক্ষণ সময় লাগতে পারে, আর কিছু ডিভাইসে আইকনটি আবার বসাতে হতে পারে।</string>
-    <string name="launcher_color_saved_message">সেভ করা হয়েছে। “%1$s” চালু করলে এর আইকনের রঙ %2$s হবে।</string>
+    <string name="launcher_color_saved_message">সেভ করা হয়েছে। পালস বেছে নিলে “%1$s” আইকনের রঙ %2$s হবে।</string>
     <string name="launcher_color_blue">নীল</string>
     <string name="launcher_color_teal">টিল</string>
     <string name="launcher_color_green">সবুজ</string>
@@ -760,7 +767,7 @@
     <string name="settings_rate_title">Ordo রেট করুন</string>
     <string name="settings_rate_summary">Google Play-তে – এটি অন্যদের Ordo খুঁজে পেতে সাহায্য করে</string>
     <string name="settings_share_title">Ordo শেয়ার করুন</string>
-    <string name="settings_share_summary">বন্ধুদের লিঙ্ক পাঠান</string>
+    <string name="settings_share_summary">বন্ধুদের লিংক পাঠান</string>
     <string name="settings_share_text">আমি Ordo ব্যবহার করি, এটি বিজ্ঞাপন ও ট্র্যাকিংমুক্ত একটি ফ্রি ফাইল ম্যানেজার: %1$s</string>
     <string name="settings_feedback_title">ফিডব্যাক পাঠান বা বাগ রিপোর্ট করুন</string>
     <string name="settings_feedback_summary">GitHub-এ পাবলিক থাকবে, শুধু অ্যাপ ভার্সন ও ডিভাইসের ধরনসহ</string>
@@ -778,6 +785,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">ক্র্যাশ রিপোর্টের অপশন</string>
     <string name="settings_offer_crash_reports_summary">Ordo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে, ইমেইলে রিপোর্ট পাঠাবেন কি না তা একবার জিজ্ঞাসা করবে। আপনার ট্যাপ ছাড়া কিছুই পাঠানো হয় না।</string>
@@ -805,7 +813,7 @@
     <string name="cut">স্থানান্তর করুন</string>
     <string name="default_">ডিফল্ট</string>
     <string name="delete">মুছুন</string>
-    <string name="discard">সংরক্ষণ করবেন না</string>
+    <string name="discard">বাদ দিন</string>
     <string name="edit">এডিট করুন</string>
     <string name="empty">খালি</string>
     <string name="empty_placeholder">(খালি)</string>
@@ -890,7 +898,7 @@
     <string name="file_job_merge_title_format">“%1$s” ফোল্ডারটি একত্রিত করবেন?</string>
     <string name="file_job_merge_copy_message_format">একত্রিত করার সময়, কপি করা ফাইলগুলোর সাথে ফোল্ডারের কোনো ফাইলের কনফ্লিক্ট হলে, সেটি প্রতিস্থাপন করার আগে নিশ্চিতকরণ চাওয়া হবে।</string>
     <string name="file_job_merge_extract_message_format">একত্রিত করার সময়, এক্সট্র্যাক্ট করা ফাইলগুলোর সাথে ফোল্ডারের কোনো ফাইলের কনফ্লিক্ট হলে, সেটি প্রতিস্থাপন করার আগে নিশ্চিতকরণ চাওয়া হবে।</string>
-    <string name="file_job_merge_move_message_format">একত্রিত করার সময়, সরানো ফাইলগুলোর সাথে ফোল্ডারের কোনো ফাইলের কনফ্লিক্ট হলে, সেটি প্রতিস্থাপন করার আগে নিশ্চিতকরণ চাওয়া হবে।</string>
+    <string name="file_job_merge_move_message_format">ফোল্ডার একত্রিত করার সময় একই নামের কোনো ফাইল থাকলে, সেটি প্রতিস্থাপনের আগে Ordo আপনার অনুমতি চাইবে।</string>
     <string name="file_job_merge_target_name">মূল ফোল্ডার</string>
     <string name="file_job_merge_source_name">যার সাথে একত্রিত করবেন</string>
     <string name="file_job_conflict_show_name">গন্তব্যের জন্য একটি নতুন নাম দিন</string>
@@ -947,7 +955,7 @@
     <string name="file_name_error_already_exists">এই নামে একটি ফাইল আগে থেকেই আছে</string>
     <string name="file_replace_message_format">“%1$s” প্রতিস্থাপন করবেন?</string>
     <string name="file_delete_message_file_format">“%1$s” মুছে ফেলবেন?</string>
-    <string name="file_delete_message_directory_format">“%1$s” ফোল্ডার এবং এর ভেতরের সবকিছু মুছে ফেলবেন?</string>
+    <string name="file_delete_message_directory_format">“%1$s” ফোল্ডার এবং এর ভেতরের সবকিছু মুছে ফেলবেন? এই ফোল্ডারের লুকানো ফাইলগুলোও মুছে যাবে।</string>
     <string name="file_create_archive_title">আর্কাইভ তৈরি করুন</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>
@@ -958,9 +966,9 @@
     <string name="file_list_action_create_link">লিংক</string>
     <string name="file_create_link_title">নতুন লিংক</string>
     <string name="file_list_title_link_target">লিংকের গন্তব্য</string>
-    <string name="link_target_not_allowed">লিংক সেখানে নিয়ে যেতে পারে না।</string>
+    <string name="link_target_not_allowed">সেখানে লিংক করা যাবে না।</string>
     <string name="link_missing_title">গন্তব্য পাওয়া যায়নি</string>
-    <string name="link_missing_message">এই লিংক যে ফোল্ডার বা ফাইলে নিয়ে যায় সেটি সেখানে নেই। হয়তো সেটি সরানো, নাম বদলানো বা মুছে ফেলা হয়েছে।</string>
+    <string name="link_missing_message">এই লিংক যে ফোল্ডার বা ফাইলে নিয়ে যায় সেটি সেখানে নেই। হয়তো সেটি সরানো বা মুছে ফেলা হয়েছে, অথবা এর নাম পরিবর্তন করা হয়েছে।</string>
     <string name="link_unreachable_title">সার্ভারে পৌঁছানো যাচ্ছে না</string>
     <string name="link_unreachable_message">এই লিংক যে সার্ভারে নিয়ে যায় সেটি এখন সাড়া দিচ্ছে না। পরে আবার চেষ্টা করুন বা নতুন গন্তব্য বেছে নিন।</string>
     <string name="link_broken_title">লিংকটি খোলা যাচ্ছে না</string>
@@ -1006,17 +1014,17 @@
     <string name="colour_world_title">রঙের জগৎ</string>
     <string name="colour_world_ordo">Ordo-এর রং</string>
     <string name="colour_world_number">নং %1$s</string>
-    <string name="colour_world_text">১,০০০,০০০-এর মধ্যে একটি। প্রতিটিতে সাদা লেখা সহজেই পড়া যায়।</string>
+    <string name="colour_world_text">১০ লক্ষ সহজপাঠ্য রঙের থিম</string>
     <string name="colour_world_shuffle">শাফল</string>
     <string name="colour_world_back">আগেরটিতে ফিরে যান</string>
     <string name="colour_world_apply">এটি ব্যবহার করুন</string>
     <string name="colour_world_enter">একটি নম্বর লিখুন</string>
-    <string name="colour_world_enter_hint">১ থেকে ১,০০০,০০০, Combo Studio-এর মতোই</string>
+    <string name="colour_world_enter_hint">১–১০,০০,০০০ (Combo Studio)</string>
     <string name="colour_world_number_description">রঙের জগৎ %1$s, নম্বর লিখতে ট্যাপ করুন</string>
     <string name="file_list_view_title">ভিউ</string>
     <string name="file_list_sort_title">সাজানোর ধরন</string>
     <string name="file_list_sort_chip_format">সাজান: %1$s</string>
-    <string name="file_list_view_chip_format">দৃশ্য: %1$s</string>
+    <string name="file_list_view_chip_format">ভিউ: %1$s</string>
     <string name="file_list_error_title">এই ফোল্ডারটি দেখানো যাচ্ছে না</string>
     <string name="file_list_empty_title">নতুন কিছুর জন্য জায়গা আছে</string>
     <string name="file_list_empty_text">এখানে নতুন কিছু তৈরি করুন, অথবা এই ফোল্ডারে ফাইল সরিয়ে আনুন।</string>
@@ -1072,7 +1080,7 @@
         <item>GID সেট করুন</item>
         <item>স্টিকি বিট</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">ভেতরের ফাইলগুলোর জন্য “এক্সিকিউট” যোগ করবেন না</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">ভেতরের ফাইলগুলোর জন্য “চালানো” যোগ করবেন না</string>
     <string name="file_properties_permission_selinux_context">SELinux কনটেক্সট</string>
     <string name="file_properties_permission_set_selinux_context_title">SELinux কনটেক্সট পরিবর্তন করুন</string>
     <string name="file_properties_permission_set_selinux_context_restore">রিস্টোর করুন</string>
@@ -1128,7 +1136,7 @@
     <string name="file_properties_apk_target_sdk_version">টার্গেট সিস্টেম ভার্সন</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
     <string name="file_properties_apk_requested_permissions">অনুমতি</string>
-    <string name="file_properties_apk_requested_permissions_zero">কোনো অনুমতির অনুরোধ করা হয়নি</string>
+    <string name="file_properties_apk_requested_permissions_zero">কোনো অনুমতি চাওয়া হয়নি</string>
     <string name="file_properties_apk_signature_digests">সিগনেচার</string>
     <string name="file_properties_apk_signature_digests_empty">কোনো বৈধ সিগনেচার নেই</string>
     <string name="file_properties_apk_past_signature_digests">পুরোনো সিগনেচার</string>
@@ -1359,9 +1367,9 @@
     <string name="settings_bookmark_directories_summary_empty">কোনো বুকমার্ক ফোল্ডার নেই</string>
     <string name="settings_root_strategy_title">রুট অ্যাক্সেস মোড</string>
     <string-array name="settings_root_strategy_entries">
-        <item>শুধুমাত্র সাধারণ অ্যাক্সেস</item>
+        <item>শুধু সাধারণ অ্যাক্সেস</item>
         <item>স্বয়ংক্রিয়</item>
-        <item>শুধুমাত্র Root অ্যাক্সেস</item>
+        <item>শুধু রুট অ্যাক্সেস</item>
     </string-array>
     <string name="settings_archive_file_name_encoding_title">আর্কাইভ ফাইলের নামের এনকোডিং</string>
     <string name="settings_open_apk_default_action_title">Android প্যাকেজ খুলুন</string>
@@ -1425,12 +1433,12 @@
     <string name="navigation_vault">ভল্ট</string>
     <string name="vault_title">ভল্ট</string>
     <string name="vault_locked_title">ভল্ট লক করা আছে</string>
-    <string name="vault_locked_message">আপনার ফাইল দেখতে ফিঙ্গারপ্রিন্ট বা স্ক্রিন লক দিয়ে এটি আনলক করুন।</string>
+    <string name="vault_locked_message">আপনার ফাইল দেখতে ফিঙ্গারপ্রিন্ট বা স্ক্রীন লক দিয়ে এটি আনলক করুন।</string>
     <string name="vault_unlock_action">ভল্ট আনলক করুন</string>
     <string name="vault_lock_action">ভল্ট লক করুন</string>
     <string name="vault_prompt_title">ভল্ট আনলক করুন</string>
-    <string name="vault_no_screen_lock_title">আগে একটি স্ক্রিন লক সেট আপ করুন</string>
-    <string name="vault_no_screen_lock_message">ভল্ট আপনার স্ক্রিন লক দিয়ে ফাইলগুলো সুরক্ষিত রাখে। এটি ব্যবহার করতে PIN, প্যাটার্ন বা ফিঙ্গারপ্রিন্ট সেট আপ করুন।</string>
+    <string name="vault_no_screen_lock_title">আগে একটি স্ক্রীন লক সেট আপ করুন</string>
+    <string name="vault_no_screen_lock_message">ভল্ট আপনার স্ক্রীন লক দিয়ে ফাইলগুলো সুরক্ষিত রাখে। এটি ব্যবহার করতে PIN, প্যাটার্ন বা ফিঙ্গারপ্রিন্ট সেট আপ করুন।</string>
     <string name="vault_open_settings_action">নিরাপত্তা সেটিংস খুলুন</string>
     <string name="vault_empty">ভল্টে এখনও কোনো ফাইল নেই।\nফাইলগুলো সুরক্ষিত রাখতে সেগুলো নির্বাচন করুন এবং “ভল্টে সরান”-এ ট্যাপ করুন।</string>
     <string name="vault_notice">ভল্টের ফাইলগুলো শুধু এই ডিভাইসেই থাকে। Ordo আনইনস্টল করার বা এর ডেটা মুছে ফেলার আগে সেগুলো পুনরুদ্ধার করে নিন, নইলে সেগুলো হারিয়ে যাবে।</string>
@@ -1444,7 +1452,7 @@
     <string name="vault_move_title">ভল্টে সরাবেন?</string>
     <string name="vault_move_confirm_action">সরান</string>
     <string name="vault_error_message">ভল্ট খোলা যায়নি। আপনার ডিভাইস রিস্টার্ট করে আবার চেষ্টা করুন।</string>
-    <string name="vault_key_lost_message">এই ভল্টের কী হারিয়ে গেছে, যেমন অ্যাপ পুনরায় ইনস্টল বা ডিভাইসের সুরক্ষিত স্টোরেজ রিসেট করার পর। এর ফাইলগুলো আর খোলা যাবে না। ব্যাকআপে সংরক্ষিত ফাইলগুলো সেখান থেকে পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="vault_key_lost_message">এই ভল্টের এনক্রিপশন কী হারিয়ে গেছে, যেমন অ্যাপ পুনরায় ইনস্টল বা ডিভাইসের সুরক্ষিত স্টোরেজ রিসেট করার পর। এর ফাইলগুলো আর খোলা যাবে না। ব্যাকআপে সংরক্ষিত ফাইলগুলো সেখান থেকে পুনরুদ্ধার করতে পারবেন।</string>
     <string name="file_job_vault_move_notification_title">ভল্টে সরানো হচ্ছে</string>
     <string name="file_job_vault_restore_notification_title">ভল্ট থেকে পুনরুদ্ধার করা হচ্ছে</string>
     <string name="file_job_vault_error_title">ভল্টে সরানোর সময় ত্রুটি</string>
@@ -1455,7 +1463,7 @@
     <string name="home_cloud_title">ক্লাউড অ্যাপ</string>
     <string name="home_cloud_note">Ordo শুধু অ্যাপটি খোলে। এটি ক্লাউডে থাকা আপনার ফাইলগুলো দেখতে পায় না।</string>
     <string name="home_cloud_empty">Ordo এই ডিভাইসে কোনো ক্লাউড অ্যাপ পায়নি। এটি Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive এবং Box চিনতে পারে। এগুলোর কোনোটি ইনস্টল করলেই তা এখানে দেখা যাবে।</string>
-    <string name="home_vault_summary">আপনার স্ক্রিন লক দিয়ে সুরক্ষিত</string>
+    <string name="home_vault_summary">আপনার স্ক্রীন লক দিয়ে সুরক্ষিত</string>
     <string name="navigation_backup">ব্যাকআপ</string>
     <string name="backup_title">ব্যাকআপ</string>
     <string name="home_backup_summary">USB ড্রাইভ বা ক্লাউডে ব্যাকআপ নিন</string>
@@ -1495,10 +1503,10 @@
     <string name="backup_notification_title">ব্যাকআপ চলছে</string>
     <string name="backup_running_title">ব্যাকআপ নেওয়া হচ্ছে …</string>
     <string name="backup_counting">ফাইল গণনা করা হচ্ছে …</string>
-    <string name="backup_running_notice">আপনি Ordo থেকে বের হয়ে গেলেও ব্যাকআপ চলতে থাকবে। কাজ শেষ হলেই কেবল USB ড্রাইভটি খুলুন।</string>
+    <string name="backup_running_notice">Ordo থেকে বেরিয়ে গেলেও ব্যাকআপ চলবে। ব্যাকআপ শেষ না হওয়া পর্যন্ত USB ড্রাইভটি খুলবেন না।</string>
     <string name="backup_cancel_action">ব্যাকআপ বাতিল করুন</string>
     <string name="backup_done_toast">ব্যাকআপ সম্পন্ন হয়েছে</string>
-    <string name="backup_done_restore_hint">প্রয়োজনে আপনি যেকোনো সময় এই স্ক্রিন থেকে ব্যাকআপটি পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="backup_done_restore_hint">প্রয়োজনে আপনি যেকোনো সময় এই স্ক্রীন থেকে ব্যাকআপটি পুনরুদ্ধার করতে পারবেন।</string>
     <string name="backup_done_action">সম্পন্ন</string>
     <string name="backup_failed_title">ব্যাকআপ সম্পন্ন হয়নি</string>
     <string name="backup_failed_empty">বেছে নেওয়া ফোল্ডারগুলোতে কোনো ফাইল নেই।</string>
@@ -1520,7 +1528,7 @@
     <string name="restore_password_action">ব্যাকআপ যাচাই করুন</string>
     <string name="restore_password_empty_error">ব্যাকআপের পাসওয়ার্ড লিখুন।</string>
     <string name="restore_preview_title">পুনরুদ্ধারের জন্য প্রস্তুত</string>
-    <string name="restore_preview_destination_format">ফাইলগুলো %1$s-এর অধীনে তাদের মূল ফোল্ডারে ফিরে যাবে।</string>
+    <string name="restore_preview_destination_format">ফাইলগুলো %1$s-এর ভেতরে নিজ নিজ মূল ফোল্ডারে ফিরে যাবে।</string>
     <string name="restore_conflict_rule">বিদ্যমান ফাইল কখনো প্রতিস্থাপন করা হয় না। একই অবস্থানে একই বিষয়বস্তুর ফাইল থাকলে সেটি এড়িয়ে যাওয়া হয়। বিষয়বস্তু ভিন্ন হলে পুনরুদ্ধার করা ফাইলের এক্সটেনশনের আগে “(restored)” যুক্ত হয়।</string>
     <string name="restore_vault_prompt_title">পুনরুদ্ধারের জন্য ভল্ট আনলক করুন</string>
     <string name="restore_confirm_action">এখনই পুনরুদ্ধার করুন</string>
@@ -1533,7 +1541,7 @@
     <string name="restore_done_with_problems_title">সমস্যাসহ পুনরুদ্ধার সম্পন্ন হয়েছে</string>
     <string name="restore_counts_format">%1$dটি পুনরুদ্ধার · %2$dটি এড়িয়ে যাওয়া · %3$dটি ব্যর্থ</string>
     <string name="restore_done_detail">এড়িয়ে যাওয়া ফাইলগুলো একই বিষয়বস্তু নিয়ে একই অবস্থানে আগে থেকেই ছিল।</string>
-    <string name="restore_done_failed_detail">কিছু ফাইল লেখা যায়নি। খালি জায়গা যাচাই করে পুনরুদ্ধারটি আবার চেষ্টা করুন।</string>
+    <string name="restore_done_failed_detail">কিছু ফাইল লেখা যায়নি। খালি জায়গা যাচাই করে আবার পুনরুদ্ধারের চেষ্টা করুন।</string>
     <string name="restore_failed_title">পুনরুদ্ধার থামানো হয়েছে</string>
     <string name="restore_retry_password_action">আবার পাসওয়ার্ড দিন</string>
     <string name="restore_error_wrong_password">এই পাসওয়ার্ড দিয়ে ব্যাকআপটি খোলা যায়নি। পুনরুদ্ধার থামানো হয়েছে এবং আর কোনো ফাইল লেখা হয়নি।</string>
@@ -1560,13 +1568,13 @@
     <string name="trash_move_message_directory_format">“%1$s” ফোল্ডার এবং এর ভেতরের সবকিছু ট্র্যাশে সরাবেন?</string>
     <string name="trash_not_supported_message">এই ফাইলগুলো ট্র্যাশে সরানো যাবে না এবং স্থায়ীভাবে মুছে ফেলা হবে।</string>
     <string name="file_job_trash_error_title">ট্র্যাশে সরানোর সময় ত্রুটি</string>
-    <string name="file_job_restore_trash_error_title">রিস্টোর করার সময় ত্রুটি</string>
+    <string name="file_job_restore_trash_error_title">পুনরুদ্ধার করার সময় ত্রুটি</string>
     <string name="file_job_restore_error_message_format">“%1$s” ফিরিয়ে আনার সময় ত্রুটি হয়েছে।\n%2$s</string>
-    <string name="file_job_restore_renamed_format">“%1$s” এখানে আগে থেকেই আছে। “%2$s” নামে রিস্টোর করা হয়েছে।</string>
+    <string name="file_job_restore_renamed_format">“%1$s” এখানে আগে থেকেই আছে। “%2$s” নামে পুনরুদ্ধার করা হয়েছে।</string>
     <string name="settings_trash_title">ট্র্যাশ</string>
     <string name="settings_trash_enabled_title">মুছে ফেলা ফাইল ট্র্যাশে সরান</string>
-    <string name="settings_trash_enabled_summary">ইন্টারনাল স্টোরেজ ও SD কার্ডের ফাইল রিস্টোর করা যাবে</string>
-    <string name="settings_trash_offer_permanent_title">“স্থায়ীভাবে মুছে ফেলুন” অপশন দেখান</string>
+    <string name="settings_trash_enabled_summary">ইন্টারনাল স্টোরেজ ও SD কার্ডের ফাইল পুনরুদ্ধার করা যাবে</string>
+    <string name="settings_trash_offer_permanent_title">“স্থায়ীভাবে মুছুন” অপশন দেখান</string>
     <string name="settings_trash_offer_permanent_summary">ট্র্যাশ ছাড়াই মুছে ফেলার জন্য একটি বাটন দেখান</string>
     <string name="settings_trash_retention_title">স্বয়ংক্রিয়ভাবে ট্র্যাশ খালি করুন</string>
     <string-array name="settings_trash_retention_entries">
@@ -1584,27 +1592,27 @@
     <string name="analysis_delete">মুছে ফেলুন</string>
     <string name="analysis_select_all_but_newest">বাড়তি কপি বাছুন</string>
     <string name="duplicate_rule">একটি কপি সব সময় থাকবে।</string>
-    <string name="analysis_interrupted_deletion">পরিষ্কারের ফলাফল দেখানোর আগেই Ordo বন্ধ হয়ে গেছে। কিছু ফাইল স্থায়ীভাবে মুছে গিয়ে থাকতে পারে। ফোল্ডার ও ট্র্যাশ দেখুন। এখন আর এই কাজ বাতিল করা যাবে না।</string>
+    <string name="analysis_interrupted_deletion">ক্লিনআপের ফলাফল দেখানোর আগেই Ordo বন্ধ হয়ে গেছে। কিছু ফাইল স্থায়ীভাবে মুছে গিয়ে থাকতে পারে। ফোল্ডার ও ট্র্যাশ দেখুন। এখন আর আনডু করা যাবে না।</string>
     <string name="duplicate_only">একমাত্র কপি, থাকবে</string>
     <string name="duplicate_kept">থাকবে</string>
     <string name="analysis_installed_apks">যেসব APK-এর একই বা নতুন সংস্করণ ইনস্টল করা আছে</string>
-    <string name="analysis_permanent">স্থায়ীভাবে মুছুন</string>
+    <string name="analysis_permanent">স্থায়ীভাবে</string>
     <string name="analysis_removed">স্থায়ীভাবে মোছা হয়েছে: %1$d</string>
-    <string name="analysis_skipped">বাদ দেওয়া হয়েছে। আইটেমটি বদলে গেছে বা যাচাই করা যায়নি। আবার বিশ্লেষণ করুন।</string>
+    <string name="analysis_skipped">বাদ দেওয়া হয়েছে। আইটেমটি বদলে গেছে বা যাচাই করা যায়নি। আবার স্ক্যান করুন।</string>
     <string name="analysis_trash_space">ট্র্যাশ খালি করলেই জায়গা খালি হবে। ক্লিনআপের সুযোগ › ট্র্যাশ খুলুন।</string>
     <string name="duplicate_in">%2$s-এ %1$s</string>
     <string name="duplicate_away">সরান: %1$s</string>
     <string name="duplicate_stays">রাখুন: %1$s</string>
     <string name="duplicate_unsafe">গ্রুপ বাদ দেওয়া হয়েছে। ফাইল নেই, বদলেছে বা আলাদা ও অভিন্ন কপি হিসেবে যাচাই করা যায়নি। আবার স্ক্যান করুন।</string>
-    <string name="duplicate_failed">কিছু ফাইল সরানো যায়নি।</string>
+    <string name="duplicate_failed">কিছু ফাইল মোছা যায়নি।</string>
     <string name="duplicate_which">সেটিতে “থাকবে” লেখা আছে।</string>
     <string name="duplicate_remove">সরান</string>
     <string name="duplicate_permanent">কপিটি স্থায়ীভাবে মুছবেন?</string>
-    <string name="duplicate_trash">কপিটি ট্র্যাশে পাঠাবেন?</string>
-    <string name="duplicate_undo_brief">অল্প সময়ের মধ্যেই কেবল ফেরানো যাবে।</string>
+    <string name="duplicate_trash">কপিটি ট্র্যাশে সরাবেন?</string>
+    <string name="duplicate_undo_brief">অল্প সময়ের জন্যই “আনডু” ব্যবহার করা যাবে।</string>
     <string name="duplicate_space">ট্র্যাশ খালি করলেই জায়গা খালি হবে।</string>
     <string name="duplicate_deleted">কপি মুছে ফেলা হয়েছে। %1$s থাকবে %2$s ফোল্ডারে।</string>
-    <string name="analysis_trash_undo">ট্র্যাশ থেকে ফাইল ফিরিয়ে আনতে অল্প সময়ের জন্য «আনডু» দেখা যাবে।</string>
+    <string name="analysis_trash_undo">ট্র্যাশ থেকে ফাইল ফিরিয়ে আনতে অল্প সময়ের জন্য “আনডু” দেখা যাবে।</string>
     <string name="duplicate_last_warning">শেষ কপিটি সহ খুঁজে পাওয়া সব কপি বেছে নিয়েছেন। %1$s</string>
     <string name="duplicate_checking">একই ফাইলের কপি যাচাই করা হচ্ছে…</string>
     <string name="analysis_cancelled">কাজটি বাতিল করা হয়েছে।</string>
@@ -1634,9 +1642,9 @@
     <string name="storage_volume_usb">USB ড্রাইভ</string>
     <string name="storage_volume_sd">SD কার্ড</string>
     <string name="storage_access_title">এই স্টোরেজে অ্যাক্সেসের অনুমতি দিন</string>
-    <string name="storage_access_message_format">Android “%1$s” সুরক্ষিত রাখে, তাই Ordo-র একবার আপনার অনুমতি দরকার। পরের স্ক্রিনে “%1$s” বেছে নিয়ে “বেছে নিন” বা “অনুমতি দিন”-এ ট্যাপ করুন।</string>
+    <string name="storage_access_message_format">Android “%1$s” সুরক্ষিত রাখে, তাই Ordo-র একবার আপনার অনুমতি দরকার। পরের স্ক্রীনে “%1$s” বেছে নিয়ে “বেছে নিন” বা “অনুমতি দিন”-এ ট্যাপ করুন।</string>
     <string name="storage_access_continue">চালিয়ে যান</string>
-    <string name="storage_access_wrong_format">এটি “%1$s” ছিল না। মেনু থেকে “%1$s” নিজেই বেছে নিন, এর কোনো ফোল্ডার নয়।</string>
+    <string name="storage_access_wrong_format">এটি “%1$s” ছিল না। মেনু থেকে সরাসরি “%1$s” বেছে নিন, এর ভেতরের কোনো ফোল্ডার নয়।</string>
     <string name="file_action_copy_to">অন্য জায়গায় কপি করুন…</string>
     <string name="file_action_move_to">অন্য জায়গায় স্থানান্তর করুন…</string>
     <string name="file_list_selection_more">আরও</string>
@@ -1645,7 +1653,7 @@
     <string name="batch_rename_default_pattern">ফাইল_{n}</string>
     <string name="pdf_viewer_title">PDF ভিউয়ার</string>
     <string name="pdf_viewer_page_format">পৃষ্ঠা %1$d / %2$d</string>
-    <string name="pdf_viewer_unavailable">এই ডিভাইসে Ordo নিরাপদে PDF খুলতে পারে না। ফাইলটি বন্ধই আছে।</string>
+    <string name="pdf_viewer_unavailable">এই ডিভাইসে Ordo নিরাপদে PDF খুলতে পারে না। ফাইলটি খোলা হয়নি।</string>
     <string name="pdf_viewer_stopped">Ordo এই PDF খোলা বন্ধ করেছে। এতে অনেক বেশি মেমরি বা সময় লাগতে পারে।</string>
     <string name="pdf_viewer_error">এই PDF খোলা যাচ্ছে না। এটি ক্ষতিগ্রস্ত বা পাসওয়ার্ড-সুরক্ষিত হতে পারে।</string>
     <string name="pdf_viewer_page_error_format">পৃষ্ঠা %1$d দেখানো যাচ্ছে না। এটি ক্ষতিগ্রস্ত বা খুব বড় হতে পারে।</string>
@@ -1667,7 +1675,7 @@
     <string name="pdf_viewer_back_to_page_format">পৃষ্ঠা %1$d-এ ফিরে যান</string>
     <string name="pdf_viewer_link_title">এই লিংকটি খুলবেন?</string>
     <string name="pdf_viewer_link_message_format">এটি %1$s-এ নিয়ে যায়।\n\nসম্পূর্ণ ঠিকানা: %2$s</string>
-    <string name="pdf_viewer_link_mail_format">এটি %1$s-কে একটি বার্তাসহ আপনার ইমেল অ্যাপ খোলে।</string>
+    <string name="pdf_viewer_link_mail_format">এটি %1$s-কে বার্তা লেখার জন্য আপনার ইমেল অ্যাপ খোলে।</string>
     <string name="pdf_viewer_password_message">এই PDF পাসওয়ার্ড দিয়ে সুরক্ষিত। Ordo পাসওয়ার্ডটি সংরক্ষণ করে না।</string>
     <string name="pdf_viewer_password_wrong">ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।</string>
     <string name="pdf_viewer_find_gave_up">খোঁজা বন্ধ হয়েছে। Ordo কয়েকটি পৃষ্ঠা পড়তে পারেনি।</string>
@@ -1738,12 +1746,12 @@
     <string name="audio_sound_title">সাউন্ড</string>
     <string name="audio_sound_checking">সাউন্ড ইফেক্ট পরীক্ষা করা হচ্ছে…</string>
     <string name="audio_sound_equalizer">ইকুয়ালাইজার</string>
-    <string name="audio_sound_curve_hint">একটি হ্যান্ডেল 150\u00A0ms চেপে ধরে রাখুন, তারপর টেনে নিন।</string>
+    <string name="audio_sound_curve_hint">১৫০ ms ধরে টানুন</string>
     <string name="audio_sound_fine_tune">ফাইন-টিউন</string>
     <string name="audio_sound_collapsed">সংকুচিত</string>
     <string name="audio_sound_expanded">প্রসারিত</string>
     <string name="audio_sound_fine_tune_collapsed">ফাইন-টিউন সংকুচিত</string>
-    <string name="audio_sound_fine_tune_expanded">সূক্ষ্ম সমন্বয় প্রসারিত</string>
+    <string name="audio_sound_fine_tune_expanded">ফাইন-টিউন প্রসারিত</string>
     <string name="audio_sound_off">বন্ধ</string>
     <string name="audio_sound_pre_gain">প্রি-গেইন</string>
     <string name="audio_sound_bass_boost">বেস বুস্ট</string>
@@ -1752,7 +1760,7 @@
     <string name="audio_sound_strength">তীব্রতা</string>
     <string name="audio_sound_normalization_heading">ভলিউম</string>
     <string name="audio_sound_normalization">ভলিউম সমান করুন</string>
-    <string name="audio_sound_normalization_summary">ReplayGain / R128 ট্যাগ ব্যবহার করে, অথবা ট্যাগ না থাকা ফাইলের জন্য একবার পরিমাপ করে</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 বা একবার মাপা</string>
     <string name="audio_sound_normalization_preamp">প্রি-অ্যাম্প</string>
     <string name="audio_sound_playback_heading">প্লেব্যাক</string>
     <string name="audio_output_title">এতে প্লে করুন…</string>
@@ -1774,9 +1782,9 @@
     <string name="audio_sound_resume_headphones">হেডফোন কানেক্ট হলে আবার শুরু করুন</string>
     <string name="audio_sound_headphones_summary">কানেক্ট করার পর পজ থাকা প্লেব্যাক আবার শুরু করে</string>
     <string name="audio_sound_bit_perfect">USB DAC-এ বিট-পারফেক্ট</string>
-    <string name="audio_sound_bit_perfect_summary">এটি সমর্থন করে এমন USB DAC-এ প্রতিটি গান অপরিবর্তিতভাবে পাঠায়। এটি চালু থাকলে সাউন্ড ইফেক্ট, ভলিউম সমতা ও লিমিটার বন্ধ থাকে।</string>
-    <string name="audio_sound_bypassed">USB DAC-এ বিট-পারফেক্ট – এই গানের জন্য সাউন্ড বাইপাস করা হয়েছে</string>
-    <string name="audio_sound_bit_perfect_song_not">DAC এই গানটি অপরিবর্তিতভাবে প্লে করতে পারবে না, তাই এটি সব সাউন্ড সেটিংসসহ সাধারণভাবে প্লে হচ্ছে।</string>
+    <string name="audio_sound_bit_perfect_summary">USB DAC সরাসরি, ইফেক্ট, সমতা ও লিমিটার ছাড়া</string>
+    <string name="audio_sound_bypassed">USB DAC-তে ইফেক্ট বন্ধ</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC সমর্থন করে না · সাউন্ড চালু</string>
     <string name="audio_output_bit_perfect_format">বিট-পারফেক্ট · %1$s</string>
     <string name="audio_output_offload">অফলোড</string>
     <string name="audio_sound_sleep_heading">স্লিপ টাইমার</string>
@@ -1843,8 +1851,8 @@
     <string name="audio_sleep_end_track_short">ট্র্যাক শেষে</string>
     <string name="audio_sound_highs">বাদ পড়া হাই ফ্রিকোয়েন্সি পূরণ করুন</string>
     <string name="audio_sound_highs_summary">বেশি কমপ্রেস করা ফাইলে বাদ পড়া হাই ফ্রিকোয়েন্সি যোগ করে, আলতোভাবে এবং শুধু কাট-অফ সীমার উপরে</string>
-    <string name="audio_sound_highs_found">%1$.1f kHz-এ কাট-অফ পাওয়া গেছে, এর উপরে পূরণ করা হয়েছে</string>
-    <string name="audio_sound_highs_none">কোনো বাদ পড়া হাই ফ্রিকোয়েন্সি পাওয়া যায়নি, কিছু যোগ করা হয়নি</string>
+    <string name="audio_sound_highs_found">%1$.1f kHz-এর ওপরে যোগ হয়</string>
+    <string name="audio_sound_highs_none">উচ্চ স্বর সম্পূর্ণ</string>
     <string name="audio_sound_quiet">কম ভলিউমে পূর্ণাঙ্গ সাউন্ড</string>
     <string name="audio_sound_quiet_summary">কম ভলিউমে বেস ও ট্রেবল আলতোভাবে বাড়ায়</string>
     <string name="audio_sound_quiet_value">এই ভলিউমে সর্বোচ্চ +%1$d dB বেস</string>
@@ -1873,7 +1881,7 @@
     <string name="image_editor_invert">উল্টে দিন</string>
     <string name="image_editor_delete_local">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট মুছুন</string>
     <string name="image_editor_add_local">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট যোগ করুন</string>
-    <string name="image_editor_add_local_hint">ছবির নির্দিষ্ট অংশ আলাদাভাবে এডিট করতে নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট যোগ করুন</string>
+    <string name="image_editor_add_local_hint">যে অংশ বদলাবেন তা বাছুন</string>
     <string name="image_editor_local_deleted">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট মুছে ফেলা হয়েছে</string>
     <string name="image_editor_more_local_options">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্টের আরও অপশন</string>
     <string name="image_editor_paint">আঁকুন</string>
@@ -1913,7 +1921,7 @@
     <string name="file_job_interrupted_title_format">“%1$s”-এ কপি করা মাঝপথে থেমে গেছে</string>
     <string name="file_job_interrupted_message">সেখানে কিছু ফাইল বাদ পড়েছে। মূল ফাইলগুলো রেখে দিন এবং আবার শুরু করুন।</string>
     <string name="file_job_older_version_title_format">“%1$s”-এর একটি পুরোনো সংস্করণ রয়ে গেছে</string>
-    <string name="file_job_older_version_message_format">মাঝপথে থেমে যাওয়ার পর সেটি একই ফোল্ডারে “%1$s” নামে রয়ে গেছে। ডট দিয়ে শুরু হওয়া ফাইল শুধু লুকানো ফাইল দেখানো থাকলেই দেখা যায়। দুটি মিলিয়ে দেখে যেটি দরকার নেই সেটি মুছে ফেলুন।</string>
+    <string name="file_job_older_version_message_format">কাজ মাঝপথে থেমে যাওয়ায় পুরোনো সংস্করণটি একই ফোল্ডারে “%1$s” নামে রয়ে গেছে। ডট দিয়ে শুরু হওয়া ফাইল দেখতে লুকানো ফাইল দেখানোর অপশন চালু করতে হবে। দুটো সংস্করণ মিলিয়ে দেখুন এবং যেটি দরকার নেই সেটি মুছে ফেলুন।</string>
     <string name="file_job_reason_root">এই ফোল্ডারটি Android-এর নিজস্ব। এটি শুধু রুট অ্যাক্সেস থাকা ডিভাইসেই খোলা যাবে।</string>
     <string name="file_job_reason_in_use">অন্য একটি অ্যাপ এখনো এই ফাইলে ডেটা লিখছে। কাজটি শেষ হওয়া পর্যন্ত অপেক্ষা করুন, তারপর আবার চেষ্টা করুন।</string>
     <string name="file_job_reason_name">এই নামটি সেখানে ব্যবহার করা যাবে না। ফাইলের নাম পরিবর্তন করুন, তারপর আবার চেষ্টা করুন।</string>
@@ -1940,11 +1948,11 @@
         <item>শুধু সাউন্ড</item>
     </string-array>
     <string name="video_settings_pip">পিকচার-ইন-পিকচার</string>
-    <string name="video_settings_pip_summary">ভিডিও চলার সময় হোম স্ক্রীনে গেলে এটি একটি ছোট উইন্ডোতে চলতে থাকে</string>
+    <string name="video_settings_pip_summary">হোমে ছোট উইন্ডোতে চালিয়ে যান</string>
     <string name="video_settings_back_pip">ব্যাক করলে ছোট উইন্ডোতে চালিয়ে যান</string>
-    <string name="video_settings_back_pip_summary">ভিডিও চলার সময় ব্যাক করলে এটি একটি ছোট উইন্ডোতে চলতে থাকে</string>
-    <string name="video_settings_back_pip_unsupported">উপলব্ধ নয়: এই ডিভাইসটি পিকচার-ইন-পিকচার সমর্থন করে না</string>
-    <string name="video_settings_back_pip_denied">উপলব্ধ নয়: সিস্টেম সেটিংসে Ordo-র জন্য পিকচার-ইন-পিকচার বন্ধ করা আছে</string>
+    <string name="video_settings_back_pip_summary">ফিরলে ছোট উইন্ডোতে ভিডিও চলে</string>
+    <string name="video_settings_back_pip_unsupported">ডিভাইসে পিকচার-ইন-পিকচার নেই</string>
+    <string name="video_settings_back_pip_denied">Android-এ Ordo-র পিকচার-ইন-পিকচার বন্ধ</string>
     <string name="video_background_channel">ভিডিও প্লেব্যাক</string>
     <string name="video_player_pip">পিকচার-ইন-পিকচার</string>
     <string name="video_player_sleep_timer">স্লিপ টাইমার</string>
@@ -2076,7 +2084,7 @@
     <string name="video_signal_untouched">অপরিবর্তিত</string>
     <string name="video_signal_changed_format">পরিবর্তিত: %1$s</string>
     <string name="video_signal_change_enhanced">ছবির মান উন্নয়ন</string>
-    <string name="video_signal_change_tone_mapped">HDR থেকে SDR রূপান্তরিত</string>
+    <string name="video_signal_change_tone_mapped">HDR থেকে SDR-এ রূপান্তরিত</string>
     <string name="video_signal_change_stages">সাউন্ড স্টেজ</string>
     <string name="video_signal_change_speed">গতি</string>
     <string name="video_signal_change_resampled">স্যাম্পল রেট রূপান্তরিত</string>
@@ -2098,7 +2106,7 @@
     <string name="video_signal_waiting">প্লেব্যাকের জন্য অপেক্ষা করা হচ্ছে</string>
     <string name="video_info_signal_path">সিগন্যাল পাথ</string>
     <string name="video_settings_ambient_gamma">ঘরের আলো অনুযায়ী গামা সামঞ্জস্য করুন (পরীক্ষামূলক)</string>
-    <string name="video_settings_ambient_gamma_summary">উজ্জ্বল ঘরে মিড-টোন উজ্জ্বল করে (ITU-R BT.2390), কেবল ছবির মান উন্নয়ন চালু থাকলেই</string>
+    <string name="video_settings_ambient_gamma_summary">আলোতে ছবি উন্নয়ন মাঝারি টোন উজ্জ্বল করে</string>
     <string name="video_signal_pacing">ফ্রেম পেসিং</string>
     <string name="video_signal_pacing_pulldown_format">%2$s Hz-এ %1$s: %5$s ফ্রেমে %3$d:%4$d পুলডাউন, %6$s দীর্ঘ (প্রত্যাশিত %7$s, %8$dটি ফ্রেম)</string>
     <string name="video_signal_pacing_measuring">মাপা হচ্ছে …</string>
@@ -2117,29 +2125,29 @@
     <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
     <string name="video_picture_adjust_reset">রিসেট</string>
     <string name="video_picture_adjust_unavailable">HDR বা সুরক্ষিত ভিডিওর ক্ষেত্রে এটি সম্ভব নয়।</string>
-    <string name="video_picture_adjust_not_remembered">পরিবর্তনগুলো এখন প্রয়োগ হবে, তবে এই ভিডিওর জন্য মনে রাখা হবে না।</string>
+    <string name="video_picture_adjust_not_remembered">শুধু এবার পরিবর্তন কার্যকর</string>
     <string name="video_picture_deinterlace">ইন্টারলেসিং সরান</string>
     <string-array name="video_picture_deinterlace_names">
         <item>স্বয়ংক্রিয়</item>
         <item>চালু</item>
         <item>বন্ধ</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">এই ভিডিওটি ইন্টারলেসড: অটোমেটিক এটি সরিয়ে দেয়।</string>
-    <string name="video_picture_deinterlace_detected_progressive">এই ভিডিওতে ফুল ফ্রেম আছে: অটোমেটিক এটি অপরিবর্তিত রাখে।</string>
-    <string name="video_picture_deinterlace_detected_unknown">ফাইলটিতে ইন্টারলেসড কি না তা উল্লেখ নেই। নড়াচড়ার সময় চিরুনির মতো দাগ দেখলে এটি চালু করুন।</string>
+    <string name="video_picture_deinterlace_detected_interlaced">স্বয়ংক্রিয় মোডে ইন্টারলেসিং দূর হয়</string>
+    <string name="video_picture_deinterlace_detected_progressive">স্বয়ংক্রিয় মোডে ফুল ফ্রেম অপরিবর্তিত থাকে</string>
+    <string name="video_picture_deinterlace_detected_unknown">অজানা · চিরুনির মতো দাগ দেখলে চালু করুন</string>
     <string name="video_settings_upscaler">আপস্কেলিং</string>
     <string-array name="video_settings_upscaler_entries">
         <item>স্ট্যান্ডার্ড (Lanczos)</item>
-        <item>ডিটেইল প্লাস: ফিল্ম</item>
-        <item>ডিটেইল প্লাস: কার্টুন</item>
+        <item>Detail plus: ফিল্ম</item>
+        <item>Detail plus: কার্টুন</item>
         <item>স্বয়ংক্রিয়</item>
     </string-array>
     <string name="video_settings_upscaler_info">Detail plus শুধুমাত্র ডিভাইসেই চলে, 1.5× বা তার বেশি বড় করলে। এটি খুব ধীর হয়ে গেলে Lanczos চালু হয়।</string>
     <string-array name="video_settings_upscaler_summaries">
         <item>Lanczos 3 প্রতিটি ডিভাইসে দ্রুত ও স্পষ্টভাবে বড় করে।</item>
         <item>একটি ছোট নেটওয়ার্ক ফিল্ম ও সিরিজের সূক্ষ্ম ডিটেইল ফিরিয়ে আনে। এতে ব্যাটারি বেশি খরচ হয়।</item>
-        <item>স্পষ্ট রেখা ও সমতল রঙের জন্য একটি নেটওয়ার্ক। এতে ব্যাটারি বেশি খরচ হয়।</item>
-        <item>প্রতিটি ভিডিওর জন্য নিজেই বেছে নেয়: ডিভাইস যথেষ্ট দ্রুত হলে ডিটেইল প্লাস, অ্যানিমের জন্য কার্টুন, অন্যথায় Lanczos।</item>
+        <item>স্পষ্ট রেখা ও সলিড রঙের জন্য একটি নেটওয়ার্ক। এতে ব্যাটারি বেশি খরচ হয়।</item>
+        <item>প্রতিটি ভিডিওর জন্য নিজেই বেছে নেয়: ডিভাইস যথেষ্ট দ্রুত হলে Detail plus, অ্যানিমের জন্য কার্টুন, অন্যথায় Lanczos।</item>
     </string-array>
     <string name="video_detail_plus_slow_notice">Detail plus পজ করা হয়েছে: এই ডিভাইসটি এই ভিডিওর সাথে তাল মেলাতে পারছে না। এর বদলে Lanczos আপস্কেল করছে।</string>
     <string name="video_signal_upscaler">আপস্কেলিং</string>
@@ -2152,15 +2160,15 @@
     <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detail plus-এর জন্য ফ্লোট টেক্সচারসহ OpenGL ES 3 প্রয়োজন)</string>
     <string name="video_signal_upscaler_auto_free_format">%1$s ms ফ্রি</string>
     <string name="video_signal_upscaler_auto_measuring">সময় পরিমাপ করা হচ্ছে</string>
-    <string name="video_signal_upscaler_auto_film_format">অটোমেটিক: Detail plus ফিল্ম, কারণ %1$s → %2$s এবং %3$s</string>
-    <string name="video_signal_upscaler_auto_anime_format">অটোমেটিক: Detail plus কার্টুন, কারণ অ্যানিমে শনাক্ত হয়েছে, %1$s → %2$s এবং %3$s</string>
-    <string name="video_signal_upscaler_auto_anime_film_format">অটোমেটিক: Detail plus ফিল্ম, কারণ অ্যানিমে শনাক্ত হয়েছে কিন্তু কার্টুন নেটওয়ার্ক এখানে খুব ধীর, %1$s → %2$s এবং %3$s</string>
-    <string name="video_signal_upscaler_auto_measuring_offscreen">অটোমেটিক: ব্যাকগ্রাউন্ডে Detail plus পরিমাপ চলাকালীন Lanczos 3</string>
-    <string name="video_signal_upscaler_auto_slow_format">অটোমেটিক: Lanczos 3, কারণ এখানে Detail plus-এর %1$s ms লাগবে (লক্ষ্য %2$s ms)</string>
-    <string name="video_signal_upscaler_auto_slow_unknown">অটোমেটিক: Lanczos 3, কারণ এখানে Detail plus খুব ধীর ছিল</string>
-    <string name="video_signal_upscaler_auto_small_format">অটোমেটিক: Lanczos 3, কারণ এটি মাত্র %1$s× বড় করা হয়েছে</string>
-    <string name="video_signal_upscaler_auto_not_enhanced">অটোমেটিক: Lanczos 3, কারণ HDR, কপি সুরক্ষা, বা ছবির মানোন্নয়ন বন্ধ আছে</string>
-    <string name="video_signal_upscaler_auto_unsupported">অটোমেটিক: Lanczos 3, কারণ ডিভাইসটিতে ফ্লোট টেক্সচারসহ OpenGL ES 3 নেই</string>
+    <string name="video_signal_upscaler_auto_film_format">স্বয়ংক্রিয়: Detail plus ফিল্ম, কারণ %1$s → %2$s এবং %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">স্বয়ংক্রিয়: Detail plus কার্টুন, কারণ অ্যানিমে শনাক্ত হয়েছে, %1$s → %2$s এবং %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">স্বয়ংক্রিয়: Detail plus ফিল্ম, কারণ অ্যানিমে শনাক্ত হয়েছে কিন্তু কার্টুন নেটওয়ার্ক এখানে খুব ধীর, %1$s → %2$s এবং %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">স্বয়ংক্রিয়: ব্যাকগ্রাউন্ডে Detail plus-এর গতি মাপার সময় Lanczos 3</string>
+    <string name="video_signal_upscaler_auto_slow_format">স্বয়ংক্রিয়: Lanczos 3, কারণ এখানে Detail plus-এর %1$s ms লাগবে (লক্ষ্য %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">স্বয়ংক্রিয়: Lanczos 3, কারণ এখানে Detail plus খুব ধীর ছিল</string>
+    <string name="video_signal_upscaler_auto_small_format">স্বয়ংক্রিয়: Lanczos 3, কারণ এটি মাত্র %1$s× বড় করা হয়েছে</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">স্বয়ংক্রিয়: Lanczos 3, কারণ এতে HDR বা কপি সুরক্ষা আছে, অথবা ছবির মান উন্নয়ন বন্ধ আছে</string>
+    <string name="video_signal_upscaler_auto_unsupported">স্বয়ংক্রিয়: Lanczos 3, কারণ ডিভাইসটিতে ফ্লোট টেক্সচারসহ OpenGL ES 3 নেই</string>
     <string name="video_meter_title">পরিমাপ</string>
     <string name="video_meter_off">বন্ধ। পরিমাপ শুরু করতে ট্যাপ করুন।</string>
     <string name="video_meter_on">পরিমাপ চলছে। বন্ধ করতে ট্যাপ করুন।</string>
@@ -2174,14 +2182,14 @@
     <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
     <string name="video_meter_pass_detail">Detail plus</string>
     <string name="video_meter_pass_lanczos">Lanczos</string>
-    <string name="video_meter_pass_enhance">ছবির মানোন্নয়ন</string>
+    <string name="video_meter_pass_enhance">মান উন্নয়ন</string>
     <string name="video_meter_no_gpu">এখনও কোনো মান নেই</string>
     <string name="video_meter_dropped">শুরু থেকে বাদ পড়া ফ্রেম</string>
     <string name="video_meter_headroom">থার্মাল হেডরুম</string>
     <string name="video_meter_headroom_format">%1$s (1.00-এ পৌঁছালে ডিভাইসের গতি কমে যায়)</string>
     <string name="video_meter_headroom_unknown">Android 11 প্রয়োজন</string>
     <string name="video_meter_audio">প্রতি বাফারে সাউন্ড প্রসেসিং (গড় · সর্বোচ্চ)</string>
-    <string name="video_meter_audio_idle">শেষ সেকেন্ডে কোনো বাফার নেই</string>
+    <string name="video_meter_audio_idle">গত ১ সেকেন্ডে কোনো বাফার নেই</string>
     <string name="video_meter_underruns">সাউন্ড আন্ডাররান</string>
     <string name="video_meter_duration">পরিমাপের সময়কাল</string>
     <string name="video_meter_share">CSV হিসেবে শেয়ার করুন</string>
@@ -2227,12 +2235,12 @@
     <string name="video_player_repeat">রিপিট</string>
     <string name="video_player_repeat_stop">শেষে থামান</string>
     <string name="video_player_repeat_one">এই ভিডিওটি রিপিট করুন</string>
-    <string name="video_player_repeat_next">পরেরটি অটোমেটিক প্লে করুন</string>
+    <string name="video_player_repeat_next">পরেরটি স্বয়ংক্রিয়ভাবে চালান</string>
     <string name="video_player_watch_again">আবার দেখুন</string>
     <string name="video_player_error_device_format">এই ডিভাইসটি এই ভিডিও ফরম্যাটটি (%1$s) প্লে করতে পারে না।</string>
     <string name="video_player_ten_bit_format">%1$s 10-bit</string>
     <string name="video_player_audio_unsupported_format">এই ডিভাইসে %1$s সাউন্ড ট্র্যাকটি সমর্থিত নয়।</string>
-    <string name="video_player_audio_switched_format">%1$s সাউন্ড ট্র্যাকটি এই ডিভাইসে সাপোর্ট করে না। অন্য একটি সাউন্ড ট্র্যাক চলছে।</string>
+    <string name="video_player_audio_switched_format">এই ডিভাইসে %1$s সাউন্ড ট্র্যাকটি সমর্থিত নয়। অন্য একটি সাউন্ড ট্র্যাক চলছে।</string>
     <string name="video_settings_cat_playback">প্লেব্যাক</string>
     <string name="video_settings_cat_gestures">জেসচার</string>
     <string name="video_settings_cat_sound">সাউন্ড</string>
@@ -2240,23 +2248,23 @@
     <string name="video_settings_cat_privacy">গোপনীয়তা</string>
     <string name="video_settings_end">ভিডিও শেষে</string>
     <string name="video_settings_resume">পুনরায় শুরু</string>
-    <string name="video_settings_speed">ডিফল্ট স্পিড</string>
+    <string name="video_settings_speed">ডিফল্ট গতি</string>
     <string name="video_settings_jump">ডাবল-ট্যাপে স্কিপের সময়</string>
     <string name="video_settings_resize">শুরুতে ছবির ফরম্যাট</string>
     <string name="video_settings_orientation">ওরিয়েন্টেশন</string>
-    <string name="video_settings_keep_screen_on">স্ক্রিন চালু রাখুন</string>
+    <string name="video_settings_keep_screen_on">স্ক্রীন চালু রাখুন</string>
     <string name="video_settings_keep_screen_on_summary">ভিডিও চলার সময়</string>
     <string name="video_settings_g_brightness">সোয়াইপ করে ব্রাইটনেস</string>
     <string name="video_settings_g_brightness_summary">বাম অর্ধেকে ওপর-নিচে</string>
     <string name="video_settings_g_volume">সোয়াইপ করে ভলিউম</string>
     <string name="video_settings_g_volume_summary">ডান অর্ধেকে ওপর-নিচে</string>
-    <string name="video_settings_g_seek">সোয়াইপ করে সিক</string>
+    <string name="video_settings_g_seek">সোয়াইপ করে আগে-পিছে নিন</string>
     <string name="video_settings_g_seek_summary">ডানে-বামে, আঙুল ছাড়লে সেখানে যাবে</string>
     <string name="video_settings_g_double_tap">ডাবল-ট্যাপ করে স্কিপ</string>
     <string name="video_settings_g_double_tap_summary">বাম পাশে পেছনে, ডান পাশে সামনে</string>
     <string name="video_settings_g_hold">ধরে রেখে দ্রুত প্লেব্যাক</string>
     <string name="video_settings_g_hold_summary">ছবির ওপর আঙুল ধরে রাখলে দ্রুত চলবে</string>
-    <string name="video_settings_hold_speed">ধরে রাখার সময় স্পিড</string>
+    <string name="video_settings_hold_speed">ধরে রাখার সময় গতি</string>
     <string name="video_settings_remember_brightness">ব্রাইটনেস মনে রাখুন</string>
     <string name="video_settings_remember_brightness_summary">পরের ভিডিওটি শেষবার সোয়াইপ করা ব্রাইটনেসে শুরু হবে</string>
     <string name="video_settings_audio_language">পছন্দের অডিও ভাষা</string>
@@ -2264,16 +2272,16 @@
     <string name="video_settings_view">ভিউ</string>
     <string name="video_settings_show_continue">“দেখা চালিয়ে যান” দেখান</string>
     <string name="video_settings_show_continue_summary">লাইব্রেরির ওপরে</string>
-    <string name="video_settings_camera_names">ক্যামেরার নাম সহজভাবে দেখান</string>
+    <string name="video_settings_camera_names">ক্যামেরায় তোলা ভিডিওর সহজ নাম</string>
     <string name="video_settings_camera_names_summary">“VID_20261118_141941” তারিখ ও সময় হিসেবে দেখাবে</string>
     <string name="video_settings_hidden_folders">লুকানো ফোল্ডার</string>
     <string name="video_settings_hidden_folders_none">কোনোটিই নয়</string>
     <string name="video_settings_clear_history">“দেখা চালিয়ে যান” মুছে ফেলুন</string>
-    <string name="video_settings_clear_history_summary">সব ভিডিও কোথায় থেমেছিল তা ভুলে যান</string>
-    <string name="video_settings_clear_history_confirm">সব ভিডিও কোথায় থেমেছিল তা ভুলে যাবেন?</string>
+    <string name="video_settings_clear_history_summary">প্রতিটি ভিডিও কোথায় থেমেছিল সেই তথ্য মুছে দেয়</string>
+    <string name="video_settings_clear_history_confirm">সব ভিডিও কোথায় থেমেছিল সেই তথ্য মুছে ফেলবেন?</string>
     <string name="video_settings_clear_history_action">মুছে ফেলুন</string>
     <string name="video_settings_clear_history_done">“দেখা চালিয়ে যান” খালি।</string>
-    <string name="video_settings_no_history">অবস্থান মনে রাখবেন না</string>
+    <string name="video_settings_no_history">প্লেব্যাক অবস্থান মনে রাখবেন না</string>
     <string name="video_settings_no_history_summary">ভিডিও সবসময় শুরু থেকে চলবে</string>
     <string-array name="video_settings_end_entries">
         <item>শেষে থামান</item>
@@ -2296,10 +2304,10 @@
         <item>3×</item>
     </string-array>
     <string-array name="video_settings_jump_entries">
-        <item>5 s</item>
-        <item>10 s</item>
-        <item>15 s</item>
-        <item>30 s</item>
+        <item>5 সেকেন্ড</item>
+        <item>10 সেকেন্ড</item>
+        <item>15 সেকেন্ড</item>
+        <item>30 সেকেন্ড</item>
     </string-array>
     <string-array name="video_settings_resize_entries">
         <item>মানানসই</item>
@@ -2344,7 +2352,7 @@
     <string name="video_info_bitrate">বিটরেট</string>
     <string name="video_info_audio">সাউন্ড ট্র্যাক</string>
     <string name="video_info_subtitles">সাবটাইটেল</string>
-    <string name="video_info_size">সাইজ</string>
+    <string name="video_info_size">আকার</string>
     <string name="video_info_folder">ফোল্ডার</string>
     <string name="video_info_recorded">রেকর্ড করা হয়েছে</string>
     <string name="video_info_yes">হ্যাঁ</string>
@@ -2387,9 +2395,9 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">জুম %1$s। রিসেট করতে ট্যাপ করুন।</string>
     <string name="video_sound_menu">সাউন্ড</string>
-    <string name="video_sound_own_settings">শুধু ভিডিওর জন্য – আপনার মিউজিকের সাউন্ড যেমন আছে তেমনই থাকবে</string>
+    <string name="video_sound_own_settings">শুধু ভিডিওতে প্রযোজ্য</string>
     <string name="video_sound_dialog">স্পষ্ট সংলাপ</string>
-    <string name="video_sound_dialog_summary">কণ্ঠস্বরকে মিউজিক ও শব্দের চেয়ে 10 LU (হালকা) বা 15 LU (জোরালো) ওপরে তুলে ধরে</string>
+    <string name="video_sound_dialog_summary">কণ্ঠ অন্য শব্দের চেয়ে ১০ বা ১৫ LU বেশি</string>
     <string name="video_sound_dialog_light">হালকা · 10 LU</string>
     <string name="video_sound_dialog_strong">জোরালো · 15 LU</string>
     <string name="video_sound_dialog_state">কণ্ঠস্বর এখন বাকি শব্দের চেয়ে %1$s LU ওপরে (আগে: %2$s LU)</string>
@@ -2399,13 +2407,13 @@
     <string name="loudness_target_on_the_go">চলতি পথে · −16 LUFS</string>
     <string name="video_sound_level_measured">টার্গেট %1$s LUFS · এই ফিল্ম %2$s LUFS</string>
     <string name="video_sound_night">নাইট মোড</string>
-    <string name="video_sound_night_summary">উচ্চ শব্দের দৃশ্য কমিয়ে দেয় এবং নিচু স্বরের কথা স্পষ্ট করে</string>
+    <string name="video_sound_night_summary">উচ্চ শব্দের দৃশ্যে আওয়াজ কমিয়ে দেয় এবং নিচু স্বরের কথা স্পষ্ট করে</string>
     <string name="video_sound_bass_summary">ছোট স্পিকারের জন্য আরও গভীর বেস</string>
     <string name="video_sound_surround_format">Ordo মিক্স: %1$s সাউন্ড দুটি স্পিকারের জন্য মিক্স করা হয়, এবং কণ্ঠস্বর স্পষ্ট থাকে</string>
     <string name="video_sound_spatial_held_back_format">Ordo মিক্স: স্পষ্ট সংলাপ, নাইট মোড বা মনো চালু থাকলে সিস্টেমের স্প্যাশিয়াল অডিওর বদলে Ordo নিজেই %1$s সাউন্ড মিক্স করে</string>
     <string name="video_sound_spatial_format">সিস্টেম স্প্যাশিয়াল অডিও: %1$s সাউন্ড অপরিবর্তিত অবস্থায় Android-এ যায়</string>
     <string name="video_sound_level">ভলিউম সমান করুন</string>
-    <string name="video_sound_level_summary">প্রতিটি সিনেমা ব্যাকগ্রাউন্ডে একবার পরিমাপ করে, যাতে কম ও বেশি শব্দের সিনেমা একই মাত্রায় বাজে</string>
+    <string name="video_sound_level_summary">সমান ভলিউমের জন্য প্রতি সিনেমা একবার মাপে</string>
     <string name="video_audio_track_menu">অডিও ট্র্যাক</string>
     <string name="video_audio_track_title">অডিও ট্র্যাক</string>
     <string name="video_audio_track_unknown_language">ট্র্যাক %1$d</string>
@@ -2413,7 +2421,7 @@
     <string name="video_audio_track_unplayable">এই ডিভাইসে চালানো যাবে না</string>
     <string name="video_audio_track_none">এই ভিডিওতে কোনো অডিও ট্র্যাক নেই।</string>
     <string name="video_audio_sync">অডিও সিঙ্ক</string>
-    <string name="video_audio_sync_summary">ঠোঁট নড়া ও কণ্ঠস্বর না মিললে 50 ms ধাপে অডিও আগে-পিছে নিন। প্রতিটি আউটপুটের জন্য Ordo এটি মনে রাখে, যেমন আপনার Bluetooth হেডফোন।</string>
+    <string name="video_audio_sync_summary">৫০ ms ধাপ, আউটপুট অনুযায়ী সেভ</string>
     <string name="video_audio_sync_zero">সিঙ্ক করা (0 ms)</string>
     <string name="video_audio_sync_later">শব্দ %1$d ms পরে</string>
     <string name="video_audio_sync_earlier">শব্দ %1$d ms আগে</string>
@@ -2427,13 +2435,13 @@
     <string name="video_sound_balance_right_button">আরও ডানে</string>
     <string name="video_signal_stage_downmix">স্টেরিওতে Ordo মিক্স</string>
     <string name="video_sound_isolate">ডায়ালগ আইসোলেশন প্লাস</string>
-    <string name="video_sound_isolate_summary">এই ডিভাইসের একটি স্পিচ মডেল মিউজিক ও সাউন্ড এফেক্ট থেকে কণ্ঠস্বর আলাদা করে এবং বাকি শব্দ 9 dB কমিয়ে দেয়। সিনেমার জন্য, গানের জন্য নয়।</string>
+    <string name="video_sound_isolate_summary">সিনেমায় কথা ছাড়া বাকি শব্দ ৯ dB কমায়</string>
     <string name="video_sound_isolate_downloading">মডেল লোড হচ্ছে … %1$d %%</string>
     <string name="video_sound_isolate_failed">মডেলটি লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
-    <string name="video_sound_isolate_idle">শুধুমাত্র 48 kHz সাউন্ডেই কাজ করে। এই সিনেমাটি অপরিবর্তিতভাবে চলবে।</string>
+    <string name="video_sound_isolate_idle">এখানে বন্ধ · ৪৮ kHz চাই</string>
     <string name="video_sound_isolate_note">ডিফল্টভাবে বন্ধ থাকে। প্রথমবার চালু করার সময় GitHub থেকে একবার মডেলটি লোড করার আগে Ordo আপনার অনুমতি নেবে (8 MB, DeepFilterNet3, MIT বা Apache 2.0)। এরপর এটি অফলাইনেই চলবে।</string>
     <string name="video_sound_isolate_confirm_title">স্পিচ মডেল লোড করবেন?</string>
-    <string name="video_sound_isolate_confirm_message">“ডায়ালগ আইসোলেশন প্লাস”-এর জন্য DeepFilterNet3 মডেল প্রয়োজন (8 MB, MIT বা Apache 2.0)। Ordo এটি GitHub থেকে একবার লোড করে; এরপর এটি এই ডিভাইসে অফলাইনে কাজ করে। স্পষ্ট সংলাপের সাথেও একসাথে কাজ করে।</string>
+    <string name="video_sound_isolate_confirm_message">“ডায়ালগ আইসোলেশন প্লাস”-এর জন্য DeepFilterNet3 মডেল প্রয়োজন (8 MB, MIT বা Apache 2.0)। Ordo এটি GitHub থেকে একবার লোড করে; এরপর এটি এই ডিভাইসে অফলাইনে কাজ করে। “স্পষ্ট সংলাপ”-এর সাথেও কাজ করে।</string>
     <string name="video_sound_isolate_confirm_load">লোড করুন</string>
     <string name="video_subtitles_title">সাবটাইটেল</string>
     <string name="video_subtitles_off">বন্ধ</string>
@@ -2443,7 +2451,7 @@
     <string name="video_subtitles_delay">বিলম্ব</string>
     <string name="video_subtitles_earlier_format">%1$s আগে দেখান</string>
     <string name="video_subtitles_later_format">%1$s পরে দেখান</string>
-    <string name="video_subtitles_delay_text_only">সময় পরিবর্তন শুধু টেক্সট সাবটাইটেলের জন্য কাজ করে।</string>
+    <string name="video_subtitles_delay_text_only">শুধু টেক্সট সাবটাইটেল সরানো যায়</string>
     <string name="video_subtitles_charset">ক্যারেক্টার এনকোডিং</string>
     <string name="video_subtitles_charset_auto_format">স্বয়ংক্রিয় (%1$s)</string>
     <string-array name="video_subtitles_charset_names">
@@ -2462,7 +2470,7 @@
     <string name="video_subtitles_style_system">সিস্টেমের মতো</string>
     <string name="video_subtitles_style_system_summary">Android-এর ক্যাপশন সেটিংস (অ্যাক্সেসিবিলিটি › ক্যাপশন)</string>
     <string name="video_subtitles_style_file">ফাইলের স্টাইল</string>
-    <string name="video_subtitles_style_file_summary">ASS ও SSA ফাইলগুলো তাদের নিজস্ব রঙ, ফন্ট এবং আকার বজায় রাখে</string>
+    <string name="video_subtitles_style_file_summary">ASS ও SSA-এর রং, ফন্ট ও মাপ রাখে</string>
     <string name="video_subtitles_style_reset">স্টাইল রিসেট করুন</string>
     <string name="video_subtitles_preview_text">কোলন থেকে শুভেচ্ছা –\nসাবটাইটেল ঠিক এমন দেখাবে।</string>
     <string name="video_subtitles_preview_description">হালকা ও গাঢ় ছবির ওপর সাবটাইটেলের প্রিভিউ</string>
@@ -2490,7 +2498,7 @@
         <item>সায়ান</item>
         <item>সবুজ</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">এই ট্র্যাকটি ছবির সমন্বয়ে তৈরি, তাই আকার ও রঙ বদলালে এটি পরিবর্তিত হয় না।</string>
+    <string name="video_subtitles_bitmap_note">ছবির সাবটাইটেলের মাপ ও রং স্থির</string>
     <string name="video_subtitles_not_subtitle">এই ফাইলটি কোনো সাবটাইটেল ফাইল নয় (SRT, VTT, ASS, SSA বা TTML)।</string>
     <string name="video_subtitles_read_error">সাবটাইটেল পড়া যায়নি।</string>
     <string name="video_subtitles_too_large">সাবটাইটেল ফাইলটি অনেক বড়।</string>
@@ -2502,7 +2510,7 @@
         <item>ইংরেজি</item>
     </string-array>
     <string name="video_settings_subtitles_auto">স্বয়ংক্রিয় সাবটাইটেল</string>
-    <string name="video_settings_subtitles_auto_summary">অডিও অন্য ভাষায় হলে আপনার ভাষার সাবটাইটেল স্বয়ংক্রিয়ভাবে চালু হয়: প্রথমে ভিডিওর পাশের ফাইল, তারপর ভিডিওর ভেতরের ট্র্যাক।</string>
+    <string name="video_settings_subtitles_auto_summary">অন্য ভাষায় আগে ফাইল, পরে ট্র্যাক</string>
     <string name="video_settings_subtitle_reading">পড়ার সহায়তা</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>বন্ধ</item>
@@ -2510,18 +2518,18 @@
         <item>ধীর (প্রতি সেকেন্ডে ১৩টি অক্ষর)</item>
         <item>দ্রুত (প্রতি সেকেন্ডে ২০টি অক্ষর)</item>
     </string-array>
-    <string name="video_settings_subtitle_slow_down">দ্রুত লেখার সময় ক্ষণিকের জন্য ধীর করুন</string>
-    <string name="video_settings_subtitle_slow_down_summary">কোনো সাবটাইটেল লাইন পড়ার সহায়তার সীমার চেয়ে দ্রুত হলে ভিডিওটি 0.9× গতিতে চলে। কণ্ঠের স্বর একই থাকে।</string>
+    <string name="video_settings_subtitle_slow_down">সাবটাইটেল দ্রুত বদলালে কিছুক্ষণের জন্য গতি কমান</string>
+    <string name="video_settings_subtitle_slow_down_summary">দ্রুত লেখায় ০.৯×, সুর একই থাকে</string>
     <string name="video_settings_subtitle_sounds">শব্দের বিবরণ দেখান</string>
-    <string name="video_settings_subtitle_sounds_summary">সাবটাইটেল ফাইলে থাকা [সঙ্গীত] বা (দরজা বন্ধ হওয়ার শব্দ)-এর মতো নির্দেশনা</string>
+    <string name="video_settings_subtitle_sounds_summary">[সঙ্গীত]-এর মতো বর্ণনা দেখান</string>
     <string name="video_settings_subtitle_speaker_colors">বক্তার নাম রঙিন করুন</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম, যেমন ANNA:, নিজস্ব রঙ পায়: হলুদ, সায়ান, সবুজ</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম আলাদা রঙে দেখা যায়</string>
     <string name="image_editor_ai_studio">AI টুল</string>
     <string name="image_editor_ai_studio_text">সবকিছু আপনার ডিভাইসেই হয়</string>
     <string name="image_editor_ai_card_cutout">ব্যাকগ্রাউন্ড সরান</string>
-    <string name="image_editor_ai_card_cutout_text">শুধু বিষয় থাকে</string>
-    <string name="image_editor_ai_card_erase_text">শুধু উপরে আঁকুন</string>
-    <string name="image_editor_ai_card_upscale_text">আরও পিক্সেল, আরও সূক্ষ্ম</string>
+    <string name="image_editor_ai_card_cutout_text">শুধু সাবজেক্ট থাকে</string>
+    <string name="image_editor_ai_card_erase_text">এর ওপর ব্রাশ করুন</string>
+    <string name="image_editor_ai_card_upscale_text">আরও পিক্সেল, আরও ডিটেইল</string>
     <string name="image_editor_ai_card_auto">স্বয়ংক্রিয়ভাবে উন্নত করুন</string>
     <string name="image_editor_ai_card_auto_text">আলো ও কনট্রাস্ট</string>
     <string name="image_editor_ai_card_heal_text">এক ট্যাপই যথেষ্ট</string>
@@ -2530,7 +2538,7 @@
     <string name="image_editor_ai_card_tap">কেটে নিন</string>
     <string name="image_editor_ai_mobile_data">মোবাইল ডেটা দিয়ে ডাউনলোড করুন</string>
     <string name="image_editor_ai_card_tap_text">যা থাকবে তাতে ট্যাপ করুন</string>
-    <string name="image_editor_show_clipping">কাটা পড়া টোন দেখান</string>
+    <string name="image_editor_show_clipping">ক্লিপিং দেখান</string>
     <string name="image_editor_crop_corner_top_left">ক্রপের উপরের বাম কোণ</string>
     <string name="image_editor_crop_corner_top_right">ক্রপের উপরের ডান কোণ</string>
     <string name="image_editor_crop_corner_bottom_right">ক্রপের নিচের ডান কোণ</string>
@@ -2552,7 +2560,7 @@
     <string name="image_editor_hue_pink">গোলাপি</string>
     <string name="image_editor_tool_filter">ফিল্টার</string>
     <string name="image_editor_tool_spots">দাগ মুছুন</string>
-    <string name="image_editor_tool_part">শুধু এক অংশ</string>
+    <string name="image_editor_tool_part">শুধু একটি অংশ</string>
     <string name="image_editor_tool_colors">রং</string>
     <string name="image_editor_tool_tint">রঙের আভা</string>
     <string name="image_editor_hint_erase">যা মুছতে চান তার উপর আঁকুন</string>
@@ -2562,7 +2570,7 @@
     <string name="image_editor_hint_area">সরাতে টানুন, আকার বদলাতে বিন্দু টানুন</string>
     <string name="image_editor_hint_area_brush">যে অংশ বদলাতে চান তার উপর আঁকুন</string>
     <string name="image_editor_ai_quality_slow">সেরা মান (বেশি সময় লাগে)</string>
-    <string name="image_editor_ai_finding">বিষয় খোঁজা হচ্ছে …</string>
+    <string name="image_editor_ai_finding">সাবজেক্ট খোঁজা হচ্ছে…</string>
     <string name="image_editor_area_title">কোন অংশ বদলাতে চান?</string>
     <string name="image_editor_area_gradient">গ্রেডিয়েন্ট</string>
     <string name="image_editor_area_gradient_example">যেমন আকাশ</string>
@@ -2575,8 +2583,8 @@
     <string name="image_editor_turn">ঘোরান</string>
     <string name="image_editor_save_copy">কপি সেভ করুন</string>
     <string name="file_job_write_notification_title">লেখা হচ্ছে</string>
-    <string name="restore_without_vault_message">ভল্ট ফাইল ছাড়া বাকি ফাইলগুলো রিস্টোর করবেন?</string>
-    <string name="restore_without_vault_action">ভল্ট ফাইল ছাড়া রিস্টোর করুন</string>
+    <string name="restore_without_vault_message">ভল্ট ফাইল ছাড়া বাকি ফাইলগুলো পুনরুদ্ধার করবেন?</string>
+    <string name="restore_without_vault_action">ভল্ট ফাইল ছাড়া পুনরুদ্ধার করুন</string>
     <string name="ai_interrupted_title">শেষ কমান্ডটি মাঝপথে থেমে গেছে</string>
     <string name="ai_interrupted_text">কিছু ফাইল হয়তো আগেই সরানো বা কপি করা হয়েছে। আবার কমান্ড চালানোর আগে ফোল্ডারগুলো দেখে নিন।</string>
     <string name="file_job_write_recovery_kept_format">মূল ফাইলটি %1$s-এ রাখা আছে। Ordo সেটি পুরোপুরি ফিরিয়ে আনতে পারেনি। কপিটি উদ্ধার করতে এই ফোল্ডার খুলুন।</string>
@@ -2590,8 +2598,8 @@
     <string name="playlist_removed">প্লেলিস্ট থেকে সরানো হয়েছে</string>
     <string name="playlist_delete_confirm">“%1$s” মুছবেন? ফাইলগুলো অক্ষত থাকবে।</string>
     <string name="playlist_empty">এখনও কোনো প্লেলিস্ট নেই।</string>
-    <string name="video_play_as_music">সঙ্গীত হিসেবে চালান</string>
-    <string name="video_add_to_music_playlist">সঙ্গীতের প্লেলিস্টে যোগ করুন…</string>
+    <string name="video_play_as_music">মিউজিক হিসেবে চালান</string>
+    <string name="video_add_to_music_playlist">মিউজিক প্লেলিস্টে যোগ করুন…</string>
     <string name="video_no_audio">“%1$s”-এ কোনো অডিও ট্র্যাক নেই।</string>
     <string name="file_list_show_in_folder_hidden">এই ফাইলটি লুকানো আছে। এটি দেখতে লুকানো ফাইল দেখানো চালু করুন।</string>
     <plurals name="file_list_folder_hidden_count_format">
@@ -2602,8 +2610,8 @@
     <string name="file_list_action_hide_from_view">তালিকা থেকে লুকান</string>
     <string name="file_list_action_unhide_from_view">তালিকায় আবার দেখান</string>
     <plurals name="file_list_hide_from_view_message_format">
-        <item quantity="one">%1$,d টি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
-        <item quantity="other">%1$,d টি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
+        <item quantity="one">%1$,dটি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
+        <item quantity="other">%1$,dটি আইটেম তালিকা থেকে লুকানো হয়েছে</item>
     </plurals>
     <string name="file_list_hide_from_view_limit_message">লুকানোর তালিকা পূর্ণ (৫,০০০টি)। কিছুই লুকানো হয়নি।</string>
     <string name="music_tag_discard">গানের তথ্যে সেভ না করা পরিবর্তনগুলো বাতিল করবেন?</string>
@@ -2616,4 +2624,23 @@
     <string name="server_credentials_not_saved">সার্ভারের সেটিংস নিরাপদে সেভ করা যায়নি। অ্যাপ আবার চালু করলে পরিবর্তনগুলো হারিয়ে যেতে পারে।</string>
     <string name="file_job_reason_pending_replacement">Ordo নিরাপদে এই ফাইলটি প্রতিস্থাপন করতে পারছে না। ফাইলটি ভল্টে সরানোর আগে দুটো সংস্করণই দেখে নিন।</string>
     <string name="vault_open_other_app">অন্য একটি অ্যাপকে ভল্ট থেকে এই ফাইলটি পড়ার অনুমতি দেবেন?</string>
+    <string name="document_offer_icon">হোম স্ক্রিনে %1$s</string>
+    <string name="launcher_pdf_summary">অ্যাপ তালিকা থেকে সরাসরি PDF খুলুন</string>
+    <string name="pdf_all">সব PDF</string>
+    <string name="pdf_continue">পড়া চালিয়ে যান</string>
+    <string name="pdf_pinned">পিন করা</string>
+    <string name="pdf_recent">সাম্প্রতিক</string>
+    <string name="pdf_pin">পিন করুন</string>
+    <string name="pdf_unpin">পিন সরান</string>
+    <string name="pdf_empty">এখনও কোনো PDF নেই</string>
+    <string name="pdf_no_pins">এখানে পিন করতে একটি PDF চেপে ধরে রাখুন।</string>
+    <string name="pdf_no_recent">সম্প্রতি খোলা PDF এখানে দেখা যাবে।</string>
+    <string name="pdf_access">Ordo যাতে আপনার PDF খুঁজে পায় তার জন্য স্টোরেজ ব্যবহারের অনুমতি দিন।</string>
+    <string name="pdf_search">নাম দিয়ে PDF খুঁজুন</string>
+    <string name="pdf_previews">প্রথম পৃষ্ঠার প্রিভিউ</string>
+    <string name="pdf_remember">সম্প্রতি খোলা PDF মনে রাখুন</string>
+    <string name="pdf_remember_summary">বন্ধ করলে ইতিহাস ও পড়ার অবস্থান মুছে যাবে।</string>
+    <string name="document_add_icon">যোগ করুন</string>
+    <string name="pdf_empty_message">এই ডিভাইসে সেভ করা PDF এখানে দেখা যাবে।</string>
+    <string name="pdf_pages_badge">%1$d পৃষ্ঠা</string>
 </resources>

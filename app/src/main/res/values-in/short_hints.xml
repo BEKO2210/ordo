@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">Mencari subjek utama</string>
+    <string name="image_editor_ai_erase_short">Sapukan pada objek</string>
+    <string name="image_editor_ai_upscale_short">4× lebih besar, hingga 32 MP</string>
+    <string name="image_editor_ai_fast">Versi cepat</string>
+    <string name="ai_command_short">Ketik atau ucapkan perintah</string>
+    <string name="ai_setup_short">Konfirmasi rencana dulu</string>
+    <string name="ai_ram_short">RAM tidak cukup</string>
+    <string name="ai_device_short">Prosesor tidak didukung</string>
+    <string name="ai_space_short">Penyimpanan tidak cukup</string>
+    <string name="home_customize_short">Tampilkan dan urutkan bagian</string>
+    <string name="home_tiles_short">Centang untuk tampil di Beranda</string>
+    <string name="open_with_short">Centang untuk buka di aplikasi lain</string>
+    <string name="page_storages_short">Perangkat, kartu SD, dan server</string>
+    <string name="page_bookmarks_short">Folder di menu samping</string>
+    <string name="analysis_mine_short">Foto, berkas</string>
+    <string name="analysis_system_short">Android, aplikasi</string>
+    <string name="analysis_free_short">Untuk file baru</string>
+    <string name="analysis_thumbnails_short">Dibuat ulang</string>
+    <string name="video_audio_sync_detail">Jika gerak bibir dan suara tidak cocok, geser suara dalam langkah 50 ms. Ordo mengingatnya untuk setiap output, seperti headphone Bluetooth Anda.</string>
+    <string name="video_sound_isolate_detail">Model ucapan di perangkat ini memisahkan suara dialog dari musik dan efek, lalu mengecilkan sisanya sebesar 9 dB. Untuk film, bukan untuk musik.</string>
+    <string name="headphones_virtual_surround_detail">Audio 5.1 dan 7.1 terdengar seperti speaker di sekitar Anda, bukan di dalam kepala. Hanya dengan headphone, dan hanya saat Android belum mengaktifkan audio spasial. Musik: mulai dari trek berikutnya.</string>
+    <string name="headphones_calibration_detail">Menyesuaikan “Suara penuh saat pelan” dengan headphone Anda. Pilih “Lebih keras” jika suara sudah kencang pada volume rendah.</string>
+    <string name="audio_sound_bit_perfect_detail">Mengirim setiap lagu tanpa perubahan ke USB DAC yang mendukungnya. Selama aktif, efek suara, perataan volume, dan limiter dinonaktifkan.</string>
+</resources>

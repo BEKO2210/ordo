@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">Detecta el sujeto</string>
+    <string name="image_editor_ai_erase_short">Pinta sobre el objeto</string>
+    <string name="image_editor_ai_upscale_short">4× más grande, hasta 32 MP</string>
+    <string name="image_editor_ai_fast">Versión rápida</string>
+    <string name="ai_command_short">Escribe o dicta un comando</string>
+    <string name="ai_setup_short">Primero confirmas el plan</string>
+    <string name="ai_ram_short">Falta memoria RAM</string>
+    <string name="ai_device_short">Procesador no compatible</string>
+    <string name="ai_space_short">Falta espacio</string>
+    <string name="home_customize_short">Muestra y ordena secciones</string>
+    <string name="home_tiles_short">Marca para ver en Inicio</string>
+    <string name="open_with_short">Marca para abrir en otra app</string>
+    <string name="page_storages_short">Dispositivo, tarjetas SD y servidores</string>
+    <string name="page_bookmarks_short">Carpetas en el menú lateral</string>
+    <string name="analysis_mine_short">Fotos, archivos</string>
+    <string name="analysis_system_short">Android y apps</string>
+    <string name="analysis_free_short">Más archivos</string>
+    <string name="analysis_thumbnails_short">Se regeneran</string>
+    <string name="video_audio_sync_detail">Si los labios y la voz no coinciden, ajusta el sonido en pasos de 50 ms. Ordo lo recuerda para cada salida, como tus auriculares Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Un modelo de voz en este dispositivo separa las voces de la música y los efectos y reduce el resto en 9 dB. Para películas, no para música.</string>
+    <string name="headphones_virtual_surround_detail">5.1 y 7.1 suenan como altavoces a tu alrededor en lugar de dentro de tu cabeza. Solo con auriculares y solo cuando Android no aplica ya audio espacial. Música: a partir de la siguiente pista.</string>
+    <string name="headphones_calibration_detail">Ajusta “Sonido pleno a bajo volumen” a tus auriculares. Elige “Más alto” si ya suenan alto a volumen bajo.</string>
+    <string name="audio_sound_bit_perfect_detail">Envía cada canción sin cambios a un USB DAC compatible. Mientras esté activo, los efectos de sonido, la nivelación de volumen y el limitador están desactivados.</string>
+</resources>

@@ -489,6 +489,17 @@ class EditorStudioTest {
         assertEquals("full", before, stage())
     }
 
+    @Test @Config(qualifiers = "de-w360dp-h780dp-port-xxhdpi")
+    fun aiToolsLeaveTheSameRoomForThePhoto() {
+        launch()
+        val stages = listOf(AiMode.TAP, AiMode.SUBJECT, AiMode.ERASE).map { mode ->
+            openStep(mode)
+            assertFalse(view<View>(R.id.rulerRow).isShown)
+            stage()
+        }
+        assertEquals(stages.toString(), 1, stages.distinct().size)
+    }
+
     @Test fun thePhotoStaysPutWhilePainting() = paintingKeepsStage()
 
     @Test @Config(qualifiers = ZOOMED_PHONE)
@@ -509,8 +520,10 @@ class EditorStudioTest {
         val step = openStep(AiMode.ERASE)
         fun words() = view<View>(R.id.studioRoot).all().filter { it.isShown }.filterIsInstance<TextView>().map { it.text.toString() }.toSet()
         val brush = activity.getString(R.string.image_editor_brush_size)
-        assertEquals(activity.getString(R.string.image_editor_decrease, brush), view<View>(R.id.minus).contentDescription)
-        assertEquals(activity.getString(R.string.image_editor_increase, brush), view<View>(R.id.plus).contentDescription)
+        assertFalse(view<View>(R.id.rulerRow).isShown)
+        for (change in listOf(R.string.image_editor_decrease, R.string.image_editor_increase)) {
+            assertTrue(view<View>(R.id.studioRoot).all().any { it.isShown && it.contentDescription == activity.getString(change, brush) })
+        }
         assertTrue("paint first", "Male über das, was weg soll" in words())
         assertFalse("nothing to remove yet", action(R.string.image_editor_ai_erase_run).isEnabled)
         model.eraseStrokes = me.zhanghai.android.files.editor.image.BrushMask(listOf(

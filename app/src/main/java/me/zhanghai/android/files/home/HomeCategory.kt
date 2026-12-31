@@ -5,10 +5,13 @@
 
 package me.zhanghai.android.files.home
 
+import android.content.Context
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 import java.util.Locale
 
 enum class HomeCategory(
@@ -86,6 +89,7 @@ object HomeTiles {
     const val VAULT = "VAULT"
     const val CLOUD = "CLOUD"
     const val TEXT = "TEXT"
+    const val PDF = "PDF"
     val SIGNS: List<HomeTileSign> =
         HomeCategory.entries.map { HomeTileSign(it.name, it.iconRes, it.titleRes, it.colorRes) } + listOf(
             HomeTileSign(
@@ -102,12 +106,24 @@ object HomeTiles {
             ),
             HomeTileSign(VAULT, R.drawable.lock_icon_white_24dp, R.string.navigation_vault, R.color.home_vault),
             HomeTileSign(CLOUD, R.drawable.cloud_icon_white_24dp, R.string.home_cloud, R.color.home_backup),
-            HomeTileSign(TEXT, R.drawable.text_file_icon_white_24dp, R.string.ordo_text_title, R.color.home_documents)
+            HomeTileSign(TEXT, R.drawable.text_file_icon_white_24dp, R.string.ordo_text_title, R.color.home_documents),
+            HomeTileSign(PDF, R.drawable.pdf_app_icon_24dp, R.string.launcher_pdf_label, R.color.home_documents)
         )
     val KEYS: List<String> = SIGNS.map { it.key }
-    val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS, TEXT)
+    val EXTRA_KEYS: List<String> = listOf(FTP, ANALYSIS, TEXT, PDF)
 
     fun sign(key: String): HomeTileSign = SIGNS.first { it.key == key }
+
+    fun iconRes(context: Context, key: String): Int {
+        val app = when (key) {
+            TEXT -> BuiltInApp.TEXT
+            PDF -> BuiltInApp.PDF
+            else -> return sign(key).iconRes
+        }
+        val prefix = app.aliasPrefix!!
+        return LauncherIcons.iconRes(prefix, LauncherIcons.chosenColor(context, prefix), LauncherIcons.chosenStyle(context))
+            ?: sign(key).iconRes
+    }
 
     fun isShown(key: String, hidden: Set<String>, extra: Set<String>): Boolean =
         if (key in EXTRA_KEYS) key in extra else key !in hidden

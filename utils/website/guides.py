@@ -1,7 +1,5 @@
 """German and English guides for Ordo."""
 
-from .content import NewIn140
-
 GUIDES = {
     "offline": {
         "de": {
@@ -15,7 +13,7 @@ GUIDES = {
             "sections": [
                 ("Was dein Handy braucht", [
                     "Für KI-Befehle brauchst du einen 64-Bit-Arm-Prozessor (arm64) mit Armv8.2-Dot-Product-Unterstützung, "
-                    "mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) und rund 3 bis 5,7 GB freien Speicher. Ordo prüft das bei der Einrichtung, "
+                    "mindestens 8 GB RAM und rund 3 bis 5,7 GB freien Speicher. Ordo prüft das bei der Einrichtung, "
                     "nennt dir die Zahlen für dein Handy und wählt das Sprachmodell, das hineinpasst.",
                     "Ordo selbst läuft ab Android 7.0. [Dateien, Bilder, Musik und Videos](media), Speicheranalyse, "
                     "Tresor und Sicherung kannst du auch ohne das Sprachmodell nutzen.",
@@ -78,7 +76,7 @@ GUIDES = {
             "sections": [
                 ("Check your phone", [
                     "AI commands need a 64-bit Arm processor (arm64) with Armv8.2 dot-product support, at least "
-                    "8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB) and about 3 to 5.7 GB of free storage. Ordo checks all three during setup, shows "
+                    "8 GB of RAM and about 3 to 5.7 GB of free storage. Ordo checks all three during setup, shows "
                     "you the numbers for your phone and picks the language model that fits.",
                     "Ordo itself runs on Android 7.0 and up. You can [manage files, edit photos and play music "
                     "and videos](media), check storage, use the vault and make backups without the language model.",
@@ -363,10 +361,9 @@ GUIDES = {
                 ["Bereich", "Ordo", "Files by Google"],
                 ["Dateien", "Suche nach Namen und Inhalten, Speicheranalyse, Papierkorb, SD-Karten und USB-Sticks.",
                  "Suche, Aufräumvorschläge, Papierkorb, Kopieren und Verschieben in Ordner oder auf SD-Karten."],
-                ["Archive und Dokumente", "ZIP, TAR und 7z erstellen und entpacken. PDFs und Texte öffnen.",
+                ["Archive und Dokumente", "ZIP, TAR und 7z erstellen und entpacken. In Ordo PDF suchen und Text kopieren. Notizen in Ordo Text schreiben.",
                  "Dateien komprimieren und entpacken, Dokumente scannen und PDFs mit Anmerkungen versehen."],
-                ["Medien", NewIn140("Galerie mit Fotoeditor, Playlists für Musik und Videos. Videos auch als Musik abspielen.",
-                                    "Galerie mit Fotoeditor, Musik-Playlists und Videos mit Untertiteln."),
+                ["Medien", "Galerie mit Fotoeditor, Playlists für Musik und Videos. Videos auch als Musik abspielen.",
                  "Musik und Videos offline abspielen."],
                 ["Kosten", "Kostenlos, ohne Werbung, In-App-Käufe oder Abo. KI-Befehle inklusive.",
                  "Kostenlos und laut Google Play ohne Werbung."],
@@ -378,7 +375,7 @@ GUIDES = {
                  "Sicherer Ordner mit eigener PIN oder eigenem Muster. Für seinen Inhalt ist die Sicherung in Google Drive gesperrt."],
                 ["Netzwerk und TV", "FTP, SFTP, SMB und WebDAV, eingebauter FTP-Server, Chromecast und Google TV.",
                  "Quick Share für Android-Geräte und Chromebooks in der Nähe. FTP, SFTP, SMB und WebDAV werden auf den geprüften Seiten nicht erwähnt."],
-                ["Voraussetzungen", "Ab Android 7.0. Nur für KI-Befehle brauchst du arm64 mit Armv8.2-Dot-Product und mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB).",
+                ["Voraussetzungen", "Ab Android 7.0. Nur für KI-Befehle brauchst du arm64 mit Armv8.2-Dot-Product und mindestens 8 GB RAM.",
                  "[Ab Android 8.0](https://support.google.com/files/answer/9848742?hl=de)."],
                 ["Sprachen", "Deutsch, Englisch, Chinesisch (vereinfacht und traditionell), Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch, Russisch und Spanisch.",
                  "Auf den geprüften Seiten fehlt eine vollständige Sprachliste."],
@@ -443,10 +440,9 @@ GUIDES = {
                 ["Feature", "Ordo", "Files by Google"],
                 ["Files", "Search names and contents, analyse storage, use the trash, SD cards and USB drives.",
                  "Search, cleanup suggestions, trash and the option to copy or move files to folders or an SD card."],
-                ["Archives and documents", "Create and extract ZIP, TAR and 7z archives. Open PDFs and text files.",
+                ["Archives and documents", "Create and extract ZIP, TAR and 7z archives. Search and copy text in Ordo PDF. Write notes in Ordo Text.",
                  "Compress and unzip files, scan documents and annotate PDFs."],
-                ["Media", NewIn140("Photo gallery and editor, music and video playlists. Play videos as music.",
-                                   "Photo gallery and editor, music playlists and videos with subtitles."),
+                ["Media", "Photo gallery and editor, music and video playlists. Play videos as music.",
                  "Offline music and video playback."],
                 ["Cost", "Free, including AI commands. No ads, in-app purchases or subscriptions.",
                  "Free. Google Play lists the app as ad-free."],
@@ -458,7 +454,7 @@ GUIDES = {
                  "Safe folder has its own PIN or pattern. You can’t back up its contents to Google Drive."],
                 ["Network and TV", "FTP, SFTP, SMB and WebDAV, a built-in FTP server, Chromecast and Google TV.",
                  "Quick Share with nearby Android devices and Chromebooks. The pages reviewed don’t mention FTP, SFTP, SMB or WebDAV."],
-                ["Requirements", "Android 7.0 and up. AI commands need arm64 with Armv8.2 dot-product support and at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB).",
+                ["Requirements", "Android 7.0 and up. AI commands need arm64 with Armv8.2 dot-product support and at least 8 GB of RAM.",
                  "[Android 8.0 and up](https://support.google.com/files/answer/9848742?hl=en)."],
                 ["Languages", "English, German, Chinese (Simplified and Traditional), Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian and Spanish.",
                  "The pages reviewed don’t list all supported languages."],
@@ -480,7 +476,7 @@ GUIDES = {
     "media": {
         "de": {
             "title": "Ordo | Dateimanager für Fotos, Musik und Videos auf Android",
-            "description": "Öffne Dateien von SD-Karte, USB-Stick oder Server. Ordo vereint Dateimanager, Galerie, Fotoeditor, Musik- und Videoplayer in einer kostenlosen Android-App.",
+            "description": "Öffne Dateien von SD-Karte, USB-Stick oder Server. Lies PDFs, schreibe Notizen in Ordo Text, bearbeite Fotos und spiele Musik und Videos ab.",
             "heading": "Dateien, Fotos, Musik und Videos in einer App",
             "intro": (
                 "Kopiere die Urlaubsfotos von der SD-Karte, bearbeite eine ganze Serie und spiel abends den "
@@ -491,16 +487,14 @@ GUIDES = {
                     "Auf der Startseite siehst du die Kategorien und wie viel Platz auf dem Handy, der SD-Karte "
                     "und dem USB-Stick belegt ist. Kopiere in beide Richtungen oder nutze den Stick für eine "
                     "[Sicherung](vault). Bei langen Übertragungen siehst du Tempo und Restzeit.",
-                    NewIn140(
-                        "Im neuen Design siehst du unter „Zuletzt verwendet“ größere Vorschaubilder. Halte eine "
-                        "Datei gedrückt und wähle „Im Ordner zeigen“. Ordo öffnet den Ordner, scrollt sanft zur "
-                        "Datei und lässt sie zweimal aufleuchten. Bei ausgeschalteten Animationen bleibt sie kurz "
-                        "farbig hinterlegt.",
-                        "Halte unter „Zuletzt verwendet“ eine Datei gedrückt und wähle „Im Ordner zeigen“. "
-                        "Ordo öffnet den Ordner, in dem die Datei liegt."),
-                    NewIn140(
-                        "Mit einem Tipp auf das Haus neben dem Ordnerpfad kommst du direkt zur Startseite. "
-                        "Auch in der Galerie und den Mediatheken findest du „Startseite“ im Menü."),
+                    "Im neuen Design siehst du unter „Zuletzt verwendet“ größere Vorschaubilder. Halte eine "
+                    "Datei gedrückt und wähle „Im Ordner zeigen“. Ordo öffnet den Ordner, scrollt sanft zur "
+                    "Datei und lässt sie zweimal aufleuchten. Bei ausgeschalteten Animationen bleibt sie kurz "
+                    "farbig hinterlegt.",
+                    "Mit einem Tipp auf das Haus neben dem Ordnerpfad kommst du direkt zur Startseite. "
+                    "Auch in der Galerie und den Mediatheken findest du „Startseite“ im Menü.",
+                    "Über „+“ und „Verweis“ legst du eine kleine Datei an, die einen anderen Ordner oder eine Datei öffnet. "
+                    "Neue Verknüpfungen auf dem Startbildschirm öffnen ab Android 8 die App, die du für den Dateityp gewählt hast.",
                     "Suche nach Dateinamen oder Text in Dateien, auf Wunsch mit regulären Ausdrücken. Du kannst "
                     "die Treffer verschieben, teilen oder mehrere auf einmal nach einem Muster umbenennen. "
                     "In der App-Übersicht sicherst du APKs und deinstallierst Apps.",
@@ -512,9 +506,8 @@ GUIDES = {
                     "In [Ordo Bilder](gallery) findest du deine Aufnahmen nach Name, Datum oder Ordner. "
                     "Jeder Bildordner hat ein Album. "
                     "Du kannst mehrere Fotos zum Teilen oder Löschen markieren.",
-                    NewIn140(
-                        "Im neuen Design zeigt die Zeitleiste große und kleine Kacheln. Ziehe beim Zuschneiden an "
-                        "den Ecken oder Kanten des Rahmens. Ziehe in der Mitte, um den Ausschnitt zu verschieben."),
+                    "Im neuen Design zeigt die Zeitleiste große und kleine Kacheln. Ziehe beim Zuschneiden an "
+                    "den Ecken oder Kanten des Rahmens. Ziehe in der Mitte, um den Ausschnitt zu verschieben.",
                     "Entferne Flecken und passe Licht, Farben, Kurven und HSL an. Mit Verlauf "
                     "und Pinsel bearbeitest du einzelne Bereiche. Probiere Looks und Effekte aus, übertrage "
                     "die Einstellungen auf die ganze Serie und exportiere Kopien.",
@@ -525,8 +518,8 @@ GUIDES = {
                     "Ordo speichert das Ergebnis als neue Datei.",
                 ]),
                 ("Musik hören und beim Hörbuch weitermachen", [
-                    "[Ordo Musik](music) sortiert nach Titeln, Alben, Interpreten und Ordnern. Lege Playlists an, "
-                    "markiere Favoriten und öffne die Warteschlange direkt im Player. Er übernimmt die Farben des "
+                    "[Ordo Musik](music) sortiert nach Titeln, Alben, Interpreten und Ordnern. Markiere mehrere Titel "
+                    "und tippe auf „Abspielen“, um nur diese Auswahl zu hören. Der Player übernimmt die Farben des "
                     "Covers. Liedtexte mit Zeitangaben laufen aus der Musikdatei oder einer .lrc-Datei im Takt mit.",
                     "Bei Hörbüchern und Podcasts merkt sich Ordo, wo du aufgehört hast. Ändere das Tempo bei "
                     "gleicher Tonhöhe oder lass den Ton nach 15, 30, 45 oder 60 Minuten oder am Titelende "
@@ -541,9 +534,9 @@ GUIDES = {
                     "Öffne ein Video vom Handy, von der SD-Karte, vom USB-Stick oder einer Netzwerkfreigabe. "
                     "[Ordo Video](video) merkt sich die Position, erkennt Serienfolgen am Dateinamen und markiert "
                     "gesehene Folgen. Du kannst Filme auch an Chromecast oder Google TV senden.",
-                    NewIn140(
-                        "Lege für Videos auf deinem Gerät eine Wiedergabeliste an. Mit „Als Musik abspielen“ hörst "
-                        "du den Ton eines Konzertvideos oder einer ganzen Liste in Ordo Musik."),
+                    "Spiele mehrere Videos nacheinander ab und wiederhole eines oder alle. Für später kannst du "
+                    "lokale Videos in einer Wiedergabeliste speichern. Mit „Als Musik abspielen“ hörst "
+                    "du den Ton eines Konzertvideos oder einer ganzen Liste in Ordo Musik.",
                     "Wähle die Tonspur und passe Stil und Verzögerung der Untertitel an. Sie können im Film stecken "
                     "oder als Datei danebenliegen. Wische für Helligkeit, Lautstärke und Spulen. Springe zu Kapiteln, "
                     "ändere das Tempo oder wiederhole eine Szene mit der A-B-Schleife. "
@@ -552,23 +545,30 @@ GUIDES = {
                     "tippe bei „Dialog freistellen plus“ auf „Laden“ und bestätige den einmaligen Download des "
                     "rund 8 MB großen Modells.",
                 ]),
+                ("PDFs lesen und Notizen schreiben", [
+                    "Tippe auf eine PDF-Datei. Im Betrachter Ordo PDF kannst du nach einem Wort suchen, Links "
+                    "folgen und das Inhaltsverzeichnis öffnen, falls es eines gibt. Ein Tipp auf die Seite blendet "
+                    "die Leiste aus. Bei geschützten Dateien fragt Ordo nach dem Passwort.",
+                    "Halte ein Wort gedrückt, ziehe die Griffe bis zum Ende der gewünschten Stelle und kopiere den Text. "
+                    "Bei gescannten Seiten ohne Text geht das nicht. Du kannst dunkle Seiten einschalten und zu einer "
+                    "Seite springen. Bei PDFs aus einem normalen Ordner merkt sich Ordo die letzte Seite.",
+                    "Öffne Ordo Text im Seitenmenü und füge die Stelle in eine Notiz ein. Die eigene App für Notizen, "
+                    "Listen und Code sichert Entwürfe beim Tippen. Auch nach einem Absturz findest du sie unter „Nicht gespeichert“.",
+                    "Bei Markdown wechselst du zwischen „Text“ und „Formatiert“. Im Code hebt Ordo einzelne Teile farbig hervor und markiert Fehler.",
+                ]),
                 ("Welche Formate Ordo öffnet", [
                     "Neben JPEG und PNG zeigt Ordo HEIC und HEIF, AVIF, JPEG XL, Ultra HDR und RAW-Vorschauen. "
                     "Für DivX, MPEG-2, VC-1 und 10-Bit-HEVC hat Ordo eigene Software-Decoder. HDR-Filme lassen "
                     "sich für normale Bildschirme umrechnen.",
-                    "Öffne PDFs und Textdateien direkt in Ordo. Du kannst ZIP-, TAR- und 7z-Archive erstellen und entpacken.",
-                    NewIn140(
-                        "Im PDF kannst du zu einer Seite springen und dunkle Seiten einschalten. Bei PDFs aus "
-                        "einem normalen Ordner merkt sich Ordo, auf welcher Seite du warst."),
-                    NewIn140(
-                        "Tippst du auf eine ZIP-Datei, wählst du, ob du hineinschauen oder die Dateien in einen Ordner entpacken möchtest."),
+                    "Du kannst ZIP-, TAR- und 7z-Archive erstellen und entpacken.",
+                    "Tippst du auf eine ZIP-Datei, wählst du, ob du hineinschauen oder die Dateien in einen Ordner entpacken möchtest.",
                 ]),
             ],
             "faq": [
                 ("Wie finde ich Dateien auf meinem Server?",
                  "Verbinde Ordo über FTP, SFTP, SMB oder WebDAV mit dem Server. Umgekehrt können andere Geräte über Ordos eigenen FTP-Server auf Dateien zugreifen, solange du ihn eingeschaltet lässt."),
                 ("Kann ich eine MP3 direkt im Musikplayer öffnen?",
-                 "Ja. Du kannst Ordo Musik auch ein eigenes App-Symbol geben. Das geht ebenso für Ordo Bilder und Ordo Video."),
+                 "Ja. Du kannst Ordo Musik auch ein eigenes App-Symbol geben. Das geht ebenso für Ordo Bilder, Ordo Video und Ordo Text."),
                 ("Kann ich ein Video aus dem Tresor ansehen?",
                  "Ja. Entsperre den Tresor und öffne das Video. Der Player liest die verschlüsselte Datei direkt. Bild-in-Bild und Hintergrundton bleiben für Tresorvideos ausgeschaltet."),
                 ("Kann ich die 30 Tage im Papierkorb ändern?",
@@ -577,7 +577,7 @@ GUIDES = {
         },
         "en": {
             "title": "Ordo | Android file manager for photos, music and video",
-            "description": "Open files from an SD card, USB drive or server. Ordo combines a file manager, gallery, photo editor and media players in one free Android app.",
+            "description": "Open files from an SD card, USB drive or server. Read PDFs, take notes in Ordo Text, edit photos and play music and videos on Android.",
             "heading": "Files, photos, music and video in one app",
             "intro": (
                 "Copy your holiday photos from an SD card, edit the whole set and watch a film from your "
@@ -588,15 +588,13 @@ GUIDES = {
                     "Home shows categories and how much space you’ve used on your phone, SD card and USB drive. "
                     "Copy files in either direction or use the drive for a [backup](vault). For long transfers "
                     "you can check the speed and time remaining.",
-                    NewIn140(
-                        "In the New design, you’ll see larger previews under Recent files. Press and hold a file and choose "
-                        "Show in folder. Ordo opens the folder, scrolls gently to the file and highlights it twice. "
-                        "With motion off, you’ll see a brief, steady highlight.",
-                        "Press and hold a file under Recent files and choose Show in folder. Ordo opens the folder "
-                        "where the file is stored."),
-                    NewIn140(
-                        "Tap the house next to the folder path to go straight back to Home. You’ll also find Home "
-                        "in the menus of the gallery and the music and video libraries."),
+                    "In the New design, you’ll see larger previews under Recent files. Press and hold a file and choose "
+                    "Show in folder. Ordo opens the folder, scrolls gently to the file and highlights it twice. "
+                    "With motion off, you’ll see a brief, steady highlight.",
+                    "Tap the house next to the folder path to go straight back to Home. You’ll also find Home "
+                    "in the menus of the gallery and the music and video libraries.",
+                    "Tap the plus button and choose Link to create a small file that opens another file or folder. "
+                    "On Android 8 and later, new home screen shortcuts open files in the app you chose for that file type.",
                     "Search file names or text inside files, with optional regular expressions. Move or share "
                     "the results, or rename a batch of files using a pattern. Open the list of installed apps "
                     "to save APKs or uninstall apps.",
@@ -607,9 +605,8 @@ GUIDES = {
                 ("Edit a whole set of photos", [
                     "In [Ordo Images](gallery), find photos by name, date or folder. Each folder has its own album. "
                     "Select several photos to share or delete them together.",
-                    NewIn140(
-                        "In the New design, the timeline mixes large and small tiles. Drag a corner or edge "
-                        "to resize the crop frame, or drag inside it to move it."),
+                    "In the New design, the timeline mixes large and small tiles. Drag a corner or edge "
+                    "to resize the crop frame, or drag inside it to move it.",
                     "Remove spots and adjust light, colour, curves and HSL. Use a gradient or brush to edit just part of the "
                     "picture. Try looks and effects, apply the same settings to the whole set and export copies.",
                     "If you’ve edited any of the photos in Ordo, choose Edited or Original when you share them. "
@@ -619,8 +616,8 @@ GUIDES = {
                     "result as a new file.",
                 ]),
                 ("Play music and pick up an audiobook where you left off", [
-                    "Browse [Ordo Music](music) by song, album, artist or folder. Make playlists, mark favourites "
-                    "and open the queue in a player that takes its colours from the cover. Timed lyrics scroll "
+                    "Browse [Ordo Music](music) by song, album, artist or folder. Select several songs and tap Play "
+                    "to hear just those tracks. The player takes its colours from the cover. Timed lyrics scroll "
                     "along with the music, either from the track itself or from a separate .lrc file.",
                     "Ordo remembers your place in audiobooks and podcasts. Change the speed without changing the "
                     "pitch, or set the sleep timer to fade out after 15, 30, 45 or 60 minutes or at the end of the track.",
@@ -634,9 +631,9 @@ GUIDES = {
                     "Play a video from your phone, SD card, USB drive or network share. [Ordo Video](video) "
                     "remembers where you stopped, recognises episodes from file names and marks the ones you’ve "
                     "watched. You can also cast films to Chromecast or Google TV.",
-                    NewIn140(
-                        "Make a playlist of videos stored on your device. Choose Play as music to listen to a "
-                        "concert video or a whole playlist in Ordo Music."),
+                    "Play several videos in a row and repeat one or all of them. Save videos from your device "
+                    "in a playlist for later. Choose Play as music to listen to a "
+                    "concert video or a whole playlist in Ordo Music.",
                     "Choose an audio track and adjust subtitle timing and style. Subtitles can be embedded in "
                     "the film or stored in a file alongside it. Swipe to adjust brightness, change the volume "
                     "or seek. Jump to a chapter, change playback speed or repeat a scene with an A–B loop. "
@@ -645,22 +642,31 @@ GUIDES = {
                     "voices, tap Load under Dialogue isolation plus and confirm the one-time download. "
                     "The model is about 8 MB.",
                 ]),
+                ("Read PDFs and write notes", [
+                    "Tap a PDF file to open it in the Ordo PDF viewer. Search for a word, follow links or open "
+                    "the table of contents if the document has one. Tap the page to hide the toolbar. "
+                    "Ordo asks for a password if the file needs one.",
+                    "Press and hold a word, drag the handles to select a passage and copy it. This works on pages "
+                    "with text, including scans with a text layer. You can turn on dark pages and jump to a page. "
+                    "For PDFs in regular folders, Ordo remembers the last page you read.",
+                    "Open Ordo Text from the side menu and paste the passage into a note. Ordo Text is a separate app "
+                    "for notes, lists and code. It saves drafts as you type. Even after a crash, you’ll find them under “Not saved”.",
+                    "For Markdown, switch between Text and Formatted to preview your writing. When you edit code, "
+                    "Ordo highlights the syntax and marks errors.",
+                ]),
                 ("Which formats Ordo opens", [
                     "Alongside JPEG and PNG, Ordo displays HEIC and HEIF, AVIF, JPEG XL, Ultra HDR and RAW "
                     "previews. Software video decoders include DivX, MPEG-2, VC-1 and 10-bit HEVC. Ordo can "
                     "convert HDR films for standard displays.",
-                    "Open PDFs and text files directly in Ordo. You can create and extract ZIP, TAR and 7z archives.",
-                    NewIn140(
-                        "In a PDF, you can jump to a page or turn on dark pages. For PDFs you open from a regular "
-                        "folder, Ordo remembers the last page you read."),
-                    NewIn140("Tap a ZIP file to choose whether to look inside or extract the files to a folder."),
+                    "You can create and extract ZIP, TAR and 7z archives.",
+                    "Tap a ZIP file to choose whether to look inside or extract the files to a folder.",
                 ]),
             ],
             "faq": [
                 ("How do I access files on my server?",
                  "Connect to it over FTP, SFTP, SMB or WebDAV. You can also let another device access files on your phone by switching on Ordo’s FTP server. It runs only while you leave it on."),
                 ("Can I open an MP3 in the music player?",
-                 "Yes. You can even give Ordo Music its own launcher icon, just like Ordo Images and Ordo Video."),
+                 "Yes. You can give Ordo Music its own launcher icon, just like Ordo Images, Ordo Video and Ordo Text."),
                 ("Can I watch a video from the vault?",
                  "Yes. Unlock the vault and open the video. The player reads the encrypted file directly. Picture-in-picture and background audio are disabled for vault videos."),
                 ("Can I change how long files stay in the trash?",

@@ -64,6 +64,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.design.dressTexts
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.ui.showHint
 import me.zhanghai.android.files.ui.glideSheetHeight
 import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.util.ScreenInFront
@@ -409,7 +410,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             null
         }
         binding.titleText.setText(R.string.ai_setup_title)
-        binding.subtitleText.setText(R.string.ai_setup_subtitle)
+        binding.commandHint.showHint(R.string.ai_setup_short, getString(R.string.ai_setup_subtitle))
         binding.headerOrb.isVisible = false
         binding.removeModelButton.isVisible = false
         applySetupCompact()
@@ -450,15 +451,17 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             )
         }
         if (!check.ok) {
-            // One clear sentence and something that does work, never only a grey button.
-            binding.subtitleText.text = when {
-                !check.ramOk -> DeviceMemory.tooLittle(context, check.ramBytes, CommandModel.minRam)
-                !check.is64Bit || !check.dotProd -> getString(R.string.ai_setup_not_enough)
-                else -> getString(R.string.ai_download_no_space)
+            val (reason, explanation) = when {
+                !check.ramOk -> R.string.ai_ram_short to DeviceMemory.tooLittle(context, check.ramBytes, CommandModel.minRam)
+                !check.is64Bit || !check.dotProd -> R.string.ai_device_short to getString(R.string.ai_setup_not_enough)
+                else -> R.string.ai_space_short to getString(R.string.ai_download_no_space)
             }
-            val instead = getString(R.string.ai_needs_instead)
-            binding.downloadText.text = if (binding.checkList.isVisible) instead else "${binding.downloadText.text}\n\n$instead"
-            binding.downloadText.isVisible = true
+            val details = listOfNotNull(
+                explanation, memoryLine.takeUnless { binding.checkList.isVisible },
+                spaceLine.takeUnless { binding.checkList.isVisible }, getString(R.string.ai_needs_instead)
+            )
+            binding.commandHint.showHint(reason, details.joinToString("\n\n"))
+            binding.downloadText.isVisible = modelState is CommandModel.State.Failed
             binding.setupButton.setText(R.string.home_tile_analysis)
             binding.setupButton.setOnClickListener {
                 startActivity(AnalysisActivity.createIntent(requireContext(), root.path, null))
@@ -642,7 +645,6 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
 
     private fun onModelReady() {
         binding.titleText.setText(R.string.ai_title)
-        binding.subtitleText.setText(R.string.ai_subtitle)
         binding.headerOrb.isVisible = true
         binding.removeModelButton.isVisible = true
         showInput()
@@ -1470,7 +1472,7 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
         // Thinking keeps the field (and Cancel); a confirmed run must not take a second command.
         binding.commandLayout.isVisible = withInput || (view == binding.loadingLayout && !executing)
         binding.exampleScroll.isVisible = view == binding.messageLayout
-        binding.subtitleText.isVisible = view == binding.setupLayout
+        binding.commandHint.root.isVisible = view == binding.setupLayout
         binding.thinkingOrb.thinking = view == binding.loadingLayout
     }
 
@@ -1481,7 +1483,8 @@ class CommandSheetFragment : BottomSheetDialogFragment() {
             .forEach { it.isVisible = false }
         binding.commandLayout.isVisible = true
         binding.exampleScroll.isVisible = true
-        binding.subtitleText.isVisible = true
+        binding.commandHint.showHint(R.string.ai_command_short, getString(R.string.ai_subtitle))
+        binding.commandHint.root.isVisible = true
         for (i in 0 until binding.exampleChips.childCount) {
             binding.exampleChips.getChildAt(i).reveal(120L + 60L * i)
         }

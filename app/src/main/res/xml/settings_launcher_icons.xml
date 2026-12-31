@@ -8,6 +8,11 @@
         android:key="launcher_icons_info"
         android:summary="@string/launcher_icons_info" />
 
+    <me.zhanghai.android.files.settings.IconStylePreference
+        android:key="launcher_icon_style"
+        android:title="@string/launcher_icon_style_title"
+        android:summary="@string/launcher_icon_style_summary" />
+
     <SwitchPreferenceCompat
         android:key="launcher_music"
         android:icon="@drawable/audio_icon_white_24dp"
@@ -33,6 +38,13 @@
         android:icon="@drawable/text_file_icon_white_24dp"
         android:title="@string/ordo_text_title"
         android:summary="@string/launcher_text_summary"
+        android:persistent="false" />
+
+    <SwitchPreferenceCompat
+        android:key="launcher_pdf"
+        android:icon="@drawable/pdf_app_icon_24dp"
+        android:title="@string/launcher_pdf_label"
+        android:summary="@string/launcher_pdf_summary"
         android:persistent="false" />
 
     <!-- Independent of the launcher icons: an app can sit in the side menu without an icon of its own, and back. -->

@@ -16,11 +16,11 @@
     <string name="text_editor_go_to_line">Buka baris</string>
     <string name="text_editor_line">Baris</string>
     <string name="text_editor_line_numbers">Nomor baris</string>
-    <string name="text_editor_wrap">Bungkus baris</string>
+    <string name="text_editor_wrap">Bungkus teks</string>
     <string name="text_editor_text_size">Ukuran teks</string>
     <string name="text_editor_indent">Tambah indentasi</string>
     <string name="text_editor_outdent">Kurangi indentasi</string>
-    <string name="text_editor_draft_lost">Teks yang belum disimpan dari jendela ini sudah tidak ada. Teks itu disimpan atau dibuang di jendela lain, atau tidak dapat diamankan. Periksa file sebelum melanjutkan.</string>
+    <string name="text_editor_draft_lost">Teks yang belum disimpan dari jendela ini sudah tidak ada. Teks itu disimpan atau dibuang di jendela lain, atau tidak dapat diamankan. Periksa berkas sebelum melanjutkan.</string>
     <string name="text_editor_plain">Teks</string>
     <string name="text_editor_formatted">Terformat</string>
     <string name="text_editor_beside">Teks dan tampilan terformat berdampingan</string>
@@ -30,7 +30,7 @@
     <string name="text_editor_code_block">Blok kode</string>
     <string name="text_editor_brackets">Kurung</string>
     <string name="text_editor_comment">Komentar</string>
-    <string name="text_editor_signs">Tanda</string>
+    <string name="text_editor_signs">Karakter</string>
     <string name="text_editor_bigger">Perbesar</string>
     <string name="text_editor_smaller">Perkecil</string>
     <string name="text_editor_wrong">Ada yang tidak benar di sini</string>
@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Kurung ini tidak cocok di sini</string>
     <string name="text_editor_tag_open">Tag akhir &lt;/%1$s&gt; tidak ada</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; tidak punya tag awal</string>
-    <string name="text_editor_rows_more">Di sini hanya 2.000 baris pertama yang tampil. Semuanya ada di “Teks”.</string>
+    <string name="text_editor_rows_more">2.000 baris awal · Semua di “Teks”</string>
     <string name="text_editor_bold">Tebal</string>
     <string name="text_editor_heading">Judul</string>
     <string name="text_editor_list">Daftar</string>
@@ -47,15 +47,15 @@
     <string name="text_editor_table">Tabel</string>
     <string name="text_editor_open_link">Buka tautan ini?</string>
     <string name="text_editor_draft_back">Perubahan Anda yang belum disimpan telah kembali</string>
-    <string name="text_editor_draft_ask">Ada teks yang belum disimpan untuk file ini, dan file mungkin telah berubah sejak itu. Apa pun pilihan Anda, tidak ada yang dihapus: teksnya ada di Ordo Text pada “Belum disimpan”.</string>
-    <string name="text_editor_draft_show">Lihat teks</string>
-    <string name="text_editor_draft_file">File saat ini</string>
-    <string name="text_editor_draft_more">Ada teks lain yang belum disimpan untuk file ini. Anda dapat menemukannya di Ordo Text pada “Belum disimpan”.</string>
-    <string name="text_editor_draft_failed">Teks Anda yang belum disimpan tidak dapat diamankan. Simpan file sebelum keluar.</string>
+    <string name="text_editor_draft_ask">Ada teks yang belum disimpan untuk berkas ini, dan berkas mungkin telah berubah sejak itu. Apa pun pilihan Anda, tidak ada yang dihapus: teksnya ada di Ordo Text pada “Belum disimpan”.</string>
+    <string name="text_editor_draft_show">Lihat teks yang belum disimpan</string>
+    <string name="text_editor_draft_file">Berkas saat ini</string>
+    <string name="text_editor_draft_more">Ada teks lain yang belum disimpan untuk berkas ini. Anda dapat menemukannya di Ordo Text pada “Belum disimpan”.</string>
+    <string name="text_editor_draft_failed">Teks Anda yang belum disimpan tidak dapat diamankan. Simpan berkas sebelum keluar.</string>
     <string name="text_editor_draft_older">Yang terakhir Anda tulis tidak dapat diamankan: ini versi lama dari teks yang belum disimpan.</string>
-    <string name="text_editor_size_limit">Ordo Text menyimpan teks hingga 1 MB, dan teks ini hampir sebesar itu atau lebih besar. Tidak ada yang hilang: persingkat atau pindahkan sebagian ke file lain.</string>
-    <string name="text_editor_draft_not_its">Bukan milik file ini</string>
-    <string name="text_editor_drafts_left">Teks lain yang akan ditanyakan: %1$d</string>
+    <string name="text_editor_size_limit">Ordo Text menyimpan teks hingga 1 MB, dan teks ini hampir sebesar itu atau lebih besar. Tidak ada yang hilang: persingkat atau pindahkan sebagian ke berkas lain.</string>
+    <string name="text_editor_draft_not_its">Bukan milik berkas ini</string>
+    <string name="text_editor_drafts_left">Teks lain yang perlu dikonfirmasi: %1$d</string>
     <string name="text_editor_draft_undeleted">Teks yang belum disimpan tidak dapat dihapus. Teks itu tetap ada di “Belum disimpan”.</string>
     <string name="text_home_notes">Catatan</string>
     <string name="text_home_code">Kode</string>
@@ -77,16 +77,16 @@
     <string name="text_home_search_hint">Cari di nama dan teks</string>
     <string name="text_home_new">Teks baru</string>
     <string name="text_home_new_name">Catatan baru</string>
-    <string name="text_home_discard_message">Yang Anda tulis tetapi belum disimpan akan hilang. Filenya sendiri tetap seperti semula.</string>
+    <string name="text_home_discard_message">Yang Anda tulis tetapi belum disimpan akan hilang. Berkasnya sendiri tetap seperti semula.</string>
     <string name="navigation_text_subtitle">Catatan dan kode</string>
-    <string name="launcher_text_summary">Ikon tersendiri di daftar aplikasi Anda, langsung ke teks Anda</string>
+    <string name="launcher_text_summary">Ikon untuk membuka teks</string>
     <string name="settings_text_wrap_summary">Nonaktif: baris panjang berlanjut ke samping</string>
     <string name="settings_text_remember">Ingat teks yang diedit</string>
-    <string name="settings_text_remember_summary">“Terakhir diedit” membawa Anda kembali ke baris terakhir. File tersembunyi dan file di brankas tidak pernah muncul di sana.</string>
+    <string name="settings_text_remember_summary">“Terakhir diedit” membawa Anda kembali ke baris yang Anda tinggalkan. Berkas tersembunyi dan berkas di brankas tidak pernah muncul di sana.</string>
     <plurals name="text_home_count">
         <item quantity="other">%d teks</item>
     </plurals>
-    <string name="file_job_reason_unsaved_text">Ordo Text menyimpan teks yang belum disimpan milik file ini, atau mungkin miliknya. Simpan atau buang, lalu coba lagi.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text memiliki teks yang belum disimpan milik berkas ini, atau mungkin miliknya. Simpan atau buang, lalu coba lagi.</string>
     <string name="text_editor_link_unseen">Tautan ini tidak dibuka: alamatnya menyembunyikan tujuannya.</string>
     <string name="text_editor_link_host">Menuju ke %1$s</string>
 </resources>

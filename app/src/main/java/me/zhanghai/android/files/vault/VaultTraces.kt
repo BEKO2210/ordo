@@ -27,6 +27,7 @@ import me.zhanghai.android.files.trash.isLink
 import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
 import me.zhanghai.android.files.viewer.MediaWindow
 import android.util.Log
 import android.util.Base64
@@ -62,9 +63,12 @@ import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.M3u
 import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.pdf.PdfShelf
+import me.zhanghai.android.files.viewer.pdf.PdfPreviews
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.text.TextViewStore
+import me.zhanghai.android.files.viewer.text.home.TextPins
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
@@ -232,7 +236,10 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
     @OptIn(UnstableApi::class)
     fun vaulted(path: Path, video: Boolean) {
         deleted(path, video)
+        PdfPreviews.clear()
+        PdfShelf.changed()
         val paths = setOf(path.toUri().toString(), VolumeAccess.directPath(path).toUri().toString())
+        ImageViewerPathsViewModel.markVaulted(paths)
         MediaWindow.dispatch {
             AudioQueueRequests.forget(paths)
             ImageViewerActivity.forget(paths)
@@ -403,13 +410,18 @@ private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean
     attempt { AudioPlaybackService.forget(application, uris, fromPlayer, waitForQueue = journaled) }
     if (!fromPlayer) attempt { VideoPlayerActivity.forget(uris) }
     // A PDF open beside the file list can queue another page save during the move.
+    PdfPreviews.clear()
     attempt { PdfPageStore(application).forget(uris) }
+    // Pins and recent visits are not part of the encrypted restore snapshot.
+    attempt { PdfShelf(application).forget(uris) }
     attempt { TextPlaceStore(application).forget(uris) }
     attempt { TextViewStore(application).forget(uris) }
+    attempt { TextPins().forget(uris) }
     // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
     if (journaled) for (name in listOf(
         PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
-        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, TextPlaceStore.PREFERENCES_NAME,
+        PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, PdfShelf.RECENT, PdfShelf.PINS,
+        TextPlaceStore.PREFERENCES_NAME, TextPins.NAME,
         TextViewStore.PREFERENCES_NAME
     )) attempt {
         if (!application.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit()) {

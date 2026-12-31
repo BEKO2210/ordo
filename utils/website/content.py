@@ -1,23 +1,11 @@
 """Public routes (relative to /ordo/), navigation, screenshots and short page copy."""
 
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class NewIn140:
-    """Use the earlier wording until launch, omitting the item if none is given."""
-    text: str
-    earlier: str = ""
-
-
 BASE = "https://beko2210.github.io/ordo/"
 PLAY = "https://play.google.com/store/apps/details?id=com.beko2210.ordo"
 GITHUB = "https://github.com/BEKO2210/ordo"
 PORTRAIT_ALT = ("Gezeichnetes Porträt von Belkis Aslani", "Drawn portrait of Belkis Aslani")
 ABOUT_INTRO = ("Ich bin Belkis, Vater von drei Kindern, und baue Ordo in meiner freien Zeit.",
                "I’m Belkis, a father of three, and I build Ordo in my free time.")
-VERSION = "1.4.0"  # App build. The published Play version is RELEASED in generate_site.py.
-LASTMOD = "2026-12-29"
 LANGS = ("de", "en")
 ROUTES = {
     "home": ("", "en/"),
@@ -61,13 +49,13 @@ READING = ("media", "offline", "private", "alternative")
 FRAGMENTS = {
     "offline": ("handys download datenschutz befehle modelle", "phones download privacy what models"),
     "private": ("berechtigungen netz dienste tresor quelltext", "permissions network services vault source"),
-    "media": ("dateien bilder musik video formate", "files images music video formats"),
+    "media": ("dateien bilder musik video dokumente formate", "files images music video documents formats"),
     "alternative": ("vergleich passt ausprobieren wechseln", "compare fits try switch"),
 }
 SHOTS = {
     "media": "files", "offline": "home-dark", "private": "vault", "alternative": "home",
     "ai": "files", "gallery": "gallery", "music": "player-dark", "video": "video-library",
-    "vault": "backup", "news": "appearance", "home": "home-dark",
+    "vault": "backup", "news": "video-library", "home": "home-dark",
 }
 ALT = {
     "album": ("Album Aurora Drift mit Titelliste", "Track list for Aurora Drift"),
@@ -102,22 +90,14 @@ SHORT = {
          LABELS["tests"][1])),
     "home": (
         ("Ordo – Kostenloser Dateimanager für Android ohne Werbung",
-         "Ordo ordnet Dateien, bearbeitet Fotos und spielt Musik und Videos ab. Mit optionaler Offline-KI, Tresor und Sicherung. Open Source, ohne Tracking.",
+         "Ordo {version} für Android ordnet Dateien, öffnet PDFs und speichert Notizen. Bearbeite Fotos und spiele Musik und Videos ab. Kostenlos, ohne Werbung.",
          "Deine Dateien. Alles in Ordo."),
         ("Ordo – Free Android file manager without ads",
-         "Organize files, edit photos and play music and videos on Android. Ordo is free and open source, with optional offline AI, a vault and backups. No tracking.",
+         "Organize files, read PDFs and write notes with Ordo {version} for Android. Edit photos and play music and videos. Free and open source, with no ads.",
          "Your files. All in Ordo.")),
     "news": (
-        (NewIn140("Ordo – Was ist neu? Alle Versionen bis 1.4.0",
-                  "Ordo – Was ist neu? Alle Versionen bis 1.3.10"),
-         NewIn140("Entdecke die neue Fotozeitleiste und Video-Playlists in Ordo 1.4.0. Lies nach, was sich beim Teilen von Bildern in 1.3.10 geändert hat.",
-                  "In Ordo 1.3.10 wählst du beim Teilen zwischen bearbeiteten Bildern und Originalen. Lies nach, was sich in den früheren Versionen geändert hat."),
-         "Was ist neu in Ordo?"),
-        (NewIn140("What’s new in Ordo – Android releases through 1.4.0",
-                  "What’s new in Ordo – Android releases through 1.3.10"),
-         NewIn140("Explore the new photo timeline and video playlists in Ordo 1.4.0. Read about photo sharing in 1.3.10 and browse notes back to the first test builds.",
-                  "Ordo 1.3.10 lets you choose between sharing edited photos and originals. Browse earlier Android release notes back to the first test builds."),
-         "What’s new in Ordo?")),
+        ("Was ist neu in Ordo {version}?", "Ordo {version} bei Google Play. {summary}", "Was ist neu in Ordo?"),
+        ("What’s new in Ordo {version}?", "Ordo {version} on Google Play. {summary}", "What’s new in Ordo?")),
     "privacy": (
         ("Datenschutzerklärung für Ordo auf Android",
          "Welche Daten Ordo auf deinem Gerät verarbeitet, welche Berechtigungen die App nutzt und wann sie eine Netzwerkverbindung aufbaut.", "Datenschutzerklärung"),
@@ -139,7 +119,7 @@ HOME_FAQ = {
         ("Ist Ordo wirklich kostenlos?",
          "Ja. Ordo hat keine Werbung, keine In-App-Käufe und kein Abo. Auch die optionalen KI-Befehle sind kostenlos."),
         ("Läuft Ordo auf meinem Handy?",
-         "Ordo läuft ab Android 7.0. Für die optionalen KI-Befehle brauchst du ein 64-Bit-Arm-Handy mit Armv8.2 und Dot Product, mindestens 8 GB RAM (ab Ordo 1.5.1, vorher 10 GB) und je nach Arbeitsspeicher rund 3 bis 5,7 GB freien Speicher für die Einrichtung. Der einmalige Download ist 1,2 bis 2,6 GB groß."),
+         "Ordo läuft ab Android 7.0. Für die optionalen KI-Befehle brauchst du ein 64-Bit-Arm-Handy mit Armv8.2 und Dot Product, mindestens 8 GB RAM und je nach Arbeitsspeicher rund 3 bis 5,7 GB freien Speicher für die Einrichtung. Der einmalige Download ist 1,2 bis 2,6 GB groß."),
         ("Brauche ich ein Konto oder Internet?",
          "Für Dateien, Fotos, Musik und Videos auf deinem Gerät brauchst du weder ein Konto noch Internet. Für eigene Server, die Wiedergabe am Fernseher und das Herunterladen von KI-Modellen nutzt Ordo eine Verbindung."),
         ("Kann ich gelöschte Dateien zurückholen?",
@@ -151,7 +131,7 @@ HOME_FAQ = {
         ("Is Ordo completely free?",
          "Yes. There are no ads, subscriptions or in-app purchases. The optional AI commands are free too."),
         ("Will Ordo run on my phone?",
-         "Ordo runs on Android 7.0 and up. Optional AI commands need a 64-bit Arm phone with Armv8.2 dot product support, at least 8 GB of RAM (from Ordo 1.5.1 on, before that 10 GB) and about 3 to 5.7 GB of free space during setup, depending on your memory. The one-time download is 1.2 to 2.6 GB."),
+         "Ordo runs on Android 7.0 and up. Optional AI commands need a 64-bit Arm phone with Armv8.2 dot product support, at least 8 GB of RAM and about 3 to 5.7 GB of free space during setup, depending on your memory. The one-time download is 1.2 to 2.6 GB."),
         ("Do I need an account or internet access?",
          "You can manage files, edit photos and play local music and videos offline without an account. Ordo uses a connection for tasks like accessing your server, casting to a TV or downloading AI models."),
         ("Can I recover deleted files?",

@@ -35,7 +35,7 @@
 
 查看器与编辑器中的 **复制设置** 把配方放入应用内剪贴板。它跨进程重启保留，不用 Android 系统剪贴板。**粘贴设置** 为文件列表与图库中的一张或所选图片套用配方；图库长按进入多选。裁剪与旋转仅按需带上，修复笔从不；多选时还可额外导出编辑副本，使用与编辑器相同的导出对话框。文件任务在通知中显示进度与取消，逐张处理，跳过不支持的文件并逐张报错。
 
-**Ordo Images** 独立应用：设置 › **内置应用** 可为图库开启主屏幕图标（`launcher.ImagesAlias` 与七种颜色别名，目标 `gallery.ImagesLauncherActivity`，任务 `me.zhanghai.android.files.images`，图标为 Material Symbols `image` 加 Ordo 背景）。机制与音乐、视频相同（`launcher/BuiltInApp.kt`、`utils/launcher-icon-colors.py`），不会自动开启。
+**Ordo Images** 独立应用：设置 › **内置应用** 可为图库开启主屏幕图标（`launcher.ImagesAlias` 与七种颜色别名，目标 `gallery.ImagesLauncherActivity`，任务 `me.zhanghai.android.files.images`）。Pulse 为默认样式；Inlay 和 Fold 是可选的蓝色替代样式。现有别名名称保持不变，图标不会自动开启。
 
 ## 配方与存储
 
@@ -90,6 +90,8 @@
 在 500 张图上 **粘贴设置** 并勾选 **同时导出副本**（#359），17.12.2026 在 Galaxy A15（Android 16）用 `utils/batch-paste-measure.sh`，构建 1.1.3 (51) Dev：各 100 张 12 MP、各 200 张 8 MP 与 2 MP（JPEG，ffmpeg 测试图），从文件列表 **全选** 启动，导出自动原尺寸。结果：500/500 配方与 500/500 副本，每张副本为完整 JPEG，无崩溃。耗时 1282 s（约 2.6 s/张）。应用总 PSS 每 10 s 测得全程 284–412 MB 不爬升，峰值在前 10 s。Ordo Images 本身无「全选」；如此批量仅经文件列表。
 
 ## AI 工具
+
+在经典编辑器中，切换点选、查找主体和移除物体时，照片大小不变。画完第一笔后，涂抹提示会消失。点按 − 或 + 调整画笔大小，长按可加快调整速度。空间不足时，“清空”会移到“更多”菜单。点按信息按钮可查看使用快速版的原因，或在支持的设备上选择以最佳质量移除物体。也可在这里确认删除已下载的模型。
 
 AI 工具（#339）四部分：**点选** 点哪里选哪里（MobileSAM；每次点按扩大选区），**识别主体** 自动抠主体（≥ 6 GB RAM 用 BiRefNet_lite，否则 u2netp；面板会说明），**移除物体** 填充涂抹区（MI-GAN；**最佳质量** 用 LaMa 仅 ≥ 8 GB），**放大 ×4**（Real-ESRGAN `realesr-general-x4v3`）。模型在 64 位设备上用 ONNX Runtime，小模型带 XNNPACK，BiRefNet_lite、LaMa、u2netp 不带（u2netp 不加载 XNNPACK 布局重排，Galaxy A15 上 ORT_FAIL）：XNNPACK 内存 arena 属整个进程，只释放运行显式归还的（BiRefNet 后 Tab S9 Ultra 仍占 4.6 GB）；32 位设备工具会提示不可用。
 

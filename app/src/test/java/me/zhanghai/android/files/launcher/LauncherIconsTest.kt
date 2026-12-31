@@ -54,6 +54,7 @@ class LauncherIconsTest {
         // The preferences object lives as long as the sandbox: start every test without a chosen colour.
         defaultSharedPreferences.edit {
             defaultSharedPreferences.all.keys.filter { it.startsWith("launcher_color_") }.forEach { remove(it) }
+            remove("launcher_icon_style")
         }
     }
 
@@ -71,7 +72,8 @@ class LauncherIconsTest {
     }
 
     private fun enabledAliases(prefix: String): List<String> =
-        IconColor.entries.map { IconAliases.name(prefix, it) }.filter {
+        (IconColor.entries.map { IconAliases.name(prefix, it) } +
+            IconStyle.entries.drop(1).map { IconAliases.name(prefix, IconColor.BLUE, it) }).filter {
             BuiltInApp.isEnabled(
                 context.packageManager.getComponentEnabledSetting(ComponentName(context, it)),
                 IconAliases.enabledByDefault(it)
@@ -80,6 +82,7 @@ class LauncherIconsTest {
 
     @Test
     fun afterInstallingOnlyOrdosBlueIconIsOnAndEveryBuiltInAppIsOff() {
+        assertEquals(IconStyle.PULSE, LauncherIcons.chosenStyle(context))
         assertEquals(IconColor.BLUE, LauncherIcons.color(context, home))
         assertEquals(listOf("$home${IconColor.BLUE.aliasSuffix}"), enabledAliases(home))
         for (app in BuiltInApp.entries) {
@@ -102,6 +105,42 @@ class LauncherIconsTest {
 
         assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.MUSIC, false))
         assertFalse(LauncherIcons.isEnabled(context, BuiltInApp.MUSIC))
+        assertEquals(emptyList<String>(), enabledAliases(music))
+    }
+
+    @Test
+    fun changingStyleKeepsOneAliasPerActiveAppAndRemembersItsColour() {
+        assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.MUSIC, true))
+        assertTrue(LauncherIcons.setColor(context, music, IconColor.AMBER))
+        assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.VIDEO, true))
+        assertTrue(LauncherIcons.setColor(context, video, IconColor.VIOLET))
+
+        assertTrue(LauncherIcons.setStyle(context, IconStyle.INLAY))
+        assertEquals(IconStyle.INLAY, LauncherIcons.chosenStyle(context))
+        assertTrue(LauncherIcons.isEnabled(context, BuiltInApp.MUSIC))
+        assertNull(LauncherIcons.color(context, music))
+        assertEquals(IconColor.AMBER, LauncherIcons.chosenColor(context, music))
+        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.INLAY)), enabledAliases(music))
+        assertEquals(listOf(IconAliases.name(video, IconColor.BLUE, IconStyle.INLAY)), enabledAliases(video))
+        assertEquals(listOf(IconAliases.name(home, IconColor.BLUE)), enabledAliases(home))
+
+        // Colours remain saved while these fixed-blue style aliases are on.
+        assertTrue(LauncherIcons.setColor(context, music, IconColor.TEAL))
+        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.INLAY)), enabledAliases(music))
+        assertTrue(LauncherIcons.setStyle(context, IconStyle.FOLD))
+        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.FOLD)), enabledAliases(music))
+        assertTrue(LauncherIcons.setStyle(context, IconStyle.PULSE))
+        assertEquals(listOf(IconAliases.name(music, IconColor.TEAL)), enabledAliases(music))
+        assertEquals(listOf(IconAliases.name(video, IconColor.VIOLET)), enabledAliases(video))
+    }
+
+    @Test
+    fun selectedAlternativeStyleIsUsedWhenAnAppIsEnabledLater() {
+        assertTrue(LauncherIcons.setStyle(context, IconStyle.FOLD))
+        assertEquals(emptyList<String>(), enabledAliases(music))
+        assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.MUSIC, true))
+        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.FOLD)), enabledAliases(music))
+        assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.MUSIC, false))
         assertEquals(emptyList<String>(), enabledAliases(music))
     }
 
@@ -218,7 +257,12 @@ class LauncherIconsTest {
                 assertNotNull("$prefix $color", LauncherIcons.icon(context, prefix, color))
             }
         }
-        assertNull(LauncherIcons.icon(context, "me.zhanghai.android.files.launcher.Pdf", IconColor.BLUE))
+        for (app in BuiltInApp.available) {
+            for (style in IconStyle.entries) {
+                assertNotNull("${app.name} $style", LauncherIcons.icon(context, app.aliasPrefix!!, IconColor.BLUE, style))
+            }
+        }
+        assertNull(LauncherIcons.icon(context, "me.zhanghai.android.files.launcher.Unknown", IconColor.BLUE))
     }
 
     @Test

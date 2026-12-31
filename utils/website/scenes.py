@@ -30,9 +30,7 @@ def portrait(p, media=MEDIA):
 
     heading = t("Mehr Licht fürs Gesicht.", "Light up her face.")
     steps = [
-        t("Wähle „Bereich“ und dann „Radialer Verlauf“.", "Under Local, choose Radial gradient.") if p.preview else
         t("Öffne „Nur ein Teil“ und wähle „Kreis“.", "Open “Only a part” and choose Circle."),
-        t("Zieh den Kreis um das Gesicht.", "Draw a circle around her face.") if p.preview else
         t("Zieh den Kreis um das Gesicht und tippe auf „Weiter“.", "Fit the circle around her face and tap Next."),
         t("Erhöhe die Belichtung auf +1,6 und gib etwas Wärme dazu.", "Raise the exposure to +1.6 and add a touch of warmth."),
     ]
@@ -40,12 +38,6 @@ def portrait(p, media=MEDIA):
               "A few brush strokes brighten her neck, shirt and hair too.")
     settings = t("Ein zweiter Kreis hellt das Gesicht um weitere +0,75 auf. Der Pinsel steht für Hals und Hemd auf +0,95, für die Haare auf +0,55.",
                  "A second circle adds another +0.75 to the face. The brush adds +0.95 to the neck and shirt and +0.55 to the hair.")
-    preview = ""
-    if p.preview:
-        tool = t(
-            "Im neuen Design findest du den Kreis unter „Nur ein Teil“.",
-            "In the new design, look for Circle under “Only a part”.")
-        preview = f"<p>{p.release_label()}{tool}</p>"
     exposure = t("Belichtung", "Exposure")
     return f'''<section class="portrait" data-portrait id="{t('gegenlicht','backlight')}"><div class="exposure">
 <div class="neighbours" aria-hidden="true"><div class="album-strip"></div></div>
@@ -73,7 +65,7 @@ def portrait(p, media=MEDIA):
 <ol>{''.join(f"<li>{s}</li>" for s in steps)}</ol>
 <p>{brush}</p>
 <details><summary>{t("Alle Einstellungen", "Edit details")}{icon("down")}</summary>
-<p>{settings}</p>{preview}
+<p>{settings}</p>
 <p>{t("Fiktives Porträt. In Ordo von Hand bearbeitet, ohne KI.", "Fictional portrait. Edited by hand in Ordo, without AI.")}</p></details>
 </div></section>'''
 

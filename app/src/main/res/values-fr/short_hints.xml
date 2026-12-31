@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">Détecte le sujet</string>
+    <string name="image_editor_ai_erase_short">Peignez sur l’objet</string>
+    <string name="image_editor_ai_upscale_short">Agrandit 4×, jusqu’à 32 Mpx</string>
+    <string name="image_editor_ai_fast">Version rapide</string>
+    <string name="ai_command_short">Écrivez ou dictez une commande</string>
+    <string name="ai_setup_short">Vous confirmez d’abord le plan</string>
+    <string name="ai_ram_short">Mémoire vive insuffisante</string>
+    <string name="ai_device_short">Processeur incompatible</string>
+    <string name="ai_space_short">Espace insuffisant</string>
+    <string name="home_customize_short">Affichez et triez les sections</string>
+    <string name="home_tiles_short">Cochez pour afficher à l’accueil</string>
+    <string name="open_with_short">Cochez pour ouvrir ailleurs</string>
+    <string name="page_storages_short">Appareil, cartes SD et serveurs</string>
+    <string name="page_bookmarks_short">Dossiers du menu latéral</string>
+    <string name="analysis_mine_short">Photos, fichiers</string>
+    <string name="analysis_system_short">Android et applis</string>
+    <string name="analysis_free_short">Autres fichiers</string>
+    <string name="analysis_thumbnails_short">Recréées</string>
+    <string name="video_audio_sync_detail">Si les lèvres et la voix ne sont pas synchronisées, décalez le son par paliers de 50 ms. Ordo le mémorise pour chaque sortie, comme votre casque Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Un modèle vocal sur cet appareil sépare les voix de la musique et des effets et baisse le reste de 9 dB. Pour les films, pas pour la musique.</string>
+    <string name="headphones_virtual_surround_detail">Le son 5.1 et 7.1 donne l\'impression d\'enceintes autour de vous plutôt que dans votre tête. Uniquement au casque et si Android n\'applique pas déjà l\'audio spatial. Musique : à partir du morceau suivant.</string>
+    <string name="headphones_calibration_detail">Adapte « Son riche à faible volume » à votre casque. Choisissez « Plus fort » s\'il est déjà fort à faible volume.</string>
+    <string name="audio_sound_bit_perfect_detail">Envoie chaque titre sans modification vers un DAC USB compatible. Pendant ce temps, les effets sonores, l’uniformisation du volume et le limiteur sont désactivés.</string>
+</resources>

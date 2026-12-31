@@ -15,7 +15,7 @@
   <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.6.1" src="https://img.shields.io/badge/release-1.6.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,482 tests" src="https://img.shields.io/badge/tests-5,482-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,540 tests" src="https://img.shields.io/badge/tests-5,540-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
@@ -57,7 +57,7 @@ A file manager must never lose a file. A large part of our tests checks exactly 
 
 | | |
 |---:|---|
-| **5,482** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
+| **5,540** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
 | **116** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
 | **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |
 | **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |
@@ -71,7 +71,9 @@ A test that found a bug stays, so the same bug is noticed if it ever comes back.
 
 Recent files, categories and storage stay close. Search by name or by text inside files, then copy, move, rename, share or archive what you find. In a normal folder you can **hide files and folders from the list** without touching them on disk; turn on **Show hidden files** to see them faded and show them again ([details](docs/en/HIDE-ITEMS.md)). Ordo also opens PDFs and text, manages installed apps and connects to FTP, SFTP, SMB and WebDAV servers. A server or folder you added is removed with a long press in the side menu or from its ⋮ menu under **Settings → Storage**; nothing on the server is deleted ([details](docs/en/STORAGE-REMOVE.md)).
 
-In [Ordo Text](docs/en/ORDO-TEXT.md), All, Notes, Code and Folders stay in one row as you scroll. Code includes data files and logs. Drafts without a file name show their opening words. Unsaved and recently edited texts appear above the sortable file list. The editor shows the save status under the file name in both designs. It follows Ordo’s design and colour. You can also choose a separate colour in Ordo Text. The file list opens code, data files and logs in Ordo Text by default. For HTML pages, Android opens the browser or asks you to pick an app. Use “Open with” to view the source in Ordo Text. This also works for calendar and contact files.
+Open [Ordo PDF](docs/en/PDF.md) from the side menu, its tile or its own icon. Resume reading, pin documents, search by name and preview the first page in a grid or list. Previews stay in memory. Moving a PDF to the vault removes its preview and reading progress. During a PDF search, the bottom bar hides while the keyboard is open. Press Search to close the keyboard and keep the matches in view.
+
+In [Ordo Text](docs/en/ORDO-TEXT.md), All, Notes, Code and Folders stay in one row as you scroll. Code includes data files and logs. Drafts without a file name show their opening words. Unsaved and recently edited texts appear above the sortable file list. The editor shows the save status under the file name in both designs. In the new design, the status can wrap to a second line on narrow screens. It follows Ordo’s design and colour. You can also choose a separate colour in Ordo Text. The file list opens code, data files and logs in Ordo Text by default. For HTML pages, Android opens the browser or asks you to pick an app. Use “Open with” to view the source in Ordo Text. This also works for calendar and contact files.
 
 If one editor saves a newer version of a text file, the other asks before replacing it. If the file changes again while you decide, Ordo asks again.
 
@@ -154,9 +156,9 @@ The vault protects files with **AES-256-GCM** and your device screen lock. Back 
 
 ### Made to feel like yours.
 
-Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video and Images can each have their own launcher icon.
+Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video, Images, Text and PDF can each have their own launcher icon, with Takt/Pulse as the default style and Inlay or Fold as blue alternatives.
 
-In both designs, Back and the ⋮ menu line up with the actions beside them, including icons with labels below them. The PDF viewer shows the file name above the page numbers. It shortens long names to fit beside the buttons. When you select songs in Ordo Music, Play stays on the bar even with a queue. On narrow screens the selection count can appear as a number alone.
+In both designs, Back and the ⋮ menu line up with the actions beside them, including icons with labels below them. In the new design, the PDF reader shows the file name and page number side by side. Page, Find, Dark and More share a bottom bar that hides as you read. The classic design keeps its tools at the top. When you select songs in Ordo Music, Play stays on the bar even with a queue. On narrow screens the selection count can appear as a number alone.
 
 <p align="center">
   <img src="docs/screenshots/en/pairs/settings.webp" width="49%" alt="Settings, new and classic">
@@ -260,7 +262,7 @@ Vault keys stay in Android Keystore. App data is excluded from Android cloud bac
 
 When you open a local or server file in another app, that app can save changes to the original if the storage allows it. Temporary copies, including files opened from an archive, are read-only. Cut-outs, object removal and upscaling are steps in the same edit. When you save a copy, Ordo uses your current setting for location and camera details. Locking the vault closes its viewers. A restore you already started continues. Ordo updates pinned shortcuts to point to the restored files where Android supports it. Including the vault in a backup requires authentication before choosing a destination.
 
-If Ordo stops while moving files into the vault, it resumes removing those files from playback history, playlists and cached previews the next time it starts.
+Ordo removes entries from playback history, playlists and the preview cache for every 20 files moved into the vault, with additional cleanups during slow moves. When the job finishes or you cancel it, Ordo clears the remaining entries for files already moved. If Ordo stops while moving files into the vault, it resumes removing those files from playback history, playlists and cached previews the next time it starts.
 
 Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwords as sensitive. Turning off crash reports stops Ordo from saving new reports and discards pending ones.
 
@@ -271,6 +273,8 @@ Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwor
 ### Ask for a file operation. Review the plan. Confirm.
 
 Type a request in English or German, such as **“Move all MP3s from Download to Music.”** Ordo can **move**, **copy**, **tidy up** into subfolders or move files to the **trash**. It can also **find and show** files (“Show me the PDFs from last week”) and asks back when a request is unclear. It checks the proposed operation and shows a preview before you confirm. You can inspect the complete file list and undo the operation afterwards.
+
+In the Bengali, French, Hindi, Indonesian, Japanese, Brazilian Portuguese, Russian and Spanish interfaces, command examples stay in English so you can use them as shown.
 
 The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Nested folder paths named in a command, including `/Download/…`, `sdcard/…` and `Internal storage/…`, are resolved below internal storage. Review the preview: model output can be wrong.
 
@@ -292,7 +296,7 @@ When folders share a name, the one closest to the storage root takes precedence.
 
 AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
 
-The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use. After an AI edit, Save immediately creates a copy and shows its thumbnail, name and folder. You can share it, return to your place in the list or view the copy. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
+The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use. The photo stays the same size as you switch between selection and object removal. Use − and + to adjust the brush. In the classic editor, the info button opens quality details and model management. The same button explains AI commands. After an AI edit, Save immediately creates a copy and shows its thumbnail, name and folder. You can share it, return to your place in the list or view the copy. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
 
 ## Installation
 
@@ -336,7 +340,7 @@ Changes to app behaviour also update the README and relevant docs. Add unit test
 <summary>Generated test inventory</summary>
 
 <!-- AUTO:tests -->
-Device tests: 116 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 98 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `play-selection`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 5482 tests in 746 test classes in `app/src/test`.
+Device tests: 116 scripts in [`e2e/`](e2e/README.md), run with `e2e/run.sh`: 18 read-only (`first-run`, `smoke`, `settings-visual`, `settings-search`, `category-search`, `back-navigation`, `bars-replay`, `home-header`, `header-position`, `home-pull`, `drawer`, `selection-more`, `tablet-landscape`, `analysis`, `ai-show-guard`, `ai-sheet-handle`, `documents-provider`, `a11y-scan`) and 98 more with `--write` (`stress-delete`, `backup-restore`, `copy-unreadable`, `home-auto-refresh`, `recent-delete`, `audio-player`, `cast`, `klang`, `klang-landscape`, `klang-stress`, `music-formats`, `image-formats`, `music-library`, `mini-player-home`, `play-selection`, `launcher-icons`, `icon-colors`, `ai-show`, `pick-file`, `no-midword-breaks`, `player-seek`, `player-stage2`, `video-player`, `video-network`, `video-sound`, `video-dialog-isolate`, `video-subtitles`, `video-background`, `video-library`, `video-seek`, `video-picture`, `video-picture-adjust`, `video-detailplus`, `video-menus`, `sheets-polish`, `copy-replace`, `ftp-server-fd`, `ftp-doze`, `ftp-aborted-move`, `video-notification`, `ftp-server-defaults`, `backup-self-include`, `vault-secure-flag`, `text-editor-atomic-save`, `back-from-quick-access`, `trash-alias`, `delete-permanent-setting`, `trash-empty`, `trash-retention`, `delete-permanent-list`, `extract-open-with`, `folder-color`, `hide-items`, `storage-remove`, `image-viewer`, `vault-no-plaintext`, `video-crawl`, `music-audiobook-position`, `video-back-window`, `move-cut-paste`, `move-to-picker`, `move-folder-tree`, `move-conflict`, `move-cancel`, `rename-file`, `rename-batch`, `create-new`, `link-files`, `sort-view`, `vault-roundtrip`, `archive-roundtrip`, `archive-extract-full`, `copy-full`, `restore-full`, `player-delete`, `apps-overview`, `open-apk-file`, `file-properties`, `text-editor-foreign-path`, `text-editor-new`, `provider-confinement`, `share-open-with`, `trash-double-tap`, `archive-name`, `file-row-overflow`, `visual-tour`, `file-list-toolbar`, `analysis-menu`, `edit-travels`, `settings-files`, `image-editor`, `image-viewer-actions`, `pdf-viewer`, `gallery-app`, `text-app`, `audio-controls`, `video-controls`, `video-media-keys`). Unit tests: 5540 tests in 749 test classes in `app/src/test`.
 <!-- /AUTO:tests -->
 
 </details>

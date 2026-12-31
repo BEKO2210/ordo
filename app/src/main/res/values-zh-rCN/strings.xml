@@ -311,12 +311,12 @@
     <string name="colour_world_title">色彩世界</string>
     <string name="colour_world_ordo">Ordo 配色</string>
     <string name="colour_world_number">%1$s 号</string>
-    <string name="colour_world_text">共 1,000,000 种，每一种上的文字都清晰易读。</string>
+    <string name="colour_world_text">百万种清晰易读的配色</string>
     <string name="colour_world_shuffle">随机</string>
     <string name="colour_world_back">返回上一个</string>
     <string name="colour_world_apply">使用</string>
     <string name="colour_world_enter">输入编号</string>
-    <string name="colour_world_enter_hint">1 到 1,000,000，与 Combo Studio 相同</string>
+    <string name="colour_world_enter_hint">1–1,000,000，与 Combo Studio 相同</string>
     <string name="colour_world_number_description">色彩世界 %1$s，点按可输入编号</string>
     <string name="file_list_view_title">视图</string>
     <string name="file_list_sort_title">排序方式</string>
@@ -1135,7 +1135,7 @@
     <string name="audio_sound_title">声音</string>
     <string name="audio_sound_checking">正在检查音效…</string>
     <string name="audio_sound_equalizer">均衡器</string>
-    <string name="audio_sound_curve_hint">按住滑块 150 毫秒后再拖动。</string>
+    <string name="audio_sound_curve_hint">按住 150 毫秒后拖动</string>
     <string name="audio_sound_fine_tune">微调</string>
     <string name="audio_sound_collapsed">已收起</string>
     <string name="audio_sound_expanded">已展开</string>
@@ -1171,8 +1171,8 @@
     <string name="audio_sound_resume_headphones">连接耳机时继续播放</string>
     <string name="audio_sound_headphones_summary">连接后继续已暂停的播放</string>
     <string name="audio_sound_bit_perfect">Bit-perfect 输出到 USB DAC</string>
-    <string name="audio_sound_bit_perfect_summary">将每首歌曲原样发送到支持该功能的 USB DAC。运行期间，音效、音量均衡和限幅器会关闭。</string>
-    <string name="audio_sound_bypassed">Bit-perfect 输出到 USB DAC – 这首歌曲已绕过音效</string>
+    <string name="audio_sound_bit_perfect_summary">直通 USB DAC，关闭音效、音量均衡和限幅</string>
+    <string name="audio_sound_bypassed">USB DAC 直通，无音效</string>
     <string name="audio_sound_bit_perfect_song_not">DAC 无法原样播放这首歌曲，因此将按所有声音设置正常播放。</string>
     <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
     <string name="audio_output_offload">硬件卸载</string>
@@ -1240,8 +1240,8 @@
     <string name="audio_sleep_end_track_short">曲目结束</string>
     <string name="audio_sound_highs">补全缺失的高频</string>
     <string name="audio_sound_highs_summary">为高度压缩的文件轻柔地补上缺失的高频，仅限截止频率以上</string>
-    <string name="audio_sound_highs_found">发现 %1$.1f kHz 处有截止，已在其上方补全</string>
-    <string name="audio_sound_highs_none">未发现缺失的高频，不会添加任何内容</string>
+    <string name="audio_sound_highs_found">补全 %1$.1f kHz 以上频段</string>
+    <string name="audio_sound_highs_none">高频完整</string>
     <string name="audio_sound_quiet">低音量时保持饱满音质</string>
     <string name="audio_sound_quiet_summary">低音量时，轻微提升低音和高音</string>
     <string name="audio_sound_quiet_value">在当前音量下最多提升 +%1$d dB 低音</string>
@@ -1270,7 +1270,7 @@
     <string name="image_editor_invert">反转</string>
     <string name="image_editor_delete_local">删除局部调整</string>
     <string name="image_editor_add_local">添加局部调整</string>
-    <string name="image_editor_add_local_hint">添加局部调整，以有针对性地调整图片的部分区域</string>
+    <string name="image_editor_add_local_hint">选择要调整的区域</string>
     <string name="image_editor_local_deleted">已删除局部调整</string>
     <string name="image_editor_more_local_options">更多局部调整选项</string>
     <string name="image_editor_paint">绘制</string>

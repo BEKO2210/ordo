@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">मुख्य विषय ढूँढता है</string>
+    <string name="image_editor_ai_erase_short">वस्तु पर पेंट करें</string>
+    <string name="image_editor_ai_upscale_short">4 गुना बड़ा, 32 MP तक</string>
+    <string name="image_editor_ai_fast">तेज़ वर्शन</string>
+    <string name="ai_command_short">कमांड लिखें या बोलें</string>
+    <string name="ai_setup_short">पहले योजना की पुष्टि करें</string>
+    <string name="ai_ram_short">RAM कम है</string>
+    <string name="ai_device_short">प्रोसेसर समर्थित नहीं है</string>
+    <string name="ai_space_short">स्टोरेज कम है</string>
+    <string name="home_customize_short">सेक्शन दिखाएँ और सजाएँ</string>
+    <string name="home_tiles_short">होम पर दिखाने के लिए चुनें</string>
+    <string name="open_with_short">दूसरे ऐप में खोलने के लिए चुनें</string>
+    <string name="page_storages_short">डिवाइस, एसडी कार्ड और सर्वर</string>
+    <string name="page_bookmarks_short">साइड मेन्यू के फ़ोल्डर</string>
+    <string name="analysis_mine_short">फ़ोटो, फ़ाइलें</string>
+    <string name="analysis_system_short">Android, ऐप</string>
+    <string name="analysis_free_short">नई फ़ाइलों के लिए</string>
+    <string name="analysis_thumbnails_short">फिर बनते हैं</string>
+    <string name="video_audio_sync_detail">अगर होंठ और आवाज़ मेल न खाएं, तो साउंड को 50 ms के चरणों में आगे-पीछे करें। Ordo इसे हर आउटपुट के लिए याद रखता है, जैसे आपके Bluetooth हेडफ़ोन।</string>
+    <string name="video_sound_isolate_detail">इस डिवाइस पर मौजूद एक स्पीच मॉडल आवाज़ों को म्यूज़िक और इफ़ेक्ट से अलग करता है और बाकी आवाज़ को 9 dB कम कर देता है। फ़िल्मों के लिए, म्यूज़िक के लिए नहीं।</string>
+    <string name="headphones_virtual_surround_detail">5.1 और 7.1 की आवाज़ आपके सिर के अंदर के बजाय चारों ओर लगे स्पीकर जैसी लगती है। सिर्फ़ हेडफ़ोन के साथ, और तभी जब Android पहले से स्पैशियल ऑडियो न चला रहा हो। म्यूज़िक: अगले ट्रैक से।</string>
+    <string name="headphones_calibration_detail">“धीमी आवाज़ में भी पूरा साउंड” को आपके हेडफ़ोन के हिसाब से ट्यून करता है। अगर कम वॉल्यूम पर ही आवाज़ तेज़ लगती है, तो “तेज़” चुनें।</string>
+    <string name="audio_sound_bit_perfect_detail">हर गाने को बिना किसी बदलाव के सपोर्ट करने वाले USB DAC पर भेजता है। इसके चालू रहने पर साउंड इफ़ेक्ट, वॉल्यूम लेवलिंग और लिमिटर बंद रहते हैं।</string>
+</resources>

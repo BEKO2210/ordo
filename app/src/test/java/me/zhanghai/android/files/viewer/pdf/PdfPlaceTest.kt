@@ -22,7 +22,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
+import androidx.core.view.descendants
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.github.chrisbanes.photoview.PhotoView
@@ -89,6 +91,7 @@ open class PdfPlaceTest {
         Robolectric.setupContentProvider(PdfViewerScreenTest.DocumentProvider::class.java, AUTHORITY)
         PdfViewerScreenTest.document = temp.newFile("Roman.pdf")
         Settings.DESIGN.putValue("classic")
+        Settings.PDF_CONTINUOUS.putValue(false)
         Settings.PDF_DARK_PAGES.putValue(false)
         // A path asks through native Linux calls, which a test does not have.
         mockkStatic(::pathUriExists)
@@ -120,8 +123,9 @@ open class PdfPlaceTest {
         return Robolectric.buildActivity(PdfViewerActivity::class.java, intent).also { controllers += it }
     }
 
-    private fun open(change: Intent.() -> Unit = {}): PdfViewerActivity =
+    protected fun open(change: Intent.() -> Unit = {}): PdfViewerActivity =
         viewer(change).setup().get().also { it.waitForPages() }
+
 
     private fun PdfViewerActivity.waitForPages() = waitFor("the pages") { toolbar.subtitle != null }
 
@@ -261,8 +265,8 @@ open class PdfPlaceTest {
             .single { it.id == AccessibilityNodeInfo.ACTION_CLICK }
         assertEquals(activity.getString(R.string.pdf_viewer_go_to_page), action.label)
         val line = (0 until bar.childCount).map(bar::getChildAt).filterIsInstance<TextView>()
-            .single { it.text.toString() == bar.subtitle.toString() }
-        assertTrue("no arrow", line.compoundDrawablesRelative[2] != null)
+            .single { it.contentDescription == bar.subtitle }
+        if (!Settings.isNewDesign) assertTrue("no arrow", line.compoundDrawablesRelative[2] != null)
         assertTrue(line.visibility == View.VISIBLE)
     }
 
@@ -547,6 +551,12 @@ open class PdfPlaceTest {
         assertEquals(file.name, activity.toolbar.title.toString())
     }
 
+    private fun Toolbar.titleAndPage(): Pair<TextView, TextView> {
+        val lines = children.filterIsInstance<TextView>().toList()
+        val name = lines.single { it.text == title }
+        return name to lines.single { it !== name }
+    }
+
     /** A15: the last number wrapped on its own. Only the file name may be shortened. */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -554,16 +564,17 @@ open class PdfPlaceTest {
         RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-xxhdpi")
         RuntimeEnvironment.setFontScale(1f)
         pageCount = 15
-        PdfViewerScreenTest.document = temp.newFile("arxiv-attention-is-all-you-need.pdf")
+        PdfViewerScreenTest.document = temp.newFile("arxiv-attention-is-all-you-need-2017-extended-technical-report.pdf")
         val phone = open()
         settleLayout(phone)
         val bar = phone.toolbar
-        val (title, page) = bar.children.filterIsInstance<TextView>().toList()
+        val (title, page) = bar.titleAndPage()
         assertEquals(file.name, title.text.toString())
         assertEquals(1, title.layout.lineCount)
         assertTrue("long file name", title.layout.getEllipsisCount(0) > 0)
-        assertTrue("file name before the buttons", title.right <= (phone.darkButton.parent as ViewGroup).left)
-        assertEquals("Seite 1 von 15", page.text.toString())
+        assertTrue("file name before the buttons", title.right <=
+            if (Settings.isNewDesign) page.left else (phone.darkButton.parent as ViewGroup).left)
+        assertEquals(if (Settings.isNewDesign) "1/15" else "Seite 1 von 15", page.text.toString())
         assertEquals(1, page.layout.lineCount)
         assertEquals(0, page.layout.getEllipsisCount(0))
         assertEquals("height with a title and page line", bar.minimumHeight, bar.height)
@@ -577,7 +588,7 @@ open class PdfPlaceTest {
             activity.goToPage(120)
             settleLayout(activity)
             val where = "$language, font $scale"
-            val (name, line) = activity.toolbar.children.filterIsInstance<TextView>().toList()
+            val (name, line) = activity.toolbar.titleAndPage()
             assertEquals(where, 1, name.layout.lineCount)
             assertEquals(where, listOf(120, 120), line.text.numbers())
             assertEquals(where, activity.getString(R.string.pdf_viewer_page_format, 120, 120), line.contentDescription)
@@ -585,12 +596,12 @@ open class PdfPlaceTest {
             assertEquals(where, 0, line.layout.getEllipsisCount(0))
             assertTrue(where, line.bottom <= activity.toolbar.height)
             val button = activity.darkButton
-            assertEquals(where, scale > 1.15f, button.text.isEmpty())
+            assertEquals(where, !Settings.isNewDesign && scale > 1.3f, button.text.isEmpty())
             val search = activity.findViewById<MaterialButton>(R.id.searchButton)
-            assertEquals(where, scale > 1.15f, search.text.isEmpty())
+            assertEquals(where, !Settings.isNewDesign && scale > 1.3f, search.text.isEmpty())
             // Then the menu has it.
-            assertEquals(where, scale <= 1.3f, search.isShown)
-            assertEquals(where, scale > 1.3f, activity.toolbar.menu.findItem(R.id.action_find).isVisible)
+            assertEquals(where, Settings.isNewDesign || scale <= 1.3f, search.isShown)
+            assertEquals(where, !Settings.isNewDesign && scale > 1.3f, !search.isShown)
             assertEquals(where, activity.getString(R.string.pdf_viewer_dark_pages), button.contentDescription)
             assertEquals(where, "", layoutProblems(button.parent as ViewGroup).joinToString("\n"))
             for (action in listOf(button, search)) if (action.isShown) {
@@ -610,12 +621,104 @@ open class PdfPlaceTest {
             val activity = open()
             activity.goToPage(pageCount)
             settleLayout(activity)
-            val line = activity.toolbar.children.filterIsInstance<TextView>().last()
+            val line = activity.toolbar.titleAndPage().second
             assertEquals(listOf(pageCount, pageCount), line.text.numbers())
             assertEquals(1, line.layout.lineCount)
             assertEquals("font $scale, ${line.text} in ${line.width} px", 0, line.layout.getEllipsisCount(0))
             leave()
         }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun toolLabelsFitAndStayCentred() {
+        val languages = listOf("de", "en", "es", "fr", "pt", "in", "ru", "ja", "bn", "hi", "zh-rCN", "zh-rTW")
+        pageCount = 35
+        PdfViewerScreenTest.document = temp.newFile("Igelcheck2A-Jahresbericht-der-Pflegestation-Stand-201401.pdf")
+        for (locale in languages) for (width in listOf(360, 412)) for (night in listOf("night", "notnight")) {
+            val where = "$locale-w${width}dp-h780dp-port-$night-xhdpi"
+            RuntimeEnvironment.setQualifiers(where)
+            RuntimeEnvironment.setFontScale(1.3f)
+            val activity = open()
+            settleLayout(activity)
+            val d = activity.resources.displayMetrics.density
+            val bar = activity.toolbar
+            val (title, status) = bar.titleAndPage()
+            assertEquals(where, 1, title.layout.lineCount)
+            assertEquals(where, file.name, title.text.toString())
+            assertEquals(where, 0, status.layout.getEllipsisCount(0))
+            val strip = activity.darkButton.parent as ViewGroup
+            val buttons = strip.children.filterIsInstance<MaterialButton>().filter { it.isShown }.toList()
+            assertEquals(where, if (Settings.isNewDesign) 4 else 2, buttons.size)
+            for (button in buttons) {
+                val label = "$where ${button.text}"
+                assertTrue(label, button.text.isNotBlank())
+                assertEquals(label, 1, button.layout.lineCount)
+                assertEquals(label, 0, button.layout.getEllipsisCount(0))
+                assertTrue(label, button.layout.getLineWidth(0) <= button.width + 1)
+                assertTrue(label, minOf(button.width, button.height) >= d * 48)
+            }
+            if (Settings.isNewDesign) {
+                assertEquals(where, file.name, title.contentDescription)
+                assertEquals(where, 48f, (bar.height - bar.paddingTop) / d, 1f)
+                assertTrue(where, title.right <= status.left)
+                assertTrue(where, strip.width <= 480 * d)
+                assertTrue(where, buttons.maxOf { it.width } - buttons.minOf { it.width } <= 1)
+                assertTrue(where, buttons.maxOf { it.baseline } - buttons.minOf { it.baseline } <= d)
+                for (button in buttons) {
+                    val middle = button.totalPaddingLeft + (button.layout.getLineLeft(0) + button.layout.getLineRight(0)) / 2
+                    assertEquals("$where ${button.text}", button.width / 2f, middle, d)
+                    assertTrue(button.icon != null)
+                }
+                if (locale == "de") saveScreenshot(activity, "kopf-$width-$night-1.3")
+            }
+            leave()
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun readingToolsAndMenu() {
+        for (night in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$night-xhdpi")
+            Settings.PDF_DARK_PAGES.putValue(night == "night")
+            captureReader(night)
+            leave()
+        }
+    }
+
+    private fun captureReader(night: String) {
+        useFakePdfService(picture = { samplePage(0, "Ratgeber") }) { pageCount }
+        Settings.MOTION.putValue("off")
+        PdfViewerScreenTest.document = File(temp.newFolder(), "Igelcheck2A-Stand-201401.pdf").apply { createNewFile() }
+        pageCount = 35
+        val activity = openOwn()
+        activity.goToPage(22)
+        settleLayout(activity)
+        val design = "${Settings.DESIGN.valueCompat}-$night"
+        waitFor("typeset page") {
+            (activity.findViewById<ViewPager2>(R.id.viewPager).getChildAt(0) as RecyclerView)
+                .findViewHolderForAdapterPosition(21)?.let { (it.itemView as PhotoView).drawable != null } == true
+        }
+        settleLayout(activity)
+        saveScreenshot(activity, "leser-$design")
+        if (Settings.isNewDesign) activity.findViewById<View>(R.id.pdfMoreButton).performClick()
+        else activity.toolbar.menu.performIdentifierAction(R.id.pdf_more, 0)
+        waitFor("more") { ShadowDialog.getLatestDialog()?.isShowing == true }
+        val more = ShadowDialog.getLatestDialog()
+        idle()
+        saveScreenshot(activity, "mehr-$design", more.window)
+        val labels = (more.window!!.decorView as ViewGroup).descendants.filterIsInstance<TextView>().toList()
+        assertTrue(labels.any { it.text == activity.getString(R.string.pdf_tool_light) })
+        for (text in labels.filter { it.isShown && it.text.isNotEmpty() }) {
+            val rect = android.graphics.Rect()
+            assertTrue("$design: ${text.text} outside the sheet", text.getLocalVisibleRect(rect) && rect.height() == text.height)
+        }
+        val label = labels.first { it.text == activity.getString(R.string.pdf_tool_continuous) }
+        generateSequence<View>(label) { it.parent as? View }.first { it.isClickable }.performClick()
+        idle()
+        assertTrue(Settings.PDF_CONTINUOUS.valueCompat)
+        Settings.PDF_CONTINUOUS.putValue(false)
     }
 
     /** Sign and label were dark on a dark bar, as seen in a picture of it. */
@@ -666,13 +769,32 @@ open class PdfPlaceTest {
     }
 }
 
-/** The same in the new design, whose bar has round buttons and whose pages lie on the ground of the screen. */
+/** The same in the new design, with the name and page side by side and tools below the paper. */
 class PdfPlaceNewDesignTest : PdfPlaceTest() {
     @Before
     fun chooseDesign() = Settings.DESIGN.putValue("golden")
 
     @After
     fun resetDesign() = Settings.DESIGN.putValue("classic")
+
+    @Test
+    fun searchKeyboardHidesOnlyTheBottomBar() {
+        val activity = open()
+        val more = activity.findViewById<View>(R.id.pdfMoreButton)
+        activity.findViewById<View>(R.id.searchButton).performClick()
+        val field = activity.findViewById<EditText>(R.id.findEdit)
+        fun keyboard(shown: Boolean) {
+            ViewCompat.dispatchApplyWindowInsets(activity.findViewById<View>(R.id.bars).parent as View, WindowInsetsCompat.Builder()
+                .setVisible(WindowInsetsCompat.Type.ime(), shown).build())
+            assertEquals(!shown, more.isShown)
+            assertTrue(field.isShown)
+        }
+        keyboard(true)
+        field.setText("Ordo")
+        field.onEditorAction(EditorInfo.IME_ACTION_SEARCH)
+        keyboard(false)
+        assertEquals("Ordo", field.text.toString())
+    }
 
     override fun PdfViewerActivity.ground() = getColorByAttr(android.R.attr.colorBackground)
 }

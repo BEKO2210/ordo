@@ -65,7 +65,11 @@ internal class PdfWorker(val engine: PdfEngine, private val guard: (Int) -> PdfL
     }
 }
 
-class PdfService : Service() {
+// Separate components also on Android 7–9, where bindIsolatedService is not available.
+class PdfPreviewService : PdfService()
+class VaultPdfService : PdfService()
+
+open class PdfService : Service() {
     private val queue = Executors.newSingleThreadExecutor()
     // Sampling must never hold up the deadline.
     private val timers = Executors.newScheduledThreadPool(2)

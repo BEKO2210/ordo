@@ -7,8 +7,8 @@
     <string name="video_look_rotate">ঘোরান</string>
     <string name="video_look_voices_summary">কণ্ঠস্বরকে সংগীত ও আওয়াজের চেয়ে জোরালো করে</string>
     <string name="video_look_voices_state">এখন কণ্ঠস্বর আরও ভালো শোনা যাচ্ছে</string>
-    <string name="video_look_understand_summary">কণ্ঠস্বর স্পষ্ট করে আর জোরালো দৃশ্য নরম করে। সাবটাইটেলও সাহায্য করে।</string>
+    <string name="video_look_understand_summary">কণ্ঠস্বর স্পষ্ট করে আর উচ্চ শব্দের দৃশ্যের আওয়াজ কমায়। সাবটাইটেলও সাহায্য করে।</string>
     <string name="video_look_level_measured">এই ফিল্ম মাপা হয়েছে, এর ভলিউম সমান করা হচ্ছে</string>
-    <string name="video_look_curve_hint">একটি বিন্দু চেপে ধরে উপরে বা নিচে টানুন</string>
-    <string name="video_look_isolate_summary">ফোনেই কণ্ঠস্বরকে সংগীত ও আওয়াজ থেকে আলাদা করে বাকিটা কমিয়ে দেয়। ফিল্মের জন্য, সংগীতের জন্য নয়।</string>
+    <string name="video_look_curve_hint">ধরে ওপরে বা নিচে টানুন</string>
+    <string name="video_look_isolate_summary">সিনেমায় কথার পেছনের শব্দ কমায়</string>
 </resources>

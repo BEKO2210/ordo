@@ -35,7 +35,7 @@
 
 檢視器和編輯器裡的「複製設定」會把配方放進應用程式內部的剪貼簿。它在處理程序重新啟動之後仍然保留，而且不使用 Android 剪貼簿。「貼上設定」會把配方套用到檔案清單和圖庫中的一張圖片或一個選取範圍；在圖庫裡，長按會開始多重選取。裁剪和旋轉只在你要求時才套用，修復筆畫則從不套用；若是選取範圍，還可以另外匯出已編輯的副本。這時會出現和編輯器相同的匯出對話方塊。檔案工作會在通知中顯示進度和取消，逐張處理圖片，略過不支援的檔案，並按每一張圖片回報錯誤。
 
-「Ordo Images」作為獨立應用程式：設定 › 「內建應用程式」會為圖庫開啟一個主畫面圖示（`launcher.ImagesAlias` 和七個顏色別名，目標是 `gallery.ImagesLauncherActivity`，自有任務 `me.zhanghai.android.files.images`，圖示是 Ordo 背景上的 Material Symbols `image`）。機制與音樂和影片相同（`launcher/BuiltInApp.kt`、`utils/launcher-icon-colors.py`），不會自行開啟。
+「Ordo Images」作為獨立應用程式：設定 › 「內建應用程式」會為圖庫開啟主畫面圖示（`launcher.ImagesAlias` 和七個顏色別名，目標是 `gallery.ImagesLauncherActivity`，自有任務 `me.zhanghai.android.files.images`）。Pulse 是預設樣式；Inlay 和 Fold 是可選的藍色替代樣式。既有別名名稱維持不變，圖示不會自動啟用。
 
 ## 配方與存放
 
@@ -92,6 +92,8 @@
 在 500 張圖片上使用「貼上設定」並搭配「同時匯出副本」（#359），於 17.12.2026 在 Galaxy A15（Android 16）以 `utils/batch-paste-measure.sh` 測量，組建 1.1.3 (51)，Dev 組建：12 MP 的 100 張，8 MP 和 2 MP 的各 200 張（JPEG，ffmpeg 測試圖），在檔案清單中透過「全選」開始，以「自動」和「原始尺寸」匯出。結果：配方 500 份中的 500 份，副本 500 份中的 500 份，每一份副本都是完整的 JPEG，沒有當機。耗時 1282 s（大約每張 2.6 s）。應用程式的總 PSS 每 10 s 測量一次，整段執行期間維持在 284 到 412 MB，沒有上升；高峰在前 10 s。Ordo Images 本身沒有「全選」這個動作；這麼大的數量只能經由檔案清單處理。
 
 ## AI 工具
+
+在經典編輯器中，切換點選、尋找主體和移除物體時，相片大小不變。畫完第一筆後，塗抹提示會消失。點按 − 或 + 調整筆刷大小，長按可加快調整速度。空間不足時，「清除」會移到「更多」選單。點按資訊按鈕可查看使用快速版的原因，或在支援的裝置上選擇以最佳品質移除物體。也可在此確認刪除已下載的模型。
 
 「AI」工具（#339）有四個部分：「點選」會把點到的內容去背（MobileSAM；每一次點選都會擴大選取範圍），「識別主體」會自動把主體去背（記憶體至少 6 GB 的裝置使用 BiRefNet_lite，否則使用 u2netp；面板會說明這一點），「移除物體」會填補塗掉的區域（MI-GAN；「最佳品質」使用 LaMa，只在有 8 GB 的裝置上），以及「放大 ×4」（Real-ESRGAN `realesr-general-x4v3`）。這些模型只在 64 位元裝置上以 ONNX Runtime 執行，較小的模型使用 XNNPACK，BiRefNet_lite、LaMa 和 u2netp 則不使用（u2netp 無法載入 XNNPACK 的版面重排，在 Galaxy A15 上為 ORT_FAIL）：XNNPACK 的記憶體 arena 屬於整個處理程序，只會釋放某一次執行明確歸還的部分（BiRefNet 之後，Tab S9 Ultra 上仍佔用 4.6 GB）；在 32 位元裝置上，這個工具會說明它無法使用。
 

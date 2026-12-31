@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/pdf_tool_library">
+        <ListPreference
+            android:key="@string/pref_key_pdf_view"
+            android:icon="@drawable/settings_video_view_icon_white_24dp"
+            android:title="@string/video_settings_view"
+            android:entries="@array/video_settings_view_entries"
+            android:entryValues="@array/pref_entry_values_video_view"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_pdf_previews"
+            android:icon="@drawable/visibility_icon_white_24dp"
+            android:title="@string/pdf_previews" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pdf_tool_reading">
+        <SwitchPreferenceCompat
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_pdf_remember"
+            android:icon="@drawable/history_icon_white_24dp"
+            android:title="@string/pdf_remember"
+            android:summary="@string/pdf_remember_summary"
+            android:defaultValue="@bool/pref_default_value_true" />
+
+        <Preference
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_pdf_dark_pages"
+            android:icon="@drawable/document_icon_white_24dp"
+            android:title="@string/pdf_tool_paper"
+            android:persistent="false" />
+
+        <Preference
+            app:singleLineTitle="false"
+            android:key="@string/pref_key_pdf_continuous"
+            android:icon="@drawable/text_file_icon_white_24dp"
+            android:title="@string/pdf_tool_turn"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/settings_section_appearance">
+        <Preference
+            android:key="pdf_icon_colors"
+            android:summary="@string/settings_section_launcher_icons_summary"
+            android:icon="@drawable/apps_icon_white_24dp"
+            android:title="@string/settings_section_launcher_icons"
+            android:persistent="false" />
+
+        <me.zhanghai.android.files.settings.AppAccentPreference
+            android:key="@string/pref_key_pdf_accent"
+            android:icon="@drawable/palette_icon_white_24dp"
+            android:title="@string/settings_app_accent_title"
+            android:defaultValue="@string/pref_default_value_app_accent" />
+
+        <me.zhanghai.android.files.settings.CustomAccentPreference
+            android:key="@string/pref_key_pdf_accent_custom_color"
+            android:icon="@drawable/settings_colorize_icon_white_24dp"
+            android:title="@string/settings_accent_custom_title"
+            android:defaultValue="@string/pref_default_value_accent_custom_color" />
+    </PreferenceCategory>
+</PreferenceScreen>

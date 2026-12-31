@@ -110,6 +110,8 @@ def diagram(p, index):
                        ("video", t("Netzwerk", "Network"))],
         ("video", 4): [("video", t("Videos wählen", "Select videos")), ("media", t("Neue Liste", "New playlist")),
                        ("music", t("Als Musik abspielen", "Play as music"))],
+        ("media", 4): [("media", t("PDF öffnen", "Open PDF")), ("phone", t("Text kopieren", "Copy text")),
+                       ("edit", t("In Ordo Text einfügen", "Paste into Ordo Text"))],
         ("ai", 2): [("media", "Download"), ("ai", t("PDFs kopieren", "Copy PDFs")),
                     ("media", t("Dokumente", "Documents"))],
         ("vault", 1): [("vault", t("Tresor wählen", "Select vault")), ("private", t("Passwort setzen", "Set password")),
@@ -136,7 +138,7 @@ def diagram(p, index):
         return files(t("Filme", "Movies"), [("video", "Film.mkv"), ("text", f"Film.{p.lang}.srt")])
     if key == ("private", 4):
         return files("app/src/main", [("text", "AndroidManifest.xml"), ("media", "java/me/zhanghai/android/files")])
-    if key == ("media", 4):
+    if key == ("media", 5):
         return files(t("Fotos.zip", "Photos.zip"), [("gallery", t("Strand.jpg", "Beach.jpg")),
                     ("gallery", t("Bergsee.jpg", "Lake.jpg"))])
     if key == ("ai", 1):

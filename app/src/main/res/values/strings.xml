@@ -359,12 +359,12 @@
     <string name="colour_world_title">Colour world</string>
     <string name="colour_world_ordo">Ordo colours</string>
     <string name="colour_world_number">No. %1$s</string>
-    <string name="colour_world_text">One of 1,000,000. White text is readable on every one.</string>
+    <string name="colour_world_text">A million readable color schemes</string>
     <string name="colour_world_shuffle">Shuffle</string>
     <string name="colour_world_back">Back to the one before</string>
     <string name="colour_world_apply">Use this</string>
     <string name="colour_world_enter">Enter a number</string>
-    <string name="colour_world_enter_hint">1 to 1,000,000, the same as on Combo Studio</string>
+    <string name="colour_world_enter_hint">1–1,000,000 as in Combo Studio</string>
     <string name="colour_world_number_description">Colour world %1$s, tap to enter a number</string>
     <string name="file_list_view_title">View</string>
     <string name="file_list_sort_title">Sort by</string>
@@ -1351,7 +1351,7 @@
     <string name="audio_sound_title">Sound</string>
     <string name="audio_sound_checking">Checking sound effects…</string>
     <string name="audio_sound_equalizer">Equalizer</string>
-    <string name="audio_sound_curve_hint">Hold a handle for 150 ms, then drag.</string>
+    <string name="audio_sound_curve_hint">Hold 150 ms, drag</string>
     <string name="audio_sound_fine_tune">Fine-tune</string>
     <string name="audio_sound_collapsed">Collapsed</string>
     <string name="audio_sound_expanded">Expanded</string>
@@ -1387,9 +1387,9 @@
     <string name="audio_sound_resume_headphones">Resume when headphones connect</string>
     <string name="audio_sound_headphones_summary">Continues paused playback after connecting</string>
     <string name="audio_sound_bit_perfect">Bit-perfect to USB DAC</string>
-    <string name="audio_sound_bit_perfect_summary">Sends each song unchanged to a USB DAC that supports it. While that runs, sound effects, volume levelling and the limiter are&#160;off.</string>
-    <string name="audio_sound_bypassed">Bit-perfect to USB DAC – sound is bypassed for this song</string>
-    <string name="audio_sound_bit_perfect_song_not">The DAC can’t play this song unchanged, so it plays as usual with all sound settings.</string>
+    <string name="audio_sound_bit_perfect_summary">Direct to USB DAC, no effects, leveling or limiter</string>
+    <string name="audio_sound_bypassed">USB DAC plays without effects</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC can’t play this track directly · Effects on</string>
     <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
     <string name="audio_output_offload">Offload</string>
     <string name="audio_sound_sleep_heading">Sleep timer</string>
@@ -1456,8 +1456,8 @@
     <string name="audio_sleep_end_track_short">Track end</string>
     <string name="audio_sound_highs">Fill in missing highs</string>
     <string name="audio_sound_highs_summary">Adds missing highs to heavily compressed files, quietly and only above their cut</string>
-    <string name="audio_sound_highs_found">Cut at %1$.1f kHz found, filled in above it</string>
-    <string name="audio_sound_highs_none">No missing highs found, nothing is added</string>
+    <string name="audio_sound_highs_found">Adds highs above %1$.1f kHz</string>
+    <string name="audio_sound_highs_none">No missing highs</string>
     <string name="audio_sound_quiet">Full sound when quiet</string>
     <string name="audio_sound_quiet_summary">At low volume, gently lifts bass and treble</string>
     <string name="audio_sound_quiet_value">up to +%1$d dB bass at this volume</string>
@@ -1486,7 +1486,7 @@
     <string name="image_editor_invert">Invert</string>
     <string name="image_editor_delete_local">Delete local adjustment</string>
     <string name="image_editor_add_local">Add local adjustment</string>
-    <string name="image_editor_add_local_hint">Add a local adjustment to target parts of the picture</string>
+    <string name="image_editor_add_local_hint">Choose an area to edit</string>
     <string name="image_editor_local_deleted">Local adjustment deleted</string>
     <string name="image_editor_more_local_options">More local adjustment options</string>
     <string name="image_editor_paint">Paint</string>

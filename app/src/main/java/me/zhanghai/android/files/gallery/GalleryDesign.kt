@@ -10,9 +10,7 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.LinearGradient
-import android.graphics.Paint
 import android.graphics.Shader
-import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
@@ -23,7 +21,6 @@ import android.graphics.drawable.StateListDrawable
 import android.graphics.drawable.shapes.RectShape
 import android.text.SpannableStringBuilder
 import android.text.Spanned
-import android.text.TextPaint
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.text.style.ScaleXSpan
@@ -69,7 +66,7 @@ import me.zhanghai.android.files.databinding.GalleryImageItemBinding
 import me.zhanghai.android.files.design.GlassDrawable
 import me.zhanghai.android.files.design.OrbDrawable
 import me.zhanghai.android.files.design.StudioTone
-import me.zhanghai.android.files.design.asHeadline
+import me.zhanghai.android.files.design.keepHeadline
 import me.zhanghai.android.files.design.denseGlass
 import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.design.floatAsGlass
@@ -81,7 +78,6 @@ import me.zhanghai.android.files.design.shrinkInto
 import me.zhanghai.android.files.design.shrinkWordsInto
 import me.zhanghai.android.files.design.signColor
 import me.zhanghai.android.files.design.springOnTouch
-import me.zhanghai.android.files.design.wordTextSize
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ordoSpring
 import me.zhanghai.android.files.util.dpToDimension
@@ -107,7 +103,10 @@ internal class GalleryDesign(
     private var bottomInset = 0
 
     /** On a wide screen the switch has its place in the title bar and hides no picture. */
-    private val isSwitchBelow = hasSwitch && !isWide
+    // The centred switch also has to clear the labelled actions at the right edge.
+    private val isSwitchBelow = hasSwitch && context.resources.configuration.run {
+        screenWidthDp < 2 * 280 + 320 * fontScale.coerceIn(1f, 1.5f)
+    }
 
     /** What a message about a deletion stands on. */
     val messageAnchor: View = binding.root.findViewById(R.id.messageAnchor)
@@ -116,6 +115,7 @@ internal class GalleryDesign(
         activity.window.setBackgroundDrawable(ColorDrawable(backdrop))
         activity.drawToTheEdge()
         binding.toolbar.roundButtons()
+        binding.toolbar.keepHeadline(margin, if (isWide) 32f else 26f)
         // The panes of the buttons stand on the margin of the texts: they are 40 dp wide in a target of 56 and of 48 dp.
         // As high as its back button, which is larger on a wide screen.
         binding.toolbar.minimumHeight = dp(if (isWide) 64 else 56)
@@ -155,7 +155,7 @@ internal class GalleryDesign(
         switchBar.updateLayoutParams<CoordinatorLayout.LayoutParams> {
             // Large text needs more room, up to the margins of the screen.
             width = dp(minOf(configuration.screenWidthDp - 26f, (if (configuration.smallestScreenWidthDp >= 600) 320f else 250f) * configuration.fontScale.coerceIn(1f, 1.5f)).toInt())
-            if (isWide) {
+            if (!isSwitchBelow) {
                 gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
                 topMargin = dp(8)
             }
@@ -264,9 +264,6 @@ internal class GalleryDesign(
     private val folderButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoveButton)
     private val cancelButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton)
 
-    /** The word in the title bar, if any: the title gets the room beside it. */
-    private var word: Int? = null
-
     /**
      * While pictures are chosen the title bar offers the way out and "Select all" and nothing else, otherwise "Select" where there
      * is something to choose: nobody finds the long press. While a search is open that keeps the title bar, so the way out of a
@@ -285,11 +282,6 @@ internal class GalleryDesign(
         menu?.findItem(R.id.action_show_in_folder)?.isVisible = false
         menu?.findItem(R.id.action_select_all)?.isVisible = selecting && !isSearching
         menu?.findItem(R.id.action_select_pictures)?.isVisible = canSelect && !selecting && !isSearching
-        word = when {
-            selecting -> R.string.select_all
-            canSelect -> R.string.select
-            else -> null
-        }
         cancelButton.isVisible = isSearching
         switchBar.isVisible = hasSwitch && !selecting
         messageAnchor.isVisible = isSwitchBelow || selecting
@@ -307,19 +299,6 @@ internal class GalleryDesign(
         if (!Motion.any) return
         bar.translationY = context.dpToDimension(89)
         SpringAnimation(bar, SpringAnimation.TRANSLATION_Y).setSpring(ordoSpring()).start()
-    }
-
-    /** After the title was set: it is the headline of the screen. */
-    fun dressTitle() {
-        val wordWidth = word?.let { resource ->
-            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = wordTextSize(context)
-                typeface = Typeface.DEFAULT_BOLD
-            }
-            (paint.measureText(context.getString(resource)) / density).toInt() + 36
-        } ?: 0
-        val icons = if (word == R.string.select_all) 0 else 2 * 48
-        binding.toolbar.asHeadline(if (isWide) 32f else 26f, 36f, buttonsDp = 2 * (margin / density).toInt() + 52 + icons + wordWidth)
     }
 
     fun dressSearch(searchView: SearchView) {

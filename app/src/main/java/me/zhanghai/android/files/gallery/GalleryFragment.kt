@@ -145,7 +145,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         activity.title = arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
         if (Settings.isNewDesign) {
-            design = GalleryDesign(binding, activity, hasSwitch = albumKey == null, ::arrange).apply { dressTitle() }
+            design = GalleryDesign(binding, activity, hasSwitch = albumKey == null, ::arrange)
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, tabBackCallback)
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, selectionBackCallback)
@@ -493,7 +493,6 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         } else {
             arguments?.getString(ARG_ALBUM_NAME) ?: getString(R.string.home_category_images)
         }
-        design?.dressTitle()
     }
 
     private fun updateGalleryBottomPadding() {

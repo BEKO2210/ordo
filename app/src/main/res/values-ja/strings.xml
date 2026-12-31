@@ -16,8 +16,8 @@
     <string name="delete">削除</string>
     <string name="discard">破棄</string>
     <string name="edit">編集</string>
-    <string name="empty">空白</string>
-    <string name="empty_placeholder">(空白)</string>
+    <string name="empty">空</string>
+    <string name="empty_placeholder">（空）</string>
     <string name="error">エラー</string>
     <string name="hide">隠す</string>
     <string name="install">インストール</string>
@@ -65,11 +65,11 @@
     <string name="notification_permission_permanently_denied_message">ファイル操作に関する通知を表示するには、アプリに権限が必要です。システム設定で「通知」の権限を付与してください。</string>
 
     <string name="notification_channel_background_activity_start_name">バックグラウンド処理</string>
-    <string name="notification_channel_background_activity_start_description">バックグラウンドでのアプリの実行です</string>
+    <string name="notification_channel_background_activity_start_description">アプリがバックグラウンドにあるときに操作を実行します</string>
     <string name="notification_channel_file_job_name">ファイル操作</string>
-    <string name="notification_channel_file_job_description">ファイル操作の表示・制御です</string>
+    <string name="notification_channel_file_job_description">ファイル操作を表示・制御します</string>
     <string name="notification_channel_ftp_server_name">FTP サーバー</string>
-    <string name="notification_channel_ftp_server_description">FTP サーバーの表示・制御です</string>
+    <string name="notification_channel_ftp_server_description">FTP サーバーを表示・制御します</string>
 
     <string name="file_action_archive_password_title">パスワードが必要</string>
     <string name="file_action_archive_password_message_format">「%1$s」はパスワードで保護されています。</string>
@@ -134,7 +134,7 @@
         <item quantity="other">ファイル %1$,d 件のモードを変更中</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
-        <item quantity="other">ファイル %1$,d 件の SELinux コンテキストを変更中</item>
+        <item quantity="other">ファイル %1$,d 件の SELinux コンテキストの変更を準備中</item>
     </plurals>
     <string name="file_job_set_selinux_context_notification_title_one_format">「%1$s」の SELinux コンテキストを変更中</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
@@ -154,13 +154,13 @@
     <string name="file_job_cannot_copy_into_itself_title">フォルダ自身の中にはコピーできません</string>
     <string name="file_job_cannot_extract_into_itself_title">フォルダ自身の中には展開できません</string>
     <string name="file_job_cannot_move_into_itself_title">フォルダ自身の中には移動できません</string>
-    <string name="file_job_cannot_copy_move_into_itself_message">コピー先のフォルダがコピー元のフォルダ内にあります。</string>
+    <string name="file_job_cannot_copy_move_into_itself_message">指定先のフォルダが元のフォルダ内にあります。</string>
     <string name="file_job_cannot_copy_over_itself_title">ファイルを同じ場所にはコピーできません</string>
     <string name="file_job_cannot_extract_over_itself_title">ファイルを同じ場所には展開できません</string>
     <string name="file_job_cannot_move_over_itself_title">ファイルを同じ場所には移動できません</string>
     <string name="file_job_cannot_copy_move_over_itself_message">元のファイルが上書きされてしまいます。</string>
-    <string name="file_job_replace_title_format">ファイル「%1$s」を置換しますか？</string>
-    <string name="file_job_replace_message_format">同じ名前のファイルが「%1$s」に存在します。\n置換するとファイルは上書きされます。</string>
+    <string name="file_job_replace_title_format">ファイル「%1$s」を置き換えますか？</string>
+    <string name="file_job_replace_message_format">同じ名前のファイルが「%1$s」に既に存在します。\n置き換えるとファイルの内容は上書きされます。</string>
     <string name="file_job_replace_target_name">元のファイル</string>
     <string name="file_job_replace_source_name">置き換えるファイル</string>
     <string name="file_job_merge_title_format">フォルダ「%1$s」をマージしますか？</string>
@@ -168,8 +168,8 @@
     <string name="file_job_merge_extract_message_format">マージでは、展開するファイルと重複するファイルがフォルダ内にある場合、置き換える前に確認します。</string>
     <string name="file_job_merge_move_message_format">マージでは、移動するファイルと重複するファイルがフォルダ内にある場合、置き換える前に確認します。</string>
     <string name="file_job_merge_target_name">元のフォルダ</string>
-    <string name="file_job_merge_source_name">マージ</string>
-    <string name="file_job_conflict_show_name">移動先の新しい名前を選択してください</string>
+    <string name="file_job_merge_source_name">マージするフォルダ</string>
+    <string name="file_job_conflict_show_name">保存先での新しい名前を指定</string>
     <string name="file_job_conflict_name_hint">新しい名前</string>
     <string name="file_job_archive_error_title_format">「%1$s」の圧縮中にエラーが発生しました</string>
     <string name="file_job_archive_error_message_format">ファイルを「%1$s」に圧縮中にエラーが発生しました。\n%2$s</string>
@@ -202,7 +202,7 @@
     <string name="file_job_action_all">この操作をすべてのファイルに適用</string>
 
     <string name="file_open_apk_message">このファイルは Android パッケージです。インストールしますか？ それとも中身を表示しますか？</string>
-    <string name="file_open_as_title">…として開く</string>
+    <string name="file_open_as_title">形式を指定して開く…</string>
     <string name="file_open_as_title_format">「%1$s」を次の形式として開く</string>
     <string name="file_open_as_type_text">テキスト</string>
     <string name="file_open_as_type_image">画像</string>
@@ -217,23 +217,23 @@
     <string name="file_name_error_empty">ファイル名は空白にできません</string>
     <string name="file_name_error_invalid">無効なファイル名です</string>
     <string name="file_name_error_already_exists">この名前のファイルは既に存在します</string>
-    <string name="file_replace_message_format">「%1$s」を置換しますか？</string>
+    <string name="file_replace_message_format">「%1$s」を置き換えますか？</string>
     <string name="file_delete_message_file_format">「%1$s」を削除しますか？</string>
-    <string name="file_delete_message_directory_format">フォルダ「%1$s」と中のファイルを削除しますか？</string>
+    <string name="file_delete_message_directory_format">フォルダ「%1$s」とその中身を削除しますか？このフォルダ内の隠しファイルも削除されます。</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="other">ファイル %1$,d 件を削除しますか？</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="other">フォルダ %1$,d 件とコンテンツを削除しますか？</item>
+        <item quantity="other">フォルダ %1$,d 件とその中身を削除しますか？これらのフォルダ内の隠しファイルも削除されます。</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="other">アイテム %1$,d 件を削除しますか？</item>
+        <item quantity="other">アイテム %1$,d 件を削除しますか？これらのフォルダ内の隠しファイルも削除されます。</item>
     </plurals>
     <string name="file_create_archive_title">アーカイブを作成</string>
     <string name="file_create_archive_type_zip">.zip</string>
     <string name="file_create_archive_type_tar_xz">.tar.xz</string>
     <string name="file_create_archive_type_7z">.7z</string>
-    <string name="file_create_archive_password">パスワード (オプション)</string>
+    <string name="file_create_archive_password">パスワード（任意）</string>
     <string name="file_add_bookmark_success">ブックマークが追加されました</string>
     <string name="file_create_file_title">新しいファイル</string>
     <string name="file_create_directory_title">新しいフォルダ</string>
@@ -252,7 +252,7 @@
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="other">ファイル %1$,d 件</item>
     </plurals>
-    <string name="file_list_subtitle_separator">,\u0020</string>
+    <string name="file_list_subtitle_separator">、</string>
     <string name="file_list_path_error_empty">パスは空白にできません</string>
     <string name="file_list_path_error_invalid">無効なパスです</string>
     <string name="file_list_action_view_sort">表示と並べ替え</string>
@@ -266,7 +266,7 @@
     <string name="file_list_action_sort_directories_first">フォルダを先頭に表示する</string>
     <string name="file_list_action_view_sort_path_specific">このフォルダにのみ適用する</string>
     <string name="file_list_action_new_task">新しいウィンドウ</string>
-    <string name="file_list_action_navigate_up">上のパスへ移動</string>
+    <string name="file_list_action_navigate_up">上のフォルダへ移動</string>
     <string name="file_list_action_navigate_to">パスを入力して移動</string>
     <string name="file_list_action_show_hidden_files">隠しファイルを表示する</string>
     <string name="file_list_action_copy_path">パスをコピー</string>
@@ -274,7 +274,7 @@
     <string name="file_list_action_add_bookmark">ブックマークに追加</string>
     <string name="file_list_action_create_shortcut">ショートカットを作成</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">新しいウィンドウで開く</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">%1$,d 件を選択中</string>
     <string name="file_list_create_file_name_hint">ファイル名</string>
     <string name="file_list_open_current_directory_format">「%1$s」を選択</string>
     <string name="file_list_paste_move_title_format">%1$,d 件を選択中</string>
@@ -296,18 +296,18 @@
     <string name="file_properties_basic_name">名前</string>
     <string name="file_properties_basic_type">種類</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">%1$s にリンク (%2$s)</string>
+    <string name="file_properties_basic_type_symbolic_link_format">%1$s へのリンク (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">リンク先</string>
     <string name="file_properties_basic_size">サイズ</string>
     <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
-    <string name="file_properties_basic_contents">コンテンツ</string>
+    <string name="file_properties_basic_contents">内容</string>
     <plurals name="file_properties_basic_contents_format">
-        <item quantity="other">アイテムの合計 %1$,d 件 %2$s</item>
+        <item quantity="other">アイテム %1$,d 件、合計 %2$s</item>
     </plurals>
     <string name="file_properties_basic_last_modification_time">更新日時</string>
     <string name="file_properties_basic_parent_directory">親フォルダ</string>
     <string name="file_properties_basic_archive_file">圧縮ファイル</string>
-    <string name="file_properties_basic_archive_entry">アーカイブエントリー</string>
+    <string name="file_properties_basic_archive_entry">圧縮ファイル内の項目</string>
     <string name="file_properties_basic_free_space">空き容量</string>
     <string name="file_properties_permission">権限</string>
     <string name="file_properties_permission_owner">所有者</string>
@@ -331,7 +331,7 @@
         <item>書き込み</item>
         <item>検索</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_special">特別</string>
+    <string name="file_properties_permission_set_mode_special">特殊</string>
     <string-array name="file_properties_permission_set_mode_special_mode_bits">
         <item>UID を設定</item>
         <item>GID を設定</item>
@@ -345,7 +345,7 @@
     <string name="file_properties_image">画像</string>
     <string name="file_properties_media_dimensions">大きさ</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
-    <string name="file_properties_media_date_time">撮影</string>
+    <string name="file_properties_media_date_time">撮影日時</string>
     <string name="file_properties_media_coordinates">座標</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
     <string name="file_properties_media_address">場所</string>
@@ -399,9 +399,9 @@
     <string name="file_properties_checksum_compare">比較</string>
     <string name="file_properties_checksum_compare_placeholder">任意のチェックサム</string>
     <string name="file_properties_checksum_compare_match_format">%1$s チェックサムが一致</string>
-    <string name="file_properties_checksum_compare_prefix_match_format">%1$s チェックサムが先頭から検索して一致</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">%1$s チェックサムの先頭と一致</string>
     <string name="file_properties_checksum_compare_no_match">一致するチェックサムが見つかりません</string>
-    <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_file_system_root_title">ルート</string>
     <string name="storage_list_title">ストレージ</string>
     <string name="storage_list_empty">ストレージがありません</string>
     <string name="storage_add_storage_title">ストレージを追加</string>
@@ -410,7 +410,7 @@
     <string name="storage_add_storage_sftp_server">SFTP サーバー</string>
     <string name="storage_add_storage_smb_server">SMB サーバー</string>
     <string name="storage_add_storage_webdav_server">WebDAV サーバー</string>
-    <string name="storage_edit_device_storage_title">デバイスのストレージを編集</string>
+    <string name="storage_edit_device_storage_title">端末のストレージを編集</string>
     <string name="storage_edit_device_storage_name">名前</string>
     <string name="storage_edit_device_storage_path">パス</string>
     <string name="storage_add_external_storage_shortcut_title">外部ストレージのショートカットを追加</string>
@@ -557,8 +557,8 @@
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">保存しました</string>
     <string name="text_editor_reload_message">本当に再読み込みしますか？ このドキュメントの保存していない変更は破棄されます。</string>
-    <string name="text_editor_encoding">エンコーディング</string>
-    <string name="text_editor_close_message">本当にこのドキュメントの保存していない変更は破棄しますか？</string>
+    <string name="text_editor_encoding">文字コード</string>
+    <string name="text_editor_close_message">このドキュメントの保存していない変更を本当に破棄しますか？</string>
 
     <string name="ftp_server_title">FTP サーバー</string>
     <string name="ftp_server_unencrypted_warning">転送は暗号化されません。信頼できるネットワークでのみ使用し、使用後はサーバーをオフにしてください。</string>
@@ -568,7 +568,7 @@
     <string name="ftp_server_state_summary_stopping">停止中…</string>
     <string name="ftp_server_state_summary_stopped">停止中</string>
     <string name="ftp_server_url_title">URL</string>
-    <string name="ftp_server_url_summary_no_local_inet_address">未知のローカル IP です</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">ローカル IP アドレスが不明です</string>
     <string name="ftp_server_url_menu_copy_url">URL をコピー</string>
     <string name="ftp_server_url_menu_copy_password">パスワードをコピー</string>
     <string name="ftp_server_add_tile_title">クイック設定に追加</string>
@@ -580,7 +580,7 @@
     <string name="ftp_server_username_title">ユーザー名</string>
     <string name="ftp_server_password_title">パスワード</string>
     <string name="ftp_server_port_title">ポート</string>
-    <string name="ftp_server_home_directory_title">Root フォルダ</string>
+    <string name="ftp_server_home_directory_title">ルートフォルダ</string>
     <string name="ftp_server_writable_title">書き込みを許可</string>
     <string name="settings_title">設定</string>
     <string name="settings_interface_title">外観</string>
@@ -614,19 +614,19 @@
     <string name="settings_bookmark_directories_summary_empty">ブックマークフォルダがありません</string>
     <string name="settings_root_strategy_title">Root アクセスモード</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="other">%1$,d 件のファイルが操作を実行中です。ルートアクセスモードを変更すると予期せぬエラーが発生することがあります。本当に今すぐ変更しますか？</item>
+        <item quantity="other">%1$,d 件のファイル操作を実行中です。Root アクセスモードを変更すると予期せぬエラーが発生することがあります。本当に今すぐ変更しますか？</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
         <item>通常アクセスのみ</item>
         <item>自動</item>
         <item>Root アクセスのみ</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">アーカイブのファイル名のエンコーディング</string>
+    <string name="settings_archive_file_name_encoding_title">アーカイブのファイル名の文字コード</string>
     <string name="settings_open_apk_default_action_title">Android パッケージを開く</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>インストール</item>
         <item>内容を表示</item>
-        <item>何をするか確認する</item>
+        <item>毎回確認する</item>
     </string-array>
     <string name="settings_read_remote_files_for_thumbnail_title">リモートファイルのサムネイルを読み込む</string>
 

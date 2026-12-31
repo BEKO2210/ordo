@@ -169,19 +169,16 @@ def example(tool, en, caption, action, hint):
 {f'<small hidden>{hint}</small>' if hint else ""}</div>'''
 
 
-def edit_tools(en: bool, preview: bool = False) -> str:
+def edit_tools(en: bool) -> str:
     def t(de, english):
         return english if en else de
 
-    # Until 1.4.0, Auto belongs to Light and Heal is on the main toolbar.
-    background = t("Motiv finden", "Find subject") if preview else t("Hintergrund entfernen", "Remove background")
-    cutout = t("Antippen", "Tap to select") if preview else t("Ausschneiden", "Cut out")
-    auto = "Auto" if preview else t("Automatisch verbessern", "Improve automatically")
-    spots = t("Heilen", "Heal") if preview else t("Flecken weg", "Remove spots")
-    light = t("Tippe unter „Licht“ auf „Auto“.", "Under Light, tap Auto.") if preview else t(
-        "Tippe auf „Automatisch verbessern“.", "Tap Improve automatically.")
-    heal = t("Male über einen Staubfleck.", "Paint over a speck of dust.") if preview else t(
-        "Tippe auf einen Staubfleck.", "Tap a speck of dust.")
+    background = t("Hintergrund entfernen", "Remove background")
+    cutout = t("Ausschneiden", "Cut out")
+    auto = t("Automatisch verbessern", "Improve automatically")
+    spots = t("Flecken weg", "Remove spots")
+    light = t("Tippe auf „Automatisch verbessern“.", "Tap Improve automatically.")
+    heal = t("Tippe auf einen Staubfleck.", "Tap a speck of dust.")
 
     # Decimal MB rounded from the files listed in ImageAiModel.kt.
     tools = [
