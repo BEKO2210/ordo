@@ -34,12 +34,14 @@ import me.zhanghai.android.files.file.JavaFile
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.storageVolume
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.home.QuickAccessItem
+import me.zhanghai.android.files.home.QuickAccessKind
+import me.zhanghai.android.files.home.showFolderMenu
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.legal.LegalActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
-import me.zhanghai.android.files.settings.StandardDirectoryListActivity
 import me.zhanghai.android.files.storage.AddStorageDialogActivity
 import me.zhanghai.android.files.storage.DocumentTree
 import me.zhanghai.android.files.storage.FileSystemRoot
@@ -48,7 +50,6 @@ import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.util.createIntent
 import me.zhanghai.android.files.util.isMounted
-import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultActivity
 import me.zhanghai.android.files.gallery.ImagesLauncherActivity
@@ -345,8 +346,11 @@ private class StandardDirectoryItem(
 
     override fun getTitle(context: Context): String = standardDirectory.getTitle(context)
 
+    override val longClickLabelRes: Int get() = R.string.video_more_button
+
     override fun onLongClick(anchor: View, listener: Listener): Boolean {
-        listener.launchIntent(StandardDirectoryListActivity::class.createIntent())
+        QuickAccessItem(getTitle(anchor.context), path, iconRes, QuickAccessKind.Standard(standardDirectory.relativePath))
+            .showFolderMenu(anchor, listener::launchIntent)
         return true
     }
 }
@@ -490,11 +494,11 @@ private class BookmarkDirectoryItem(
 
     override fun getTitle(context: Context): String = bookmarkDirectory.name
 
+    override val longClickLabelRes: Int get() = R.string.video_more_button
+
     override fun onLongClick(anchor: View, listener: Listener): Boolean {
-        listener.launchIntent(
-            EditBookmarkDirectoryDialogActivity::class.createIntent()
-                .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmarkDirectory))
-        )
+        QuickAccessItem(getTitle(anchor.context), path, iconRes, QuickAccessKind.Bookmark(bookmarkDirectory))
+            .showFolderMenu(anchor, listener::launchIntent)
         return true
     }
 }

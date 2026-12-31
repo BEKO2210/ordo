@@ -139,6 +139,38 @@ class OpenFileActivityLaunchTest {
         ShadowToast.getTextOfLatestToast() == activity.getString(R.string.file_open_unavailable)
 
     @Test
+    fun recentFileReusesItsWindowOnlyWhenEnabled() {
+        val file = shared("Download/recent.pdf")
+        openAndWait(file, own = true)
+        val ordinary = started()!!
+        assertEquals(0, ordinary.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+        assertFalse(ordinary.hasExtra(ShortcutTasks.EXTRA_KEY))
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            openAndWait(file, own = true)
+            val document = started()!!
+            assertTrue(OwnWindow.isDocument(document))
+            assertEquals(ordinary.data, document.data)
+            assertTrue(FileListOrigin.admit(document).second)
+            val task = mockk<ActivityManager.AppTask>(relaxed = true)
+            every { task.taskInfo } returns ActivityManager.RecentTaskInfo().apply {
+                baseIntent = document
+                numActivities = 2
+            }
+            shadowOf(RuntimeEnvironment.getApplication().getSystemService(ActivityManager::class.java))
+                .setAppTasks(listOf(task))
+            openAndWait(file, own = true)
+            verify(exactly = 1) { task.moveToFront() }
+            assertNull(started())
+            openAndWait(shared("Download/other.pdf"), own = true)
+            assertTrue(OwnWindow.isDocument(started()!!))
+            verify(exactly = 1) { task.moveToFront() }
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+        }
+    }
+
+    @Test
     fun aFileShortcutReusesItsEditorWindowEvenWhenTheFileHasGoneAway() {
         val file = shared("Download/draft.txt")
         openAndWait(file)

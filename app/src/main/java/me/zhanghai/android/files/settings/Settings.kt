@@ -454,6 +454,9 @@ object Settings {
             R.string.pref_default_value_archive_file_name_encoding
         )
 
+    val OPEN_FILES_IN_OWN_WINDOW: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_open_files_in_own_window, R.bool.pref_default_value_false)
+
     // Kinds of files (OpenWith.kindOf) a tap hands to other apps instead of Ordo's own viewers (#497).
     val OPEN_IN_OTHER_APPS: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(R.string.pref_key_open_in_other_apps, R.array.pref_default_value_empty_set)

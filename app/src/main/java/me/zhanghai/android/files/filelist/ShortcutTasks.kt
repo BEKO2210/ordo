@@ -5,7 +5,6 @@
 
 package me.zhanghai.android.files.filelist
 
-import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
@@ -79,23 +78,32 @@ internal object ShortcutTasks {
     }
 
     /** The window of [key] comes back as it was; with [fresh] what was asked for is opened on top of it. */
-    suspend fun open(activity: Activity, key: String, fresh: Boolean = false, createIntent: () -> Intent) {
+    suspend fun open(
+        context: Context,
+        key: String,
+        fresh: Boolean = false,
+        start: (Intent) -> Unit = { context.startActivitySafe(it) },
+        createIntent: () -> Intent
+    ) {
         launchMutex.withLock {
-            if (!resume(activity, key, if (fresh) createIntent().putExtra(EXTRA_KEY, key) else null)) {
-                activity.startActivitySafe(createIntent().apply {
-                    putExtra(EXTRA_KEY, key)
-                    if (data == null) setDataAndType(Uri.fromParts("ordo-shortcut", key, null), type)
-                    flags = flags and (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                        Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_RETAIN_IN_RECENTS).inv()
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-                })
+            if (!resume(context, key, if (fresh) createIntent().putExtra(EXTRA_KEY, key) else null)) {
+                start(documentIntent(createIntent(), key))
             }
         }
     }
 
-    suspend fun resume(activity: Activity, key: String, onTop: Intent? = null): Boolean = withContext(Dispatchers.IO) {
+    /** A document task for [key]. Extras already on [intent] stay; grant flags stay. */
+    private fun documentIntent(intent: Intent, key: String): Intent = intent.apply {
+        putExtra(EXTRA_KEY, key)
+        if (data == null) setDataAndType(Uri.fromParts("ordo-shortcut", key, null), type)
+        flags = flags and (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
+            Intent.FLAG_ACTIVITY_MULTIPLE_TASK or Intent.FLAG_ACTIVITY_RETAIN_IN_RECENTS).inv()
+        addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+    }
+
+    suspend fun resume(context: Context, key: String, onTop: Intent? = null): Boolean = withContext(Dispatchers.IO) {
         try {
-            val existing = activity.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
+            val existing = context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
                 val info = it.taskInfo ?: return@firstOrNull false
                 // Before Android 13 one look into the extras reads all of them, and a dialog in a window of its own carries
                 // classes only Ordo's own loader knows.
@@ -103,7 +111,7 @@ internal object ShortcutTasks {
                 info.numActivities > 0 && info.baseIntent.getStringExtra(EXTRA_KEY) == key
             } ?: return@withContext false
             // Bringing the task forward keeps editors and selections above its root intact.
-            if (onTop == null) existing.moveToFront() else existing.startActivity(activity, onTop, null)
+            if (onTop == null) existing.moveToFront() else existing.startActivity(context, onTop, null)
             true
         } catch (e: IllegalArgumentException) {
             // Its window closed meanwhile: opened anew.

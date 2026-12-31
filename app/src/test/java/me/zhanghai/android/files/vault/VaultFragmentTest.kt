@@ -17,8 +17,14 @@ import androidx.core.content.getSystemService
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
+import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.filelist.ShortcutTasks
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.viewer.image.ImageViewerLaunches
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -276,6 +282,30 @@ class VaultFragmentTest {
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(Intent.ACTION_CHOOSER, shadowOf(activity).nextStartedActivity.action)
+    }
+
+    @Test
+    fun separateWindowsNeverApplyToTheVaultAndPrivateStartsStillWork() {
+        if (FileSystemProvider.installedProviders().none { it.scheme == "content" }) {
+            FileSystemProvider.installProvider(ContentFileSystemProvider)
+        }
+        val entry = add("notes.txt", 1)
+        launch()
+        unlock(1)
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            for (name in listOf("private.jpg", "private.pdf", "private.txt")) {
+                viewModel.open(VaultEntry(entry.id, name, entry.size, entry.addedAt))
+                val intent = shadowOf(activity).nextStartedActivity!!
+                assertEquals("${activity.packageName}.vault", intent.data!!.authority)
+                assertEquals(0, intent.flags and (Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_NEW_TASK))
+                assertFalse(intent.hasExtra(ShortcutTasks.EXTRA_KEY))
+                if (name.endsWith(".jpg")) assertTrue(ImageViewerLaunches.acceptsPathExtras(intent))
+                if (name.endsWith(".pdf")) assertTrue(FileListOrigin.admit(intent).second)
+            }
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+        }
     }
 
     @Test

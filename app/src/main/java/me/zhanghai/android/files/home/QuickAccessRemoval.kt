@@ -5,13 +5,26 @@
 
 package me.zhanghai.android.files.home
 
+import android.content.Intent
+import android.view.Gravity
 import android.view.Menu
+import android.view.View
+import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.FileActionSheet
+import me.zhanghai.android.files.design.fileActionIcon
+import me.zhanghai.android.files.file.bindFolderIcon
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity
+import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.standardDirectories
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.StandardDirectoryListActivity
+import me.zhanghai.android.files.util.createIntent
+import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.valueCompat
 
 /** Taking a tile off the home screen without touching the folder on disk, and putting it back for undo. */
@@ -27,6 +40,7 @@ object QuickAccessRemoval {
 
     fun visibleActionIds(item: QuickAccessItem): List<Int> = buildList {
         add(R.id.action_open)
+        add(R.id.action_open_in_new_task)
         if (item.kind is QuickAccessKind.Bookmark) add(R.id.action_rename)
         add(R.id.action_remove_from_quick_access)
     }
@@ -73,6 +87,56 @@ object QuickAccessRemoval {
                 if (index != -1) settingsList[index] = undo.settings else settingsList += undo.settings
                 Settings.STANDARD_DIRECTORY_SETTINGS.putValue(settingsList)
             }
+        }
+    }
+}
+
+/** Home offers removal with undo. The drawer keeps the previous long-press action beside the new window. */
+internal fun QuickAccessItem.showFolderMenu(anchor: View, launch: (Intent) -> Unit, remove: (() -> Unit)? = null) {
+    val context = anchor.context
+    val bookmark = (kind as? QuickAccessKind.Bookmark)?.directory
+    PopupMenu(context, anchor, Gravity.END).apply {
+        inflate(R.menu.home_quick_access)
+        if (remove != null) {
+            QuickAccessRemoval.configureMenu(menu, this@showFolderMenu)
+        } else {
+            menu.removeItem(R.id.action_open)
+            menu.removeItem(R.id.action_remove_from_quick_access)
+            menu.findItem(R.id.action_rename).setTitle(
+                if (bookmark == null) R.string.settings_standard_directories_title else R.string.edit
+            )
+        }
+        setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.action_open -> launch(FileListActivity.createViewIntent(path))
+                R.id.action_open_in_new_task -> launch(FileListActivity.createNewTaskIntent(path))
+                R.id.action_rename -> launch(
+                    if (bookmark != null) EditBookmarkDirectoryDialogActivity::class.createIntent()
+                        .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmark))
+                    else StandardDirectoryListActivity::class.createIntent()
+                )
+                R.id.action_remove_from_quick_access -> remove?.invoke()
+                else -> return@setOnMenuItemClickListener false
+            }
+            true
+        }
+        if (Settings.isNewDesign) {
+            FileActionSheet.show(
+                context, name, path.toString(), menu,
+                bindPreview = {
+                    it.setTintedCircleIcon(iconRes, quickAccessColor(iconRes))
+                    it.bindFolderIcon(path, true, it.imageTintList)
+                },
+                actionIcon = {
+                    when (it.itemId) {
+                        R.id.action_open -> R.drawable.directory_line_icon_24dp
+                        R.id.action_open_in_new_task -> R.drawable.open_with_line_icon_24dp
+                        else -> fileActionIcon(it)
+                    }
+                }
+            ) { menu.performIdentifierAction(it, 0) }
+        } else {
+            show()
         }
     }
 }
