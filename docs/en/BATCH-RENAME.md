@@ -9,11 +9,15 @@ Select the files and choose **More → Rename**. In Ordo PDF, select PDFs from t
 
 ## Before you confirm
 
-Scroll through the preview. Scroll sideways to read long names. Adjacent image recipes and matching subtitles follow their files in separate preview rows without taking a number. The button counts only changed items. Tap **Show issues** to jump to the first conflict. Empty, long, invalid, taken and duplicate names or ambiguous matches prevent confirmation.
+Scroll through the preview. Long names wrap. If a name takes more than three lines, Ordo shortens unchanged parts where possible. Tap a shortened name to see it in full. Adjacent image recipes and matching subtitles follow their files in separate preview rows without taking a number. The button counts only changed items. Tap **Show issues** to jump to the first conflict. Empty, long, invalid, taken and duplicate names or ambiguous matches prevent confirmation.
 
 ## Safety and availability
 
-On directly writable local storage from Android 11, Ordo rechecks the group before starting. To handle swaps and chains, it first moves files to unused temporary names in the same folder. The storage must support renaming without overwriting. Ordo restores the original names on cancellation. If the process stops, a journal helps recover the names on the next start. Reconnect any removed card first. If another app takes an original name during recovery, Ordo keeps both files by adding a suffix such as ` (2)`.
+On directly writable local storage from Android 11, Ordo rechecks the group before starting. The storage must support renaming without overwriting and saving directory changes durably. Ordo blocks a selection containing both a folder and a file inside it, even if you reached the file through a link.
+
+Ordo uses free names directly and starts a chain at the free end. Only a swap or a longer cycle needs an extra name in the same folder. It is visible and contains as much of the original name as fits and an Ordo identifier.
+
+On cancellation Ordo restores the original names. After a restart it checks the recorded steps and the actual files. Reconnect any removed card first. If an original name is taken or the match is uncertain, Ordo saves a remaining temporary file under an available name like `Film (2).mkv` and alerts you. Check the files named in the alert.
 
 Open documents and players follow the new names. Ordo updates entries in its music and video playlists. It leaves symbolic links and playlists included in the rename unchanged.
 

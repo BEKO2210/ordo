@@ -2121,4 +2121,5 @@
     <string name="batch_limited">Только нумерация. Здесь файлы переименовываются по одному.</string>
     <string name="batch_unsupported">Здесь нельзя безопасно переименовать несколько файлов сразу.</string>
     <string name="batch_ambiguous">Несколько совпадений</string>
+    <string name="batch_recovered">Проверьте «%1$s». Безопасно вернуть прежнее имя не удалось.</string>
 </resources>

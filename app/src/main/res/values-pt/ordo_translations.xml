@@ -2118,4 +2118,5 @@
     <string name="batch_limited">Apenas numeração. Aqui os arquivos são renomeados um por vez.</string>
     <string name="batch_unsupported">Aqui não é seguro renomear vários arquivos de uma vez.</string>
     <string name="batch_ambiguous">Várias correspondências</string>
+    <string name="batch_recovered">Confira “%1$s”. Não foi possível restaurar o nome original com segurança.</string>
 </resources>

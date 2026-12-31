@@ -2547,4 +2547,5 @@
     <string name="batch_limited">Zenbakiak soilik. Hemen fitxategiak banan-banan berrizendatzen dira.</string>
     <string name="batch_unsupported">Hemen ezin zaie hainbat fitxategiri izena batera segurtasunez aldatu.</string>
     <string name="batch_ambiguous">Bat-etortze bat baino gehiago</string>
+    <string name="batch_recovered">Egiaztatu «%1$s». Ezin izan da jatorrizko izena modu seguruan berreskuratu.</string>
 </resources>

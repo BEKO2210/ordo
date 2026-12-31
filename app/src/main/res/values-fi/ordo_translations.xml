@@ -2392,4 +2392,5 @@
     <string name="batch_limited">Vain numerointi. Täällä tiedostot nimetään uudelleen yksitellen.</string>
     <string name="batch_unsupported">Täällä ei voi nimetä useita tiedostoja turvallisesti kerralla.</string>
     <string name="batch_ambiguous">Useita osumia</string>
+    <string name="batch_recovered">Tarkista ”%1$s”. Alkuperäistä nimeä ei voitu palauttaa turvallisesti.</string>
 </resources>

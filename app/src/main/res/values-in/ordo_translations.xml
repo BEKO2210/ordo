@@ -2115,4 +2115,5 @@
     <string name="batch_limited">Hanya penomoran. Di sini berkas diganti namanya satu per satu.</string>
     <string name="batch_unsupported">Di sini tidak aman mengganti nama beberapa berkas sekaligus.</string>
     <string name="batch_ambiguous">Ada beberapa kecocokan</string>
+    <string name="batch_recovered">Periksa “%1$s”. Nama asli tidak dapat dipulihkan dengan aman.</string>
 </resources>

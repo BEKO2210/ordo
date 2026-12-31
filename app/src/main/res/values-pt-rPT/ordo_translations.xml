@@ -2290,4 +2290,5 @@
     <string name="batch_limited">Apenas numeração. Aqui os ficheiros mudam de nome um de cada vez.</string>
     <string name="batch_unsupported">Aqui não é seguro mudar o nome de vários ficheiros em simultâneo.</string>
     <string name="batch_ambiguous">Várias correspondências</string>
+    <string name="batch_recovered">Verifique «%1$s». Não foi possível repor o nome original em segurança.</string>
 </resources>

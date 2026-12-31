@@ -2372,4 +2372,5 @@
     <string name="batch_limited">Chỉ đánh số. Ở đây mỗi tệp được đổi tên riêng.</string>
     <string name="batch_unsupported">Không thể đổi tên nhiều tệp cùng lúc một cách an toàn ở đây.</string>
     <string name="batch_ambiguous">Có nhiều kết quả khớp</string>
+    <string name="batch_recovered">Hãy kiểm tra “%1$s”. Không thể khôi phục tên cũ một cách an toàn.</string>
 </resources>

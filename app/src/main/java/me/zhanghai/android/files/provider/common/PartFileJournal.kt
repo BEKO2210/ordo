@@ -54,7 +54,7 @@ internal class PartFileJournal(
     private val vaultTargets = mutableSetOf<String>()
 
     private fun targetOf(record: String): String? = when {
-        record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) -> null
+        record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) || record.startsWith(RenameTransaction.PREFIX) -> null
         record.startsWith(ImageFileUnits.JOURNAL_PREFIX) -> try {
             JSONObject(record.substringAfter(':')).getString("target")
         } catch (e: org.json.JSONException) {
@@ -63,8 +63,18 @@ internal class PartFileJournal(
         else -> record.removePrefix(KEPT).substringBefore(SEPARATOR)
     }
 
+    // A rename has multiple names, none of which is a disposable replacement backup.
+    private fun matchesTarget(record: String, keys: Set<String>): Boolean {
+        if (!record.startsWith(RenameTransaction.PREFIX)) return targetOf(record)?.lowercase() in keys
+        return try {
+            RenameTransaction.targets(record).any { it in keys }
+        } catch (e: Exception) {
+            throw PendingReplacementException(e)
+        }
+    }
+
     private fun checkVault(record: String) {
-        if (vaultTargets.isNotEmpty() && targetOf(record)?.lowercase() in vaultTargets) {
+        if (vaultTargets.isNotEmpty() && matchesTarget(record, vaultTargets)) {
             throw FileInUseException(record.substringBefore(SEPARATOR))
         }
     }
@@ -74,13 +84,14 @@ internal class PartFileJournal(
         val names = setOf(path.toJournalString(), path.toUri().toString(), writable.toJournalString())
         val keys = names.mapTo(mutableSetOf()) { it.lowercase() }
         val records = synchronized(this) {
-            fun matches(record: String) = targetOf(record)?.lowercase() in keys
+            fun matches(record: String) = matchesTarget(record, keys)
             if (keys.any { it in vaultTargets } || live.any(::matches)) throw FileInUseException(path.toString())
             val found = try {
                 read().filter(::matches)
             } catch (e: IOException) {
                 throw PendingReplacementException(e)
             }
+            if (found.any { it.startsWith(RenameTransaction.PREFIX) }) throw PendingReplacementException()
             vaultTargets.addAll(keys)
             live.addAll(found)
             found
@@ -224,6 +235,10 @@ internal class PartFileJournal(
         checkVault(record)
         require(record.none { it == '\n' || it == '\r' })
         val previous = read()
+        if (record.startsWith(RenameTransaction.PREFIX)) {
+            val names = RenameTransaction.targets(record)
+            if (previous.any { matchesTarget(it, names) }) throw PendingReplacementException()
+        }
         try {
             write(previous + record)
         } catch (e: IOException) {
@@ -292,7 +307,8 @@ internal class PartFileJournal(
             }
             try {
                 val remaining = if (isSynced) withoutRecord(path) else read() - path
-                write(if (keep) remaining + (KEPT + path) else remaining)
+                write(if (keep) remaining + (KEPT + path) else remaining,
+                    retiringRename = path.startsWith(RenameTransaction.PREFIX))
             } catch (e: IOException) {
                 e.printStackTrace()
             }
@@ -441,9 +457,11 @@ internal class PartFileJournal(
     // Ordinary copies alone do not need a flush per file. While even one vault part is on
     // the list, every replacement of the journal must preserve it across power loss.
     @Throws(IOException::class)
-    private fun write(paths: Set<String>, installed: () -> Unit = {}) {
+    private fun write(paths: Set<String>, retiringRename: Boolean = false, installed: () -> Unit = {}) {
         val vault = paths.any { it.startsWith(VAULT_PART) }
-        val sync = vault || isSynced && paths.isNotEmpty()
+        // An older rename instruction must not reappear after later changes to the same names,
+        // including when the completed batch was the last record.
+        val sync = retiringRename || vault || isSynced && paths.isNotEmpty()
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
@@ -453,7 +471,8 @@ internal class PartFileJournal(
             throw IOException("Cannot rename $temp to $file")
         }
         installed()
-        if (sync) LinuxCopyMove.syncDirectoryOf(file.path, requireSync = vault || paths.any { it.startsWith(RenameTransaction.PREFIX) })
+        if (sync) LinuxCopyMove.syncDirectoryOf(file.path,
+            requireSync = retiringRename || vault || paths.any { it.startsWith(RenameTransaction.PREFIX) })
     }
 
     companion object {

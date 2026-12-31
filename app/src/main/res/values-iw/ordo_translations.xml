@@ -2283,4 +2283,5 @@
     <string name="batch_limited">מספור בלבד. כאן השם של כל קובץ משתנה בנפרד.</string>
     <string name="batch_unsupported">כאן אי אפשר לשנות שמות של כמה קבצים יחד בבטחה.</string>
     <string name="batch_ambiguous">כמה התאמות</string>
+    <string name="batch_recovered">יש לבדוק את ״%1$s״. לא ניתן היה לשחזר את השם המקורי בבטחה.</string>
 </resources>

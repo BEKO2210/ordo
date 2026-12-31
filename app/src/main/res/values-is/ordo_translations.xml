@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Aðeins númerun. Hér fær ein skrá í einu nýtt heiti.</string>
     <string name="batch_unsupported">Hér er ekki hægt að endurnefna margar skrár í einu á öruggan hátt.</string>
     <string name="batch_ambiguous">Margar samsvaranir</string>
+    <string name="batch_recovered">Athugaðu „%1$s“. Ekki tókst að endurheimta upprunalega heitið á öruggan hátt.</string>
 </resources>

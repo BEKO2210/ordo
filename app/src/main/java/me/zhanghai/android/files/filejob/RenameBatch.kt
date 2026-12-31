@@ -24,6 +24,8 @@ import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.provider.common.toByteString
 import me.zhanghai.android.files.provider.linux.LinuxPath
+import me.zhanghai.android.files.provider.linux.syscall.Syscall
+import me.zhanghai.android.files.provider.linux.syscall.SyscallException
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.viewer.video.subtitles.SubtitleFiles
 
@@ -197,6 +199,15 @@ internal object RenameBatch {
         return Disk(paths, fat, fat || !DuplicateStamp.reliableType(type))
     }
 
+    fun realFolder(folder: Path): LinuxPath {
+        folder as LinuxPath
+        return try {
+            folder.fileSystem.getPath(Syscall.realpath(folder.toByteString()))
+        } catch (e: SyscallException) {
+            throw e.toFileSystemException(folder.toString())
+        }
+    }
+
     fun read(paths: List<Path>): Selection {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || paths.isEmpty() || paths.any {
                 it !is LinuxPath || !it.isAbsolute || it.parent == null || it.normalize() != it ||
@@ -210,10 +221,24 @@ internal object RenameBatch {
         val companions = mutableMapOf<Path, MutableList<CompanionFile>>()
         val ambiguous = hashSetOf<Path>()
         val selected = paths.toHashSet()
-        for (path in paths) {
-            var parent = path.parent
+        // A selected folder may also be the parent of a result reached through a link.
+        // Resolve parents only. The leaf itself may be a symlink that must stay a symlink.
+        val real = disks.keys.associateWith(::realFolder)
+        val aliases = real.values.groupingBy { it }.eachCount()
+        val byRealName = paths.associateBy { path ->
+            real.getValue(path.parent).resolve((path as LinuxPath).fileNameByteString!!)
+        }
+        for (folder in disks.keys) {
+            val physical = real.getValue(folder)
+            if (aliases.getValue(physical) > 1) ambiguous.addAll(paths.filter { it.parent == folder })
+            var parent: Path? = folder
             while (parent != null) {
                 if (parent in selected) ambiguous.add(parent)
+                parent = parent.parent
+            }
+            parent = physical
+            while (parent != null) {
+                byRealName[parent]?.let(ambiguous::add)
                 parent = parent.parent
             }
         }
@@ -225,6 +250,9 @@ internal object RenameBatch {
         for ((_, disk) in disks) {
             val videos = mutableMapOf<String, MutableList<Path>>()
             val subtitles = mutableListOf<Path>()
+            val folded = if (disk.fold) disk.paths.filter(::exactName).groupBy {
+                it.fileName.toString().uppercase()
+            } else emptyMap()
             for (file in disk.paths) {
                 if (Thread.interrupted()) throw InterruptedIOException()
                 val name = file.fileName.toString()
@@ -233,7 +261,12 @@ internal object RenameBatch {
                     file as LinuxPath
                     for (suffix in ImageFileUnits.endings) {
                         val edit = file.resolveSibling(file.fileNameByteString!! + suffix.toByteString())
-                        if (edit in disk.paths) attach(file, edit, suffix, false)
+                        if (disk.fold && exactName(edit)) {
+                            val matches = folded[edit.fileName.toString().uppercase()].orEmpty()
+                            if (matches.size > 1 || matches.isNotEmpty() && folded[name.uppercase()].orEmpty().size > 1) {
+                                ambiguous.add(file)
+                            } else matches.singleOrNull()?.let { attach(file, it, suffix, false) }
+                        } else if (edit in disk.paths) attach(file, edit, suffix, false)
                     }
                 }
                 if (!exactName(file)) continue

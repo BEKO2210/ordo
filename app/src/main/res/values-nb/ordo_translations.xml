@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Bare nummerering. Her får én fil om gangen nytt navn.</string>
     <string name="batch_unsupported">Her er det ikke trygt å endre flere filnavn samtidig.</string>
     <string name="batch_ambiguous">Flere treff</string>
+    <string name="batch_recovered">Sjekk «%1$s». Det opprinnelige navnet kunne ikke gjenopprettes trygt.</string>
 </resources>

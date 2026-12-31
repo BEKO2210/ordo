@@ -2,31 +2,34 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import me.zhanghai.android.files.app.AppActivity
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.design.Look
 import me.zhanghai.android.files.design.NewDesignScreens
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
-import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.provider.linux.ShadowFolderSync
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.provider.sftp.SftpFileSystem
 import me.zhanghai.android.files.provider.sftp.SftpFileSystemProvider
 import me.zhanghai.android.files.provider.sftp.client.Authority
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
-import me.zhanghai.android.files.testing.screenshotFolder
-import me.zhanghai.android.files.testing.runStartedFileJobs
+import me.zhanghai.android.files.testing.picture
 import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.runStartedFileJobs
+import me.zhanghai.android.files.testing.screenshotFolder
 import me.zhanghai.android.files.testing.startJournalsAgain
 import org.junit.Assert.*
 import org.junit.Rule
@@ -206,6 +209,11 @@ class BatchRenameDialogFragmentTest : NewDesignScreens() {
         val first = list.findViewHolderForAdapterPosition(1)!!.itemView
         assertTrue(first.findViewById<TextView>(R.id.oldName).text.contains("$stem.jpg"))
         assertTrue(first.findViewById<TextView>(R.id.newName).text.contains("Vorher $stem fertig.jpg"))
+        for (id in listOf(R.id.oldName, R.id.newName)) {
+            val label = first.findViewById<TextView>(id)
+            assertTrue(label.width <= list.width)
+            assertTrue("${label.lineCount} lines at ${label.width} px: ${label.text}", label.lineCount in 2..3)
+        }
         tap(R.id.modeReplace)
         edit.setText("SOMMER")
         dialog.findViewById<EditText>(R.id.otherEdit).setText("Winter")
@@ -220,8 +228,34 @@ class BatchRenameDialogFragmentTest : NewDesignScreens() {
         assertEquals(" fertig", dialog.findViewById<EditText>(R.id.otherEdit).text.toString())
     }
 
+    @Test fun veryLongNamesKeepTheChangedMiddleAndTheExtensionInView() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h740dp-port-notnight-xhdpi")
+        val prefix = "Berlin ".repeat(17)
+        val suffix = " Reise".repeat(18) + ".mkv"
+        show(listOf("${prefix}Sommer$suffix", "Reise.jpg"))
+        tap(R.id.modeReplace)
+        edit.setText("Sommer")
+        dialog.findViewById<EditText>(R.id.otherEdit).setText("Winter")
+        idleMainUntil { ok.isEnabled }
+        val activity = controllers.first().get()
+        shoot(activity, "lange-namen", Look.PHONE_360, dialog.window, sound = false)
+        val first = list.findViewHolderForAdapterPosition(1)!!.itemView
+        for ((id, change) in listOf(R.id.oldName to "Sommer", R.id.newName to "Winter")) {
+            val label = first.findViewById<TextView>(id)
+            assertTrue(label.width <= list.width)
+            assertTrue("${label.lineCount} lines at ${label.width} px: ${label.text}", label.lineCount in 2..3)
+            assertTrue(label.text.contains(change) && label.text.contains(".mkv") && label.text.contains("…"))
+            assertTrue(label.text.toString(), label.text.contains(" … "))
+            assertTrue(label.contentDescription.contains(prefix + change + suffix))
+            for (line in 0 until label.lineCount) assertTrue(label.layout.getLineRight(line) <= label.width + 1)
+        }
+        val longName = first.findViewById<TextView>(R.id.newName)
+        assertTrue(longName.performClick())
+        settle(activity)
+        assertTrue(longName.text.contains(prefix + "Winter" + suffix))
+    }
+
     @Test fun sheetInBothDesigns() {
-        if (screenshotFolder == null) return
         for (design in listOf("golden", "classic")) for (tablet in listOf(false, true)) for (night in listOf(false, true)) {
             Settings.DESIGN.putValue(design)
             val size = if (tablet) "sw800dp-w800dp-h1280dp" else "w360dp-h740dp"
@@ -233,6 +267,15 @@ class BatchRenameDialogFragmentTest : NewDesignScreens() {
             val activity = controllers.first().get()
             shoot(activity, "umbenennen-$design-$size-$light", if (tablet) Look.TABLET_UP else Look.PHONE_360,
                 dialog.window, sound = false)
+            // Measure the rendered fill with the same renderer as the reference screenshots.
+            val rendered = picture(dialog.window!!)
+            val position = IntArray(2)
+            ok.getLocationInWindow(position)
+            val fill = rendered.getPixel(position[0] + ok.width / 2, position[1] + ok.height / 4)
+            rendered.recycle()
+            assertEquals(255, Color.alpha(fill))
+            val ratio = ColorUtils.calculateContrast(ok.currentTextColor, fill)
+            assertTrue("$design $size $light contrast $ratio text ${ok.currentTextColor} fill $fill", ratio >= 4.5)
             closeAll()
             folder.root.listFiles()!!.forEach { it.delete() }
         }

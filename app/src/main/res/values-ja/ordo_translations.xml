@@ -2113,4 +2113,5 @@
     <string name="batch_limited">連番のみ。ここではファイル名を1つずつ変更します。</string>
     <string name="batch_unsupported">ここでは複数のファイル名を安全に変更できません。</string>
     <string name="batch_ambiguous">候補が複数あります</string>
+    <string name="batch_recovered">「%1$s」を確認してください。元の名前に安全に戻せませんでした。</string>
 </resources>

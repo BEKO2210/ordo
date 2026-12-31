@@ -21,4 +21,5 @@
     <string name="batch_limited">僅支援編號。這裡只能逐一重新命名檔案。</string>
     <string name="batch_unsupported">這個儲存位置無法安全地批次重新命名。</string>
     <string name="batch_ambiguous">符合多個檔案</string>
+    <string name="batch_recovered">請檢查「%1$s」。無法安全還原原來的名稱。</string>
 </resources>

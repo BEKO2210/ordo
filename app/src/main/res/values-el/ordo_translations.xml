@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Μόνο αρίθμηση. Εδώ τα αρχεία μετονομάζονται ένα ένα.</string>
     <string name="batch_unsupported">Εδώ δεν είναι ασφαλής η μαζική μετονομασία αρχείων.</string>
     <string name="batch_ambiguous">Πολλαπλές αντιστοιχίες</string>
+    <string name="batch_recovered">Ελέγξτε το «%1$s». Δεν ήταν δυνατή η ασφαλής επαναφορά του αρχικού ονόματος.</string>
 </resources>

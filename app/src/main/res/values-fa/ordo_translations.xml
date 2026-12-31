@@ -2378,4 +2378,5 @@
     <string name="batch_limited">فقط شماره‌گذاری. اینجا نام هر فایل جداگانه عوض می‌شود.</string>
     <string name="batch_unsupported">اینجا تغییر نام هم‌زمان چند فایل ایمن نیست.</string>
     <string name="batch_ambiguous">چند مورد منطبق است</string>
+    <string name="batch_recovered">«%1$s» را بررسی کنید. بازیابی امن نام قبلی ممکن نبود.</string>
 </resources>

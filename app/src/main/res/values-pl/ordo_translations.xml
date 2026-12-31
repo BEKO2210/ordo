@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Tylko numerowanie. Tutaj nazwa każdego pliku zmienia się osobno.</string>
     <string name="batch_unsupported">Tutaj nie można bezpiecznie zmieniać nazw wielu plików naraz.</string>
     <string name="batch_ambiguous">Wiele dopasowań</string>
+    <string name="batch_recovered">Sprawdź „%1$s”. Nie udało się bezpiecznie przywrócić poprzedniej nazwy.</string>
 </resources>

@@ -2118,4 +2118,5 @@
     <string name="batch_limited">Numérotation uniquement. Ici, les fichiers sont renommés un à un.</string>
     <string name="batch_unsupported">Ce stockage ne permet pas de renommer plusieurs fichiers en toute sécurité.</string>
     <string name="batch_ambiguous">Plusieurs correspondances</string>
+    <string name="batch_recovered">Vérifiez « %1$s ». Impossible de rétablir le nom initial en toute sécurité.</string>
 </resources>

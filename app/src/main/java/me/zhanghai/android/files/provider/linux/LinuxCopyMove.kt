@@ -515,20 +515,20 @@ internal object LinuxCopyMove {
         syncDirectory(fd, path, requireSync)
     }
 
-    internal fun syncDirectoryOf(path: ByteString) {
+    internal fun syncDirectoryOf(path: ByteString, requireSync: Boolean = false) {
         val directory = path.substring(0, path.lastIndexOf(SLASH) + 1)
         val text = directory.toString()
         if (text.toByteString() == directory) {
-            syncDirectoryOf(text)
+            syncDirectoryOf(text, requireSync)
             return
         }
         val fd = try {
             Syscall.open(directory, OsConstants.O_RDONLY, 0)
         } catch (e: SyscallException) {
-            if (e.errno == OsConstants.EACCES || e.errno == OsConstants.EPERM) return
+            if (!requireSync && (e.errno == OsConstants.EACCES || e.errno == OsConstants.EPERM)) return
             throw e.toFileSystemException(path.toString())
         }
-        syncDirectory(fd, path.toString())
+        syncDirectory(fd, path.toString(), requireSync)
     }
 
     private fun syncDirectory(fd: FileDescriptor, path: String, requireSync: Boolean = false) {

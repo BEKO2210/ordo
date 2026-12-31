@@ -309,6 +309,9 @@ class FileJobService : Service() {
             context.getString(R.string.file_job_older_version_message_format, backup.fileName)
         )
 
+        internal fun notifyRenameRecovery(context: Context, file: Path, message: String) =
+            notify(context, file, file.parent, context.getString(R.string.rename), message)
+
         @SuppressLint("MissingPermission")
         private fun notify(context: Context, about: Path, folder: Path, title: String, message: String) {
             val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)

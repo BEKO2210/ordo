@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Alleen nummeren. Bestanden krijgen hier een voor een een nieuwe naam.</string>
     <string name="batch_unsupported">Hier kun je niet veilig meerdere bestanden tegelijk hernoemen.</string>
     <string name="batch_ambiguous">Meerdere matches</string>
+    <string name="batch_recovered">Controleer ‘%1$s’. De oude naam kon niet veilig worden hersteld.</string>
 </resources>

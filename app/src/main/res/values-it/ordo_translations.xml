@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Solo numerazione. Qui i file si rinominano uno alla volta.</string>
     <string name="batch_unsupported">Qui non è sicuro rinominare più file insieme.</string>
     <string name="batch_ambiguous">Più corrispondenze</string>
+    <string name="batch_recovered">Controlla «%1$s». Impossibile ripristinare il nome originale in sicurezza.</string>
 </resources>

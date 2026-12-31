@@ -2363,4 +2363,5 @@
     <string name="batch_limited">Doar numerotare. Aici fișierele se redenumesc pe rând.</string>
     <string name="batch_unsupported">Aici nu poți redenumi în siguranță mai multe fișiere deodată.</string>
     <string name="batch_ambiguous">Mai multe potriviri</string>
+    <string name="batch_recovered">Verifică „%1$s”. Numele inițial nu a putut fi restabilit în siguranță.</string>
 </resources>

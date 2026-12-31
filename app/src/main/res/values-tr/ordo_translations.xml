@@ -2385,4 +2385,5 @@
     <string name="batch_limited">Yalnızca numaralandırma. Burada dosyalar tek tek yeniden adlandırılır.</string>
     <string name="batch_unsupported">Burada birden çok dosya güvenle yeniden adlandırılamaz.</string>
     <string name="batch_ambiguous">Birden çok eşleşme</string>
+    <string name="batch_recovered">“%1$s” adlı öğeyi kontrol edin. Eski ad güvenle geri yüklenemedi.</string>
 </resources>

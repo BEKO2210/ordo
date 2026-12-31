@@ -2,11 +2,12 @@
 package me.zhanghai.android.files.filelist
 
 import android.app.Dialog
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +16,7 @@ import android.widget.EditText
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDialogFragment
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -51,11 +53,11 @@ import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.asFileName
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.hideSoftInput
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.show
-import me.zhanghai.android.files.util.undisguised
 import me.zhanghai.android.files.vault.VaultProvider
 
 class BatchRenameDialogFragment : AppCompatDialogFragment() {
@@ -95,6 +97,24 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
         val dialog = BottomSheetDialog(requireContext())
         val inflater = LayoutInflater.from(dialog.context)
         val sheet = BatchRenameSheetBinding.inflate(inflater)
+        with(sheet.renameAccept) {
+            // Resolve fill and label together in this dialog's theme, even after a night-mode change.
+            val active = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
+            val inactive = context.getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHigh)
+            fun stateColors(on: Int, off: Int) = ColorStateList(
+                arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()), intArrayOf(off, on)
+            )
+            fun readable(fill: Int, preferred: Int): Int = when {
+                ColorUtils.calculateContrast(preferred, fill) >= 4.5 -> preferred
+                ColorUtils.calculateContrast(Color.WHITE, fill) >= 4.5 -> Color.WHITE
+                else -> Color.BLACK
+            }
+            backgroundTintList = stateColors(active, inactive)
+            setTextColor(stateColors(
+                readable(active, context.getColorByAttr(com.google.android.material.R.attr.colorOnPrimary)),
+                readable(inactive, context.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
+            ))
+        }
         val layout = LinearLayoutManager(dialog.context)
         sheet.renameList.layoutManager = layout
         fields = BatchRenameDialogBinding.inflate(inflater, sheet.renameList, false)
@@ -337,21 +357,19 @@ private class Preview(private val header: View) : RecyclerView.Adapter<RecyclerV
         val new = row.name
         val prefix = old.commonPrefixWith(new).length
         val suffix = old.drop(prefix).commonSuffixWith(new.drop(prefix)).length
-        fun marked(name: String, arrow: String): CharSequence {
-            val safe = name.undisguised(Int.MAX_VALUE)
-            return SpannableString(arrow + safe).apply {
-                val offset = arrow.length + 1 // undisguised adds a directional isolate.
-                val start = if (row.problem == null) prefix else 0
-                val end = name.length - if (row.problem == null) suffix else 0
-                if (start < end && end <= safe.length - 2) setSpan(
-                    ForegroundColorSpan(if (row.problem == null) accent else error),
-                    offset + start, offset + end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
+        // A prefix and suffix can be added together. The original stem between them
+        // stays unchanged and may be shortened on a narrow phone.
+        val stem = old.asFileName().baseName.ifEmpty { old }
+        val embedded = new.indexOf(stem).takeIf { prefix == 0 && it > 0 && it + stem.length <= new.length - suffix }
+        fun same(name: String, start: Int) = listOf(
+            if (embedded == null) 0 until prefix else start until start + stem.length,
+            name.length - suffix until name.length
+        )
         with(holder.row) {
-            oldName.text = marked(old, "")
-            newName.text = marked(new, if (root.layoutDirection == View.LAYOUT_DIRECTION_RTL) "← " else "→ ")
+            val problemColor = error.takeIf { row.problem != null }
+            oldName.show(old, "", same(old, 0), accent, problemColor)
+            val arrow = if (root.layoutDirection == View.LAYOUT_DIRECTION_RTL) "← " else "→ "
+            newName.show(new, arrow, same(new, embedded ?: 0), accent, problemColor)
             newName.isVisible = row.changed || row.problem != null
             problem.isVisible = row.problem != null || !row.changed
             problem.setTextColor(if (row.problem == null) oldName.currentTextColor else error)
@@ -364,7 +382,6 @@ private class Preview(private val header: View) : RecyclerView.Adapter<RecyclerV
                 Problem.AMBIGUOUS -> R.string.batch_ambiguous
                 null -> R.string.batch_unchanged
             })
-            (oldName.parent.parent as View).scrollTo(0, 0)
         }
     }
 }

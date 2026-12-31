@@ -130,7 +130,7 @@ class RenameBatchTest {
         write("x01")
         write("x02")
         val before = snapshot()
-        for (cancel in listOf(true, false)) for (step in 1..4) {
+        for (cancel in listOf(true, false)) for (step in 1..3) {
             var moves = 0
             SyscallLog.before = { call ->
                 if (call.startsWith("rename ") && ++moves == step) {
@@ -145,11 +145,11 @@ class RenameBatchTest {
 
     private class Killed : Error()
 
-    @Test fun killedDuringEitherPhaseRecoversTwiceWithoutMixingSwappedFiles() {
+    @Test fun killedDuringAnyStepRecoversTwiceWithoutMixingSwappedFiles() {
         write("x01")
         write("x02")
         val before = snapshot()
-        for (step in 1..4) {
+        for (step in 1..3) {
             var moves = 0
             SyscallLog.before = { if (it.startsWith("rename ") && ++moves == step) throw Killed() }
             assertThrows(Killed::class.java) { RenameBatch.apply(preview("x02", "x01")) }
@@ -249,7 +249,7 @@ class RenameBatchTest {
             .getPath(me.zhanghai.android.files.provider.linux.nameOfDisk("$dir/$bad"))
         val plan = RenameBatch.read(listOf(path)).preview(Rule(Mode.NUMBER, "fixed"))
         var count = 0
-        SyscallLog.before = { if (it.startsWith("rename ") && ++count == 4) throw Killed() }
+        SyscallLog.before = { if (it.startsWith("rename ") && ++count == 2) throw Killed() }
         assertThrows(Killed::class.java) { RenameBatch.apply(plan) }
         SyscallLog.reset()
         startJournalsAgain()
@@ -266,7 +266,7 @@ class RenameBatchTest {
         write("x01")
         write("x02")
         val before = snapshot()
-        for (step in 1..5) {
+        for (step in 1..4) {
             var syncs = 0
             SyscallLog.before = { call ->
                 if (call.startsWith("fsync ") && ++syncs == step) throw SyscallException("fsync", OsConstants.EIO)
@@ -280,6 +280,7 @@ class RenameBatchTest {
     }
 
     @Test fun killedAtEachSyncCannotLeaveAPartialResult() {
+        // Data preflight, intent, renamed data, COMPLETE, empty journal.
         for (step in 1..5) {
             dir = folder.newFolder()
             write("x01")
@@ -291,7 +292,7 @@ class RenameBatchTest {
             SyscallLog.reset()
             startJournalsAgain()
             repeat(2) { putBackReplacedFiles() }
-            assertEquals("kill at sync $step", if (step < 5) before else mapOf("x01" to "x02", "x02" to "x01"), snapshot())
+            assertEquals("kill at sync $step", if (step < 4) before else mapOf("x01" to "x02", "x02" to "x01"), snapshot())
         }
     }
 
@@ -405,7 +406,10 @@ class RenameBatchTest {
             write("x02")
             val original = snapshot()
             var moves = 0
-            SyscallLog.before = { if (it.startsWith("rename ") && ++moves == 4) throw Killed() }
+            SyscallLog.before = {
+                if (it.startsWith("rename ")) ++moves
+                if (it == "fsync $dir" && moves == 3) throw Killed()
+            }
             assertThrows(Killed::class.java) { RenameBatch.apply(preview("x02", "x01")) }
             startJournalsAgain()
             moves = 0

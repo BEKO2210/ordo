@@ -2667,4 +2667,5 @@
     <string name="batch_limited">सिर्फ़ नंबर जोड़ें। यहाँ एक बार में एक फ़ाइल का नाम बदलता है।</string>
     <string name="batch_unsupported">यहाँ कई फ़ाइलों के नाम एक साथ बदलना सुरक्षित नहीं है।</string>
     <string name="batch_ambiguous">कई मिलान मिले</string>
+    <string name="batch_recovered">“%1$s” जाँचें। पुराना नाम सुरक्षित रूप से वापस नहीं लाया जा सका।</string>
 </resources>

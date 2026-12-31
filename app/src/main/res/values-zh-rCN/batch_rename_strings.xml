@@ -21,4 +21,5 @@
     <string name="batch_limited">仅支持编号。此处只能逐个重命名文件。</string>
     <string name="batch_unsupported">此存储位置不支持安全批量重命名。</string>
     <string name="batch_ambiguous">匹配到多个文件</string>
+    <string name="batch_recovered">请检查“%1$s”。无法安全恢复原名称。</string>
 </resources>

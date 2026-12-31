@@ -217,8 +217,8 @@ pattern 'Neu2_{n}'; ok_tap
 check "after the refusal a corrected pattern goes through" eventually 30 state_is "$exp"
 
 # --- 8. a name that is another selected file's old name ---
-check_or_abort "the swap folder opens" begin g_02.txt g_03.txt g_04.txt
-pick g_02.txt g_03.txt g_04.txt; check_or_abort "Rename opens (swap)" open_batch
+check_or_abort "the chain folder opens" begin g_02.txt g_03.txt g_04.txt
+pick g_02.txt g_03.txt g_04.txt; check_or_abort "Rename opens (chain)" open_batch
 pattern 'g_{n}'
 exp=$(expect 'g_{n}')
 ok_tap
@@ -349,5 +349,25 @@ for sensitive in no yes; do
     ok_tap
     check "empty replacement (case sensitive $sensitive)" eventually 30 state_is "$exp"
 done
+
+# --- 18. Only the middle changes. A tap reveals the full name on a narrow phone. ---
+long_stem="$(printf 'Berlin%.0s' $(seq 18))"
+long_tail="$(printf 'Reise%.0s' $(seq 20)).mkv"
+old="${long_stem}Sommer${long_tail}"
+new="${long_stem}Winter${long_tail}"
+check_or_abort "long file and unrelated file open" begin "$old" a.txt
+check_or_abort "both visible files are selected" pick_all
+check_or_abort "replace opens for a long name" open_batch
+tap_control modeReplace; pattern Sommer; fill otherEdit Winter
+visible_change() { ui texts | cut -d'|' -f1 | grep -qF "$1"; }
+check_or_abort "the preview row is reachable" scroll_to newName 5 renameList
+check "the preview keeps the replacement visible" visible_change Winter
+if ! visible_change "$new"; then ui tap newName >/dev/null; fi
+check "the entire long name is available before rename" eventually 5 visible_change "$new"
+ok_tap
+check "no ellipsis or temporary name ends up on disk" eventually 30 state_is "$(printf '%s\t%s\na.txt\ta.txt\n' "$new" "$old" | LC_ALL=C sort)"
+check_or_abort "one undo is offered for the long name" ui wait snackbar_action 5
+ui tap snackbar_action >/dev/null
+check "undo restores the long name including its contents" eventually 30 state_is "$before"
 
 finish

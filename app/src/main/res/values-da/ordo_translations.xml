@@ -2299,4 +2299,5 @@
     <string name="batch_limited">Kun nummerering. Her omdøbes én fil ad gangen.</string>
     <string name="batch_unsupported">Her kan du ikke omdøbe flere filer på én gang på en sikker måde.</string>
     <string name="batch_ambiguous">Flere match</string>
+    <string name="batch_recovered">Tjek »%1$s«. Det oprindelige navn kunne ikke gendannes sikkert.</string>
 </resources>

@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Само номериране. Тук файловете се преименуват един по един.</string>
     <string name="batch_unsupported">Тук не е безопасно да преименуваш няколко файла наведнъж.</string>
     <string name="batch_ambiguous">Няколко съвпадения</string>
+    <string name="batch_recovered">Проверете „%1$s“. Старото име не може да се възстанови безопасно.</string>
 </resources>

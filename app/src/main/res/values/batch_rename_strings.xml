@@ -21,4 +21,5 @@
     <string name="batch_limited">Numbering only. Files here are renamed one at a time.</string>
     <string name="batch_unsupported">This storage cannot rename several files safely.</string>
     <string name="batch_ambiguous">More than one match</string>
+    <string name="batch_recovered">Please check “%1$s”. Ordo could not safely restore the original name.</string>
 </resources>

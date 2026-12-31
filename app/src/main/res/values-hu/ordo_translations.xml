@@ -2283,4 +2283,5 @@
     <string name="batch_limited">Csak számozás. Itt a fájlok átnevezése egyenként történik.</string>
     <string name="batch_unsupported">Itt nem biztonságos egyszerre több fájlt átnevezni.</string>
     <string name="batch_ambiguous">Több egyezés</string>
+    <string name="batch_recovered">Ellenőrizze ezt: „%1$s”. Az eredeti név nem állítható vissza biztonságosan.</string>
 </resources>
