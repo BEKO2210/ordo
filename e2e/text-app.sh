@@ -96,7 +96,8 @@ check "nor the hidden one that has the word" not_listed .e2e-geheim.txt
 ime_off
 # Back closes the search, unless it only took the keyboard away. Without the search it would leave the app (Tab S9 Ultra, 30.12.2026).
 for _ in 1 2 3; do ui has search_src_text || break; back; sleep 1; done
-check_or_abort "the list is back after the search" eventually 8 ui has e2e-programm.kt
+# Unsaved texts of earlier runs stand above it.
+check_or_abort "the list is back after the search" scroll_to e2e-programm.kt 6
 
 open_row() {
     scroll_to "$1" 4 && ui tap "$1" nameText >/dev/null

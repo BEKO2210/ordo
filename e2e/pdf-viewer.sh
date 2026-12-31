@@ -132,7 +132,8 @@ PY
 swipe_page() {
     eventually 6 white_share || return 1
     a shell input swipe $((W * ${1} / 10)) $((H / 2)) $((W * ${2} / 10)) $((H / 2)) 300 || return 1
-    ui wait "Seite $3 von 3|Page $3 of 3" 5 || return 1
+    # The page number is on the page and in the header; a slow screen read can miss the first look.
+    ui wait "Seite $3 von 3|Page $3 of 3" 12 || return 1
     eventually 6 white_share
 }
 

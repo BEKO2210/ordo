@@ -91,7 +91,9 @@ fill() {
     tap_control "$1" || return 1
     sleep 1 # keys sent while the keyboard still slides in are lost
     clear_field
-    if [ -n "$2" ]; then type_text "$2"; fi
+    # In pieces: a Galaxy A15 drops keys from 250 sent at once.
+    local rest=$2
+    while [ -n "$rest" ]; do type_text "${rest:0:40}"; rest=${rest:40}; [ -z "$rest" ] || sleep 0.4; done
     ime_off
 }
 pattern() { fill patternEdit "$1"; }
