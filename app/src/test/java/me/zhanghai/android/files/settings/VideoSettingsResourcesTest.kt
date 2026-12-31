@@ -65,7 +65,7 @@ class VideoSettingsResourcesTest {
             .flatMap { folder -> folder.listFiles { file -> file.extension == "xml" }!!.map { "${folder.name}/${it.name}" } }
             .mapNotNull { file -> items(file, "video_settings_speed_entries")?.let { file to it } }
         // English, German, Chinese twice, and every language that is finished.
-        val finished = File("../utils/translations/complete.txt").readLines().count { it.isNotBlank() }
+        val finished = File("../utils/translations/complete.txt").readText().split(Regex("\\s+")).count { it.isNotEmpty() }
         assertEquals(finished + 4, named.size)
         for ((file, entries) in named) {
             assertEquals(file, VideoPrefs.SPEEDS, entries.map { it.substringBefore('×').replace(',', '.').toFloat() })
