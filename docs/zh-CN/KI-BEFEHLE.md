@@ -74,7 +74,8 @@ Tensor G6 的 NPU/GPU 目前不是第三方应用的路：LiteRT-NPU 仅支持�
 - `CommandEngine`：单线程，计算用 4 线程（大核），打开时预加载，空闲 3 分钟后释放内存。
 - 底部面板内设置：设备检查（≥ 6 GB RAM、空间、64 位）、经 DownloadManager 从 Hugging Face 下载（固定修订）、SHA-256 校验，然后直接进入输入。
 - 校验规则（`CommandCheck`，单元测试）：删除仅当含删除词且无否定（逗号或破折号后也算：「bitte nicht」「keineswegs」「keines」「keinerlei」「nein」「nie」「nix」「nichts」「weder … noch」「never」「neither … nor」「nothing」「none」「no one」；「Nicht nur …, auch …」仍是删除，「not just」无此后续则不是；任何其他否定 → 追问，包括「nicht die Originale」「keine Fotos」）；只进废纸篓；系统、隐藏与相机文件夹受保护（规范路径、不区分大小写）；未知文件夹 → 追问；撤消只动该命令创建的文件。
-- 文件夹路径按组件相对主存储解析，也支持前导 `/` 或前缀 `sdcard/`、`Interner Speicher/`；路径组件名不区分大小写。命令文本中的路径同样适用：其组件不会拆成复合词。规范路径边界防止匹配到主存储之外；追问时文件夹标签显示找到的最深父文件夹下的子文件夹。
+- 只说文件夹名称时，优先使用离存储根目录最近的同名文件夹。根目录下的 `Android` 文件夹及其子文件夹和隐藏文件夹不参与名称匹配，也不会出现在选项中。在“Move all photos from Reisefotos to Pictures”中，`Reisefotos` 是源文件夹，Ordo 不会在文件名或内容中搜索“Reise”。
+- 文件夹路径按组件相对主存储解析，也支持前导 `/` 或前缀 `sdcard/`、`Interner Speicher/`；Ordo 先逐段查找名称完全匹配的文件夹，找不到时才忽略大小写。命令文本中的路径同样适用：其组件不会拆成复合词。规范路径边界防止匹配到主存储之外；追问时文件夹标签显示找到的最深父文件夹下的子文件夹。
 - 重复项（15.11.2026）：4B 对「Lösche die doppelten Dateien im Download」曾计划删除**整个**文件夹（258 而非 16 个文件，`ordo-memory-lab`，pop-os），因计划 schema 无对应字段。现在 `CommandCheck` 识别句中的重复词（doppel、Duplikat、duplicate、dupe、mehrfach），`CommandFiles` 只取多余副本（与存储分析相同，在同一文件夹内保留最早的一份，时间相同时优先保留名称较短的文件，跳过 `Android/media`）。搜索会跳过编辑文件、其备份和已编辑的图片。搜索和最终检查都会显示已读取的数据量，并允许取消。已完成的操作可在短时间内撤销。只有删除操作会标明移除和保留的文件。复制、移动和整理操作会在预览中列出选中的文件，并在结果中显示已完成和跳过的数量。无关地，无过滤器删除整个主文件夹或超过 50 个文件需二次确认并显示数量与大小。
 - 已测：模拟器原生桥（仪器测试 `LlamaEngineTest`，0,8B）、模拟器上真实 4B 全流程（英浅/德深、拒绝、预览）。未测：真机下载、Pixel 上 4B 速度。
 

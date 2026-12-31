@@ -117,7 +117,7 @@ object CommandCheck {
      */
     private fun newDir(root: File, path: String): File = path.split('/').filter { it.isNotEmpty() }
         .fold(root) { dir, part ->
-            dir.listFiles()?.firstOrNull { it.isDirectory && it.name.equals(part, ignoreCase = true) } ?: File(dir, part)
+            dir.listFiles()?.filter { it.isDirectory }?.matchingName(part) ?: File(dir, part)
         }
 
     /** Whether [check] takes [text] for a wish to delete; it refuses the delete otherwise. */
@@ -193,9 +193,9 @@ object CommandCheck {
         // Breadth first, three levels deep, so nested folders such as "Projekte/2026/Fertig" are found.
         var level = listOf(root)
         repeat(3) {
-            val matches = level.flatMap { dir -> dir.childDirs().filter { sameName(it.name, clean) } }
+            level = level.flatMap { it.childDirs(root) }
+            val matches = level.filter { sameName(it.name, clean) }
             if (matches.isNotEmpty()) return matches
-            level = level.flatMap { it.childDirs() }
         }
         return emptyList()
     }
@@ -203,12 +203,12 @@ object CommandCheck {
     /** Folders to offer when a path cannot be resolved; for paths, show children of the deepest existing parent. */
     fun askFolders(name: String, root: File): List<File> {
         val clean = name.trim().removeFolderWord()
-        val components = pathComponents(clean, root) ?: return root.childDirs()
+        val components = pathComponents(clean, root) ?: return root.childDirs(root)
         var parent = root.canonicalFile
         for (component in components.dropLast(1)) {
             parent = matchingChild(parent, component, root) ?: break
         }
-        return parent.childDirs().filter { isInside(it, root) }
+        return parent.childDirs(root)
     }
 
     private fun resolvePath(name: String, root: File): File? {
@@ -252,8 +252,12 @@ object CommandCheck {
         (if (includeProtected) {
             parent.listFiles()?.filter { it.isDirectory } ?: emptyList()
         } else {
-            parent.childDirs()
-        }).firstOrNull { sameName(it.name, name) && isInside(it, root) }
+            parent.childDirs(root)
+        }).matchingName(name)?.takeIf { isInside(it, root) }
+
+    // On case-sensitive storage both "Android" and "android" can exist, in either listing order.
+    private fun List<File>.matchingName(name: String): File? =
+        firstOrNull { it.name == name } ?: firstOrNull { sameName(it.name, name) }
 
     private fun isInside(file: File, root: File): Boolean {
         val rootPath = root.canonicalPath
@@ -374,8 +378,8 @@ object CommandCheck {
             (!cameraNamed && parts.take(2) == listOf("dcim", "camera"))
     }
 
-    private fun File.childDirs(): List<File> =
-        listFiles()?.filter { it.isDirectory && !it.name.startsWith(".") && it.name != "Android" }
+    private fun File.childDirs(root: File): List<File> =
+        listFiles()?.filter { it.isDirectory && !isProtected(it, root, false) }
             ?.sortedBy { it.name } ?: emptyList()
 
     private fun normalize(name: String): String =

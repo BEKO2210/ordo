@@ -60,6 +60,17 @@ class CommandCheckTest {
     }
 
     @Test
+    fun newDestinationKeepsTheExactParentWhenOnlyCaseDiffers() {
+        File(root, "Reisen").mkdir()
+        File(root, "reisen").mkdir()
+        for (parent in root.listFiles()!!.filter { it.name.equals("Reisen", ignoreCase = true) }) {
+            val path = "${parent.name}/Fotos"
+            val outcome = check("Move photos from Download to $path", CommandPlan("move", "Download", path))
+            assertEquals(File(parent, "Fotos"), (outcome as Outcome.Ready).destination)
+        }
+    }
+
+    @Test
     fun delete_needsDeleteWord() {
         val plan = CommandPlan("delete", "Download")
         assertEquals(Outcome.Refused(Reason.UNSURE_DELETE), check("verschiebe alles älter als ein Jahr", plan))
