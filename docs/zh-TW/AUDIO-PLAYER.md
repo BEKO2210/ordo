@@ -143,7 +143,15 @@ Ordo 從一般檔案清單用自己的播放器開啟音訊，只要 ExoPlayer �
 
 預設關閉。音量小時，耳朵先失去低頻，最高的高頻也少一點（等響度曲線）。從耳機套件起，Ordo 在自己的鏈裡依 ISO 226:2003 補上（True-Peak-Limiter 之前的兩個擱架濾波器，`QuietLoudnessStage`），不再走均衡器頻段，聽感電平來自裝置的音量曲線以及「你的耳機聲音有多大？」（−10/0/+10 dB）；從 80 phon 起逐位元精確地關閉。細節、測量值與來源：[耳機.md](../KOPFHOERER.md)。開關現在只在「耳機」Sheet 裡（與影片共用）；音樂的聲音 Sheet 有一行導到那裡，開啟時顯示目前音量下的低音提升（最多 +10 dB）。數值仍存在同一個鍵（`quietFull`），所以以前打開的開關維持開啟。
 
-音量正規化只讀 Media3 1.11.1 真正提供的中繼資料：LAME MP3 Info 的 ReplayGain、Vorbis 註解，以及 ReplayGain 或 R128 的 ID3 `TXXX`。曲目值優先於專輯值。R128 值（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）對應 EBU R 128，也就是 −23 LUFS（RFC 7845，第 5.2 節；EBU R 128（2014），第 h 點），ReplayGain 2.0 對應 −18 LUFS；因此 Ordo 把 R128 值加 5 dB 換到 ReplayGain 的基準，否則帶 R128 標籤的 Opus 會小聲 5 dB（`ReplayGainMetadataTest`）。−18 LUFS 寫在 hydrogenaudio 的 ReplayGain 2.0 規格裡，該站拒絕自動抓取（Cloudflare）；這裡這個數值由 RG2 掃描器 rsgain 的文件佐證。一旦有東西可能把電平拉高（手動提高音量、音量均衡、拉高的均衡頻段、前置增益、低音），DynamicsProcessing 的限幅器就用 −1 dB 而不是 −0.1 dB（EBU R 128：最高 −1 dBTP）；未處理的音樂維持 −0.1 dB。沒有標籤的本機檔案，Ordo 在背景依 ITU-R BS.1770 量一次（`LoudnessAnalysis` 用 `MediaExtractor`／`MediaCodec` 解碼，`LoudnessMeter` 計算 K 加權，400 ms 區塊、75 % 重疊，絕對門限 −70 LKFS，相對門限 −10 LU），並把對 −18 LUFS 基準的增益與峰值放進依路徑、大小與修改時間做鍵的快取；增益然後像其他變更一樣滑進去。`LoudnessMeterTest` 用標準的表格核對濾波器係數（48 kHz）、校準（997 Hz、0 dBFS、單聲道：−3.01 LKFS，在 44.1 與 48 kHz），EBU Tech 3341 案例 1（立體聲 −23 dBFS：−23.0 LUFS）以及門限。媒體檔案不可信，所以解碼有限制：開頭以及每次格式變更都要是合理格式（1–8 聲道、8–384 kHz、16 位元或浮點），最長比標示的時長多 10 %（絕不超過 4 h），執行最多 30 s，解碼器 5 s 沒有輸出就中止；錯誤與記憶體不足會被接住，失敗的檔案當作已測量記住，絕不再解碼。測量在自己的低優先權背景執行緒上跑，換曲就中止（`LoudnessAnalysisTest`）。所有聲道權重都是 1（多聲道時這和標準不同）；網路檔案不測量。與真實檔案上的 `ffmpeg -af ebur128` 比較尚未做。可調的正規化前置增益會加到標籤增益上；若有峰值標籤，`−20 log10(peak)` 把增益限制在最高 0 dBFS。Media3 並未涵蓋每一種容器／標籤變體；程式碼裡為此有明確的 `TODO(TagLib)`，沒有自己發明的解析器。
+音量正規化只讀 Media3 1.11.1 真正提供的中繼資料：LAME MP3 Info 的 ReplayGain、Vorbis 註解，以及 ReplayGain 或 R128 的 ID3 `TXXX`。曲目值優先於專輯值。R128 值（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）對應 EBU R 128，也就是 −23 LUFS（RFC 7845，第 5.2 節；EBU R 128（2014），第 h 點），ReplayGain 2.0 對應 −18 LUFS；因此 Ordo 把 R128 值加 5 dB 換到 ReplayGain 的基準，否則帶 R128 標籤的 Opus 會小聲 5 dB（`ReplayGainMetadataTest`）。−18 LUFS 寫在 hydrogenaudio 的 ReplayGain 2.0 規格裡，該站拒絕自動抓取（Cloudflare）；這裡這個數值由 RG2 掃描器 rsgain 的文件佐證。一旦有東西可能把電平拉高（手動提高音量、音量均衡、拉高的均衡頻段、前置增益、低音），DynamicsProcessing 的限幅器就用 −1 dB 而不是 −0.1 dB（EBU R 128：最高 −1 dBTP）；未處理的音樂維持 −0.1 dB。
+
+開啟**均衡音量**後，前置放大會加到算出的目標電平上。測量期間暫不套用前置放大。測量沒有結果或無法測量時（例如沒有標籤的網路檔案），前置放大單獨生效。與「音量超過 100%」同時使用時，`TruePeakLimiter` 也會限制峰值。
+
+Ordo 在背景依 ITU-R BS.1770 測量沒有標籤的本機檔案。已知長度至少 90 秒且可跳轉時，Ordo 均勻選取 12 段，每段 4 秒。每段的前 200 毫秒用於穩定濾波器，不計入測量。測量區塊不跨越片段邊界。`LoudnessAnalysis` 依路徑、大小和修改時間快取相對於 −18 LUFS 的增益。只有完整測量才提供峰值。
+
+`LoudnessMeterTest` 用標準的表格核對濾波器係數（48 kHz）、校準（997 Hz、0 dBFS、單聲道：−3.01 LKFS，在 44.1 與 48 kHz），EBU Tech 3341 案例 1（立體聲 −23 dBFS：−23.0 LUFS）以及門限。媒體檔案不可信，所以解碼有限制：開頭以及每次格式變更都要是合理格式（1–8 聲道、8–384 kHz、16 位元或浮點），最長比標示的時長多 10 %（絕不超過 4 h），執行最多 30 s，解碼器 5 s 沒有輸出就中止。逾時、解碼器停滯或測量中斷後，下次播放或重新開啟均衡音量時可重試。舊的失敗紀錄會重新檢查，有效測量值會保留。
+
+Media3 並未涵蓋每一種容器／標籤變體；程式碼裡為此有明確的 `TODO(TagLib)`，沒有自己發明的解析器。
 
 另外已儲存且即時生效的設定有：速度 0.5–2.0、音高 1.0（`PlaybackParameters`），跳過靜音，單聲道混合，音訊焦點為暫停或降低音量，以及「連接耳機時繼續播放」（預設關閉）。自己的音訊焦點控制器從 Android 8 起使用 `AudioFocusRequest`；較舊版本上，壓低音量時由 Ordo 自己降低音量。睡眠定時器提供 15／30／45／60 分鐘與曲目結束時，在最後十秒線性淡出並暫停。Media3 平常的無縫播放維持不變、保持啟用。
 

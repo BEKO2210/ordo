@@ -26,18 +26,33 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int, chan
     private val quarterFrames = sampleRate / 10
     private val quarter = DoubleArray(channels)
     private var framesInQuarter = 0
+    private var warmingUp = 0
     private val lastQuarters = ArrayDeque<DoubleArray>()
     private val blocks = ArrayList<Double>()
     var peak = 0f
         private set
 
-    /** Adds one frame, [frame] holding one sample per channel in -1..1. */
-    fun add(frame: FloatArray) {
+    /** Keep completed blocks for one common gate, never filter or form a block across a seek. */
+    internal fun startSegment(warmupFrames: Int) {
+        shelf.forEach { it.reset() }
+        highPass.forEach { it.reset() }
+        lastQuarters.clear()
+        quarter.fill(0.0)
+        framesInQuarter = 0
+        warmingUp = warmupFrames
+    }
+
+    /** Adds one interleaved frame, one sample per channel in -1..1. */
+    fun add(frame: FloatArray, offset: Int = 0) {
         for (c in 0 until channels) {
-            val x = frame[c]
+            val x = frame[offset + c]
             if (abs(x) > peak) peak = abs(x)
             val y = highPass[c].process(shelf[c].process(x.toDouble()))
             quarter[c] += y * y
+        }
+        if (warmingUp > 0) {
+            if (--warmingUp == 0) quarter.fill(0.0)
+            return
         }
         if (++framesInQuarter < quarterFrames) return
         lastQuarters.addLast(quarter.copyOf())
@@ -67,6 +82,13 @@ class LoudnessMeter(private val sampleRate: Int, private val channels: Int, chan
         private var x2 = 0.0
         private var y1 = 0.0
         private var y2 = 0.0
+
+        fun reset() {
+            x1 = 0.0
+            x2 = 0.0
+            y1 = 0.0
+            y2 = 0.0
+        }
 
         fun process(x: Double): Double {
             val y = c[0] * x + c[1] * x1 + c[2] * x2 - c[3] * y1 - c[4] * y2
