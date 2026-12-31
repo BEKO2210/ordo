@@ -245,6 +245,7 @@ class LoudnessAnalysis internal constructor(
         private const val SEGMENTS = 12
         private const val SEGMENT_SECONDS = 4
         private const val SAMPLE_FROM_US = 90_000_000L
+        private const val SEEK_SLACK_US = 3_000_000L
         private const val TIMEOUT_US = 10_000L
         internal const val MAX_MILLIS = 30_000L
         /** Consecutive "try again" answers (10 ms each) before a stuck decoder is given up: 5 s. */
@@ -305,7 +306,8 @@ class LoudnessAnalysis internal constructor(
             // Before the first input, flushing could discard the codec-specific configuration.
             if (started) codec.flush()
             extractor.seekTo(timeUs, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
-            if (extractor.sampleTime !in (timeUs - 1_000_000)..(timeUs + 1_000_000)) {
+            // An Ogg file only has a page to land on every second or so. Excerpts are at least 7.5 s apart.
+            if (extractor.sampleTime !in (timeUs - SEEK_SLACK_US)..(timeUs + SEEK_SLACK_US)) {
                 if (!started) extractor.seekTo(0, MediaExtractor.SEEK_TO_CLOSEST_SYNC)
                 return false
             }
