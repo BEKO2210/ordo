@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 llengües noves, 36 en total.
-• Ordo Text mostra previsualitzacions a l’inici. Tria el color del paper i l’interlineat.
-• Ordo PDF és una app pròpia amb un menú nou.
-• Menú comú, icones noves i dos estils més.
-• Veus on arribaràs quan avances o recules en un vídeo.
-• Pots obrir els fitxers en finestres separades.
-• Ordo tanca els fitxers que mous a la caixa forta i elimina les còpies parcials en cas d’aturada.
-• Pots canviar el nom i suprimir fitxers amb noms malmesos.
+Ordo 1.8.0
+• Canvia el nom de molts fitxers alhora, amb previsualització i desfer.
+• Volum fins al 200 % en música i vídeo.
+• Desa una imatge d’un vídeo en pausa.
+• Reprodueix només les cançons o els vídeos triats.
+• La música i els vídeos conserven la posició i les llistes si els mous o en canvies el nom.
+• Afegeix les apps d’Ordo a l’accés ràpid.
+• Corregit: compartir des de l’inici d’Ordo PDF i Ordo Text.

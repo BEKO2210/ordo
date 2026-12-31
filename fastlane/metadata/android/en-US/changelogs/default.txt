@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 new languages, 36 in all.
-• Ordo Text shows previews on its home screen. Choose paper color and line spacing.
-• Ordo PDF is now a built-in app with a new menu.
-• All apps share a menu layout. New icons and two more styles.
-• See where you’ll land as you scrub through a video.
-• Open files in separate windows if you like.
-• Ordo closes files you move to the vault and removes partial files after interruptions.
-• You can rename and delete files with damaged names.
+Ordo 1.8.0
+• Rename many files at once, with a preview and undo.
+• Volume up to 200% in music and video.
+• Save a picture from a paused video.
+• Play just the songs or videos you select.
+• Music and videos keep their place and playlists when you rename or move them.
+• Add Ordo’s apps to Quick access on the home screen.
+• Fixed: sharing from the home screens of Ordo PDF and Ordo Text.

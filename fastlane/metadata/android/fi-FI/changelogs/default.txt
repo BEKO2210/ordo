@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 uutta kieltä, yhteensä 36.
-• Ordo Text näyttää esikatselut aloitusnäytössä. Valitse paperin väri ja riviväli.
-• Ordo PDF on oma sovellus, jossa on uusi valikko.
-• Yhteinen valikko, uudet kuvakkeet ja kaksi lisätyyliä.
-• Näet kelatessa, mihin kohtaan videota päädyt.
-• Voit avata tiedostot omiin ikkunoihinsa.
-• Ordo sulkee holviin siirretyt tiedostot ja poistaa keskeytyksen jälkeen keskeneräiset kopiot.
-• Voit nimetä uudelleen ja poistaa tiedostoja, joiden nimi on vioittunut.
+Ordo 1.8.0
+• Nimeä monta tiedostoa kerralla: mukana esikatselu ja kumoaminen.
+• Äänenvoimakkuus jopa 200 % musiikissa ja videoissa.
+• Tallenna kuva pysäytetystä videosta.
+• Toista vain valitut kappaleet tai videot.
+• Musiikki ja videot säilyttävät kohtansa ja soittolistansa, kun nimeät tai siirrät niitä.
+• Lisää Ordon sovellukset pikakäyttöön.
+• Korjattu: jakaminen Ordo PDF:n ja Ordo Textin aloitusnäytöstä.

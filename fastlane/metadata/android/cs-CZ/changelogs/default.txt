@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 nových jazyků, celkem 36.
-• Ordo Text zobrazuje náhledy na úvodní obrazovce. Zvolte barvu papíru a řádkování.
-• Ordo PDF je samostatná aplikace s novou nabídkou.
-• Společná nabídka pro všechny aplikace, nové ikony a dva další styly.
-• Při posunu ve videu vidíte, kam přeskočíte.
-• Soubory lze otevírat v samostatných oknech.
-• Ordo zavře soubory přesunuté do trezoru a po přerušení odstraní neúplné kopie.
-• Soubory s poškozenými názvy můžete přejmenovat i smazat.
+Ordo 1.8.0
+• Přejmenujte mnoho souborů najednou, s náhledem a možností vrátit změny.
+• Hlasitost až 200 % u hudby a videa.
+• Uložte snímek z pozastaveného videa.
+• Přehrajte jen vybrané skladby nebo videa.
+• Hudba a videa si při přejmenování či přesunu zachovají pozici i playlisty.
+• Přidejte aplikace Ordo do rychlého přístupu.
+• Opraveno: sdílení z úvodních obrazovek Ordo PDF a Ordo Text.

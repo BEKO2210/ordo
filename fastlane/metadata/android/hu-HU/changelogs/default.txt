@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 új nyelv, összesen 36.
-• Az Ordo Text kezdőképernyőjén előnézetek láthatók. Válassz papírszínt és sorközt.
-• Az Ordo PDF önálló alkalmazás új menüvel.
-• Közös menü, új ikonok és két további ikonstílus.
-• Tekeréskor látod, hová ugrasz a videóban.
-• A fájlokat külön ablakban is megnyithatod.
-• Az Ordo bezárja a széfbe helyezett fájlokat, és megszakítás után törli a hiányos másolatokat.
-• A sérült nevű fájlokat átnevezheted és törölheted.
+Ordo 1.8.0
+• Nevezz át sok fájlt egyszerre, előnézettel és visszavonással.
+• Akár 200%-os hangerő zenénél és videónál.
+• Ments képet a szüneteltetett videóból.
+• Csak a kijelölt dalokat vagy videókat játszd le.
+• A zenék és videók átnevezéskor vagy áthelyezéskor is megőrzik helyüket és lejátszási listáikat.
+• Add az Ordo alkalmazásait a gyorseléréshez.
+• Javítva: megosztás az Ordo PDF és az Ordo Text kezdőképernyőjéről.

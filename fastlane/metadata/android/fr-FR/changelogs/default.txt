@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 langues de plus, 36 au total.
-• Ordo Text affiche des aperçus à l’accueil. Choisissez la couleur du papier et l’interligne.
-• Ordo PDF a sa propre appli et un nouveau menu.
-• Menu commun, nouvelles icônes et deux styles de plus.
-• Voyez où mène le curseur vidéo.
-• Au choix, une fenêtre par fichier.
-• Ordo ferme les fichiers mis au coffre-fort et efface les copies partielles après interruption.
-• Renommez ou supprimez les fichiers dont le nom est endommagé.
+Ordo 1.8.0
+• Renommez de nombreux fichiers à la fois, avec aperçu et annulation.
+• Volume jusqu’à 200 % pour la musique et la vidéo.
+• Enregistrez une image d’une vidéo en pause.
+• Lisez seulement les titres ou vidéos choisis.
+• Musique et vidéos gardent leur position et leurs playlists si vous les renommez ou déplacez.
+• Ajoutez les applis d’Ordo à l’accès rapide.
+• Corrigé : le partage depuis l’accueil d’Ordo PDF et d’Ordo Text.
