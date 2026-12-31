@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">Cette parenthèse n’a pas sa place ici</string>
     <string name="text_editor_tag_open">La balise de fin &lt;/%1$s&gt; manque</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; n’a pas de balise de début</string>
-    <string name="text_editor_rows_more">2 000 premières lignes · Tout dans Texte</string>
+    <string name="text_editor_rows_more">2 000 premières lignes · Tout dans « Texte »</string>
     <string name="text_editor_bold">Gras</string>
     <string name="text_editor_heading">Titre</string>
     <string name="text_editor_list">Liste</string>

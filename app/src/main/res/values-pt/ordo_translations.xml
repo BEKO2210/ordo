@@ -240,10 +240,10 @@
     <string name="headphones_entry_summary">Off · Surround, volume baixo e correção</string>
     <string name="headphones_open">Abrir configurações dos fones de ouvido</string>
     <string name="headphones_virtual_surround">Surround virtual</string>
-    <string name="headphones_virtual_surround_summary">Som 5.1 e 7.1 ao redor nos fones</string>
+    <string name="headphones_virtual_surround_summary">Ouça som 5.1 e 7.1 ao seu redor com fones de ouvido</string>
     <string name="headphones_virtual_surround_format">Surround virtual: o som %1$s parece vir de alto-falantes ao seu redor</string>
     <string name="headphones_calibration_title">Como é o volume dos seus fones de ouvido?</string>
-    <string name="headphones_calibration_summary">Escolha mais alto se já soam alto com volume baixo</string>
+    <string name="headphones_calibration_summary">Escolha “Mais alto” se o som já for alto com o volume baixo</string>
     <string name="headphones_calibration_quieter">Mais baixo</string>
     <string name="headphones_calibration_normal">Normal</string>
     <string name="headphones_calibration_louder">Mais alto</string>
@@ -508,7 +508,7 @@
     <string name="settings_group_files">Arquivos</string>
     <string name="settings_group_more">Mais</string>
     <string name="settings_section_appearance">Aparência</string>
-    <string name="settings_section_appearance_summary">Cor, modo escuro, busca, animações e idioma</string>
+    <string name="settings_section_appearance_summary">Cor de destaque, modo escuro, pesquisa, animações e idioma</string>
     <string name="settings_section_ai">Assistente de IA</string>
     <string name="settings_section_ai_summary">Velocidade e modelo de linguagem no dispositivo</string>
     <string name="settings_section_files">Arquivos e visualização</string>
@@ -1695,7 +1695,7 @@
     <string name="video_settings_g_hold_summary">Mais rápido enquanto você mantiver o dedo na imagem</string>
     <string name="video_settings_hold_speed">Velocidade ao segurar</string>
     <string name="video_settings_remember_brightness">Lembrar brilho</string>
-    <string name="video_settings_remember_brightness_summary">Usa o último brilho no próximo vídeo</string>
+    <string name="video_settings_remember_brightness_summary">O próximo vídeo usa o brilho ajustado por gesto</string>
     <string name="video_settings_audio_language">Idioma de áudio preferido</string>
     <string name="video_settings_sort">Ordenar por</string>
     <string name="video_settings_view">Visualização</string>
@@ -1842,7 +1842,7 @@
     <string name="video_sound_spatial_held_back_format">Mixagem do Ordo: o áudio %1$s é mixado pelo Ordo enquanto Diálogo nítido, modo noturno ou mono estiver ativo, em vez do áudio espacial do sistema</string>
     <string name="video_sound_spatial_format">Áudio espacial do sistema: o áudio %1$s é enviado ao Android sem alterações</string>
     <string name="video_sound_level">Nivelar volume</string>
-    <string name="video_sound_level_summary">Mede cada filme uma vez e nivela o som</string>
+    <string name="video_sound_level_summary">Mede cada filme uma vez e nivela o volume</string>
     <string name="video_audio_track_menu">Faixa de áudio</string>
     <string name="video_audio_track_title">Faixa de áudio</string>
     <string name="video_audio_track_unknown_language">Faixa %1$d</string>
@@ -1850,7 +1850,7 @@
     <string name="video_audio_track_unplayable">não pode ser reproduzida neste dispositivo</string>
     <string name="video_audio_track_none">Este vídeo não tem faixa de áudio.</string>
     <string name="video_audio_sync">Sincronização de áudio</string>
-    <string name="video_audio_sync_summary">Passos de 50 ms, salvos por saída</string>
+    <string name="video_audio_sync_summary">Passos de 50 ms, ajuste salvo por saída</string>
     <string name="video_audio_sync_zero">Sincronizado (0 ms)</string>
     <string name="video_audio_sync_later">Som %1$d ms mais tarde</string>
     <string name="video_audio_sync_earlier">Som %1$d ms mais cedo</string>
@@ -1939,7 +1939,7 @@
         <item>Inglês</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Legendas automáticas</string>
-    <string name="video_settings_subtitles_auto_summary">Outro idioma, arquivo antes da faixa</string>
+    <string name="video_settings_subtitles_auto_summary">Áudio em outro idioma · Arquivo antes da faixa</string>
     <string name="video_settings_subtitle_reading">Auxílio de leitura</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Desativado</item>
@@ -1948,7 +1948,7 @@
         <item>Rápido (20 caracteres por segundo)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">Desacelerar um pouco quando as legendas passam rápido</string>
-    <string name="video_settings_subtitle_slow_down_summary">Texto rápido a 0,9× sem mudar o tom</string>
+    <string name="video_settings_subtitle_slow_down_summary">Legendas rápidas: vídeo a 0,9× sem mudar o tom</string>
     <string name="video_settings_subtitle_sounds">Mostrar descrições de som</string>
     <string name="video_settings_subtitle_sounds_summary">Mostra indicações como [MÚSICA]</string>
     <string name="video_settings_subtitle_speaker_colors">Colorir nomes de quem fala</string>
@@ -1996,7 +1996,7 @@
     <string name="image_editor_hint_tap">Toque no que deve ficar</string>
     <string name="image_editor_hint_heal">Toque em uma mancha</string>
     <string name="image_editor_hint_curves">Subir clareia, descer escurece</string>
-    <string name="image_editor_hint_area">Arraste para mover, ponto ajusta</string>
+    <string name="image_editor_hint_area">Arraste · Redimensione pelo ponto</string>
     <string name="image_editor_hint_area_brush">Pinte sobre a parte que quer mudar</string>
     <string name="image_editor_ai_quality_slow">Melhor qualidade (demora mais)</string>
     <string name="image_editor_ai_finding">Procurando o elemento principal…</string>

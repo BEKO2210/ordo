@@ -237,7 +237,7 @@
     <string name="cast_unfamiliar">Appareil différent du précédent</string>
     <string name="cast_error_lost">Connexion perdue avec %1$s. Votre musique est en pause ici.</string>
     <string name="headphones_title">Casque</string>
-    <string name="headphones_entry_summary">Non · Son spatial, écoute douce et correction</string>
+    <string name="headphones_entry_summary">Désactivé · Surround virtuel, faible volume et correction</string>
     <string name="headphones_open">Ouvrir les paramètres du casque</string>
     <string name="headphones_virtual_surround">Son surround virtuel</string>
     <string name="headphones_virtual_surround_summary">Son 5.1 et 7.1 immersif au casque</string>
@@ -1280,7 +1280,7 @@
     <string name="audio_sleep_end_track_short">Fin de piste</string>
     <string name="audio_sound_highs">Compléter les aigus manquants</string>
     <string name="audio_sound_highs_summary">Restitue en douceur les aigus perdus à la compression</string>
-    <string name="audio_sound_highs_found">Ajout au-delà de %1$.1f kHz</string>
+    <string name="audio_sound_highs_found">Aigus rétablis dès %1$.1f kHz</string>
     <string name="audio_sound_highs_none">Aigus complets</string>
     <string name="audio_sound_quiet">Son riche à faible volume</string>
     <string name="audio_sound_quiet_summary">Renforce graves et aigus à faible volume</string>
@@ -1842,7 +1842,7 @@
     <string name="video_sound_spatial_held_back_format">Mixage Ordo : le son %1$s est mixé par Ordo tant que Dialogues clairs, le mode nuit ou le mono est activé, au lieu de l\'audio spatial du système</string>
     <string name="video_sound_spatial_format">Audio spatial du système : le son %1$s est transmis tel quel à Android</string>
     <string name="video_sound_level">Égaliser le volume</string>
-    <string name="video_sound_level_summary">Mesure chaque film une fois et égalise le son</string>
+    <string name="video_sound_level_summary">Mesure le volume une fois par film pour l’égaliser</string>
     <string name="video_audio_track_menu">Piste audio</string>
     <string name="video_audio_track_title">Piste audio</string>
     <string name="video_audio_track_unknown_language">Piste %1$d</string>
@@ -1996,7 +1996,7 @@
     <string name="image_editor_hint_tap">Touchez ce qui doit rester</string>
     <string name="image_editor_hint_heal">Touchez une tache</string>
     <string name="image_editor_hint_curves">En haut plus clair, en bas plus foncé</string>
-    <string name="image_editor_hint_area">Glissez, le point règle la taille</string>
+    <string name="image_editor_hint_area">Glissez · Réglez la taille avec un point</string>
     <string name="image_editor_hint_area_brush">Peignez sur la partie à modifier</string>
     <string name="image_editor_ai_quality_slow">Meilleure qualité (plus long)</string>
     <string name="image_editor_ai_finding">Recherche du sujet …</string>

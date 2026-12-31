@@ -10,5 +10,5 @@
     <string name="video_look_understand_summary">Menonjolkan suara orang dan meredam adegan keras. Subtitel juga membantu.</string>
     <string name="video_look_level_measured">Film ini sudah diukur dan volumenya disesuaikan</string>
     <string name="video_look_curve_hint">Tahan, geser naik/turun</string>
-    <string name="video_look_isolate_summary">Redam latar agar dialog film jelas</string>
+    <string name="video_look_isolate_summary">Meredam suara latar film. Bukan untuk musik</string>
 </resources>
