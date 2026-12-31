@@ -4,6 +4,7 @@ package me.zhanghai.android.files.home
 import android.app.AppOpsManager
 import android.content.Intent
 import android.Manifest
+import android.os.Environment
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -56,7 +57,7 @@ class HomeQuickAccessMenuTest {
     private lateinit var controller: ActivityController<AppCompatActivity>
     private val application get() = RuntimeEnvironment.getApplication()
     private val downloadTitle get() = application.getString(R.string.navigation_standard_directory_downloads)
-    private val external get() = android.os.Environment.getExternalStorageDirectory()
+    private val external get() = Environment.getExternalStorageDirectory()
     private val projectsDir get() = File(external, "Projects")
 
     @Before
@@ -208,6 +209,9 @@ class HomeQuickAccessMenuTest {
         val home = launch("classic")
         val listener = home.childFragmentManager.findFragmentById(R.id.navigationFragment) as NavigationFragment
         val newWindow = R.string.file_list_breadcrumb_action_open_in_new_task
+        // Robolectric gives public directories and the external storage root different parents.
+        @Suppress("DEPRECATION")
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         for ((title, previous, target) in listOf(
             Triple("Projects", R.string.edit, EditBookmarkDirectoryDialogActivity::class.java),
             Triple(downloadTitle, R.string.settings_standard_directories_title, StandardDirectoryListActivity::class.java)
@@ -220,7 +224,7 @@ class HomeQuickAccessMenuTest {
             }
             showMenu()
             clickMenu("classic", newWindow)
-            assertNewWindow(if (title == downloadTitle) File(external, "Download") else projectsDir)
+            assertNewWindow(if (title == downloadTitle) downloads else projectsDir)
             showMenu()
             clickMenu("classic", previous)
             assertEquals(target.name, shadowOf(application).nextStartedActivity.component!!.className)

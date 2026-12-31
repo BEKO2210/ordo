@@ -5,12 +5,14 @@
 
 package me.zhanghai.android.files.settings
 
+import androidx.core.content.edit
 import androidx.preference.SwitchPreferenceCompat
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
-import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.getArgsOrNull
+import me.zhanghai.android.files.util.valueCompat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -28,17 +30,25 @@ class SettingsActivityTest {
     @Test
     fun separateFileWindowsAreOptInOnTheFilesPage() {
         val controller = launchPreferenceScreen(R.xml.settings_files)
+        val key = controller.get().getString(R.string.pref_key_open_files_in_own_window)
+        val prefs = controller.get().defaultPrefs()
         try {
-            val key = controller.get().getString(R.string.pref_key_open_files_in_own_window)
             val row = hostOf(controller).findPreference<SwitchPreferenceCompat>(key)!!
             assertFalse(row.isChecked)
             assertFalse(Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat)
             row.isChecked = true
             idleMain()
+            assertTrue(prefs.getBoolean(key, false))
+
+            // Robolectric can recreate the activity's preferences while Settings keeps the sandbox's first instance.
+            if (prefs !== defaultSharedPreferences) {
+                defaultSharedPreferences.edit { putBoolean(key, prefs.getBoolean(key, false)) }
+                idleMain()
+            }
             assertTrue(Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat)
-            assertTrue(controller.get().defaultPrefs().getBoolean(key, false))
         } finally {
-            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+            prefs.edit { remove(key) }
+            defaultSharedPreferences.edit { remove(key) }
             controller.pause().stop().destroy()
         }
     }

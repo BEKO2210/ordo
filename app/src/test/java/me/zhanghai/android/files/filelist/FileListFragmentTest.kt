@@ -1534,20 +1534,41 @@ class FileListFragmentTest {
 
     @Test
     fun openingASearchResultLeavesTheResultsInPlace() {
-        file("found.pdf", dir = folder("Docs"))
-        launchSearch()
-        val search = toolbar.menu.findItem(R.id.action_search).actionView as SearchView
-        search.setQuery("found", true)
-        idleMainUntil { viewModel.searchState.isSearching && names() == listOf("found.pdf") }
-        layOut()
-        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
-        try {
+        val pdf = file("found.pdf", dir = folder("Docs"))
+        fun openResult(): Intent {
             assertTrue(row("found.pdf").performClick())
-            assertTrue(OwnWindow.isDocument(startedActivity()))
+            val intent = startedActivity()
+            assertEquals(PdfViewerActivity::class.java.name, intent.component?.className)
+            assertEquals(nio(pdf), intent.extraPath)
+            assertTrue(FileListOrigin.admit(intent).second)
             assertTrue(viewModel.searchState.isSearching)
+            assertEquals(listOf("found.pdf"), names())
             assertFalse(activity.isFinishing)
+            return intent
+        }
+
+        // NioTestFileSystem lacks Searchable. Regex search walks the folder directly.
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
+        try {
+            launchSearch()
+            val search = toolbar.menu.findItem(R.id.action_search).actionView as SearchView
+            search.setQuery("found", true)
+            idleMainUntil {
+                val state = viewModel.fileListStateful
+                if (state is Failure) throw state.throwable
+                viewModel.searchState.isSearching && state is Success
+            }
+            layOut()
+
+            assertFalse(Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat)
+            val original = openResult()
+            assertEquals(0, original.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+            assertFalse(original.hasExtra(ShortcutTasks.EXTRA_KEY))
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+            assertTrue(OwnWindow.isDocument(openResult()))
         } finally {
             Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+            Settings.FILE_LIST_SEARCH_REGEX.putValue(false)
         }
     }
 
