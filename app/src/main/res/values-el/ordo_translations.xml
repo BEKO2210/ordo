@@ -2206,7 +2206,7 @@
     <string name="pdf_tool_single">Σελίδα προς σελίδα</string>
     <string name="pdf_tool_continuous">Συνεχής</string>
     <string name="pdf_tool_fullscreen">Πλήρης οθόνη</string>
-    <string name="pdf_tool_light">Φωτεινό</string>
+    <string name="pdf_tool_light">Ανοιχτό</string>
     <string name="pdf_tool_sort">Ταξινόμηση</string>
     <string name="pdf_tool_icon">Εικονίδιο</string>
     <string name="pdf_tool_colour">Χρώμα</string>
@@ -2226,7 +2226,7 @@
     <string name="launcher_icon_style_fold">Fold</string>
     <string name="launcher_icon_style_changed_message">Τα εικονίδια εφαρμογών χρησιμοποιούν πλέον το %1$s. Το κύριο εικονίδιο του Ordo παραμένει ίδιο.</string>
     <string name="settings_open_files_in_own_window_title">Άνοιγμα αρχείων σε ξεχωριστό παράθυρο</string>
-    <string name="settings_open_files_in_own_window_summary">Ο φάκελος παραμένει ανοιχτός όσο προβάλλετε ή αναπαράγετε ένα αρχείο στο Ordo. Τα αρχεία του θησαυροφυλακίου παραμένουν στο ίδιο παράθυρο.</string>
+    <string name="settings_open_files_in_own_window_summary">Ο φάκελος μένει ανοιχτός. Εξαιρείται το θησαυροφυλάκιο.</string>
     <string name="image_editor_ai_subject_short">Εντοπίζει το κύριο θέμα</string>
     <string name="image_editor_ai_erase_short">Χρωματίστε πάνω στο αντικείμενο</string>
     <string name="image_editor_ai_upscale_short">4× μεγαλύτερη εικόνα, έως 32 MP</string>
@@ -2237,7 +2237,7 @@
     <string name="ai_device_short">Μη υποστηριζόμενος επεξεργαστής</string>
     <string name="ai_space_short">Ανεπαρκής χώρος αποθήκευσης</string>
     <string name="home_customize_short">Εμφάνιση και αναδιάταξη ενοτήτων</string>
-    <string name="home_tiles_short">Επιλέξτε για εμφάνιση στην αρχική οθόνη</string>
+    <string name="home_tiles_short">Επιλέξτε για εμφάνιση στην Αρχική</string>
     <string name="open_with_short">Επιλέξτε για άνοιγμα σε άλλη εφαρμογή</string>
     <string name="page_storages_short">Συσκευή, κάρτες SD και διακομιστές</string>
     <string name="page_bookmarks_short">Φάκελοι στο πλαϊνό μενού</string>
@@ -2248,9 +2248,9 @@
     <string name="video_audio_sync_detail">Αν η κίνηση των χειλιών δεν συμβαδίζει με τη φωνή, ρυθμίστε τον συγχρονισμό του ήχου ανά 50 ms. Το Ordo αποθηκεύει τη ρύθμιση για κάθε έξοδο ήχου, όπως τα ακουστικά Bluetooth σας.</string>
     <string name="video_sound_isolate_detail">Ένα μοντέλο ομιλίας στη συσκευή διαχωρίζει τις φωνές από τη μουσική και τα εφέ και μειώνει την ένταση των υπόλοιπων ήχων κατά 9 dB. Για ταινίες, όχι για μουσική.</string>
     <string name="headphones_virtual_surround_detail">Ο ήχος 5.1 και 7.1 ακούγεται σαν να προέρχεται από ηχεία γύρω σας αντί από το εσωτερικό του κεφαλιού σας. Μόνο με ακουστικά και εφόσον το Android δεν χρησιμοποιεί ήδη χωρικό ήχο. Στη μουσική εφαρμόζεται από το επόμενο κομμάτι.</string>
-    <string name="headphones_calibration_detail">Προσαρμόζει τον «Πλούσιο ήχο σε χαμηλή ένταση» στα ακουστικά σας. Επιλέξτε «Πιο δυνατά» αν ακούγονται δυνατά ακόμη και σε χαμηλή ένταση.</string>
-    <string name="audio_sound_bit_perfect_detail">Στέλνει κάθε κομμάτι χωρίς αλλοιώσεις σε συμβατό USB DAC. Όσο είναι ενεργό, τα ηχητικά εφέ, η εξισορρόπηση έντασης και ο περιοριστής έντασης είναι&#160;απενεργοποιημένα.</string>
-    <string name="file_job_vault_damaged_name">Δεν μετακινήθηκε τίποτα στο θησαυροφυλάκιο. Ένα αρχείο έχει μη έγκυρο χαρακτήρα στο όνομά του. Μετονομάστε το πρώτα.</string>
+    <string name="headphones_calibration_detail">Προσαρμόζει τη λειτουργία «Πλήρης ήχος σε χαμηλή ένταση» στα ακουστικά σας. Επιλέξτε «Πιο δυνατά» αν ακούγονται δυνατά ακόμη και σε χαμηλή ένταση.</string>
+    <string name="audio_sound_bit_perfect_detail">Στέλνει κάθε τραγούδι χωρίς αλλοιώσεις σε συμβατό USB DAC. Όσο είναι ενεργό, τα ηχητικά εφέ, η εξομάλυνση έντασης και ο περιοριστής είναι&#160;ανενεργά.</string>
+    <string name="file_job_vault_damaged_name">Δεν μετακινήθηκε τίποτα στο θησαυροφυλάκιο. Το όνομα ενός αρχείου περιέχει αλλοιωμένο χαρακτήρα. Μετονομάστε πρώτα το αρχείο.</string>
     <string name="text_tool_continue">Συνέχεια γραφής</string>
     <string name="text_tool_new">Νέο</string>
     <string name="text_tool_note">Σημείωση</string>

@@ -2301,7 +2301,7 @@
     <string name="pdf_remember_summary">Bu ayarı kapatırsanız son açılan PDF’lerin listesi ve okuma konumları silinir.</string>
     <string name="document_add_icon">Ekle</string>
     <string name="pdf_empty_message">Bu cihaza kaydettiğiniz PDF’ler burada görünür.</string>
-    <string name="pdf_pages_badge">%1$d syf.</string>
+    <string name="pdf_pages_badge">%1$d sayfa</string>
     <string name="pdf_tool_page">Sayfa</string>
     <string name="pdf_tool_find">Bul</string>
     <string name="pdf_tool_reading">Oku</string>
@@ -2328,7 +2328,7 @@
     <string name="launcher_icon_style_fold">Fold</string>
     <string name="launcher_icon_style_changed_message">Uygulama simgeleri artık %1$s stilinde. Ordo’nun ana simgesi değişmedi.</string>
     <string name="settings_open_files_in_own_window_title">Dosyaları ayrı pencerede aç</string>
-    <string name="settings_open_files_in_own_window_summary">Ordo’da bir dosyayı görüntülerken veya oynatırken klasör açık kalır. Kasadaki dosyalar aynı pencerede açılır.</string>
+    <string name="settings_open_files_in_own_window_summary">Klasör açık kalır. Kasa için geçerli değildir.</string>
     <string name="image_editor_ai_subject_short">Ana nesneyi bulur</string>
     <string name="image_editor_ai_erase_short">Nesnenin üzerini boyayın</string>
     <string name="image_editor_ai_upscale_short">4× büyütme, en fazla 32 MP</string>
@@ -2350,8 +2350,8 @@
     <string name="video_audio_sync_detail">Dudak hareketleri sesle uyuşmuyorsa sesi 50 ms’lik adımlarla kaydırın. Ordo bu ayarı Bluetooth kulaklığınız gibi her ses çıkışı için ayrı ayrı hatırlar.</string>
     <string name="video_sound_isolate_detail">Cihazdaki konuşma modeli, konuşma seslerini müzik ve efektlerden ayırır ve diğer sesleri 9 dB azaltır. Yalnızca filmler için, müzik için uygun değildir.</string>
     <string name="headphones_virtual_surround_detail">5.1 ve 7.1 ses, başınızın içinden gelmek yerine çevrenizdeki hoparlörlerden geliyormuş gibi duyulur. Yalnızca kulaklıkla ve Android’in uzamsal ses özelliği etkin değilken çalışır. Müzikte sonraki parçadan itibaren geçerlidir.</string>
-    <string name="headphones_calibration_detail">“Düşük ses seviyesinde dolgun ses” özelliğini kulaklığınıza göre ayarlar. Kulaklığınız düşük ses seviyesinde bile yüksek ses veriyorsa “Daha yüksek” seçeneğini seçin.</string>
-    <string name="audio_sound_bit_perfect_detail">Her parçayı destekleyen bir USB DAC’ye değiştirmeden gönderir. Bu sırada ses efektleri, ses seviyesi dengeleme ve sınırlayıcı kapalıdır.</string>
+    <string name="headphones_calibration_detail">“Düşük seste dolgunluk” özelliğini kulaklığınıza uyarlar. Düşük ses düzeyinde bile yüksek ses veriyorsa “Daha yüksek” seçeneğini seçin.</string>
+    <string name="audio_sound_bit_perfect_detail">Her şarkıyı değiştirmeden bu özelliği destekleyen bir USB DAC’ye iletir. Bu sırada ses efektleri, ses düzeyi eşitleme ve sınırlayıcı&#160;kapalıdır.</string>
     <string name="file_job_vault_damaged_name">Kasaya hiçbir dosya taşınmadı. Bir dosyanın adında bozuk karakter var. Önce dosyayı yeniden adlandırın.</string>
     <string name="text_tool_continue">Yazmaya devam et</string>
     <string name="text_tool_new">Yeni</string>

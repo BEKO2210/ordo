@@ -2291,14 +2291,14 @@
     <string name="pdf_tool_icon">Pictogramă</string>
     <string name="pdf_tool_colour">Culoare</string>
     <string name="pdf_tool_folder">Dosar</string>
-    <string name="pdf_tool_start">Acasă PDF</string>
+    <string name="pdf_tool_start">Acasă – PDF</string>
     <string name="pdf_tool_open_with">Deschide cu</string>
     <string name="pdf_tool_view">Vizualizare</string>
     <string name="pdf_tool_library">Bibliotecă</string>
     <string name="pdf_tool_night">Noapte</string>
     <string name="pdf_tool_paper">Culoarea paginii</string>
-    <string name="pdf_tool_turn">Întoarcerea paginilor</string>
-    <string name="launcher_icon_style_title">Stilul pictogramelor</string>
+    <string name="pdf_tool_turn">Schimbare pagină</string>
+    <string name="launcher_icon_style_title">Stil pictograme</string>
     <string name="launcher_icon_style_summary">Pulse folosește culoarea aleasă pentru fiecare aplicație. Inlay și Fold folosesc albastru.</string>
     <string name="launcher_color_style_summary">Culorile se aplică stilului Pulse. Inlay și Fold rămân albastre.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
@@ -2306,10 +2306,10 @@
     <string name="launcher_icon_style_fold">Fold</string>
     <string name="launcher_icon_style_changed_message">Pictogramele aplicațiilor folosesc acum stilul %1$s. Pictograma principală Ordo rămâne neschimbată.</string>
     <string name="settings_open_files_in_own_window_title">Deschide fișierele într-o fereastră separată</string>
-    <string name="settings_open_files_in_own_window_summary">Dosarul rămâne deschis cât timp vizualizezi sau redai un fișier în Ordo. Fișierele din seif se deschid în aceeași fereastră.</string>
+    <string name="settings_open_files_in_own_window_summary">Dosarul rămâne deschis. Nu se aplică seifului.</string>
     <string name="image_editor_ai_subject_short">Identifică subiectul principal</string>
     <string name="image_editor_ai_erase_short">Pictează peste obiect</string>
-    <string name="image_editor_ai_upscale_short">De 4× mai mare, până la 32 MP</string>
+    <string name="image_editor_ai_upscale_short">Mărire 4×, până la 32 MP</string>
     <string name="image_editor_ai_fast">Versiune rapidă</string>
     <string name="ai_command_short">Scrie sau dictează o comandă</string>
     <string name="ai_setup_short">Aprobi mai întâi planul</string>
@@ -2317,7 +2317,7 @@
     <string name="ai_device_short">Procesor incompatibil</string>
     <string name="ai_space_short">Spațiu de stocare insuficient</string>
     <string name="home_customize_short">Afișează și reordonează secțiunile</string>
-    <string name="home_tiles_short">Bifează pentru a afișa pe ecranul de pornire</string>
+    <string name="home_tiles_short">Bifează pentru afișare pe ecranul de pornire</string>
     <string name="open_with_short">Bifează pentru a deschide în altă aplicație</string>
     <string name="page_storages_short">Dispozitiv, carduri SD și servere</string>
     <string name="page_bookmarks_short">Dosare în meniul lateral</string>
@@ -2327,9 +2327,9 @@
     <string name="analysis_thumbnails_short">Se regenerează</string>
     <string name="video_audio_sync_detail">Dacă mișcarea buzelor și vocea nu sunt sincronizate, ajustează sunetul în pași de 50 ms. Ordo reține ajustarea pentru fiecare ieșire audio, cum ar fi căștile Bluetooth.</string>
     <string name="video_sound_isolate_detail">Un model vocal de pe dispozitiv separă vocile de muzică și efecte și reduce volumul celorlalte sunete cu 9 dB. Pentru filme, nu pentru muzică.</string>
-    <string name="headphones_virtual_surround_detail">Sunetul 5.1 și 7.1 pare să vină de la difuzoare din jurul tău. Funcționează doar cu căști și doar când sunetul spațial din Android este inactiv. Pentru muzică, se aplică de la următoarea piesă.</string>
+    <string name="headphones_virtual_surround_detail">Sunetul 5.1 și 7.1 pare să vină de la difuzoare din jurul tău, nu din interiorul capului. Funcționează doar cu căști și doar când sunetul spațial din Android este inactiv. Pentru muzică, se aplică de la următoarea piesă.</string>
     <string name="headphones_calibration_detail">Adaptează funcția „Sunet plin la volum redus” la căștile tale. Alege „Mai tare” dacă sună puternic chiar și la volum redus.</string>
-    <string name="audio_sound_bit_perfect_detail">Trimite fiecare piesă fără modificări către un DAC USB compatibil. În acest timp, efectele sonore, egalizarea volumului și limitatorul sunt&#160;dezactivate.</string>
+    <string name="audio_sound_bit_perfect_detail">Trimite fiecare piesă fără modificări către un DAC USB compatibil. În acest mod, efectele sonore, uniformizarea volumului și limitatorul sunt&#160;dezactivate.</string>
     <string name="file_job_vault_damaged_name">Niciun fișier nu a fost mutat în seif. Numele unui fișier conține un caracter corupt. Redenumește-l mai întâi.</string>
     <string name="text_tool_continue">Continuă să scrii</string>
     <string name="text_tool_new">Nou</string>
@@ -2341,7 +2341,7 @@
     <string name="text_tool_tight">Mică</string>
     <string name="text_tool_normal">Normală</string>
     <string name="text_tool_wide">Mare</string>
-    <string name="text_tool_start">Acasă Text</string>
+    <string name="text_tool_start">Acasă – Text</string>
     <string name="home_action_customize">Personalizează</string>
     <string name="home_action_legal">Informații legale</string>
 </resources>

@@ -2245,7 +2245,7 @@
     <string name="pdf_no_recent">Els PDF que obris apareixeran aquí.</string>
     <string name="pdf_access">Permet l’accés a l’emmagatzematge perquè Ordo pugui trobar els teus PDF.</string>
     <string name="pdf_search">Cerca PDF pel nom</string>
-    <string name="pdf_previews">Mostra la primera pàgina</string>
+    <string name="pdf_previews">Previsualitza la primera pàgina</string>
     <string name="pdf_remember">Recorda els PDF oberts recentment</string>
     <string name="pdf_remember_summary">Si ho desactives, s’esborraran l’historial de PDF i els punts de lectura.</string>
     <string name="document_add_icon">Afegeix</string>
@@ -2267,7 +2267,7 @@
     <string name="pdf_tool_view">Visualització</string>
     <string name="pdf_tool_library">Biblioteca</string>
     <string name="pdf_tool_night">Nit</string>
-    <string name="pdf_tool_paper">Color de pàgina</string>
+    <string name="pdf_tool_paper">Color de la pàgina</string>
     <string name="pdf_tool_turn">Pas de pàgina</string>
     <string name="launcher_icon_style_title">Estil de les icones</string>
     <string name="launcher_icon_style_summary">Pulse fa servir el color triat per a cada aplicació. Inlay i Fold fan servir el blau.</string>
@@ -2277,7 +2277,7 @@
     <string name="launcher_icon_style_fold">Fold</string>
     <string name="launcher_icon_style_changed_message">Les icones de les aplicacions ara tenen l’estil %1$s. La icona principal d’Ordo no canvia.</string>
     <string name="settings_open_files_in_own_window_title">Obre els fitxers en una finestra separada</string>
-    <string name="settings_open_files_in_own_window_summary">La carpeta es manté oberta mentre visualitzes o reprodueixes un fitxer a Ordo. Els fitxers de la caixa forta es mantenen a la mateixa finestra.</string>
+    <string name="settings_open_files_in_own_window_summary">La carpeta queda oberta. No s’aplica a la caixa forta.</string>
     <string name="image_editor_ai_subject_short">Detecta el subjecte principal</string>
     <string name="image_editor_ai_erase_short">Pinta sobre l’objecte</string>
     <string name="image_editor_ai_upscale_short">4× més gran, fins a 32 MP</string>
@@ -2288,8 +2288,8 @@
     <string name="ai_device_short">Processador incompatible</string>
     <string name="ai_space_short">Emmagatzematge insuficient</string>
     <string name="home_customize_short">Mostra i reordena seccions</string>
-    <string name="home_tiles_short">Marca per mostrar a Inici</string>
-    <string name="open_with_short">Marca per obrir en una altra aplicació</string>
+    <string name="home_tiles_short">Marca per mostrar-ho a Inici</string>
+    <string name="open_with_short">Marca per obrir-ho en una altra aplicació</string>
     <string name="page_storages_short">Dispositiu, targetes SD i servidors</string>
     <string name="page_bookmarks_short">Carpetes al menú lateral</string>
     <string name="analysis_mine_short">Fotos i fitxers</string>

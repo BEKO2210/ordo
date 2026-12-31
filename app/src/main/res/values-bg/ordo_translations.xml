@@ -2184,7 +2184,7 @@
     <string name="document_offer_icon">%1$s на началния екран</string>
     <string name="launcher_pdf_summary">Отваряйте PDF файловете си директно от списъка с приложения</string>
     <string name="pdf_all">Всички PDF файлове</string>
-    <string name="pdf_continue">Продължете да четете</string>
+    <string name="pdf_continue">Четете нататък</string>
     <string name="pdf_pinned">Закачени</string>
     <string name="pdf_recent">Скорошни</string>
     <string name="pdf_pin">Закачване</string>
@@ -2196,7 +2196,7 @@
     <string name="pdf_search">Търсене по име на PDF файл</string>
     <string name="pdf_previews">Преглед на първата страница</string>
     <string name="pdf_remember">Запомняне на наскоро отворените PDF файлове</string>
-    <string name="pdf_remember_summary">При изключване се изчистват списъкът със скорошни PDF файлове и запомнените места за четене.</string>
+    <string name="pdf_remember_summary">При изключване се изтриват списъкът с последно отворените PDF файлове и запазените позиции за четене.</string>
     <string name="document_add_icon">Добавяне</string>
     <string name="pdf_empty_message">PDF файловете, които запазвате на това устройство, ще се показват тук.</string>
     <string name="pdf_pages_badge">%1$d стр.</string>
@@ -2206,12 +2206,12 @@
     <string name="pdf_tool_single">Страница по страница</string>
     <string name="pdf_tool_continuous">Непрекъснато</string>
     <string name="pdf_tool_fullscreen">Цял екран</string>
-    <string name="pdf_tool_light">Светъл</string>
+    <string name="pdf_tool_light">Светъл режим</string>
     <string name="pdf_tool_sort">Сортиране</string>
     <string name="pdf_tool_icon">Икона</string>
     <string name="pdf_tool_colour">Цвят</string>
     <string name="pdf_tool_folder">Папка</string>
-    <string name="pdf_tool_start">Начален екран за PDF</string>
+    <string name="pdf_tool_start">Начало – PDF</string>
     <string name="pdf_tool_open_with">Отваряне с</string>
     <string name="pdf_tool_view">Изглед</string>
     <string name="pdf_tool_library">Библиотека</string>
@@ -2226,9 +2226,9 @@
     <string name="launcher_icon_style_fold">Fold</string>
     <string name="launcher_icon_style_changed_message">Иконите на приложенията вече са в стил %1$s. Основната икона на Ordo остава същата.</string>
     <string name="settings_open_files_in_own_window_title">Отваряне на файлове в отделен прозорец</string>
-    <string name="settings_open_files_in_own_window_summary">Папката остава отворена, докато преглеждате или възпроизвеждате файл в Ordo. Файловете в сейфа се отварят в същия прозорец.</string>
+    <string name="settings_open_files_in_own_window_summary">Папката остава отворена. Това не важи за сейфа.</string>
     <string name="image_editor_ai_subject_short">Открива основния обект</string>
-    <string name="image_editor_ai_erase_short">Оцветете върху обекта</string>
+    <string name="image_editor_ai_erase_short">Минете с четката върху обекта</string>
     <string name="image_editor_ai_upscale_short">4× увеличение, до 32 MP</string>
     <string name="image_editor_ai_fast">Бърза версия</string>
     <string name="ai_command_short">Въведете или продиктувайте команда</string>
@@ -2237,7 +2237,7 @@
     <string name="ai_device_short">Неподдържан процесор</string>
     <string name="ai_space_short">Недостатъчно място</string>
     <string name="home_customize_short">Показване и подреждане на секциите</string>
-    <string name="home_tiles_short">Отметнете за показване на началния екран</string>
+    <string name="home_tiles_short">Отметнете за показване в „Начало“</string>
     <string name="open_with_short">Отметнете за отваряне в друго приложение</string>
     <string name="page_storages_short">Устройство, SD карти и сървъри</string>
     <string name="page_bookmarks_short">Папки в страничното меню</string>
@@ -2247,8 +2247,8 @@
     <string name="analysis_thumbnails_short">Създават се отново</string>
     <string name="video_audio_sync_detail">Ако движенията на устните и гласът се разминават, изместете звука на стъпки от 50 ms. Ordo запомня настройката за всеки аудиоизход, например Bluetooth слушалките ви.</string>
     <string name="video_sound_isolate_detail">Модел за обработка на речта на устройството отделя гласовете от музиката и ефектите и намалява останалия звук с 9 dB. Предназначен е за филми, а не за музика.</string>
-    <string name="headphones_virtual_surround_detail">Звукът 5.1 и 7.1 създава усещане за високоговорители около вас, вместо звук в главата ви. Работи само със слушалки и само ако Android вече не използва пространствен звук. За музика влиза в сила от следващата песен.</string>
-    <string name="headphones_calibration_detail">Настройва „Плътен звук при ниска сила“ според слушалките ви. Изберете „По-силно“, ако звучат силно дори при ниска сила на звука.</string>
+    <string name="headphones_virtual_surround_detail">Звукът 5.1 и 7.1 създава усещане за високоговорители около вас, вместо звук в главата ви. Работи само със слушалки и само ако пространственият звук в Android е изключен. За музика влиза в сила от следващата песен.</string>
+    <string name="headphones_calibration_detail">Настройва „Плътен звук при тихо слушане“ според слушалките ви. Изберете „По-силно“, ако звучат силно дори при ниска сила на звука.</string>
     <string name="audio_sound_bit_perfect_detail">Изпраща всяка песен без промени към съвместим USB DAC. Докато режимът е активен, звуковите ефекти, изравняването на силата на звука и ограничителят са&#160;изключени.</string>
     <string name="file_job_vault_damaged_name">Нищо не е преместено в сейфа. Името на един файл съдържа повреден знак. Първо преименувайте файла.</string>
     <string name="text_tool_continue">Продължете да пишете</string>
@@ -2261,7 +2261,7 @@
     <string name="text_tool_tight">Тясно</string>
     <string name="text_tool_normal">Нормално</string>
     <string name="text_tool_wide">Широко</string>
-    <string name="text_tool_start">Начален екран за текст</string>
+    <string name="text_tool_start">Начало – текст</string>
     <string name="home_action_customize">Персонализиране</string>
     <string name="home_action_legal">Правна информация</string>
 </resources>

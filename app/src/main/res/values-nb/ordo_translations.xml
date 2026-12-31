@@ -2196,7 +2196,7 @@
     <string name="pdf_search">Søk etter PDF-navn</string>
     <string name="pdf_previews">Forhåndsvis første side</string>
     <string name="pdf_remember">Husk nylig åpnede PDF-filer</string>
-    <string name="pdf_remember_summary">Slår du av dette, tømmes listen over nylige PDF-filer og lagrede leseposisjoner.</string>
+    <string name="pdf_remember_summary">Hvis du slår av dette, slettes listen over nylige PDF-filer og de lagrede leseposisjonene.</string>
     <string name="document_add_icon">Legg til</string>
     <string name="pdf_empty_message">PDF-filer du lagrer på denne enheten, vises her.</string>
     <string name="pdf_pages_badge">%1$d s.</string>
@@ -2226,7 +2226,7 @@
     <string name="launcher_icon_style_fold">Fold</string>
     <string name="launcher_icon_style_changed_message">Appikonene bruker nå %1$s. Ordos hovedikon er uendret.</string>
     <string name="settings_open_files_in_own_window_title">Åpne filer i eget vindu</string>
-    <string name="settings_open_files_in_own_window_summary">Mappen forblir åpen mens du viser eller spiller av en fil i Ordo. Filer i hvelvet åpnes i samme vindu.</string>
+    <string name="settings_open_files_in_own_window_summary">Mappen forblir åpen. Dette gjelder ikke hvelvet.</string>
     <string name="image_editor_ai_subject_short">Finner hovedmotivet</string>
     <string name="image_editor_ai_erase_short">Mal over objektet</string>
     <string name="image_editor_ai_upscale_short">4× større, opptil 32 MP</string>
@@ -2236,7 +2236,7 @@
     <string name="ai_ram_short">For lite RAM</string>
     <string name="ai_device_short">Prosessoren støttes ikke</string>
     <string name="ai_space_short">For lite lagringsplass</string>
-    <string name="home_customize_short">Vis og flytt seksjoner</string>
+    <string name="home_customize_short">Vis og endre rekkefølge på seksjoner</string>
     <string name="home_tiles_short">Huk av for å vise på Hjem</string>
     <string name="open_with_short">Huk av for å åpne i en annen app</string>
     <string name="page_storages_short">Enhet, SD-kort og servere</string>
