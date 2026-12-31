@@ -198,6 +198,17 @@ async function run() {
   await new Promise(done => setTimeout(done, 700))
   equal("beside the text", sides(), ["16px", "16px"])
   equal("the preview beside follows", inside("h1").map(e => e.textContent), ["Milch"])
+  // Changing the line spacing must reach both views, with the document and its cursor unchanged.
+  const cursorBeforeSpacing = selection
+  for (const leading of [1.25, 1.5, 1.9]) {
+    post({ type: "look", look: { ...look, ...md, view: "both", leading } })
+    await read("# Milch\r\nBrot\r\n")
+    for (const line of [document.querySelector(".cm-line"), inside("p")[0]]) {
+      const style = line.ownerDocument.defaultView.getComputedStyle(line)
+      equal("line spacing " + line.className, Math.round(100 * parseFloat(style.lineHeight) / parseFloat(style.fontSize)), leading * 100)
+    }
+    equal("spacing keeps the cursor", selection, cursorBeforeSpacing)
+  }
   // Another name: no Markdown any more.
   post({ type: "look", look: { ...look, label: "a.txt", prose: true, view: "both" } })
   await read("# Milch\r\nBrot\r\n")

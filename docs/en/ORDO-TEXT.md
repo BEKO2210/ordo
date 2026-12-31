@@ -21,10 +21,17 @@ In Classic, “Save” appears below the disk icon or on its own with large font
 **First page, from top to bottom:**
 
 “All”, “Notes”, “Code” and “Folders” stay in one row below the title as you scroll. “Code” includes data files and logs.
-Each entry takes two lines. Long folder paths are shortened in the middle. Drafts without a file name show their opening words above the time and folder.
-As you scroll down, “New text” shrinks to a plus. The list leaves room for it below the last entry.
-“Not saved” and “Last edited” each show up to three entries at first. “Show all” expands that section. Unsaved texts only appear in the first of these two sections.
+
+“Continue writing” shows the most recent draft or edited text with its name, line and date. Tap to return to the saved line. A label marks unsaved changes. Other drafts and recent edits appear below. “Show all” expands a section.
+
+Use “More” to switch between grid and list, select files or change the sort order. Long press a file to pin or share it. A pin marks pinned files. Appearance lets you choose the colour, icon and paper. The selected paper colour appears by name next to the samples. On first launch you can add Ordo Text to the home screen.
 “All texts” shows the file count and can be sorted by name, last modified date, type or size in either direction.
+
+Cards show headings, bold text and tasks or coloured code. For visible cards Ordo reads up to 4 KiB in the background. Hidden files, trash and vault files have no preview. Large, binary or unreadable files show an icon. Moving a file to the vault clears its cover, pin and history entry.
+
+“New” offers a note, list or code file. Lists start with an empty Markdown task. The button shrinks to a plus as you scroll down.
+
+In the editor, “More” shows the available views and writing options. Under “Appearance”, a sample page updates as you change text size, line spacing and paper. In the File group, choose Edit for encoding and reload. Under Open, “Text home” leads to Ordo Text and “Open Ordo” to Ordo. In the new design, line navigation and search are on the bottom bar. The formatting bar takes their place while you type. Once you make a change, Save appears next to the file name.
 
 Ordo Text uses Ordo’s design and colour. Choose a separate colour in Ordo Text’s settings or select “Same as Ordo” to reset it.
 The colour also applies to the caret, selection and “Text | Formatted” switch.
@@ -66,6 +73,6 @@ is unsaved text that is or could be its own, Ordo asks first and leads to the te
 **Size:** Ordo Text opens and saves texts of up to 1 MB and warns before that. A larger one is not cut off but stays under “Not saved”.
 
 **Several texts:** each text opened from Ordo Text has its own card in the overview of apps; the same text comes back to its card. Back leads to the first page of Ordo
-Text. “Home” in the editor leads there too. “Open Ordo” takes you to Ordo from both the editor and the first page of Ordo Text.
+Text. “Text home” in the editor leads there too. “Open Ordo” takes you to Ordo from both the editor and the first page of Ordo Text.
 
 **Tests:** `TextLibraryTest`, `UnsavedTextTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; device: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

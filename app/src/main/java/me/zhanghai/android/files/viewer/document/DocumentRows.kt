@@ -7,8 +7,6 @@ package me.zhanghai.android.files.viewer.document
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Environment
 import android.text.TextUtils
@@ -18,10 +16,10 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
-import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePaddingRelative
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.text.Collator
 import java.text.NumberFormat
@@ -37,9 +35,7 @@ import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.filelist.getCollationKeyForFileName
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.asFileName
-import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
-import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.viewer.text.TextPalette
 
 interface DocumentFile {
@@ -198,28 +194,6 @@ internal open class DocumentRowHolder(protected val binding: CheckableFileItemBi
     }
 }
 
-/** Fine lines between the rows of a list that lies on the page itself, from where their text begins to the margin. */
-internal class DocumentLines(context: Context, private val columns: Int, private val isRow: (position: Int) -> Boolean) : RecyclerView.ItemDecoration() {
-    private val margin = pageMargin(context)
-    private val line = Paint().apply {
-        color = context.getColorByAttr(R.attr.ordoHairlineColor)
-        strokeWidth = context.dpToDimension(1)
-    }
-
-    override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-        for (view in parent.children) {
-            val position = parent.getChildAdapterPosition(view)
-            // Not above the first row of a column.
-            if (position < 0 || !(0..columns).all { isRow(position - it) }) continue
-            val name = view.findViewById<View>(R.id.nameText)
-            val text = Rect(0, 0, name.width, 0).also { (view as ViewGroup).offsetDescendantRectToMyCoords(name, it) }
-            val y = view.top + view.translationY
-            val (start, end) = if (view.layoutDirection == View.LAYOUT_DIRECTION_RTL) margin to text.right else text.left to view.width - margin
-            canvas.drawLine((view.left + start).toFloat(), y, (view.left + end).toFloat(), y, line)
-        }
-    }
-}
-
 /** A folder as people know it: without the place where Android keeps the phone's own storage. */
 internal fun folderLabel(context: Context, path: String): String {
     @Suppress("DEPRECATION")
@@ -228,5 +202,20 @@ internal fun folderLabel(context: Context, path: String): String {
         path == storage -> context.getString(R.string.home_storage_internal)
         path.startsWith("$storage/") -> path.removePrefix("$storage/")
         else -> path.removePrefix("/storage/")
+    }
+}
+
+internal class DocumentSpacing(private val grid: Int, private val list: Int, private val resume: Int) : RecyclerView.ItemDecoration() {
+    override fun getItemOffsets(rect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+        val type = parent.getChildViewHolder(view).itemViewType
+        if (type != grid && type != list && type != resume) return
+        val edge = pageMargin(parent.context)
+        val gap = parent.context.dpToDimensionPixelSize(13)
+        val columns = if (type == grid) (parent.layoutManager as GridLayoutManager).spanCount else 1
+        val column = (view.layoutParams as GridLayoutManager.LayoutParams).spanIndex.coerceIn(0, columns - 1)
+        val start = edge - column * (2 * edge - gap) / columns
+        val end = edge - (columns - column - 1) * (2 * edge - gap) / columns
+        val rtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        rect.set(if (rtl) end else start, 0, if (rtl) start else end, gap)
     }
 }

@@ -254,6 +254,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPa
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             )
             val edges = windowInsets.gestureEdges()
+            tools?.softKeyboard(windowInsets.isVisible(WindowInsetsCompat.Type.ime()))
             tools?.insets(maxOf(navigation.left, edges.left), maxOf(navigation.right, edges.right), navigation.bottom)
             for (frame in listOf(binding.viewPager, binding.flowFrame)) frame.updatePadding(
                 left = navigation.left, top = if (binding.bars.isVisible) 0 else bars.top, right = navigation.right,

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="text_tool_continue">Lanjutkan menulis</string>
+    <string name="text_tool_new">Baru</string>
+    <string name="text_tool_note">Catatan</string>
+    <string name="text_tool_write">Menulis</string>
+    <string name="text_tool_paper">Kertas</string>
+    <string name="text_tool_cream">Krem</string>
+    <string name="text_tool_spacing">Jarak baris</string>
+    <string name="text_tool_tight">Rapat</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Lebar</string>
+    <string name="text_tool_start">Beranda Text</string>
+</resources>

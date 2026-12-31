@@ -76,6 +76,7 @@ import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
 import me.zhanghai.android.files.viewer.text.home.TextKind
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
+import me.zhanghai.android.files.viewer.text.home.TextPins
 
 class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
     override val appAccent get() = Settings.TEXT_ACCENT
@@ -436,7 +437,9 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
         private fun forgetInWindows(path: Path) {
             val name = nameOf(path)
             // Queued: the job may have been cancelled right after the file was moved.
-            TextPlaceStore(application).scheduleRename { Renamed.of(it, name, null) }
+            for (store in listOf(TextPlaceStore(application), TextViewStore(application), TextPins())) {
+                store.scheduleRename { Renamed.of(it, name, null) }
+            }
             TextHomeViewModel.gone.update { it + 1 }
             val type = MimeType.guessFromPath(path.toString())
             if (type.isImage) mainExecutor.execute { for (editor in editors.keys) editor.fragment.forgetPictures() }

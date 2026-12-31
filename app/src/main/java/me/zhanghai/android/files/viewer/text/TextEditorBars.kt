@@ -25,6 +25,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFindBarBinding
 import me.zhanghai.android.files.design.keepWordsWhole
 import me.zhanghai.android.files.util.showSoftInput
+import me.zhanghai.android.files.util.hideSoftInput
 import org.json.JSONObject
 
 /** Find and replace above the text. The page does the searching; here is what is asked and what came of it. */
@@ -55,6 +56,7 @@ internal class TextEditorFindBar(
             findEdit.setOnEditorActionListener { _, _, event ->
                 // A keyboard sends its key down and up, the one on the screen neither.
                 if (event == null || event.action == KeyEvent.ACTION_DOWN) page()?.act("next")
+                if (event == null) findEdit.hideSoftInput()
                 true
             }
             findNextButton.setOnClickListener { page()?.act("next") }

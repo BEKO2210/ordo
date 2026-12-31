@@ -14,6 +14,7 @@ import android.webkit.WebView
 import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
+import androidx.core.content.edit
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -21,6 +22,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.descendants
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import com.google.android.material.tabs.TabLayout
 import io.mockk.every
 import io.mockk.mockkStatic
@@ -28,9 +30,10 @@ import io.mockk.unmockkStatic
 import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
-import kotlin.math.abs
 import java8.nio.file.spi.FileSystemProvider
+import kotlin.math.abs
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.design.Look
 import me.zhanghai.android.files.design.NewDesignScreens
 import me.zhanghai.android.files.filejob.NioTestFileSystem
@@ -100,6 +103,71 @@ class TextEditorBarsLookTest : NewDesignScreens() {
         port.postMessage(WebMessage(JSONObject().put("type", "found").put("generation", opened.getInt("generation"))
             .put("valid", true).put("index", 12).put("count", 345).put("more", false).toString()))
         return activity
+    }
+
+    @Test
+    fun writingMenu() {
+        Settings.DESIGN.putValue("golden")
+        for (mode in listOf("notnight", "night")) {
+            RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$mode-xxhdpi")
+            val activity = open(File(temp.newFolder(), "Abendessen.md"), find = false)
+            val pane = activity.findViewById<ViewGroup>(R.id.pagePane)
+            val bar = pane.getChildAt(pane.childCount - 1) as ViewGroup
+            fun ime(visible: Boolean) {
+                ViewCompat.dispatchApplyWindowInsets(pane, WindowInsetsCompat.Builder()
+                    .setVisible(WindowInsetsCompat.Type.ime(), visible).build())
+                settleLayout(activity)
+                assertEquals(visible, activity.findViewById<View>(R.id.toolBar).isShown)
+                assertEquals(!visible, bar.isShown)
+            }
+            ime(true)
+            ime(false)
+            saveScreenshot(activity, "editor-$mode")
+            // The test provider mirrors this local file but has a different URI scheme.
+            mockkStatic(::mayRemember)
+            try {
+                every { mayRemember(any(), any()) } returns true
+                bar.children.last().performClick()
+                idleMainUntil { ShadowDialog.getLatestDialog()?.isShowing == true }
+            } finally {
+                unmockkStatic(::mayRemember)
+            }
+            settle(activity)
+            val dialog = ShadowDialog.getLatestDialog()
+            saveScreenshot(activity, "schreiben-$mode", dialog.window)
+            val views = (dialog.window!!.decorView as ViewGroup).descendants
+            val scroll = views.filterIsInstance<NestedScrollView>().first()
+            scroll.scrollTo(0, scroll.getChildAt(0).height)
+            settle(activity)
+            saveScreenshot(activity, "datei-$mode", dialog.window)
+            val labels = views.filterIsInstance<TextView>().map { it.text.toString() }.toList()
+            for (id in listOf(R.string.pdf_pin, R.string.share, R.string.pdf_tool_folder, R.string.text_tool_start, R.string.text_open_ordo)) {
+                assertTrue(labels.toString(), activity.getString(id) in labels)
+            }
+            val sample = views.filterIsInstance<TextExample>().maxBy { it.width }
+            val old = sample.size
+            views.first { it.contentDescription == activity.getString(R.string.text_editor_bigger) }.performClick()
+            assertTrue(sample.size > old)
+            fun pick(id: Int) = views.first { it.contentDescription?.toString()?.endsWith(activity.getString(id)) == true }.performClick()
+            pick(R.string.text_tool_cream)
+            pick(R.string.text_tool_wide)
+            assertTrue(dialog.isShowing)
+            assertEquals(TextPaper.CREAM, sample.paper)
+            assertEquals(TextSpacing.WIDE, sample.spacing)
+            settle(activity)
+            val look = received(activity).last { it.has("look") }.getJSONObject("look")
+            assertEquals("#fff3d9ff", look.getJSONObject("colors").getString("paper"))
+            assertEquals(TextSpacing.WIDE.factor.toDouble(), look.getDouble("leading"), 0.001)
+            dialog.dismiss()
+            defaultSharedPreferences.edit { remove("text_paper"); remove("text_line_spacing") }
+            activity.findViewById<EditText>(R.id.textEdit).append("x")
+            settle(activity)
+            saveScreenshot(activity, "ungespeichert-$mode")
+            settleLayout(activity)
+            assertSaveAndName(activity.findViewById(R.id.toolbar), mode)
+            closeAll()
+            Settings.TEXT_EDITOR_NOTE_TEXT_SIZE.putValue(0)
+        }
     }
 
     @Test

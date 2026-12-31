@@ -16,11 +16,10 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.SystemClock
 import android.text.Selection
-import android.text.format.DateUtils
 import android.text.SpannableStringBuilder
+import android.text.format.DateUtils
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
-import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -31,6 +30,7 @@ import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -49,9 +49,18 @@ import androidx.core.widget.TextViewCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
+import java.io.InputStream
+import java.nio.charset.Charset
+import java.nio.charset.CoderMalfunctionError
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
+import kotlin.coroutines.resume
+import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -60,44 +69,44 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
-import me.zhanghai.android.files.design.dressPage
+import me.zhanghai.android.files.design.LibrarySheet
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.design.dressPageFrame
 import me.zhanghai.android.files.design.keepHeadline
 import me.zhanghai.android.files.design.neutralRaised
 import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.design.wordTextSize
-import me.zhanghai.android.files.ui.Motion
-import me.zhanghai.android.files.ui.applyPillColors
-import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.filelist.FileListActivity
-import me.zhanghai.android.files.provider.archive.isArchivePath
+import me.zhanghai.android.files.file.guessFromPath
+import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.toUserMessage
+import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.home.HomeNavigationGuard
 import me.zhanghai.android.files.home.goHome
-import me.zhanghai.android.files.viewer.text.TextEditorViewModel.Home
-import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
-import me.zhanghai.android.files.provider.common.isRegularFile
-import me.zhanghai.android.files.provider.common.newInputStream
+import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.size
-import me.zhanghai.android.files.provider.content.isContentPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ThemedFastScroller
+import me.zhanghai.android.files.ui.applyPillColors
+import me.zhanghai.android.files.ui.centreBarLabel
 import me.zhanghai.android.files.ui.gestureEdges
 import me.zhanghai.android.files.util.ActionState
 import me.zhanghai.android.files.util.DataState
-import me.zhanghai.android.files.util.createViewIntent
-import me.zhanghai.android.files.util.dpToDimension
-import me.zhanghai.android.files.util.getColorByAttr
-import me.zhanghai.android.files.util.LargeDrafts
 import me.zhanghai.android.files.util.ParcelableArgs
 import me.zhanghai.android.files.util.ParcelableParceler
 import me.zhanghai.android.files.util.ParcelableState
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.args
+import me.zhanghai.android.files.util.createOpenIntent
+import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.fadeInUnsafe
 import me.zhanghai.android.files.util.fadeOutUnsafe
 import me.zhanghai.android.files.util.fadeToVisibilityUnsafe
+import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.getStateOrNull
 import me.zhanghai.android.files.util.hideSoftInput
 import me.zhanghai.android.files.util.isReady
@@ -108,16 +117,13 @@ import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.viewModels
+import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VaultProvider
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import java.io.InputStream
-import java.nio.charset.CoderMalfunctionError
-import java.nio.charset.Charset
-import kotlin.coroutines.resume
-import kotlin.math.abs
-import kotlin.math.roundToInt
+import me.zhanghai.android.files.viewer.document.documentTool
+import me.zhanghai.android.files.viewer.text.TextEditorViewModel.Home
+import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
+import me.zhanghai.android.files.viewer.text.home.TextPins
+import me.zhanghai.android.files.viewer.text.home.isPublicText
 import okio.ByteString.Companion.toByteString
 import org.json.JSONArray
 import org.json.JSONObject
@@ -237,7 +243,20 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         activity.lifecycleScope.launchWhenCreated {
             activity.setSupportActionBar(binding.toolbar)
             activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
-            activity.dressPage(binding.toolbar, titleSp = if (resources.configuration.smallestScreenWidthDp >= 600) 22f else 17f, oneLine = true)
+            if (Settings.isNewDesign) {
+                activity.dressPageFrame(binding.toolbar)
+                binding.toolbar.apply {
+                    minimumHeight = activity.dpToDimensionPixelSize(48)
+                    contentInsetStartWithNavigation = minimumHeight
+                    setPaddingRelative(resources.getDimensionPixelSize(R.dimen.toolbar_padding_start_compact), 0, activity.dpToDimensionPixelSize(13), 0)
+                    children.filterIsInstance<android.widget.ImageButton>().firstOrNull()?.updateLayoutParams {
+                        width = minimumHeight
+                        height = minimumHeight
+                    }
+                    setTitleTextAppearance(activity, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
+                    setTitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+                }
+            }
             binding.toolbar.setSubtitleTextAppearance(activity, R.style.TextAppearance_Ordo_Page_Info)
             binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
             if (Settings.isNewDesign) {
@@ -272,18 +291,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             }
         }
 
-        palette = TextPalette(activity, activity.getColorByAttr(if (Settings.isNewDesign) R.attr.ordoCardColor else android.R.attr.colorBackground))
-        // Also the native field used for vault files and without WebView.
-        binding.textEdit.run {
-            setTextColor(palette.ink)
-            highlightColor = palette.mark
-            if (Build.VERSION.SDK_INT >= 29) {
-                textCursorDrawable?.mutate()?.let { cursor ->
-                    cursor.setTint(palette.accent)
-                    setTextCursorDrawable(cursor)
-                }
-            }
-        }
+        applyPaper()
+        setUpDocumentBar()
         kind.textSize.let { if (it > 0) binding.textEdit.textSize = it.toFloat() }
         ViewCompat.setOnApplyWindowInsetsListener(binding.pagePane) { _, insets ->
             onGestureEdges(insets)
@@ -461,6 +470,159 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         onLookChanged()
     }
 
+    private lateinit var documentBar: LinearLayout
+
+    private fun setUpDocumentBar() {
+        val activity = requireActivity()
+        fun dp(value: Int) = activity.dpToDimensionPixelSize(value)
+        documentBar = LinearLayout(activity).apply {
+            isVisible = false
+            isBaselineAligned = false
+            background = GradientDrawable().apply {
+                cornerRadius = dp(21).toFloat()
+                setColor(neutralRaised(activity))
+            }
+            val gap = maxOf(dp(13), (resources.displayMetrics.widthPixels - dp(480)) / 2)
+            binding.pagePane.addView(this, LinearLayout.LayoutParams(-1, -2).apply { setMargins(gap, dp(5), gap, dp(5)) })
+        }
+        fun tool(label: Int, icon: Int, id: Int = View.NO_ID, action: () -> Unit) {
+            val button = layoutInflater.inflate(R.layout.pdf_tool, documentBar, false) as MaterialButton
+            button.id = id
+            button.setText(label)
+            button.setIconResource(icon)
+            button.documentTool()
+            button.setOnClickListener { action() }
+            documentBar.addView(button)
+        }
+        tool(R.string.text_editor_line, R.drawable.settings_text_numbers_icon_white_24dp, R.id.action_go_to_line) { writingAction(::openGoToLine) }
+        tool(R.string.pdf_tool_find, R.drawable.search_icon_control_normal_24dp, R.id.action_find) { writingAction(::openFind) }
+        tool(R.string.text_tool_paper, R.drawable.image_editor_invert_icon_24dp) {
+            val sheet = LibrarySheet(activity, R.string.text_tool_paper, R.drawable.document_icon_white_24dp)
+            sheet.choices {
+                pictures(TextPaper.entries, TextPaper.current(activity), TextPaper::label, { TextExample(activity, NewText.NOTE).apply { paper = it } }) {
+                    it.select()
+                    applyPaper()
+                }
+            }
+            sheet.show()
+        }
+        tool(R.string.file_list_selection_more, R.drawable.more_line_icon_24dp, R.id.pdfMoreButton, ::more)
+    }
+
+    private fun writingAction(run: () -> Unit) {
+        if (shownView == "read") chooseView("write")
+        run()
+    }
+
+    private fun applyPaper() {
+        val color = TextPaper.editorColor(requireContext())
+        palette = TextPalette(requireContext(), color)
+        for (pane in listOf(binding.scrollView, binding.pagePane)) {
+            val surface = pane.background as? GradientDrawable
+            if (surface == null) pane.setBackgroundColor(color) else surface.setColor(color)
+        }
+        binding.textEdit.run {
+            setTextColor(palette.ink)
+            highlightColor = palette.mark
+            setLineSpacing(0f, TextSpacing.current.factor / 1.2f)
+            if (Build.VERSION.SDK_INT >= 29) {
+                textCursorDrawable?.mutate()?.let { cursor ->
+                    cursor.setTint(palette.accent)
+                    setTextCursorDrawable(cursor)
+                }
+            }
+        }
+        if (page != null) onLookChanged()
+    }
+
+    private suspend fun publicFile(path: Path): Boolean {
+        if (args.readOnly || VaultProvider.isVault(path)) return false
+        val roots = viewModel.externalFileStorageRoots
+        return withContext(Dispatchers.IO) {
+            mayRemember(path, roots) && java.io.File(path.toString()).isPublicText()
+        } && file == path
+    }
+
+    private fun more() {
+        val activity = requireActivity()
+        val path = file
+        viewLifecycleOwner.lifecycleScope.launch {
+            val local = publicFile(path)
+            val pinned = local && withContext(Dispatchers.IO) { TextPins().read(nameOf(path)) != null }
+            if (!isResumed || path != file) return@launch
+            fun checked(action: () -> Unit) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    if (publicFile(path)) action() else showToast(R.string.file_open_unavailable)
+                }
+            }
+            val sheet = LibrarySheet(activity)
+            val tools = Action(R.string.edit, R.drawable.edit_line_icon_24dp, ::moreTools)
+            val hasPage = page?.isOpen == true
+            sheet.writing(activity, kind, hasPage, shownView, ::chooseView, ::currentSize, { larger ->
+                changeTextSize { current -> if (larger) TEXT_SIZES.firstOrNull { it > current } else TEXT_SIZES.lastOrNull { it < current } }
+            }, ::applyPaper)
+            sheet.group(R.string.video_more_file, R.drawable.document_icon_white_24dp, buildList {
+                if (local) {
+                    add(Action(if (pinned) R.string.pdf_unpin else R.string.pdf_pin, R.drawable.pdf_pin_24dp) {
+                        checked { TextPins().set(listOf(path.toString()), !pinned) {} }
+                    })
+                    add(Action(R.string.share, R.drawable.share_line_icon_24dp) {
+                        checked { FileJobService.share(listOf(path), listOf(MimeType.guessFromPath(path.toString())), activity) }
+                    })
+                    add(Action(R.string.pdf_tool_folder, R.drawable.video_folder_line_icon_24dp) {
+                        checked { startActivitySafe(FileListActivity.createShowInFolderIntent(path)) }
+                    })
+                }
+                if (hasPage && !documentBar.isVisible) {
+                    add(Action(R.string.pdf_tool_find, R.drawable.search_icon_control_normal_24dp) { writingAction(::openFind) })
+                    add(Action(R.string.text_editor_go_to_line, R.drawable.settings_text_numbers_icon_white_24dp) { writingAction(::openGoToLine) })
+                }
+            }, shortcut = tools)
+            sheet.group(R.string.apps_open, R.drawable.open_with_line_icon_24dp, buildList {
+                if (local) add(Action(R.string.pdf_tool_open_with, R.drawable.open_with_line_icon_24dp) {
+                    checked { startActivitySafe(path.createOpenIntent(MimeType.guessFromPath(path.toString())).withChooser().withoutExportedTextEditor(activity)) }
+                })
+                add(Action(R.string.text_tool_start, R.drawable.settings_home_icon_white_24dp) {
+                    if (!guardHome(Home.TEXT)) openTextHome()
+                })
+                add(Action(R.string.settings_title, R.drawable.settings_line_icon_24dp) {
+                    startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_TEXT))
+                })
+                add(Action(R.string.text_open_ordo, R.mipmap.launcher_icon) { goHome(activity) })
+            })
+            sheet.show()
+        }
+    }
+
+    private fun moreTools() {
+        val activity = requireActivity()
+        val menu = menuBinding.menu
+        val sheet = LibrarySheet(activity, R.string.edit, R.drawable.edit_line_icon_24dp)
+        sheet.choices {
+            fun command(id: Int, label: Int, icon: Int) {
+                val item = menu.findItem(id)
+                if (item.isVisible && item.isEnabled) row(label, icon) { onOptionsItemSelected(item) }
+            }
+            if (!args.readOnly && menuBinding.saveItem.isEnabled) {
+                row(if (menuBinding.saveItem.title == getString(R.string.save)) R.string.save else R.string.save_as_title,
+                    R.drawable.save_icon_control_normal_24dp) { save() }
+            }
+            command(R.id.action_undo, R.string.image_editor_undo, R.drawable.studio_undo_icon_24dp)
+            command(R.id.action_redo, R.string.image_editor_redo, R.drawable.studio_redo_icon_24dp)
+            command(R.id.action_beside, R.string.text_editor_beside, R.drawable.design_grid_icon_24dp)
+            command(R.id.action_reload, R.string.reload, R.drawable.restore_icon_white_24dp)
+            row(R.string.text_editor_encoding, R.drawable.text_file_icon_white_24dp) {
+                val items = menuBinding.encodingSubMenu.children.toList()
+                MaterialAlertDialogBuilder(activity).setTitle(R.string.text_editor_encoding)
+                    .setSingleChoiceItems(items.map { it.title }.toTypedArray(), items.indexOfFirst { it.isChecked }) { dialog, index ->
+                        dialog.dismiss()
+                        onOptionsItemSelected(items[index])
+                    }.show()
+            }
+        }
+        sheet.show()
+    }
+
     private fun showView() {
         // What one looks for needs its room on a phone, beside the keyboard.
         binding.viewSwitch.isVisible = kind.hasFormat && page?.isOpen == true && (isWide || !viewModel.isFinding)
@@ -470,6 +632,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val hasTools = isWriting && hasToolBar && shownView != "read" && !viewModel.isFinding
         if (!hasTools) toolBar.closePanel()
         binding.toolBar.isVisible = hasTools
+        documentBar.isVisible = Settings.isNewDesign && !hasTools && !isKeyboardShown && !viewModel.isFinding &&
+            page?.isOpen == true && resources.configuration.screenHeightDp >= TOOL_BAR_MIN_HEIGHT_DP
+        if (::menuBinding.isInitialized) menuBinding.menu.findItem(R.id.pdf_more).isVisible = !documentBar.isVisible
     }
 
     private fun onWriting(writes: Boolean) {
@@ -483,7 +648,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         isKeyboardShown = shown
         // The panel takes the place of the keyboard.
         if (shown) toolBar.closePanel() else if (toolBar.isPanelOpen) return
-        onWriting(shown)
+        if (isWriting == shown) showView() else onWriting(shown)
     }
 
     private fun onToolPanel(isOpen: Boolean) {
@@ -496,9 +661,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }.also { requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, it) }
     }
 
-    /** To the size that [next] makes of the present one, in sp; nothing where that has no answer. */
+    private fun currentSize() = (binding.textEdit.textSize / resources.displayMetrics.density / resources.configuration.fontScale).roundToInt()
+
+    /** To the size that [next] makes of the present one in sp. */
     private fun changeTextSize(next: (Int) -> Int?) {
-        val size = next((binding.textEdit.textSize / resources.displayMetrics.density / resources.configuration.fontScale).roundToInt()) ?: return
+        val size = next(currentSize()) ?: return
         kind.textSize = size
         binding.textEdit.textSize = size.toFloat()
         onLookChanged()
@@ -554,6 +721,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onStart() {
         super.onStart()
+        applyPaper()
 
         // It was said at once, too, but then one was just leaving.
         if (viewModel.isDraftFailed) {
@@ -586,12 +754,29 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         super.onCreateOptionsMenu(menu, inflater)
 
         menuBinding = MenuBinding.inflate(menu, inflater)
+        menu.findItem(R.id.action_home)?.isVisible = false
+        menu.findItem(R.id.action_open_ordo).isVisible = false
+        menu.findItem(R.id.pdf_more).isVisible = !documentBar.isVisible
         menu.findItem(R.id.action_home)?.setOnMenuItemClickListener {
             if (!guardHome(Home.TEXT)) openTextHome()
             true
         }
         menuBinding.saveItem.isVisible = !args.readOnly
         if (Settings.isNewDesign) {
+            val button = menuBinding.saveItem.setActionView(R.layout.text_editor_save).actionView as MaterialButton
+            button.icon = null
+            val side = requireContext().dpToDimensionPixelSize(13)
+            button.cornerRadius = requireContext().dpToDimensionPixelSize(16)
+            button.minWidth = requireContext().dpToDimensionPixelSize(92)
+            button.insetTop = requireContext().dpToDimensionPixelSize(4)
+            button.insetBottom = button.insetTop
+            button.setPaddingRelative(side, 0, side, 0)
+            button.isAllCaps = false
+            button.letterSpacing = 0f
+            button.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> button.centreBarLabel() }
+            button.setTextColor(requireContext().getColorByAttr(com.google.android.material.R.attr.colorOnPrimary))
+            button.backgroundTintList = android.content.res.ColorStateList.valueOf(requireContext().getColorByAttr(androidx.appcompat.R.attr.colorPrimary))
+            button.setOnClickListener { menu.performIdentifierAction(R.id.action_save, 0) }
             savesFromBar = null
             showSaveButton()
         } else if (!args.readOnly) {
@@ -618,6 +803,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.pdf_more -> { more(); true }
             R.id.action_open_ordo -> {
                 goHome(requireActivity())
                 true
@@ -1063,6 +1249,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         return JSONObject().put("label", fileName)
             .put("prose", kind.isProse)
             .put("readOnly", args.readOnly || viewModel.isTaking.value).put("view", shownView).put("dark", ColorUtils.calculateLuminance(paper) < 0.18)
+            .put("leading", TextSpacing.current.factor.toDouble())
             .put("numbers", kind.lineNumbers.valueCompat).put("wrap", kind.wrap.valueCompat)
             .put("sizes", JSONArray(listOf(MIN_TEXT_SIZE, MAX_TEXT_SIZE).map { (it * resources.configuration.fontScale).toDouble() }))
             .put("size", (field.textSize / density).toDouble()).put("top", (field.paddingTop / density).toDouble())
@@ -1094,6 +1281,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         requireActivity().title = if (changed && !Settings.isNewDesign) getString(R.string.text_editor_title_changed_format, fileName) else fileName
         binding.toolbar.run {
             title = fileName
+            if (Settings.isNewDesign) children.filterIsInstance<TextView>().firstOrNull { it.text == fileName }?.apply {
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                contentDescription = fileName
+            }
             subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
             else getString(if (changed) R.string.text_editor_unsaved else R.string.text_editor_save_success)
             // Keep the state smaller than the name, even beside Save with a large system font.
@@ -1116,7 +1308,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val unsaved = viewModel.isTextChanged.value
         if (unsaved != savesFromBar) {
             savesFromBar = unsaved
-            menuBinding.saveItem.setShowAsAction(if (unsaved) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
+            menuBinding.saveItem.isVisible = unsaved && !args.readOnly
         }
     }
 
@@ -1268,6 +1460,12 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             saveAs || canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
         (menuBinding.saveItem.actionView as? MaterialButton)?.apply {
             text = menuBinding.saveItem.title
+            if (Settings.isNewDesign) {
+                val max = wordTextSize(context)
+                val space = context.dpToDimensionPixelSize((resources.configuration.screenWidthDp - 212).coerceAtLeast(92)) - paddingLeft - paddingRight
+                val width = paint.measureText(text.toString()).coerceAtLeast(1f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(max, textSize * space / width))
+            }
             isEnabled = menuBinding.saveItem.isEnabled
         }
     }
