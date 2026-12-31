@@ -176,13 +176,10 @@ open class AccentPreference @JvmOverloads constructor(
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
         row.removeAllViews()
-        row.alignColumns = preview.pdfGrid != null || preview.media != null
-        if (row.alignColumns) {
-            (row.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                marginStart = 0
-                marginEnd = 0
-            }
-        }
+        // Keep the XML overhang so the visible circles line up with the header. On narrow
+        // phones balance the rows (5 + 4 + 4) instead of leaving a short last row.
+        val appPalette = preview.pdfGrid != null || preview.media != null
+        row.alignColumns = appPalette && context.resources.configuration.screenWidthDp >= 360
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
             context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK
@@ -199,7 +196,7 @@ open class AccentPreference @JvmOverloads constructor(
                 addView(swatch)
                 // "Same as Ordo" is not a colour of its own: a link badge sets it apart from the accent it currently
                 // equals (Aurora beside Aurora looked like one swatch twice).
-                if (value == AppAccent.FOLLOW && (!row.alignColumns || colors.first() in colors.drop(1))) addView(followGlyph())
+                if (value == AppAccent.FOLLOW && (!appPalette || colors.first() in colors.drop(1))) addView(followGlyph())
                 contentDescription = names[index]
                 isSelected = chosen
                 ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
@@ -500,7 +497,7 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : ViewGroup(context, attrs) {
     private var lines = 1
-    /** Document palettes keep a fixed column pitch, including on an incomplete last row. */
+    /** App palettes can keep a fixed column pitch, including on an incomplete last row. */
     var alignColumns = false
     private var columns = 1
 

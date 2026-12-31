@@ -257,6 +257,7 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - Akzent- und Ordnerfarben: sichtbarer Kreis 40 dp in einem 55-dp-Feld, Auswahlring 3 dp stark im Abstand von 3 dp zum
   Kreis. Die Reihen füllen die ganze Breite, jede von Rand zu Rand und gleichmäßig (zwölf Akzente als 6 + 6, zehn
   Ordnerfarben einschließlich Designfarbe als 5 + 5 mit genau gleichen Spalten, bei genug Platz alle in einer Reihe).
+  Die App-Farbpaletten richten die sichtbaren Kreise am linken Inhaltsrand aus. Auf schmalen Telefonen verteilen sie die Farben gleichmäßig auf die Reihen, ab 360 dp bleiben die Spalten auch in der letzten Reihe ausgerichtet.
   Der Kreis „Designfarbe“ zeigt in den Einstellungen und im Ordnerdialog die Grundfarbe der Vorschau. Im neuen Design
   berechnet `FolderLook` daraus Licht und Schatten, im klassischen Design trägt die Lasche genau diese Farbe. Limette
   schließt den Farbkreis von Grün zurück zu Gelb; gespeichert wird `lime`, alle bisherigen Werte bleiben gleich.
