@@ -253,7 +253,7 @@
     <string name="cast_error_lost">Megszakadt a kapcsolat ezzel: %1$s. A zenelejátszás itt szünetel.</string>
     <string name="music_recently_added">Nemrég hozzáadva</string>
     <string name="music_playing_from">Innen: „%1$s”</string>
-    <string name="music_play_on">Lejátszóeszköz</string>
+    <string name="music_play_on">Eszköz</string>
     <string name="music_output_system">Fejhallgató, Bluetooth, hangszóró</string>
     <string name="music_curve_hint">Tartsd röviden nyomva a pontot, majd húzd el</string>
     <string name="music_tone_voices">Emberi hangok</string>
@@ -1238,7 +1238,7 @@
     <string name="pdf_viewer_match_format">%1$d. találat / %2$d</string>
     <string name="pdf_viewer_toggle_bars">eszköztár megjelenítése vagy elrejtése</string>
     <string name="pdf_viewer_continuous">Folyamatos görgetés</string>
-    <string name="pdf_viewer_outline">Tartalomjegyzék</string>
+    <string name="pdf_viewer_outline">Tartalom</string>
     <string name="pdf_viewer_back_to_page_format">Vissza a(z) %1$d. oldalra</string>
     <string name="pdf_viewer_link_title">Megnyitod ezt a hivatkozást?</string>
     <string name="pdf_viewer_link_message_format">Ide vezet: %1$s.\n\nTeljes cím: %2$s</string>
@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">Lejátszási sebesség</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Képméretezés</string>
+    <string name="video_look_format">Képarány</string>
     <string name="video_player_resize_fit">Illesztés</string>
     <string name="video_player_resize_fill">Kitöltés</string>
     <string name="video_player_resize_stretch">Nyújtás</string>

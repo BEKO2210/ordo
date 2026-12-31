@@ -894,7 +894,7 @@
     <string name="file_job_vault_restore_notification_title">Восстановление из сейфа</string>
     <string name="file_job_vault_error_title">Ошибка при перемещении в сейф</string>
     <string name="file_job_vault_error_message_format">Ошибка при обработке «%1$s».\n%2$s</string>
-    <string name="home_vault_summary_short">Зашифровано</string>
+    <string name="home_vault_summary_short">Защищено</string>
     <string name="home_cloud">Облако</string>
     <string name="home_cloud_summary_short">Открыть приложения</string>
     <string name="home_cloud_title">Облачные приложения</string>
@@ -1652,6 +1652,7 @@
     <string name="video_player_speed_title">Скорость воспроизведения</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Формат изображения</string>
+    <string name="video_look_format">Формат</string>
     <string name="video_player_resize_fit">Вписать</string>
     <string name="video_player_resize_fill">Заполнить</string>
     <string name="video_player_resize_stretch">Растянуть</string>

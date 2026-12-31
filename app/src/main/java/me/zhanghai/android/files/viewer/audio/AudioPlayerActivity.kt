@@ -83,6 +83,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordRow
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.AudioPlayerActivityBinding
 import me.zhanghai.android.files.filejob.toUserMessage
@@ -1215,7 +1216,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             return
         }
         val parent = binding.artist.parent as android.widget.LinearLayout
-        val row = android.widget.LinearLayout(this).apply {
+        val row = WordRow(this).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
             gravity = binding.artist.gravity
         }

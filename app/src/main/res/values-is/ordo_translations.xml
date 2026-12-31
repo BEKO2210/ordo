@@ -970,7 +970,7 @@
     <string name="gallery_today">Í dag</string>
     <string name="gallery_yesterday">Í gær</string>
     <string name="gallery_timeline">Tímalína</string>
-    <string name="gallery_albums">Myndaalbúm</string>
+    <string name="gallery_albums">Albúm</string>
     <string name="gallery_memories">Minningar</string>
     <string name="gallery_search_hint">Heiti eða dagsetning</string>
     <string name="gallery_no_results">Engar myndir fundust</string>
@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">Spilunarhraði</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Myndsnið</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Laga að skjá</string>
     <string name="video_player_resize_fill">Fylla skjá</string>
     <string name="video_player_resize_stretch">Teygja</string>
@@ -2209,7 +2210,7 @@
     <string name="pdf_tool_icon">Tákn</string>
     <string name="pdf_tool_colour">Litur</string>
     <string name="pdf_tool_folder">Mappa</string>
-    <string name="pdf_tool_start">PDF-upphafsskjár</string>
+    <string name="pdf_tool_start">PDF-heima</string>
     <string name="pdf_tool_open_with">Opna með</string>
     <string name="pdf_tool_view">Sýn</string>
     <string name="pdf_tool_library">Safn</string>

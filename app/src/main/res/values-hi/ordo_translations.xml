@@ -2215,6 +2215,7 @@
     <string name="video_player_speed_title">प्लेबैक स्पीड</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">पिक्चर फ़ॉर्मेट</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">फ़िट</string>
     <string name="video_player_resize_fill">फ़िल</string>
     <string name="video_player_resize_stretch">स्ट्रेच</string>
@@ -2601,7 +2602,7 @@
     <string name="playlist_removed">प्लेलिस्ट से हटाया गया</string>
     <string name="playlist_delete_confirm">“%1$s” को डिलीट करें? फ़ाइलें सुरक्षित रहेंगी।</string>
     <string name="playlist_empty">अभी कोई प्लेलिस्ट नहीं है।</string>
-    <string name="video_play_as_music">संगीत की तरह चलाएँ</string>
+    <string name="video_play_as_music">संगीत की तरह</string>
     <string name="video_add_to_music_playlist">संगीत की प्लेलिस्ट में जोड़ें…</string>
     <string name="video_no_audio">“%1$s” में कोई ऑडियो ट्रैक नहीं है।</string>
     <string name="file_list_show_in_folder_hidden">यह फ़ाइल छिपी हुई है। इसे देखने के लिए छिपी फ़ाइलें दिखाना चालू करें।</string>

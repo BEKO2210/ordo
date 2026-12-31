@@ -68,6 +68,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordRow
 import me.zhanghai.android.files.databinding.TextEditorFragmentBinding
 import me.zhanghai.android.files.design.LibrarySheet
 import me.zhanghai.android.files.design.LibrarySheet.Action
@@ -475,7 +476,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private fun setUpDocumentBar() {
         val activity = requireActivity()
         fun dp(value: Int) = activity.dpToDimensionPixelSize(value)
-        documentBar = LinearLayout(activity).apply {
+        documentBar = WordRow(activity).apply {
             isVisible = false
             isBaselineAligned = false
             background = GradientDrawable().apply {

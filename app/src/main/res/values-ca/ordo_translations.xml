@@ -1009,7 +1009,7 @@
     <string name="file_action_show_in_folder">Mostra a la carpeta</string>
     <string name="home_recent_move">Mou</string>
     <string name="home_categories">Categories</string>
-    <string name="home_storage">Emmagatzematge</string>
+    <string name="home_storage">Espai</string>
     <string name="home_quick_access">Accés ràpid</string>
     <string name="home_quick_access_actions">Accions d’accés ràpid per a %1$s</string>
     <string name="home_quick_access_remove">Retira de l’accés ràpid</string>
@@ -1336,7 +1336,7 @@
     <string name="audio_player_repeat_one">Repeteix aquesta cançó</string>
     <string name="audio_player_position">Posició</string>
     <string name="music_queue">Cua de reproducció</string>
-    <string name="music_queue_next">A continuació · %1$d</string>
+    <string name="music_queue_next">Següents · %1$d</string>
     <string name="music_queue_move_up">Puja</string>
     <string name="music_queue_move_down">Baixa</string>
     <string name="music_queue_remove">Treu de la cua</string>
@@ -1918,6 +1918,7 @@
     <string name="video_player_speed_title">Velocitat de reproducció</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Format de la imatge</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Ajusta</string>
     <string name="video_player_resize_fill">Omple</string>
     <string name="video_player_resize_stretch">Estira</string>

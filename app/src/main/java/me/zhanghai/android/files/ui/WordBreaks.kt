@@ -16,9 +16,10 @@ object WordBreaks {
      * included or not; lines that end in an ellipsis are left out by the caller.
      */
     fun midWord(text: CharSequence, lineEnds: IntArray): List<Int> =
-        lineEnds.filter { end ->
-            end > 0 && end < text.length && isWordChar(text[end - 1]) && isWordChar(text[end])
-        }
+        lineEnds.filter { end -> insideWord(text, end) }
+
+    internal fun insideWord(text: CharSequence, end: Int): Boolean =
+        end > 0 && end < text.length && isWordChar(text[end - 1]) && isWordChar(text[end])
 
     /**
      * A file name for a label of two lines: it may wrap after its dots, dashes and underscores ("01-first-light.|mp3")

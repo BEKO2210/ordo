@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">Avspillingshastighet</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Bildeformat</string>
+    <string name="video_look_format">Format</string>
     <string name="video_player_resize_fit">Tilpass</string>
     <string name="video_player_resize_fill">Fyll</string>
     <string name="video_player_resize_stretch">Strekk</string>

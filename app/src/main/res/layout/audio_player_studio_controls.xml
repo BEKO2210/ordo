@@ -196,7 +196,7 @@
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout
+    <me.zhanghai.android.files.ui.WordRow
         android:id="@+id/dock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -229,5 +229,5 @@
             style="@style/Widget.Ordo.MusicStudio.Small"
             android:text="@string/music_play_on"
             app:icon="@drawable/audio_speaker_icon_24dp" />
-    </LinearLayout>
+    </me.zhanghai.android.files.ui.WordRow>
 </merge>

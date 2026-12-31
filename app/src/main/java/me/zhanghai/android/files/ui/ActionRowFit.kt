@@ -84,7 +84,7 @@ fun fitActionRow(
  */
 class ActionRowLayout @JvmOverloads constructor(
     context: android.content.Context, attrs: android.util.AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : WordRow(context, attrs) {
     private var icons: List<android.graphics.drawable.Drawable?>? = null
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

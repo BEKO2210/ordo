@@ -253,7 +253,7 @@
     <string name="cast_error_lost">Връзката с %1$s прекъсна. Музиката Ви е на пауза тук.</string>
     <string name="music_recently_added">Наскоро добавени</string>
     <string name="music_playing_from">От „%1$s“</string>
-    <string name="music_play_on">Възпроизвеждане на</string>
+    <string name="music_play_on">Уред</string>
     <string name="music_output_system">Слушалки, Bluetooth, високоговорител</string>
     <string name="music_curve_hint">Задръжте за кратко върху точка, след което я плъзнете</string>
     <string name="music_tone_voices">Гласове</string>
@@ -272,7 +272,7 @@
     <string name="page_bookmarks_hint">Папки, които използвате често, например „Фактури“. Те се показват в страничното меню.</string>
     <string name="text_editor_unsaved">Незапазено</string>
     <string name="settings_pictures_start">Начален изглед</string>
-    <string name="settings_pictures_start_last">Последно използваният</string>
+    <string name="settings_pictures_start_last">Като преди</string>
     <string name="settings_pictures_size">Размер на снимките</string>
     <string name="settings_pictures_size_small">Малък</string>
     <string name="settings_pictures_size_normal">Нормален</string>
@@ -308,7 +308,7 @@
     <string name="headphones_correction_none">Не е намерен модел</string>
     <string name="headphones_correction_more">Показани са %1$d от %2$d. Въведете още знаци, за да стесните търсенето.</string>
     <string name="headphones_correction_count">%1$d модела</string>
-    <string name="home_storage_open">Отваряне</string>
+    <string name="home_storage_open">Отвори</string>
     <string name="home_storage_analyze">Анализ</string>
     <string name="image_editor_title">Редактиране на снимка</string>
     <string name="image_editor_crop">Изрязване и завъртане</string>
@@ -469,7 +469,7 @@
     <string name="image_editor_ai_download_progress">%1$s от %2$s</string>
     <string name="image_editor_ai_download_not_found">В момента моделът не е наличен. Опитайте отново по-късно.</string>
     <string name="image_editor_ai_remove_models">Премахване на модели за ИИ (%1$s)</string>
-    <string name="image_viewer_details">Подробности</string>
+    <string name="image_viewer_details">Детайли</string>
     <string name="image_viewer_details_lens">Обектив</string>
     <string name="image_viewer_details_exposure">Експозиция</string>
     <string name="image_viewer_details_show_on_map">Показване на картата</string>
@@ -986,7 +986,7 @@
     <string name="home_category_downloads">Изтегляния</string>
     <string name="home_category_apks">APK файлове</string>
     <string name="home_category_archives">Архиви</string>
-    <string name="home_storage_free">%1$s свободно място</string>
+    <string name="home_storage_free">%1$s свободни</string>
     <string name="home_storage_other">Други</string>
     <string name="home_storage_used">%1$s заети</string>
     <string name="home_storage_of">от %1$s · %2$s</string>
@@ -1250,7 +1250,7 @@
     <string name="pdf_viewer_limit">Достъпни са само първите %1$,d страници.</string>
     <string name="pdf_viewer_no_access">Ordo вече няма разрешение да чете този файл. Отворете го отново от приложението, от което идва.</string>
     <string name="home_recent_view_grid">Мрежа</string>
-    <string name="home_recent_view_row">Хоризонтално</string>
+    <string name="home_recent_view_row">На ред</string>
     <string name="home_recent_view_hidden">Скриване</string>
     <string name="home_customize_title">Персонализиране на началния екран</string>
     <string name="home_customize_hint">Превключвателите показват или скриват разделите, а стрелките променят реда им. Промените влизат в сила веднага.</string>
@@ -1285,7 +1285,7 @@
     <string name="audio_player_repeat_one">Повторение на тази песен</string>
     <string name="audio_player_position">Позиция</string>
     <string name="music_queue">Опашка</string>
-    <string name="music_queue_next">Предстоящи · %1$d</string>
+    <string name="music_queue_next">Следват · %1$d</string>
     <string name="music_queue_move_up">Преместване нагоре</string>
     <string name="music_queue_move_down">Преместване надолу</string>
     <string name="music_queue_remove">Премахване от опашката</string>
@@ -1640,7 +1640,7 @@
     <string name="video_library_trash_message">Можете да ги възстановите от кошчето на Ordo.</string>
     <string name="video_library_delete_message">Кошчето е изключено и действието е необратимо.</string>
     <string name="video_look_also_started">Други започнати видеа</string>
-    <string name="video_look_lock">Заключване</string>
+    <string name="video_look_lock">Заключи</string>
     <string name="video_look_rotate">Завъртане</string>
     <string name="video_look_voices_summary">Усилва гласовете спрямо музиката и шума</string>
     <string name="video_look_voices_state">Гласовете вече се чуват по-ясно</string>
@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">Скорост на възпроизвеждане</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Формат на картината</string>
+    <string name="video_look_format">Формат</string>
     <string name="video_player_resize_fit">Побиране в екрана</string>
     <string name="video_player_resize_fill">Запълване на екрана</string>
     <string name="video_player_resize_stretch">Разтягане</string>
@@ -1887,7 +1888,7 @@
     <string name="video_player_volume_format">Сила на звука %1$d %%</string>
     <string name="video_player_seek_preview_format">%1$s · %2$s</string>
     <string name="video_library_camera_title_format">%1$s · %2$s</string>
-    <string name="video_player_repeat">Повторение</string>
+    <string name="video_player_repeat">Повтори</string>
     <string name="video_player_repeat_stop">Спиране в края</string>
     <string name="video_player_repeat_one">Повторение на това видео</string>
     <string name="video_player_repeat_next">Автоматично пускане на следващия видеоклип</string>

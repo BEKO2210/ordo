@@ -1956,6 +1956,7 @@
     <string name="video_player_speed_title">Tốc độ phát</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Chế độ hiển thị</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Vừa màn hình</string>
     <string name="video_player_resize_fill">Lấp đầy</string>
     <string name="video_player_resize_stretch">Kéo giãn</string>

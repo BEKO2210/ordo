@@ -19,6 +19,7 @@
     <string name="video_player_speed_title">播放速度</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">畫面比例</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">適應</string>
     <string name="video_player_resize_fill">填充</string>
     <string name="video_player_resize_stretch">拉伸</string>

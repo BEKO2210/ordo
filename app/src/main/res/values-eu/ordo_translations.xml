@@ -253,7 +253,7 @@
     <string name="cast_error_lost">%1$s gailuarekiko konexioa galdu da. Zure musika hemen pausatu da.</string>
     <string name="music_recently_added">Duela gutxi gehituak</string>
     <string name="music_playing_from">«%1$s» albumetik</string>
-    <string name="music_play_on">Non erreproduzitu</string>
+    <string name="music_play_on">Gailua</string>
     <string name="music_output_system">Entzungailuak, Bluetootha, bozgorailua</string>
     <string name="music_curve_hint">Eduki puntua une batez sakatuta, eta arrastatu</string>
     <string name="music_tone_voices">Ahotsak</string>
@@ -1230,10 +1230,10 @@
     <string name="home_permission_message">Eman biltegiratzera sartzeko baimena zure fitxategiak, kategoriak eta biltegiratzearen erabilera erakusteko.</string>
     <string name="home_permission_action">Baimendu sarbidea</string>
     <string name="home_category_images">Irudiak</string>
-    <string name="home_screenshots">Pantaila-argazkiak</string>
+    <string name="home_screenshots">Pantaila-\u200Bargazkiak</string>
     <string name="gallery_today">Gaur</string>
     <string name="gallery_yesterday">Atzo</string>
-    <string name="gallery_timeline">Denbora-lerroa</string>
+    <string name="gallery_timeline">Kronologia</string>
     <string name="gallery_albums">Albumak</string>
     <string name="gallery_memories">Oroitzapenak</string>
     <string name="gallery_search_hint">Izena edo data</string>
@@ -2131,6 +2131,7 @@
     <string name="video_player_speed_title">Erreprodukzio-abiadura</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Irudiaren formatua</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Egokitu</string>
     <string name="video_player_resize_fill">Bete</string>
     <string name="video_player_resize_stretch">Luzatu</string>
@@ -2525,5 +2526,5 @@
     <string name="text_tool_wide">Zabala</string>
     <string name="text_tool_start">Testuen hasiera</string>
     <string name="home_action_customize">Pertsonalizatu</string>
-    <string name="home_action_legal">Lege-informazioa</string>
+    <string name="home_action_legal">Lege-oharra</string>
 </resources>

@@ -1873,6 +1873,7 @@
     <string name="video_player_speed_title">Rychlost přehrávání</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Formát obrazu</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Přizpůsobit</string>
     <string name="video_player_resize_fill">Vyplnit</string>
     <string name="video_player_resize_stretch">Roztáhnout</string>

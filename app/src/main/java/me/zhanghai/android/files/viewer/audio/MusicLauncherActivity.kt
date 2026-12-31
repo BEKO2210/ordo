@@ -76,6 +76,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.fitLibraryHeader
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.MusicLauncherActivityBinding
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -337,6 +338,7 @@ class MusicLauncherActivity : AppActivity(), NavigationItem.Listener, AppAccentA
         binding.content.toolbar.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left != oldRight - oldLeft && selection.isNotEmpty()) fitSelection()
         }
+        binding.content.toolbar.fitLibraryHeader()
         binding.content.toolbar.setNavigationOnClickListener {
             when {
                 selection.isNotEmpty() -> clearSelection()

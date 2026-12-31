@@ -11,6 +11,7 @@ import androidx.core.view.doOnAttach
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordLabel
 import me.zhanghai.android.files.design.LibrarySheet
 import me.zhanghai.android.files.design.neutralRaised
 import me.zhanghai.android.files.design.onTile
@@ -77,7 +78,7 @@ internal fun LibrarySheet.writing(
             gravity = Gravity.CENTER_VERTICAL
             isBaselineAligned = false
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(10), 0, dp(9)) }
-            addView(TextView(activity).apply {
+            addView(WordLabel(activity).apply {
                 setText(R.string.text_editor_text_size)
                 setTextColor(ink)
                 textSize = 14f

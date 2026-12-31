@@ -47,6 +47,7 @@ import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.WordRow
 import me.zhanghai.android.files.databinding.VideoSoundSheetBinding
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.springOnTouch
@@ -251,7 +252,7 @@ internal object VideoMoreTiles {
         val (deleting, others) = items.partition { it.itemId == R.id.actionDelete }
         val tiles = others.map { tile(context, it, onClick) }
         if (perRow == 1) tiles.forEach(::asRow)
-        for (row in tiles.chunked(perRow)) card.addView(LinearLayout(context).apply {
+        for (row in tiles.chunked(perRow)) card.addView(WordRow(context).apply {
             orientation = LinearLayout.HORIZONTAL
             isBaselineAligned = false
             weightSum = perRow.toFloat()

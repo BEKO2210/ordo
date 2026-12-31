@@ -1867,6 +1867,7 @@
     <string name="video_player_speed_title">מהירות ניגון</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">מצב תצוגה</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">התאמה למסך</string>
     <string name="video_player_resize_fill">מילוי המסך</string>
     <string name="video_player_resize_stretch">מתיחה</string>

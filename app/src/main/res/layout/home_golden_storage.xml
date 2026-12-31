@@ -13,7 +13,7 @@
     android:orientation="vertical"
     android:padding="@dimen/phi_21">
 
-    <LinearLayout
+    <me.zhanghai.android.files.ui.WordRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -39,7 +39,7 @@
             android:layout_marginStart="@dimen/phi_13"
             android:text="@string/home_storage_analyze"
             app:chipIcon="@drawable/storage_analysis_icon_white_24dp" />
-    </LinearLayout>
+    </me.zhanghai.android.files.ui.WordRow>
 
     <!-- Under both, with the whole width: beside the button a storage's name broke into two lines. -->
     <TextView
@@ -71,12 +71,16 @@
         android:layout_marginTop="@dimen/phi_5"
         android:importantForAccessibility="no" />
     <!-- What the colours stand for. -->
-    <TextView
-        android:id="@+id/storageLegend"
+    <me.zhanghai.android.files.ui.WordRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/phi_13"
-        android:lineSpacingExtra="@dimen/phi_3"
-        android:textAppearance="?textAppearanceBodySmall"
-        android:textColor="?colorOnSurfaceVariant" />
+        android:layout_marginTop="@dimen/phi_13">
+        <TextView
+            android:id="@+id/storageLegend"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:lineSpacingExtra="@dimen/phi_3"
+            android:textAppearance="?textAppearanceBodySmall"
+            android:textColor="?colorOnSurfaceVariant" />
+    </me.zhanghai.android.files.ui.WordRow>
 </LinearLayout>

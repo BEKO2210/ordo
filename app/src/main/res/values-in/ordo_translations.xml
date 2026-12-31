@@ -868,7 +868,7 @@
     <string name="home_storage_other">Lainnya</string>
     <string name="home_storage_used">%1$s digunakan</string>
     <string name="home_storage_of">dari %1$s · %2$s</string>
-    <string name="home_storage_summary">%1$s digunakan dari %2$s</string>
+    <string name="home_storage_summary">%1$s dari %2$s terpakai</string>
     <string name="navigation_vault">Brankas</string>
     <string name="vault_title">Brankas</string>
     <string name="vault_locked_title">Brankas terkunci</string>
@@ -1651,6 +1651,7 @@
     <string name="video_player_speed_title">Kecepatan pemutaran</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Format gambar</string>
+    <string name="video_look_format">@string/video_player_resize</string>
     <string name="video_player_resize_fit">Sesuaikan</string>
     <string name="video_player_resize_fill">Penuhi</string>
     <string name="video_player_resize_stretch">Rentangkan</string>

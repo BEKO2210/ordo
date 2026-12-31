@@ -834,7 +834,7 @@
     <string name="file_action_show_in_folder">Mostrar en la carpeta</string>
     <string name="home_recent_move">Mover</string>
     <string name="home_categories">Categorías</string>
-    <string name="home_storage">Almacenamiento</string>
+    <string name="home_storage">Espacio</string>
     <string name="home_quick_access">Acceso rápido</string>
     <string name="home_quick_access_actions">Acciones de acceso rápido para %1$s</string>
     <string name="home_quick_access_remove">Quitar del acceso rápido</string>
@@ -1162,7 +1162,7 @@
     <string name="audio_player_repeat_one">Repetir esta canción</string>
     <string name="audio_player_position">Posición</string>
     <string name="music_queue">Cola</string>
-    <string name="music_queue_next">A continuación · %1$d</string>
+    <string name="music_queue_next">Luego · %1$d</string>
     <string name="music_queue_move_up">Subir</string>
     <string name="music_queue_move_down">Bajar</string>
     <string name="music_queue_remove">Quitar de la cola</string>
@@ -1651,6 +1651,7 @@
     <string name="video_player_speed_title">Velocidad de reproducción</string>
     <string name="video_player_speed_format">%1$s×</string>
     <string name="video_player_resize">Formato de imagen</string>
+    <string name="video_look_format">Formato</string>
     <string name="video_player_resize_fit">Ajustar</string>
     <string name="video_player_resize_fill">Rellenar</string>
     <string name="video_player_resize_stretch">Estirar</string>

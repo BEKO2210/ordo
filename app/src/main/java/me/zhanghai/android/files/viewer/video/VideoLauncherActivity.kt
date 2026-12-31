@@ -46,6 +46,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.ui.fitLibraryHeader
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
 import me.zhanghai.android.files.design.hideCutNames
@@ -193,6 +194,7 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
             }
         binding.accessButton.setOnClickListener { requestAccess() }
         binding.toolbar.setOnMenuItemClickListener { onMenuItem(it.itemId) }
+        binding.toolbar.fitLibraryHeader()
         binding.toolbar.setNavigationOnClickListener { goBack() }
         onBackPressedDispatcher.addCallback(this, backCallback)
         updateToolbar()
