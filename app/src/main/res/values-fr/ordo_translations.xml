@@ -767,7 +767,7 @@
     <string name="crash_report_never">Ne plus demander</string>
     <string name="crash_report_subject">Rapport de plantage Ordo</string>
     <string name="settings_open_files_in_own_window_title">Ouvrir les fichiers dans une fenêtre séparée</string>
-    <string name="settings_open_files_in_own_window_summary">Le dossier reste ouvert pendant la consultation ou la lecture d’un fichier dans Ordo. Les fichiers du coffre-fort s’ouvrent dans la même fenêtre.</string>
+    <string name="settings_open_files_in_own_window_summary">Le dossier reste ouvert. Sauf dans le coffre-fort.</string>
     <string name="settings_open_in_other_apps_title">Ouvrir avec d’autres applications</string>
     <string name="settings_open_in_other_apps_hint">Un appui sur un type de fichier coché ouvre l’application choisie dans Android. Ordo ouvre lui-même tous les autres. « Ouvrir avec » dans le menu d’un fichier propose toujours les deux.</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1124,10 +1124,10 @@
         <item quantity="many">%1$d résultats</item>
         <item quantity="other">%1$d résultats</item>
     </plurals>
-    <string name="home_customize_recent">Fichiers récents</string>
+    <string name="home_action_customize">Personnaliser</string>
     <string name="home_recent_view_grid">Grille</string>
-    <string name="home_recent_view_row">Horizontal</string>
-    <string name="home_recent_view_hidden">Masquer</string>
+    <string name="home_recent_view_row">Rangée</string>
+    <string name="home_recent_view_hidden">Masqué</string>
     <string name="home_customize_title">Personnaliser l’écran d’accueil</string>
     <string name="home_customize_hint">Les interrupteurs affichent ou masquent une section, les flèches changent l’ordre. Les modifications s’appliquent immédiatement.</string>
     <string name="home_customize_tiles_button">Choisir les tuiles de catégories</string>
@@ -1143,7 +1143,7 @@
     <string name="home_tile_analysis">Analyse du stockage</string>
     <string name="home_tile_analysis_short">Analyse</string>
     <string name="home_search_hint">Rechercher des fichiers</string>
-    <string name="home_show_quick_access">Afficher l’accès rapide</string>
+    <string name="home_action_legal">Mentions légales</string>
     <string name="drag_handle_description">Faire glisser pour réorganiser</string>
     <string name="audio_player_title">Lecteur de musique</string>
     <string name="audio_player_unknown_title">Titre inconnu</string>

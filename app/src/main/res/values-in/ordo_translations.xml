@@ -767,7 +767,7 @@
     <string name="crash_report_never">Jangan tanya lagi</string>
     <string name="crash_report_subject">Laporan crash Ordo</string>
     <string name="settings_open_files_in_own_window_title">Buka file di jendela terpisah</string>
-    <string name="settings_open_files_in_own_window_summary">Folder tetap terbuka saat Anda melihat atau memutar file di Ordo. File di brankas tetap dibuka di jendela yang sama.</string>
+    <string name="settings_open_files_in_own_window_summary">Folder tetap terbuka. Tidak berlaku untuk brankas.</string>
     <string name="settings_open_in_other_apps_title">Buka dengan aplikasi lain</string>
     <string name="settings_open_in_other_apps_hint">Mengetuk jenis yang dicentang akan membuka aplikasi yang Anda pilih di Android. Jenis lainnya dibuka langsung oleh Ordo. “Buka dengan” di menu berkas selalu menawarkan keduanya.</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1124,10 +1124,10 @@
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d hasil</item>
     </plurals>
-    <string name="home_customize_recent">Berkas terbaru</string>
+    <string name="home_action_customize">Sesuaikan</string>
     <string name="home_recent_view_grid">Kisi</string>
-    <string name="home_recent_view_row">Horizontal</string>
-    <string name="home_recent_view_hidden">Sembunyikan</string>
+    <string name="home_recent_view_row">Baris</string>
+    <string name="home_recent_view_hidden">Nonaktif</string>
     <string name="home_customize_title">Sesuaikan layar beranda</string>
     <string name="home_customize_hint">Sakelar menampilkan atau menyembunyikan bagian, sedangkan panah mengubah urutannya. Perubahan langsung berlaku.</string>
     <string name="home_customize_tiles_button">Pilih ubin kategori</string>
@@ -1143,7 +1143,7 @@
     <string name="home_tile_analysis">Analisis penyimpanan</string>
     <string name="home_tile_analysis_short">Analisis</string>
     <string name="home_search_hint">Cari berkas</string>
-    <string name="home_show_quick_access">Tampilkan akses cepat</string>
+    <string name="home_action_legal">Informasi hukum</string>
     <string name="drag_handle_description">Seret untuk mengurutkan ulang</string>
     <string name="audio_player_title">Pemutar musik</string>
     <string name="audio_player_unknown_title">Judul tidak diketahui</string>

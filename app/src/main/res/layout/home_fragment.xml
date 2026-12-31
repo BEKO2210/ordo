@@ -301,6 +301,7 @@
                     android:contentDescription="@string/open_navigation_drawer"
                     android:src="@drawable/menu_icon_control_normal_24dp" />
                 <TextView
+                    android:id="@+id/searchHint"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
@@ -321,14 +322,25 @@
                     android:src="@drawable/assistant_icon_white_24dp"
                     android:visibility="gone"
                     app:tint="@color/home_assistant" />
-                <ImageButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/moreButton"
-                    android:layout_width="48dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="48dp"
+                    android:minWidth="48dp"
+                    android:padding="0dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
                     android:background="?selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/abc_action_menu_overflow_description"
-                    android:src="@drawable/more_vertical_icon_white_24dp"
-                    app:tint="?colorControlNormal" />
+                    android:stateListAnimator="@null"
+                    android:contentDescription="@string/file_list_selection_more"
+                    android:drawableEnd="@drawable/more_line_icon_24dp"
+                    android:drawableTint="?colorControlNormal"
+                    android:gravity="center"
+                    android:letterSpacing="0"
+                    android:maxLines="1"
+                    android:textAllCaps="false"
+                    android:textColor="?colorControlNormal"
+                    android:textSize="14sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </eightbitlab.com.blurview.BlurView>

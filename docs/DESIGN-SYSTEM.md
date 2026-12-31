@@ -221,6 +221,11 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Startseite (umgestellt)
 
+- **Mehr** steht neben den Punkten, wenn der Suchhinweis und das Wort zusammen Platz haben. Der Knopf öffnet
+  in beiden Designs das gemeinsame Blatt (`LibrarySheet`). Die Gruppen heißen **Startseite**, **Zuletzt verwendet**,
+  **Aussehen** und **Ordo**. Die beiden Schalter wirken sofort. Die Bildkarten zeigen die gewählte Ansicht mit
+  einem Häkchen. Im neuen Design zeigt eine Miniatur unter **Aussehen** die aktuelle Farbwelt.
+  `HomeSheetTest` vergleicht die verfügbaren Aktionen mit dem früheren Menü samt Untermenü.
 - Abstände, Größen und Rundungen der Startseite nehmen nur noch die φ-Reihe: Bildschirmrand 21 dp, klassisch 16 dp (Listenrand
   `?ordoCardListGutter` + Kartenrand `phi_8`), Abschnitte 34 dp, Karteninnenrand 13/21 dp, Kacheln 8 dp.
 - Kategorie-, Schnellzugriff- und „Zuletzt“-Kacheln sind φ : 1 breit zu hoch (`PhiTileCardView`, `PhiImageView`); braucht

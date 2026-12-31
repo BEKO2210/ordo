@@ -1,5 +1,10 @@
 # Quick access on the home screen
 
+Tap **More** on the home screen. Under **Home**, use **Customise** to reorder sections, **Refresh** to reload
+the page and the switches to show or hide **Quick access** and hidden files. Both switches take effect immediately.
+Under **Recent files**, a tick marks **Grid**, **Row** or **Off**. **Appearance** takes you to the design setting
+and, in the new design, shows a preview of the current **Colour world**. **Ordo** contains **Settings** and **Legal**.
+
 The **Quick access** section shows enabled **standard folders** (Settings → Storage → **Standard folders**) and
 **bookmarks** (the same list as in the side menu).
 
@@ -26,4 +31,4 @@ Tap the same file again to bring its window to the front. **Back** returns to th
 Vault files never get a window or a Recents card of their own.
 **Open with** and your choices under **Open with other apps** work as before.
 
-Tests in `QuickAccessRemovalTest`, `HomeQuickAccessMenuTest` and `OwnWindowTest`.
+Tests in `HomeSheetTest`, `QuickAccessRemovalTest`, `HomeQuickAccessMenuTest` and `OwnWindowTest`.

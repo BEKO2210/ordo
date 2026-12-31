@@ -1151,10 +1151,10 @@
         <item quantity="one">%1$d Treffer</item>
         <item quantity="other">%1$d Treffer</item>
     </plurals>
-    <string name="home_customize_recent">Zuletzt verwendet</string>
+    <string name="home_action_customize">Anpassen</string>
     <string name="home_recent_view_grid">Raster</string>
-    <string name="home_recent_view_row">Waagerecht</string>
-    <string name="home_recent_view_hidden">Ausblenden</string>
+    <string name="home_recent_view_row">Reihe</string>
+    <string name="home_recent_view_hidden">Aus</string>
     <string name="home_customize_title">Startseite anpassen</string>
     <string name="home_customize_hint">Schalter blenden einen Abschnitt ein oder aus, die Pfeile ändern die Reihenfolge. Änderungen gelten sofort.</string>
     <string name="home_customize_tiles_button">Kacheln der Kategorien wählen</string>
@@ -1170,7 +1170,7 @@
     <string name="home_tile_analysis">Speicheranalyse</string>
     <string name="home_tile_analysis_short">Analyse</string>
     <string name="home_search_hint">Dateien suchen</string>
-    <string name="home_show_quick_access">Schnellzugriff anzeigen</string>
+    <string name="home_action_legal">Rechtliches</string>
     <string name="drag_handle_description">Zum Umsortieren ziehen</string>
     <string name="audio_player_title">Musik-Player</string>
     <string name="audio_player_unknown_title">Unbekannter Titel</string>

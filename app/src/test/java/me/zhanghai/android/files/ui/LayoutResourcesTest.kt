@@ -73,7 +73,9 @@ class LayoutResourcesTest {
     // One row: side menu, search, assistant, more. Every icon has a TalkBack label and a 48 dp touch target.
     @Test
     fun homeTopBarIconsAreLabelledAndLargeEnough() {
-        val buttons = elements(File("src/main/res/layout/home_fragment.xml")).filter { it.tagName == "ImageButton" }
+        val buttons = elements(File("src/main/res/layout/home_fragment.xml")).filter {
+            it.tagName == "ImageButton" || it.tagName == "androidx.appcompat.widget.AppCompatButton"
+        }
         assertEquals(
             listOf("@+id/menuButton", "@+id/assistantButton", "@+id/moreButton"),
             buttons.map { it.getAttribute("android:id") }
@@ -81,7 +83,8 @@ class LayoutResourcesTest {
         for (button in buttons) {
             val id = button.getAttribute("android:id")
             assertTrue("$id has no label", button.getAttribute("android:contentDescription").startsWith("@string/"))
-            assertEquals(id, "48dp", button.getAttribute("android:layout_width"))
+            val width = if (id == "@+id/moreButton") "android:minWidth" else "android:layout_width"
+            assertEquals(id, "48dp", button.getAttribute(width))
             assertEquals(id, "48dp", button.getAttribute("android:layout_height"))
         }
     }
