@@ -2559,8 +2559,8 @@
     <string name="image_editor_hint_erase">जो हटाना है उस पर पेंट करें</string>
     <string name="image_editor_hint_tap">जो रखना है उस पर टैप करें</string>
     <string name="image_editor_hint_heal">दाग पर टैप करें</string>
-    <string name="image_editor_hint_curves">लाइन को ऊपर खींचने से तस्वीर ज़्यादा रोशन और नीचे खींचने से गहरी होती है</string>
-    <string name="image_editor_hint_area">खिसकाने के लिए ड्रैग करें, आकार बदलने के लिए बिंदु खींचें</string>
+    <string name="image_editor_hint_curves">ऊपर खींचें तो चमक बढ़ेगी, नीचे तो घटेगी</string>
+    <string name="image_editor_hint_area">खींचकर खिसकाएँ, बिंदु खींचकर आकार बदलें</string>
     <string name="image_editor_hint_area_brush">जिस हिस्से को बदलना है उस पर पेंट करें</string>
     <string name="image_editor_ai_quality_slow">सबसे अच्छी क्वालिटी (ज़्यादा समय)</string>
     <string name="image_editor_ai_finding">सब्जेक्ट खोजा जा रहा है…</string>

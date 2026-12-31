@@ -1102,7 +1102,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 val min = context.dpToDimensionPixelSize(11)
                 if (max > min && TextViewCompat.getAutoSizeTextType(label) == TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
                     label.setTextSize(TypedValue.COMPLEX_UNIT_PX, max.toFloat())
-                    label.setHorizontallyScrolling(false)
+                    // The labelled Save action can leave too little room even at the minimum size.
+                    if (Settings.isNewDesign) {
+                        label.isSingleLine = false
+                        label.maxLines = 2
+                    } else {
+                        label.setHorizontallyScrolling(false)
+                    }
                     TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(label, min, max, 1, TypedValue.COMPLEX_UNIT_PX)
                 }
             }

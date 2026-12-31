@@ -16,7 +16,7 @@ Unter „Code“ findest du auch E-Mails (`.eml`), Untertitel, Konfigurationsdat
 
 Ordo übernimmt beim Update ausdrücklich eingeschaltete Zeilennummern und Zeilenumbrüche, wenn sie sich vom früheren Standard unterscheiden lassen. Auch beim Umbenennen auf SD-Karten bleiben Ansicht und Zeile erhalten. Im Tresor erkennt Ordo Textdateien wie in der Dateiliste am Namen und am Dateityp. Für andere Apps fragt Ordo vor der App-Auswahl nach. Bei einem offenen Ersetzungsauftrag nimmt Ordo eindeutig zugeordnete Sicherungen als eigene Dateien in den Tresor mit. Bei unklarer Zuordnung stoppt der Vorgang.
 
-Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
+Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Ist neben „Speichern“ wenig Platz, kann der Hinweis im neuen Design auf zwei Zeilen stehen. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
 
 **Startseite, von oben nach unten:**
 
