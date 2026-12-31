@@ -125,7 +125,7 @@ else
     menu "$save"
 fi
 check_or_abort "preview offers View" ui wait "$view" 8
-check "preview offers Share" ui has "$share"
+# Tap at once: each screen read takes 2-3 s and the preview leaves after 8 s. Share is checked below.
 ui tap "$view" >/dev/null
 check_or_abort "View opens Ordo Images" wait_on viewer.image.ImageViewerActivity 6
 back

@@ -181,7 +181,7 @@ internal class SnapshotControls(
         status.setText(R.string.video_seek_snapshot_saved)
         update(paused)
         val manager = context.getSystemService<AccessibilityManager>()
-        val timeout = if (manager?.isTouchExplorationEnabled == true) 15000 else 5000
+        val timeout = if (manager?.isTouchExplorationEnabled == true) 15000 else 8000
         val duration = if (Build.VERSION.SDK_INT >= 29 && manager != null) {
             manager.getRecommendedTimeoutMillis(timeout, AccessibilityManager.FLAG_CONTENT_CONTROLS or
                 AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_ICONS)
