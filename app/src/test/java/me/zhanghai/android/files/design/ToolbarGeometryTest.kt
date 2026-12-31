@@ -11,7 +11,6 @@ import android.graphics.Rect
 import android.os.Binder
 import android.os.Bundle
 import android.provider.MediaStore
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -373,9 +372,9 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 measure("$name/tools", tools as ViewGroup)
             }
             if (activity is TextEditorActivity && Settings.isNewDesign) {
-                // In the new design Save moves from the menu into the bar when the text changes.
+                // In the new design Save appears in the bar when the text changes.
                 val bar = activity.findViewById<Toolbar>(R.id.toolbar)
-                bar.menu.findItem(R.id.action_save).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                bar.menu.findItem(R.id.action_save).isVisible = true
                 settle(activity)
                 check(bar.findViewById<View>(R.id.action_save)?.isShown == true)
                 measure("$name/withSave", bar)
@@ -475,7 +474,7 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 add("actionSearch")
                 if (widthDp >= 360) add(if (name.endsWith("/album")) "actionEditAll" else "actionDeletePlaylist")
             }
-            "AudioPlayer/local" -> listOf("actionCast", "actionOutput", "actionSound", "actionFavorite")
+            "AudioPlayer/local" -> listOf("actionCast", "actionOutput", "actionSound", "actionFavorite", "library_more")
             "FileList/bottomToolbar" -> listOf("action_open")
             "FileListSelection/overlayToolbar" -> if (modern) listOf("action_select_all") else emptyList()
             "FileListSelection/selectionBar" -> listOf("selectionMoveButton", "selectionCopyButton",
@@ -483,13 +482,15 @@ class ToolbarGeometryTest : NewDesignScreens() {
             "PdfViewer/toolbar" -> if (modern) emptyList() else listOf("darkButton", "searchButton", "pdf_more")
             "PdfViewer/tools" -> listOf("pdfPageButton", "searchButton", "darkButton", "pdfMoreButton")
             "PdfViewer/find", "TextEditor/find" -> listOf("findPreviousButton", "findNextButton", "findCloseButton")
-            "Apps/toolbar", "Settings/toolbar", "TextLauncher/toolbar" -> listOf("action_search")
-            "TextEditor/toolbar" -> if (modern) emptyList() else listOf("action_save")
+            "Apps/toolbar" -> listOf("action_search")
+            "Settings/toolbar" -> listOf("action_search", "library_more")
+            "TextLauncher/toolbar" -> listOf("action_search", "pdf_more")
+            "TextEditor/toolbar" -> if (modern) listOf("pdf_more") else listOf("action_save", "pdf_more")
             "TextEditor/withSave" -> listOf("action_save")
             "Analysis/selection" -> listOf("deleteButton")
             "TrashSelection/restoreDeleteBar", "VaultSelection/restoreDeleteBar" ->
                 listOf("restoreButton", "deletePermanentlyButton")
-            "Gallery/toolbar" -> if (modern) listOf("action_select_pictures", "action_search") else listOf("action_search")
+            "Gallery/toolbar" -> listOf("action_search", "library_more")
             "GallerySelection/toolbar" -> listOf(if (modern) "action_select_all" else "action_search")
             "GallerySelection/selectionBar" -> listOf("selectionShareButton", "selectionDeleteButton",
                 if (modern) "selectionMoveButton" else "selectionMoreButton")
@@ -500,13 +501,13 @@ class ToolbarGeometryTest : NewDesignScreens() {
             "ImageEditor/tool" -> listOf("ImageButton", "BarLabel", "ImageButton")
             "ImageEditor/toolRow" -> List(12) { if (modern) "StudioToolView" else "BarActionButton" }
             "MusicTagEditor/toolbar" -> listOf("actionSave")
-            "MusicLauncher/toolbar" -> listOf("actionSearch")
+            "MusicLauncher/toolbar" -> listOf("actionSearch", "library_more")
             "MusicLauncherSelection/toolbar" -> listOf("actionSelectionPlay", "actionSelectionPlaylist")
             "MusicQueued/toolbar" -> listOf("actionSelectionPlay", "actionSelectionPlayNext",
                 "actionSelectionQueue") + if (widthDp == 320) emptyList() else listOf("actionSelectionPlaylist")
-            "AudioPlayer/toolbar" -> if (modern) emptyList() else listOf("actionCast", "actionOutput", "actionSound")
+            "AudioPlayer/toolbar" -> if (modern) listOf("library_more") else listOf("actionCast", "actionOutput", "actionSound", "library_more")
             "AudioPlayer/dock" -> listOf("actionSound", "queueChip", "actionCast")
-            "VideoLauncher/toolbar" -> listOf("actionSearch", "actionSettings")
+            "VideoLauncher/toolbar" -> listOf("actionSearch", "library_more")
             "VideoLauncherSelection/toolbar" -> listOf("actionPlaySelection", "actionShareSelection") +
                 if (tablet) listOf("actionTrashSelection") else emptyList()
             "VideoPlayer/toolbar" -> listOf("actionCast", "actionSubtitles", "actionMore")
@@ -516,11 +517,12 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 if (!modern) addAll(listOf("previous", "next"))
             }
             "Home/searchCard" -> listOf("menuButton", "assistantButton", "moreButton")
+            "ImageViewer/toolbar" -> listOf("library_more")
             "About/toolbar", "Analysis/toolbar", "Backup/toolbar", "BookmarkDirectoryList/toolbar",
             "StandardDirectoryList/toolbar", "StorageList/toolbar", "AddLanSmbServer/toolbar",
             "EditSmbServer/toolbar", "EditWebDavServer/toolbar", "EditFtpServer/toolbar", "EditSftpServer/toolbar",
             "FtpServer/toolbar", "Legal/toolbar", "Trash/toolbar", "TrashSelection/toolbar", "Vault/toolbar",
-            "VaultSelection/toolbar", "ImageViewer/toolbar" -> emptyList()
+            "VaultSelection/toolbar" -> emptyList()
             else -> error("Missing direct actions for $name")
         }
     }

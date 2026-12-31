@@ -34,8 +34,11 @@ import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
@@ -153,7 +156,7 @@ class AudioPlayerSessionTest {
     }
 
     private fun AudioPlayerActivity.openQueue(): RecyclerView {
-        findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionQueue, 0)
+        findViewById<Toolbar>(R.id.toolbar).openMore().tapAction(R.id.actionQueue)
         idle()
         val sheet = supportFragmentManager.findFragmentByTag(PlayerQueueSheet.TAG) as PlayerQueueSheet
         val list = (sheet.requireView() as android.view.ViewGroup).children.last() as RecyclerView
@@ -235,9 +238,10 @@ class AudioPlayerSessionTest {
         waitFor("the title") { activity.findViewById<TextView>(R.id.title).text.toString() == "Nachtfahrt.wav" }
         assertEquals(activity.getString(R.string.audio_player_pause), activity.findViewById<View>(R.id.playPause).contentDescription)
         // A shared song is not Ordo's file: no tags to edit, nothing to delete.
-        val menu = activity.findViewById<Toolbar>(R.id.toolbar).menu
-        assertFalse(menu.findItem(R.id.actionEditTags).isVisible)
-        assertFalse(menu.findItem(R.id.actionDelete).isVisible)
+        activity.findViewById<Toolbar>(R.id.toolbar).openMore().apply {
+            assertActions(R.id.actionQueue)
+            dismiss()
+        }
     }
 
     @Test
@@ -443,8 +447,8 @@ class AudioPlayerSessionTest {
         player.prepare()
         player.play()
         val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
-        waitFor("the lyrics offered") { toolbar.menu.findItem(R.id.actionLyrics).isVisible }
-        toolbar.menu.performIdentifierAction(R.id.actionLyrics, 0)
+        waitFor("the lyrics offered") { activity.findViewById<View>(R.id.lyricsChip).isVisible }
+        toolbar.openMore().tapAction(R.id.actionLyrics)
         idle()
         val lyrics = activity.lyricsView()
         assertTrue(lyrics.isVisible)
@@ -600,7 +604,7 @@ class AudioPlayerSessionTest {
     fun theSecondTapDoesNotStackASecondQueue() {
         val activity = launchShared()
         activity.openQueue()
-        activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionQueue, 0)
+        activity.findViewById<Toolbar>(R.id.toolbar).openMore().tapAction(R.id.actionQueue)
         idle()
         assertEquals(1, activity.supportFragmentManager.fragments.count { it is PlayerQueueSheet })
     }
@@ -825,7 +829,7 @@ class AudioPlayerSessionTest {
             }
         }
         try {
-            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionDelete, 0)
+            activity.findViewById<Toolbar>(R.id.toolbar).openMore().tapAction(R.id.actionDelete)
             shadowOf(Looper.getMainLooper()).idle()
             (org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog)
                 .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
@@ -879,7 +883,7 @@ class AudioPlayerSessionTest {
         }
         try {
             org.robolectric.shadows.ShadowToast.reset()
-            activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionDelete, 0)
+            activity.findViewById<Toolbar>(R.id.toolbar).openMore().tapAction(R.id.actionDelete)
             shadowOf(Looper.getMainLooper()).idle()
             (org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog)
                 .getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()

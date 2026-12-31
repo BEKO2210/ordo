@@ -6,6 +6,11 @@
 package me.zhanghai.android.files.colorpicker
 
 import android.animation.ValueAnimator
+import me.zhanghai.android.files.design.MediaLibrary
+import me.zhanghai.android.files.gallery.TAB_ALBUMS
+import me.zhanghai.android.files.gallery.galleryColumnsOfSize
+import me.zhanghai.android.files.gallery.galleryStartTab
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.pdf.drawLibrary
 import android.content.Context
 import android.graphics.Canvas
@@ -166,17 +171,78 @@ class ColorPreviewView @JvmOverloads constructor(
         super.onDetachedFromWindow()
     }
 
+    internal var libraryTitle = "Ordo PDF"
     internal var pdfGrid: Boolean? = null
+    internal var media: MediaLibrary? = null
+    internal var videoGrid: Boolean? = null
+
+    /** The same 89 × 55 sample in More and the swatch picker. No media or names from the library. */
+    private fun drawMedia(canvas: Canvas, library: MediaLibrary, accent: Int) = with(canvas) {
+        fun box(x: Float, y: Float, w: Float, h: Float, color: Int) {
+            paint.color = color
+            drawRoundRect(x, y, x + w, y + h, 2f, 2f, paint)
+        }
+        fun cover(x: Float, y: Float, w: Float, h: Float, n: Int) {
+            box(x, y, w, h, ColorUtils.blendARGB(accent, surface, (n % 3) * .19f))
+            paint.color = surface
+            drawCircle(x + w * .68f, y + h * .33f, minOf(w, h) * .12f, paint)
+            box(x + w * .16f, y + h * .67f, w * .58f, h * .13f, surface)
+        }
+        box(0f, 2f, 89f, 51f, surface)
+        paint.color = onSurface
+        paint.textSize = 6f
+        paint.isFakeBoldText = true
+        drawText(context.getString(library.app.labelRes), 7f, 12f, paint)
+        paint.isFakeBoldText = false
+        when (library) {
+            MediaLibrary.IMAGES -> {
+                val albums = galleryStartTab() == TAB_ALBUMS
+                val count = if (albums) 2 else galleryColumnsOfSize(3)
+                val width = 77f / count - 2
+                val height = if (albums) 23f else 15f
+                repeat(if (albums) count else count * 2) { i ->
+                    val x = 7f + (width + 2) * (i % count)
+                    cover(x, 16f + (height + 2) * (i / count), width, height, i)
+                    if (albums) box(x, 42f, width * .7f, 2f, onSurface)
+                }
+            }
+            MediaLibrary.MUSIC -> {
+                repeat(4) { i ->
+                    val x = 7f + 19.5f * i
+                    cover(x, 16f, 16f, 16f, i)
+                    box(x, 34f, 12f, 1.5f, onSurface)
+                }
+                repeat(2) { i ->
+                    box(7f, 39f + 6 * i, 5f, 5f, accent)
+                    box(15f, 40f + 6 * i, 45f - 9 * i, 2f, onSurface)
+                }
+            }
+            MediaLibrary.VIDEO -> {
+                val grid = videoGrid ?: (Settings.VIDEO_VIEW.valueCompat != "list")
+                if (grid) {
+                    cover(7f, 16f, 75f, 17f, 0)
+                    box(10f, 29f, 19f, 1.5f, surface)
+                    repeat(3) { i -> cover(7f + 26 * i, 36f, 23f, 12f, i + 1) }
+                } else repeat(3) { i ->
+                    cover(7f, 16f + 12 * i, 18f, 10f, i)
+                    box(29f, 18f + 12 * i, 42f - 7 * i, 2f, onSurface)
+                    box(29f, 22f + 12 * i, 21f, 1f, onSurfaceVariant)
+                }
+            }
+        }
+    }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (width == 0 || height == 0) return
-        pdfGrid?.let {
+        if (pdfGrid != null || media != null) {
             val scale = minOf(width / 89f, height / 55f)
             canvas.save()
             canvas.translate((width - scale * 89) / 2, (height - scale * 55) / 2)
             canvas.scale(scale, scale)
-            canvas.drawLibrary(paint, it, displayedAccent(), onSurface)
+            val library = media
+            if (library != null) drawMedia(canvas, library, displayedAccent())
+            else canvas.drawLibrary(paint, pdfGrid == true, displayedAccent(), onSurface, libraryTitle)
             canvas.restore()
             return
         }

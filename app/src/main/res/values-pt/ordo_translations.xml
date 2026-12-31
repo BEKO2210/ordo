@@ -595,6 +595,13 @@
     <string name="settings_section_launcher_icons">Apps integrados</string>
     <string name="settings_section_launcher_icons_summary">Ícones próprios para apps integrados e cores dos ícones</string>
     <string name="launcher_icons_info">O Ordo nunca ativa um ícone sozinho.</string>
+    <string name="launcher_icon_style_title">Estilo dos ícones</string>
+    <string name="launcher_icon_style_summary">Pulso usa a cor escolhida para cada app. Intársia e Dobra são azuis.</string>
+    <string name="launcher_color_style_summary">As cores aplicam-se ao Pulso; Intársia e Dobra permanecem azuis.</string>
+    <string name="launcher_icon_style_pulse">Pulso</string>
+    <string name="launcher_icon_style_inlay">Intársia</string>
+    <string name="launcher_icon_style_fold">Dobra</string>
+    <string name="launcher_icon_style_changed_message">Os ícones dos apps agora usam %1$s. O ícone principal do Ordo não muda.</string>
     <string name="launcher_music_label">Ordo Música</string>
     <string name="launcher_video_label">Ordo Vídeo</string>
     <string name="navigation_app_subtitle">Reprodutor e biblioteca</string>
@@ -613,7 +620,7 @@
     <string name="launcher_color_off_summary">Aplicada assim que você ativar o ícone</string>
     <string name="launcher_color_pending_summary">Muda assim que você sair do Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” agora está com o ícone na cor %2$s. A tela inicial pode levar um instante e, em alguns casos, você precisa adicionar o ícone novamente.</string>
-    <string name="launcher_color_saved_message">Salvo. “%1$s” ficará com o ícone na cor %2$s quando você ativá-lo.</string>
+    <string name="launcher_color_saved_message">Salvo. “%1$s” usa a cor %2$s no estilo Pulso.</string>
     <string name="launcher_color_blue">Azul</string>
     <string name="launcher_color_teal">Turquesa</string>
     <string name="launcher_color_green">Verde</string>
@@ -759,6 +766,8 @@
     <string name="crash_report_not_now">Agora não</string>
     <string name="crash_report_never">Não perguntar novamente</string>
     <string name="crash_report_subject">Relatório de falha do Ordo</string>
+    <string name="settings_open_files_in_own_window_title">Abrir arquivos em uma janela separada</string>
+    <string name="settings_open_files_in_own_window_summary">A pasta continua aberta enquanto você visualiza ou reproduz um arquivo no Ordo. Os arquivos do cofre abrem na mesma janela.</string>
     <string name="settings_open_in_other_apps_title">Abrir com outros apps</string>
     <string name="settings_open_in_other_apps_hint">Ao tocar em um tipo marcado, o arquivo é aberto no app que você escolher no Android. O Ordo abre todos os outros. “Abrir com” no menu de um arquivo sempre oferece as duas opções.</string>
     <string-array name="settings_open_in_other_apps_entries">

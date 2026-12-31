@@ -28,4 +28,14 @@
     <item name="actionVideoChapters" type="id" />
     <!-- The row around a fact of the properties (FilePropertiesTabFragment). -->
     <item name="factRow" type="id" />
+    <!-- The actions keep their ids on the sheet as well as in selection mode. -->
+    <item type="id" name="library_more" />
+    <item type="id" name="actionLyrics" />
+    <item type="id" name="actionSettings" />
+    <item type="id" name="action_select_pictures" />
+    <item type="id" name="actionUnwatchedOnly" />
+    <item type="id" name="actionShowAsList" />
+    <item type="id" name="actionNewPlaylist" />
+    <item type="id" name="actionRenamePlaylist" />
+    <item type="id" name="actionReorderPlaylist" />
 </resources>

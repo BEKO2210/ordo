@@ -14,8 +14,11 @@ import java.io.File
 import java.time.Duration
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.coil.initializeCoil
+import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.openMore
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.screenshotPhotos
 import me.zhanghai.android.files.testing.settleLayout
@@ -40,7 +43,7 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
     fun useClassicDesign() = Settings.DESIGN.putValue("classic")
 
     private fun photos(count: Int): Array<File> = Array(count) { index ->
-        val file = temp.newFile("IMG_${1200 + index}.jpg")
+        val file = File(temp.root, "IMG_${1200 + index}.jpg")
         val photo = screenshotPhotos.getOrNull(index)
         if (photo != null) {
             photo.copyTo(file, overwrite = true)
@@ -69,6 +72,31 @@ class ImageViewerNewDesignTest : ImageViewerScreenTest() {
             Thread.sleep(if (screenshotPhotos.isEmpty()) 5 else 200)
         }
         settleLayout(activity)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun moreForLocalPictures() = withRealPictures {
+        for (mode in listOf("night", "notnight")) {
+            RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$mode-xhdpi")
+            val activity = launchPictures(*photos(8), position = 3)
+            showSystemBars(activity)
+            settle(activity)
+            // Test paths are JVM paths. Present the same file as editable for this menu only.
+            io.mockk.mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+            try {
+                io.mockk.every { any<java8.nio.file.Path>().isLinuxPath } returns true
+                val sheet = activity.toolbar().openMore()
+                settle(activity)
+                saveScreenshot(activity, "bilder-betrachter-$mode", sheet.window)
+                sheet.assertActions(R.id.action_edit_image, R.id.action_details, R.id.action_delete,
+                    R.id.action_share, R.id.action_show_in_folder)
+                sheet.dismiss()
+            } finally {
+                io.mockk.unmockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+            }
+            activity.finish()
+        }
     }
 
     private fun checkScreen(name: String) = withRealPictures {

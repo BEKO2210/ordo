@@ -232,6 +232,10 @@ object Settings {
         R.string.pref_key_text_accent_custom_color, R.string.pref_default_value_accent_custom_color
     )
 
+    val GALLERY_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
+        R.string.pref_key_gallery_accent_custom_color, R.string.pref_default_value_accent_custom_color
+    )
+
     val PDF_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
         R.string.pref_key_pdf_accent_custom_color, R.string.pref_default_value_accent_custom_color
     )
@@ -241,6 +245,7 @@ object Settings {
         MUSIC_ACCENT -> MUSIC_ACCENT_CUSTOM_COLOR
         VIDEO_ACCENT -> VIDEO_ACCENT_CUSTOM_COLOR
         TEXT_ACCENT -> TEXT_ACCENT_CUSTOM_COLOR
+        GALLERY_ACCENT -> GALLERY_ACCENT_CUSTOM_COLOR
         PDF_ACCENT -> PDF_ACCENT_CUSTOM_COLOR
         else -> ACCENT_CUSTOM_COLOR
     }
@@ -257,6 +262,9 @@ object Settings {
 
     val TEXT_ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_text_accent, R.string.pref_default_value_app_accent)
+
+    val GALLERY_ACCENT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_gallery_accent, R.string.pref_default_value_app_accent)
 
     val PDF_ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_pdf_accent, R.string.pref_default_value_app_accent)
@@ -453,6 +461,9 @@ object Settings {
             R.string.pref_key_archive_file_name_encoding,
             R.string.pref_default_value_archive_file_name_encoding
         )
+
+    val OPEN_FILES_IN_OWN_WINDOW: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_open_files_in_own_window, R.bool.pref_default_value_false)
 
     // Kinds of files (OpenWith.kindOf) a tap hands to other apps instead of Ordo's own viewers (#497).
     val OPEN_IN_OTHER_APPS: SettingLiveData<Set<String>> =

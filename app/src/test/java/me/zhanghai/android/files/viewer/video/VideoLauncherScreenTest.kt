@@ -9,7 +9,9 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.openMore
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -91,12 +93,17 @@ class VideoLauncherScreenTest {
         setStorageAccess(true)
         val activity = launch()
         val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
-        val item = toolbar.menu.findItem(R.id.actionUnwatchedOnly)
-        assertFalse(item.isChecked)
-        toolbar.menu.performIdentifierAction(R.id.actionUnwatchedOnly, 0)
-        assertTrue(toolbar.menu.findItem(R.id.actionUnwatchedOnly).isChecked)
-        toolbar.menu.performIdentifierAction(R.id.actionUnwatchedOnly, 0)
-        assertFalse(toolbar.menu.findItem(R.id.actionUnwatchedOnly).isChecked)
+        for (checked in listOf(false, true, false)) {
+            toolbar.openMore().apply {
+                assertActions(R.id.actionUnwatchedOnly, R.id.actionSettings, R.id.action_home)
+                val toggle = findViewById<android.widget.CompoundButton>(R.id.actionUnwatchedOnly)
+                assertEquals(checked, toggle.isChecked)
+                // CompoundButton changes its value even when there is no separate OnClickListener.
+                toggle.performClick()
+                assertEquals(!checked, toggle.isChecked)
+                dismiss()
+            }
+        }
     }
 
     @Test

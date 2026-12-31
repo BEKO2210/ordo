@@ -8,6 +8,11 @@
         android:key="launcher_icons_info"
         android:summary="@string/launcher_icons_info" />
 
+    <me.zhanghai.android.files.settings.IconStylePreference
+        android:key="launcher_icon_style"
+        android:title="@string/launcher_icon_style_title"
+        android:summary="@string/launcher_icon_style_summary" />
+
     <SwitchPreferenceCompat
         android:key="launcher_music"
         android:icon="@drawable/audio_icon_white_24dp"

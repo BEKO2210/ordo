@@ -24,75 +24,92 @@
         tools:ignore="AlwaysShowAction" />
 
     <item
-        android:id="@+id/action_beside"
-        android:checkable="true"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_beside"
-        app:showAsAction="never" />
+        android:id="@id/pdf_more"
+        android:icon="@drawable/more_vertical_icon_white_24dp"
+        android:orderInCategory="110"
+        android:title="@string/file_list_selection_more"
+        app:iconTint="?android:textColorPrimary"
+        app:showAsAction="always" />
 
+    <!-- Keep the commands in the toolbar menu for shortcuts and the text page.
+         The sheet supplies their visible presentation. -->
     <item
-        android:id="@+id/action_undo"
-        android:orderInCategory="100"
-        android:title="@string/image_editor_undo"
-        app:showAsAction="never" />
+        android:title="@string/edit"
+        android:orderInCategory="120"
+        android:visible="false">
+        <menu>
+            <item
+                android:id="@+id/action_beside"
+                android:checkable="true"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_beside"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_redo"
-        android:orderInCategory="100"
-        android:title="@string/image_editor_redo"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_undo"
+                android:orderInCategory="100"
+                android:title="@string/image_editor_undo"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_find"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_find"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_redo"
+                android:orderInCategory="100"
+                android:title="@string/image_editor_redo"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_go_to_line"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_go_to_line"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_find"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_find"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_line_numbers"
-        android:checkable="true"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_line_numbers"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_go_to_line"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_go_to_line"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_wrap"
-        android:checkable="true"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_wrap"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_line_numbers"
+                android:checkable="true"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_line_numbers"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_text_size"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_text_size"
-        app:showAsAction="never">
-        <menu />
-    </item>
+            <item
+                android:id="@+id/action_wrap"
+                android:checkable="true"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_wrap"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_reload"
-        android:orderInCategory="100"
-        android:title="@string/reload"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_text_size"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_text_size"
+                app:showAsAction="never">
+                <menu />
+            </item>
 
-    <item
-        android:id="@+id/action_show_in_folder"
-        android:orderInCategory="100"
-        android:title="@string/file_action_show_in_folder"
-        app:showAsAction="never" />
+            <item
+                android:id="@+id/action_reload"
+                android:orderInCategory="100"
+                android:title="@string/reload"
+                app:showAsAction="never" />
 
-    <item
-        android:id="@+id/action_encoding"
-        android:orderInCategory="100"
-        android:title="@string/text_editor_encoding"
-        app:showAsAction="never">
-        <menu />
+            <item
+                android:id="@+id/action_show_in_folder"
+                android:orderInCategory="100"
+                android:title="@string/file_action_show_in_folder"
+                app:showAsAction="never" />
+
+            <item
+                android:id="@+id/action_encoding"
+                android:orderInCategory="100"
+                android:title="@string/text_editor_encoding"
+                app:showAsAction="never">
+                <menu />
+            </item>
+        </menu>
     </item>
 </menu>

@@ -22,4 +22,8 @@
         android:id="@+id/action_settings"
         android:title="@string/settings_title"
         app:showAsAction="never" />
+    <item
+        android:id="@id/library_more"
+        android:title="@string/file_list_selection_more"
+        app:showAsAction="always|withText" />
 </menu>

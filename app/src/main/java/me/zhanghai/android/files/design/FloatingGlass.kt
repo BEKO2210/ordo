@@ -149,7 +149,7 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
 }
 
 /** Navigation and overflow keep their separate signs. Labelled menu items share one solid surface. */
-fun Toolbar.roundButtons() {
+fun Toolbar.roundButtons(labelsOnly: Boolean = false) {
     fun dress(view: View) {
         if (view.getTag(R.id.glassButton) == "icon") return
         view.setTag(R.id.glassButton, "icon")
@@ -168,13 +168,13 @@ fun Toolbar.roundButtons() {
     }
 
     fun dressAll() = children.forEach { child ->
-        if (child is android.widget.ImageButton) dress(child)
+        if (!labelsOnly && child is android.widget.ImageButton) dress(child)
         if (child is ActionMenuView) {
             var width = 0
             child.children.forEach { view ->
                 if (view is ActionMenuItemView && view.labelAction()) {
                     if (view.visibility == View.VISIBLE) width += view.width
-                } else if (view is ActionMenuItemView || view is ImageView) {
+                } else if (!labelsOnly && (view is ActionMenuItemView || view is ImageView)) {
                     dress(view)
                 }
             }
@@ -197,18 +197,19 @@ fun Toolbar.roundButtons() {
 /** AppCompat reuses the same child after expanding Search or entering selection mode. Keep its menu binding. */
 private fun ActionMenuItemView.labelAction(): Boolean {
     val icon = when (id) {
-        R.id.action_search -> R.drawable.search_icon_control_normal_24dp
-        R.id.pdf_more -> R.drawable.more_line_icon_24dp
+        R.id.action_search, R.id.actionSearch -> R.drawable.search_icon_control_normal_24dp
+        R.id.pdf_more, R.id.library_more -> R.drawable.more_line_icon_24dp
         R.id.action_select, R.id.action_select_pictures, R.id.action_select_all -> R.drawable.select_all_line_icon_24dp
         R.id.action_save -> R.drawable.save_icon_control_normal_24dp
         R.id.action_lock -> R.drawable.lock_line_icon_24dp
         else -> return false
     }
-    val word = if (id == R.id.action_search) context.getString(R.string.pdf_tool_find) else itemData.title
+    val word = if (id == R.id.action_search || id == R.id.actionSearch) context.getString(R.string.pdf_tool_find) else itemData.title
     if (getTag(R.id.glassButton) != id || text != word || compoundDrawablesRelative[0]?.bounds?.width() != context.dpToDimensionPixelSize(18)) {
         setTag(R.id.glassButton, id)
         val ink = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
         setIcon(null)
+        if (id == R.id.actionSearch || id == R.id.library_more) isAllCaps = false
         text = word
         contentDescription = itemData.title
         setTextColor(ink)

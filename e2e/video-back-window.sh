@@ -15,7 +15,7 @@ tmp=$(mktemp -d)
 HAS_PIP=0
 open_settings() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; sleep 2
-    guard; ui tap actionSettings >/dev/null; sleep 2
+    guard; video_library_settings >/dev/null; sleep 2
     scroll_to "$SWITCH" || return 1
     ui has "$SWITCH"
 }

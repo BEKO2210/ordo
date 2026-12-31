@@ -95,6 +95,13 @@
     <string name="settings_section_launcher_icons">Eingebaute Apps</string>
     <string name="settings_section_launcher_icons_summary">Eigene Symbole für eingebaute Apps, dazu Icon-Farben</string>
     <string name="launcher_icons_info">Ordo schaltet nie selbst ein Symbol ein.</string>
+    <string name="launcher_icon_style_title">Symbolstil</string>
+    <string name="launcher_icon_style_summary">Takt nutzt je App die gewählte Farbe. Intarsien und Faltwerk sind blau.</string>
+    <string name="launcher_color_style_summary">Farben gelten für Takt; Intarsien und Faltwerk bleiben blau.</string>
+    <string name="launcher_icon_style_pulse">Takt</string>
+    <string name="launcher_icon_style_inlay">Intarsien</string>
+    <string name="launcher_icon_style_fold">Faltwerk</string>
+    <string name="launcher_icon_style_changed_message">Die App-Symbole verwenden jetzt %1$s. Das Ordo-Hauptsymbol bleibt unverändert.</string>
     <string name="launcher_music_label">Ordo Musik</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">Player und Bibliothek</string>
@@ -113,7 +120,7 @@
     <string name="launcher_color_off_summary">Gilt, sobald du das Symbol einschaltest</string>
     <string name="launcher_color_pending_summary">Wechselt, sobald du Ordo verlässt</string>
     <string name="launcher_color_changed_message">„%1$s“ hat jetzt die Icon-Farbe %2$s. Dein Startbildschirm braucht manchmal einen Moment, und auf manchen musst du das Symbol neu ablegen.</string>
-    <string name="launcher_color_saved_message">Gespeichert. „%1$s“ bekommt die Icon-Farbe %2$s, sobald du es einschaltest.</string>
+    <string name="launcher_color_saved_message">Gespeichert. „%1$s“ nutzt die Icon-Farbe %2$s mit Takt.</string>
     <string name="launcher_color_blue">Blau</string>
     <string name="launcher_color_teal">Türkis</string>
     <string name="launcher_color_green">Grün</string>
@@ -265,6 +272,8 @@
     <string name="crash_report_not_now">Nicht jetzt</string>
     <string name="crash_report_never">Nicht mehr fragen</string>
     <string name="crash_report_subject">Ordo-Absturzbericht</string>
+    <string name="settings_open_files_in_own_window_title">Dateien in eigenem Fenster öffnen</string>
+    <string name="settings_open_files_in_own_window_summary">Der Ordner bleibt offen, während du eine Datei in Ordo ansiehst oder abspielst. Tresordateien bleiben im selben Fenster.</string>
     <string name="settings_open_in_other_apps_title">Mit anderen Apps öffnen</string>
     <string name="settings_open_in_other_apps_hint">Ein Tipp auf eine angehakte Dateiart öffnet die App, die du in Android wählst. Alle anderen öffnet Ordo selbst. „Öffnen mit“ im Menü einer Datei bietet immer beides an.</string>
     <string-array name="settings_open_in_other_apps_entries">

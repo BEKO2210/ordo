@@ -7,12 +7,14 @@ package me.zhanghai.android.files.gallery
 
 import android.Manifest
 import android.app.AppOpsManager
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
+import androidx.core.view.descendants
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -29,17 +31,25 @@ import java.time.ZoneId
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.testing.assertActions
+import me.zhanghai.android.files.testing.assertLibrary
+import me.zhanghai.android.files.testing.checkLibraryTitle
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.openMore
 import me.zhanghai.android.files.testing.resetSnackbarManager
 import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.screenshotPhotos
 import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.showSystemBars
+import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.getArgsOrNull
+import me.zhanghai.android.files.util.extraPathList
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerLaunches
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -289,13 +299,54 @@ class GalleryScreenTest {
     }
 
     @Test
+    fun libraryTitle() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-night-xhdpi")
+        RuntimeEnvironment.setFontScale(1.3f)
+        fill(4)
+        launch("golden")
+        toolbar.checkLibraryTitle(R.string.launcher_images_label)
+    }
+
+    @Test
+    fun libraryChoices() {
+        for (mode in listOf("night", "notnight")) {
+            RuntimeEnvironment.setQualifiers("de-w360dp-h780dp-port-$mode-xhdpi")
+            Settings.GALLERY_START.putValue("timeline")
+            Settings.GALLERY_PICTURE_SIZE.putValue("normal")
+            fill(7, 5, 6)
+            launch("golden")
+            saveScreenshot(activity, "bilder-home-$mode")
+            fun choose(title: Int, label: Int, shot: Boolean = false) {
+                val sheet = toolbar.openMore()
+                settle()
+                if (shot) saveScreenshot(activity, "bilder-mehr-$mode", sheet.window)
+                sheet.assertLibrary(R.string.launcher_images_label)
+                val root = sheet.window!!.decorView as ViewGroup
+                val prefix = activity.getString(title) + ", "
+                val cards = root.descendants.filter { it.contentDescription?.startsWith(prefix) == true }.toList()
+                assertEquals(3, cards.size)
+                assertEquals(1, cards.count { it.isSelected })
+                cards.single { it.contentDescription == prefix + activity.getString(label) }.performClick()
+                settle()
+                assertFalse(sheet.isShowing)
+            }
+            choose(R.string.settings_pictures_size, R.string.settings_pictures_size_large, true)
+            assertEquals("large", Settings.GALLERY_PICTURE_SIZE.valueCompat)
+            choose(R.string.settings_pictures_start, R.string.settings_pictures_start_last)
+            assertEquals("last", Settings.GALLERY_START.valueCompat)
+            if (mode == "night") controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
     fun theWordSelectStartsASelectionWithoutALongPress() {
         fill(9, 5)
         launch("golden")
-        val select = toolbar.menu.findItem(R.id.action_select_pictures)
-        assertTrue(select.isVisible)
         saveScreenshot(activity, "gallery-light-day")
-        toolbar.menu.performIdentifierAction(R.id.action_select_pictures, 0)
+        toolbar.openMore().apply {
+            assertActions(R.id.action_select_pictures, R.id.action_show_as_list, R.id.action_settings, R.id.action_home)
+            tapAction(R.id.action_select_pictures)
+        }
         settle()
         assertSound()
         assertEquals("0 ausgewählt", activity.title.toString())
@@ -310,12 +361,14 @@ class GalleryScreenTest {
         assertFalse(selectionBar.isShown)
         activity.onBackPressedDispatcher.onBackPressed()
         assertEquals("Bilder", activity.title.toString())
-        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
-        assertTrue(select.isVisible)
+        assertTrue(toolbar.menu.findItem(R.id.library_more).isVisible)
         // There is nothing to choose among the albums.
         activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
         settle()
-        assertFalse(select.isVisible)
+        toolbar.openMore().apply {
+            assertActions(R.id.action_show_as_list, R.id.action_settings, R.id.action_home)
+            dismiss()
+        }
     }
 
     @Test
@@ -492,14 +545,42 @@ class GalleryScreenTest {
         for (design in listOf("classic", "golden")) {
             fill(4)
             launch(design)
-            val item = toolbar.menu.findItem(R.id.action_settings)
-            assertEquals("Einstellungen", item.title)
-            assertTrue(item.isVisible)
-            toolbar.menu.performIdentifierAction(R.id.action_settings, 0)
+            toolbar.openMore().apply {
+                if (design == "classic") assertActions(R.id.action_show_as_list, R.id.action_settings, R.id.action_home)
+                tapAction(R.id.action_settings)
+            }
             val started = shadowOf(activity).nextStartedActivity
             assertEquals(SettingsActivity::class.java.name, started.component!!.className)
             assertEquals(SettingsActivity.SECTION_PICTURES, started.extras!!.getArgsOrNull<SettingsActivity.Args>()!!.section)
             if (design == "classic") controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun openingAnAlbumPictureKeepsItsNeighboursAndTheAlbumBehindIt() {
+        fill(4)
+        library = library.mapIndexed { index, image -> image.copy(filePath = file(index).path) }
+        launch("golden")
+        activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+        settle()
+        list.children.first { it.contentDescription?.startsWith("Kamera, ") == true }.performClick()
+        idleMainUntil { activity.title == "Kamera" && list.childCount > 1 }
+        settle()
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            tile("img1.jpg").performClick()
+            idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+            val intent = shadowOf(activity).nextStartedActivity
+            assertEquals(ImageViewerActivity::class.java.name, intent.component!!.className)
+            assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+            assertEquals(0, intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            assertTrue(ImageViewerLaunches.acceptsPathExtras(intent))
+            assertEquals(library.map { it.filePath }, intent.extraPathList.map { it.toString() })
+            assertEquals("Kamera", activity.title)
+            assertFalse(activity.isFinishing)
+            ImageViewerLaunches.release(intent)
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
         }
     }
 

@@ -12,7 +12,7 @@ DIR=/storage/emulated/0/ordo-e2e-video-bg
 tmp=$(mktemp -d)
 settings_open() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; sleep 2
-    guard; ui tap actionSettings >/dev/null; sleep 2
+    guard; video_library_settings >/dev/null; sleep 2
 }
 set_background() {
     settings_open

@@ -16,6 +16,7 @@ import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
+import me.zhanghai.android.files.viewer.text.home.TextPins
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.provider.common.inPlaceWrites
@@ -65,7 +66,7 @@ internal object TextMemory {
         }
         // On Android 7–10, even a local card may have been renamed through its document tree.
         val local = to?.takeIf { VolumeAccess.directPath(target).isLinuxPath }
-        for (store in listOf(TextPlaceStore(application), TextViewStore(application))) {
+        for (store in listOf(TextPlaceStore(application), TextViewStore(application), TextPins())) {
             store.scheduleRename { Renamed.of(it, from, local) }
         }
         if (to != null) inPlaceWrites.renameKept { (Renamed.of(nameOf(it), from, to) as? Renamed.To)?.let { moved -> Paths.get(URI(moved.name)) } }

@@ -236,10 +236,13 @@
     <string name="pref_default_value_folder_color">theme</string>
     <string name="pref_key_offer_crash_reports">key_offer_crash_reports</string>
     <bool name="pref_default_value_offer_crash_reports">true</bool>
+    <string name="pref_key_open_files_in_own_window">key_open_files_in_own_window</string>
     <!-- Kinds of files a tap hands to other apps instead of Ordo's own viewers (#497). -->
     <string name="pref_key_open_in_other_apps">key_open_in_other_apps</string>
 
     <!-- Ordo Images' settings page (settings_pictures.xml); meanings in gallery/GallerySettings.kt. -->
+    <string name="pref_key_gallery_accent">key_gallery_accent</string>
+    <string name="pref_key_gallery_accent_custom_color">key_gallery_accent_custom_color</string>
     <string name="pref_key_gallery_start">key_gallery_start</string>
     <string name="pref_default_value_gallery_start">timeline</string>
     <string-array name="pref_entry_values_gallery_start">

@@ -48,9 +48,15 @@ import me.zhanghai.android.files.coil.SongCover
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioSettingsStore
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.assertActions
+import me.zhanghai.android.files.testing.assertLibrary
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.checkLibraryTitle
 import me.zhanghai.android.files.testing.layoutProblems
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.saveScreenshot
 import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -67,6 +73,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.android.controller.ServiceController
@@ -362,7 +369,46 @@ class MusicStudioScreenTest {
         sheets(player, name)
     }
 
-    /** The newest covers, the ways into the library, and what plays. */
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-port-night-xhdpi")
+    fun libraryTitle() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        library().findViewById<Toolbar>(R.id.toolbar).checkLibraryTitle(R.string.launcher_music_label)
+    }
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-port-night-xhdpi")
+    fun libraryDark() = libraryMenu("night")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-port-notnight-xhdpi")
+    fun libraryLight() = libraryMenu("notnight")
+
+    private fun libraryMenu(mode: String) {
+        play()
+        val activity = library()
+        waitFor("the mini player") { activity.shown(R.id.miniPlayer) }
+        settle(activity)
+        saveScreenshot(activity, "musik-home-$mode")
+        val sheet = activity.findViewById<Toolbar>(R.id.toolbar).openMore()
+        settle(activity)
+        saveScreenshot(activity, "musik-mehr-$mode", sheet.window)
+        sheet.assertLibrary(R.string.launcher_music_label)
+        sheet.assertActions(R.id.actionShowAsList, R.id.actionSettings, R.id.action_home)
+        sheet.dismiss()
+        val player = player()
+        val menu = player.findViewById<Toolbar>(R.id.toolbar).openMore()
+        settle(player)
+        saveScreenshot(player, "musik-mehr-player-$mode", menu.window)
+        menu.assertActions(R.id.actionQueue, R.id.actionEditTags, R.id.actionShowInFolder, R.id.actionDelete)
+        val session = player.queuePlayer()!!
+        val before = session.currentMediaItem!!.mediaId
+        session.seekToNextMediaItem()
+        waitFor("another track") { session.currentMediaItem?.mediaId != before }
+        menu.tapAction(R.id.actionDelete)
+        assertFalse(ShadowDialog.getLatestDialog().isShowing)
+    }
+
     private fun startPage(name: String) {
         val activity = library()
         waitFor("the mini player") { activity.shown(R.id.miniPlayer) }
@@ -504,6 +550,12 @@ class MusicStudioScreenTest {
         settle(activity)
         assertNotNull(activity.list().findViewById<View>(R.id.play))
         shot("library-album-page", activity)
+        val bar = activity.findViewById<Toolbar>(R.id.toolbar)
+        assertTrue(bar.menu.findItem(R.id.actionEditAll).isVisible)
+        bar.openMore().apply {
+            assertActions(R.id.actionEditAll, R.id.actionSettings, R.id.action_home)
+            dismiss()
+        }
     }
 
     @Test

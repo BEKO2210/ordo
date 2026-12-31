@@ -171,6 +171,7 @@ import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.player.AudioQueue
 import me.zhanghai.android.files.player.audioQueue
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.settings.HiddenFromView
@@ -1875,9 +1876,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
     }
 
     override fun openInNewTask(path: Path) {
-        val intent = FileListActivity.createViewIntent(path)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-        startActivitySafe(intent)
+        startActivitySafe(FileListActivity.createNewTaskIntent(path))
     }
 
     private fun onPickOptionsChanged(pickOptions: PickOptions?) {
@@ -2762,8 +2761,6 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                     }
                     // The neighbours' paths are for Ordo's viewer: none of them when the tap goes to another app.
                     if (own) maybeAddImageViewerActivityExtras(this, path, mimeType)
-                    if (own) maybeAddAudioPlayerActivityExtras(this, path, mimeType)
-                    if (own) maybeAddVideoPlayerActivityExtras(this, path, mimeType)
                     // PDFs open in Ordo's own viewer; "Open with" still offers every other app.
                     if (own && mimeType.value == "application/pdf") {
                         setClass(requireContext(), PdfViewerActivity::class.java)
@@ -2796,7 +2793,15 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         it
                     }
                 }
-            startActivitySafe(intent)
+            // Capture the list at the tap, before looking up an existing window. Only a new
+            // player needs a queue token.
+            val queue = if (own) playerQueue(path, mimeType) else null
+            viewLifecycleOwner.lifecycleScope.launch {
+                OwnWindow.launch(requireActivity(), path, intent, file.name) { target ->
+                    if (queue != null) target.putPlayerQueue(queue.paths, queue.startIndex)
+                    startActivitySafe(target)
+                }
+            }
         }
     }
 
@@ -2827,30 +2832,17 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         ImageViewerActivity.putExtras(intent, paths, position)
     }
 
-    private fun maybeAddAudioPlayerActivityExtras(intent: Intent, path: Path, mimeType: MimeType) {
-        if (!mimeType.isPlayableAudio) return
-        val audioPaths = buildList {
+    private fun playerQueue(path: Path, mimeType: MimeType): AudioQueue? {
+        val audio = mimeType.isPlayableAudio
+        if (!audio && !mimeType.isVideo) return null
+        val paths = buildList {
             for (index in 0..<adapter.itemCount) {
                 val file = adapter.getItem(index)
-                if (file.mimeType.isPlayableAudio) add(file.path)
+                val matches = if (audio) file.mimeType.isPlayableAudio else file.mimeType.isVideo
+                if (matches) add(file.path)
             }
         }
-        val queue = audioQueue(audioPaths, path) ?: return
-        AudioPlayerActivity.putExtras(intent, queue.paths, queue.startIndex)
-    }
-
-    // The folder's videos in the list's order, cut like the music queue; formats ExoPlayer cannot play still open
-    // here and get the player's "open with another app".
-    private fun maybeAddVideoPlayerActivityExtras(intent: Intent, path: Path, mimeType: MimeType) {
-        if (!mimeType.isVideo) return
-        val videoPaths = buildList {
-            for (index in 0..<adapter.itemCount) {
-                val file = adapter.getItem(index)
-                if (file.mimeType.isVideo) add(file.path)
-            }
-        }
-        val queue = audioQueue(videoPaths, path) ?: return
-        VideoPlayerActivity.putExtras(intent, queue.paths, queue.startIndex)
+        return audioQueue(paths, path)
     }
 
     override fun cutFile(file: FileItem) {

@@ -1,18 +1,27 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.text.home
 
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import java.io.File
 import java.net.URI
 import java8.nio.file.Paths
 import java8.nio.file.attribute.FileTime
+import java8.nio.file.spi.FileSystemProvider
+import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileSortOptions
 import me.zhanghai.android.files.filelist.FileSortOptions.By
 import me.zhanghai.android.files.filelist.FileSortOptions.Order
 import me.zhanghai.android.files.home.HomeRepositoryLoadTest.FakeMedia
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.vault.DeletedFiles
 import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.text.NewText
 import me.zhanghai.android.files.viewer.text.TextDraft
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextMemory
@@ -160,12 +169,126 @@ class TextLibraryTest {
         fun rows(by: By = By.NAME, vararg expanded: Int) = buildRows(
             library, null, "", null, null, FileSortOptions(by, Order.ASCENDING, false), expanded.toSet()
         ).filterIsInstance<TextHomeRow.Text>().map { it.file }
-        val first = drafts.take(3) + edited.drop(1).take(3)
+        val first = drafts.take(4) + edited.drop(1).take(3)
         assertEquals(first + listOf(files[1], files[0], files[2]), rows())
         assertEquals(first + files.reversed(), rows(By.SIZE))
         assertEquals(first + listOf(files[2], files[1], files[0]), rows(By.TYPE))
         assertEquals(drafts + edited.drop(1).take(3) + files, rows(By.LAST_MODIFIED, R.string.text_editor_unsaved))
-        assertEquals(drafts.take(3) + edited.drop(1) + files, rows(By.LAST_MODIFIED, R.string.text_home_edited))
+        assertEquals(drafts.take(4) + edited.drop(1) + files, rows(By.LAST_MODIFIED, R.string.text_home_edited))
+    }
+
+    @Test
+    fun newListsHaveAnEmptyTaskAndNoChoiceReplacesAnExistingText() {
+        val fs = me.zhanghai.android.files.filejob.NioTestFileSystem()
+        for (kind in NewText.entries) {
+            val file = File(temp.root, kind.name + kind.suffix)
+            val path = fs.path(file)
+            kind.createIfMissing(path)
+            assertEquals(if (kind == NewText.LIST) "- [ ] " else "", file.readText())
+            file.writeText("keep")
+            kind.createIfMissing(path)
+            assertEquals("keep", file.readText())
+        }
+    }
+
+    @Test
+    fun coversReadOnlyOnePrefixAndRejectBinaryOrMalformedText() {
+        val input = ("x".repeat(4095) + "海" + "tail").byteInputStream()
+        assertEquals(4095, TextPreviews.read(input)!!.length)
+        assertEquals(6, input.available())
+        assertNull(TextPreviews.read("binary\u0000data".byteInputStream()))
+        assertNull(TextPreviews.read(byteArrayOf(0xc0.toByte(), 0xaf.toByte()).inputStream()))
+        assertNull(TextPreviews.read(byteArrayOf(0xe2.toByte()).inputStream()))
+        val note = TextPreviews.format("# Title\n- [x] **done**\n- [ ] next", TextKind.NOTES, 0xff115533.toInt()) as Spanned
+        assertEquals("Title\n☑  done\n☐  next", note.toString())
+        assertEquals(2, note.getSpans(0, note.length, StyleSpan::class.java).size)
+        val code = TextPreviews.format("val x = 42", TextKind.CODE, 0xff115533.toInt()) as Spanned
+        assertTrue(code.getSpans(0, code.length, ForegroundColorSpan::class.java).map { it.foregroundColor }.distinct().size > 1)
+    }
+
+    @Test
+    fun draftPreviewsSurviveMissingOriginalsButNeverRevealHiddenOrVaultFiles() = runBlocking {
+        val missing = file("note.md", "# saved")
+        val hidden = file(".private/hidden.md")
+        if (FileSystemProvider.installedProviders().none { it.scheme == "content" }) {
+            FileSystemProvider.installProvider(ContentFileSystemProvider)
+        }
+        val vault = Paths.get(URI("content://${context.packageName}.vault/token"))
+        try {
+            Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
+            remember(missing, "# current")
+            remember(hidden, "hidden")
+            TextDrafts.keep("vault") { TextDraft(TextOrigin(nameOf(vault), null, null, 0, null), "UTF-8", 1, "secret") }
+            TextDrafts.drain()
+            assertTrue(missing.delete())
+            assertTrue(hidden.delete())
+            val drafts = TextLibrary.drafts()
+            assertTrue(drafts.none { it.draft == "vault" })
+            assertNull(TextPreviews.load(drafts.single { it.path == hidden.path }, 0))
+            val current = drafts.single { it.path == missing.path }
+            assertEquals("current", TextPreviews.load(current, 0).toString())
+            assertFalse(missing.isPublicText())
+            assertTrue(missing.mkdirs())
+            assertEquals("current", TextPreviews.load(current, 0).toString())
+            forget(missing)
+            assertNull(TextPreviews.load(current, 0))
+        } finally {
+            forget(missing)
+            forget(hidden)
+            TextDrafts.forget("vault")
+        }
+    }
+
+    @Test
+    fun onlyAVisiblePublicFileCanHaveACoverOrPin() = runBlocking {
+        Settings.FILE_LIST_SHOW_HIDDEN_FILES.putValue(true)
+        val shown = file("shown.md", "saved")
+        val hidden = file("private/hide.md", "hidden")
+        val huge = file("huge.txt").apply { java.io.RandomAccessFile(this, "rw").use { it.setLength(1_048_577) } }
+        val link = File(temp.root, "link.txt")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), shown.toPath())
+        val excluded = listOf(link, hidden, file(".hidden/hidden.txt"), file("${Trash.DIRECTORY_NAME}/gone.txt"), file("gone.txt").apply { delete() })
+        val folder = listOf(Paths.get(hidden.parent!!))
+        me.zhanghai.android.files.settings.HiddenFromView.add(folder) {}
+        me.zhanghai.android.files.testing.idleMainUntil { me.zhanghai.android.files.settings.HiddenFromView.contains(folder.single()) }
+        val pins = TextPins()
+        pins.clear()
+        fun entry(file: File) = TextFile(file.path, TextKind.NOTES, file.length(), 1)
+        try {
+            for (file in excluded + huge) assertNull(file.name, TextPreviews.load(entry(file), 0xff0055aa.toInt()))
+            pins.set((excluded + shown).map { it.path }, true) {}
+            assertEquals(listOf(nameOf(Paths.get(shown.path))), pins.readAll().map { it.pathUri })
+            assertEquals("saved", TextPreviews.load(entry(shown), 0xff0055aa.toInt()).toString())
+            remember(shown, "# draft")
+            val draft = TextLibrary.drafts().single { it.path == shown.path }
+            assertEquals("draft", TextPreviews.load(draft, 0xff0055aa.toInt()).toString())
+            forget(shown)
+            assertNull(TextPreviews.load(draft, 0xff0055aa.toInt()))
+            val path = Paths.get(shown.path)
+            TextPlaceStore.leave(path, true) { 4 }
+            FilePlaceStore.drain()
+            assertTrue(shown.delete())
+            DeletedFiles().use { it.vaulted(path, false) }
+            assertTrue(pins.readAll().isEmpty())
+            assertTrue(TextPlaceStore(context).readAll().isEmpty())
+            assertTrue(TextLibrary.drafts().none { it.path == shown.path })
+        } finally {
+            me.zhanghai.android.files.settings.HiddenFromView.remove(folder)
+            pins.clear()
+            forget(shown)
+        }
+    }
+
+    @Test
+    fun continueUsesTheNewestEntryAndPinsStayFirstWhenSorting() {
+        val draft = TextFile("/d/a.md", TextKind.NOTES, 0, 3, 5, "a")
+        val recent = TextFile("/d/b.md", TextKind.NOTES, 1, 4, 8)
+        val pinned = TextFile("/d/c.kt", TextKind.CODE, 1, 1)
+        val library = TextHomeViewModel.Library(listOf(recent, pinned), listOf(recent), listOf(draft), setOf(pinned.path))
+        val rows = buildRows(library, null, "", null, null, FileSortOptions(By.NAME, Order.ASCENDING, false), emptySet())
+            .filterIsInstance<TextHomeRow.Text>()
+        assertTrue(rows.first().resume)
+        assertEquals(listOf(recent, draft, pinned, recent), rows.map { it.file })
     }
 
     @Test

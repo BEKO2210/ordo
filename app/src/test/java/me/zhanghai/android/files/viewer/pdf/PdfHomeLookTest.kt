@@ -13,6 +13,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
 import androidx.core.view.descendants
+import me.zhanghai.android.files.testing.assertLibrary
 import org.robolectric.shadows.ShadowDialog
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
@@ -131,10 +132,12 @@ class PdfHomeLookTest : NewDesignScreens() {
             val activity = open()
             activity.findViewById<View>(R.id.dismissOffer).performClick()
             settle(activity)
+            saveScreenshot(activity, "pdf-home-$mode")
             assertTrue(activity.toolbar.menu.performIdentifierAction(R.id.pdf_more, 0))
             settle(activity)
             val dialog = ShadowDialog.getLatestDialog()
             saveScreenshot(activity, "bibliothek-$mode", dialog.window)
+            dialog.assertLibrary(R.string.launcher_pdf_label)
             val labels = (dialog.window!!.decorView as ViewGroup).descendants.filterIsInstance<TextView>().toList()
             for (text in labels.filter { it.isShown && it.text.isNotEmpty() }) {
                 val rect = android.graphics.Rect()
@@ -145,6 +148,12 @@ class PdfHomeLookTest : NewDesignScreens() {
             val settings = launch<me.zhanghai.android.files.settings.SettingsActivity>(shadowOf(activity).nextStartedActivity)
             settle(settings)
             saveScreenshot(settings, "aussehen-$mode")
+            val grid = settings.findViewById<ViewGroup>(R.id.swatches)
+            val rows = grid.children.groupBy { it.top }.values
+            assertEquals(13, grid.childCount)
+            val columns = rows.first().map { it.left }
+            for (row in rows) assertEquals(columns.take(row.size), row.map { it.left })
+            assertTrue(settings.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home)?.isVisible != true)
             closeAll()
         }
     }

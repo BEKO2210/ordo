@@ -44,7 +44,7 @@ menu() { video_menu "$1"; }
 seen() { local end=$((SECONDS + ${2:-0})); until ui texts | grep -E -- "$1" >/dev/null; do [ $SECONDS -ge $end ] && return 1; sleep 0.5; done; }
 upscaling() {
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-    ui tap actionSettings >/dev/null
+    video_library_settings >/dev/null
     scroll_to "Hochskalieren|Upscaling" >/dev/null # mid-list: below the fold on the Tab (20.11.2026)
     ui tap "Hochskalieren|Upscaling" >/dev/null
     ui tap "$1" >/dev/null; sleep 1.5 # deliberate: the choice is taken over before the next step leaves the screen
@@ -54,7 +54,7 @@ upscaling() {
 # 1. The setting exists and offers Standard. Its value persists: a run stopped early left "Automatic" (Tab, 20.11.2026).
 upscaling "Standard (Lanczos)"
 a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-ui tap actionSettings >/dev/null
+video_library_settings >/dev/null
 scroll_to "Hochskalieren|Upscaling" >/dev/null
 # A short pull, so the summary under the title is on screen too (settings list, no gesture there).
 read -r W H < <(screen_size); a shell input swipe $((W / 2)) $((H * 6 / 10)) $((W / 2)) $((H * 4 / 10)) 400; sleep 1

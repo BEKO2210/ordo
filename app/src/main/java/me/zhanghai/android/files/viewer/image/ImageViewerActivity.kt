@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.vault.closeOnVaultLock
 import android.view.MotionEvent
 import android.view.View
@@ -22,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.AppActivity
@@ -29,7 +32,9 @@ import me.zhanghai.android.files.util.extraPathList
 import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 
-class ImageViewerActivity : AppActivity() {
+class ImageViewerActivity : AppActivity(), AppAccentActivity {
+    override val appAccent get() = Settings.GALLERY_ACCENT
+
     private val model get() = supportFragmentManager.fragments.filterIsInstance<ImageViewerFragment>()
         .firstOrNull()?.pathsModel
 
@@ -72,6 +77,7 @@ class ImageViewerActivity : AppActivity() {
         }
         if (vaultUris().any { isVaultContentUri(it, packageName) }) closeOnVaultLock()
         if (model?.vaulted == true) return closeForVault()
+        if (!externalValidationPending) OwnWindow.present(this)
         viewers += this
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)

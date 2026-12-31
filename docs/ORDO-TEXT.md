@@ -21,10 +21,17 @@ Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schr
 **Startseite, von oben nach unten:**
 
 „Alle“, „Notizen“, „Code“ und „Ordner“ bleiben beim Scrollen in einer Reihe unter dem Titel. „Code“ enthält auch Daten und Protokolle.
-Jeder Eintrag hat zwei Zeilen. Lange Ordnerpfade werden in der Mitte gekürzt. Bei Entwürfen ohne Dateinamen stehen die ersten Worte über Zeit und Ordner.
-Beim Scrollen nach unten wird „Neuer Text“ zum Plus. Am Listenende bleibt Platz für den Knopf.
-„Nicht gespeichert“ und „Zuletzt bearbeitet“ zeigen zunächst je drei Einträge. „Alle anzeigen“ klappt den jeweiligen Abschnitt auf. Ungespeicherte Texte erscheinen nur im ersten der beiden Abschnitte.
+
+„Weiterschreiben“ zeigt den jüngsten Entwurf oder zuletzt bearbeiteten Text mit Dateiname, Zeile und Datum. Ein Tipp führt zur gemerkten Zeile. Nicht gespeicherte Änderungen sind gekennzeichnet. Die übrigen Entwürfe und zuletzt bearbeiteten Texte stehen darunter. „Alle anzeigen“ erweitert den jeweiligen Abschnitt.
+
+Über „Mehr“ wechselst du zwischen Raster und Liste, wählst Dateien aus und sortierst sie. Halte eine Datei gedrückt, um sie anzuheften oder zu teilen. Die Stecknadel kennzeichnet angeheftete Dateien. Unter „Aussehen“ wählst du Farbe, Symbol und Papier. Neben den Musterblättern steht der Name der gewählten Papierfarbe. Beim ersten Start kannst du Ordo Text zum Startbildschirm hinzufügen.
 „Alle Texte“ zählt die Dateien und lässt sich nach Name, Änderungsdatum, Typ oder Größe auf- und absteigend sortieren.
+
+Die Karten zeigen Überschriften, Fettdruck und Aufgaben oder farbigen Code. Für sichtbare Karten liest Ordo im Hintergrund bis zu 4 KiB. Für versteckte Dateien, Papierkorb und Tresor gibt es keine Vorschau. Bei „Weiterschreiben“ und „Nicht gespeichert“ kommt die Vorschau aus dem Entwurf, auch wenn die ursprüngliche Datei fehlt oder unlesbar ist. Ohne lesbare Vorschau steht dort ein Symbol. Beim Wechsel in den Tresor verschwinden Vorschau, Pin und Verlaufseintrag.
+
+„Neu“ bietet Notiz, Liste und Code. Die Liste beginnt mit einer leeren Markdown-Aufgabe. Beim Herunterscrollen verschwindet „Neu“, beim Hochscrollen erscheint der Knopf wieder. Mit TalkBack bleibt er sichtbar. Unter der letzten Karte ist dafür Platz.
+
+Im Editor findest du unter „Mehr“ die Ansichten und Schalter zum Schreiben. Unter „Aussehen“ zeigt eine Musterseite sofort, wie Schriftgröße, Zeilenhöhe und Papier zusammenwirken. In der Gruppe „Datei“ öffnet „Bearbeiten“ unter anderem Zeichensatz und Neuladen. Unter „Öffnen“ führt „Text-Start“ zu Ordo Text und „Ordo öffnen“ zu Ordo. Im neuen Design stehen Zeilensprung und Suche unten. Beim Schreiben erscheint dort die Formatleiste. Sobald du etwas änderst, erscheint „Speichern“ neben dem Namen.
 
 Ordo Text übernimmt Design und Farbe von Ordo. In den Einstellungen von Ordo Text lässt sich eine eigene Farbe wählen und mit „Wie Ordo“ zurücksetzen.
 Die Farbe gilt auch für die Schreibmarke, die Auswahl und den Umschalter „Text | Formatiert“.
@@ -71,6 +78,6 @@ Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch off
 **Größe:** Ordo Text öffnet und speichert Texte bis 1 MB und warnt vorher. Ein größerer wird nicht gekürzt, sondern bleibt unter „Nicht gespeichert“.
 
 **Mehrere Texte:** Jeder Text aus Ordo Text bekommt eine eigene Karte in der App-Übersicht; derselbe Text kommt auf seine Karte zurück. „Zurück“ führt zur
-Startseite von Ordo Text. Dorthin führt auch „Startseite“ im Editor. „Ordo öffnen“ führt im Editor und auf der Startseite von Ordo Text zu Ordo.
+Startseite von Ordo Text. Dorthin führt auch „Text-Start“ im Editor. „Ordo öffnen“ führt im Editor und auf der Startseite von Ordo Text zu Ordo.
 
 **Tests:** `TextLibraryTest`, `UnsavedTextTest`, `TextHomeLookTest`, `TextEditorPageTest`, `BuiltInAppTest`; Gerät: `e2e/text-app.sh`, `e2e/launcher-icons.sh`.

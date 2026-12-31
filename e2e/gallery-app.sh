@@ -61,7 +61,7 @@ row_shown() { [ -n "$(desc_of "$1")" ]; }
 tap_row() { local d; d=$(desc_of "$1"); [ -n "$d" ] && ui tap "$d" >/dev/null; }
 long_row() { local d; d=$(desc_of "$1"); [ -n "$d" ] && ui longtap "$d" >/dev/null; }
 row_has() { desc_of "$1" | grep -Eq "$2"; }
-overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.8; }
+overflow() { ui tap library_more >/dev/null && sleep 0.8; }
 exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
 
 # The gallery activity is not exported (#411): start Ordo Bilder through its launcher alias (one per icon colour),
@@ -158,13 +158,17 @@ check "a tap on a selected picture removes it" eval 'tap_row g2-beta.jpg; ui wai
 ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
 check "Cancel clears the selection" eval '! ui has "Abbrechen|Cancel" && ! row_has g1-alpha.jpg "Ausgewählt|Selected"'
 # The new design starts a selection with a word too, without the long press; the classic one has no such word.
-if ui has "Auswählen|Select"; then
-    ui tap "Auswählen|Select" >/dev/null
+overflow
+check "More includes the start and size choices" eval 'ui has "Starten mit|Start with" && ui has "Größe der Bilder|Size of the pictures"'
+if ui has action_select_pictures; then
+    ui tap action_select_pictures >/dev/null
     check "Select waits for the first picture" ui wait "0 ausgewählt|0 selected" 5
     check "a tap then selects instead of opening" eval 'tap_row g2-beta.jpg; ui wait "1 ausgewählt|1 selected" 5'
     check "Select all takes the others too" eval 'ui tap "Alles auswählen|Select all" >/dev/null; sleep 1; row_has g3-gamma.png "Ausgewählt|Selected"'
     ui tap "Abbrechen|Cancel" >/dev/null; sleep 1
-    check "the X ends it" ui has "Auswählen|Select"
+    check "the X ends it" ui has library_more
+else
+    back 1
 fi
 
 # Copy a recipe in the viewer, paste it from the gallery's selection bar.
@@ -188,7 +192,7 @@ check "it opens the file list" wait_on filelist.FileListActivity 8
 back 1.5
 check "Back returns to the gallery" on "$GALLERY"
 overflow
-ui tap "Einstellungen|Settings" >/dev/null
+scroll_to action_settings 5 && ui tap action_settings >/dev/null
 check "the overflow opens the settings of Ordo Bilder" wait_on settings.SettingsActivity 8
 back 1.5
 check "Back returns to the gallery" on "$GALLERY"

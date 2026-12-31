@@ -2,6 +2,10 @@
 
 # Bilder-Galerie
 
+**Mehr** öffnet die Gruppen **Bibliothek**, **Aussehen** und **Ordo Bilder**. Die Bildkarten bestimmen, ob die Galerie mit der Zeitleiste, den Alben oder wie zuletzt startet und wie groß die Bilder in der Zeitleiste sind. Die zeitliche Reihenfolge bleibt gleich. Unter **Aussehen** wählst du Farbe und Symbol. Die Farbe folgt zunächst Ordo. Eine eigene Farbe gilt für die Galerie und die Bedienelemente des Betrachters. Die Bilder und der Editor bleiben unverändert. Am Ende stehen **Einstellungen** und **Ordo öffnen**.
+
+Im Betrachter bündelt **Mehr** unter **Werkzeuge** die verfügbaren Aktionen zum Bearbeiten sowie zum Kopieren und Einfügen von Einstellungen. **Datei** enthält Details, Teilen und Löschen. Unter **Öffnen** erreichst du den Ordner, wenn Ordo die Datei zuordnen kann. Bei Bildern im Tresor bietet das Blatt nur **Details**.
+
 Die Kachel **Bilder** auf der Startseite öffnet eine eigene Galerie mit den Bereichen **Zeitleiste** und **Alben**. Sie liest Bilder aus der gemeinsamen
 MediaStore-Ansicht für alle eingebundenen Speicher, zeigt die neuesten zuerst und lädt die Vorschaubilder über
 Ordos vorhandene Coil-Konfiguration. Gespeicherte Bildbearbeitungsrezepte werden auf die Vorschaubilder angewandt;
@@ -49,7 +53,7 @@ gleiches Paar, eines allein bekommt die Zeile für sich. Die Überschrift nennt 
 bis der nächste Tag sie wegschiebt. **Zeitleiste | Alben** schwebt unter den Bildern, auf breiten Bildschirmen steht es in der
 Kopfzeile. Alben sind Karten mit Name und Bildzahl auf dem Bild; groß ist nur das erste, Kamera oder sonst das neueste.
 
-**Auswählen** in der Kopfzeile startet die Auswahl ohne langen Druck; danach steht dort **Alles auswählen**, und das **X** links
+**Mehr** › **Auswählen** startet die Auswahl ohne langen Druck. Danach steht in der Kopfzeile **Alles auswählen**, und das **X** links
 beendet sie. Unten liegen **Teilen**, **Im Ordner zeigen** (bei einem Bild), **Einstellungen einfügen** (mit kopiertem Rezept)
 und am Ende **Löschen**.
 
@@ -117,7 +121,7 @@ Beim Laden dieser Formate prüft der Ersatzdecoder zwischen Lesevorgängen und v
 
 Solange die Galerie sichtbar ist, beobachtet sie MediaStore Images. Viele Meldungen beim Kopieren oder Löschen
 werden mit derselben gedrosselten Aktualisierung wie auf der Startseite zusammengefasst. Ohne Speicherzugriff
-erscheint statt der Galerie die bekannte Freigabe-Aktion. Das Überlaufmenü **Als Liste anzeigen** öffnet weiterhin
+erscheint statt der Galerie die bekannte Freigabe-Aktion. **Mehr** › **Als Liste anzeigen** öffnet weiterhin
 die bisherige Bilder-Dateiliste.
 
 Die Oberfläche verwendet die gemeinsamen Theme-Attribute und Insets-Helfer. Damit folgt sie hellem, dunklem und

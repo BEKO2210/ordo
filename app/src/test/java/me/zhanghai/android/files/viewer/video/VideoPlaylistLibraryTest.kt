@@ -21,6 +21,9 @@ import java.io.File
 import java.text.Collator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.AudioQueueRequests
+import me.zhanghai.android.files.testing.assertActions
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
@@ -81,6 +84,10 @@ class VideoPlaylistLibraryTest {
         activity.render()
         val chips = activity.findViewById<ChipGroup>(R.id.folders)
         (0 until chips.childCount).map(chips::getChildAt).single { it.tag == "ordo:playlists" }.performClick()
+        toolbar.openMore().apply {
+            assertActions(R.id.actionNewPlaylist, R.id.actionSettings, R.id.actionUnwatchedOnly, R.id.action_home)
+            dismiss()
+        }
         row("Mix").performClick()
     }
 
@@ -110,7 +117,11 @@ class VideoPlaylistLibraryTest {
         assertTrue(queue.playlist)
         assertEquals(paths.take(2), queue.paths.map { it.toString() })
         assertEquals(1, queue.startIndex)
-        assertTrue(toolbar.menu.performIdentifierAction(R.id.actionPlayAsMusic, 0))
+        toolbar.openMore().apply {
+            assertActions(R.id.actionPlayAsMusic, R.id.actionAddToMusicPlaylist, R.id.actionRenamePlaylist,
+                R.id.actionDeletePlaylist, R.id.actionReorderPlaylist, R.id.actionSettings, R.id.actionUnwatchedOnly, R.id.action_home)
+            tapAction(R.id.actionPlayAsMusic)
+        }
         val musicIntent = shadowOf(activity).nextStartedActivity
         assertEquals(AudioPlayerActivity::class.java.name, musicIntent.component!!.className)
         assertEquals(paths.take(2), request(musicIntent).paths.map { it.toString() })
@@ -118,7 +129,7 @@ class VideoPlaylistLibraryTest {
 
     @Test fun renameAndDeleteWithUndoUseTheSharedDialogsAndKeepTheFiles() {
         openList()
-        toolbar.menu.performIdentifierAction(R.id.actionRenamePlaylist, 0)
+        toolbar.openMore().tapAction(R.id.actionRenamePlaylist)
         val naming = ShadowDialog.getLatestDialog() as AlertDialog
         fun input(view: View): EditText? = when (view) {
             is EditText -> view
@@ -133,7 +144,7 @@ class VideoPlaylistLibraryTest {
         restored.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         await { File(store.dir, "Evening.m3u8").isFile && toolbar.title.toString() == "Evening" }
         assertFalse(File(store.dir, "Mix.m3u8").exists())
-        toolbar.menu.performIdentifierAction(R.id.actionDeletePlaylist, 0)
+        toolbar.openMore().tapAction(R.id.actionDeletePlaylist)
         (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         await { !File(store.dir, "Evening.m3u8").exists() }
         await {
@@ -146,7 +157,7 @@ class VideoPlaylistLibraryTest {
 
     @Test fun reorderingSurvivesRotationAndChangesTheSavedListOnlyOnSave() {
         openList()
-        toolbar.menu.performIdentifierAction(R.id.actionReorderPlaylist, 0)
+        toolbar.openMore().tapAction(R.id.actionReorderPlaylist)
         fun dialog() = ShadowDialog.getLatestDialog() as AlertDialog
         await {
             (ShadowDialog.getLatestDialog() as? AlertDialog)?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled == true

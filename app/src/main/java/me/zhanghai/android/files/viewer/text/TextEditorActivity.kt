@@ -42,6 +42,9 @@ import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -76,6 +79,7 @@ import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
 import me.zhanghai.android.files.viewer.text.home.TextHomeViewModel
 import me.zhanghai.android.files.viewer.text.home.TextKind
 import me.zhanghai.android.files.viewer.text.home.TextLauncherActivity
+import me.zhanghai.android.files.viewer.text.home.TextPins
 
 class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
     override val appAccent get() = Settings.TEXT_ACCENT
@@ -166,22 +170,28 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
         if (validationAccepted) addEditorFragment()
     }
 
-    /** This text was opened as a document from Ordo Text: it has a card of its own, and back leads there. */
+    /** A document has its own card, whether it came from Ordo Text or from the file list. */
     val isDocument: Boolean
-        get() = internalLaunch && intent.getBooleanExtra(EXTRA_DOCUMENT, false)
+        get() = internalLaunch && (intent.getBooleanExtra(EXTRA_DOCUMENT, false) || OwnWindow.isDocument(intent))
 
     /** The card of a document carries the name of its [file]; without one only that of Ordo Text. */
     @Suppress("DEPRECATION")
     fun describeCard(file: Path?) {
-        if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false)) return
+        if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false) && !OwnWindow.isDocument(intent)) return
+        if (isVaultText) return
+        val prefix = BuiltInApp.TEXT.aliasPrefix!!
+        val icon = LauncherIcons.iconRes(prefix, LauncherIcons.chosenColor(this, prefix), LauncherIcons.chosenStyle(this))!!
         setTaskDescription(ActivityManager.TaskDescription(
-            file?.fileName?.toString() ?: getString(R.string.ordo_text_title), getDrawable(R.mipmap.ic_launcher_text)!!.toBitmap(96, 96)
+            file?.fileName?.toString() ?: getString(R.string.ordo_text_title),
+            getDrawable(icon)!!.toBitmap(96, 96)
         ))
     }
 
     fun leave() {
         if (isDocument) {
-            startActivitySafe(Intent(this, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (intent.getBooleanExtra(EXTRA_DOCUMENT, false)) {
+                startActivitySafe(Intent(this, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             finishAndRemoveTask()
         } else {
             finish()
@@ -436,7 +446,9 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
         private fun forgetInWindows(path: Path) {
             val name = nameOf(path)
             // Queued: the job may have been cancelled right after the file was moved.
-            TextPlaceStore(application).scheduleRename { Renamed.of(it, name, null) }
+            for (store in listOf(TextPlaceStore(application), TextViewStore(application), TextPins())) {
+                store.scheduleRename { Renamed.of(it, name, null) }
+            }
             TextHomeViewModel.gone.update { it + 1 }
             val type = MimeType.guessFromPath(path.toString())
             if (type.isImage) mainExecutor.execute { for (editor in editors.keys) editor.fragment.forgetPictures() }

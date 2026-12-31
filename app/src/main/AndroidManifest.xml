@@ -1400,5 +1400,137 @@
             </intent-filter>
         </activity-alias>
         <!-- /launcher-icon-colors -->
+        <!-- launcher-icon-styles: Inlay and Fold, blue only, off until the user picks the style -->
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicInlay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_inlay"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_inlay"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoInlay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_inlay"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_inlay"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesInlay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_inlay"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_inlay"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.TextInlay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_text_inlay"
+            android:label="@string/ordo_text_title"
+            android:roundIcon="@mipmap/ic_launcher_text_inlay"
+            android:targetActivity="me.zhanghai.android.files.viewer.text.home.TextLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfInlay"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_inlay"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_inlay"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.MusicFold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_music_fold"
+            android:label="@string/launcher_music_label"
+            android:roundIcon="@mipmap/ic_launcher_music_fold"
+            android:targetActivity="me.zhanghai.android.files.viewer.audio.MusicLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.VideoFold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_video_fold"
+            android:label="@string/launcher_video_label"
+            android:roundIcon="@mipmap/ic_launcher_video_fold"
+            android:targetActivity="me.zhanghai.android.files.viewer.video.VideoLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.ImagesFold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_images_fold"
+            android:label="@string/launcher_images_label"
+            android:roundIcon="@mipmap/ic_launcher_images_fold"
+            android:targetActivity="me.zhanghai.android.files.gallery.ImagesLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.TextFold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_text_fold"
+            android:label="@string/ordo_text_title"
+            android:roundIcon="@mipmap/ic_launcher_text_fold"
+            android:targetActivity="me.zhanghai.android.files.viewer.text.home.TextLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="me.zhanghai.android.files.launcher.PdfFold"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pdf_fold"
+            android:label="@string/launcher_pdf_label"
+            android:roundIcon="@mipmap/ic_launcher_pdf_fold"
+            android:targetActivity="me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!-- /launcher-icon-styles -->
     </application>
 </manifest>

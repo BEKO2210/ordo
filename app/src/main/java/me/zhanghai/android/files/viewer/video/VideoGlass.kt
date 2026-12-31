@@ -189,6 +189,8 @@ internal class GlassBar(private val toolbar: Toolbar, titleSp: Float, private va
     }
 
     private fun dressButton(button: View, again: Boolean, colour: ColorStateList) {
+        // Only the library has labelled actions. They share a single background, also over a film.
+        if (button.id == R.id.library_more || button.id == R.id.actionSearch) return
         if (again || button.background !is RoundButtonDrawable) button.asGlassButton(BUTTON_DP, overFilm)
         if (button is ImageView && button.imageTintList !== colour) button.imageTintList = colour
     }

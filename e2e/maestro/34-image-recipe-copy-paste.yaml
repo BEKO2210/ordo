@@ -7,8 +7,10 @@ name: Copy image settings from one fixture and paste them onto another
     text: "Bilder"
     index: 0
 - tapOn: "e2e-image.png, .*"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - tapOn: "Licht|Light"
 - tapOn: "Belichtung|Exposure"
 - repeat:
@@ -28,15 +30,19 @@ name: Copy image settings from one fixture and paste them onto another
 - assertVisible: "e2e-image-next.png, .*(Bearbeitet|Edited)"
 # Reset both sidecars so this flow leaves its fixture folder clean.
 - tapOn: "e2e-image-next.png, .*"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"
 - back
 - tapOn: "e2e-image.png, .*"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"

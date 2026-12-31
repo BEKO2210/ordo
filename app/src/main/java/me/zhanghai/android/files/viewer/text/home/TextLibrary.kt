@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.text.home
 
 import android.content.Context
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.document.DocumentFile
 import androidx.annotation.StringRes
 import java.io.File
@@ -111,7 +112,7 @@ object TextLibrary {
     /** Also of a file that is gone or that no list names: what was typed is still there. */
     fun drafts(): List<TextFile> {
         val showHiddenFiles = showHiddenFiles
-        return TextDrafts.list().filter { isShown(readable(it.file), showHiddenFiles) }.map {
+        return TextDrafts.list().filter { !VaultProvider.isVault(it.file) && isShown(readable(it.file), showHiddenFiles) }.map {
             val path = readable(it.file)
             TextFile(path, kindOf(path.substringAfterLast('/')), 0, it.savedAtMs, it.line, it.id, it.file, it.preview)
         }

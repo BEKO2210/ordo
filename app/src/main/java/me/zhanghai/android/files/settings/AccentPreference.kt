@@ -38,6 +38,7 @@ import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.MediaLibrary
 import me.zhanghai.android.files.theme.custom.AppAccent
 import me.zhanghai.android.files.theme.custom.CustomAccent
 import me.zhanghai.android.files.util.valueCompat
@@ -161,14 +162,27 @@ open class AccentPreference @JvmOverloads constructor(
             customAccentSeed(this, key)?.takeIf { followsOrdo && isEnabled }?.let { resultingAccent(context, it) }
                 ?: context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         }
-        preview.pdfGrid = if (key == context.getString(R.string.pref_key_pdf_accent))
-            me.zhanghai.android.files.viewer.pdf.PdfPreviews.viewMode == "grid" else null
+        val text = key == context.getString(R.string.pref_key_text_accent)
+        preview.libraryTitle = context.getString(if (text) R.string.ordo_text_title else R.string.launcher_pdf_label)
+        preview.pdfGrid = when {
+            text -> me.zhanghai.android.files.viewer.text.textGrid
+            key == context.getString(R.string.pref_key_pdf_accent) -> me.zhanghai.android.files.viewer.pdf.PdfPreviews.viewMode == "grid"
+            else -> null
+        }
+        preview.media = MediaLibrary.entries.firstOrNull { key == context.getString(it.accentKey) }
         preview.setAccent(previewColor, false)
         preview.alpha = if (isEnabled) 1f else DISABLED_ALPHA
-        if (preview.pdfGrid == null) preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
+        if (preview.pdfGrid == null && preview.media == null) preview.revealStorage(!storageRevealPlayed) { storageRevealPlayed = true }
 
         val row = holder.findViewById(R.id.swatches) as SwatchRowsLayout
         row.removeAllViews()
+        row.alignColumns = preview.pdfGrid != null || preview.media != null
+        if (row.alignColumns) {
+            (row.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                marginStart = 0
+                marginEnd = 0
+            }
+        }
         val cell = context.resources.getDimensionPixelSize(R.dimen.phi_55)
         val ringColor = MaterialColors.getColor(
             context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK
@@ -185,7 +199,7 @@ open class AccentPreference @JvmOverloads constructor(
                 addView(swatch)
                 // "Same as Ordo" is not a colour of its own: a link badge sets it apart from the accent it currently
                 // equals (Aurora beside Aurora looked like one swatch twice).
-                if (followsOrdo && value == AppAccent.FOLLOW) addView(followGlyph())
+                if (value == AppAccent.FOLLOW && (!row.alignColumns || colors.first() in colors.drop(1))) addView(followGlyph())
                 contentDescription = names[index]
                 isSelected = chosen
                 ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
@@ -486,6 +500,9 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : ViewGroup(context, attrs) {
     private var lines = 1
+    /** Document palettes keep a fixed column pitch, including on an incomplete last row. */
+    var alignColumns = false
+    private var columns = 1
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         if (childCount == 0) {
@@ -497,6 +514,7 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
         val perLine = SwatchRows.perLine(
             childCount, MeasureSpec.getSize(widthMeasureSpec), cell.measuredWidth, context.dpToDimensionPixelSize(PITCH_DP)
         )
+        columns = perLine
         lines = (childCount + perLine - 1) / perLine
         setMeasuredDimension(
             resolveSize(perLine * cell.measuredWidth, widthMeasureSpec),
@@ -508,11 +526,13 @@ internal class SwatchRowsLayout @JvmOverloads constructor(
         val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
         var index = 0
         for (line in 0 until lines) {
-            val count = childCount / lines + if (line < childCount % lines) 1 else 0
+            val count = if (alignColumns) minOf(columns, childCount - index)
+                else childCount / lines + if (line < childCount % lines) 1 else 0
+            val slots = if (alignColumns) columns else count
             for (column in 0 until count) {
                 val child = getChildAt(index++)
                 val room = width - child.measuredWidth
-                val start = if (count > 1) room * column / (count - 1) else 0
+                val start = if (slots > 1) room * column / (slots - 1) else 0
                 val x = if (rtl) room - start else start
                 val y = line * child.measuredHeight
                 child.layout(x, y, x + child.measuredWidth, y + child.measuredHeight)

@@ -86,18 +86,20 @@ ui tap "Weitere Optionen|More options" >/dev/null
 ui tap "Als gesehen markieren|Mark as watched" >/dev/null
 check "the selection ends" eval "! ui has 'ausgewählt|selected'"
 # While the grid is still on screen; Continue watching lies above it, back at the top (scroll_back).
-ui tap "Weitere Optionen|More options" >/dev/null
-ui tap "Nur ungesehene|Unwatched only" >/dev/null
+ui tap library_more >/dev/null
+ui wait actionUnwatchedOnly 5 >/dev/null && ui tap actionUnwatchedOnly >/dev/null
+back 1
 check "Unwatched only hides the watched episode from the grid" eval "! ui texts | grep -q 'Dark.S01E01'"
-ui tap "Weitere Optionen|More options" >/dev/null
-ui tap "Nur ungesehene|Unwatched only" >/dev/null; sleep 1.5
+ui tap library_more >/dev/null
+ui wait actionUnwatchedOnly 5 >/dev/null && ui tap actionUnwatchedOnly >/dev/null
+back 1; sleep 1.5
 check "with S01E01 watched, Continue watching offers the next episode" scroll_back "Als Nächstes · S1 F2|Up next · S1 E2" 8
 
 # "Automatisch weiter": the season is the queue, so S01E02 runs on into S01E03. The mode is one setting for all
 # videos (the repeat button cycles it too, from wherever an earlier run left it): set through Ordo Video's
 # settings ("Am Ende"), and back to "Anhalten" afterwards.
 end_mode() {
-    ui tap actionSettings >/dev/null
+    video_library_settings >/dev/null
     ui wait "Am Ende|At the end" 3 >/dev/null || scroll_to "Am Ende|At the end" 4 >/dev/null # below the fold: A15 landscape
     ui tap "Am Ende|At the end" >/dev/null
     ui tap "$1" >/dev/null; sleep 1.5 # deliberate: the choice is taken over before the next step leaves the screen

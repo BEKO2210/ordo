@@ -171,7 +171,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
             state.filter = it
             openFolder(null)
         }
-        binding.recyclerView.addItemDecoration(PdfHomeAdapter.Spacing())
+        binding.recyclerView.addItemDecoration(adapter.spacing())
         setUpSelectionBar()
         state.trashUndo.bind(viewLifecycleOwner, binding.root)
         HiddenFromView.changes.observe(viewLifecycleOwner) { load() }
@@ -345,7 +345,11 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
                     marginEnd = activity.dpToDimensionPixelSize(29)
                 }
                 roundLauncherIcon()
-                setImageDrawable(LauncherIcons.icon(activity, prefix, LauncherIcons.chosenColor(activity, prefix)))
+                setImageDrawable(
+                    LauncherIcons.icon(
+                        activity, prefix, LauncherIcons.chosenColor(activity, prefix), LauncherIcons.chosenStyle(activity)
+                    )
+                )
             }
             row(R.string.pdf_tool_icon, R.drawable.apps_icon_white_24dp, sign) {
                 startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_LAUNCHER_ICONS, "launcher_pdf"))

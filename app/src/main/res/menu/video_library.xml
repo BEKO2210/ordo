@@ -7,33 +7,9 @@
         android:icon="@drawable/search_icon_control_normal_24dp"
         android:title="@string/video_library_search"
         app:actionViewClass="me.zhanghai.android.files.ui.FixQueryChangeSearchView"
-        app:showAsAction="ifRoom|collapseActionView" />
+        app:showAsAction="always|collapseActionView" />
     <item
-        android:id="@+id/actionUnwatchedOnly"
-        android:checkable="true"
-        android:title="@string/video_library_unwatched_only"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/actionSettings"
-        android:icon="@drawable/settings_icon_white_24dp"
-        android:title="@string/settings_title"
-        app:iconTint="?colorControlNormal"
-        app:showAsAction="ifRoom" />
-
-    <!-- Only in the new design, where the tile on the home screen opens this app instead of the list. -->
-    <item
-        android:id="@+id/actionShowAsList"
-        android:title="@string/gallery_show_as_list"
-        android:visible="false"
-        app:showAsAction="never" />
-    <item android:id="@+id/actionRenamePlaylist" android:title="@string/rename" app:showAsAction="never" />
-    <item android:id="@+id/actionDeletePlaylist" android:title="@string/music_playlist_delete" app:showAsAction="never" />
-    <item android:id="@+id/actionReorderPlaylist" android:title="@string/playlist_reorder" app:showAsAction="never" />
-    <item android:id="@+id/actionPlayAsMusic" android:title="@string/video_play_as_music" app:showAsAction="never" />
-    <item android:id="@+id/actionAddToMusicPlaylist" android:title="@string/video_add_to_music_playlist" app:showAsAction="never" />
-    <item android:id="@+id/actionNewPlaylist" android:title="@string/music_playlist_new" android:visible="false" />
-    <item
-        android:id="@+id/action_home"
-        android:title="@string/navigation_home"
-        app:showAsAction="never" />
+        android:id="@id/library_more"
+        android:title="@string/file_list_selection_more"
+        app:showAsAction="always|withText" />
 </menu>
