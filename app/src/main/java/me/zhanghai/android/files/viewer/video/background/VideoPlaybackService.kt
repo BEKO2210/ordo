@@ -11,6 +11,8 @@ import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 
 /**
  * Keeps the video's sound going with the screen off or another app in front ("Sound only"). Its own service, not
@@ -20,17 +22,35 @@ import me.zhanghai.android.files.R
  */
 @UnstableApi
 class VideoPlaybackService : MediaSessionService() {
+    private var mediaNotificationProvider: DefaultMediaNotificationProvider? = null
+
     override fun onCreate() {
         super.onCreate()
         // Its own notification ID and channel: Media3's default (1001) is the music's notification.
-        setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this)
-                .setNotificationId(NOTIFICATION_ID)
-                .setChannelId(CHANNEL_ID)
-                .setChannelName(R.string.video_background_channel)
-                .build()
+        val provider = DefaultMediaNotificationProvider.Builder(this)
+            .setNotificationId(NOTIFICATION_ID)
+            .setChannelId(CHANNEL_ID)
+            .setChannelName(R.string.video_background_channel)
+            .build()
+        provider.setSmallIcon(
+            LauncherIcons.monochromeIconRes(
+                BuiltInApp.VIDEO.aliasPrefix!!, LauncherIcons.chosenStyle(this)
+            )!!
         )
+        mediaNotificationProvider = provider
+        setMediaNotificationProvider(provider)
+        running = this
         syncSession()
+    }
+
+    private fun refreshMediaNotificationIcon() {
+        val provider = mediaNotificationProvider ?: return
+        provider.setSmallIcon(
+            LauncherIcons.monochromeIconRes(
+                BuiltInApp.VIDEO.aliasPrefix!!, LauncherIcons.chosenStyle(this)
+            )!!
+        )
+        setMediaNotificationProvider(provider)
     }
 
     // Each start comes from the player screen in front: it hosts that screen's session, not an older one's.
@@ -47,7 +67,19 @@ class VideoPlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = VideoBackground.session
 
+    override fun onDestroy() {
+        if (running === this) running = null
+        super.onDestroy()
+    }
+
     companion object {
+        @Volatile
+        private var running: VideoPlaybackService? = null
+
+        fun refreshMediaNotificationIcon() {
+            running?.refreshMediaNotificationIcon()
+        }
+
         private const val NOTIFICATION_ID = 2_001
         private const val CHANNEL_ID = "video_playback"
     }

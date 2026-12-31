@@ -25,7 +25,12 @@ import me.zhanghai.android.files.viewer.video.VideoLauncherActivity
 object LauncherShortcuts {
     fun publish(context: Context) {
         val color = LauncherIcons.color(context, IconAliases.HOME) ?: return
+        val style = LauncherIcons.chosenStyle(context)
         val home = ComponentName(context, IconAliases.name(IconAliases.HOME, color))
+        fun appIcon(app: BuiltInApp): Int {
+            val prefix = app.aliasPrefix!!
+            return LauncherIcons.iconRes(prefix, LauncherIcons.chosenColor(context, prefix), style)!!
+        }
         fun shortcut(id: String, label: Int, icon: Int, intent: Intent) =
             ShortcutInfoCompat.Builder(context, id)
                 .setShortLabel(context.getString(label))
@@ -35,11 +40,11 @@ object LauncherShortcuts {
                 .build()
         val shortcuts = listOf(
             shortcut(
-                "music", R.string.launcher_music_label, R.mipmap.ic_launcher_music,
+                "music", R.string.launcher_music_label, appIcon(BuiltInApp.MUSIC),
                 Intent(Intent.ACTION_MAIN).setClass(context, MusicLauncherActivity::class.java)
             ),
             shortcut(
-                "video", R.string.launcher_video_label, R.mipmap.ic_launcher_video,
+                "video", R.string.launcher_video_label, appIcon(BuiltInApp.VIDEO),
                 Intent(Intent.ACTION_MAIN).setClass(context, VideoLauncherActivity::class.java)
             ),
             shortcut(
