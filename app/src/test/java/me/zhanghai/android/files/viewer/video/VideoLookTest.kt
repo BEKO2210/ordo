@@ -404,6 +404,17 @@ class VideoLookTest {
             assertTrue("${activity.resources.getResourceEntryName(id)} ${view.width}x${view.height}",
                 view.width >= 48 * density - 1 && view.height >= 48 * density - 1)
         }
+        // ToolbarGeometryTest checks the combined ink of each icon and word. Check the words alone too.
+        val tools = mutableListOf(R.id.speed, R.id.resize, R.id.repeat, R.id.lock)
+        if (activity.resources.configuration.smallestScreenWidthDp < 600) tools.add(R.id.rotate)
+        val labels = tools.map {
+            (activity.findViewById<View>(it).parent as ViewGroup).getChildAt(1) as TextView
+        }
+        fun top(label: TextView) = IntArray(2).also(label::getLocationInWindow)[1].toFloat()
+        assertEquals(1, labels.map { it.textSize }.distinct().size)
+        for (line in listOf(labels.map { top(it) + it.height / 2f }, labels.map { top(it) + it.baseline })) {
+            assertTrue(line.toString(), line.max() - line.min() <= density)
+        }
         return activity
     }
 
@@ -563,12 +574,6 @@ class VideoLookTest {
         val names = activity.findViewById<View>(R.id.bottomBar).tree().filterIsInstance<TextView>().map { it.text.toString() }.toList()
         for (name in listOf(R.string.video_player_speed, R.string.video_player_resize, R.string.video_player_repeat, R.string.video_look_lock)) {
             assertTrue(activity.getString(name) in names)
-        }
-        val labels = listOf(R.id.speed, R.id.resize, R.id.repeat, R.id.lock, R.id.rotate).map {
-            (activity.findViewById<View>(it).parent as ViewGroup).getChildAt(1) as TextView
-        }
-        for (line in listOf(labels.map { it.y + it.height / 2f }, labels.map { it.y + it.baseline })) {
-            assertTrue(line.toString(), line.max() - line.min() <= density)
         }
         val hint = activity.findViewById<TextView>(R.id.hint)
         activity.findViewById<View>(R.id.controls).isVisible = false

@@ -185,7 +185,8 @@ Only while Settings › Appearance › Design is set to "New" (`Settings.isNewDe
   leaves for the bar grows with the chip row (also when it is absent or the font is large). Below that "Also started" and the
   shelves; a heading with an arrow opens the whole shelf. Every card shows one time: the length or, once started, what is left.
 - **Player** (`VideoPlayerLook`): previous, −10, pause, +10 and next stand on the picture, below it the seek line with its times
-  (on the right what is left; a tap shows the whole length) and five tools with their names. Upright, all of it moves right
+  (on the right what is left; a tap shows the whole length) and the tools. Their names share a baseline below the icons.
+  The longest label determines the font size for the whole row. Upright, all of it moves right
   under the film. Chapters are gaps in the seek line. Only the edges get darker, not the film.
 - **Sheets** (`VideoSheetLook`): "More" is a grid of tiles. The Sound sheet explains itself without technical terms, and its
   switch stands at the equalizer it turns on.

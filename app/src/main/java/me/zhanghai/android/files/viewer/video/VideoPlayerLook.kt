@@ -30,7 +30,6 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
-import androidx.core.widget.TextViewCompat
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
@@ -41,6 +40,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoCastPanelBinding
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.ui.BarActionColumn
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -185,13 +185,14 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             Triple(binding.rotate, R.drawable.video_rotation_line_icon_24dp, R.string.video_look_rotate)
         )
         tools.gravity = Gravity.CENTER_HORIZONTAL
+        val labels = mutableListOf<AppCompatTextView>()
+        val maxSize = if (largeFont || largeScreen) 14 else 12
         for ((button, icon, name) in names) {
             if (icon != 0) button.setImageResource(icon)
             tools.removeView(button)
             // A tablet does not offer to turn itself (VideoPlayerActivity).
             if (button === binding.rotate && largeScreen) continue
-            // Keep a shared label row, independent of the ink bounds of each icon.
-            tools.addView(LinearLayout(context).apply {
+            tools.addView(BarActionColumn(context, sharedLabelRow = true).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setOnClickListener { button.performClick() }
@@ -207,10 +208,20 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
                     maxLines = 1
                     includeFontPadding = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    // A long word gets smaller instead of being cut.
-                    TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 8, if (largeFont || largeScreen) 14 else 12, 1, TypedValue.COMPLEX_UNIT_DIP)
+                    setTextSize(TypedValue.COMPLEX_UNIT_DIP, maxSize.toFloat())
+                    labels.add(this)
                 }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(if (largeFont || largeScreen) 20f else 16f)))
             })
+        }
+        // Fit the whole row together so long translations keep the same baseline as short ones.
+        tools.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
+            val paint = Paint(labels.first().paint)
+            for (size in maxSize downTo 8) {
+                paint.textSize = size * density
+                if (labels.all { paint.measureText(it.text.toString()) <= it.width }) break
+            }
+            labels.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_PX, paint.textSize) }
         }
     }
 

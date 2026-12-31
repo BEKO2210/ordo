@@ -188,7 +188,8 @@ Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Gesten und 
   Darunter „Auch angefangen“ und die Regale; eine Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit:
   die Länge oder, nach dem Anfangen, was übrig ist.
 - **Player** (`VideoPlayerLook`): Zurück, −10, Pause, +10 und Weiter stehen auf dem Bild, darunter die Spulleiste mit den Zeiten
-  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und fünf Werkzeuge mit Namen. Im Hochformat rückt alles direkt unter
+  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und die Werkzeuge. Ihre Namen stehen auf einer Grundlinie
+  unter den Symbolen. Das längste Wort bestimmt die gemeinsame Schriftgröße. Im Hochformat rückt alles direkt unter
   den Film. Kapitel sind Lücken in der Spulleiste. Dunkel wird nur der Rand, nicht der Film.
 - **Blätter** (`VideoSheetLook`): „Mehr“ ist ein Raster aus Kacheln. Das Klang-Blatt erklärt sich ohne Fachwörter, und sein
   Schalter steht beim Equalizer, den er einschaltet.
