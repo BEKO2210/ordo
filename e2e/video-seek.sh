@@ -113,7 +113,9 @@ sleep 2
 check "Save frame wrote a JPEG to Pictures/Ordo" \
     test "$(a shell "ls $SHOTS/01-chapters_*.jpg 2>/dev/null | wc -l" | tr -d '\r ')" -ge 1
 
-echo "SKIP preview frame while dragging the bar or swiping (no accessibility node; check by hand or screenshot)"
+# Galaxy S21, Android 15: the player may attach after the first layout.
+echo "SKIP manual seek check: open a portrait clip, swipe immediately and again with controls hidden, in both directions."
+echo "     The ring and band stay on the track, clear of the time. The first frame replaces the film icon without moving the card."
 echo "SKIP pinch zoom, pan, two-finger tap reset (adb input has no two-finger gestures; check by hand)"
 a shell am force-stop "$PKG"
 finish

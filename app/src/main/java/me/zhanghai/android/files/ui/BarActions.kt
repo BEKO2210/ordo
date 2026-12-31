@@ -137,7 +137,7 @@ internal class BarLabel(context: Context) : AppCompatTextView(context) {
 }
 
 /** A single clickable column with an image (optionally in a frame) and a separate word. */
-internal open class BarActionColumn(context: Context) : LinearLayout(context) {
+internal open class BarActionColumn(context: Context, private val sharedLabelRow: Boolean = false) : LinearLayout(context) {
     private val ink = IconInk()
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -150,8 +150,18 @@ internal open class BarActionColumn(context: Context) : LinearLayout(context) {
         image.imageMatrix.mapPoints(point)
         val top = image.top + image.paddingTop + point[1] + if (frame === image) 0 else frame.top
         val offset = label.barLabelOffset(top.roundToInt(), height, label.top)
-        frame.translationY = offset
-        label.translationY = offset
+        if (sharedLabelRow) {
+            // Centre the line on the button's lower edge. The two shifts must still sum to
+            // twice the centre correction. Move only the artwork inside the touch target.
+            label.translationY = -(label.height / 2).toFloat()
+            val shift = (2 * offset - label.translationY).roundToInt().coerceIn(-image.paddingTop, image.paddingBottom)
+            if (shift != 0) image.setPadding(
+                image.paddingLeft, image.paddingTop + shift, image.paddingRight, image.paddingBottom - shift
+            )
+        } else {
+            frame.translationY = offset
+            label.translationY = offset
+        }
     }
 }
 

@@ -79,6 +79,7 @@ import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
 import androidx.media3.exoplayer.mediacodec.MediaCodecRenderer
 import androidx.media3.session.MediaSession
 import androidx.media3.ui.AspectRatioFrameLayout
+import com.google.android.material.slider.LabelFormatter
 import com.google.android.material.slider.Slider
 import java.net.URI
 import java.text.NumberFormat
@@ -269,6 +270,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             // The tracked values still belong to the video that just ended or was left; one that ran out is done.
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) trackedPosition = trackedDuration
             saveResume()
+            seekPro?.hidePreview()
             startTracking(mediaItem)
             resumeDirectly = false
             showError(null)
@@ -600,6 +602,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
         if (::controls.isInitialized) controls.cancelGestures()
+        seekPro?.hidePreview()
         // Picture-in-picture still shows lines; "Sound only" must not slow the audio for unseen text.
         subtitles?.setVisible(isInPictureInPictureMode)
         // The film pauses with the screen, its place is kept; "Sound only" keeps it playing without the picture.
@@ -679,6 +682,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastStarted() {
+            seekPro?.hidePreview()
             player?.pause()
             controls.setShown(true)
         }
@@ -861,8 +865,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         controls = VideoControls(
             binding.controls, binding.unlock,
             stayVisible = {
-                touchExploration || player.let { it == null || Util.shouldShowPlayButton(it) } ||
-                    binding.errorPanel.isVisible
+                touchExploration || userSeeking || seekPro?.isPreviewing == true ||
+                    player.let { it == null || Util.shouldShowPlayButton(it) } || binding.errorPanel.isVisible
             },
             onShownChanged = { shown ->
                 val insetsController = WindowCompat.getInsetsController(window, window.decorView)
@@ -908,7 +912,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 when (mode) {
                     VideoGestures.Mode.BRIGHTNESS -> Settings.VIDEO_GESTURE_BRIGHTNESS.valueCompat
                     VideoGestures.Mode.VOLUME -> Settings.VIDEO_GESTURE_VOLUME.valueCompat
-                    VideoGestures.Mode.SEEK -> Settings.VIDEO_GESTURE_SEEK.valueCompat
+                    VideoGestures.Mode.SEEK -> Settings.VIDEO_GESTURE_SEEK.valueCompat &&
+                        castSession?.isCasting != true && (binding.seekBar.isEnabled ||
+                            (currentDuration() == 0L && player?.isCurrentMediaItemLive == false))
                     else -> true
                 }
             },
@@ -969,23 +975,50 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             updateProgress()
         }
         binding.errorOpenWith.setOnClickListener { openWithOtherApp() }
-        binding.seekBar.setLabelFormatter { formatTime((currentDuration() * it / SEEK_MAX).toLong()) }
+        // Mirror the positions, but keep the minus sign and the digits together in RTL.
+        for (time in listOf(binding.elapsed, binding.duration)) {
+            time.textDirection = View.TEXT_DIRECTION_LTR
+        }
+        binding.hint.textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR
+        fun positionAt(value: Float) = (currentDuration() * value.toDouble() / SEEK_MAX).toLong()
+        binding.seekBar.setLabelFormatter { formatTime(positionAt(it)) }
+        // Material reports a stop for both UP and CANCEL, including a pinch that took over the drag.
+        var cancelled = false
+        var origin = 0L
+        binding.seekBar.setOnTouchListener { _, event ->
+            cancelled = userSeeking && event.actionMasked == MotionEvent.ACTION_CANCEL
+            false
+        }
         binding.seekBar.addOnChangeListener { _, value, fromUser ->
-            if (!fromUser) return@addOnChangeListener
-            val position = (currentDuration() * value / SEEK_MAX).toLong()
-            binding.elapsed.text = formatTime(position)
-            // Accessibility actions and keys step the bar without a touch; they seek straight away.
-            if (!userSeeking && currentDuration() > 0) player?.seekTo(position)
+            if (!fromUser || cancelled || currentDuration() <= 0) return@addOnChangeListener
+            val position = positionAt(value)
+            if (userSeeking) {
+                if (binding.seekBar.isGrabbed) previewSeek(position, origin)
+            } else {
+                // Accessibility actions and keys step the bar without a touch.
+                player?.seekTo(position)
+                updateProgress()
+            }
         }
         binding.seekBar.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
             override fun onStartTrackingTouch(slider: Slider) {
                 userSeeking = true
+                origin = player?.currentPosition ?: 0L
+                // Keep the round thumb. Widening it changes the track length and the time under the finger.
+                if (look != null) slider.thumbWidth = slider.thumbHeight
+                slider.labelBehavior = LabelFormatter.LABEL_GONE
+                // Let Material announce the formatted target on its usual delay, not the last playback time.
+                progressDescription = null
+                ViewCompat.setStateDescription(slider, null)
             }
 
             override fun onStopTrackingTouch(slider: Slider) {
-                val duration = currentDuration()
-                if (duration > 0) player?.seekTo((duration * slider.value / SEEK_MAX).toLong())
+                val landed = !cancelled && currentDuration() > 0 && castSession?.isCasting != true
+                if (landed) player?.seekTo(positionAt(slider.value))
                 userSeeking = false
+                cancelled = false
+                slider.labelBehavior = LabelFormatter.LABEL_FLOATING
+                seekPro?.hidePreview(landed)
                 updateProgress()
             }
         })
@@ -1095,9 +1128,19 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     startIndex = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                     lastIndex = startIndex
                 }
-                VideoGestures.Mode.SEEK -> startPositionMs = player?.currentPosition ?: 0L
+                VideoGestures.Mode.SEEK -> {
+                    startPositionMs = player?.currentPosition ?: 0L
+                    updateProgress()
+                    controls.setShown(true)
+                    controls.holdOpen()
+                }
                 else -> {}
             }
+        }
+
+        private fun target(dx: Float): Long {
+            val distance = if (binding.seekBar.layoutDirection == View.LAYOUT_DIRECTION_RTL) -dx else dx
+            return VideoGestures.seekTarget(startPositionMs, distance, binding.root.width, currentDuration())
         }
 
         override fun update(mode: VideoGestures.Mode, dx: Float, dy: Float) {
@@ -1126,11 +1169,11 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     )
                 }
                 VideoGestures.Mode.SEEK -> {
-                    val target = VideoGestures.seekTarget(startPositionMs, dx, binding.root.width, currentDuration())
+                    val target = target(dx)
                     val delta = target - startPositionMs
                     val sign = if (delta < 0) "−" else "+"
                     hinted = true
-                    seekPro?.previewAt(target)
+                    previewSeek(target)
                     showHint(
                         getString(
                             R.string.video_player_seek_preview_format, formatTime(target),
@@ -1147,11 +1190,13 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             // The swipe never leaves the stream muted: whatever volume it ends on above 0 is heard.
             if (mode == VideoGestures.Mode.VOLUME) audioManager?.let { if (lastIndex > 0) unmute(it) }
             val slop = ViewConfiguration.get(this@VideoPlayerActivity).scaledTouchSlop.toFloat()
-            val jumped = mode == VideoGestures.Mode.SEEK && !VideoGestures.isCancelled(dx, slop)
-            if (mode == VideoGestures.Mode.SEEK) seekPro?.hidePreview()
-            if (jumped) {
-                player?.seekTo(VideoGestures.seekTarget(startPositionMs, dx, binding.root.width, currentDuration()))
+            val jumped = mode == VideoGestures.Mode.SEEK && !VideoGestures.isCancelled(dx, slop) &&
+                castSession?.isCasting != true
+            if (mode == VideoGestures.Mode.SEEK) {
+                if (jumped) player?.seekTo(target(dx))
+                seekPro?.hidePreview(jumped)
                 updateProgress()
+                controls.scheduleHide()
             }
             // "Remember brightness": the next video (and the next visit) starts with it.
             if (mode == VideoGestures.Mode.BRIGHTNESS && Settings.VIDEO_REMEMBER_BRIGHTNESS.valueCompat) {
@@ -1159,7 +1204,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     ?.let { videoSettings.edit().putFloat(KEY_BRIGHTNESS, it).apply() }
             }
             // Only a value this swipe showed fades out (a fixed-volume device shows none).
-            if (hinted) showHint(binding.hint.text.toString(), GESTURE_PILL)
+            if (mode == VideoGestures.Mode.SEEK && !jumped) binding.hint.isVisible = false
+            else if (hinted) showHint(binding.hint.text.toString(), GESTURE_PILL)
             // A jump leaves the end behind; otherwise what was there comes back.
             restoreAfterGesture(keepEnd = mode != VideoGestures.Mode.SEEK || !jumped)
         }
@@ -1289,6 +1335,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         if (playing) controls.scheduleHide() else controls.setShown(true)
     }
 
+    private fun previewSeek(target: Long, origin: Long? = null) {
+        val duration = currentDuration()
+        if (duration <= 0) return
+        seekPro?.previewAt(target, origin)
+        binding.elapsed.text = formatTime(target)
+        binding.duration.text = "−${formatTime(duration - target)}"
+    }
+
     private fun updateProgress() {
         if (userSeeking) return
         val player = player ?: return
@@ -1298,7 +1352,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             trackedPosition = position
             trackedDuration = duration
         }
-        binding.seekBar.value = if (duration > 0) (position * SEEK_MAX / duration).toFloat() else 0f
+        binding.seekBar.value = if (duration > 0) position.toFloat() / duration * SEEK_MAX else 0f
+        // During a swipe only the real thumb follows the playing film.
+        if (seekPro?.isPreviewing == true) return
         binding.elapsed.text = if (showRemaining) "−${formatTime(duration - position)}" else formatTime(position)
         binding.elapsed.contentDescription = getString(
             if (showRemaining) R.string.video_player_show_elapsed else R.string.video_player_show_remaining
@@ -1469,6 +1525,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     ) {
         val hint = binding.hint
         look?.hint(text, level, icon)
+        // Speak the final target once. The slider has its own debounced accessibility events.
+        hint.accessibilityLiveRegion = if (sticky && seekPro?.isPreviewing == true) View.ACCESSIBILITY_LIVE_REGION_NONE
+            else View.ACCESSIBILITY_LIVE_REGION_POLITE
         hint.text = text
         hint.updateLayoutParams<FrameLayout.LayoutParams> {
             // A gesture's value sits in the upper third, below the title bar, clear of the centre buttons.
