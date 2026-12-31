@@ -35,7 +35,7 @@ check "the place went along with the folder" eventually 6 eval '[ "$(place_of ne
 check "only one place is kept" test "$(places | wc -l)" -eq 1
 open_dir $ROOT/new; find_row cinema.mp4 >/dev/null; ui tap cinema.mp4 >/dev/null
 check_or_abort "the renamed film opens" wait_on viewer.video.VideoPlayerActivity 8
-media_key PAUSE
-check "it offers to go on" ui wait "resumePill|resumeButton|Weiter.*|Fortsetzen.*|Resume.*|Continue.*" 5
+# The offer leaves after a few seconds, and each screen read takes 2-3 s: look for it first.
+check "it offers to go on" ui wait resumePill 6
 a shell am force-stop "$PKG"
 finish

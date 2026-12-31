@@ -41,6 +41,7 @@ return_to_control() {
 }
 queue_checked() {
     local label
+    reach boostQueueLabel || return 1
     label=$(ui texts | awk -F'|' '$2 == "boostQueueLabel" { print $1; exit }')
     [ -n "$label" ] && ui checked "$label"
 }
