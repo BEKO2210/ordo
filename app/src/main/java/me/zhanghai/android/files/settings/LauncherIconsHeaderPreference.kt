@@ -20,6 +20,7 @@ import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.launcher.IconColor
+import me.zhanghai.android.files.launcher.IconStyle
 import me.zhanghai.android.files.launcher.LauncherIcons
 
 /**
@@ -30,7 +31,13 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : Preference(context, attrs) {
-    data class Icon(val prefix: String, val label: String, val color: IconColor, val enabled: Boolean = true)
+    data class Icon(
+        val prefix: String,
+        val label: String,
+        val color: IconColor,
+        val enabled: Boolean = true,
+        val style: IconStyle = IconStyle.PULSE
+    )
 
     private var icons = emptyList<Icon>()
     private var boundViews = emptyList<ImageView>()
@@ -49,8 +56,8 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
             return
         }
         newIcons.forEachIndexed { index, icon ->
-            if (old[index].color != icon.color) {
-                boundViews[index].swapIcon(LauncherIcons.icon(context, icon.prefix, icon.color))
+            if (old[index].color != icon.color || old[index].style != icon.style) {
+                boundViews[index].swapIcon(LauncherIcons.icon(context, icon.prefix, icon.color, icon.style))
             }
             if (old[index].enabled != icon.enabled) boundViews[index].alpha = if (icon.enabled) 1f else .38f
         }
@@ -105,7 +112,7 @@ class LauncherIconsHeaderPreference @JvmOverloads constructor(
             }
             val image = ImageView(context).apply {
                 layoutParams = LinearLayout.LayoutParams(size, size)
-                setImageDrawable(LauncherIcons.icon(context, icon.prefix, icon.color))
+                setImageDrawable(LauncherIcons.icon(context, icon.prefix, icon.color, icon.style))
                 // An icon that is switched off is not on the home screen yet: shown faint.
                 alpha = if (icon.enabled) 1f else .38f
             }

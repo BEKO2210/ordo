@@ -9,8 +9,8 @@
 # A name of its own per run: Ordo keeps unsaved text of an aborted run and would rightly ask about it.
 DIR=/storage/emulated/0/ordo-e2e-text-$$
 EDITOR=viewer.text.TextEditorActivity
-MORE="Weitere Optionen|More options"
-FIND="Suchen und ersetzen|Find and replace"
+MORE="pdf_more|pdfMoreButton"
+FIND="Suchen|Find"
 # Digits: a keyboard corrects words, "ordoE2Eword" became "OrdoE2E wird" (Samsung, 29.12.2026).
 WORD=7351946
 tmp=$(mktemp -d)
@@ -36,7 +36,30 @@ open_text() {
     check_or_abort "$1 opens" wait_on $EDITOR 8
     check_or_abort "$1 is shown" ui wait textEdit 15
 }
-menu() { ui tap "$MORE" >/dev/null; sleep 0.7; ui tap "$1" >/dev/null; sleep 0.7; }
+menu() {
+    local target="$1"
+    if [ "$target" = "$FIND" ] && ui tap action_find >/dev/null 2>&1; then sleep 0.7; return; fi
+    if [ "$target" = "Gehe zu Zeile|Go to line" ] && ui tap action_go_to_line >/dev/null 2>&1; then sleep 0.7; return; fi
+    ui tap "$MORE" >/dev/null; sleep 0.7
+    if [ "$target" = "Speichern|Save" ]; then
+        if ! ui has "Bearbeiten|Edit"; then swipe_up; fi
+        ui tap "Bearbeiten|Edit" >/dev/null; sleep 0.7
+    elif ! ui has "$target"; then swipe_up; fi
+    ui tap "$target" >/dev/null; sleep 0.7
+    if ui has "Schreiben|Writing"; then back 1; fi
+}
+# Both the header and the formatting bar can say More. Tap the button in the formatting bar.
+format_more() {
+    local left top right bottom x1 y1 x2 y2
+    read -r left top right bottom < <(ui bounds toolBar | head -1) || return 1
+    while read -r x1 y1 x2 y2; do
+        if (( y1 >= top && y2 <= bottom && x1 >= left && x2 <= right )); then
+            a shell input tap "$(((x1 + x2) / 2))" "$(((y1 + y2) / 2))"
+            return
+        fi
+    done < <(ui bounds "Mehr|More")
+    return 1
+}
 # Save is a button once there is something to save, else an entry of the menu (new design); a keyboard covers neither, and a
 # Back for one that is not there brings up the question about unsaved text (S21, 29.12.2026).
 save() { ui tap action_save >/dev/null 2>&1 || menu "Speichern|Save"; sleep 3; guard; }
@@ -55,12 +78,14 @@ sys.exit(not eval(sys.argv[3]))' "$tmp/$1" "$tmp/got" "$2"
 open_text Kartenspiel.kt
 open_text mixed.txt
 # In a plain field "Find and replace" is not offered.
-ui tap "$MORE" >/dev/null; sleep 0.7
-if ! ui has "$FIND"; then
-    back
-    echo "SKIP Ordo Text: no usable WebView (Chromium 80 or newer), the plain field is used"; finish
+if ! ui has action_find; then
+    ui tap "$MORE" >/dev/null; sleep 0.7
+    if ! ui has "Schreiben|Writing"; then
+        back
+        echo "SKIP Ordo Text: no usable WebView (Chromium 80 or newer), the plain field is used"; finish
+    fi
+    back; sleep 0.5; guard
 fi
-back; sleep 0.5; guard
 ui tap textEdit >/dev/null; sleep 1.5; guard
 type_text "$WORD"; sleep 1
 # A description alone also matches "ui has". The word must be on the button.
@@ -86,7 +111,7 @@ check "a word typed is saved, and nothing else has changed" same mixed.txt \
 # The keyboard may have typed in several steps: undo until nothing is left to undo.
 # On a phone it is behind "More", on a tablet in the bar itself; both come with the cursor.
 ui tap textEdit >/dev/null; sleep 1.5
-ui has "Rückgängig|Undo" || { ui tap "Mehr|More" >/dev/null; sleep 1; }
+ui has "Rückgängig|Undo" || { format_more; sleep 1; }
 for _ in 1 2 3; do ui disabled "Rückgängig|Undo" || ui tap "Rückgängig|Undo" >/dev/null; sleep 0.5; done
 ui has toolPanel && { back; sleep 0.7; }
 save
@@ -171,8 +196,8 @@ type_text "$WORD"; sleep 1; save
 AFTER="b.replace(b'Zeile 19999 ', b'${WORD}Zeile 19999 ', 1)"
 check "a file of nearly 1 MB keeps every byte but the word" eventually 10 same large.txt "got == $AFTER"
 ui tap textEdit >/dev/null; sleep 1.5
-check "the tools are there while one writes" ui has "Mehr|More"
-ui tap "Mehr|More" >/dev/null; sleep 1; guard
+check "the tools are there while one writes" format_more
+sleep 1; guard
 check "all of them are in the panel" ui has toolPanel
 back; sleep 0.7
 no_panel() { ! ui has toolPanel; }

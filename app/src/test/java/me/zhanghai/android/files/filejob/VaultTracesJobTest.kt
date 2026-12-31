@@ -27,10 +27,14 @@ import io.mockk.unmockkStatic
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.io.PrintStream
 import java.util.concurrent.CountDownLatch
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
@@ -54,6 +58,8 @@ import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.vault.Vault
 import me.zhanghai.android.files.vault.VaultSession
+import me.zhanghai.android.files.vault.VaultTraceBatch
+import me.zhanghai.android.files.vault.VaultTraces
 import me.zhanghai.android.files.vault.clearVault
 import me.zhanghai.android.files.viewer.pdf.PdfPageStore
 import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
@@ -63,6 +69,7 @@ import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -1018,6 +1025,55 @@ class VaultTracesJobTest : FileJobTestBase() {
         assertEquals("new backup", backup.readText())
         assertTrue(traceDirectory.list().isNullOrEmpty())
         assertEquals("{\"version\":99}", Vault.store.kept(Vault.store.entries().single())["edit.bak"])
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun timedFlushStillCleansEveryTwentiethMove() {
+        val clock = TestCoroutineScheduler()
+        val files = List(21) { file("timed-$it.mp3") }
+        val list = File(playlists, "timed.m3u8")
+        list.writeText(files.joinToString("\n") { it.path })
+        VaultTraceBatch(StandardTestDispatcher(clock)).use { batch ->
+            for ((index, file) in files.withIndex()) {
+                val path = file.path()
+                val traces = VaultTraces(path)
+                batch.move(path, traces, traces::deleteOriginal)
+                if (index == 4) {
+                    clock.advanceTimeBy(1_999)
+                    clock.runCurrent()
+                    assertEquals(21, list.readLines().size)
+                    clock.advanceTimeBy(1)
+                    clock.runCurrent()
+                    assertEquals(files.drop(5).map { it.path }, list.readLines())
+                }
+                if (index == 19) assertEquals(listOf(files.last().path), list.readLines())
+            }
+        }
+        assertTrue(list.readText().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    fun cancelledBatchCleansOnlyFinishedMoves() {
+        val completed = file("completed.mp3")
+        val kept = file("kept.mp3")
+        val list = File(playlists, "cancelled.m3u8")
+        list.writeText("${completed.path}\n${kept.path}\n")
+        assertThrows(InterruptedIOException::class.java) {
+            VaultTraceBatch(StandardTestDispatcher()).use { batch ->
+                val traces = VaultTraces(completed.path())
+                batch.move(completed.path(), traces, traces::deleteOriginal)
+                batch.move(kept.path(), VaultTraces(kept.path())) { record ->
+                    record()
+                    throw InterruptedIOException()
+                }
+            }
+        }
+        assertFalse(completed.exists())
+        assertTrue(kept.exists())
+        assertEquals(listOf(kept.path), list.readLines())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
     }
 
     @Test

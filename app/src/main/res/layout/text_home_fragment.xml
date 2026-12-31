@@ -116,7 +116,7 @@
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingBottom="104dp"
+            android:paddingBottom="120dp"
             android:clipToPadding="false"
             android:scrollbarStyle="outsideOverlay"
             android:scrollbars="vertical" />
@@ -191,7 +191,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/newButton"
-                android:text="@string/text_home_new"
+                android:text="@string/text_tool_new"
                 android:minWidth="48dp"
                 android:textAllCaps="false"
                 android:minHeight="48dp"

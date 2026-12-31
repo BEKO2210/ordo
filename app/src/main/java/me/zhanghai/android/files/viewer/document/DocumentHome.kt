@@ -45,7 +45,7 @@ internal fun <T> TextHomeFragmentBinding.setUpDocuments(
             setText(label)
             isCheckable = true
             isCheckedIconVisible = false
-            if (app == BuiltInApp.PDF && Settings.isNewDesign) {
+            if (Settings.isNewDesign) {
                 asGlassPill()
                 if (resources.configuration.smallestScreenWidthDp >= 600) textSize = 16f
             } else {
@@ -72,7 +72,6 @@ internal fun <T> TextHomeFragmentBinding.setUpDocuments(
         }
     }
     if (Settings.isNewDesign) {
-        if (app == BuiltInApp.TEXT) recyclerView.addItemDecoration(DocumentLines(activity, columns, isRow))
         listFrame.foreground = null
         root.findViewById<View>(R.id.pageBottomFade).isVisible = false
     }

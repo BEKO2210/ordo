@@ -1,14 +1,11 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.pdf
 
-import android.content.res.ColorStateList
 import android.content.res.Configuration
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -21,6 +18,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.PdfViewerActivityBinding
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.viewer.document.documentTool
 
 /** The button is checkable. Keep its ink and hit rectangle unchanged when the paper changes colour. */
 internal fun MaterialButton.markPaper(dark: Boolean) {
@@ -76,29 +74,7 @@ internal class PdfTools(
         }
         strip.addView(more)
         binding.searchButton.setText(R.string.pdf_tool_find)
-        val tint = ColorStateList.valueOf(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
-        for (button in listOf(page, binding.searchButton, binding.darkButton, more)) button.apply {
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            backgroundTintList = ColorStateList.valueOf(Color.TRANSPARENT)
-            stateListAnimator = null
-            setTextColor(tint)
-            iconTint = tint
-            iconSize = dp(20)
-            iconPadding = dp(5)
-            iconGravity = MaterialButton.ICON_GRAVITY_TOP
-            gravity = Gravity.CENTER
-            textAlignment = View.TEXT_ALIGNMENT_CENTER
-            includeFontPadding = false
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            isAllCaps = false
-            textSize = 12f
-            letterSpacing = 0f
-            maxLines = 1
-            insetTop = 0
-            insetBottom = 0
-            minHeight = dp(55)
-            setPadding(0, dp(3), 0, dp(3))
-        }
+        for (button in listOf(page, binding.searchButton, binding.darkButton, more)) button.documentTool()
         strip.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             val dark = binding.darkButton
             val word = context.getString(R.string.pdf_viewer_dark)
@@ -153,6 +129,13 @@ internal class PdfTools(
 
     fun outlineAvailable() { page.isEnabled = true }
 
+    private var ime = false
+    fun softKeyboard(visible: Boolean) {
+        if (ime == visible) return
+        ime = visible
+        read(reading)
+    }
+
     fun key() { keyboard = true; reveal() }
     fun touch() { keyboard = false }
     fun reveal() = read(false)
@@ -165,7 +148,7 @@ internal class PdfTools(
 
     private fun read(forward: Boolean) {
         reading = forward && !pinned
-        val show = ready && !reading && binding.bars.isVisible
+        val show = ready && !ime && !reading && binding.bars.isVisible
         if (show == container.isVisible) return
         container.isVisible = show
         binding.root.requestApplyInsets()

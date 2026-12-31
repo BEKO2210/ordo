@@ -14,6 +14,7 @@ import androidx.preference.PreferenceViewHolder
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.launcher.IconAliases
 import me.zhanghai.android.files.launcher.IconColor
+import me.zhanghai.android.files.launcher.IconStyle
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -64,7 +65,7 @@ class IconColorPreferenceTest {
     fun showsAllColorsSelectedNameAndOffHint() {
         val preference = IconColorPreference(controller.get(), IconAliases.HOME) { true }.apply {
             title = "Ordo"
-            show(IconColor.GREEN, iconOn = false, pending = false)
+            show(IconColor.GREEN, iconOn = false, pending = false, style = IconStyle.PULSE)
         }
         val root = bind(preference)
         val targets = targets(root)
@@ -91,7 +92,7 @@ class IconColorPreferenceTest {
             accept
         }.apply {
             title = "Ordo"
-            show(IconColor.BLUE, iconOn = true, pending = true)
+            show(IconColor.BLUE, iconOn = true, pending = true, style = IconStyle.PULSE)
         }
         val root = bind(preference)
         val targets = targets(root)

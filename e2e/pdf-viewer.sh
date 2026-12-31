@@ -262,6 +262,11 @@ else
     type_text wonderful
 fi
 check_or_abort "it is found on all three pages" ui wait "1/3" 6
+if a shell dumpsys input_method | grep -q 'mInputShown=true'; then
+    check "the search keyboard leaves room for the page" eval '! ui has pdfMoreButton'
+    a shell input keyevent 4
+    check "hiding the keyboard keeps the match" eval 'ui wait darkButton 4 && ui has "1/3"'
+fi
 ui tap findNextButton >/dev/null
 check "the next one is on page 2" eval 'ui wait "2/3" 4 && ui wait "Seite 2 von 3|Page 2 of 3" 4'
 ui tap findPreviousButton >/dev/null; ui wait "1/3" 4 >/dev/null

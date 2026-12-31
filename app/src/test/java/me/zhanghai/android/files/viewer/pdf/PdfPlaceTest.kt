@@ -22,6 +22,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.descendants
 import androidx.recyclerview.widget.RecyclerView
@@ -122,8 +123,9 @@ open class PdfPlaceTest {
         return Robolectric.buildActivity(PdfViewerActivity::class.java, intent).also { controllers += it }
     }
 
-    private fun open(change: Intent.() -> Unit = {}): PdfViewerActivity =
+    protected fun open(change: Intent.() -> Unit = {}): PdfViewerActivity =
         viewer(change).setup().get().also { it.waitForPages() }
+
 
     private fun PdfViewerActivity.waitForPages() = waitFor("the pages") { toolbar.subtitle != null }
 
@@ -774,6 +776,25 @@ class PdfPlaceNewDesignTest : PdfPlaceTest() {
 
     @After
     fun resetDesign() = Settings.DESIGN.putValue("classic")
+
+    @Test
+    fun searchKeyboardHidesOnlyTheBottomBar() {
+        val activity = open()
+        val more = activity.findViewById<View>(R.id.pdfMoreButton)
+        activity.findViewById<View>(R.id.searchButton).performClick()
+        val field = activity.findViewById<EditText>(R.id.findEdit)
+        fun keyboard(shown: Boolean) {
+            ViewCompat.dispatchApplyWindowInsets(activity.findViewById<View>(R.id.bars).parent as View, WindowInsetsCompat.Builder()
+                .setVisible(WindowInsetsCompat.Type.ime(), shown).build())
+            assertEquals(!shown, more.isShown)
+            assertTrue(field.isShown)
+        }
+        keyboard(true)
+        field.setText("Ordo")
+        field.onEditorAction(EditorInfo.IME_ACTION_SEARCH)
+        keyboard(false)
+        assertEquals("Ordo", field.text.toString())
+    }
 
     override fun PdfViewerActivity.ground() = getColorByAttr(android.R.attr.colorBackground)
 }
