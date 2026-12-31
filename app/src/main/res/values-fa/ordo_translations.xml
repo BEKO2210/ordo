@@ -1,0 +1,2278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">توسعه‌دهنده: %1$s</string>
+    <string name="about_developer_role">توسعه‌دهنده · GitHub</string>
+    <string name="ai_open">دادن فرمان به Ordo</string>
+    <string name="ai_title">Ordo چه کاری انجام دهد؟</string>
+    <string name="ai_subtitle">فرمانی بنویسید یا بگویید. Ordo پیش از هر تغییری، همهٔ جزئیات را به شما نشان می‌دهد.</string>
+    <string name="ai_hint">مثلاً MP3s from Download to Music</string>
+    <string name="ai_send">ارسال</string>
+    <string-array name="ai_thinking">
+        <item>در حال خواندن فرمان شما…</item>
+        <item>در حال برنامه‌ریزی مراحل…</item>
+        <item>تقریباً آماده است…</item>
+    </string-array>
+    <string name="ai_finding_files">در حال یافتن پرونده‌ها…</string>
+    <string name="ai_action_move">انتقال</string>
+    <string name="ai_action_copy">کپی</string>
+    <string name="ai_action_delete">انتقال به سطل زباله</string>
+    <string name="ai_action_organize">مرتب‌سازی</string>
+    <string name="ai_route_from_to">از %1$s به %2$s</string>
+    <string name="ai_route_from">از %1$s</string>
+    <string name="ai_route_by_type">مرتب‌سازی %1$s در شاخه‌ها بر اساس نوع</string>
+    <string name="ai_route_by_month">مرتب‌سازی %1$s در شاخه‌ها بر اساس ماه</string>
+    <string name="ai_internal_storage">ذخیره‌ساز داخلی</string>
+    <string name="ai_note_trash">به سطل زباله منتقل می‌شود و تا %d روز قابل بازیابی است.</string>
+    <string name="ai_note_trash_never">به سطل زباله منتقل می‌شود و تا زمانی که آن را خالی کنید، همان‌جا می‌ماند.</string>
+    <string name="ai_note_new_folder">شاخهٔ «%s» ایجاد خواهد شد.</string>
+    <string name="ai_edit">تغییر</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">نام حاوی «%s»</string>
+    <string name="ai_filter_larger">بزرگ‌تر از %1$d %2$s</string>
+    <string name="ai_filter_duplicates">فقط نسخه‌های اضافی (نسخهٔ اصلی باقی می‌ماند)</string>
+    <string name="ai_large_delete_text">از %1$s، در مجموع %2$s. قرار است حجم زیادی از داده‌ها حذف شود. مطمئن شوید که منظورتان همین است.</string>
+    <string name="ai_kind_audio">صدا</string>
+    <string name="ai_kind_video">ویدیوها</string>
+    <string name="ai_kind_image">تصاویر</string>
+    <string name="ai_kind_document">اسناد</string>
+    <string name="ai_kind_archive">بایگانی‌ها</string>
+    <string name="ai_kind_other">سایر</string>
+    <string name="ai_ask_source">منظورتان کدام شاخه است؟</string>
+    <string name="ai_ask_destination">مقصد پرونده‌ها کجاست؟</string>
+    <string name="ai_ask_text">شاخه‌ای انتخاب کنید یا آن را به فرمان خود اضافه کنید.</string>
+    <string name="ai_refused_unsupported_title">Ordo هنوز نمی‌تواند این کار را انجام دهد</string>
+    <string name="ai_refused_unsupported_text">Ordo می‌تواند پرونده‌ها را جابه‌جا، کپی یا مرتب کند یا آن‌ها را به سطل زباله بفرستد.</string>
+    <string name="ai_refused_delete_title">بهتر است اول بپرسیم</string>
+    <string name="ai_refused_delete_text">می‌خواهید پرونده‌ها را حذف کنید؟ لطفاً با عبارتی مانند «Delete …» این را مشخص کنید.</string>
+    <string name="ai_refused_protected_title">این شاخه محافظت‌شده است</string>
+    <string name="ai_refused_protected_text">شاخه‌های سیستمی، شاخه‌های پنهان و عکس‌های دوربین شما دست‌نخورده می‌مانند. اگر منظورتان دوربین است، نام آن را ذکر کنید.</string>
+    <string name="ai_refused_trash_off_title">سطل زباله غیرفعال است</string>
+    <string name="ai_refused_trash_off_text">Ordo برای حذف پرونده‌ها فقط از سطل زباله استفاده می‌کند. ابتدا آن را در تنظیمات فعال کنید.</string>
+    <string name="ai_no_files_title">پرونده‌ای مطابق فرمان یافت نشد</string>
+    <string name="ai_no_files_text">هیچ پرونده‌ای در %s با فرمان شما مطابقت ندارد.</string>
+    <string name="ai_undo">واگرد</string>
+    <string name="ai_setup_title">راه‌اندازی هوش مصنوعی Ordo</string>
+    <string name="ai_setup_subtitle">با کلمات خودتان فرمان دهید. Ordo مراحل کار را برای تأیید شما آماده می‌کند.</string>
+    <string name="ai_setup_privacy">کاملاً روی گوشی شما اجرا می‌شود. پرونده‌ها و فرمان‌های شما هرگز از دستگاه خارج نمی‌شوند.</string>
+    <string name="ai_check_ram">حافظه: %1$s (نیازمند %2$s)</string>
+    <string name="ai_check_space">فضای خالی: %1$s (نیازمند %2$s)</string>
+    <string name="ai_needs_more_memory">دستگاه شما %1$s حافظه (RAM) دارد، اما حداقل %2$s لازم است.</string>
+    <string name="ai_needs_instead">یافتن، مرتب‌سازی و پاک‌سازی پرونده‌ها در Ordo بدون هوش مصنوعی هم امکان‌پذیر است.</string>
+    <string name="ai_needs_free_memory">در حال حاضر فقط %1$s حافظه آزاد است و هوش مصنوعی به حدود %2$s نیاز دارد. برنامه‌های دیگر را ببندید و دوباره تلاش کنید.</string>
+    <string name="ai_check_device_ok">پردازندهٔ ۶۴ بیتی</string>
+    <string name="ai_check_device_bad">نیازمند پردازندهٔ ۶۴ بیتی</string>
+    <string name="ai_check_device_old">نیازمند پردازندهٔ جدیدتر</string>
+    <string name="ai_setup_download">بارگیری هوش مصنوعی با Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">این گوشی نمی‌تواند هوش مصنوعی Ordo را اجرا کند</string>
+    <string name="ai_setup_retry">تلاش مجدد برای بارگیری</string>
+    <string name="ai_download_progress">%1$s از %2$s · %3$d %% · در پس‌زمینه ادامه دارد</string>
+    <string name="ai_download_paused">توقف موقت – در انتظار اتصال</string>
+    <string name="ai_download_failed">بارگیری متوقف شد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="ai_verifying">در حال بررسی بارگیری…</string>
+    <string name="ai_verify_failed">پروندهٔ بارگیری‌شده خراب بود و حذف شد. لطفاً دوباره تلاش کنید.</string>
+    <string name="ai_ready">آماده است. نخستین فرمان خود را بدهید.</string>
+    <string name="ai_starting">در حال راه‌اندازی هوش مصنوعی…</string>
+    <string name="ai_start_failed_title">هوش مصنوعی راه‌اندازی نشد</string>
+    <string name="ai_start_failed_text">برای آزاد کردن حافظه، برنامه‌های دیگر را ببندید و دوباره تلاش کنید.</string>
+    <string name="ai_retry">تلاش مجدد</string>
+    <string name="ai_phase_download">مرحلهٔ ۲ از ۳ · بارگیری</string>
+    <string name="ai_phase_verify">مرحلهٔ ۳ از ۳ · بررسی ایمنی</string>
+    <string name="ai_phase_ready">آماده</string>
+    <string name="ai_download_progress_rate">%1$s از %2$s · %3$s/s · %4$s باقی‌مانده</string>
+    <string name="ai_download_starting">در حال اتصال…</string>
+    <string name="ai_running">Ordo در حال اجرای طرح است…</string>
+    <string name="ai_interrupted_title">آخرین فرمان نیمه‌کاره ماند</string>
+    <string name="ai_interrupted_text">ممکن است برخی پرونده‌ها قبلاً جابه‌جا یا کپی شده باشند. پیش از اجرای دوبارهٔ فرمان، شاخه‌ها را بررسی کنید.</string>
+    <string name="ai_ask_which">چند شاخه با این نام وجود دارد. کدام‌یک؟</string>
+    <string name="ai_check_passed">برقرار است</string>
+    <string name="ai_check_failed">برقرار نیست</string>
+    <string name="ai_download_no_space">فضای خالی کافی نیست. مقداری فضا آزاد کنید و دوباره تلاش کنید.</string>
+    <string name="ai_download_waiting_wifi">در انتظار Wi-Fi</string>
+    <string name="ai_mobile_data">بارگیری با اینترنت همراه</string>
+    <string name="ai_remove_title">حذف مدل هوش مصنوعی</string>
+    <string name="ai_remove_text">با این کار %s فضا آزاد می‌شود. هر زمان بخواهید می‌توانید مدل را دوباره بارگیری کنید.</string>
+    <string name="ai_remove_confirm">حذف</string>
+    <string name="ai_removed">مدل هوش مصنوعی حذف شد</string>
+    <string name="ai_show_files">پرونده‌ها</string>
+    <string name="ai_show_extension">پرونده‌های %s</string>
+    <string name="ai_show_larger">بیش از %1$d %2$s</string>
+    <string name="ai_show_today">مربوط به امروز</string>
+    <string name="ai_show_named">با نام «%s»</string>
+    <string name="ai_show_word">حاوی «%s»</string>
+    <string name="ai_show_in">در %s</string>
+    <string name="ai_show_largest_first">ابتدا بزرگ‌ترین‌ها</string>
+    <string name="ai_show_newest_first">ابتدا جدیدترین‌ها</string>
+    <string name="ai_show_text_note">فعلاً پرونده‌های PDF و Office فقط بر اساس نام جست‌وجو می‌شوند.</string>
+    <string name="ai_show_capped">به‌دلیل تعداد زیاد پرونده‌ها، Ordo جست‌وجو را زودتر متوقف کرد و فقط بخشی از نتایج را نشان می‌دهد.</string>
+    <string name="ai_hint_title">Ordo هنوز نمی‌تواند این را تشخیص دهد</string>
+    <string name="ai_hint_opened">نمی‌توانم ببینم آخرین بار چه زمانی پرونده‌ای را باز کرده‌اید. می‌توانم پرونده‌هایی را نشان دهم که یک ماه است تغییر نکرده‌اند.</string>
+    <string name="ai_hint_opened_action">نمایش پرونده‌های بدون تغییر</string>
+    <string name="ai_hint_work">نمی‌دانم کدام پرونده‌ها مربوط به کار شما هستند. واژه‌ای از نام یا متن آن‌ها، مثلاً نام شرکت، وارد کنید.</string>
+    <string name="ai_hint_conversation">هنوز فرمان‌های قبلی را به خاطر نمی‌سپارم. دقیقاً بگویید منظورتان کدام پرونده‌هاست.</string>
+    <string name="ai_hint_searched">سابقهٔ جست‌وجو را نگه نمی‌دارم. واژه‌ای از نام پرونده بگویید.</string>
+    <string name="ai_hint_habit">هنوز از عادت‌های شما یاد نمی‌گیرم. بگویید چگونه مرتب کنم، مثلاً بر اساس نوع یا ماه.</string>
+    <string name="ai_hint_dismiss">برای نوشتن فرمان جدید ضربه بزنید</string>
+    <string name="ai_filter_word">حاوی «%s»</string>
+    <string name="ai_filter_today">امروز تغییر کرده</string>
+    <string name="ai_net_ask_title">یک پرسش کوتاه</string>
+    <string name="ai_net_ask_refine">فرمان بالا را تغییر دهید و دوباره ارسال کنید.</string>
+    <string name="ai_net_ask_model">منظورتان کدام پرونده‌هاست؟ مثلاً نام شاخه یا یک بازهٔ زمانی را مشخص کنید.</string>
+    <string name="ai_net_ask_no_source">از کدام شاخه استفاده کنم؟ نام آن را مشخص کنید، مثلاً «from Download».</string>
+    <string name="ai_net_ask_no_dest">مقصد پرونده‌ها کجاست؟ شاخه را مشخص کنید، مثلاً «to Documents».</string>
+    <string name="ai_net_ask_ambiguous_folder">چند شاخه مطابقت دارند: %1$s. منظورتان کدام‌یک است؟</string>
+    <string name="ai_net_ask_unknown_folder">شاخه‌ای با نام «%1$s» پیدا نمی‌کنم. نام دقیق آن چیست؟</string>
+    <string name="ai_net_ask_uncovered">منظورتان از «%1$s» چیست؟ اگر در نام پرونده است، بنویسید «with %1$s in the name».</string>
+    <string name="ai_net_ask_no_reading">برای «%1$s» پرونده‌ای پیدا نمی‌کنم. آیا در نام پرونده است؟ در غیر این صورت، شاخه یا بازهٔ زمانی را مشخص کنید.</string>
+    <string name="ai_net_ask_without">ادامه بدون %1$s</string>
+    <string name="ai_net_left_out">%1$s را نادیده گرفتم. لطفاً پرونده‌ها را بررسی کنید.</string>
+    <string name="ai_net_ask_exception">آیا برخی پرونده‌ها باید دست‌نخورده بمانند؟ این را فقط با «except» متوجه می‌شوم، مثلاً «Delete all PDFs in Download except Invoice».</string>
+    <string name="ai_net_ask_vague_time">منظورتان از «%1$s» چیست؟ دقیق‌تر مشخص کنید، مثلاً «older than a year».</string>
+    <string name="ai_net_ask_vague_size">منظورتان از «%1$s» چه اندازه‌ای است؟ مثلاً «larger than 100 MB».</string>
+    <string name="ai_net_refuse_memory">فرمان‌ها یا جست‌وجوهای قبلی را به خاطر نمی‌سپارم. لطفاً دقیقاً بگویید منظورتان کدام پرونده‌هاست.</string>
+    <string name="ai_net_refuse_archive">هنوز نمی‌توانم پرونده‌ها را در قالب ZIP فشرده یا از حالت فشرده خارج کنم.</string>
+    <string name="ai_net_refuse_convert">نمی‌توانم پرونده‌ها را تبدیل یا ادغام کنم.</string>
+    <string name="ai_net_refuse_rename">هنوز نمی‌توانم با فرمان نام پرونده‌ها را تغییر دهم. پرونده را لمس کنید و نگه دارید، سپس «تغییر نام» را انتخاب کنید.</string>
+    <string name="ai_net_refuse_share">نمی‌توانم پرونده‌ها را با فرمان هم‌رسانی یا ارسال کنم. پرونده را لمس کنید و نگه دارید، سپس «هم‌رسانی» را انتخاب کنید.</string>
+    <string name="ai_net_refuse_open">نمی‌توانم با فرمان پرونده‌ای را باز، پخش یا چاپ کنم. می‌توانم پرونده را نشان دهم تا روی آن ضربه بزنید.</string>
+    <string name="ai_net_refuse_restore">نمی‌توانم پرونده‌ها را با فرمان بازیابی کنم. هرچه حذف کرده‌اید در سطل زباله است و می‌توانید آن را از همان‌جا بازیابی کنید.</string>
+    <string name="ai_net_refuse_edit">نمی‌توانم پرونده‌ها را ویرایش کنم.</string>
+    <string name="ai_show_between">از %1$s تا %2$s</string>
+    <string name="ai_show_since">از %1$s به بعد</string>
+    <string name="ai_show_until">تا %1$s</string>
+    <string name="ai_show_min_size">از %1$s به بالا</string>
+    <string name="ai_show_max_size">تا %1$s</string>
+    <string name="ai_show_terms">با «%1$s»</string>
+    <string name="ai_show_without">بدون %1$s</string>
+    <string name="ai_show_oldest_first">ابتدا قدیمی‌ترین‌ها</string>
+    <string name="ai_show_smallest_first">ابتدا کوچک‌ترین‌ها</string>
+    <string name="ai_download_not_published">افزونهٔ فرمان‌های هوش مصنوعی هنوز در دسترس نیست. در به‌روزرسانی‌های بعدی ارائه می‌شود.</string>
+    <string name="ai_net_none">Ordo می‌تواند پرونده‌ها را پیدا کند، نمایش دهد، جابه‌جا کند، کپی کند، مرتب کند و به سطل زباله منتقل کند.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">موردی با ترکیب %1$s پیدا نکردم، بنابراین فقط %2$s را جست‌وجو کردم.</string>
+    <string name="ai_net_dropped_all">موردی برای %1$s پیدا نکردم، بنابراین سایر موارد مطابق با درخواست شما را نمایش می‌دهم.</string>
+    <string name="ai_net_count_warning">شما گفتید %1$d، اما %2$d مورد پیدا کردم. لطفاً فهرست را با دقت بررسی کنید.</string>
+    <string name="ai_net_and">" و "</string>
+    <string name="analysis_usage_title">ذخیره‌ساز</string>
+    <string name="analysis_usage_subtitle">%1$s از %2$s</string>
+    <string name="analysis_usage_center_label">استفاده‌شده</string>
+    <string name="analysis_kind_image">تصاویر</string>
+    <string name="analysis_kind_audio">صوتی</string>
+    <string name="analysis_kind_document">اسناد</string>
+    <string name="analysis_kind_video">ویدیوها</string>
+    <string name="analysis_kind_apps">پرونده‌های APK</string>
+    <string name="analysis_kind_other">سایر پرونده‌ها</string>
+    <string name="analysis_kind_system">سیستم و داده‌های برنامه‌ها</string>
+    <string name="analysis_kind_free">آزاد</string>
+    <string name="analysis_cleanup_title">فضای قابل آزادسازی</string>
+    <string name="analysis_cleanup_headline">امکان آزادسازی %s با خیال راحت</string>
+    <string name="analysis_cleanup_none">همه‌چیز مرتب است و نیازی به پاک‌سازی نیست.</string>
+    <string name="analysis_cleanup_duplicates">پرونده‌های تکراری</string>
+    <string name="analysis_cleanup_large">پرونده‌های حجیم</string>
+    <string name="analysis_cleanup_old">بدون تغییر در ۶ ماه گذشته</string>
+    <string name="analysis_cleanup_apks">پرونده‌های APK</string>
+    <string name="analysis_cleanup_trash">سطل زباله</string>
+    <string name="analysis_cleanup_thumbnails">حافظهٔ نهان تصاویر بندانگشتی</string>
+    <string name="analysis_cleanup_thumbnails_hint">گالری در صورت نیاز دوباره آن‌ها را می‌سازد</string>
+    <string name="analysis_cleanup_system_trash">سطل زبالهٔ Android</string>
+    <string name="analysis_cleanup_system_trash_hint">موارد حذف‌شده در برنامه‌های دیگر؛ Android پس از ۳۰ روز آن را خالی می‌کند</string>
+    <string name="analysis_cleanup_empty_folders">شاخه‌های خالی</string>
+    <string name="analysis_view">مشاهده</string>
+    <string name="analysis_suggestions_title">پیشنهادها</string>
+    <string name="analysis_suggestion_old_downloads">بارگیری‌های قدیمی‌تر از ۶ ماه</string>
+    <string name="analysis_suggestion_download_apks">پرونده‌های APK در «Download»</string>
+    <string name="analysis_preview">پیش‌نمایش</string>
+    <string name="analysis_treemap_title">فضای مصرف‌شده</string>
+    <string name="analysis_treemap_subtitle">بزرگ‌ترین شاخه‌ها؛ برای باز کردن هر شاخه روی آن بزنید</string>
+    <string name="analysis_growth_title">حجم پرونده‌های جدید در هر ماه</string>
+    <string name="analysis_growth_subtitle">میانگین ماهانه %1$s · این ماه %2$s</string>
+    <string name="analysis_kind_mine">پرونده‌های شما</string>
+    <string name="analysis_cleanup_safe_none">پیش از حذف، این پرونده‌ها را بررسی کنید.</string>
+    <string name="analysis_cleanup_review">پیشنهاد برای بررسی</string>
+    <string name="analysis_folder_apps">پرونده‌های برنامه (%s)</string>
+    <string name="analysis_folder_hidden">%s (پنهان)</string>
+    <string name="analysis_usage_mine_hint">عکس‌ها، ویدیوها، موسیقی، بارگیری‌ها و هرچه خودتان نگه می‌دارید</string>
+    <string name="analysis_usage_system_hint">خود Android، برنامه‌های شما و داده‌های آن‌ها</string>
+    <string name="analysis_usage_free_hint">فضا برای عکس‌ها، برنامه‌ها و به‌روزرسانی‌های جدید</string>
+    <string name="analysis_open_folder">باز کردن در فهرست پرونده‌ها</string>
+    <string name="analysis_share_of_files">%s از حجم پرونده‌های شما</string>
+    <string name="analysis_share_of_folder">%1$s از %2$s</string>
+    <string name="analysis_files_subtitle">برای جزئیات روی حلقه و برای مشاهدهٔ پرونده‌ها روی ردیف بزنید</string>
+    <string name="analysis_scan_walking">در حال خواندن ذخیره‌ساز شما</string>
+    <string name="analysis_scan_comparing">در حال یافتن موارد تکراری</string>
+    <string name="analysis_chart_show_each">نمایش جداگانه</string>
+    <string name="analysis_chart_all_types">همهٔ انواع</string>
+    <string name="analysis_tile_loose">پرونده‌های پراکنده</string>
+    <string name="analysis_tile_direct">پرونده‌های موجود در %s</string>
+    <string name="analysis_map_hint">برای مشاهدهٔ جزئیات روی یک کاشی بزنید</string>
+    <string name="cast_title">پخش روی تلویزیون</string>
+    <string name="cast_searching">در حال جست‌وجوی تلویزیون‌ها و بلندگوها در این شبکهٔ Wi-Fi…</string>
+    <string name="cast_none_found">هنوز تلویزیونی پیدا نشده است. گوشی و تلویزیون شما باید به یک شبکهٔ Wi-Fi متصل باشند.</string>
+    <string name="cast_this_phone">این گوشی</string>
+    <string name="cast_this_phone_summary">پخش در همین گوشی</string>
+    <string name="cast_connecting">در حال اتصال…</string>
+    <string name="cast_playing_here">در حال پخش</string>
+    <string name="cast_stop">توقف پخش روی دستگاه دیگر</string>
+    <string name="cast_chip">در حال پخش در %1$s</string>
+    <string name="cast_chip_connecting">در حال اتصال به %1$s…</string>
+    <string name="cast_privacy">Ordo آهنگ در حال پخش، تصویر جلد آن (در صورت وجود)، عنوان آن (یا نام پرونده در صورت نبود عنوان) و در صورت وجود در پرونده، نام هنرمند، آلبوم و شمارهٔ قطعه را به این تلویزیون ارسال می‌کند. فقط به همین تلویزیون و فقط هنگام پخش.</string>
+    <string name="cast_effects_note">جلوه‌های صوتی فقط در این گوشی کار می‌کنند.</string>
+    <string name="cast_error_connect">اتصال به %1$s ممکن نشد.</string>
+    <string name="cast_error_identity">%1$s نتوانست اصالت خود را به‌عنوان دستگاه Cast تأیید کند. بنابراین Ordo به آن متصل نشد.</string>
+    <string name="cast_changed_title">آیا این واقعاً %1$s است؟</string>
+    <string name="cast_changed_message">%1$s به‌صورت دستگاهی متفاوت از دفعهٔ قبل شناسایی شده است. فقط اگر آن را تعویض یا بازنشانی کرده‌اید، متصل شوید.</string>
+    <string name="cast_changed_connect">اتصال با وجود هشدار</string>
+    <string name="cast_unfamiliar">دستگاهی متفاوت از قبل</string>
+    <string name="cast_error_lost">اتصال به %1$s قطع شد. پخش موسیقی در اینجا موقتاً متوقف شده است.</string>
+    <string name="music_recently_added">تازه اضافه‌شده</string>
+    <string name="music_playing_from">از «%1$s»</string>
+    <string name="music_play_on">پخش از طریق</string>
+    <string name="music_output_system">هدفون، Bluetooth، بلندگو</string>
+    <string name="music_curve_hint">انگشتتان را لحظه‌ای روی نقطه نگه دارید، سپس آن را بکشید</string>
+    <string name="music_tone_voices">صدای انسان</string>
+    <string name="page_settings_appearance">رنگ‌ها، حالت تیره، زبان</string>
+    <string name="page_settings_launcher_icons">نمادهای برنامه و رنگ‌هایشان</string>
+    <string name="page_settings_storage">مکان‌ها و نشانک‌ها</string>
+    <string name="page_settings_trash">مدت نگهداری پرونده‌های حذف‌شده</string>
+    <string name="page_form_address">نشانی</string>
+    <string name="page_form_host">نشانی سرور</string>
+    <string name="page_form_sign_in_with">ورود با</string>
+    <string name="page_form_login">ورود</string>
+    <string name="page_form_more">بیشتر</string>
+    <string name="page_form_connect">اتصال</string>
+    <string name="page_form_save_unchecked">ذخیره بدون بررسی</string>
+    <string name="page_storages_hint">تمام مکان‌هایی که Ordo می‌تواند باز کند، از جمله دستگاه شما، کارت‌های SD و سرورهایی مانند NAS خانگی.</string>
+    <string name="page_bookmarks_hint">شاخه‌هایی که اغلب نیاز دارید، مثلاً فاکتورها. این شاخه‌ها در منوی کناری نمایش داده می‌شوند.</string>
+    <string name="text_editor_unsaved">ذخیره‌نشده</string>
+    <string name="settings_pictures_start">شروع با</string>
+    <string name="settings_pictures_start_last">آخرین وضعیت</string>
+    <string name="settings_pictures_size">اندازهٔ تصاویر</string>
+    <string name="settings_pictures_size_small">کوچک</string>
+    <string name="settings_pictures_size_normal">معمولی</string>
+    <string name="settings_pictures_size_large">بزرگ</string>
+    <string name="settings_pictures_hidden">آلبوم‌های پنهان</string>
+    <string name="settings_pictures_hide">پنهان کردن آلبوم‌ها</string>
+    <string name="settings_pictures_hidden_none">همهٔ آلبوم‌ها نمایش داده می‌شوند</string>
+    <string name="settings_pictures_hidden_count">پنهان‌شده: %1$d</string>
+    <string name="settings_pictures_show_again">برای نمایش دوباره ضربه بزنید</string>
+    <string name="settings_pictures_hide_hint">آلبوم‌های علامت‌خورده در خط زمانی و فهرست آلبوم‌ها نمایش داده نمی‌شوند. چیزی حذف نمی‌شود و تصاویر همچنان در جست‌وجو، مدیر پرونده و سایر برنامه‌ها پیدا می‌شوند.</string>
+    <string name="gallery_all_hidden">همهٔ آلبوم‌ها پنهان شده‌اند. می‌توانید دوباره آن‌ها را در تنظیمات نمایش دهید.</string>
+    <string name="settings_pictures_export">نسخه‌های صادرشده</string>
+    <string name="settings_pictures_strip_on">نسخهٔ صادرشده اطلاعات مکان و دستگاه ثبت تصویر را ندارد</string>
+    <string name="settings_pictures_strip_off">نسخهٔ صادرشده اطلاعات مکان و دوربین را حفظ می‌کند</string>
+    <string name="headphones_title">هدفون</string>
+    <string name="headphones_entry_summary">خاموش · صدای فراگیر مجازی، صدای پُر در بلندی کم، اصلاح صدای هدفون</string>
+    <string name="headphones_open">باز کردن تنظیمات هدفون</string>
+    <string name="headphones_virtual_surround">صدای فراگیر مجازی</string>
+    <string name="headphones_virtual_surround_summary">صدای 5.1 و 7.1 را به‌جای داخل سرتان، گویی از بلندگوهای اطراف خود می‌شنوید. فقط با هدفون و زمانی که Android خودش صدای فضایی پخش نمی‌کند. برای موسیقی، از قطعهٔ بعدی اعمال می‌شود.</string>
+    <string name="headphones_virtual_surround_format">صدای فراگیر مجازی: صدای %1$s طوری پخش می‌شود که گویی از بلندگوهای اطراف شما می‌آید</string>
+    <string name="headphones_calibration_title">صدای هدفون شما چقدر بلند است؟</string>
+    <string name="headphones_calibration_summary">«صدای پُر در بلندی کم» را با هدفون شما هماهنگ می‌کند. اگر حتی با تنظیم روی صدای کم، هدفون صدای بلندی دارد، «بلندتر» را انتخاب کنید.</string>
+    <string name="headphones_calibration_quieter">کم‌صداتر</string>
+    <string name="headphones_calibration_normal">معمولی</string>
+    <string name="headphones_calibration_louder">بلندتر</string>
+    <string name="headphones_correction_title">اصلاح صدای هدفون</string>
+    <string name="headphones_correction_summary">صدای مدل هدفون شما را بر اساس اندازه‌گیری‌های AutoEq متعادل می‌کند. فقط هنگام اتصال هدفون کار می‌کند.</string>
+    <string name="headphones_correction_search">جست‌وجوی مدل، مثلاً HD 650</string>
+    <string name="headphones_correction_off">خاموش کردن اصلاح صدا</string>
+    <string name="headphones_correction_state">اصلاح صدا: %1$s</string>
+    <string name="headphones_correction_source">اندازه‌گیری توسط %1$s</string>
+    <string name="headphones_correction_selected">%1$s، انتخاب‌شده</string>
+    <string name="headphones_correction_none">مدلی پیدا نشد</string>
+    <string name="headphones_correction_more">نمایش %1$d از %2$d. برای محدود کردن نتایج، بیشتر تایپ کنید.</string>
+    <string name="headphones_correction_count">%1$d مدل</string>
+    <string name="home_storage_open">باز کردن</string>
+    <string name="home_storage_analyze">تحلیل</string>
+    <string name="image_editor_title">ویرایش تصویر</string>
+    <string name="image_editor_crop">برش و چرخش</string>
+    <string name="image_editor_crop_tool">برش</string>
+    <string name="image_editor_light">نور</string>
+    <string name="image_editor_color">رنگ</string>
+    <string name="image_editor_heal">لکه‌گیری</string>
+    <string name="image_editor_heal_description">روی لکه بکشید تا حذف شود</string>
+    <string name="image_editor_heal_limit_reached">حداکثر ۶۴ لکه را می‌توان حذف کرد.</string>
+    <string name="image_editor_curves">منحنی‌ها</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">سبک‌ها</string>
+    <string name="image_editor_strength">شدت</string>
+    <string name="image_editor_import_lut">وارد کردن</string>
+    <string name="image_editor_lut_import_error">وارد کردن این سبکٔ ⁦.cube⁩ ممکن نشد.</string>
+    <string name="image_editor_brush_point_budget_reached">به حداکثر تعداد حرکت‌های قلم رسیده‌اید.</string>
+    <string name="image_editor_look_warm">گرم</string>
+    <string name="image_editor_look_cool">سرد</string>
+    <string name="image_editor_look_faded">رنگ‌پریده</string>
+    <string name="image_editor_look_contrast">کنتراست بیشتر</string>
+    <string name="image_editor_look_mono">سیاه‌وسفید</string>
+    <string name="image_editor_look_film">فیلمی</string>
+    <string name="image_editor_look_none">بدون سبک</string>
+    <string name="image_editor_save_look">ذخیرهٔ سبک</string>
+    <string name="image_editor_look_name">نام</string>
+    <string name="image_editor_look_saved">سبک ذخیره شد</string>
+    <string name="image_editor_look_save_error">سبک ذخیره نشد.</string>
+    <string name="image_editor_look_options">تغییر نام یا حذف</string>
+    <string name="image_editor_look_delete_confirm">سبکٔ «%1$s» حذف شود؟</string>
+    <string name="image_editor_exposure">نوردهی</string>
+    <string name="image_editor_contrast">کنتراست</string>
+    <string name="image_editor_levels">سطوح روشنایی</string>
+    <string name="image_editor_temperature">دمای رنگ</string>
+    <string name="image_editor_tint">ته‌رنگ</string>
+    <string name="image_editor_saturation">اشباع رنگ</string>
+    <string name="image_editor_vibrance">شادابی رنگ</string>
+    <string name="image_editor_hue">فام</string>
+    <string name="image_editor_lightness">روشنی</string>
+    <string name="image_editor_straighten">صاف کردن</string>
+    <string name="image_editor_rotate">چرخش ۹۰°</string>
+    <string name="image_editor_flip">قرینه کردن</string>
+    <string name="image_editor_free">آزاد</string>
+    <string name="image_editor_original">اصلی</string>
+    <string name="image_editor_compare">مقایسهٔ قبل و بعد</string>
+    <string name="image_editor_edited">ویرایش‌شده</string>
+    <string name="image_editor_undo">واگرد</string>
+    <string name="image_editor_redo">انجام دوباره</string>
+    <string name="image_editor_reset_all">بازنشانی همه</string>
+    <string name="image_editor_panel_bottom">پنل در پایین</string>
+    <string name="image_editor_tools">ابزارها</string>
+    <string name="image_editor_export_copy">گرفتن خروجی به‌صورت کپی</string>
+    <string name="image_editor_leave_title">تغییرات ذخیره شوند؟</string>
+    <string name="image_editor_cancel">لغو</string>
+    <string name="image_editor_open">باز کردن</string>
+    <string name="image_editor_exporting">در حال گرفتن خروجی از تصویر</string>
+    <string name="image_export_format">قالب</string>
+    <string name="image_export_auto">خودکار (PNG برای تصاویر PNG و شفاف، در غیر این صورت JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">اندازه</string>
+    <string name="image_export_original_size">اندازهٔ اصلی</string>
+    <string name="image_export_long_edge_4096">ضلع بلند ۴۰۹۶ px</string>
+    <string name="image_export_long_edge_2048">ضلع بلند ۲۰۴۸ px</string>
+    <string name="image_export_long_edge_1080">ضلع بلند ۱۰۸۰ px</string>
+    <string name="image_export_strip_metadata">حذف اطلاعات مکان و دوربین</string>
+    <string name="image_editor_exported">خروجی به‌صورت کپی ذخیره شد</string>
+    <string name="image_editor_error">ویرایش تصویر ممکن نبود.</string>
+    <string name="image_editor_source_missing">تصویر دیگر وجود ندارد. ویرایش شما همچنان باز می‌ماند، اما نمی‌توانید تغییرات را ذخیره کنید.</string>
+    <string name="image_editor_decrease">کاهش %1$s</string>
+    <string name="image_editor_increase">افزایش %1$s</string>
+    <string name="image_editor_hsl_range">محدودهٔ فام در %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">برخی ویرایش‌های ذخیره‌شده قابل نمایش نیستند.</string>
+    <string name="image_recipe_copy">کپی تنظیمات</string>
+    <string name="image_recipe_paste">جای‌گذاری تنظیمات</string>
+    <string name="image_recipe_include_crop_rotation">اعمال برش و چرخش</string>
+    <string name="image_recipe_export_copies">خروجی به‌صورت کپی هم ذخیره شود</string>
+    <string name="image_recipe_paste_dialog_title">جای‌گذاری تنظیمات</string>
+    <string name="image_recipe_copied">تنظیمات کپی شد</string>
+    <string name="image_recipe_copy_error">تنظیمات کپی نشد</string>
+    <string name="image_recipe_batch_progress_title">در حال اعمال تنظیمات تصویر</string>
+    <string name="image_recipe_batch_progress_format">%1$d از %2$d تصویر</string>
+    <string name="image_recipe_batch_result_title">تنظیمات تصاویر اعمال شد</string>
+    <string name="image_recipe_batch_result_summary">%1$d انجام شد، از %2$d مورد صرف‌نظر شد، %3$d ناموفق</string>
+    <string name="image_recipe_read_error">تصویر قابل خواندن نیست</string>
+    <string name="image_recipe_decode_error">تصویر قابل باز کردن نیست</string>
+    <string name="image_recipe_saved_unreadable">ویرایش ذخیره‌شده قابل خواندن نیست</string>
+    <string name="image_editor_draft_unreadable">برخی تغییرات ذخیره‌نشده بازیابی نشدند.</string>
+    <string name="image_recipe_export_failed">تنظیمات اعمال شد، اما خروجی به‌صورت کپی ایجاد نشد: %1$s</string>
+    <string name="image_editor_highlights">ناحیه‌های روشن</string>
+    <string name="image_editor_shadows">سایه‌ها</string>
+    <string name="image_editor_whites">سفیدی‌ها</string>
+    <string name="image_editor_blacks">سیاهی‌ها</string>
+    <string name="image_editor_effects">جلوه‌ها</string>
+    <string name="image_editor_vignette">تیرگی حاشیه</string>
+    <string name="image_editor_grain">دانه‌بندی</string>
+    <string name="image_editor_sharpen">افزایش وضوح</string>
+    <string name="image_editor_vignette_midpoint">نقطهٔ میانی</string>
+    <string name="image_editor_vignette_feather">نرمی لبه‌ها</string>
+    <string name="image_editor_grain_size">اندازهٔ دانه‌ها</string>
+    <string name="image_editor_sharpen_radius">شعاع</string>
+    <string name="image_editor_sharpen_masking">ماسک‌گذاری</string>
+    <string name="image_editor_detail">جزئیات</string>
+    <string name="image_editor_noise_luminance">کاهش نویز</string>
+    <string name="image_editor_noise_color">کاهش نویز رنگی</string>
+    <string name="image_editor_grading">درجه‌بندی رنگ</string>
+    <string name="image_editor_midtones">تون‌های میانی</string>
+    <string name="image_editor_grading_balance">تعادل</string>
+    <string name="image_editor_grading_blend">ترکیب</string>
+    <string name="image_editor_clarity">وضوح</string>
+    <string name="image_editor_texture">بافت</string>
+    <string name="image_editor_dehaze">مه‌زدایی</string>
+    <string name="image_editor_whole_picture">کل تصویر</string>
+    <string name="image_editor_layer_opacity">کدری</string>
+    <string name="image_editor_layer_hide">پنهان کردن</string>
+    <string name="image_editor_layer_show">نمایش</string>
+    <string name="image_editor_layer_hidden">پنهان</string>
+    <string name="image_editor_layer_up">انتقال به بالا</string>
+    <string name="image_editor_layer_down">انتقال به پایین</string>
+    <string name="image_editor_auto">خودکار</string>
+    <string name="image_editor_histogram">هیستوگرام</string>
+    <string name="image_editor_highlights_clipped">روشنایی‌های اشباع‌شده: %1$s</string>
+    <string name="image_editor_shadows_clipped">سایه‌های کاملاً سیاه: %1$s</string>
+    <string name="image_viewer_share_which">کدام نسخه را هم‌رسانی می‌کنید؟</string>
+    <string name="image_viewer_share_preparing">در حال آماده‌سازی تصویر ویرایش‌شده</string>
+    <string name="image_viewer_share_edited_error">هم‌رسانی تصویر ویرایش‌شده ممکن نبود.</string>
+    <string name="image_editor_ai">هوش مصنوعی</string>
+    <string name="image_editor_ai_tap">برای انتخاب ضربه بزنید</string>
+    <string name="image_editor_ai_subject">تشخیص سوژه</string>
+    <string name="image_editor_ai_erase">حذف شیء</string>
+    <string name="image_editor_ai_upscale">افزایش وضوح ×4</string>
+    <string name="image_editor_ai_tap_hint">روی بخشی که می‌خواهید حفظ شود، ضربه بزنید. هر ضربه به محدودهٔ انتخابی اضافه می‌کند.</string>
+    <string name="image_editor_ai_subject_hint">سوژهٔ اصلی تصویر را تشخیص می‌دهد.</string>
+    <string name="image_editor_ai_quick_instead">در اینجا به‌جای آن نسخهٔ سریع اجرا می‌شود.</string>
+    <string name="image_editor_ai_erase_hint">روی بخشی که باید حذف شود، قلم بکشید.</string>
+    <string name="image_editor_ai_quality">بهترین کیفیت</string>
+    <string name="image_editor_ai_upscale_hint">تصویر را ۴ برابر بزرگ می‌کند، تا سقف ۳۲ مگاپیکسل.</string>
+    <string name="image_editor_ai_save_cutout">جداسازی</string>
+    <string name="image_editor_ai_clear">پاک کردن</string>
+    <string name="image_editor_ai_erase_run">حذف</string>
+    <string name="image_editor_ai_upscale_run">افزایش وضوح</string>
+    <string name="image_editor_ai_saving_cutout">در حال جداسازی</string>
+    <string name="image_editor_ai_failed">ابزار هوش مصنوعی نتوانست کار را کامل کند. تصویر شما تغییری نکرده است.</string>
+    <string name="image_editor_object_removed">شیء حذف شد</string>
+    <string name="image_editor_background_removed">پس‌زمینه حذف شد</string>
+    <string name="image_editor_cut_out">سوژه جدا شد</string>
+    <string name="image_editor_enlarged">تصویر بزرگ شد</string>
+    <string name="image_editor_save_new_picture">تصویر جدیدی ذخیره می‌شود. تصویر اصلی بدون تغییر می‌ماند.</string>
+    <string name="image_editor_picture_saved">به‌عنوان تصویر جدید ذخیره شد. تصویر اصلی شما بدون تغییر می‌ماند.</string>
+    <string name="image_editor_selection_empty">هنوز چیزی انتخاب نشده است</string>
+    <string name="image_editor_selection_ready">ناحیه انتخاب شد</string>
+    <string name="image_editor_ai_erasing">در حال حذف شیء</string>
+    <string name="image_editor_ai_upscaling">در حال افزایش وضوح</string>
+    <string name="image_editor_ai_unsupported">هوش مصنوعی تصاویر به دستگاه ۶۴ بیتی نیاز دارد.</string>
+    <string name="image_editor_ai_download">بارگیری (%1$s)</string>
+    <string name="image_editor_ai_download_text">مدل (%1$s) یک‌بار بارگیری می‌شود و سپس روی همین دستگاه اجرا می‌شود. تصویر شما هرگز از دستگاه خارج نمی‌شود.</string>
+    <string name="image_editor_ai_download_progress">%1$s از %2$s</string>
+    <string name="image_editor_ai_download_not_found">مدل فعلاً در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.</string>
+    <string name="image_editor_ai_remove_models">حذف مدل‌های هوش مصنوعی (%1$s)</string>
+    <string name="image_viewer_details">جزئیات</string>
+    <string name="image_viewer_details_lens">لنز</string>
+    <string name="image_viewer_details_exposure">نوردهی</string>
+    <string name="image_viewer_details_show_on_map">نمایش روی نقشه</string>
+    <string name="image_export_too_large">تصویر بزرگ‌تر از آن است که بتوان از آن در اندازهٔ اصلی خروجی گرفت. اندازهٔ کوچک‌تری انتخاب کنید.</string>
+    <string name="image_editor_ai_studio">ابزارهای هوش مصنوعی</string>
+    <string name="image_editor_ai_studio_text">همه‌چیز روی دستگاه شما انجام می‌شود</string>
+    <string name="image_editor_ai_card_cutout">حذف پس‌زمینه</string>
+    <string name="image_editor_ai_card_cutout_text">فقط سوژه باقی می‌ماند</string>
+    <string name="image_editor_ai_card_erase_text">روی آن قلم بکشید</string>
+    <string name="image_editor_ai_card_upscale_text">پیکسل بیشتر، جزئیات بیشتر</string>
+    <string name="image_editor_ai_card_auto">بهبود خودکار</string>
+    <string name="image_editor_ai_card_auto_text">نور و کنتراست</string>
+    <string name="image_editor_ai_card_heal_text">یک ضربه کافی است</string>
+    <string name="image_editor_ai_card_download">بارگیری یک‌بارهٔ %1$s</string>
+    <string name="image_editor_reset_value">بازنشانی مقدار</string>
+    <string name="image_editor_ai_card_tap">جداسازی</string>
+    <string name="image_editor_ai_mobile_data">بارگیری با اینترنت همراه</string>
+    <string name="image_editor_ai_card_tap_text">روی بخشی که باید بماند ضربه بزنید</string>
+    <string name="image_editor_show_clipping">نمایش نواحی بیش‌ازحد روشن یا تیره</string>
+    <string name="image_editor_crop_corner_top_left">گوشهٔ بالا سمت چپ کادر برش</string>
+    <string name="image_editor_crop_corner_top_right">گوشهٔ بالا سمت راست کادر برش</string>
+    <string name="image_editor_crop_corner_bottom_right">گوشهٔ پایین سمت راست کادر برش</string>
+    <string name="image_editor_crop_corner_bottom_left">گوشهٔ پایین سمت چپ کادر برش</string>
+    <string name="image_editor_crop_edge_top">لبهٔ بالایی کادر برش</string>
+    <string name="image_editor_crop_edge_right">لبهٔ راست کادر برش</string>
+    <string name="image_editor_crop_edge_bottom">لبهٔ پایینی کادر برش</string>
+    <string name="image_editor_crop_edge_left">لبهٔ چپ کادر برش</string>
+    <string name="image_editor_crop_move">جابه‌جایی کادر برش</string>
+    <string name="image_editor_before">قبل</string>
+    <string name="image_editor_after">بعد</string>
+    <string name="image_editor_hue_red">قرمز</string>
+    <string name="image_editor_hue_orange">نارنجی</string>
+    <string name="image_editor_hue_lime">سبز لیمویی</string>
+    <string name="image_editor_hue_green">سبز</string>
+    <string name="image_editor_hue_cyan">فیروزه‌ای</string>
+    <string name="image_editor_hue_blue">آبی</string>
+    <string name="image_editor_hue_violet">بنفش</string>
+    <string name="image_editor_hue_pink">صورتی</string>
+    <string name="image_editor_tool_filter">فیلترها</string>
+    <string name="image_editor_tool_spots">حذف لکه‌ها</string>
+    <string name="image_editor_tool_part">فقط یک بخش</string>
+    <string name="image_editor_tool_colors">رنگ‌ها</string>
+    <string name="image_editor_tool_tint">ته‌رنگ</string>
+    <string name="image_editor_hint_erase">با قلم روی بخشی که می‌خواهید حذف شود بکشید</string>
+    <string name="image_editor_hint_tap">روی بخشی که می‌خواهید بماند بزنید</string>
+    <string name="image_editor_hint_heal">روی یک لکه بزنید</string>
+    <string name="image_editor_hint_curves">خط را بکشید: بالا روشن‌تر، پایین تیره‌تر</string>
+    <string name="image_editor_hint_area">برای جابه‌جایی، ناحیه را بکشید و برای تغییر اندازه، یکی از نقطه‌ها را بکشید</string>
+    <string name="image_editor_hint_area_brush">با قلم روی بخشی که می‌خواهید تغییر کند بکشید</string>
+    <string name="image_editor_ai_quality_slow">بهترین کیفیت (زمان بیشتری می‌برد)</string>
+    <string name="image_editor_ai_finding">در حال یافتن سوژه …</string>
+    <string name="image_editor_area_title">کدام بخش را می‌خواهید تغییر دهید؟</string>
+    <string name="image_editor_area_gradient">طیف تدریجی</string>
+    <string name="image_editor_area_gradient_example">مثلاً آسمان</string>
+    <string name="image_editor_area_circle">دایره</string>
+    <string name="image_editor_area_circle_example">مثلاً چهره</string>
+    <string name="image_editor_area_brush_example">خودتان با قلم مشخص کنید</string>
+    <string name="image_editor_area_more">ناحیه‌ای دیگر</string>
+    <string name="image_editor_area_show">نمایش ناحیه</string>
+    <string name="image_editor_channel_all">همه</string>
+    <string name="image_editor_turn">چرخاندن</string>
+    <string name="image_editor_save_copy">ذخیرهٔ یک کپی</string>
+    <string name="legal_title">اطلاعیهٔ حقوقی و حریم خصوصی</string>
+    <string name="legal_imprint_title">اطلاعیهٔ حقوقی</string>
+    <string name="legal_privacy_title">سیاست حریم خصوصی</string>
+    <string-array name="legal_imprint_titles">
+        <item>ارائه‌دهنده (مادهٔ ۵ DDG آلمان)</item>
+        <item>تماس</item>
+        <item>مسئول محتوا</item>
+        <item>متن‌باز و مسئولیت حقوقی</item>
+        <item>حل اختلاف</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nآلمان</item>
+        <item>ایمیل: belkis.aslani@gmail.com\nتلفن: ⁦+49 176 81462526⁩</item>
+        <item>Belkis Aslani، به نشانی بالا.</item>
+        <item>Ordo رایگان و متن‌باز است. این برنامه تحت مجوز عمومی همگانی GNU، نسخهٔ ۳ یا بالاتر، منتشر شده است. برنامه تا حد مجاز قانونی بدون ضمانت ارائه می‌شود.\n\nکد منبع: https://github.com/BEKO2210/ordo\n\nOrdo بر پایهٔ «Material Files» اثر Hai Zhang ساخته شده است.</item>
+        <item>من در فرایندهای حل اختلاف نزد هیئت داوری مصرف‌کنندگان شرکت نمی‌کنم و الزامی به شرکت در آن‌ها ندارم.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>خلاصه</item>
+        <item>مسئول پردازش داده‌ها</item>
+        <item>مجوزها</item>
+        <item>داده‌های روی دستگاه شما</item>
+        <item>گاوصندوق</item>
+        <item>نسخهٔ پشتیبان</item>
+        <item>سرورهای شخصی شما</item>
+        <item>فرمان‌های هوش مصنوعی</item>
+        <item>Google Play</item>
+        <item>وب‌سایت</item>
+        <item>تماس از طریق ایمیل</item>
+        <item>حقوق شما</item>
+        <item>آخرین به‌روزرسانی</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo هیچ تبلیغ، ردیابی یا تحلیل داده‌ای ندارد و پرونده‌های شما را برای من ارسال نمی‌کند. پرونده‌های شما روی دستگاهتان می‌مانند، مگر اینکه آن‌ها را روی تلویزیون پخش کنید، به سروری که تنظیم کرده‌اید بفرستید یا سرور داخلی FTP را روشن بگذارید. Ordo خودبه‌خود اتصال شبکه برقرار نمی‌کند. فقط به درخواست شما متصل می‌شود: به سروری که تنظیم کرده‌اید؛ از طریق سرور داخلی FTP تا زمانی که آن را روشن گذاشته‌اید تا دستگاه دیگری در شبکهٔ شما بتواند پرونده‌ها را دریافت کند؛ هنگام جست‌وجوی رایانه‌ها در Wi-Fi شما، با پرس‌وجو از هر نشانی در شبکهٔ خانگی برای یافتن شاخهٔ مشترک؛ هنگام باز کردن «پخش روی تلویزیون»، با جست‌وجوی تلویزیون در Wi-Fi شما و تنها پس از انتخاب تلویزیون، با ارسال آهنگ یا ویدیو، تصویر جلد یا زیرنویس و عنوان به آن تلویزیون (برای آهنگ، نام هنرمند، آلبوم و شمارهٔ قطعه نیز در صورت وجود در پرونده ارسال می‌شود؛ اگر پرونده عنوانی نداشته باشد، نام پرونده به‌عنوان عنوان استفاده می‌شود؛ هیچ پروندهٔ دیگری ارسال نمی‌شود). انتقال پرونده رمزگذاری نمی‌شود و در شبکهٔ خانگی شما باقی می‌ماند. اگر فرمان‌های هوش مصنوعی را راه‌اندازی کنید، مدل زبانی یک‌بار بارگیری می‌شود. همچنین اگر در پخش‌کنندهٔ ویدیو، در بخش «جداسازی پیشرفتهٔ گفت‌وگو» روی «بارگیری» بزنید، یک مدل کوچک گفتار یک‌بار بارگیری می‌شود. هنگام بارگیری مدل گفتار، جزئیات اتصالی که Android اضافه می‌کند، از جمله نسخهٔ Android و مدل گوشی، نیز ارسال می‌شوند و سرور نشانی IP شما را می‌بیند. اگر برای امتیازدهی به برنامه، هم‌رسانی آن یا ارسال بازخورد اقدام کنید، Ordo فروشگاه، پنجرهٔ هم‌رسانی یا صفحه‌ای در GitHub را باز می‌کند. بازخورد از پیش شامل نسخهٔ برنامه، سازنده و مدل گوشی و نسخهٔ Android است و نام هیچ پرونده‌ای را در بر ندارد. اگر روی «نمایش نشانی» برای عکس یا ویدیویی که اطلاعات مکانی دارد بزنید، Ordo از سرویس یافتن نشانی دستگاه شما استفاده می‌کند.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nآلمان\nایمیل: belkis.aslani@gmail.com</item>
+        <item>Ordo فقط مجوزهایی را درخواست می‌کند که یک مدیر پرونده به آن‌ها نیاز دارد:\n\n• دسترسی به همهٔ پرونده‌ها: نمایش، کپی، جابه‌جایی، تغییر نام و حذف پرونده‌ها.\n• مشاهدهٔ برنامه‌های نصب‌شده: نمایش فهرست برنامه‌ها و باز کردن پرونده‌ها با برنامهٔ مناسب.\n• نصب و حذف برنامه‌ها: فقط به درخواست شما در Ordo.\n• اینترنت و وضعیت Wi-Fi: برای سرورهایی که تنظیم کرده‌اید، سرور داخلی FTP، جست‌وجوی رایانه‌ها در Wi-Fi شما، پخش روی تلویزیون، بارگیری یک‌بارهٔ مدل هوش مصنوعی و مدل اختیاری گفتار در پخش‌کنندهٔ ویدیو.\n• اعلان‌ها و سرویس پس‌زمینه: کارهای طولانی ادامه می‌یابند و پیشرفتشان نمایش داده می‌شود. همین نوع سرویس پخش موسیقی، پخش صدای ویدیو پس از خروج از آن و فعالیت سرور FTP را ادامه می‌دهد.\n• تنظیمات صدا: برای انتقال موسیقی بدون تغییر به دستگاه صوتی USB.\n• اثر انگشت یا قفل صفحه: Android احراز هویت را انجام می‌دهد. Ordo فقط از موفقیت یا عدم موفقیت آن مطلع می‌شود.\n• میان‌برها: فقط هنگامی که میان‌بری به صفحهٔ اصلی خود اضافه می‌کنید.</item>
+        <item>Ordo داده‌ها را فقط روی دستگاه شما ذخیره می‌کند: تنظیمات، نشانک‌ها و اطلاعات ورود به سرورهایی که تنظیم کرده‌اید. پرونده‌های حذف‌شده در شاخهٔ «⁦.OrdoTrash⁩» روی همان ذخیره‌ساز، معمولاً به‌مدت ۳۰ روز، باقی می‌مانند.\n\nOrdo هیچ‌یک از این داده‌ها را برای من یا شخص دیگری ارسال نمی‌کند. Ordo از نسخهٔ پشتیبان Android مستثنا شده است. تنظیمات، اطلاعات ورود و گاوصندوق هرگز به حساب Google شما یا هنگام انتقال داده‌ها به گوشی جدید منتقل نمی‌شوند.\n\nهنگامی که Ordo را حذف نصب می‌کنید، Android داده‌های برنامه را از دستگاه حذف می‌کند.\n\nدر مشخصات عکس یا ویدیویی که اطلاعات مکانی دارد، Ordo ابتدا فقط مختصات را نشان می‌دهد. نشانی تنها زمانی جست‌وجو می‌شود که روی «نمایش نشانی» بزنید. سپس Ordo از سرویس یافتن نشانی دستگاه شما استفاده می‌کند که معمولاً مختصات را برای Google می‌فرستد. خود Ordo آن‌ها را ذخیره یا ارسال نمی‌کند.</item>
+        <item>Ordo پرونده‌های گاوصندوق را با AES-256 رمزگذاری می‌کند و آن‌ها را در ذخیره‌ساز محافظت‌شدهٔ برنامه نگه می‌دارد. کلید در مخزن کلید دستگاه شما باقی می‌ماند و هرگز از آن خارج نمی‌شود.\n\nهنگامی که پرونده‌ای را به گاوصندوق منتقل می‌کنید، Ordo محل قبلی آن را به‌صورت رمزگذاری‌شده نگه می‌دارد تا آثار باقی‌مانده در بیرون گاوصندوق را پاک کند، از جمله سابقهٔ پخش، موارد موجود در فهرست‌های پخش و پیش‌نمایش‌های ذخیره‌شده در حافظهٔ نهان. اگر برنامه در این میان بسته شود، در اجرای بعدی کار را ادامه می‌دهد.\n\nمهم: اگر Ordo را حذف نصب کنید یا داده‌های برنامه را پاک کنید، پرونده‌های گاوصندوق از دست می‌روند. ابتدا آن‌ها را خارج کنید یا از آن‌ها نسخهٔ پشتیبان بگیرید.</item>
+        <item>نسخهٔ پشتیبان یک پروندهٔ ZIP است که در محل انتخابی شما، مثلاً روی یک حافظهٔ USB، ذخیره می‌شود. در صورت تمایل، Ordo آن را با گذرواژهٔ شما (AES-256) رمزگذاری می‌کند. Ordo گذرواژه را ذخیره نمی‌کند.\n\nاگر فضای ذخیره‌سازی ابری مانند Google Drive را انتخاب کنید، برنامهٔ همان ارائه‌دهنده پرونده را منتقل می‌کند. سیاست حریم خصوصی آن ارائه‌دهنده اعمال می‌شود.</item>
+        <item>هنگامی که سروری (FTP، SFTP، SMB یا WebDAV) تنظیم می‌کنید، Ordo مستقیماً به آن متصل می‌شود. گردانندهٔ سرور نشانی IP شما و پرونده‌هایی را که منتقل می‌کنید می‌بیند. FTP، سرور WebDAV که با نشانی وب بدون رمزگذاری وارد می‌کنید و SMB ممکن است بدون رمزگذاری کار کنند. هیچ شخص دیگری در این فرایند دخیل نیست.\n\nسرور داخلی FTP فقط تا زمانی فعال است که آن را روشن گذاشته باشید. در این مدت، دستگاه دیگری در شبکهٔ شما می‌تواند پرونده‌ها را دریافت کند و این انتقال رمزگذاری نمی‌شود.\n\nاگر رایانه‌ها را در Wi-Fi خود جست‌وجو کنید، Ordo از هر نشانی در شبکهٔ خانگی شما پرس‌وجو می‌کند که آیا شاخهٔ مشترکی در آن وجود دارد. در این جست‌وجو هیچ پرونده‌ای ارسال نمی‌شود. هیچ داده‌ای از این جست‌وجو برای من ارسال نمی‌شود.\n\nهنگامی که «پخش روی تلویزیون» را باز می‌کنید، Ordo در Wi-Fi شما به‌دنبال تلویزیون می‌گردد و هنوز به هیچ تلویزیونی متصل نمی‌شود. پس از انتخاب، آن تلویزیون آهنگ یا ویدیوی در حال پخش، تصویر جلد یا زیرنویس و عنوان را دریافت می‌کند. برای آهنگ، نام هنرمند، آلبوم و شمارهٔ قطعه نیز در صورت وجود در پرونده ارسال می‌شوند. اگر پرونده عنوانی نداشته باشد، نام پرونده به‌عنوان عنوان استفاده می‌شود. هیچ پروندهٔ دیگری ارسال نمی‌شود و ارسال فقط به همان تلویزیون و تنها هنگام پخش انجام می‌شود. وقتی میزان صدا را تغییر می‌دهید، تلویزیون این تغییر را نیز دریافت می‌کند. انتقال پرونده در شبکهٔ خانگی شما باقی می‌ماند و رمزگذاری نمی‌شود. هیچ داده‌ای از این فرایند برای من ارسال نمی‌شود.</item>
+        <item>فرمان‌های هوش مصنوعی تا زمانی که آن‌ها را راه‌اندازی کنید، غیرفعال‌اند. سپس Ordo از سرویس بارگیری Android می‌خواهد مدل زبانی Qwen3.5-4B (حدود 2.6 GB) یا در گوشی‌هایی با حافظهٔ کمتر، مدل کوچک‌تر Qwen3.5-2B با آموزش اختصاصی Ordo (حدود 1.2 GB) را یک‌بار از Hugging Face (Hugging Face, Inc.، ایالات متحده) بارگیری کند. Hugging Face برای تحویل پرونده، نشانی IP شما را می‌بیند (مادهٔ ۶، بند ۱، جزء f مقررات GDPR): https://huggingface.co/privacy\n\nخود Ordo پروندهٔ مشخص، عنوان بارگیری «Ordo KI»، مجاز بودن استفاده از اینترنت همراه و شاخهٔ مقصد روی دستگاه شما را تعیین می‌کند. نام پرونده‌های شما، فرمان‌هایتان یا اطلاعات حساب کاربری را اضافه نمی‌کند. سرویس بارگیری Android جزئیات اتصال خود را اضافه می‌کند و Ordo آن‌ها را تعیین نمی‌کند. پس از آن، هوش مصنوعی فقط روی دستگاه شما اجرا می‌شود. فرمان‌ها و نام پرونده‌های شما هرگز از دستگاه خارج نمی‌شوند. هر زمان بخواهید، می‌توانید مدل را در پنل هوش مصنوعی حذف کنید.\n\nابزار هوش مصنوعی ویرایشگر تصویر نیز به همین ترتیب کار می‌کند و تا زمان استفاده غیرفعال است. هر مدل هنگام نخستین استفاده و تأیید شما، یک‌بار از مخزن اختصاصی مدل‌های Ordo در Hugging Face بارگیری می‌شود. تصاویر شما هرگز بارگذاری نمی‌شوند و مدل‌ها فقط روی دستگاه شما اجرا می‌شوند. هر زمان بخواهید، می‌توانید آن‌ها را در ابزار هوش مصنوعی حذف کنید.\n\nجداسازی پیشرفتهٔ گفت‌وگو در پخش‌کنندهٔ ویدیو تا زمانی که روی «بارگیری» بزنید و تأیید کنید، غیرفعال است. سپس Ordo یک مدل کوچک گفتار (حدود 8 MB) را یک‌بار از GitHub (GitHub, Inc.، ایالات متحده) بارگیری می‌کند. GitHub برای تحویل پرونده، نشانی IP شما را می‌بیند (مادهٔ ۶، بند ۱، جزء f مقررات GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo همان پروندهٔ مشخص را درخواست می‌کند. نام پرونده‌های شما، فرمان‌هایتان یا اطلاعات حساب کاربری را اضافه نمی‌کند. Android جزئیات معمول اتصال خود، از جمله نسخهٔ Android و مدل گوشی، را اضافه می‌کند. GitHub ممکن است درخواست را به سرور دیگری هدایت کند و Ordo این هدایت را دنبال می‌کند. اینکه در آن صورت کدام سرور پاسخ می‌دهد، اندازه‌گیری نشده است. پس از آن، مدل فقط روی دستگاه شما اجرا می‌شود.</item>
+        <item>هنگامی که Ordo را از Google Play بارگیری می‌کنید، Google داده‌ها را طبق مقررات خود پردازش می‌کند: https://policies.google.com/privacy\n\nGoogle فقط آمار کلی مانند تعداد نصب‌ها و گزارش‌های خرابی برنامه را در صورت صدور مجوز در Android در اختیار من می‌گذارد. من نمی‌توانم با استفاده از آن‌ها هویت کسی را تشخیص دهم.</item>
+        <item>وب‌سایت Ordo در GitHub Pages (GitHub, Inc.، 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA) میزبانی می‌شود. هنگامی که آن را باز می‌کنید، GitHub برای ارائه و محافظت از وب‌سایت، داده‌های فنی مانند نشانی IP شما را پردازش می‌کند. مبنای قانونی آن مادهٔ ۶، بند ۱، جزء f مقررات GDPR است. GitHub داده‌ها را در ایالات متحده نیز پردازش می‌کند و به چارچوب حریم خصوصی داده‌های اتحادیهٔ اروپا و ایالات متحده و بندهای استاندارد قراردادی متکی است.\n\nوب‌سایت هیچ کوکی‌ای تنظیم نمی‌کند و هیچ محتوایی از ارائه‌دهندگان دیگر بارگیری نمی‌کند.\n\nاطلاعات بیشتر: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>هنگامی که به من ایمیل می‌فرستید، نشانی ایمیل و پیام شما را برای پاسخ‌گویی پردازش می‌کنم (مادهٔ ۶، بند ۱، جزء f مقررات GDPR). پس از رسیدگی به درخواستتان، آن‌ها را حذف می‌کنم. ارائه‌دهندهٔ سرویس ایمیل من Proton AG در سوئیس است.\n\nاگر Ordo به‌طور غیرمنتظره بسته شود، در اجرای بعدی یک‌بار از شما می‌پرسد که آیا می‌خواهید گزارش خرابی را ارسال کنید. فقط اگر روی «ارسال» بزنید، برنامهٔ ایمیل شما همراه با گزارش باز می‌شود. گزارش شامل نسخهٔ برنامه، مدل گوشی، نسخهٔ Android، زمان و جزئیات فنی خطاست و هیچ پرونده‌ای در آن نیست. ابتدا می‌توانید گزارش را بخوانید. پیام‌های خطا که ممکن است حاوی نام پرونده‌ها باشند، در گزارش گنجانده نمی‌شوند و Ordo پس از تصمیم‌گیری شما گزارش را حذف می‌کند. اگر این پرسش را در تنظیمات غیرفعال کنید، Ordo گزارش‌های در انتظار را حذف می‌کند و گزارش جدیدی ذخیره نمی‌کند.</item>
+        <item>شما حق دسترسی (مادهٔ ۱۵ GDPR)، اصلاح (مادهٔ ۱۶)، حذف (مادهٔ ۱۷)، محدود کردن پردازش (مادهٔ ۱۸)، انتقال‌پذیری داده‌ها (مادهٔ ۲۰) و اعتراض (مادهٔ ۲۱) را دارید. برای اعمال این حقوق به من ایمیل بزنید.\n\nهمچنین می‌توانید نزد یک نهاد نظارتی شکایت کنید (مادهٔ ۷۷ GDPR). نهاد نظارتی مسئول رسیدگی به فعالیت من، کمیسر ایالتی حفاظت از داده‌ها و آزادی اطلاعات بادن-وورتمبرگ است: https://www.baden-wuerttemberg.datenschutz.de\n\nاز آنجا که Ordo هیچ داده‌ای برای من ارسال نمی‌کند، هیچ داده‌ای دربارهٔ شما از طریق برنامه در اختیار ندارم.</item>
+        <item>۶ دسامبر ۲۰۲۶. با تغییر برنامه، این متن را به‌روزرسانی می‌کنم. نسخهٔ آلمانی از نظر حقوقی معتبر و الزام‌آور است.</item>
+    </string-array>
+    <string name="onboarding_skip">رد کردن</string>
+    <string name="onboarding_next">بعدی</string>
+    <string name="onboarding_start">شروع کنیم</string>
+    <string name="onboarding_allow">اجازهٔ دسترسی</string>
+    <string name="onboarding_page">صفحهٔ %1$d از %2$d</string>
+    <string name="onboarding_welcome_title">به Ordo خوش آمدید</string>
+    <string name="onboarding_access_title">دسترسی به پرونده‌های شما</string>
+    <string name="onboarding_access_done">اجازهٔ دسترسی داده شد. همه‌چیز آماده است.</string>
+    <string name="tour_welcome_text">پرونده‌های شما، زیبا و مرتب.</string>
+    <string name="tour_look_title">ظاهر دلخواهتان را انتخاب کنید</string>
+    <string name="tour_look_text">هر زمان می‌توانید آن را در تنظیمات تغییر دهید.</string>
+    <string name="tour_pictures_title">تصاویر درخشان</string>
+    <string name="tour_pictures_text">تنظیم نور، رنگ و سبک‌ها با یک لمس. تصویر اصلی دست‌نخورده می‌ماند.</string>
+    <string name="tour_before">قبل</string>
+    <string name="tour_after">بعد</string>
+    <string name="tour_music_title">موسیقی شما، صدای دلخواه شما</string>
+    <string name="tour_music_text">آهنگ‌هایتان را با اکولایزر و متن ترانه پخش کنید.</string>
+    <string name="tour_command_title">فقط بگویید چه می‌خواهید</string>
+    <string name="tour_command_text">Ordo ابتدا برنامهٔ کار را به شما نشان می‌دهد و پس از تأیید شما شروع می‌کند.</string>
+    <string name="tour_command_note">به گوشی با ۱۲ GB حافظهٔ رم و یک‌بار بارگیری ۲٫۶ GB نیاز دارد.</string>
+    <string name="tour_vault_title">حریم خصوصی شما محفوظ است</string>
+    <string name="tour_vault_text">گاوصندوق پرونده‌هایتان را رمزگذاری می‌کند و فقط با قفل صفحهٔ شما باز می‌شود.</string>
+    <string name="tour_access_why">Ordo برای نمایش، مرتب‌سازی و حفاظت از پرونده‌هایتان به دسترسی نیاز دارد.</string>
+    <string name="tour_access_private">همه‌چیز روی گوشی شما می‌ماند، بدون حساب کاربری، تبلیغات یا ردیابی.</string>
+    <string name="tour_access_row">اجازهٔ دسترسی برای مدیریت همهٔ پرونده‌ها</string>
+    <string name="tour_access_switch">Android صفحه‌ای باز می‌کند. گزینه را روشن کنید و سپس برگردید.</string>
+    <string name="tour_access_dialog">Android فقط یک‌بار از شما اجازه می‌خواهد.</string>
+    <string name="tour_access_denied">بدون دسترسی، Ordo نمی‌تواند هیچ پرونده‌ای را نمایش دهد. هر زمان می‌توانید دسترسی بدهید.</string>
+    <string name="tour_ready_title">همه‌چیز آماده است</string>
+    <string name="tour_ready_text">از Ordo لذت ببرید.</string>
+    <string name="settings_tour_title">مشاهدهٔ راهنمای آشنایی</string>
+    <string name="settings_tour_summary">آشنایی با Ordo در نیم دقیقه</string>
+    <string name="settings_group_general">عمومی</string>
+    <string name="settings_group_files">پرونده‌ها</string>
+    <string name="settings_group_more">بیشتر</string>
+    <string name="settings_section_appearance">ظاهر</string>
+    <string name="settings_section_appearance_summary">رنگ تأکیدی، حالت تیره، نوار جست‌وجو، پویانمایی، زبان</string>
+    <string name="settings_section_ai">دستیار هوش مصنوعی</string>
+    <string name="settings_section_ai_summary">سرعت و مدل زبانی روی دستگاه</string>
+    <string name="settings_section_files">پرونده‌ها و نمایش</string>
+    <string name="settings_section_files_summary">صفحهٔ آغازین، نام پرونده‌ها، پرونده‌های فشرده، پرونده‌های APK</string>
+    <string name="settings_section_storage">ذخیره‌ساز و شاخه‌ها</string>
+    <string name="settings_section_storage_summary">فهرست ذخیره‌سازها، شاخه‌های استاندارد، نشانک‌ها</string>
+    <string name="settings_section_trash_summary">نگهداری موقت پرونده‌های حذف‌شده</string>
+    <string name="settings_link_ftp_server_summary">هم‌رسانی پرونده‌ها در شبکهٔ Wi-Fi شما</string>
+    <string name="settings_link_legal_summary">سیاست حریم خصوصی و مجوزها</string>
+    <string name="settings_about_summary">نسخهٔ %1$s</string>
+    <string name="settings_wallpaper_colors_title">رنگ‌های تصویر زمینه</string>
+    <string name="settings_wallpaper_colors_summary">استفاده از رنگ‌های تصویر زمینهٔ شما به‌جای رنگ‌های Ordo</string>
+    <string name="settings_accent_title">رنگ تأکیدی</string>
+    <string-array name="settings_accent_entries">
+        <item>شفق قطبی</item>
+        <item>آبی آسمانی</item>
+        <item>آبی</item>
+        <item>بنفش</item>
+        <item>سرخابی</item>
+        <item>صورتی</item>
+        <item>یاقوتی</item>
+        <item>نارنجی</item>
+        <item>کهربایی</item>
+        <item>سبز لیمویی</item>
+        <item>نعنایی</item>
+        <item>فیروزه‌ای</item>
+    </string-array>
+    <string name="settings_accent_custom_title">رنگ سفارشی</string>
+    <string name="settings_accent_custom_summary">انتخاب رنگ تأکیدی دلخواه</string>
+    <string name="settings_accent_custom_note">Ordo روشنایی را تنظیم می‌کند تا متن خوانا بماند.</string>
+    <string name="settings_accent_custom_hex">کد هگز</string>
+    <string name="settings_accent_custom_hex_helper">شش نویسه، برای مثال #1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">شش نویسه وارد کنید (⁦0–9، A–F⁩)</string>
+    <string name="settings_accent_custom_apply">استفاده از رنگ</string>
+    <string name="settings_accent_custom_swatch">%1$s، جفت رنگ %2$d از %3$d</string>
+    <string name="settings_accent_custom_source">جفت‌رنگ‌ها از Combo Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>قرمز</item>
+        <item>نارنجی</item>
+        <item>زرد</item>
+        <item>سبز لیمویی</item>
+        <item>سبز</item>
+        <item>سبزآبی</item>
+        <item>آبی فیروزه‌ای</item>
+        <item>آبی</item>
+        <item>نیلی</item>
+        <item>بنفش</item>
+        <item>سرخابی</item>
+        <item>صورتی</item>
+    </string-array>
+    <string name="settings_design_title">طراحی</string>
+    <string-array name="settings_design_entries">
+        <item>جدید، رنگارنگ و خوانا</item>
+        <item>کلاسیک، ملایم و ساده</item>
+    </string-array>
+    <string name="settings_home_header_position_title">نوار جست‌وجوی صفحهٔ اصلی</string>
+    <string name="settings_home_customize_summary">تغییر ترتیب، نمایش یا پنهان‌کردن بخش‌ها</string>
+    <string name="settings_home_tiles_title">کاشی‌های صفحهٔ اصلی</string>
+    <string name="settings_home_tiles_summary">نمایش %1$d از %2$d</string>
+    <string name="settings_home_tiles_keep_one">حداقل یک کاشی در صفحهٔ اصلی باقی می‌ماند</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>بالا</item>
+        <item>پایین، در دسترس انگشت شست</item>
+    </string-array>
+    <string name="settings_motion_title">پویانمایی</string>
+    <string-array name="settings_motion_entries">
+        <item>کامل، همهٔ جلوه‌ها</item>
+        <item>ملایم، فقط جلوه‌های گذار</item>
+        <item>خاموش</item>
+    </string-array>
+    <string name="settings_ai_speed_title">سرعت</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>توربو، سریع‌ترین حالت، مدت بیشتری آماده می‌ماند</item>
+        <item>متعادل</item>
+        <item>ملایم، کندتر، گوشی را خنک‌تر نگه می‌دارد</item>
+    </string-array>
+    <string name="settings_ai_model_title">مدل زبانی روی دستگاه</string>
+    <string name="settings_ai_model_ready">آماده · %1$s روی این دستگاه</string>
+    <string name="settings_ai_model_missing">هنوز راه‌اندازی نشده است. برای راه‌اندازی لمس کنید</string>
+    <string name="settings_ai_model_downloading">در حال بارگیری … %1$d %%</string>
+    <string name="settings_ai_model_verifying">در حال بررسی بارگیری …</string>
+    <string name="settings_ai_model_failed">راه‌اندازی متوقف شد. برای تلاش دوباره لمس کنید</string>
+    <string name="settings_ai_privacy_summary">Ordo فرمان‌های شما را روی همین دستگاه پردازش می‌کند. آن‌ها هرگز به جایی ارسال نمی‌شوند.</string>
+    <string name="settings_section_launcher_icons">برنامه‌های داخلی</string>
+    <string name="settings_section_launcher_icons_summary">نمادهای جداگانه برای برنامه‌های داخلی و رنگ آن‌ها</string>
+    <string name="launcher_icons_info">Ordo هرگز نمادی را خودکار فعال نمی‌کند.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">پخش‌کننده و کتابخانه</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">نماد جداگانه در فهرست برنامه‌ها برای دسترسی مستقیم به کتابخانهٔ موسیقی</string>
+    <string name="launcher_video_summary">نماد جداگانه در فهرست برنامه‌ها برای دسترسی مستقیم به همهٔ ویدیوها</string>
+    <string name="launcher_images_summary">نماد جداگانه در فهرست برنامه‌ها برای دسترسی مستقیم به تصاویر و ویرایشگر</string>
+    <string name="launcher_coming_soon">به‌محض آماده‌شدن برنامه در دسترس خواهد بود</string>
+    <string name="launcher_soon_title">به‌زودی</string>
+    <string name="launcher_icon_enabled_message">«%1$s» فعال شد. ممکن است نمایش نماد در فهرست برنامه‌ها کمی طول بکشد.</string>
+    <string name="launcher_icon_disabled_message">«%1$s» غیرفعال شد. نماد به‌محض تازه‌سازی فهرست برنامه‌ها ناپدید می‌شود.</string>
+    <string name="launcher_icon_failed">تغییر نماد ممکن نبود.</string>
+    <string name="launcher_colors_title">رنگ نمادها</string>
+    <string name="launcher_color_description">رنگ نماد %1$s</string>
+    <string name="launcher_color_off_summary">پس از فعال‌کردن نماد اعمال می‌شود</string>
+    <string name="launcher_color_pending_summary">با خروج از Ordo اعمال می‌شود</string>
+    <string name="launcher_color_changed_message">رنگ نماد «%1$s» به %2$s تغییر کرد. ممکن است نمایش تغییر در صفحهٔ اصلی کمی طول بکشد و در برخی راه‌اندازها لازم باشد نماد را دوباره اضافه کنید.</string>
+    <string name="launcher_color_saved_message">ذخیره شد. با فعال‌کردن «%1$s»، رنگ نماد آن %2$s خواهد بود.</string>
+    <string name="launcher_color_blue">آبی</string>
+    <string name="launcher_color_teal">سبزآبی</string>
+    <string name="launcher_color_green">سبز</string>
+    <string name="launcher_color_amber">کهربایی</string>
+    <string name="launcher_color_red">قرمز</string>
+    <string name="launcher_color_pink">صورتی</string>
+    <string name="launcher_color_violet">بنفش</string>
+    <string name="launcher_color_graphite">خاکستری تیره</string>
+    <string name="launcher_music_start_title">موسیقی</string>
+    <string name="music_tab_songs">آهنگ‌ها</string>
+    <string name="music_tab_albums">آلبوم‌ها</string>
+    <string name="music_tab_artists">هنرمندان</string>
+    <string name="music_tab_folders">شاخه‌ها</string>
+    <string name="music_shuffle_all">پخش تصادفی همه (%1$d)</string>
+    <string name="music_shuffle">پخش تصادفی</string>
+    <string name="music_unknown_album">آلبوم نامشخص</string>
+    <string name="music_search_hint">جست‌وجوی موسیقی</string>
+    <string name="music_empty">هنوز آهنگی پیدا نشده است. آهنگ‌ها را در شاخه‌ای مانند Music یا Download قرار دهید تا اینجا نمایش داده شوند.</string>
+    <string name="music_no_results">نتیجه‌ای برای «%1$s» پیدا نشد</string>
+    <string name="music_access_message">به Ordo اجازهٔ دسترسی به ذخیره‌ساز را بدهید تا موسیقی شما را پیدا کند.</string>
+    <string name="music_play_next">پخش در نوبت بعد</string>
+    <string name="music_add_to_queue">افزودن به صف پخش</string>
+    <string name="music_show_file">نمایش در شاخه</string>
+    <string name="music_more_options">گزینه‌های بیشتر برای %1$s</string>
+    <string name="music_has_lyrics">متن آهنگ موجود است</string>
+    <string name="music_added_next">در نوبت بعد پخش می‌شود</string>
+    <string name="music_added_to_queue">به صف پخش اضافه شد</string>
+    <string name="music_nav_library">کتابخانه</string>
+    <string name="music_nav_recent">پخش‌شده‌های اخیر</string>
+    <string name="music_nav_most">بیشترین پخش</string>
+    <string name="music_nav_files">رفتن به مدیر پرونده‌ها</string>
+    <string name="music_history_empty">هنوز چیزی پخش نشده است. آهنگ‌هایی که به آن‌ها گوش می‌دهید، اینجا نمایش داده می‌شوند.</string>
+    <string name="music_edit_tags">ویرایش اطلاعات</string>
+    <string name="music_edit_tags_all">ویرایش همه</string>
+    <string name="music_tag_change_cover">تغییر تصویر جلد</string>
+    <string name="music_tag_remove_cover">برداشتن تصویر</string>
+    <string name="music_tag_edit_copy">ویرایش یک کپی</string>
+    <string name="music_tag_save">ذخیره</string>
+    <string name="music_tag_title">عنوان</string>
+    <string name="music_tag_artist">هنرمند</string>
+    <string name="music_tag_album">آلبوم</string>
+    <string name="music_tag_album_artist">هنرمند آلبوم</string>
+    <string name="music_tag_track">شمارهٔ قطعه</string>
+    <string name="music_tag_track_total">از</string>
+    <string name="music_tag_disc">شمارهٔ دیسک</string>
+    <string name="music_tag_year">سال</string>
+    <string name="music_tag_genre">سبک</string>
+    <string name="music_tag_lyrics">متن آهنگ</string>
+    <string name="music_tag_several">چند مقدار متفاوت</string>
+    <string name="music_tag_error_year">چهار رقم، مانند ۲۰۲۶</string>
+    <string name="music_tag_error_number">عددی از ۱ تا ۹۹۹</string>
+    <string name="music_tag_error_track">بیشتر از تعداد قطعه‌ها</string>
+    <string name="music_tag_readonly_format">Ordo هنوز نمی‌تواند اطلاعات پرونده‌های %1$s را تغییر دهد. اینجا فقط می‌توانید آن‌ها را مشاهده کنید. ویرایش برای MP3، FLAC، Ogg Vorbis و M4A امکان‌پذیر است.</string>
+    <string name="music_tag_readonly_storage">Ordo اجازهٔ تغییر این پرونده را در مکان فعلی ندارد (مثلاً روی کارت SD بدون مجوز دسترسی یا در شاخه‌ای محافظت‌شده). می‌توانید کپی آن را در شاخهٔ Music ویرایش کنید.</string>
+    <string name="music_tag_readonly_android">ویرایش اطلاعات موسیقی به Android 8 یا بالاتر نیاز دارد.</string>
+    <string name="music_tag_preview_title">این تغییرات ذخیره شوند؟</string>
+    <string name="music_tag_preview_files">در %1$d پرونده</string>
+    <string name="music_tag_preview_change">%1$s: از ⁨%2$s⁩ به ⁨%3$s⁩</string>
+    <string name="music_tag_preview_empty">خالی</string>
+    <string name="music_tag_preview_cover_new">جلد: تصویر جدید</string>
+    <string name="music_tag_preview_cover_removed">جلد: حذف تصویر</string>
+    <string name="music_tag_nothing_changed">چیزی تغییر نکرده است.</string>
+    <string name="music_tag_saving">در حال ذخیره…</string>
+    <string name="music_tag_saved">اطلاعات ذخیره شد</string>
+    <string name="music_tag_undo">واگرد</string>
+    <string name="music_tag_undone">اطلاعات قبلی بازیابی شد</string>
+    <string name="music_tag_failed">ذخیره نشد، پرونده بدون تغییر مانده است: %1$s</string>
+    <string name="music_tag_restore_error">نسخهٔ پشتیبان بازیابی نشد</string>
+    <string name="music_tag_cover_too_large">این تصویر بزرگ‌تر از 10 MB است. لطفاً تصویر کوچک‌تری انتخاب کنید.</string>
+    <string name="music_tag_read_failed">Ordo نتوانست اطلاعات این پرونده را بخواند.</string>
+    <string name="music_nav_favorites">علاقه‌مندی‌ها</string>
+    <string name="music_nav_playlists">فهرست‌های پخش</string>
+    <string name="music_favorite_add">افزودن به علاقه‌مندی‌ها</string>
+    <string name="music_favorite_remove">برداشتن از علاقه‌مندی‌ها</string>
+    <string name="music_favorite_added">به علاقه‌مندی‌ها افزوده شد</string>
+    <string name="music_favorite_removed">از علاقه‌مندی‌ها برداشته شد</string>
+    <string name="music_playlist_add">افزودن به فهرست پخش…</string>
+    <string name="music_playlist_new">فهرست پخش جدید</string>
+    <string name="music_playlist_name">نام</string>
+    <string name="music_playlist_added">به «%1$s» افزوده شد</string>
+    <string name="music_playlist_remove">برداشتن از فهرست پخش</string>
+    <string name="music_playlist_delete">حذف فهرست پخش</string>
+    <string name="music_playlist_delete_confirm">«%1$s» حذف شود؟ خود آهنگ‌ها باقی می‌مانند.</string>
+    <string name="music_playlist_failed">فهرست پخش ذخیره نشد.</string>
+    <string name="music_playlists_empty">هنوز فهرست پخشی ندارید. برای ساخت فهرست، روی ⋮ کنار آهنگ بزنید یا انگشتتان را روی آهنگی نگه دارید تا چند آهنگ انتخاب کنید.</string>
+    <string name="music_favorites_empty">هنوز آهنگ موردعلاقه‌ای ندارید. روی قلب در پخش‌کننده یا ⋮ کنار آهنگ بزنید.</string>
+    <string name="music_selection_close">پایان انتخاب</string>
+    <string name="music_now_playing">در حال پخش: %1$s، %2$s. پخش‌کننده را باز می‌کند</string>
+    <string name="music_mini_player_close">توقف پخش</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">کتابخانه</string>
+    <string name="settings_music_extra_folders_title">شاخه‌های دیگر موسیقی</string>
+    <string name="settings_music_extra_folders_none">شاخهٔ دیگری افزوده نشده است</string>
+    <string name="settings_music_extra_folders_add">افزودن شاخه</string>
+    <string name="settings_music_extra_folders_remove">برداشتن</string>
+    <string name="settings_music_extra_folders_remove_named">برداشتن %1$s</string>
+    <string name="settings_music_extra_folders_local_only">شاخه‌ای در این دستگاه یا ذخیره‌ساز متصل انتخاب کنید</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">همانند Ordo</string>
+    <string name="settings_app_accent_title">رنگ</string>
+    <string name="settings_music_cover_colors_title">رنگ‌های تصویر جلد</string>
+    <string name="settings_music_cover_colors_on">پخش‌کننده و پخش‌کنندهٔ کوچک از رنگ تصویر جلد آهنگ در حال پخش استفاده می‌کنند</string>
+    <string name="settings_music_cover_colors_off">پخش‌کننده از رنگ تأکیدی انتخاب‌شده در پایین استفاده می‌کند</string>
+    <string name="settings_music_preview_cover">پخش‌کنندهٔ کوچک با رنگ‌های تصویر جلد آهنگ در حال پخش</string>
+    <string name="settings_music_preview_accent">پخش‌کنندهٔ کوچک با رنگ تأکیدی انتخاب‌شده</string>
+    <string name="settings_music_icon_colors_title">رنگ نماد Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">رنگ نماد آن در صفحهٔ اصلی</string>
+    <string name="settings_music_effects_title">جلوه‌های بصری</string>
+    <string-array name="settings_music_effects_entries">
+        <item>حداکثر (مصرف کمی بیشتر باتری)</item>
+        <item>متعادل</item>
+        <item>کم‌مصرف (صرفه‌جویی در باتری)</item>
+    </string-array>
+    <string name="settings_rate_title">امتیاز دادن به Ordo</string>
+    <string name="settings_rate_summary">امتیاز شما در Google Play به دیگران کمک می‌کند Ordo را پیدا کنند</string>
+    <string name="settings_share_title">هم‌رسانی Ordo</string>
+    <string name="settings_share_summary">پیوند را برای دوستانتان بفرستید</string>
+    <string name="settings_share_text">من از Ordo استفاده می‌کنم که یک مدیر پروندهٔ رایگان و بدون تبلیغات و ردیابی است: %1$s</string>
+    <string name="settings_feedback_title">ارسال بازخورد یا گزارش خطا</string>
+    <string name="settings_feedback_summary">انتشار عمومی در GitHub، فقط همراه با نسخهٔ برنامه و نوع دستگاه</string>
+    <string name="settings_feedback_body">چه اتفاقی افتاد یا چه درخواستی دارید؟\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">از Ordo راضی هستید؟ امتیاز شما به دیگران کمک می‌کند آن را پیدا کنند.</string>
+    <string name="rate_hint_action">امتیاز دادن</string>
+    <string name="settings_search_hint">جست‌وجو در تنظیمات</string>
+    <string name="settings_search_empty">هیچ تنظیمی یافت نشد</string>
+    <string name="launcher_navigation_title">در منوی کناری</string>
+    <string name="launcher_navigation_summary">انتخاب برنامه‌های داخلی برای نمایش در منوی کناری</string>
+    <string name="launcher_navigation_none">هیچ‌کدام</string>
+    <string name="navigation_images_subtitle">گالری و ویرایشگر</string>
+    <string name="settings_offer_crash_reports_title">پیشنهاد ارسال گزارش خرابی</string>
+    <string name="settings_offer_crash_reports_summary">پس از بسته‌شدن غیرمنتظرهٔ Ordo، یک‌بار دربارهٔ ارسال گزارش از طریق ایمیل سؤال می‌شود. بدون تأیید شما چیزی ارسال نمی‌شود.</string>
+    <string name="crash_report_title">Ordo به‌طور غیرمنتظره بسته شد</string>
+    <string name="crash_report_message">گزارش ارسال شود؟ شامل نسخهٔ برنامه، مدل گوشی، نسخهٔ Android و جزئیات خطاست و هیچ پرونده‌ای ندارد. می‌توانید ابتدا آن را بخوانید؛ گزارش از طریق ایمیل ارسال می‌شود.</string>
+    <string name="crash_report_show">نمایش گزارش</string>
+    <string name="crash_report_send">ارسال</string>
+    <string name="crash_report_not_now">فعلاً نه</string>
+    <string name="crash_report_never">دیگر نپرس</string>
+    <string name="crash_report_subject">گزارش خرابی Ordo</string>
+    <string name="settings_open_in_other_apps_title">باز کردن با برنامه‌های دیگر</string>
+    <string name="settings_open_in_other_apps_hint">با لمس پرونده‌ای از نوع علامت‌خورده، برنامه‌ای که در Android انتخاب می‌کنید باز می‌شود. Ordo بقیه را خودش باز می‌کند. گزینهٔ «باز کردن با» در منوی پرونده همیشه هر دو امکان را ارائه می‌دهد.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>تصاویر</item>
+        <item>موسیقی</item>
+        <item>ویدیوها</item>
+        <item>پرونده‌های PDF</item>
+        <item>پرونده‌های متنی</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo همه را خودش باز می‌کند</string>
+    <string name="settings_open_in_other_apps_some">باز کردن با برنامه‌های دیگر: %1$s</string>
+    <string name="playlist_reorder">تغییر ترتیب فهرست پخش</string>
+    <string name="playlist_saved">فهرست پخش ذخیره شد</string>
+    <string name="playlist_deleted">فهرست پخش حذف شد</string>
+    <string name="playlist_removed">از فهرست پخش برداشته شد</string>
+    <string name="playlist_delete_confirm">«%1$s» حذف شود؟ خود پرونده‌ها باقی می‌مانند.</string>
+    <string name="playlist_empty">هنوز فهرست پخشی ندارید.</string>
+    <string name="video_play_as_music">پخش به‌صورت موسیقی</string>
+    <string name="video_add_to_music_playlist">افزودن به فهرست پخش موسیقی…</string>
+    <string name="video_no_audio">«%1$s» ترک صوتی ندارد.</string>
+    <string name="system_default">پیش‌فرض سیستم</string>
+    <string name="too_many_files">تعداد پرونده‌ها برای یک عملیات بیش از حد مجاز است. تعداد کمتری انتخاب کنید.</string>
+    <string name="file_open_unavailable">این پرونده دیگر در دسترس نیست</string>
+    <string name="file_list_pick_private">پرونده‌های خصوصی Ordo را نمی‌توان با برنامه‌های دیگر هم‌رسانی کرد</string>
+    <string name="file_list_folder_gone">این شاخه دیگر وجود ندارد</string>
+    <string name="notification_permission_rationale_message">برنامه برای نمایش اعلان‌های عملیات پرونده به مجوز نیاز دارد. لطفاً در پنجرهٔ بعدی سیستم روی «اجازه دادن» بزنید.</string>
+    <string name="notification_permission_permanently_denied_message">برنامه برای نمایش اعلان‌های عملیات پرونده به مجوز نیاز دارد. لطفاً مجوز «اعلان‌ها» را در تنظیمات سیستم بدهید.</string>
+    <string name="file_action_archive_password_title">گذرواژه لازم است</string>
+    <string name="file_action_archive_password_message_format">«%1$s» با گذرواژه محافظت شده است.</string>
+    <string name="file_action_archive_password_error_empty">گذرواژه نمی‌تواند خالی باشد</string>
+    <string name="file_job_write_notification_title">در حال نوشتن</string>
+    <string name="file_job_cannot_replace_type_message">پرونده نمی‌تواند جایگزین شاخه شود و شاخه نمی‌تواند جایگزین پرونده شود.</string>
+    <string name="file_job_read_error_message_format">خواندن «⁨%1$s⁩» ممکن نیست.\n%2$s</string>
+    <string name="file_job_write_changed_title">پرونده تغییر کرده است</string>
+    <string name="file_job_write_changed_message_format">برنامهٔ دیگری پس از باز شدن «⁨%1$s⁩» آن را تغییر داده یا حذف کرده است. نسخهٔ ویرایش‌شده جایگزین شود؟</string>
+    <string name="file_share_from_background_title_format">«⁨%1$s⁩» آمادهٔ هم‌رسانی است</string>
+    <string name="file_share_from_background_text">برای هم‌رسانی ضربه بزنید</string>
+    <string name="file_replace_message_format">«⁨%1$s⁩» جایگزین شود؟</string>
+    <string name="file_create_archive_password">گذرواژه (اختیاری)</string>
+    <string name="file_list_action_create_link">پیوند</string>
+    <string name="file_create_link_title">پیوند جدید</string>
+    <string name="file_list_title_link_target">مقصد پیوند</string>
+    <string name="link_target_not_allowed">ایجاد پیوند به این مقصد ممکن نیست.</string>
+    <string name="link_missing_title">مقصد پیدا نشد</string>
+    <string name="link_missing_message">شاخه یا پروندهٔ مقصد این پیوند وجود ندارد. شاید جابه‌جا شده، نامش تغییر کرده یا حذف شده باشد.</string>
+    <string name="link_unreachable_title">سرور در دسترس نیست</string>
+    <string name="link_unreachable_message">سرور مقصد این پیوند در حال حاضر پاسخ نمی‌دهد. بعداً دوباره تلاش کنید یا مقصد جدیدی انتخاب کنید.</string>
+    <string name="link_broken_title">باز کردن پیوند ممکن نیست</string>
+    <string name="link_broken_message">این پیوند خراب است یا مقصد آن از طریق پیوند در Ordo باز نمی‌شود.</string>
+    <string name="link_choose_target">انتخاب مقصد جدید</string>
+    <string name="link_confirm_title">این پرونده باز شود؟</string>
+    <string name="link_confirm_message_format">این پیوند به پرونده‌ای اشاره می‌کند که در برنامه‌ای دیگر یا برنامهٔ نصب باز می‌شود.\n\nپرونده: ⁨%1$s⁩\nمکان: ⁨%2$s⁩</string>
+    <string name="file_list_title_create_file">ذخیرهٔ پرونده</string>
+    <string name="file_list_empty_hidden_only">فقط موارد پنهان</string>
+    <string name="file_list_action_view_sort">نمایش و مرتب‌سازی</string>
+    <string name="file_list_action_view_list">فهرستی</string>
+    <string name="file_list_action_view_grid">شبکه‌ای</string>
+    <string name="file_list_action_size_small">کوچک</string>
+    <string name="file_list_action_size_medium">متوسط</string>
+    <string name="file_list_action_size_large">بزرگ</string>
+    <string name="file_list_action_view_sort_path_specific">فقط برای این شاخه</string>
+    <string name="file_list_action_hide_from_view">پنهان کردن از فهرست</string>
+    <string name="file_list_action_unhide_from_view">نمایش دوباره در فهرست</string>
+    <string name="file_list_hide_from_view_limit_message">فهرست موارد پنهان پر است (۵٬۰۰۰ مورد). هیچ موردی پنهان نشد.</string>
+    <string name="file_list_select_title_format">%1$,d مورد انتخاب‌شده</string>
+    <string name="file_list_create_file_name_hint">نام پرونده</string>
+    <string name="file_list_open_current_directory_format">انتخاب «%1$s»</string>
+    <string name="colour_world_title">دنیای رنگ</string>
+    <string name="colour_world_ordo">رنگ‌های Ordo</string>
+    <string name="colour_world_number">شمارهٔ %1$s</string>
+    <string name="colour_world_text">یکی از ۱٬۰۰۰٬۰۰۰ ترکیب رنگ. متن سفید روی همهٔ آن‌ها خواناست.</string>
+    <string name="colour_world_shuffle">انتخاب تصادفی</string>
+    <string name="colour_world_back">بازگشت به رنگ قبلی</string>
+    <string name="colour_world_apply">استفاده از این رنگ</string>
+    <string name="colour_world_enter">وارد کردن شماره</string>
+    <string name="colour_world_enter_hint">۱ تا ۱٬۰۰۰٬۰۰۰، مانند Combo Studio</string>
+    <string name="colour_world_number_description">دنیای رنگ %1$s، برای وارد کردن شماره ضربه بزنید</string>
+    <string name="file_list_view_title">نمایش</string>
+    <string name="file_list_sort_title">مرتب‌سازی بر اساس</string>
+    <string name="file_list_sort_chip_format">مرتب‌سازی: %1$s</string>
+    <string name="file_list_view_chip_format">نمایش: %1$s</string>
+    <string name="file_list_error_title">نمایش این شاخه ممکن نیست</string>
+    <string name="file_list_empty_title">جایی برای چیزهای تازه</string>
+    <string name="file_list_empty_text">اینجا چیزی ایجاد کنید یا پرونده‌ها را به این شاخه منتقل کنید.</string>
+    <string name="file_list_empty_create">ایجاد پرونده یا شاخه</string>
+    <string name="file_properties_permission">مجوزها</string>
+    <string name="file_properties_permission_owner">مالک</string>
+    <string name="file_properties_permission_group">گروه</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">تغییر مالک</string>
+    <string name="file_properties_permission_set_group_title">تغییر گروه</string>
+    <string name="file_properties_permission_set_principal_filter_hint">نام یا شناسه را وارد کنید</string>
+    <string name="file_properties_permission_set_principal_system">سیستم</string>
+    <string name="file_properties_permission_mode">مجوزهای دسترسی</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">تغییر مجوزهای دسترسی</string>
+    <string name="file_properties_permission_set_mode_others">دیگران</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>خواندن</item>
+        <item>نوشتن</item>
+        <item>اجرا</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>خواندن</item>
+        <item>نوشتن</item>
+        <item>جست‌وجو</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">ویژه</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>تنظیم UID</item>
+        <item>تنظیم GID</item>
+        <item>بیت چسبنده</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">«اجرا» به مجوزهای پرونده‌های داخل شاخه اضافه نشود</string>
+    <string name="file_properties_permission_selinux_context">زمینهٔ امنیتی SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_title">تغییر زمینهٔ امنیتی SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_restore">بازیابی</string>
+    <string name="file_properties_permission_recursive">اعمال به پرونده‌های داخل شاخه</string>
+    <string name="file_properties_media_address_show">نمایش نشانی</string>
+    <string name="file_properties_media_address_hint">از سرویس نشانی دستگاه شما استفاده می‌شود که معمولاً متعلق به Google است. مختصات فقط با لمس «نمایش نشانی» ارسال می‌شوند.</string>
+    <string name="file_properties_media_address_loading">در حال یافتن نشانی…</string>
+    <string name="file_properties_media_address_failed">فعلاً نشانی پیدا نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="file_properties_media_address_unavailable">این دستگاه سرویس نشانی ندارد.</string>
+    <string name="file_properties_checksum">مجموع‌های کنترلی</string>
+    <string name="file_properties_checksum_compare">مقایسه</string>
+    <string name="file_properties_checksum_compare_placeholder">مجموع کنترلی دلخواه</string>
+    <string name="file_properties_checksum_compare_match_format">با مجموع کنترلی %1$s مطابقت دارد</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">با ابتدای مجموع کنترلی %1$s مطابقت دارد</string>
+    <string name="file_properties_checksum_compare_no_match">هیچ مجموع کنترلی منطبقی یافت نشد</string>
+    <string name="storage_remove_title_format">«%1$s» از فهرست حذف شود؟</string>
+    <string name="storage_remove_server_message">Ordo نشانی و اطلاعات ورود را از تنظیمات خود حذف می‌کند. هیچ‌چیز در سرور حذف نمی‌شود.</string>
+    <string name="storage_remove_folder_message">Ordo این شاخه را از فهرست ذخیره‌سازها حذف می‌کند. شاخه و پرونده‌های آن در جای خود باقی می‌مانند.</string>
+    <string name="storage_removed_format">«%1$s» از فهرست حذف شد</string>
+    <string name="storage_add_storage_webdav_server">سرور WebDAV</string>
+    <string name="storage_add_external_storage_shortcut_title">افزودن میان‌بر ذخیره‌ساز خارجی</string>
+    <string name="storage_edit_external_storage_shortcut_title">ویرایش میان‌بر ذخیره‌ساز خارجی</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">واحد ذخیره‌سازی</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">واحد ذخیره‌سازی را وارد کنید</string>
+    <string name="storage_edit_external_storage_shortcut_path">مسیر</string>
+    <string name="storage_add_document_tree_permission_failed">امکان ذخیرهٔ دسترسی به این شاخه وجود نداشت.</string>
+    <string name="storage_edit_webdav_server_title_edit">ویرایش سرور WebDAV</string>
+    <string name="storage_edit_webdav_server_title_add">افزودن سرور WebDAV</string>
+    <string name="storage_edit_webdav_server_host">نام میزبان</string>
+    <string name="storage_edit_webdav_server_host_error_empty">نام میزبان را وارد کنید</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">نام میزبان نامعتبر است</string>
+    <string name="storage_edit_webdav_server_port">درگاه</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">درگاه نامعتبر است</string>
+    <string name="storage_edit_webdav_server_path">مسیر</string>
+    <string name="storage_edit_webdav_server_path_placeholder">می‌تواند خالی بماند</string>
+    <string name="storage_edit_webdav_server_name">نام</string>
+    <string name="storage_edit_webdav_server_name_placeholder">استفاده از نام میزبان</string>
+    <string name="storage_edit_webdav_server_protocol">پروتکل</string>
+    <string name="storage_edit_webdav_server_authentication_type">احراز هویت</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>گذرواژه</item>
+        <item>توکن دسترسی</item>
+        <item>هیچ‌کدام</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_username">نام کاربری</string>
+    <string name="storage_edit_webdav_server_username_error_empty">نام کاربری را وارد کنید</string>
+    <string name="storage_edit_webdav_server_password">گذرواژه</string>
+    <string name="storage_edit_webdav_server_access_token">توکن دسترسی</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">توکن دسترسی را وارد کنید</string>
+    <string name="storage_edit_webdav_server_connect_and_add">اتصال و افزودن</string>
+    <string name="storage_edit_webdav_server_add">افزودن</string>
+    <string name="extract_open_with_title">استخراج</string>
+    <string name="extract_open_with_error">این بایگانی قابل خواندن نیست</string>
+    <string name="extract_open_with_copying">در حال کپی بایگانی</string>
+    <string name="extract_open_with_no_space">فضای خالی کافی برای استخراج این بایگانی وجود ندارد</string>
+    <string name="save_as_title">ذخیره با نام</string>
+    <string name="save_as_error">خطا در ذخیرهٔ پرونده</string>
+    <string name="save_as_success_format">«⁨%1$s⁩» در «⁨%2$s⁩» ذخیره شد</string>
+    <string name="text_editor_external_refused">Ordo فقط پرونده‌های ذخیره‌ساز مشترک یا محتوای هم‌رسانی‌شده از برنامه‌های دیگر را باز می‌کند.</string>
+    <string name="music_tag_discard">از تغییرات ذخیره‌نشدهٔ اطلاعات آهنگ صرف‌نظر شود؟</string>
+    <string name="music_tag_changed">آهنگی تغییر کرده است. تغییرات خود را کپی کنید، سپس آهنگ را دوباره باز کنید و تلاش کنید.</string>
+    <string name="text_editor_lossy_save_message">برخی نویسه‌های این پرونده با کدگذاری انتخاب‌شده قابل ذخیره نیستند. با ذخیرهٔ پرونده، این نویسه‌ها جایگزین می‌شوند و ممکن است پرونده آسیب ببیند.</string>
+    <string name="text_editor_encode_failed">این کدگذاری نمی‌تواند متن را ذخیره کند. کدگذاری دیگری انتخاب کنید و دوباره ذخیره کنید.</string>
+    <string name="text_editor_save_anyway">در هر صورت ذخیره شود</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">نشانی IP محلی نامشخص است</string>
+    <string name="ftp_server_add_tile_title">افزودن به تنظیمات سریع</string>
+    <string name="ftp_server_add_tile_result_added">«سرور FTP» به تنظیمات سریع اضافه شد</string>
+    <string name="ftp_server_add_tile_result_already_added">«سرور FTP» از قبل در تنظیمات سریع وجود دارد</string>
+    <string name="ftp_server_add_tile_result_error">خطا در افزودن «سرور FTP» به تنظیمات سریع</string>
+    <string name="settings_locale_title">زبان</string>
+    <string name="settings_show_home_on_start_title">نمایش صفحهٔ اصلی هنگام شروع</string>
+    <string name="home_title">صفحهٔ اصلی</string>
+    <string name="home_recent">پرونده‌های اخیر</string>
+    <string name="documents_root_summary">نشانک‌های شما</string>
+    <string name="documents_recent_summary">مواردی که اخیراً در Ordo استفاده شده‌اند</string>
+    <string name="home_recent_empty">پروندهٔ اخیری وجود ندارد</string>
+    <string name="home_recent_file_actions">عملیات پروندهٔ %1$s</string>
+    <string name="file_action_show_in_folder">نمایش در شاخه</string>
+    <string name="home_recent_move">انتقال</string>
+    <string name="home_categories">دسته‌ها</string>
+    <string name="home_storage">ذخیره‌ساز</string>
+    <string name="home_quick_access">دسترسی سریع</string>
+    <string name="home_quick_access_actions">عملیات دسترسی سریع برای %1$s</string>
+    <string name="home_quick_access_remove">برداشتن از دسترسی سریع</string>
+    <string name="home_quick_access_removed">%1$s از دسترسی سریع برداشته شد. شاخه و پرونده‌های آن بدون تغییر باقی می‌مانند.</string>
+    <string name="home_permission_message">برای نمایش پرونده‌ها، دسته‌ها و میزان مصرف فضای ذخیره‌ساز، اجازهٔ دسترسی به ذخیره‌ساز را بدهید.</string>
+    <string name="home_permission_action">اجازهٔ دسترسی</string>
+    <string name="home_category_images">تصاویر</string>
+    <string name="home_screenshots">تصاویر صفحه</string>
+    <string name="gallery_today">امروز</string>
+    <string name="gallery_yesterday">دیروز</string>
+    <string name="gallery_timeline">خط زمانی</string>
+    <string name="gallery_albums">آلبوم‌ها</string>
+    <string name="gallery_memories">خاطرات</string>
+    <string name="gallery_search_hint">نام یا تاریخ</string>
+    <string name="gallery_no_results">تصویری مطابق جستجو یافت نشد</string>
+    <string name="gallery_show_as_list">نمایش فهرستی</string>
+    <string name="gallery_empty">هنوز تصویری وجود ندارد</string>
+    <string name="gallery_permission_message">برای نمایش تصاویر، اجازهٔ دسترسی به ذخیره‌ساز را بدهید.</string>
+    <string name="gallery_load_error">بارگیری تصاویر ممکن نبود.</string>
+    <string name="gallery_selected">انتخاب‌شده</string>
+    <string name="gallery_thumbnail_unavailable">پیش‌نمایش در دسترس نیست</string>
+    <string name="home_category_videos">ویدیوها</string>
+    <string name="home_category_audio">صوتی</string>
+    <string name="home_category_documents">اسناد</string>
+    <string name="home_category_downloads">بارگیری‌ها</string>
+    <string name="home_category_apks">پرونده‌های APK</string>
+    <string name="home_category_archives">بایگانی‌ها</string>
+    <string name="home_storage_free">%1$s آزاد</string>
+    <string name="home_storage_other">سایر</string>
+    <string name="home_storage_used">%1$s استفاده‌شده</string>
+    <string name="home_storage_of">از %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s از %2$s مصرف شده است</string>
+    <string name="navigation_vault">گاوصندوق</string>
+    <string name="vault_title">گاوصندوق</string>
+    <string name="vault_locked_title">گاوصندوق قفل است</string>
+    <string name="vault_locked_message">برای دیدن پرونده‌های خود، قفل آن را با اثر انگشت یا قفل صفحه باز کنید.</string>
+    <string name="vault_unlock_action">باز کردن قفل گاوصندوق</string>
+    <string name="vault_lock_action">قفل کردن گاوصندوق</string>
+    <string name="vault_prompt_title">باز کردن قفل گاوصندوق</string>
+    <string name="vault_no_screen_lock_title">ابتدا قفل صفحه را تنظیم کنید</string>
+    <string name="vault_no_screen_lock_message">گاوصندوق با قفل صفحه از پرونده‌های شما محافظت می‌کند. برای استفاده از آن، PIN، الگو یا اثر انگشت تنظیم کنید.</string>
+    <string name="vault_open_settings_action">باز کردن تنظیمات امنیتی</string>
+    <string name="vault_empty">هنوز پرونده‌ای در گاوصندوق نیست.\nبرای محافظت از پرونده‌ها، آن‌ها را انتخاب کنید و روی «انتقال به گاوصندوق» بزنید.</string>
+    <string name="vault_notice">پرونده‌های گاوصندوق فقط در این دستگاه وجود دارند. پیش از حذف نصب Ordo یا پاک کردن داده‌های آن، پرونده‌ها را بازیابی کنید، وگرنه از دست می‌روند.</string>
+    <string name="vault_item_description_format">افزوده‌شده در %1$s · %2$s\nاز %3$s</string>
+    <string name="vault_recovered_file_name">پروندهٔ بازیابی‌شده</string>
+    <string name="vault_item_recovered_description_format">افزوده‌شده در %1$s · %2$s\nنام و شاخه مشخص نیستند. با بازیابی، پرونده در Download قرار می‌گیرد.</string>
+    <string name="vault_damaged_file_name">پروندهٔ آسیب‌دیده</string>
+    <string name="vault_item_damaged_description_format">افزوده‌شده در %1$s · %2$s\nقابل بازیابی نیست. فقط می‌توانید این پرونده را حذف کنید.</string>
+    <string name="vault_restore_damaged_skipped">سایر پرونده‌ها در حال بازیابی هستند. پرونده‌های آسیب‌دیده در گاوصندوق می‌مانند.</string>
+    <string name="vault_pdf_android7_unsupported">پرونده‌های PDF در گاوصندوق با این نسخهٔ Android قابل باز کردن نیستند.</string>
+    <string name="vault_move_action">انتقال به گاوصندوق</string>
+    <string name="vault_move_title">به گاوصندوق منتقل شود؟</string>
+    <string name="vault_move_confirm_action">انتقال</string>
+    <string name="vault_error_message">باز کردن گاوصندوق ممکن نبود. دستگاه را راه‌اندازی مجدد کنید و دوباره تلاش کنید.</string>
+    <string name="vault_key_lost_message">کلید این گاوصندوق از دست رفته است، برای مثال پس از نصب مجدد یا بازنشانی ذخیره‌ساز امن دستگاه. دیگر نمی‌توان پرونده‌های آن را باز کرد. پرونده‌هایی را که در نسخهٔ پشتیبان ذخیره کرده‌اید، می‌توانید از همان‌جا بازیابی کنید.</string>
+    <string name="file_job_vault_move_notification_title">در حال انتقال به گاوصندوق</string>
+    <string name="file_job_vault_restore_notification_title">در حال بازیابی از گاوصندوق</string>
+    <string name="file_job_vault_error_title">خطا در انتقال به گاوصندوق</string>
+    <string name="file_job_vault_error_message_format">خطایی در «%1$s» رخ داد.\n%2$s</string>
+    <string name="home_vault_summary_short">رمزگذاری‌شده</string>
+    <string name="home_cloud">فضای ابری</string>
+    <string name="home_cloud_summary_short">باز کردن برنامه‌ها</string>
+    <string name="home_cloud_title">برنامه‌های فضای ابری</string>
+    <string name="home_cloud_note">Ordo فقط برنامه را باز می‌کند. به پرونده‌های شما در فضای\u00A0ابری دسترسی ندارد.</string>
+    <string name="home_cloud_empty">Ordo هیچ برنامهٔ فضای ابری در این دستگاه پیدا نکرد. برنامه‌های Google\u00A0Drive، OneDrive، Dropbox، Nextcloud، ownCloud، MEGA، pCloud، Proton\u00A0Drive و Box را شناسایی می‌کند. پس از نصب هرکدام، برنامه در\u00A0اینجا نمایش داده می‌شود.</string>
+    <string name="home_vault_summary">محافظت‌شده با قفل صفحه</string>
+    <string name="navigation_backup">نسخهٔ پشتیبان</string>
+    <string name="backup_title">نسخهٔ پشتیبان</string>
+    <string name="home_backup_summary">پشتیبان‌گیری در حافظهٔ USB یا فضای ابری</string>
+    <string name="backup_target_title">کجا ذخیره شود؟</string>
+    <string name="backup_target_usb">حافظهٔ USB</string>
+    <string name="backup_target_usb_waiting">حافظهٔ USB را وصل کنید تا خودکار اینجا نمایش داده شود.</string>
+    <string name="backup_target_usb_connected_format">متصل · %1$s آزاد</string>
+    <string name="backup_target_usb_connected">متصل است. در مرحلهٔ بعد آن را انتخاب کنید.</string>
+    <string name="backup_target_sd">کارت SD</string>
+    <string name="backup_target_sd_summary_format">در این دستگاه · %1$s آزاد. حافظهٔ USB امن‌تر است، چون جدا از گوشی نگهداری می‌شود.</string>
+    <string name="backup_target_other">Google Drive یا مکان دیگر</string>
+    <string name="backup_target_other_summary">در مرحلهٔ بعد مکان را انتخاب کنید</string>
+    <string name="backup_target_usb_missing_error">هنوز حافظهٔ USB پیدا نشده است. آن را وصل کنید یا مکان دیگری را انتخاب کنید.</string>
+    <string name="backup_content_title">از چه چیزهایی پشتیبان گرفته شود؟</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">افزودن شاخه</string>
+    <string name="backup_remove_folder_format">برداشتن %1$s از فهرست</string>
+    <string name="backup_folder_removed">شاخه از فهرست برداشته شد. پرونده‌های آن دست‌نخورده می‌مانند.</string>
+    <string name="backup_folder_unavailable">در دسترس نیست</string>
+    <string name="backup_folder_unavailable_error">یکی از شاخه‌های انتخاب‌شده در دسترس نیست. ذخیره‌ساز آن را دوباره وصل کنید یا آن را از حالت انتخاب خارج کنید.</string>
+    <string name="backup_folder_removed_undo">واگرد</string>
+    <string name="backup_add_folder_error">نمی‌توان از این شاخه نسخهٔ پشتیبان تهیه کرد. شاخه‌ای در دستگاه خود انتخاب کنید.</string>
+    <string name="backup_content_empty_error">حداقل یک شاخه انتخاب کنید.</string>
+    <string name="backup_protection_title">محافظت</string>
+    <string name="backup_encrypt">رمزگذاری با گذرواژه</string>
+    <string name="backup_encrypt_summary">فقط شما می‌توانید نسخهٔ پشتیبان را باز کنید</string>
+    <string name="backup_encrypt_vault_summary">برای گاوصندوق ضروری است. رمزگذاری خود گاوصندوق فقط در این دستگاه باقی می‌ماند. در نسخهٔ پشتیبان فقط این گذرواژه از آن محافظت می‌کند.</string>
+    <string name="backup_password_hint">گذرواژه</string>
+    <string name="backup_password_repeat_hint">تکرار گذرواژه</string>
+    <string name="backup_password_short_error">گذرواژه باید حداقل ۸ نویسه داشته باشد.</string>
+    <string name="backup_password_short_vault_error">با افزودن گاوصندوق، گذرواژه باید حداقل ۱۲ نویسه داشته باشد تا حدس زدن آن بسیار دشوارتر شود.</string>
+    <string name="backup_password_mismatch_error">گذرواژه‌ها یکسان نیستند.</string>
+    <string name="backup_password_notice">گذرواژه را به‌خوبی به خاطر بسپارید. بدون آن هیچ‌کس، حتی خودتان، نمی‌تواند نسخهٔ پشتیبان را باز کند. نام پرونده‌ها قابل خواندن باقی می‌ماند.</string>
+    <string name="backup_start_action">پشتیبان‌گیری اکنون</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">باز کردن قفل گاوصندوق برای پشتیبان‌گیری</string>
+    <string name="backup_notification_title">پشتیبان‌گیری در حال انجام است</string>
+    <string name="backup_running_title">در حال پشتیبان‌گیری …</string>
+    <string name="backup_counting">در حال شمارش پرونده‌ها …</string>
+    <string name="backup_running_notice">با خروج از Ordo پشتیبان‌گیری ادامه می‌یابد. حافظهٔ USB را فقط پس از پایان کار جدا کنید.</string>
+    <string name="backup_cancel_action">لغو پشتیبان‌گیری</string>
+    <string name="backup_done_toast">پشتیبان‌گیری به پایان رسید</string>
+    <string name="backup_done_restore_hint">هر زمان که نیاز داشتید، می‌توانید نسخهٔ پشتیبان را از همین صفحه بازیابی کنید.</string>
+    <string name="backup_done_action">تمام</string>
+    <string name="backup_failed_title">پشتیبان‌گیری کامل نشد</string>
+    <string name="backup_failed_empty">هیچ پرونده‌ای در شاخه‌های انتخاب‌شده وجود ندارد.</string>
+    <string name="backup_failed_large">حجم نسخهٔ پشتیبان بیشتر از ۴ GB است. بسیاری از حافظه‌های USB نمی‌توانند پرونده‌ای با این حجم ذخیره کنند. شاخه‌های کمتری یا مکان دیگری انتخاب کنید.</string>
+    <string name="backup_failed_name_taken">نسخهٔ پشتیبان یا پروندهٔ دیگری با این نام وجود دارد. لطفاً نام تازه‌ای انتخاب کنید.</string>
+    <string name="backup_failed_message">مطمئن شوید حافظهٔ USB همچنان متصل است و فضای کافی دارد. سپس دوباره تلاش کنید.</string>
+    <string name="backup_failed_space_format">فضای کافی وجود ندارد. نسخهٔ پشتیبان به %1$s فضا نیاز دارد، اما فقط %2$s آزاد است. شاخه‌های کمتری یا مکان دیگری انتخاب کنید.</string>
+    <string name="backup_failed_read_format">خواندن کامل «%1$s» ممکن نبود، بنابراین پشتیبان‌گیری متوقف شد. پرونده را بررسی کنید یا شاخهٔ آن را از انتخاب خارج کنید و دوباره تلاش کنید.</string>
+    <string name="backup_failed_target_gone">پروندهٔ نسخهٔ پشتیبان وجود ندارد، خالی است یا تغییر کرده است. مقصد را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="backup_retry_action">تلاش مجدد</string>
+    <string name="file_job_timeout_title">عملیات متوقف شد</string>
+    <string name="file_job_timeout_message">Android پس از ۶ ساعت اجرای عملیات در پس‌زمینه، آن را متوقف کرد. دوباره عملیات را آغاز کنید و تا پایان کار Ordo را باز نگه دارید.</string>
+    <string name="restore_section_title">بازیابی نسخهٔ پشتیبان</string>
+    <string name="restore_choose_title">انتخاب نسخهٔ پشتیبان ZIP</string>
+    <string name="restore_choose_summary">Ordo نسخهٔ پشتیبان را بررسی می‌کند و پیش از ذخیرهٔ اولین پرونده، نشان می‌دهد چه اتفاقی خواهد افتاد</string>
+    <string name="restore_checking_title">در حال بررسی نسخهٔ پشتیبان …</string>
+    <string name="restore_checking_message">پیش از ذخیرهٔ هرگونه داده، همهٔ پرونده‌ها بررسی می‌شوند.</string>
+    <string name="restore_password_title">گذرواژه لازم است</string>
+    <string name="restore_password_message">این نسخهٔ پشتیبان رمزگذاری شده است. گذرواژهٔ آن را وارد کنید تا Ordo بتواند آن را بررسی کند.</string>
+    <string name="restore_password_action">بررسی نسخهٔ پشتیبان</string>
+    <string name="restore_password_empty_error">گذرواژهٔ نسخهٔ پشتیبان را وارد کنید.</string>
+    <string name="restore_preview_title">آمادهٔ بازیابی</string>
+    <string name="restore_preview_destination_format">پرونده‌ها به شاخه‌های اصلی خود در %1$s بازمی‌گردند.</string>
+    <string name="restore_conflict_rule">پرونده‌های موجود هرگز جایگزین نمی‌شوند. اگر پرونده‌ای با همان مسیر و محتوای یکسان وجود داشته باشد، بازیابی نمی‌شود. اگر محتوای آن متفاوت باشد، عبارت «(restored)» پیش از پسوند پروندهٔ بازیابی‌شده اضافه می‌شود.</string>
+    <string name="restore_without_vault_message">فقط پرونده‌های خارج از گاوصندوق بازیابی شوند؟</string>
+    <string name="restore_without_vault_action">بازیابی بدون پرونده‌های گاوصندوق</string>
+    <string name="restore_vault_prompt_title">باز کردن قفل گاوصندوق برای بازیابی</string>
+    <string name="restore_confirm_action">بازیابی اکنون</string>
+    <string name="restore_choose_another_action">انتخاب نسخه‌ای دیگر</string>
+    <string name="restore_cancel_action">لغو بازیابی</string>
+    <string name="restore_running_title">در حال بازیابی …</string>
+    <string name="restore_running_notice">با خروج از Ordo بازیابی ادامه می‌یابد. پرونده‌های موجود جایگزین نمی‌شوند.</string>
+    <string name="restore_notification_title">بازیابی در حال انجام است</string>
+    <string name="restore_done_title">بازیابی به پایان رسید</string>
+    <string name="restore_done_with_problems_title">بازیابی با خطا به پایان رسید</string>
+    <string name="restore_counts_format">%1$d بازیابی‌شده · %2$d نادیده گرفته‌شده · %3$d ناموفق</string>
+    <string name="restore_done_detail">پرونده‌های نادیده گرفته‌شده از قبل در همان مسیر با محتوای یکسان وجود داشتند.</string>
+    <string name="restore_done_failed_detail">برخی پرونده‌ها ذخیره نشدند. فضای آزاد را بررسی کنید و دوباره بازیابی کنید.</string>
+    <string name="restore_failed_title">بازیابی متوقف شد</string>
+    <string name="restore_retry_password_action">ورود دوبارهٔ گذرواژه</string>
+    <string name="restore_error_wrong_password">نسخهٔ پشتیبان با این گذرواژه باز نشد. بازیابی متوقف شد و پروندهٔ دیگری ذخیره نشد.</string>
+    <string name="restore_error_corrupt_archive">نسخهٔ پشتیبان آسیب دیده یا ناقص است. بازیابی متوقف شد و پروندهٔ دیگری ذخیره نشد.</string>
+    <string name="restore_error_unsafe_archive">این نسخهٔ پشتیبان حاوی پرونده‌ای است که ممکن است ناامن باشد، بنابراین Ordo نسخهٔ پشتیبان را بازیابی نکرد.</string>
+    <string name="restore_error_read_archive">Ordo نتوانست این نسخهٔ پشتیبان را بخواند. مطمئن شوید همچنان در دسترس است و دوباره تلاش کنید.</string>
+    <string name="restore_error_write">یکی از پرونده‌ها بازیابی نشد. بازیابی متوقف شد. پرونده‌های بازیابی‌شده در جای خود باقی می‌مانند و پرونده‌های موجود جایگزین نشده‌اند. فضای آزاد را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="restore_error_changed_archive">نسخهٔ پشتیبان پس از بررسی Ordo تغییر کرده است. بازیابی متوقف شد و پروندهٔ دیگری ذخیره نشد.</string>
+    <string name="restore_error_empty">این نسخهٔ پشتیبان هیچ پرونده‌ای برای بازیابی ندارد.</string>
+    <string name="restore_error_vault_only">این نسخهٔ پشتیبان فقط شامل پرونده‌های گاوصندوق است. بازیابی ایمن آن‌ها ممکن نیست، زیرا نسخهٔ پشتیبان اطلاعات کافی برای بازسازی گاوصندوق ندارد.</string>
+    <string name="restore_error_cancelled">بازیابی لغو شد. پرونده‌هایی که تاکنون ذخیره شده‌اند در جای خود باقی می‌مانند.</string>
+    <string name="navigation_trash">سطل زباله</string>
+    <string name="trash_title">سطل زباله</string>
+    <string name="trash_empty">سطل زباله خالی است</string>
+    <string name="trash_empty_retention_days">پرونده‌های حذف‌شده %1$d روز در اینجا می‌مانند و سپس برای همیشه حذف می‌شوند.</string>
+    <string name="trash_empty_retention_never">پرونده‌های حذف‌شده تا زمانی که سطل زباله را خالی کنید، در اینجا باقی می‌مانند.</string>
+    <string name="trash_selected_format">%1$d مورد انتخاب‌شده</string>
+    <string name="trash_item_description_format">حذف‌شده در %1$s · %2$s\nاز %3$s</string>
+    <string name="trash_restore_action">بازیابی</string>
+    <string name="trash_move_action">انتقال به سطل زباله</string>
+    <string name="trash_delete_permanently_action">حذف دائمی</string>
+    <string name="trash_empty_action">خالی کردن سطل زباله</string>
+    <string name="trash_move_message_one_format">«⁨%1$s⁩» به سطل زباله منتقل شود؟</string>
+    <string name="trash_move_message_directory_format">شاخهٔ «⁨%1$s⁩» و محتویات آن به سطل زباله منتقل شوند؟</string>
+    <string name="trash_move_message_directory_hidden_format">شاخهٔ «⁨%1$s⁩» همراه با پرونده‌های پنهان آن به سطل زباله منتقل شود؟</string>
+    <string name="trash_move_hidden_contents">پرونده‌های پنهان داخل شاخه‌ها نیز منتقل می‌شوند.</string>
+    <string name="trash_not_supported_message">انتقال این پرونده‌ها به سطل زباله ممکن نیست و برای همیشه حذف می‌شوند.</string>
+    <string name="file_job_trash_error_title">خطا در انتقال به سطل زباله</string>
+    <string name="file_job_restore_trash_error_title">خطا در بازیابی</string>
+    <string name="file_job_restore_error_message_format">هنگام بازیابی «⁨%1$s⁩» خطایی رخ داد.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">«⁨%1$s⁩» از قبل در اینجا وجود دارد. با نام «⁨%2$s⁩» بازیابی شد.</string>
+    <string name="settings_trash_title">سطل زباله</string>
+    <string name="settings_trash_enabled_title">انتقال پرونده‌های حذف‌شده به سطل زباله</string>
+    <string name="settings_trash_enabled_summary">پرونده‌های ذخیره‌ساز داخلی و کارت‌های SD قابل بازیابی هستند</string>
+    <string name="settings_trash_offer_permanent_title">نمایش گزینهٔ «حذف دائمی»</string>
+    <string name="settings_trash_offer_permanent_summary">نمایش دکمهٔ حذف بدون انتقال به سطل زباله</string>
+    <string name="settings_trash_retention_title">خالی کردن خودکار سطل زباله</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>پس از ۷ روز</item>
+        <item>پس از ۳۰ روز</item>
+        <item>پس از ۹۰ روز</item>
+        <item>هرگز</item>
+    </string-array>
+    <string name="navigation_analysis">تحلیل ذخیره‌ساز</string>
+    <string name="analysis_title">تحلیل ذخیره‌ساز</string>
+    <string name="analysis_tab_folders">شاخه‌ها</string>
+    <string name="analysis_empty">چیزی در اینجا یافت نشد</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d مورد انتخاب‌شده · %2$s</string>
+    <string name="analysis_delete">حذف</string>
+    <string name="analysis_select_all_but_newest">انتخاب نسخه‌های اضافی</string>
+    <string name="duplicate_rule">همیشه یک نسخه باقی می‌ماند.</string>
+    <string name="analysis_interrupted_deletion">Ordo پیش از نمایش نتیجهٔ پاک‌سازی بسته شد. ممکن است برخی پرونده‌ها برای همیشه حذف شده باشند. شاخه‌ها و سطل زباله را بررسی کنید. واگرد دیگر در دسترس نیست.</string>
+    <string name="duplicate_only">تنها نسخه (حفظ شده است)</string>
+    <string name="duplicate_kept">حفظ</string>
+    <string name="analysis_installed_apks">پرونده‌های APK که نسخهٔ یکسان یا جدیدترشان نصب شده است</string>
+    <string name="analysis_permanent">دائمی</string>
+    <string name="analysis_removed">حذف دائمی: %1$d</string>
+    <string name="analysis_skipped">از این مورد صرف‌نظر شد. تغییر کرده یا قابل تأیید نبود. دوباره اسکن کنید.</string>
+    <string name="analysis_trash_space">فضا فقط با خالی کردن سطل زباله آزاد می‌شود. در بخش «فضای قابل آزادسازی»، «سطل زباله» را باز کنید.</string>
+    <string name="duplicate_in">%1$s در %2$s</string>
+    <string name="duplicate_away">حذف: %1$s</string>
+    <string name="duplicate_stays">حفظ: %1$s</string>
+    <string name="duplicate_unsafe">از این گروه صرف‌نظر شد. یکی از پرونده‌ها موجود نیست، تغییر کرده یا نمی‌توان تأیید کرد که نسخه‌ای مستقل و کاملاً یکسان است. دوباره اسکن کنید.</string>
+    <string name="duplicate_failed">برخی پرونده‌ها حذف نشدند.</string>
+    <string name="duplicate_which">برچسب «حفظ» نسخهٔ باقی‌مانده را نشان می‌دهد.</string>
+    <string name="duplicate_remove">حذف</string>
+    <string name="duplicate_permanent">این نسخه برای همیشه حذف شود؟</string>
+    <string name="duplicate_trash">این نسخه به سطل زباله منتقل شود؟</string>
+    <string name="duplicate_undo_brief">واگرد فقط برای مدت کوتاهی در دسترس است.</string>
+    <string name="duplicate_space">فضا فقط با خالی کردن سطل زباله آزاد می‌شود.</string>
+    <string name="duplicate_deleted">نسخه حذف شد. ⁨%1$s⁩ در ⁨%2$s⁩ باقی می‌ماند.</string>
+    <string name="analysis_trash_undo">برای بازیابی پرونده‌ها از سطل زباله، گزینهٔ «واگرد» مدت کوتاهی در دسترس است.</string>
+    <string name="duplicate_last_warning">شما همهٔ نسخه‌های شناخته‌شده، حتی آخرین نسخه را انتخاب کرده‌اید. %1$s</string>
+    <string name="duplicate_checking">در حال بررسی نسخه‌های تکراری…</string>
+    <string name="analysis_cancelled">عملیات لغو شد.</string>
+    <string name="analysis_deleting">در حال حذف پرونده‌ها…</string>
+    <string name="duplicate_undo_failed">برخی نسخه‌ها بازیابی نشدند. شاخه‌ها را بررسی کنید.</string>
+    <string name="analysis_scan_failed">تحلیل متوقف شد: ذخیره‌ساز دیگر قابل خواندن نیست.</string>
+    <string name="analysis_choose_storage">انتخاب ذخیره‌ساز</string>
+    <string name="analysis_rescan">اسکن دوباره</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s باقی‌مانده</string>
+    <string name="file_list_action_search_content">جست‌وجو در محتوای پرونده‌ها</string>
+    <string name="file_list_action_search_regex">عبارت منظم</string>
+    <string name="navigation_apps">برنامه‌ها</string>
+    <string name="apps_title">برنامه‌ها</string>
+    <string name="apps_empty">برنامه‌ای یافت نشد</string>
+    <string name="apps_search_hint">جست‌وجوی برنامه‌ها</string>
+    <string name="apps_show_system">نمایش برنامه‌های سیستمی</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">باز کردن</string>
+    <string name="apps_info">اطلاعات برنامه</string>
+    <string name="apps_backup">ذخیرهٔ APK</string>
+    <string name="apps_uninstall">حذف نصب</string>
+    <string name="apps_backup_done">پروندهٔ APK ذخیره شد</string>
+    <string name="apps_backup_failed">ذخیرهٔ APK ممکن نشد</string>
+    <string name="file_list_paste_action_move_here">انتقال به اینجا</string>
+    <string name="file_list_paste_action_copy_here">کپی در اینجا</string>
+    <string name="home_storage_internal">ذخیره‌ساز داخلی</string>
+    <string name="storage_volume_usb">حافظهٔ USB</string>
+    <string name="storage_volume_sd">کارت SD</string>
+    <string name="storage_access_title">اجازهٔ دسترسی به این ذخیره‌ساز</string>
+    <string name="storage_access_message_format">Android از «⁨%1$s⁩» محافظت می‌کند، بنابراین Ordo یک‌بار به اجازهٔ شما نیاز دارد. در صفحهٔ بعد، «⁨%1$s⁩» را انتخاب کنید و روی «انتخاب» یا «اجازه دادن» بزنید.</string>
+    <string name="storage_access_continue">ادامه</string>
+    <string name="storage_access_wrong_format">این «⁨%1$s⁩» نبود. خود «⁨%1$s⁩» را از منو انتخاب کنید، نه یکی از شاخه‌های آن.</string>
+    <string name="file_action_copy_to">کپی به…</string>
+    <string name="file_action_move_to">انتقال به…</string>
+    <string name="file_list_selection_more">بیشتر</string>
+    <string name="batch_rename_title_format">تغییر نام %1$d مورد</string>
+    <string name="batch_rename_pattern_hint">نام جدید ({n} = شماره)</string>
+    <string name="batch_rename_default_pattern">پرونده_{n}</string>
+    <string name="pdf_viewer_title">نمایشگر PDF</string>
+    <string name="pdf_viewer_page_format">صفحهٔ %1$d از %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo نمی‌تواند PDFها را به‌صورت ایمن در این دستگاه باز کند. پرونده باز نشد.</string>
+    <string name="pdf_viewer_stopped">Ordo باز کردن این PDF را متوقف کرد. ممکن است به حافظه یا زمان زیادی نیاز داشته باشد.</string>
+    <string name="pdf_viewer_error">این PDF باز نمی‌شود. ممکن است آسیب دیده باشد یا گذرواژه داشته باشد.</string>
+    <string name="pdf_viewer_page_error_format">صفحهٔ %1$d قابل نمایش نیست. ممکن است آسیب دیده یا بیش از حد بزرگ باشد.</string>
+    <string name="pdf_viewer_go_to_page">رفتن به صفحه</string>
+    <string name="pdf_viewer_page_label">صفحه</string>
+    <string name="pdf_viewer_page_count_format">از %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">شمارهٔ صفحه‌ای از ۱ تا %1$d وارد کنید.</string>
+    <string name="pdf_viewer_resume_notice_format">ادامه از صفحهٔ %1$d</string>
+    <string name="pdf_viewer_dark">تیره</string>
+    <string name="pdf_viewer_dark_pages">صفحه‌های تیره</string>
+    <string name="pdf_viewer_no_text">این صفحه متن قابل انتخابی ندارد. ممکن است اسکن شده باشد.</string>
+    <string name="pdf_viewer_text_error">متن این صفحه قابل خواندن نیست.</string>
+    <string name="pdf_viewer_find_no_text">این PDF متنی ندارد. ممکن است اسکن شده باشد.</string>
+    <string name="pdf_viewer_find_gaps">یافت نشد. برخی صفحه‌ها قابل جست‌وجو نیستند.</string>
+    <string name="pdf_viewer_match_format">نتیجهٔ %1$d از %2$d</string>
+    <string name="pdf_viewer_toggle_bars">نمایش یا پنهان کردن نوار</string>
+    <string name="pdf_viewer_continuous">پیمایش پیوسته</string>
+    <string name="pdf_viewer_outline">فهرست مطالب</string>
+    <string name="pdf_viewer_back_to_page_format">بازگشت به صفحهٔ %1$d</string>
+    <string name="pdf_viewer_link_title">این پیوند باز شود؟</string>
+    <string name="pdf_viewer_link_message_format">این پیوند شما را به ⁨%1$s⁩ می‌برد.\n\nنشانی کامل: ⁨%2$s⁩</string>
+    <string name="pdf_viewer_link_mail_format">برنامهٔ ایمیل شما با پیامی به گیرندهٔ ⁨%1$s⁩ باز می‌شود.</string>
+    <string name="pdf_viewer_password_message">این PDF با گذرواژه محافظت شده است. Ordo گذرواژه را ذخیره نمی‌کند.</string>
+    <string name="pdf_viewer_password_wrong">گذرواژه نادرست است. دوباره تلاش کنید.</string>
+    <string name="pdf_viewer_find_gave_up">جست‌وجو متوقف شد. Ordo نتوانست چندین صفحه را بخواند.</string>
+    <string name="pdf_viewer_replaced">PDF تغییر کرده است. در حال بارگیری مجدد.</string>
+    <string name="pdf_viewer_limit">فقط %1$,d صفحهٔ نخست در دسترس است.</string>
+    <string name="pdf_viewer_no_access">Ordo دیگر اجازهٔ خواندن این پرونده را ندارد. آن را دوباره از برنامهٔ مبدأ باز کنید.</string>
+    <string name="home_customize_recent">پرونده‌های اخیر</string>
+    <string name="home_recent_view_grid">شبکه‌ای</string>
+    <string name="home_recent_view_row">افقی</string>
+    <string name="home_recent_view_hidden">پنهان کردن</string>
+    <string name="home_customize_title">شخصی‌سازی صفحهٔ اصلی</string>
+    <string name="home_customize_hint">با کلیدها بخش‌ها را نمایش دهید یا پنهان کنید و با پیکان‌ها ترتیب آن‌ها را تغییر دهید. تغییرات بلافاصله اعمال می‌شوند.</string>
+    <string name="home_customize_tiles_button">انتخاب کاشی‌های دسته‌بندی</string>
+    <string name="home_customize_reset_done">صفحهٔ اصلی بازنشانی شد</string>
+    <string name="home_customize_tiles">کاشی‌های دسته‌بندی</string>
+    <string name="home_customize_move_up">انتقال «%1$s» به بالا</string>
+    <string name="home_customize_move_down">انتقال «%1$s» به پایین</string>
+    <string name="home_customize_move">جابه‌جایی «%1$s»</string>
+    <string name="home_customize_moved">«%1$s» اکنون در جایگاه %2$d از %3$d است</string>
+    <string name="home_customize_shown">نمایان</string>
+    <string name="home_customize_hidden">پنهان</string>
+    <string name="home_tiles_hint">کاشی‌های علامت‌خورده در صفحهٔ اصلی نمایش داده می‌شوند.</string>
+    <string name="home_tile_analysis">تحلیل ذخیره‌ساز</string>
+    <string name="home_tile_analysis_short">تحلیل</string>
+    <string name="home_search_hint">جست‌وجوی پرونده‌ها</string>
+    <string name="home_show_quick_access">نمایش دسترسی سریع</string>
+    <string name="drag_handle_description">برای تغییر ترتیب بکشید</string>
+    <string name="audio_player_title">پخش‌کنندهٔ موسیقی</string>
+    <string name="audio_player_unknown_title">عنوان نامشخص</string>
+    <string name="audio_player_unknown_artist">هنرمند نامشخص</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">پخش</string>
+    <string name="audio_player_pause">مکث</string>
+    <string name="audio_player_previous">قبلی</string>
+    <string name="audio_player_next">بعدی</string>
+    <string name="audio_player_shuffle">پخش تصادفی</string>
+    <string name="audio_player_shuffle_on">پخش تصادفی روشن</string>
+    <string name="audio_player_shuffle_off">پخش تصادفی خاموش</string>
+    <string name="audio_player_repeat">تکرار</string>
+    <string name="audio_player_repeat_off">تکرار خاموش</string>
+    <string name="audio_player_repeat_all">تکرار همه</string>
+    <string name="audio_player_repeat_one">تکرار این آهنگ</string>
+    <string name="audio_player_position">موقعیت پخش</string>
+    <string name="music_queue">صف پخش</string>
+    <string name="music_queue_next">آهنگ‌های بعدی · %1$d</string>
+    <string name="music_queue_move_up">انتقال به بالا</string>
+    <string name="music_queue_move_down">انتقال به پایین</string>
+    <string name="music_queue_remove">حذف از صف پخش</string>
+    <string name="music_queue_limit">فقط %1$d آهنگ نخست از آهنگ‌های انتخاب‌شده پخش می‌شوند.</string>
+    <string name="music_queue_clear">پاک کردن صف پخش</string>
+    <string name="music_queue_cleared">صف پخش پاک شد</string>
+    <string name="music_lyrics">متن آهنگ</string>
+    <string name="music_lyrics_close">بستن متن آهنگ</string>
+    <string name="music_lyrics_jump">پخش از اینجا</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s از %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">تنظیم سرعت در پخش بیت‌به‌بیت غیرفعال است</string>
+    <string name="audio_player_external_refused">Ordo فقط صوتی را پخش می‌کند که از برنامه‌های دیگر هم‌رسانی شده باشد.</string>
+    <string name="audio_player_error">این آهنگ پخش نشد.</string>
+    <string name="audio_player_connection_error">پخش‌کننده باز نشد.</string>
+    <string name="music_resume_notice">ادامهٔ پخش از %1$s</string>
+    <string name="music_resume_from_start">از ابتدا</string>
+    <string name="audio_sound_title">صدا</string>
+    <string name="audio_sound_checking">در حال بررسی جلوه‌های صوتی…</string>
+    <string name="audio_sound_equalizer">اکولایزر</string>
+    <string name="audio_sound_curve_hint">دستگیره را ۱۵۰ ms نگه دارید، سپس بکشید.</string>
+    <string name="audio_sound_fine_tune">تنظیم دقیق</string>
+    <string name="audio_sound_collapsed">جمع‌شده</string>
+    <string name="audio_sound_expanded">بازشده</string>
+    <string name="audio_sound_fine_tune_collapsed">تنظیم دقیق جمع شد</string>
+    <string name="audio_sound_fine_tune_expanded">تنظیم دقیق باز شد</string>
+    <string name="audio_sound_off">خاموش</string>
+    <string name="audio_sound_pre_gain">بهرهٔ ورودی</string>
+    <string name="audio_sound_bass_boost">تقویت بیس</string>
+    <string name="audio_sound_effects_heading">جلوه‌ها</string>
+    <string name="audio_sound_bass_summary">فرکانس‌های پایین را تقویت می‌کند</string>
+    <string name="audio_sound_strength">شدت</string>
+    <string name="audio_sound_normalization_heading">بلندی صدا</string>
+    <string name="audio_sound_normalization">یکسان‌سازی بلندی صدا</string>
+    <string name="audio_sound_normalization_summary">با برچسب‌های ReplayGain / R128 یا یک‌بار اندازه‌گیری بلندی صدای پرونده‌های بدون برچسب</string>
+    <string name="audio_sound_normalization_preamp">پیش‌تقویت</string>
+    <string name="audio_sound_playback_heading">پخش</string>
+    <string name="audio_output_title">پخش از طریق…</string>
+    <string name="audio_sound_speed">سرعت پخش</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">رد کردن بخش‌های بی‌صدا</string>
+    <string name="audio_sound_skip_silence_summary">بخش‌های کم‌صدا را رد می‌کند</string>
+    <string name="audio_sound_mono">صدای مونو</string>
+    <string name="audio_sound_mono_summary">هر دو کانال را ترکیب می‌کند</string>
+    <string name="audio_sound_balance">توازن صدا</string>
+    <string name="audio_sound_balance_recenter">بازگشت به مرکز</string>
+    <string name="audio_sound_balance_center">مرکز</string>
+    <string name="audio_sound_balance_left">چپ %1$d %%</string>
+    <string name="audio_sound_balance_right">راست %1$d %%</string>
+    <string name="audio_sound_focus_title">هنگام پخش صدا در برنامه‌های دیگر</string>
+    <string name="audio_sound_focus_summary">انتخاب کنید وقتی برنامه‌ای دیگر صدا پخش می‌کند چه اتفاقی بیفتد</string>
+    <string name="audio_sound_focus_duck">کاهش صدای Ordo</string>
+    <string name="audio_sound_focus_pause">مکث در پخش Ordo</string>
+    <string name="audio_sound_resume_headphones">ادامهٔ پخش با اتصال هدفون</string>
+    <string name="audio_sound_headphones_summary">پس از اتصال، پخش متوقف‌شده را ادامه می‌دهد</string>
+    <string name="audio_sound_bit_perfect">پخش بیت‌به‌بیت از طریق USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">هر آهنگ را بدون تغییر به USB DAC سازگار می‌فرستد. در این حالت، جلوه‌های صوتی، یکسان‌سازی بلندی صدا و محدودکننده خاموش‌اند.</string>
+    <string name="audio_sound_bypassed">پخش بیت‌به‌بیت از طریق USB DAC – پردازش صدای این آهنگ غیرفعال است</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC نمی‌تواند این آهنگ را بدون تغییر پخش کند؛ بنابراین آهنگ طبق معمول با همهٔ تنظیمات صدا پخش می‌شود.</string>
+    <string name="audio_output_bit_perfect_format">بیت‌به‌بیت · %1$s</string>
+    <string name="audio_output_offload">پردازش سخت‌افزاری</string>
+    <string name="audio_sound_sleep_heading">زمان‌سنج خواب</string>
+    <string name="audio_sound_sleep_summary">مکث پخش پس از مدت تعیین‌شده یا در پایان قطعه</string>
+    <string name="audio_sleep_off">خاموش</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">پایان قطعه</string>
+    <string name="audio_sound_decrease">کاهش %1$s</string>
+    <string name="audio_sound_increase">افزایش %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">اکولایزر در این دستگاه در دسترس نیست</string>
+    <string name="audio_preset_flat">تخت</string>
+    <string name="audio_preset_bass">بم</string>
+    <string name="audio_preset_treble">صدای زیر</string>
+    <string name="audio_preset_vocal">آواز</string>
+    <string name="audio_preset_rock">راک</string>
+    <string name="audio_preset_pop">پاپ</string>
+    <string name="audio_preset_jazz">جاز</string>
+    <string name="audio_preset_classical">کلاسیک</string>
+    <string name="audio_preset_night">شب</string>
+    <string name="audio_preset_custom">سفارشی</string>
+    <string name="audio_sound_presets">حالت‌های آماده</string>
+    <string name="audio_sound_status_custom">تنظیم سفارشی</string>
+    <string name="audio_sound_curve_off">اکولایزر خاموش است</string>
+    <string name="audio_sound_reset">بازنشانی</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f دسی‌بل</string>
+    <string name="audio_frequency_hz_spoken">%1$d هرتز</string>
+    <string name="audio_frequency_khz_spoken">%1$d کیلوهرتز</string>
+    <string name="audio_sound_unavailable_row">%1$s: در این دستگاه در دسترس نیست</string>
+    <string name="audio_sound_speed_hint">زیر و بم صدا ثابت می‌ماند</string>
+    <string name="audio_sound_speed_fine">تنظیم دقیق (0.05×)</string>
+    <string name="audio_sleep_remaining">%1$d دقیقه باقی مانده</string>
+    <string name="audio_sleep_until_end">تا پایان قطعه</string>
+    <string name="audio_sleep_cancel">لغو زمان‌سنج خواب</string>
+    <string name="audio_sound_focus_pause_short">مکث</string>
+    <string name="audio_sound_focus_duck_short">صدای کمتر</string>
+    <string name="audio_sound_balance_picture">توازن: از بلندگوی چپ تا بلندگوی راست</string>
+    <string name="audio_sound_crossfeed">شبیه‌سازی صدای اتاق در هدفون</string>
+    <string name="audio_sound_crossfeed_summary">موسیقی را به‌جای داخل سر، از روبه‌رو می‌شنوید. فقط برای هدفون.</string>
+    <string name="audio_sound_width">پهنای استریو</string>
+    <string name="audio_sound_width_summary">۰٪ مونو، ۱۰۰٪ صدای اصلی، ۱۵۰٪ صدای گسترده</string>
+    <string name="audio_sound_reverb">طنین</string>
+    <string name="audio_sound_reverb_summary">حس پخش موسیقی در اتاق را ایجاد می‌کند</string>
+    <string name="audio_sound_reverb_mix">میزان ترکیب طنین</string>
+    <string name="audio_reverb_room">اتاق</string>
+    <string name="audio_reverb_studio">استودیو</string>
+    <string name="audio_reverb_club">کلوب</string>
+    <string name="audio_reverb_hall">سالن کنسرت</string>
+    <string name="audio_sound_warmth">گرمای آنالوگ</string>
+    <string name="audio_sound_warmth_summary">اوج‌های صدا را مانند نوار مغناطیسی یا لامپ خلأ به‌آرامی نرم می‌کند</string>
+    <string name="audio_sound_clarity">وضوح</string>
+    <string name="audio_sound_clarity_summary">جزئیات کم‌صدا را بدون ایجاد اعوجاج برجسته می‌کند</string>
+    <string name="audio_sound_level">شدت</string>
+    <string name="audio_sound_level_light">ملایم</string>
+    <string name="audio_sound_level_medium">متوسط</string>
+    <string name="audio_sound_level_strong">قوی</string>
+    <string name="audio_sound_on">روشن</string>
+    <string name="audio_sound_mono_greyed">هنگام فعال بودن صدای مونو خاموش است</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">پایان قطعه</string>
+    <string name="audio_sound_highs">جبران فرکانس‌های بالای ازدست‌رفته</string>
+    <string name="audio_sound_highs_summary">فرکانس‌های بالای ازدست‌رفته را در پرونده‌های شدیداً فشرده، با شدت کم و فقط بالاتر از فرکانس قطع اضافه می‌کند</string>
+    <string name="audio_sound_highs_found">فرکانس قطع در %1$.1f kHz شناسایی و فرکانس‌های بالاتر جبران شدند</string>
+    <string name="audio_sound_highs_none">کمبودی در فرکانس‌های بالا یافت نشد. چیزی اضافه نمی‌شود</string>
+    <string name="audio_sound_quiet">صدای پُر در بلندی کم</string>
+    <string name="audio_sound_quiet_summary">وقتی صدا کم است، فرکانس‌های بم و زیر را کمی تقویت می‌کند</string>
+    <string name="audio_sound_quiet_value">تقویت صدای بم تا +%1$d dB در این سطح صدا</string>
+    <string name="settings_folder_color_title">رنگ شاخه</string>
+    <string name="folder_color_theme">رنگ پوسته</string>
+    <string name="folder_color_yellow">زرد</string>
+    <string name="folder_color_orange">نارنجی</string>
+    <string name="folder_color_red">قرمز</string>
+    <string name="folder_color_pink">صورتی</string>
+    <string name="folder_color_purple">بنفش</string>
+    <string name="folder_color_blue">آبی</string>
+    <string name="folder_color_teal">سبزآبی</string>
+    <string name="folder_color_green">سبز</string>
+    <string name="folder_color_lime">سبز لیمویی</string>
+    <string name="folder_color_description">رنگ شاخه: %1$s</string>
+    <string name="folder_color_default">پیش‌فرض</string>
+    <string name="image_editor_local">موضعی</string>
+    <string name="image_editor_local_number">تنظیم موضعی %1$d</string>
+    <string name="image_editor_linear_gradient">گرادیان خطی</string>
+    <string name="image_editor_radial_gradient">گرادیان شعاعی</string>
+    <string name="image_editor_brush">قلم‌مو</string>
+    <string name="image_editor_brush_size">اندازهٔ قلم‌مو</string>
+    <string name="image_editor_softness">نرمی</string>
+    <string name="image_editor_eraser">پاک‌کن</string>
+    <string name="image_editor_show_mask">نمایش ماسک</string>
+    <string name="image_editor_invert">معکوس کردن</string>
+    <string name="image_editor_delete_local">حذف تنظیم موضعی</string>
+    <string name="image_editor_add_local">افزودن تنظیم موضعی</string>
+    <string name="image_editor_add_local_hint">برای تنظیم بخش‌هایی از تصویر، یک تنظیم موضعی اضافه کنید</string>
+    <string name="image_editor_local_deleted">تنظیم موضعی حذف شد</string>
+    <string name="image_editor_more_local_options">گزینه‌های بیشتر تنظیم موضعی</string>
+    <string name="image_editor_paint">رنگ‌آمیزی</string>
+    <string name="image_editor_erase">پاک کردن</string>
+    <string name="image_editor_state_on">روشن</string>
+    <string name="image_editor_state_off">خاموش</string>
+    <string name="image_editor_local_pin">تنظیم موضعی %1$d، %2$s</string>
+    <string name="image_editor_local_pin_selected">تنظیم موضعی %1$d، %2$s، انتخاب‌شده</string>
+    <string name="settings_terminal_app_title">برنامهٔ پایانه</string>
+    <string name="terminal_app_ask">هر بار بپرسید</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">همیشه از این برنامه استفاده کنید</string>
+    <string name="terminal_chooser_open">باز کردن</string>
+    <string name="termux_permission_title">اجازهٔ اجرای فرمان‌های Termux</string>
+    <string name="termux_permission_message">Ordo برای آغاز نشست Termux در این شاخه به مجوز نیاز دارد.</string>
+    <string name="termux_permission_settings_message">در تنظیمات برنامه به Ordo اجازهٔ اجرای فرمان‌های Termux را بدهید، سپس به اینجا برگردید.</string>
+    <string name="termux_permission_required">بدون مجوز اجرای فرمان‌ها، نمی‌توان Termux را باز کرد.</string>
+    <string name="termux_error_external_apps_title">Termux دسترسی Ordo را مسدود کرده است</string>
+    <string name="termux_error_external_apps_message">Termux هنوز فرمان‌های برنامه‌های دیگر را نمی‌پذیرد. این خط را یک‌بار در Termux جای‌گذاری کنید و دوباره تلاش کنید.</string>
+    <string name="termux_error_storage_title">Termux نمی‌تواند این شاخه را باز کند</string>
+    <string name="termux_error_storage_message">Termux هنوز به پرونده‌های شما دسترسی ندارد. این فرمان را در Termux جای‌گذاری کنید، اجازهٔ دسترسی بدهید و دوباره تلاش کنید.</string>
+    <string name="termux_error_not_installed_title">Termux پیدا نشد</string>
+    <string name="termux_error_not_installed_message">Termux را از F-Droid یا GitHub نصب کنید. نسخهٔ Play Store برای کار با Ordo بیش از حد قدیمی است.</string>
+    <string name="termux_error_other_title">Termux نتوانست این شاخه را باز کند</string>
+    <string name="termux_error_copy_and_open">کپی و باز کردن Termux</string>
+    <string name="termux_error_get_termux">دریافت Termux</string>
+    <string name="termux_error_copied">فرمان کپی شد</string>
+    <string name="file_job_space_title">فضای کافی نیست</string>
+    <string name="file_job_space_message_format">به %1$s فضا نیاز است، اما فقط %2$s فضای خالی دارید. ابتدا چیزی را حذف کنید یا مکان دیگری انتخاب کنید.</string>
+    <string name="file_job_space_try">تلاش با همین شرایط</string>
+    <string name="file_job_interrupted_title_format">کپی به «⁨%1$s⁩» متوقف شد</string>
+    <string name="file_job_interrupted_message">برخی پرونده‌ها در مقصد وجود ندارند. پرونده‌های اصلی را نگه دارید و دوباره شروع کنید.</string>
+    <string name="file_job_older_version_title_format">نسخهٔ قدیمی‌تری از «⁨%1$s⁩» وجود دارد</string>
+    <string name="file_job_older_version_message_format">به‌دلیل وقفه، نسخهٔ قدیمی در همان شاخه با نام «⁨%1$s⁩» باقی مانده است. پرونده‌هایی که نامشان با نقطه شروع می‌شود، فقط با فعال بودن نمایش پرونده‌های پنهان دیده می‌شوند. هر دو نسخه را مقایسه کنید و نسخه‌ای را که لازم ندارید، حذف کنید.</string>
+    <string name="file_job_reason_root">این شاخه متعلق به خود Android است. فقط در دستگاهی با دسترسی روت می‌توان آن را باز کرد.</string>
+    <string name="file_job_reason_pending_replacement">Ordo نمی‌تواند جایگزینی این پرونده را به‌صورت ایمن به پایان برساند. پیش از انتقال آن به گاوصندوق، هر دو نسخه را بررسی کنید.</string>
+    <string name="vault_open_other_app">به برنامهٔ دیگری اجازه می‌دهید این پرونده را از گاوصندوق بخواند؟</string>
+    <string name="file_job_reason_in_use">برنامهٔ دیگری هنوز در حال نوشتن در این پرونده است. صبر کنید تا کارش تمام شود و دوباره تلاش کنید.</string>
+    <string name="file_job_reason_name">این نام در آن مکان مجاز نیست. نام پرونده را تغییر دهید و دوباره تلاش کنید.</string>
+    <string name="file_job_reason_full">ذخیره‌ساز پر است. کمی فضا خالی کنید و دوباره تلاش کنید.</string>
+    <string name="file_job_reason_too_big">حجم پرونده بیش از 4 GB است. این درایو به‌دلیل قالب‌بندی FAT32 نمی‌تواند چنین پروندهٔ بزرگی را ذخیره کند.</string>
+    <string name="file_job_reason_drive">درایو پاسخ نمی‌دهد. بررسی کنید که هنوز متصل باشد و دوباره تلاش کنید.</string>
+    <string name="file_job_reason_read_only">این مکان فقط خواندنی است و نمی‌توان چیزی در آن ذخیره کرد. مکان دیگری انتخاب کنید.</string>
+    <string name="file_job_reason_access">دسترسی به این مکان مجاز نیست. مکان دیگری انتخاب کنید یا مجوزهای برنامه یا سرور را بررسی کنید.</string>
+    <string name="file_job_reason_gone">این مورد دیگر در آن مکان وجود ندارد. پرونده یا شاخه در این فاصله منتقل یا حذف شده است.</string>
+    <string name="file_job_reason_server_removed">این سرور دیگر در Ordo وجود ندارد. برای باز کردن آن، دوباره آن را اضافه کنید.</string>
+    <string name="file_job_reason_connection">اتصال قطع شد. Wi-Fi و سرور را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="file_job_reason_unknown">عملیات ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="archive_open_text">مشاهدهٔ محتویات بدون استخراج</string>
+    <string name="archive_extract">استخراج</string>
+    <string name="archive_extract_text">قرار دادن پرونده‌ها در یک شاخه</string>
+    <string name="file_job_write_recovery_kept_format">پروندهٔ اصلی در ⁨%1$s⁩ نگه داشته شده است. Ordo نتوانست بازیابی آن را کامل کند. برای بازیابی نسخه، این شاخه را باز کنید.</string>
+    <string name="image_unit_incomplete">انتقال یا حذف برخی ویرایش‌های تصویر ممکن نشد. ممکن است پرونده‌های مبدأ باقی مانده باشند. پیش از حذف هر چیزی، مبدأ و مقصد را بررسی کنید.</string>
+    <string name="image_unit_replace_failed">حفظ مطمئن تصویر موجود و ویرایش آن ممکن نشد. جایگزینی متوقف شد.</string>
+    <string name="navigation_home">صفحهٔ اصلی</string>
+    <string name="file_list_show_in_folder_hidden">این پرونده پنهان است. برای دیدن آن، «نمایش پرونده‌های پنهان» را فعال کنید.</string>
+    <string name="ftp_password_copied">گذرواژه کپی شد</string>
+    <string name="ftp_password_unavailable">خواندن گذرواژهٔ FTP ممکن نیست. بعداً دوباره تلاش کنید یا گذرواژهٔ جدیدی تعیین کنید.</string>
+    <string name="server_credentials_not_saved">ذخیرهٔ امن تنظیمات سرور ممکن نشد. ممکن است با راه‌اندازی دوبارهٔ برنامه، تغییرات از دست بروند.</string>
+    <string name="text_editor_page_lost">ویرایشگر دیگر پاسخ نمی‌دهد. متن زیر را بررسی کنید و دوباره ذخیره کنید.</string>
+    <string name="text_editor_find">جست‌وجو و جایگزینی</string>
+    <string name="text_editor_find_hint">جست‌وجو</string>
+    <string name="text_editor_replace_hint">جایگزینی با</string>
+    <string name="text_editor_replace_all">جایگزینی همه</string>
+    <string name="text_editor_match_case">حساس به بزرگی و کوچکی حروف</string>
+    <string name="text_editor_whole_word">واژهٔ کامل</string>
+    <string name="text_editor_next_match">نتیجهٔ بعدی</string>
+    <string name="text_editor_previous_match">نتیجهٔ قبلی</string>
+    <string name="text_editor_no_match">نتیجه‌ای یافت نشد</string>
+    <string name="text_editor_bad_expression">این عبارت معتبر نیست</string>
+    <string name="text_editor_go_to_line">رفتن به خط</string>
+    <string name="text_editor_line">خط</string>
+    <string name="text_editor_line_numbers">شمارهٔ خط‌ها</string>
+    <string name="text_editor_wrap">شکستن خودکار خط‌ها</string>
+    <string name="text_editor_text_size">اندازهٔ متن</string>
+    <string name="text_editor_indent">افزایش تورفتگی</string>
+    <string name="text_editor_outdent">کاهش تورفتگی</string>
+    <string name="text_editor_draft_lost">متن ذخیره‌نشدهٔ این پنجره از دست رفته است. متن در پنجرهٔ دیگری ذخیره یا کنار گذاشته شده، یا نگه‌داشتن آن ممکن نبوده است. پیش از ادامه، پرونده را بررسی کنید.</string>
+    <string name="text_editor_plain">متن</string>
+    <string name="text_editor_formatted">قالب‌بندی‌شده</string>
+    <string name="text_editor_beside">نمای متن و نمای قالب‌بندی‌شده کنار هم</string>
+    <string name="text_editor_italic">مورب</string>
+    <string name="text_editor_quote">نقل‌قول</string>
+    <string name="text_editor_rule">جداکننده</string>
+    <string name="text_editor_code_block">بلوک کد</string>
+    <string name="text_editor_brackets">پرانتز و کروشه</string>
+    <string name="text_editor_comment">توضیح</string>
+    <string name="text_editor_signs">نویسه‌ها</string>
+    <string name="text_editor_bigger">بزرگ‌تر</string>
+    <string name="text_editor_smaller">کوچک‌تر</string>
+    <string name="text_editor_wrong">اینجا مشکلی وجود دارد</string>
+    <string name="text_editor_bracket_open">علامت بستهٔ متناظر با این پرانتز یا کروشه وجود ندارد</string>
+    <string name="text_editor_bracket_close">این پرانتز یا کروشه در جای درستی نیست</string>
+    <string name="text_editor_tag_open">برچسب پایانی ⁦&lt;/%1$s&gt;⁩ وجود ندارد</string>
+    <string name="text_editor_tag_close">⁦&lt;/%1$s&gt;⁩ برچسب آغازین ندارد</string>
+    <string name="text_editor_rows_more">اینجا فقط ۲٬۰۰۰ ردیف اول نمایش داده می‌شود. همهٔ ردیف‌ها در بخش «متن» در دسترس هستند.</string>
+    <string name="text_editor_bold">پررنگ</string>
+    <string name="text_editor_heading">عنوان</string>
+    <string name="text_editor_list">فهرست</string>
+    <string name="text_editor_task">کار</string>
+    <string name="text_editor_link">پیوند</string>
+    <string name="text_editor_table">جدول</string>
+    <string name="text_editor_open_link">این پیوند باز شود؟</string>
+    <string name="text_editor_draft_back">تغییرات ذخیره‌نشدهٔ شما بازیابی شد</string>
+    <string name="text_editor_draft_ask">برای این پرونده متنی ذخیره‌نشده وجود دارد و ممکن است پرونده از آن زمان تغییر کرده باشد. هر گزینه‌ای را انتخاب کنید، چیزی حذف نمی‌شود. متن در بخش «ذخیره‌نشده» در Ordo Text در دسترس است.</string>
+    <string name="text_editor_draft_show">نمایش متن ذخیره‌نشده</string>
+    <string name="text_editor_draft_file">پروندهٔ فعلی</string>
+    <string name="text_editor_draft_more">متن ذخیره‌نشدهٔ دیگری برای این پرونده وجود دارد. آن را در بخش «ذخیره‌نشده» در Ordo Text پیدا می‌کنید.</string>
+    <string name="text_editor_draft_failed">نگهداری مطمئن متن ذخیره‌نشدهٔ شما ممکن نبود. پیش از خروج، پرونده را ذخیره کنید.</string>
+    <string name="text_editor_draft_older">آخرین چیزی که تایپ کردید، حفظ نشد. این نسخهٔ قدیمی‌تر متن ذخیره‌نشدهٔ شماست.</string>
+    <string name="text_editor_size_limit">Ordo Text متن‌هایی تا حجم 1 MB را ذخیره می‌کند و حجم این متن نزدیک به این حد یا بیشتر است. چیزی از دست نرفته است. متن را کوتاه کنید یا بخشی از آن را به پروندهٔ دیگری انتقال دهید.</string>
+    <string name="text_editor_draft_not_its">متعلق به جای دیگری است</string>
+    <string name="text_editor_drafts_left">متن‌های دیگری که نیاز به تصمیم شما دارند: %1$d</string>
+    <string name="text_editor_draft_undeleted">حذف متن ذخیره‌نشده ممکن نبود. متن در بخش «ذخیره‌نشده» باقی می‌ماند.</string>
+    <string name="text_home_notes">یادداشت‌ها</string>
+    <string name="text_home_code">کد</string>
+    <string name="text_home_code_contents">کد، داده‌ها و گزارش‌ها</string>
+    <string name="text_open_ordo">باز کردن Ordo</string>
+    <string name="text_home_no_notes">هنوز یادداشتی وجود ندارد</string>
+    <string name="text_home_no_code">کد، پروندهٔ داده یا گزارشی وجود ندارد</string>
+    <string name="text_home_no_folders">شاخه‌ای حاوی متن وجود ندارد</string>
+    <string name="text_home_all">همه</string>
+    <string name="text_home_all_texts">همهٔ متن‌ها</string>
+    <string name="text_home_show_all">نمایش همه</string>
+    <string name="text_home_less">نمایش کمتر</string>
+    <string name="text_home_descending">نزولی</string>
+    <string name="text_home_folders">شاخه‌ها</string>
+    <string name="text_home_edited">آخرین ویرایش</string>
+    <string name="text_home_line">خط %1$s</string>
+    <string name="text_home_access">به Ordo اجازهٔ دسترسی به ذخیره‌ساز را بدهید تا متن‌های شما را پیدا کند.</string>
+    <string name="text_home_empty">هنوز متنی در این دستگاه وجود ندارد. برای نوشتن متن، روی علامت مثبت بزنید.</string>
+    <string name="text_home_search_hint">جست‌وجو در نام‌ها و متن‌ها</string>
+    <string name="text_home_new">متن جدید</string>
+    <string name="text_home_new_name">یادداشت جدید</string>
+    <string name="text_home_discard_message">نوشته‌های ذخیره‌نشدهٔ شما از دست می‌روند. خود پرونده بدون تغییر باقی می‌ماند.</string>
+    <string name="navigation_text_subtitle">یادداشت‌ها و کد</string>
+    <string name="launcher_text_summary">نمادی مستقل در فهرست برنامه‌ها برای دسترسی مستقیم به متن‌ها</string>
+    <string name="settings_text_wrap_summary">خاموش: خطوط طولانی به‌صورت افقی ادامه می‌یابند</string>
+    <string name="settings_text_remember">به خاطر سپردن متن‌های ویرایش‌شده</string>
+    <string name="settings_text_remember_summary">«آخرین ویرایش» شما را به همان خطی بازمی‌گرداند که در آن بودید. پرونده‌های پنهان و پرونده‌های داخل گاوصندوق هرگز در فهرست نمایش داده نمی‌شوند.</string>
+    <string name="file_job_reason_unsaved_text">در Ordo Text متنی ذخیره‌نشده وجود دارد که متعلق به این پرونده است یا ممکن است به آن تعلق داشته باشد. آن را ذخیره یا کنار بگذارید و دوباره تلاش کنید.</string>
+    <string name="text_editor_link_unseen">این پیوند باز نمی‌شود، زیرا نشانی آن مقصدش را پنهان می‌کند.</string>
+    <string name="text_editor_link_host">مقصد: ⁦%1$s⁩</string>
+    <string name="trash_undo_action">واگرد</string>
+    <string name="video_settings_background">ادامهٔ پخش در پس‌زمینه</string>
+    <string-array name="video_settings_background_entries">
+        <item>خاموش</item>
+        <item>فقط صدا</item>
+    </string-array>
+    <string name="video_settings_pip">تصویر در تصویر</string>
+    <string name="video_settings_pip_summary">با رفتن به صفحهٔ اصلی، پخش ویدیو در پنجره‌ای کوچک ادامه می‌یابد</string>
+    <string name="video_settings_back_pip">ادامهٔ پخش در پنجره‌ای کوچک هنگام بازگشت</string>
+    <string name="video_settings_back_pip_summary">با زدن دکمهٔ بازگشت هنگام پخش ویدیو، پخش در پنجره‌ای کوچک ادامه می‌یابد</string>
+    <string name="video_settings_back_pip_unsupported">در دسترس نیست: این دستگاه از تصویر در تصویر پشتیبانی نمی‌کند</string>
+    <string name="video_settings_back_pip_denied">در دسترس نیست: تصویر در تصویر برای Ordo در تنظیمات سیستم غیرفعال است</string>
+    <string name="video_background_channel">پخش ویدیو</string>
+    <string name="video_player_pip">تصویر در تصویر</string>
+    <string name="video_player_sleep_timer">زمان‌سنج خواب</string>
+    <string name="video_sleep_off">خاموش</string>
+    <string name="video_sleep_minutes_format">%1$d دقیقه</string>
+    <string name="video_sleep_end_of_video">پایان ویدیو</string>
+    <string name="video_sleep_remaining_format">%1$d دقیقه تا توقف پخش</string>
+    <string name="video_sleep_remaining_end">توقف در پایان این ویدیو</string>
+    <string name="video_sleep_set_format">پخش ویدیو %1$d دقیقهٔ دیگر متوقف می‌شود.</string>
+    <string name="video_sleep_set_end">پخش ویدیو در پایان آن متوقف می‌شود.</string>
+    <string name="video_sleep_cancelled">زمان‌سنج خواب خاموش شد.</string>
+    <string name="video_library_series">سریال‌ها</string>
+    <string name="video_library_films">فیلم‌ها</string>
+    <string name="video_library_recent">به‌تازگی افزوده‌شده</string>
+    <string name="video_library_season_format">فصل %1$d</string>
+    <string name="video_library_episode_format">قسمت %1$d</string>
+    <string name="video_library_next_episode_format">قسمت بعدی · فصل %1$d، قسمت %2$d</string>
+    <string name="video_library_next_episode_description_format">قسمت بعدی: فصل %1$d، قسمت %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">تماشاشده</string>
+    <string name="video_library_unwatched">تماشانشده</string>
+    <string name="video_library_unwatched_only">فقط تماشانشده‌ها</string>
+    <string name="video_library_search">جست‌وجو</string>
+    <string name="video_library_search_hint">ویدیوها، شاخه‌ها، سریال‌ها</string>
+    <string name="video_library_results">نتایج</string>
+    <string name="video_library_no_results">ویدیویی مطابق جست‌وجوی شما یافت نشد.</string>
+    <string name="video_library_no_unwatched">همهٔ ویدیوهای اینجا را تماشا کرده‌اید.</string>
+    <string name="video_library_select">انتخاب</string>
+    <string name="video_library_vault_title">ویدیوی گاوصندوق</string>
+    <string name="video_library_deselect">لغو انتخاب</string>
+    <string name="video_library_selected">انتخاب‌شده</string>
+    <string name="video_library_close_selection">بستن حالت انتخاب</string>
+    <string name="video_library_play_selection">پخش</string>
+    <string name="video_library_mark_watched">علامت‌گذاری به‌عنوان تماشاشده</string>
+    <string name="video_library_mark_unwatched">علامت‌گذاری به‌عنوان تماشانشده</string>
+    <string name="video_library_share">هم‌رسانی</string>
+    <string name="video_library_trash">انتقال به سطل زباله</string>
+    <string name="video_library_delete">حذف</string>
+    <string name="video_library_trash_message">می‌توانید آن‌ها را از سطل زبالهٔ Ordo بازیابی کنید.</string>
+    <string name="video_library_delete_message">سطل زباله غیرفعال است؛ این حذف قابل بازگردانی نیست.</string>
+    <string name="video_look_also_started">تماشای این‌ها را هم شروع کرده‌اید</string>
+    <string name="video_look_lock">قفل</string>
+    <string name="video_look_rotate">چرخش</string>
+    <string name="video_look_voices_summary">صدای گفتار را نسبت به موسیقی و سروصدا بلندتر می‌کند</string>
+    <string name="video_look_voices_state">اکنون گفتار واضح‌تر شنیده می‌شود</string>
+    <string name="video_look_understand_summary">صدای گفتار را تقویت و صحنه‌های پرصدا را آرام‌تر می‌کند. زیرنویس هم کمک می‌کند.</string>
+    <string name="video_look_level_measured">بلندی صدای این فیلم اندازه‌گیری و یکنواخت می‌شود</string>
+    <string name="video_look_curve_hint">نقطه‌ای را نگه دارید و به بالا یا پایین بکشید</string>
+    <string name="video_look_isolate_summary">صدای گفتار را در گوشی شما از موسیقی و سروصدا جدا می‌کند و صدای سایر بخش‌ها را کاهش می‌دهد. مناسب فیلم است، نه موسیقی.</string>
+    <string name="video_network_buffering_format">در حال بارگیری … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">اتصال قطع شد. در حال اتصال مجدد …</string>
+    <string name="video_network_error_unreachable">سرور در دسترس نیست. Ordo به‌محض برقراری مجدد اتصال شبکه دوباره تلاش می‌کند.</string>
+    <string name="video_network_error_missing">این ویدیو دیگر روی سرور نیست.</string>
+    <string name="video_library_network">شبکه</string>
+    <string name="video_library_network_empty">ویدیویی در شاخه‌های نشانک‌گذاری‌شدهٔ سرورهای شما وجود ندارد.</string>
+    <string name="video_cast_privacy">Ordo این ویدیو، عنوان آن و زیرنویس‌های موجود را فقط به همین تلویزیون و فقط هنگام پخش ارسال می‌کند.</string>
+    <string name="video_cast_no_screen">%1$s نمایشگر ندارد. تلویزیونی انتخاب کنید.</string>
+    <string name="video_cast_format_unsupported">تلویزیون‌ها نمی‌توانند ویدیوهای %1$s را پخش کنند. قالب‌های MP4، WebM و MKV پشتیبانی می‌شوند.</string>
+    <string name="video_cast_error_format">تلویزیون نمی‌تواند این ویدیو را پخش کند. قالب دیگری را امتحان کنید یا همین‌جا تماشا کنید.</string>
+    <string name="video_cast_error_lost">اتصال به %1$s قطع شد. پخش ویدیو در اینجا موقتاً متوقف شده است.</string>
+    <string name="video_cast_watch_here">تماشا در این گوشی</string>
+    <string name="video_cast_loading">در حال بارگیری روی تلویزیون …</string>
+    <string name="video_cast_paused">مکث</string>
+    <string name="video_cast_subtitles">زیرنویس</string>
+    <string name="video_cast_volume_format">بلندی صدا %1$d %%</string>
+    <string name="video_cast_volume_down">کاهش صدا</string>
+    <string name="video_cast_volume_up">افزایش صدا</string>
+    <string name="video_cast_continues_here">%1$s پخش ویدیو در اینجا ادامه می‌یابد.</string>
+    <string name="video_settings_cat_picture">تصویر</string>
+    <string name="video_settings_frame_rate">تطبیق نرخ فریم</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>خاموش</item>
+        <item>فقط در صورت امکان تغییر بدون وقفه</item>
+        <item>همیشه (ممکن است صفحه لحظه‌ای تاریک شود)</item>
+    </string-array>
+    <string name="video_settings_picture">بهبود تصویر</string>
+    <string-array name="video_settings_picture_entries">
+        <item>خاموش</item>
+        <item>متعادل</item>
+        <item>حداکثر</item>
+    </string-array>
+    <string name="video_settings_hdr">نمایش HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>خودکار</item>
+        <item>خاموش (تبدیل توسط Android)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">تبدیل %1$s به SDR توسط Ordo برای این نمایشگر: اوج روشنایی اندازه‌گیری‌شده %2$s nits، روشنایی هدف %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">تبدیل %1$s به SDR توسط Ordo برای این نمایشگر: در حال اندازه‌گیری اوج روشنایی، روشنایی هدف %2$s nits</string>
+    <string name="video_signal_stages_hdr">فقط تبدیل HDR به SDR (منحنی پیوست ۵ استاندارد BT.2408، اندازه‌گیری اوج روشنایی هر صحنه)</string>
+    <string name="video_signal_hdr_slow_format">%1$s، تبدیل به SDR توسط Android: تبدیل Ordo در اینجا بیش از حد کند بود (%2$s ms در هر فریم، حد مجاز %3$s ms)</string>
+    <string name="video_hdr_slow_notice">تبدیل HDR در این دستگاه بیش از حد کند است. Android تبدیل ویدیو را انجام می‌دهد.</string>
+    <string name="video_meter_pass_hdr">تبدیل HDR به SDR</string>
+    <string name="video_picture_toggle">بهبود تصویر</string>
+    <string name="video_picture_on">بهبود تصویر فعال است</string>
+    <string name="video_picture_off">بهبود تصویر غیرفعال است</string>
+    <string name="video_picture_on_idle_format">بهبود تصویر فعال است، اما در اینجا اعمال نمی‌شود: %1$s</string>
+    <string name="video_picture_too_slow_notice">بهبود تصویر موقتاً متوقف شد. توان پردازشی دستگاه برای بهبود این ویدیو کافی نیست.</string>
+    <string name="video_software_slow_notice">این ویدیو به‌صورت نرم‌افزاری رمزگشایی می‌شود و ممکن است در این دستگاه روان پخش نشود.</string>
+    <string name="video_picture_off_no_video">هنوز تصویری وجود ندارد</string>
+    <string name="video_picture_off_hdr">ویدیوی HDR</string>
+    <string name="video_picture_off_drm">ویدیوی محافظت‌شده</string>
+    <string name="video_picture_off_software">رمزگشایی نرم‌افزاری به تمام توان پردازشی نیاز دارد</string>
+    <string name="video_picture_off_setting">در تنظیمات خاموش شده است</string>
+    <string name="video_picture_off_switched">خاموش شده است</string>
+    <string name="video_picture_off_too_slow">توان پردازشی دستگاه کافی نبود</string>
+    <string name="video_picture_off_not_smaller">ویدیو کوچک‌تر از صفحه نیست</string>
+    <string name="video_picture_off_failed">پردازندهٔ گرافیکی نتوانست آن را اجرا کند</string>
+    <string name="video_signal_title">مسیر سیگنال</string>
+    <string name="video_signal_picture">تصویر</string>
+    <string name="video_signal_sound">صدا</string>
+    <string name="video_signal_decoder">رمزگشا</string>
+    <string name="video_signal_codec">قالب</string>
+    <string name="video_signal_resolution">وضوح</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">نرخ فریم</string>
+    <string name="video_signal_enhancement">بهبود تصویر</string>
+    <string name="video_signal_dropped">فریم‌های ازدست‌رفته</string>
+    <string name="video_signal_result">نتیجه</string>
+    <string name="video_signal_sound_stages">مراحل پردازش صدا</string>
+    <string name="video_signal_output">خروجی</string>
+    <string name="video_signal_sample_rate">نرخ نمونه‌برداری</string>
+    <string name="video_signal_channels">کانال‌ها</string>
+    <string name="video_signal_hardware_format">سخت‌افزاری · %1$s</string>
+    <string name="video_signal_software_format">نرم‌افزاری، مصرف باتری بیشتر · %1$s</string>
+    <string name="video_signal_ffmpeg_format">رمزگشایی نرم‌افزاری (FFmpeg)، چون تراشه از پخش این قالب پشتیبانی نمی‌کند · %1$s</string>
+    <string name="video_signal_passthrough">هیچ‌کدام: جریان بدون تغییر به دستگاه ارسال می‌شود</string>
+    <string name="video_signal_resolution_scaled_format">تغییر وضوح از %1$s به %2$s توسط نمایشگر</string>
+    <string name="video_signal_resolution_lanczos_format">تغییر وضوح از %1$s به %2$s با Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s، پیکسل‌به‌پیکسل</string>
+    <string name="video_signal_sdr">خیر (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s، نمایش مستقیم توسط نمایشگر</string>
+    <string name="video_signal_hdr_mapped_format">%1$s، تبدیل به SDR توسط Android برای این نمایشگر (نگاشت تُن)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · نمایشگر %2$s Hz · تطبیق: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">نامشخص · نمایشگر %1$s Hz · تطبیق: %2$s</string>
+    <string name="video_signal_stages_balanced">افزایش وضوح (Lanczos 3)، افزایش وضوح لبه‌ها (CAS)، رفع نواربندی رنگ، دیترینگ · متعادل</string>
+    <string name="video_signal_stages_max">افزایش وضوح (Lanczos 3)، افزایش وضوح لبه‌ها (CAS)، رفع نواربندی رنگ، دیترینگ · حداکثر</string>
+    <string name="video_signal_off_format">خاموش: %1$s</string>
+    <string name="video_signal_untouched">بدون تغییر</string>
+    <string name="video_signal_changed_format">تغییریافته: %1$s</string>
+    <string name="video_signal_change_enhanced">بهبود تصویر</string>
+    <string name="video_signal_change_tone_mapped">تبدیل HDR به SDR</string>
+    <string name="video_signal_change_stages">مراحل پردازش صدا</string>
+    <string name="video_signal_change_speed">سرعت</string>
+    <string name="video_signal_change_resampled">تغییر نرخ نمونه‌برداری</string>
+    <string name="video_signal_change_downmixed">کاهش تعداد کانال‌ها با ترکیب صدا</string>
+    <string name="video_signal_change_spatialized">صدای فضایی</string>
+    <string name="video_signal_none">هیچ‌کدام</string>
+    <string name="video_signal_speed_format">سرعت %1$s، با حفظ زیر و بمی صدا</string>
+    <string name="video_signal_rate_same_format">%1$s، بدون تغییر</string>
+    <string name="video_signal_rate_converted_format">تبدیل از %1$s به %2$s توسط Android</string>
+    <string name="video_signal_channels_spatial_format">تبدیل %1$s به صدای فضایی سیستم</string>
+    <string name="video_signal_device_speaker">بلندگوی گوشی</string>
+    <string name="video_signal_device_wired">هدفون سیمی</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">صدای USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">دستگاه دیگر</string>
+    <string name="video_signal_bit_perfect">بدون تغییر بیت‌ها (bit-perfect)</string>
+    <string name="video_signal_offload">پردازش سخت‌افزاری (رمزگشایی در تراشهٔ صدا)</string>
+    <string name="video_signal_waiting">در انتظار پخش</string>
+    <string name="video_info_signal_path">مسیر سیگنال</string>
+    <string name="video_settings_ambient_gamma">تطبیق گاما با نور محیط (آزمایشی)</string>
+    <string name="video_settings_ambient_gamma_summary">روشن‌تر کردن تُن‌های میانی در محیط‌های پرنور (ITU-R BT.2390)، فقط هنگام بهبود تصویر</string>
+    <string name="video_signal_pacing">زمان‌بندی فریم‌ها</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s روی %2$s Hz: الگوی ⁦%3$d:%4$d⁩ در %5$s از فریم‌ها، %6$s از فریم‌ها مدت نمایش طولانی‌تری دارند (مقدار مورد انتظار %7$s، %8$d فریم)</string>
+    <string name="video_signal_pacing_measuring">در حال اندازه‌گیری…</string>
+    <string name="video_signal_ambient">نور محیط</string>
+    <string name="video_signal_ambient_format">نور %1$s lx، گامای حاصل %2$s (مرجع %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx، فقط هنگام بهبود تصویر فعال است</string>
+    <string name="video_picture_adjust_menu">تنظیم تصویر</string>
+    <string name="video_picture_adjust_title">تصویر</string>
+    <string name="video_picture_adjust_brightness">روشنایی</string>
+    <string name="video_picture_adjust_contrast">کنتراست</string>
+    <string name="video_picture_adjust_saturation">اشباع رنگ</string>
+    <string name="video_picture_adjust_temperature">دمای رنگ</string>
+    <string name="video_picture_adjust_sharpness">وضوح لبه‌ها</string>
+    <string name="video_picture_adjust_less_format">کاهش %1$s</string>
+    <string name="video_picture_adjust_more_format">افزایش %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">بازنشانی</string>
+    <string name="video_picture_adjust_unavailable">برای ویدیوهای HDR یا محافظت‌شده امکان‌پذیر نیست.</string>
+    <string name="video_picture_adjust_not_remembered">تغییرات اکنون اعمال می‌شوند، اما برای این ویدیو ذخیره نمی‌شوند.</string>
+    <string name="video_picture_deinterlace">رفع درهم‌بافتگی تصویر</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>خودکار</item>
+        <item>روشن</item>
+        <item>خاموش</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">این ویدیو درهم‌بافته است. حالت خودکار درهم‌بافتگی تصویر را برطرف می‌کند.</string>
+    <string name="video_picture_deinterlace_detected_progressive">این ویدیو فریم‌های کامل دارد. حالت خودکار آن را بدون تغییر نگه می‌دارد.</string>
+    <string name="video_picture_deinterlace_detected_unknown">نوع اسکن در پرونده مشخص نشده است. اگر هنگام حرکت اجسام خطوط شانه‌ای می‌بینید، این گزینه را روشن کنید.</string>
+    <string name="video_settings_upscaler">افزایش وضوح</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>استاندارد (Lanczos)</item>
+        <item>جزئیات بیشتر: فیلم</item>
+        <item>جزئیات بیشتر: کارتون</item>
+        <item>خودکار</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">«جزئیات بیشتر» فقط روی خود دستگاه و از بزرگ‌نمایی 1.5× به بالا فعال می‌شود. در صورت کندی بیش از حد، Lanczos جایگزین می‌شود.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 روی هر دستگاهی تصویر را سریع و با حفظ وضوح بزرگ می‌کند.</item>
+        <item>شبکهٔ عصبی کوچکی جزئیات ظریف فیلم‌ها و سریال‌ها را بازیابی می‌کند. مصرف باتری بیشتر است.</item>
+        <item>شبکهٔ عصبی ویژهٔ خطوط واضح و رنگ‌های یکدست. مصرف باتری بیشتر است.</item>
+        <item>برای هر ویدیو انتخاب می‌شود: اگر دستگاه به‌اندازهٔ کافی سریع باشد، «جزئیات بیشتر» (حالت کارتون برای انیمه) و در غیر این صورت Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">«جزئیات بیشتر» موقتاً متوقف شد. سرعت این دستگاه برای پردازش این ویدیو کافی نیست. افزایش وضوح با Lanczos انجام می‌شود.</string>
+    <string name="video_signal_upscaler">افزایش وضوح</string>
+    <string name="video_signal_upscaler_detail_format">جزئیات بیشتر %1$s، سپس Lanczos 3</string>
+    <string name="video_signal_upscaler_film">فیلم (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">کارتون (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 («جزئیات بیشتر» از بزرگ‌نمایی 1.5× به بالا)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (جزئیات بیشتر در این دستگاه بیش از حد کند بود)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (جزئیات بیشتر به OpenGL ES 3 با بافت‌های ممیز شناور نیاز دارد)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms زمان آزاد</string>
+    <string name="video_signal_upscaler_auto_measuring">در حال اندازه‌گیری زمان</string>
+    <string name="video_signal_upscaler_auto_film_format">خودکار: جزئیات بیشتر (فیلم)، به‌دلیل بزرگ‌نمایی از %1$s به %2$s و %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">خودکار: جزئیات بیشتر (کارتون)، به‌دلیل تشخیص انیمه، بزرگ‌نمایی از %1$s به %2$s و %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">خودکار: جزئیات بیشتر (فیلم)، چون انیمه تشخیص داده شد اما شبکهٔ عصبی کارتون در این دستگاه بیش از حد کند است، با بزرگ‌نمایی از %1$s به %2$s و %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">خودکار: Lanczos 3 هنگام اندازه‌گیری عملکرد جزئیات بیشتر در پس‌زمینه</string>
+    <string name="video_signal_upscaler_auto_slow_format">خودکار: Lanczos 3، چون جزئیات بیشتر در این دستگاه به %1$s ms زمان نیاز دارد (هدف %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">خودکار: Lanczos 3، چون جزئیات بیشتر در این دستگاه بیش از حد کند بود</string>
+    <string name="video_signal_upscaler_auto_small_format">خودکار: Lanczos 3، چون بزرگ‌نمایی فقط %1$s× است</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">خودکار: Lanczos 3، چون ویدیو HDR است، محافظت در برابر کپی دارد یا بهبود تصویر غیرفعال است</string>
+    <string name="video_signal_upscaler_auto_unsupported">خودکار: Lanczos 3، چون دستگاه از OpenGL ES 3 با بافت‌های ممیز شناور پشتیبانی نمی‌کند</string>
+    <string name="video_meter_title">اندازه‌گیری‌ها</string>
+    <string name="video_meter_off">غیرفعال. برای شروع اندازه‌گیری ضربه بزنید.</string>
+    <string name="video_meter_on">در حال اندازه‌گیری. برای توقف ضربه بزنید.</string>
+    <string name="video_meter_expanded">بازشده</string>
+    <string name="video_meter_collapsed">جمع‌شده</string>
+    <string name="video_meter_timer">زمان‌سنجی</string>
+    <string name="video_meter_timer_gpu">زمان‌سنج GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">زمان‌سنج CPU با glFinish (دستگاه فاقد زمان‌سنج GPU است)</string>
+    <string name="video_meter_timer_none">هیچ مرحله‌ای از پردازش تصویر در حال اجرا نیست</string>
+    <string name="video_meter_gpu">زمان GPU برای هر فریم (میانگین · بیشینه)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">جزئیات بیشتر</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">بهبود تصویر</string>
+    <string name="video_meter_no_gpu">هنوز مقداری ثبت نشده است</string>
+    <string name="video_meter_dropped">فریم‌های ازدست‌رفته از آغاز</string>
+    <string name="video_meter_headroom">ظرفیت حرارتی باقی‌مانده</string>
+    <string name="video_meter_headroom_format">%1$s (دستگاه در ۱٫۰۰ عملکرد خود را محدود می‌کند)</string>
+    <string name="video_meter_headroom_unknown">به Android 11 نیاز دارد</string>
+    <string name="video_meter_audio">زمان پردازش صدا برای هر بافر (میانگین · بیشینه)</string>
+    <string name="video_meter_audio_idle">بدون بافر در یک ثانیهٔ گذشته</string>
+    <string name="video_meter_underruns">موارد کمبود داده در بافر صدا</string>
+    <string name="video_meter_duration">مدت اندازه‌گیری</string>
+    <string name="video_meter_share">هم‌رسانی به‌صورت CSV</string>
+    <string name="video_player_title">پخش‌کنندهٔ ویدیو</string>
+    <string name="video_player_back">بازگشت</string>
+    <string name="video_player_play">پخش</string>
+    <string name="video_player_pause">مکث</string>
+    <string name="video_player_rewind">۱۰ ثانیه عقب</string>
+    <string name="video_player_forward">۱۰ ثانیه جلو</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">موقعیت پخش</string>
+    <string name="video_player_progress_format">%1$s از %2$s</string>
+    <string name="video_player_show_remaining">نمایش زمان باقی‌مانده</string>
+    <string name="video_player_show_elapsed">نمایش زمان سپری‌شده</string>
+    <string name="video_player_show_controls">نمایش کنترل‌ها</string>
+    <string name="video_player_previous">ویدیوی قبلی</string>
+    <string name="video_player_next">ویدیوی بعدی</string>
+    <string name="video_player_speed">سرعت</string>
+    <string name="video_player_speed_title">سرعت پخش</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">قالب نمایش تصویر</string>
+    <string name="video_player_resize_fit">متناسب با صفحه</string>
+    <string name="video_player_resize_fill">پر کردن صفحه</string>
+    <string name="video_player_resize_stretch">کشیدن تصویر</string>
+    <string name="video_player_rotate">چرخاندن صفحه</string>
+    <string name="video_player_lock">قفل کنترل‌ها</string>
+    <string name="video_player_locked">قفل‌شده</string>
+    <string name="video_player_unlock">باز کردن قفل</string>
+    <string name="video_player_unlock_hint">برای باز کردن قفل، نگه دارید</string>
+    <string name="video_player_resume_format">ادامه از %1$s</string>
+    <string name="video_player_open_with">باز کردن با برنامه‌ای دیگر</string>
+    <string name="video_player_file_info">اطلاعات ویدیو</string>
+    <string name="video_player_external_refused">Ordo فقط ویدیوهای هم‌رسانی‌شده از برنامه‌های دیگر را پخش می‌کند.</string>
+    <string name="video_player_error_format">Ordo نمی‌تواند این قالب ویدیویی را پخش کند.</string>
+    <string name="video_player_error_damaged">به نظر می‌رسد این پرونده آسیب‌دیده یا ناقص است.</string>
+    <string name="video_player_error_read">Ordo نمی‌تواند این پرونده را بخواند.</string>
+    <string name="video_player_error">پخش این ویدیو ممکن نبود.</string>
+    <string name="video_player_brightness_format">روشنایی %1$d %%</string>
+    <string name="video_player_volume_format">بلندی صدا %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">تکرار</string>
+    <string name="video_player_repeat_stop">توقف در پایان</string>
+    <string name="video_player_repeat_one">تکرار این ویدیو</string>
+    <string name="video_player_repeat_next">پخش خودکار ویدیوی بعدی</string>
+    <string name="video_player_watch_again">تماشای دوباره</string>
+    <string name="video_player_error_device_format">این دستگاه نمی‌تواند این قالب ویدیویی (%1$s) را پخش کند.</string>
+    <string name="video_player_ten_bit_format">%1$s ده‌بیتی</string>
+    <string name="video_player_audio_unsupported_format">ترک صوتی %1$s در این دستگاه پشتیبانی نمی‌شود.</string>
+    <string name="video_player_audio_switched_format">ترک صوتی %1$s در این دستگاه پشتیبانی نمی‌شود. ترک صوتی دیگری در حال پخش است.</string>
+    <string name="video_settings_cat_playback">پخش</string>
+    <string name="video_settings_cat_gestures">حرکت‌های لمسی</string>
+    <string name="video_settings_cat_sound">صدا</string>
+    <string name="video_settings_cat_library">کتابخانه</string>
+    <string name="video_settings_cat_privacy">حریم خصوصی</string>
+    <string name="video_settings_end">در پایان پخش</string>
+    <string name="video_settings_resume">ادامهٔ پخش</string>
+    <string name="video_settings_speed">سرعت پیش‌فرض</string>
+    <string name="video_settings_jump">پرش با دو ضربه</string>
+    <string name="video_settings_resize">قالب نمایش تصویر در شروع پخش</string>
+    <string name="video_settings_orientation">جهت صفحه</string>
+    <string name="video_settings_keep_screen_on">روشن نگه‌داشتن صفحه</string>
+    <string name="video_settings_keep_screen_on_summary">هنگام پخش ویدیو</string>
+    <string name="video_settings_g_brightness">تنظیم روشنایی با کشیدن انگشت</string>
+    <string name="video_settings_g_brightness_summary">بالا و پایین در نیمهٔ چپ تصویر</string>
+    <string name="video_settings_g_volume">تنظیم صدا با کشیدن انگشت</string>
+    <string name="video_settings_g_volume_summary">بالا و پایین در نیمهٔ راست تصویر</string>
+    <string name="video_settings_g_seek">تغییر موقعیت پخش با کشیدن انگشت</string>
+    <string name="video_settings_g_seek_summary">حرکت افقی انگشت، تغییر موقعیت پخش با برداشتن انگشت</string>
+    <string name="video_settings_g_double_tap">پرش با دو ضربه</string>
+    <string name="video_settings_g_double_tap_summary">سمت چپ به عقب، سمت راست به جلو</string>
+    <string name="video_settings_g_hold">نگه‌داشتن برای پخش سریع‌تر</string>
+    <string name="video_settings_g_hold_summary">پخش سریع‌تر تا زمانی که انگشت روی تصویر است</string>
+    <string name="video_settings_hold_speed">سرعت هنگام نگه‌داشتن</string>
+    <string name="video_settings_remember_brightness">به‌خاطر سپردن روشنایی</string>
+    <string name="video_settings_remember_brightness_summary">پخش ویدیوی بعدی با آخرین میزان روشنایی که با کشیدن انگشت تنظیم کرده‌اید، آغاز می‌شود.</string>
+    <string name="video_settings_audio_language">زبان ترجیحی صدا</string>
+    <string name="video_settings_sort">مرتب‌سازی بر اساس</string>
+    <string name="video_settings_view">نمایش</string>
+    <string name="video_settings_show_continue">نمایش «ادامهٔ تماشا»</string>
+    <string name="video_settings_show_continue_summary">در بالای کتابخانه</string>
+    <string name="video_settings_camera_names">نام‌های خوانای ویدیوهای دوربین</string>
+    <string name="video_settings_camera_names_summary">«VID_20261118_141941» به‌صورت تاریخ و ساعت نمایش داده می‌شود</string>
+    <string name="video_settings_hidden_folders">شاخه‌های پنهان</string>
+    <string name="video_settings_hidden_folders_none">هیچ‌کدام</string>
+    <string name="video_settings_clear_history">پاک کردن «ادامهٔ تماشا»</string>
+    <string name="video_settings_clear_history_summary">پاک کردن موقعیت پخش ذخیره‌شدهٔ همهٔ ویدیوها</string>
+    <string name="video_settings_clear_history_confirm">موقعیت پخش ذخیره‌شدهٔ همهٔ ویدیوها پاک شود؟</string>
+    <string name="video_settings_clear_history_action">پاک کردن</string>
+    <string name="video_settings_clear_history_done">«ادامهٔ تماشا» خالی است.</string>
+    <string name="video_settings_no_history">ذخیره نکردن موقعیت پخش</string>
+    <string name="video_settings_no_history_summary">ویدیوها همیشه از ابتدا پخش می‌شوند</string>
+    <string-array name="video_settings_end_entries">
+        <item>توقف در پایان</item>
+        <item>تکرار این ویدیو</item>
+        <item>پخش خودکار ویدیوی بعدی</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>پرسیدن</item>
+        <item>همیشه خودکار</item>
+        <item>هرگز</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>۰٫۵×</item>
+        <item>۰٫۷۵×</item>
+        <item>۱× (عادی)</item>
+        <item>۱٫۲۵×</item>
+        <item>۱٫۵×</item>
+        <item>۲×</item>
+        <item>۲٫۵×</item>
+        <item>۳×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>۵ ثانیه</item>
+        <item>۱۰ ثانیه</item>
+        <item>۱۵ ثانیه</item>
+        <item>۳۰ ثانیه</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>نمایش کامل تصویر</item>
+        <item>پر کردن صفحه</item>
+        <item>کشیدن تصویر</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>مطابق ویدیو</item>
+        <item>مطابق سیستم</item>
+        <item>همیشه افقی</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>۱٫۵×</item>
+        <item>۲×</item>
+        <item>۳×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>زبان دستگاه</item>
+        <item>زبان اصلی</item>
+        <item>آلمانی</item>
+        <item>انگلیسی</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>جدیدترین</item>
+        <item>نام</item>
+        <item>اندازه</item>
+        <item>مدت</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>شبکه‌ای</item>
+        <item>فهرستی</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d ثانیه به عقب</string>
+    <string name="video_player_seek_ahead_n">%1$d ثانیه به جلو</string>
+    <string name="video_info_title">اطلاعات ویدیو</string>
+    <string name="video_info_name">عنوان</string>
+    <string name="video_info_file_name">نام پرونده</string>
+    <string name="video_info_duration">مدت</string>
+    <string name="video_info_resolution">وضوح تصویر</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">کدک ویدیو</string>
+    <string name="video_info_bitrate">نرخ بیت</string>
+    <string name="video_info_audio">ترک‌های صوتی</string>
+    <string name="video_info_subtitles">زیرنویس</string>
+    <string name="video_info_size">اندازه</string>
+    <string name="video_info_folder">شاخه</string>
+    <string name="video_info_recorded">تاریخ ضبط</string>
+    <string name="video_info_yes">بله</string>
+    <string name="video_info_no">خیر</string>
+    <string name="video_info_none">هیچ‌کدام</string>
+    <string name="video_info_copied">کپی شد</string>
+    <string name="video_info_not_playable">در این دستگاه قابل پخش نیست</string>
+    <string name="video_info_all_details">همهٔ جزئیات پرونده</string>
+    <string name="video_library_continue">ادامهٔ تماشا</string>
+    <string name="video_library_all">همه</string>
+    <string name="video_library_all_videos">همهٔ ویدیوها</string>
+    <string name="video_library_folders">شاخه‌ها</string>
+    <string name="video_library_left_format">%1$s باقی‌مانده</string>
+    <string name="video_library_empty">هنوز ویدیویی پیدا نشده است. ویدیوها را در شاخه‌ای مانند Movies، DCIM یا Download قرار دهید تا اینجا نمایش داده شوند.</string>
+    <string name="video_library_access_message">اجازهٔ دسترسی به ذخیره‌ساز را بدهید تا Ordo بتواند ویدیوهای شما را پیدا کند.</string>
+    <string name="video_more_button">گزینه‌های بیشتر</string>
+    <string name="video_more_title">بیشتر</string>
+    <string name="video_more_picture_sound">تصویر و صدا</string>
+    <string name="video_more_playback">پخش</string>
+    <string name="video_more_file">پرونده</string>
+    <string name="video_seek_chapters">فصل‌ها</string>
+    <string name="video_seek_chapter_untitled">فصل %1$d</string>
+    <string name="video_seek_chapter_current">در حال پخش</string>
+    <string name="video_seek_frame_mode">فریم‌به‌فریم</string>
+    <string name="video_seek_frame_back">فریم قبلی</string>
+    <string name="video_seek_frame_ahead">فریم بعدی</string>
+    <string name="video_seek_frame_close">پایان حالت فریم‌به‌فریم</string>
+    <string name="video_seek_frame_format">فریم %1$d</string>
+    <string name="video_seek_ab_set_a">تعیین آغاز تکرار (A)</string>
+    <string name="video_seek_ab_set_b">تعیین پایان تکرار (B)</string>
+    <string name="video_seek_ab_clear">پایان تکرار A-B</string>
+    <string name="video_seek_ab_a_format">نقطهٔ A در %1$s است. حالا B را تعیین کنید.</string>
+    <string name="video_seek_ab_looping_format">تکرار از %1$s تا %2$s</string>
+    <string name="video_seek_ab_cleared">تکرار A-B پایان یافت</string>
+    <string name="video_seek_ab_too_short">نقطهٔ B را کمی دورتر از A تعیین کنید</string>
+    <string name="video_seek_snapshot">ذخیرهٔ فریم</string>
+    <string name="video_seek_snapshot_saved">فریم در Pictures/Ordo ذخیره شد</string>
+    <string name="video_seek_snapshot_open">باز کردن</string>
+    <string name="video_seek_snapshot_failed">ذخیرهٔ فریم ممکن نشد</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">بزرگ‌نمایی %1$s. برای بازنشانی ضربه بزنید.</string>
+    <string name="video_sound_menu">صدا</string>
+    <string name="video_sound_own_settings">فقط برای ویدیوها؛ تنظیمات صدای موسیقی شما تغییر نمی‌کند</string>
+    <string name="video_sound_dialog">وضوح گفت‌وگو</string>
+    <string name="video_sound_dialog_summary">صدای گفتار را 10 LU (ملایم) یا 15 LU (قوی) بالاتر از موسیقی و نویز می‌برد</string>
+    <string name="video_sound_dialog_light">ملایم · 10 LU</string>
+    <string name="video_sound_dialog_strong">قوی · 15 LU</string>
+    <string name="video_sound_dialog_state">گفتار اکنون %1$s LU بالاتر از سایر صداهاست (پیش‌تر %2$s LU)</string>
+    <string name="video_sound_understand">شنیدن بهتر گفت‌وگوها</string>
+    <string name="video_sound_understand_summary">با یک ضربه، گفتار 15 LU بالاتر از سایر صداها قرار می‌گیرد و حالت شب فعال می‌شود. زیرنویس هم کمک می‌کند.</string>
+    <string name="loudness_target_original">اصلی · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">در حال رفت‌وآمد · −16 LUFS</string>
+    <string name="video_sound_level_measured">سطح هدف %1$s LUFS · این فیلم %2$s LUFS</string>
+    <string name="video_sound_night">حالت شب</string>
+    <string name="video_sound_night_summary">صحنه‌های پرصدا را آرام‌تر و گفتار آهسته را بلندتر می‌کند</string>
+    <string name="video_sound_bass_summary">تقویت صدای بم برای بلندگوهای کوچک</string>
+    <string name="video_sound_surround_format">ترکیب صدای Ordo: صدای %1$s برای دو بلندگو ترکیب می‌شود و وضوح گفتار حفظ می‌شود</string>
+    <string name="video_sound_spatial_held_back_format">ترکیب صدای Ordo: هنگام فعال بودن وضوح گفت‌وگو، حالت شب یا صدای مونو، Ordo به‌جای استفاده از صدای فضایی سیستم، صدای %1$s را ترکیب می‌کند</string>
+    <string name="video_sound_spatial_format">صدای فضایی سیستم: صدای %1$s بدون تغییر به Android منتقل می‌شود</string>
+    <string name="video_sound_level">یکسان‌سازی بلندی صدا</string>
+    <string name="video_sound_level_summary">بلندی صدای هر فیلم را یک‌بار در پس‌زمینه اندازه می‌گیرد تا فیلم‌های کم‌صدا و پرصدا با بلندی یکسان پخش شوند</string>
+    <string name="video_audio_track_menu">ترک صوتی</string>
+    <string name="video_audio_track_title">ترک صوتی</string>
+    <string name="video_audio_track_unknown_language">ترک %1$d</string>
+    <string name="video_audio_track_channels">%1$d کانال</string>
+    <string name="video_audio_track_unplayable">در این دستگاه قابل پخش نیست</string>
+    <string name="video_audio_track_none">این ویدیو ترک صوتی ندارد.</string>
+    <string name="video_audio_sync">هماهنگ‌سازی صدا</string>
+    <string name="video_audio_sync_summary">اگر حرکت لب‌ها با صدا هماهنگ نیست، زمان پخش صدا را با گام‌های 50 ms تنظیم کنید. Ordo این تنظیم را برای هر خروجی، مانند هدفون Bluetooth شما، به خاطر می‌سپارد.</string>
+    <string name="video_audio_sync_zero">هماهنگ (0 ms)</string>
+    <string name="video_audio_sync_later">صدا %1$d ms دیرتر</string>
+    <string name="video_audio_sync_earlier">صدا %1$d ms زودتر</string>
+    <string name="video_audio_sync_earlier_button">صدا زودتر</string>
+    <string name="video_audio_sync_later_button">صدا دیرتر</string>
+    <string name="video_audio_sync_device">برای %1$s اعمال می‌شود</string>
+    <string name="video_audio_sync_speaker">بلندگوی دستگاه</string>
+    <string name="video_audio_sync_unknown_device">این خروجی</string>
+    <string name="video_audio_sync_reset">بازنشانی</string>
+    <string name="video_sound_balance_left_button">صدای بیشتر از چپ</string>
+    <string name="video_sound_balance_right_button">صدای بیشتر از راست</string>
+    <string name="video_signal_stage_downmix">تبدیل صدا به استریو با Ordo</string>
+    <string name="video_sound_isolate">جداسازی پیشرفتهٔ گفت‌وگو</string>
+    <string name="video_sound_isolate_summary">یک مدل گفتار روی این دستگاه، صدای گفتار را از موسیقی و جلوه‌های صوتی جدا می‌کند و سایر صداها را 9\u00A0dB کاهش می‌دهد. مخصوص فیلم‌هاست و برای موسیقی کاربرد ندارد.</string>
+    <string name="video_sound_isolate_downloading">در حال بارگیری مدل… %1$d %%</string>
+    <string name="video_sound_isolate_failed">مدل بارگیری نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
+    <string name="video_sound_isolate_idle">فقط با صدای 48 kHz کار می‌کند. این فیلم بدون تغییر پخش می‌شود.</string>
+    <string name="video_sound_isolate_note">به‌طور پیش‌فرض خاموش است. نخستین بار که آن را فعال می‌کنید، Ordo برای بارگیری یک‌بارهٔ مدل از GitHub اجازه می‌گیرد (8\u00A0MB، DeepFilterNet3، MIT یا Apache 2.0). سپس به‌صورت آفلاین کار می‌کند.</string>
+    <string name="video_sound_isolate_confirm_title">مدل گفتار بارگیری شود؟</string>
+    <string name="video_sound_isolate_confirm_message">جداسازی پیشرفتهٔ گفت‌وگو به مدل DeepFilterNet3 (8\u00A0MB، MIT یا Apache 2.0) نیاز دارد. Ordo آن را یک‌بار از GitHub بارگیری می‌کند و سپس مدل به‌صورت آفلاین روی این دستگاه اجرا می‌شود. با قابلیت وضوح گفت‌وگو نیز سازگار است.</string>
+    <string name="video_sound_isolate_confirm_load">بارگیری</string>
+    <string name="video_subtitles_title">زیرنویس</string>
+    <string name="video_subtitles_off">خاموش</string>
+    <string name="video_subtitles_load">بارگیری زیرنویس…</string>
+    <string name="video_subtitles_forced">اجباری</string>
+    <string name="video_subtitles_track_format">ترک %1$d</string>
+    <string name="video_subtitles_delay">تأخیر</string>
+    <string name="video_subtitles_earlier_format">نمایش %1$s زودتر</string>
+    <string name="video_subtitles_later_format">نمایش %1$s دیرتر</string>
+    <string name="video_subtitles_delay_text_only">تنظیم زمان فقط برای زیرنویس‌های متنی امکان‌پذیر است.</string>
+    <string name="video_subtitles_charset">کدگذاری نویسه‌ها</string>
+    <string name="video_subtitles_charset_auto_format">خودکار (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>غربی (Windows-1252)</item>
+        <item>غربی (ISO-8859-15)</item>
+        <item>اروپای مرکزی (Windows-1250)</item>
+        <item>سیریلیک (Windows-1251)</item>
+        <item>یونانی (Windows-1253)</item>
+        <item>ترکی (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">اندازه</string>
+    <string name="video_subtitles_size_smaller">کوچک‌تر</string>
+    <string name="video_subtitles_size_larger">بزرگ‌تر</string>
+    <string name="video_subtitles_style">سبک زیرنویس</string>
+    <string name="video_subtitles_style_system">مطابق سیستم</string>
+    <string name="video_subtitles_style_system_summary">تنظیمات زیرنویس Android (دسترس‌پذیری › زیرنویس‌ها)</string>
+    <string name="video_subtitles_style_file">سبک پرونده</string>
+    <string name="video_subtitles_style_file_summary">پرونده‌های ASS و SSA رنگ‌ها، قلم‌ها و اندازه‌های خود را حفظ می‌کنند</string>
+    <string name="video_subtitles_style_reset">بازنشانی سبک</string>
+    <string name="video_subtitles_preview_text">درود از کلن!\nزیرنویس‌ها این‌گونه نمایش داده می‌شوند.</string>
+    <string name="video_subtitles_preview_description">پیش‌نمایش زیرنویس روی یک تصویر روشن و یک تصویر تیره</string>
+    <string name="video_subtitles_font">قلم</string>
+    <string-array name="video_subtitles_font_names">
+        <item>استاندارد</item>
+        <item>متوسط</item>
+        <item>فشرده</item>
+        <item>سریف</item>
+    </string-array>
+    <string name="video_subtitles_position">ارتفاع</string>
+    <string name="video_subtitles_position_summary">فاصله از پایین تصویر</string>
+    <string name="video_subtitles_position_lower">پایین‌تر</string>
+    <string name="video_subtitles_position_higher">بالاتر</string>
+    <string name="video_subtitles_background">حاشیه</string>
+    <string-array name="video_subtitles_background_names">
+        <item>خط دور متن</item>
+        <item>سایه</item>
+        <item>کادر</item>
+    </string-array>
+    <string name="video_subtitles_color">رنگ</string>
+    <string-array name="video_subtitles_color_names">
+        <item>سفید</item>
+        <item>زرد</item>
+        <item>فیروزه‌ای</item>
+        <item>سبز</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">این ترک زیرنویس تصویری است و تغییر اندازه و رنگ بر آن اثری ندارد.</string>
+    <string name="video_subtitles_not_subtitle">این پرونده زیرنویس نیست (SRT، VTT، ASS، SSA یا TTML).</string>
+    <string name="video_subtitles_read_error">خواندن زیرنویس ممکن نشد.</string>
+    <string name="video_subtitles_too_large">پروندهٔ زیرنویس بیش از حد بزرگ است.</string>
+    <string name="video_settings_cat_subtitles">زیرنویس</string>
+    <string name="video_settings_subtitle_language">زبان ترجیحی زیرنویس</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>زبان دستگاه</item>
+        <item>آلمانی</item>
+        <item>انگلیسی</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">نمایش خودکار زیرنویس</string>
+    <string name="video_settings_subtitles_auto_summary">اگر زبان صدا با زبان شما متفاوت باشد، زیرنویس به زبان شما فعال می‌شود. اولویت با پروندهٔ زیرنویس کنار ویدیو و سپس زیرنویس داخلی آن است.</string>
+    <string name="video_settings_subtitle_reading">کمک به خواندن</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>خاموش</item>
+        <item>عادی (۱۷ نویسه در ثانیه)</item>
+        <item>آهسته (۱۳ نویسه در ثانیه)</item>
+        <item>سریع (۲۰ نویسه در ثانیه)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">کاهش موقت سرعت برای زیرنویس‌های سریع</string>
+    <string name="video_settings_subtitle_slow_down_summary">تا زمانی که سرعت نمایش یک سطر زیرنویس از حد تعیین‌شده برای خواندن بیشتر باشد، ویدیو با سرعت 0.9× پخش می‌شود. زیر و بمی صدا ثابت می‌ماند.</string>
+    <string name="video_settings_subtitle_sounds">نمایش توضیحات صدا</string>
+    <string name="video_settings_subtitle_sounds_summary">توضیحاتی مانند [موسیقی] یا (صدای محکم بسته‌شدن در) در پرونده‌های زیرنویس</string>
+    <string name="video_settings_subtitle_speaker_colors">رنگی کردن نام گویندگان</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">نام هر گوینده، مانند «آنا:»، با رنگ مخصوص خود (زرد، فیروزه‌ای یا سبز) نمایش داده می‌شود</string>
+</resources>

@@ -17,8 +17,8 @@
     <string name="file_type_name_directory">Karpeta</string>
     <string name="file_type_name_document">%1$s dokumentua</string>
     <string name="file_type_name_ebook">%1$s e-liburua</string>
-    <string name="file_type_name_email">%1$s email mezua</string>
-    <string name="file_type_name_font">%1$s tipografia</string>
+    <string name="file_type_name_email">%1$s mezu elektronikoa</string>
+    <string name="file_type_name_font">%1$s letra-tipoa</string>
     <string name="file_type_name_generic">%1$s fitxategia</string>
     <string name="file_type_name_image">%1$s irudia</string>
     <string name="file_type_name_pdf">PDF dokumentua</string>

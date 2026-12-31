@@ -272,7 +272,8 @@ Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwor
 
 Type a request in English or German, such as **“Move all MP3s from Download to Music.”** Ordo can **move**, **copy**, **tidy up** into subfolders or move files to the **trash**. It can also **find and show** files (“Show me the PDFs from last week”) and asks back when a request is unclear. It checks the proposed operation and shows a preview before you confirm. You can inspect the complete file list and undo the operation afterwards.
 
-In the Bengali, French, Hindi, Indonesian, Japanese, Brazilian Portuguese, Russian and Spanish interfaces, command examples stay in English so you can use them as shown.
+<!-- generated:interface-languages -->
+Ordo has 36 interface language options. You can type commands in English or German. Command examples stay in English in the machine-translated interfaces.
 
 The language model runs locally through [llama.cpp](https://github.com/ggml-org/llama.cpp). Commands and file names are processed on the device. Existing files are not overwritten; protected folders are checked, and unclear folder names lead to a question. Nested folder paths named in a command, including `/Download/…`, `sdcard/…` and `Internal storage/…`, are resolved below internal storage. Review the preview: model output can be wrong.
 

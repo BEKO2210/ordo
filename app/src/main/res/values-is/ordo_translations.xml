@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Eftir %1$s</string>
+    <string name="about_developer_role">Forritari · GitHub</string>
+    <string name="ai_open">Gefðu Ordo skipun</string>
+    <string name="ai_title">Hvað á Ordo að gera?</string>
+    <string name="ai_subtitle">Sláðu inn eða segðu skipun. Ordo sýnir þér allt áður en nokkru er breytt.</string>
+    <string name="ai_hint">T.d. MP3s from Download to Music</string>
+    <string name="ai_send">Senda</string>
+    <string-array name="ai_thinking">
+        <item>Les skipunina þína…</item>
+        <item>Skipulegg aðgerðirnar…</item>
+        <item>Næstum tilbúið…</item>
+    </string-array>
+    <string name="ai_finding_files">Leita að skrám…</string>
+    <string name="ai_action_move">Færa</string>
+    <string name="ai_action_copy">Afrita</string>
+    <string name="ai_action_delete">Færa í ruslið</string>
+    <string name="ai_action_organize">Taka til</string>
+    <string name="ai_route_from_to">Úr %1$s í %2$s</string>
+    <string name="ai_route_from">Úr %1$s</string>
+    <string name="ai_route_by_type">Flokka %1$s í möppur eftir skráargerð</string>
+    <string name="ai_route_by_month">Flokka %1$s í möppur eftir mánuði</string>
+    <string name="ai_internal_storage">Innra geymslurými</string>
+    <string name="ai_note_trash">Fer í ruslið og hægt er að endurheimta innan %d daga.</string>
+    <string name="ai_note_trash_never">Fer í ruslið og verður þar uns þú tæmir það.</string>
+    <string name="ai_note_new_folder">Mappan „%s“ verður búin til.</string>
+    <string name="ai_edit">Breyta</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Heiti inniheldur „%s“</string>
+    <string name="ai_filter_larger">Stærra en %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Aðeins aukaeintök (frumritið verður eftir)</string>
+    <string name="ai_large_delete_text">Úr %1$s, samtals %2$s. Miklu verður eytt, svo vertu viss um að þetta sé ætlunin.</string>
+    <string name="ai_kind_audio">Hljóð</string>
+    <string name="ai_kind_video">Myndskeið</string>
+    <string name="ai_kind_image">Myndir</string>
+    <string name="ai_kind_document">Skjöl</string>
+    <string name="ai_kind_archive">Safnskrár</string>
+    <string name="ai_kind_other">Annað</string>
+    <string name="ai_ask_source">Hvaða möppu áttu við?</string>
+    <string name="ai_ask_destination">Hvert eiga skrárnar að fara?</string>
+    <string name="ai_ask_text">Veldu möppu eða bættu henni við skipunina.</string>
+    <string name="ai_refused_unsupported_title">Ordo getur þetta ekki enn</string>
+    <string name="ai_refused_unsupported_text">Ordo getur fært skrár, afritað þær, flokkað og sett í ruslið.</string>
+    <string name="ai_refused_delete_title">Betra að spyrja fyrst</string>
+    <string name="ai_refused_delete_text">Viltu eyða skrám? Taktu það þá fram, t.d. „Delete …“.</string>
+    <string name="ai_refused_protected_title">Þessi mappa er varin</string>
+    <string name="ai_refused_protected_text">Kerfismöppur, faldar möppur og myndirnar úr myndavélinni þinni eru látnar í friði. Nefndu myndavélina sérstaklega ef þú átt við hana.</string>
+    <string name="ai_refused_trash_off_title">Ruslið er óvirkt</string>
+    <string name="ai_refused_trash_off_text">Ordo eyðir skrám aðeins með því að færa þær í ruslið. Virkjaðu ruslið fyrst í stillingum.</string>
+    <string name="ai_no_files_title">Engar samsvarandi skrár</string>
+    <string name="ai_no_files_text">Ekkert í %s passar við skipunina þína.</string>
+    <string name="ai_undo">Afturkalla</string>
+    <string name="ai_setup_title">Setja upp Ordo AI</string>
+    <string name="ai_setup_subtitle">Gefðu skipanir með eigin orðum. Ordo útbýr aðgerðaáætlun sem þú staðfestir.</string>
+    <string name="ai_setup_privacy">Vinnur alfarið í símanum þínum. Skrárnar þínar og skipanir fara aldrei úr tækinu.</string>
+    <string name="ai_check_ram">Minni: %1$s (þarf %2$s)</string>
+    <string name="ai_check_space">Laust pláss: %1$s (þarf %2$s)</string>
+    <string name="ai_needs_more_memory">Tækið þitt er með %1$s af vinnsluminni (RAM) en gervigreindin þarf að minnsta kosti %2$s.</string>
+    <string name="ai_needs_instead">Ordo getur líka fundið og flokkað skrár og tekið til án gervigreindar.</string>
+    <string name="ai_needs_free_memory">Aðeins %1$s af minni er laust núna og gervigreindin þarf um %2$s. Lokaðu öðrum forritum og reyndu aftur.</string>
+    <string name="ai_check_device_ok">64 bita örgjörvi</string>
+    <string name="ai_check_device_bad">Þarf 64 bita örgjörva</string>
+    <string name="ai_check_device_old">Þarf nýrri örgjörva</string>
+    <string name="ai_setup_download">Sækja gervigreind um Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Þessi sími getur ekki keyrt Ordo AI</string>
+    <string name="ai_setup_retry">Reyna að sækja aftur</string>
+    <string name="ai_download_progress">%1$s af %2$s · %3$d %% · heldur áfram í bakgrunni</string>
+    <string name="ai_download_paused">Í bið – bíður eftir tengingu</string>
+    <string name="ai_download_failed">Niðurhalið stöðvaðist. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="ai_verifying">Athuga niðurhalið…</string>
+    <string name="ai_verify_failed">Niðurhalaða skráin var skemmd og henni hefur verið eytt. Reyndu aftur.</string>
+    <string name="ai_ready">Tilbúið. Gefðu fyrstu skipunina.</string>
+    <string name="ai_starting">Ræsi gervigreindina…</string>
+    <string name="ai_start_failed_title">Ekki tókst að ræsa gervigreindina</string>
+    <string name="ai_start_failed_text">Lokaðu öðrum forritum til að losa minni og reyndu aftur.</string>
+    <string name="ai_retry">Reyna aftur</string>
+    <string name="ai_phase_download">Skref 2 af 3 · Niðurhal</string>
+    <string name="ai_phase_verify">Skref 3 af 3 · Öryggisathugun</string>
+    <string name="ai_phase_ready">Tilbúið</string>
+    <string name="ai_download_progress_rate">%1$s af %2$s · %3$s/s · %4$s eftir</string>
+    <string name="ai_download_starting">Tengist…</string>
+    <string name="ai_running">Ordo framkvæmir áætlunina…</string>
+    <string name="ai_interrupted_title">Síðasta skipun var rofin</string>
+    <string name="ai_interrupted_text">Sumar skrár gætu þegar hafa verið færðar eða afritaðar. Athugaðu möppurnar áður en þú keyrir skipun aftur.</string>
+    <string name="ai_ask_which">Nokkrar möppur bera þetta heiti. Hver þeirra?</string>
+    <string name="ai_check_passed">uppfyllt</string>
+    <string name="ai_check_failed">óuppfyllt</string>
+    <string name="ai_download_no_space">Ekki nóg laust geymslurými. Losaðu um pláss og reyndu aftur.</string>
+    <string name="ai_download_waiting_wifi">Bíð eftir Wi-Fi</string>
+    <string name="ai_mobile_data">Sækja með farsímagögnum í staðinn</string>
+    <string name="ai_remove_title">Fjarlægja gervigreindarlíkan</string>
+    <string name="ai_remove_text">Þetta losar %s. Þú getur sótt líkanið aftur hvenær sem er.</string>
+    <string name="ai_remove_confirm">Fjarlægja</string>
+    <string name="ai_removed">Gervigreindarlíkan fjarlægt</string>
+    <string name="ai_show_files">Skrár</string>
+    <string name="ai_show_extension">%s-skrár</string>
+    <string name="ai_show_larger">yfir %1$d %2$s</string>
+    <string name="ai_show_today">frá því í dag</string>
+    <string name="ai_show_named">með heitið „%s“</string>
+    <string name="ai_show_word">með „%s“</string>
+    <string name="ai_show_in">í %s</string>
+    <string name="ai_show_largest_first">stærstu fyrst</string>
+    <string name="ai_show_newest_first">nýjustu fyrst</string>
+    <string name="ai_show_text_note">Enn sem komið er er aðeins leitað í heitum PDF- og Office-skráa.</string>
+    <string name="ai_show_capped">Mjög margar skrár. Ordo stöðvaði leitina áður en henni lauk og sýnir aðeins hluta niðurstaðna.</string>
+    <string name="ai_hint_title">Ordo veit það ekki enn</string>
+    <string name="ai_hint_opened">Ég sé ekki hvenær þú opnaðir skrá síðast. Ég get sýnt þér skrár sem hafa ekki breyst í mánuð.</string>
+    <string name="ai_hint_opened_action">Sýna óbreyttar skrár</string>
+    <string name="ai_hint_work">Ég veit ekki hvaða skrár tengjast vinnunni. Segðu mér orð úr skráarheitinu eða textanum, t.d. heiti fyrirtækisins.</string>
+    <string name="ai_hint_conversation">Ég man ekki eftir fyrri skipunum enn. Segðu mér nákvæmlega hvaða skrár þú átt við.</string>
+    <string name="ai_hint_searched">Ég geymi ekki leitarferil. Segðu mér orð úr skráarheitinu.</string>
+    <string name="ai_hint_habit">Ég læri ekki venjur enn. Segðu mér hvernig á að raða skrám, t.d. eftir gerð eða mánuði.</string>
+    <string name="ai_hint_dismiss">Ýttu til að skrifa nýja skipun</string>
+    <string name="ai_filter_word">Inniheldur „%s“</string>
+    <string name="ai_filter_today">Breytt í dag</string>
+    <string name="ai_net_ask_title">Stutt spurning</string>
+    <string name="ai_net_ask_refine">Breyttu skipuninni hér að ofan og sendu hana aftur.</string>
+    <string name="ai_net_ask_model">Hvaða skrár áttu við? Tilgreindu t.d. möppu eða tímabil.</string>
+    <string name="ai_net_ask_no_source">Hvaða möppu á ég að nota? Tilgreindu hana, t.d. „from Download“.</string>
+    <string name="ai_net_ask_no_dest">Hvert eiga skrárnar að fara? Tilgreindu möppu, t.d. „to Documents“.</string>
+    <string name="ai_net_ask_ambiguous_folder">Nokkrar möppur passa við lýsinguna: %1$s. Hverja þeirra áttu við?</string>
+    <string name="ai_net_ask_unknown_folder">Ég finn enga möppu sem heitir „%1$s“. Hvað heitir hún nákvæmlega?</string>
+    <string name="ai_net_ask_uncovered">Hvað áttu við með „%1$s“? Ef það er í skráarheitinu skaltu segja „with %1$s in the name“.</string>
+    <string name="ai_net_ask_no_reading">Ég finn enga skrá sem passar við „%1$s“. Er það í skráarheitinu? Annars skaltu tilgreina möppu eða tímabil.</string>
+    <string name="ai_net_ask_without">Halda áfram án %1$s</string>
+    <string name="ai_net_left_out">Ég sleppti %1$s. Athugaðu skrárnar.</string>
+    <string name="ai_net_ask_exception">Á að láta sumar skrár í friði? Ég skil það aðeins með „except“, t.d. „Delete all PDFs in Download except Invoice“.</string>
+    <string name="ai_net_ask_vague_time">Hvað þýðir „%1$s“ fyrir þér? Vertu nákvæmari, t.d. „older than a year“.</string>
+    <string name="ai_net_ask_vague_size">Hversu stórt er „%1$s“ að þínu mati? Til dæmis „larger than 100 MB“.</string>
+    <string name="ai_net_refuse_memory">Ég man ekki eftir fyrri skipunum eða leitum. Segðu mér nákvæmlega hvaða skrár þú átt við.</string>
+    <string name="ai_net_refuse_archive">Ég get ekki búið til ZIP-skrár eða afþjappað þeim enn.</string>
+    <string name="ai_net_refuse_convert">Ég get ekki umbreytt skrám eða sameinað þær.</string>
+    <string name="ai_net_refuse_rename">Ég get ekki endurnefnt skrár með skipun enn. Haltu fingrinum á skránni og veldu „Endurnefna“.</string>
+    <string name="ai_net_refuse_share">Ég get ekki deilt skrám eða sent þær með skipun. Haltu fingrinum á skránni og veldu „Deila“.</string>
+    <string name="ai_net_refuse_open">Ég get ekki opnað, spilað eða prentað skrár með skipun. Ég get sýnt þér skrána og þá ýtirðu bara á hana.</string>
+    <string name="ai_net_refuse_restore">Ég get ekki endurheimt skrár með skipun. Allt sem þú hefur eytt er í ruslinu og þú getur endurheimt það þar.</string>
+    <string name="ai_net_refuse_edit">Ég get ekki breytt skrám.</string>
+    <string name="ai_show_between">%1$s til %2$s</string>
+    <string name="ai_show_since">frá %1$s</string>
+    <string name="ai_show_until">til %1$s</string>
+    <string name="ai_show_min_size">frá %1$s</string>
+    <string name="ai_show_max_size">allt að %1$s</string>
+    <string name="ai_show_terms">með „%1$s“</string>
+    <string name="ai_show_without">án %1$s</string>
+    <string name="ai_show_oldest_first">elstu fyrst</string>
+    <string name="ai_show_smallest_first">minnstu fyrst</string>
+    <string name="ai_download_not_published">Viðbótin fyrir gervigreindarskipanir er ekki tiltæk ennþá. Hún kemur í síðari uppfærslu.</string>
+    <string name="ai_net_none">Ordo getur fundið, sýnt, fært, afritað og flokkað skrár og sett þær í ruslið.</string>
+    <string name="ai_net_quoted">„%1$s“</string>
+    <string name="ai_net_dropped">Ég fann ekkert sem passaði við %1$s samtímis og leitaði því aðeins að %2$s.</string>
+    <string name="ai_net_dropped_all">Ég fann ekkert sem passaði við %1$s og sýni því allt annað sem passar við leitina.</string>
+    <string name="ai_net_count_warning">Þú sagðir %1$d en ég fann %2$d. Skoðaðu listann vandlega.</string>
+    <string name="ai_net_and">" og "</string>
+    <string name="analysis_usage_title">Geymslurými</string>
+    <string name="analysis_usage_subtitle">%1$s af %2$s</string>
+    <string name="analysis_usage_center_label">í notkun</string>
+    <string name="analysis_kind_image">Myndir</string>
+    <string name="analysis_kind_audio">Hljóð</string>
+    <string name="analysis_kind_document">Skjöl</string>
+    <string name="analysis_kind_video">Myndskeið</string>
+    <string name="analysis_kind_apps">APK-skrár</string>
+    <string name="analysis_kind_other">Aðrar skrár</string>
+    <string name="analysis_kind_system">Kerfis- og forritsgögn</string>
+    <string name="analysis_kind_free">Laust</string>
+    <string name="analysis_cleanup_title">Möguleg tiltekt</string>
+    <string name="analysis_cleanup_headline">Óhætt að losa %s</string>
+    <string name="analysis_cleanup_none">Ekkert að taka til – allt í röð og reglu.</string>
+    <string name="analysis_cleanup_duplicates">Tvíteknar skrár</string>
+    <string name="analysis_cleanup_large">Stórar skrár</string>
+    <string name="analysis_cleanup_old">Óbreyttar í 6 mánuði</string>
+    <string name="analysis_cleanup_apks">APK-skrár</string>
+    <string name="analysis_cleanup_trash">Rusl</string>
+    <string name="analysis_cleanup_thumbnails">Smámyndaskyndiminni</string>
+    <string name="analysis_cleanup_thumbnails_hint">Myndasafnið býr þær til aftur eftir þörfum</string>
+    <string name="analysis_cleanup_system_trash">Rusl Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Skrár sem eytt var í öðrum forritum. Android tæmir ruslið eftir 30 daga</string>
+    <string name="analysis_cleanup_empty_folders">Tómar möppur</string>
+    <string name="analysis_view">Skoða</string>
+    <string name="analysis_suggestions_title">Tillögur</string>
+    <string name="analysis_suggestion_old_downloads">Niðurhalaðar skrár eldri en 6 mánaða</string>
+    <string name="analysis_suggestion_download_apks">APK-skrár í „Download“</string>
+    <string name="analysis_preview">Forskoða</string>
+    <string name="analysis_treemap_title">Hvað tekur mest pláss</string>
+    <string name="analysis_treemap_subtitle">Stærstu möppurnar – ýttu á möppu til að opna hana</string>
+    <string name="analysis_growth_title">Ný gögn á mánuði</string>
+    <string name="analysis_growth_subtitle">%1$s á mánuði að meðaltali · %2$s í þessum mánuði</string>
+    <string name="analysis_kind_mine">Skrárnar þínar</string>
+    <string name="analysis_cleanup_safe_none">Skoðaðu þessar skrár áður en þú eyðir þeim.</string>
+    <string name="analysis_cleanup_review">Vert að skoða</string>
+    <string name="analysis_folder_apps">Forritaskrár (%s)</string>
+    <string name="analysis_folder_hidden">%s (falin)</string>
+    <string name="analysis_usage_mine_hint">Ljósmyndir, myndskeið, tónlist, niðurhal og allt annað sem þú geymir</string>
+    <string name="analysis_usage_system_hint">Android sjálft, forritin þín og gögn þeirra</string>
+    <string name="analysis_usage_free_hint">Pláss fyrir nýjar myndir, forrit og uppfærslur</string>
+    <string name="analysis_open_folder">Opna í skráalista</string>
+    <string name="analysis_share_of_files">%s af skránum þínum</string>
+    <string name="analysis_share_of_folder">%1$s af %2$s</string>
+    <string name="analysis_files_subtitle">Ýttu á hringinn til að fá nánari upplýsingar eða á línu til að sjá skrárnar</string>
+    <string name="analysis_scan_walking">Les úr geymslurými</string>
+    <string name="analysis_scan_comparing">Leita að tvíteknum skrám</string>
+    <string name="analysis_chart_show_each">Sýna hverja tegund</string>
+    <string name="analysis_chart_all_types">Allar tegundir</string>
+    <string name="analysis_tile_loose">Stakar skrár</string>
+    <string name="analysis_tile_direct">Skrár í %s</string>
+    <string name="analysis_map_hint">Ýttu á reit til að fá nánari upplýsingar</string>
+    <string name="cast_title">Spila í sjónvarpi</string>
+    <string name="cast_searching">Leita að sjónvörpum og hátölurum á þessu Wi-Fi-neti…</string>
+    <string name="cast_none_found">Ekkert sjónvarp hefur fundist enn. Síminn og sjónvarpið þurfa að vera á sama Wi-Fi-neti.</string>
+    <string name="cast_this_phone">Þessi sími</string>
+    <string name="cast_this_phone_summary">Spilar hér</string>
+    <string name="cast_connecting">Tengist…</string>
+    <string name="cast_playing_here">Í spilun</string>
+    <string name="cast_stop">Stöðva útsendingu</string>
+    <string name="cast_chip">Spilað á %1$s</string>
+    <string name="cast_chip_connecting">Tengist %1$s…</string>
+    <string name="cast_privacy">Ordo sendir þessu sjónvarpi lagið sem er í spilun, umslagsmynd ef hún er til og titil (skráarheiti ef titill vantar), ásamt flytjanda, plötu og laganúmeri ef þær upplýsingar eru í skránni. Aðeins til þessa sjónvarps og á meðan lagið er í spilun.</string>
+    <string name="cast_effects_note">Hljóðbrellur virka aðeins í þessum síma.</string>
+    <string name="cast_error_connect">Ekki náðist tenging við %1$s.</string>
+    <string name="cast_error_identity">%1$s gat ekki staðfest að tækið væri ósvikið Cast-tæki og því tengdist Ordo því ekki.</string>
+    <string name="cast_changed_title">Er þetta í raun %1$s?</string>
+    <string name="cast_changed_message">%1$s birtist sem annað tæki en síðast. Tengstu aðeins ef þú hefur skipt um tæki eða endurstillt það.</string>
+    <string name="cast_changed_connect">Tengjast samt</string>
+    <string name="cast_unfamiliar">Annað tæki en áður</string>
+    <string name="cast_error_lost">Tengingin við %1$s rofnaði. Nú er hlé á spilun í símanum.</string>
+    <string name="music_recently_added">Nýlega bætt við</string>
+    <string name="music_playing_from">Úr „%1$s“</string>
+    <string name="music_play_on">Spila á</string>
+    <string name="music_output_system">Heyrnartól, Bluetooth, hátalari</string>
+    <string name="music_curve_hint">Haltu fingri á punkti í smástund og dragðu hann síðan</string>
+    <string name="music_tone_voices">Raddir</string>
+    <string name="page_settings_appearance">Litir, dökk stilling, tungumál</string>
+    <string name="page_settings_launcher_icons">Forritatákn og litir þeirra</string>
+    <string name="page_settings_storage">Staðsetningar og bókamerki</string>
+    <string name="page_settings_trash">Geymslutími eyddra skráa</string>
+    <string name="page_form_address">Vistfang</string>
+    <string name="page_form_host">Vistfang netþjóns</string>
+    <string name="page_form_sign_in_with">Skráðu þig inn með</string>
+    <string name="page_form_login">Innskráning</string>
+    <string name="page_form_more">Meira</string>
+    <string name="page_form_connect">Tengjast</string>
+    <string name="page_form_save_unchecked">Vista án athugunar</string>
+    <string name="page_storages_hint">Hér er allt sem Ordo getur opnað, t.d. tækið þitt, SD-kort og netþjónar á borð við NAS-heimageymsluna þína.</string>
+    <string name="page_bookmarks_hint">Möppur sem þú notar oft, t.d. Reikningar. Þær birtast þá í hliðarvalmyndinni.</string>
+    <string name="text_editor_unsaved">Óvistað</string>
+    <string name="settings_pictures_start">Byrja á</string>
+    <string name="settings_pictures_start_last">Eins og síðast</string>
+    <string name="settings_pictures_size">Stærð mynda</string>
+    <string name="settings_pictures_size_small">Lítil</string>
+    <string name="settings_pictures_size_normal">Venjuleg</string>
+    <string name="settings_pictures_size_large">Stór</string>
+    <string name="settings_pictures_hidden">Falin albúm</string>
+    <string name="settings_pictures_hide">Fela albúm</string>
+    <string name="settings_pictures_hidden_none">Öll albúm sjást</string>
+    <string name="settings_pictures_hidden_count">Falin: %1$d</string>
+    <string name="settings_pictures_show_again">Pikkaðu til að sýna aftur</string>
+    <string name="settings_pictures_hide_hint">Valin albúm sjást hvorki á tímalínunni né albúmalistanum. Engu er eytt. Leitin, skráastjórinn og önnur forrit finna myndirnar enn.</string>
+    <string name="gallery_all_hidden">Öll albúm eru falin. Þú getur sýnt þau aftur í stillingum.</string>
+    <string name="settings_pictures_export">Útflutt afrit</string>
+    <string name="settings_pictures_strip_on">Afritið geymir ekki upplýsingar um staðsetningu eða myndavél</string>
+    <string name="settings_pictures_strip_off">Afritið geymir upplýsingar um staðsetningu og myndavél</string>
+    <string name="headphones_title">Heyrnartól</string>
+    <string name="headphones_entry_summary">Slökkt · sýndarumhverfishljóð, fyllri hljómur við lágan styrk og leiðrétting fyrir heyrnartól</string>
+    <string name="headphones_open">Opna stillingar heyrnartóla</string>
+    <string name="headphones_virtual_surround">Sýndarumhverfishljóð</string>
+    <string name="headphones_virtual_surround_summary">5.1 og 7.1 hljóð virðist koma úr hátölurum í kringum þig frekar en innan úr höfðinu. Aðeins með heyrnartólum og ef Android notar ekki þegar rýmishljóð. Tónlist: frá næsta lagi.</string>
+    <string name="headphones_virtual_surround_format">Sýndarumhverfishljóð: %1$s hljóð virðist koma úr hátölurum í kringum þig</string>
+    <string name="headphones_calibration_title">Hversu hátt hljóma heyrnartólin þín?</string>
+    <string name="headphones_calibration_summary">Lagar „Fyllri hljómur við lágan styrk“ að heyrnartólunum þínum. Veldu „Hærra“ ef þau spila hátt þótt hljóðstyrkurinn sé stilltur lágt.</string>
+    <string name="headphones_calibration_quieter">Lægra</string>
+    <string name="headphones_calibration_normal">Venjulegt</string>
+    <string name="headphones_calibration_louder">Hærra</string>
+    <string name="headphones_correction_title">Hljóðleiðrétting heyrnartóla</string>
+    <string name="headphones_correction_summary">Jafnar hljóminn í heyrnartólunum þínum út frá AutoEq-mælingum á gerð þeirra. Virkar aðeins þegar heyrnartól eru tengd.</string>
+    <string name="headphones_correction_search">Leita að gerð, t.d. HD 650</string>
+    <string name="headphones_correction_off">Slökkva á leiðréttingu</string>
+    <string name="headphones_correction_state">Leiðrétting: %1$s</string>
+    <string name="headphones_correction_source">Mælingar frá %1$s</string>
+    <string name="headphones_correction_selected">%1$s, valin</string>
+    <string name="headphones_correction_none">Engin gerð fannst</string>
+    <string name="headphones_correction_more">Sýni %1$d af %2$d. Sláðu inn meira til að þrengja leitina.</string>
+    <string name="headphones_correction_count">%1$d gerðir</string>
+    <string name="home_storage_open">Opna</string>
+    <string name="home_storage_analyze">Greina</string>
+    <string name="image_editor_title">Breyta mynd</string>
+    <string name="image_editor_crop">Skera og snúa</string>
+    <string name="image_editor_crop_tool">Skera</string>
+    <string name="image_editor_light">Birta</string>
+    <string name="image_editor_color">Litur</string>
+    <string name="image_editor_heal">Lagfæra</string>
+    <string name="image_editor_heal_description">Málaðu yfir blett til að fjarlægja hann</string>
+    <string name="image_editor_heal_limit_reached">Hægt er að lagfæra allt að 64 bletti.</string>
+    <string name="image_editor_curves">Kúrfur</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Útlit</string>
+    <string name="image_editor_strength">Styrkur</string>
+    <string name="image_editor_import_lut">Flytja inn</string>
+    <string name="image_editor_lut_import_error">Ekki tókst að flytja inn þetta .cube-útlit.</string>
+    <string name="image_editor_brush_point_budget_reached">Ekki er pláss fyrir fleiri pensilstrokur hér.</string>
+    <string name="image_editor_look_warm">Hlýtt</string>
+    <string name="image_editor_look_cool">Kalt</string>
+    <string name="image_editor_look_faded">Upplitað</string>
+    <string name="image_editor_look_contrast">Birtuskil+</string>
+    <string name="image_editor_look_mono">Svarthvítt</string>
+    <string name="image_editor_look_film">Filmublær</string>
+    <string name="image_editor_look_none">Ekkert</string>
+    <string name="image_editor_save_look">Vista útlit</string>
+    <string name="image_editor_look_name">Heiti</string>
+    <string name="image_editor_look_saved">Útlit vistað</string>
+    <string name="image_editor_look_save_error">Ekki tókst að vista útlitið.</string>
+    <string name="image_editor_look_options">Endurnefna eða eyða</string>
+    <string name="image_editor_look_delete_confirm">Eyða útlitinu „%1$s“?</string>
+    <string name="image_editor_exposure">Lýsing</string>
+    <string name="image_editor_contrast">Birtuskil</string>
+    <string name="image_editor_levels">Tónstig</string>
+    <string name="image_editor_temperature">Litahitastig</string>
+    <string name="image_editor_tint">Litblær</string>
+    <string name="image_editor_saturation">Litmettun</string>
+    <string name="image_editor_vibrance">Litauðgi</string>
+    <string name="image_editor_hue">Litatónn</string>
+    <string name="image_editor_lightness">Ljósleiki</string>
+    <string name="image_editor_straighten">Rétta af</string>
+    <string name="image_editor_rotate">Snúa um 90°</string>
+    <string name="image_editor_flip">Spegla</string>
+    <string name="image_editor_free">Frjálst</string>
+    <string name="image_editor_original">Upprunaleg</string>
+    <string name="image_editor_compare">Bera saman fyrir og eftir</string>
+    <string name="image_editor_edited">Breytt</string>
+    <string name="image_editor_undo">Afturkalla</string>
+    <string name="image_editor_redo">Endurtaka</string>
+    <string name="image_editor_reset_all">Endurstilla allt</string>
+    <string name="image_editor_panel_bottom">Stjórnborð neðst</string>
+    <string name="image_editor_tools">Verkfæri</string>
+    <string name="image_editor_export_copy">Flytja út afrit</string>
+    <string name="image_editor_leave_title">Vista breytingar?</string>
+    <string name="image_editor_cancel">Hætta við</string>
+    <string name="image_editor_open">Opna</string>
+    <string name="image_editor_exporting">Flyt út mynd</string>
+    <string name="image_export_format">Skráarsnið</string>
+    <string name="image_export_auto">Sjálfvirkt (PNG fyrir PNG-myndir og myndir með gagnsæi, annars JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Stærð</string>
+    <string name="image_export_original_size">Upprunaleg stærð</string>
+    <string name="image_export_long_edge_4096">Lengri hlið 4096 px</string>
+    <string name="image_export_long_edge_2048">Lengri hlið 2048 px</string>
+    <string name="image_export_long_edge_1080">Lengri hlið 1080 px</string>
+    <string name="image_export_strip_metadata">Fjarlægja staðsetningar- og myndavélarupplýsingar</string>
+    <string name="image_editor_exported">Afrit flutt út</string>
+    <string name="image_editor_error">Ekki tókst að breyta myndinni.</string>
+    <string name="image_editor_source_missing">Myndin er ekki lengur til. Þú getur enn unnið með breytingarnar en ekki vistað þær.</string>
+    <string name="image_editor_decrease">Minnka %1$s</string>
+    <string name="image_editor_increase">Auka %1$s</string>
+    <string name="image_editor_hsl_range">Litatónsbil við %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Ekki er hægt að sýna sumar vistaðar breytingar.</string>
+    <string name="image_recipe_copy">Afrita stillingar</string>
+    <string name="image_recipe_paste">Líma stillingar</string>
+    <string name="image_recipe_include_crop_rotation">Nota klippingu og snúning</string>
+    <string name="image_recipe_export_copies">Flytja einnig út sem afrit</string>
+    <string name="image_recipe_paste_dialog_title">Líma stillingar</string>
+    <string name="image_recipe_copied">Stillingar afritaðar</string>
+    <string name="image_recipe_copy_error">Ekki tókst að afrita stillingar</string>
+    <string name="image_recipe_batch_progress_title">Verið að beita myndstillingum</string>
+    <string name="image_recipe_batch_progress_format">%1$d af %2$d myndum</string>
+    <string name="image_recipe_batch_result_title">Myndstillingum beitt</string>
+    <string name="image_recipe_batch_result_summary">%1$d lokið, %2$d sleppt, %3$d tókst ekki</string>
+    <string name="image_recipe_read_error">Ekki er hægt að lesa myndina</string>
+    <string name="image_recipe_decode_error">Ekki er hægt að opna myndina</string>
+    <string name="image_recipe_saved_unreadable">Ekki er hægt að lesa vistuðu breytinguna</string>
+    <string name="image_editor_draft_unreadable">Ekki tókst að endurheimta sumar óvistaðar breytingar.</string>
+    <string name="image_recipe_export_failed">Stillingum beitt en afrit ekki flutt út: %1$s</string>
+    <string name="image_editor_highlights">Háljós</string>
+    <string name="image_editor_shadows">Skuggar</string>
+    <string name="image_editor_whites">Hvítir tónar</string>
+    <string name="image_editor_blacks">Svartir tónar</string>
+    <string name="image_editor_effects">Áhrif</string>
+    <string name="image_editor_vignette">Jaðarskygging</string>
+    <string name="image_editor_grain">Kornun</string>
+    <string name="image_editor_sharpen">Skerpa</string>
+    <string name="image_editor_vignette_midpoint">Miðpunktur</string>
+    <string name="image_editor_vignette_feather">Mýkt jaðars</string>
+    <string name="image_editor_grain_size">Kornastærð</string>
+    <string name="image_editor_sharpen_radius">Radíus</string>
+    <string name="image_editor_sharpen_masking">Gríma</string>
+    <string name="image_editor_detail">Smáatriði</string>
+    <string name="image_editor_noise_luminance">Draga úr myndsuði</string>
+    <string name="image_editor_noise_color">Draga úr litasuði</string>
+    <string name="image_editor_grading">Litastilling</string>
+    <string name="image_editor_midtones">Miðtónar</string>
+    <string name="image_editor_grading_balance">Jafnvægi</string>
+    <string name="image_editor_grading_blend">Blöndun</string>
+    <string name="image_editor_clarity">Skýrleiki</string>
+    <string name="image_editor_texture">Áferð</string>
+    <string name="image_editor_dehaze">Minnka móðu</string>
+    <string name="image_editor_whole_picture">Öll myndin</string>
+    <string name="image_editor_layer_opacity">Ógegnsæi</string>
+    <string name="image_editor_layer_hide">Fela</string>
+    <string name="image_editor_layer_show">Sýna</string>
+    <string name="image_editor_layer_hidden">Falið</string>
+    <string name="image_editor_layer_up">Færa upp</string>
+    <string name="image_editor_layer_down">Færa niður</string>
+    <string name="image_editor_auto">Sjálfvirkt</string>
+    <string name="image_editor_histogram">Stuðlarit</string>
+    <string name="image_editor_highlights_clipped">Útbrenndir ljósir tónar: %1$s</string>
+    <string name="image_editor_shadows_clipped">Alsvartir skuggar: %1$s</string>
+    <string name="image_viewer_share_which">Hvaða útgáfu viltu deila?</string>
+    <string name="image_viewer_share_preparing">Undirbý breyttu myndina</string>
+    <string name="image_viewer_share_edited_error">Ekki tókst að deila breyttu myndinni.</string>
+    <string name="image_editor_ai">Gervigreind</string>
+    <string name="image_editor_ai_tap">Pikkaðu til að velja</string>
+    <string name="image_editor_ai_subject">Finna myndefni</string>
+    <string name="image_editor_ai_erase">Fjarlægja hlut</string>
+    <string name="image_editor_ai_upscale">Stækka ×4</string>
+    <string name="image_editor_ai_tap_hint">Pikkaðu á það sem þú vilt halda eftir. Hvert pikk bætir við valið.</string>
+    <string name="image_editor_ai_subject_hint">Finnur aðalmyndefni myndarinnar.</string>
+    <string name="image_editor_ai_quick_instead">Hér er hraðvirka útgáfan notuð í staðinn.</string>
+    <string name="image_editor_ai_erase_hint">Málaðu yfir það sem á að hverfa.</string>
+    <string name="image_editor_ai_quality">Bestu gæði</string>
+    <string name="image_editor_ai_upscale_hint">Stækkar myndina 4×, upp í 32 megapixla.</string>
+    <string name="image_editor_ai_save_cutout">Klippa út</string>
+    <string name="image_editor_ai_clear">Hreinsa</string>
+    <string name="image_editor_ai_erase_run">Fjarlægja</string>
+    <string name="image_editor_ai_upscale_run">Stækka</string>
+    <string name="image_editor_ai_saving_cutout">Klippi út</string>
+    <string name="image_editor_ai_failed">Gervigreindartólinu tókst ekki að ljúka verkinu. Myndin þín er óbreytt.</string>
+    <string name="image_editor_object_removed">Hlutur fjarlægður</string>
+    <string name="image_editor_background_removed">Bakgrunnur fjarlægður</string>
+    <string name="image_editor_cut_out">Myndefni klippt út</string>
+    <string name="image_editor_enlarged">Mynd stækkuð</string>
+    <string name="image_editor_save_new_picture">Vistar nýja mynd. Upprunalega myndin helst óbreytt.</string>
+    <string name="image_editor_picture_saved">Vistuð sem ný mynd. Upprunalega myndin þín helst óbreytt.</string>
+    <string name="image_editor_selection_empty">Ekkert valið enn</string>
+    <string name="image_editor_selection_ready">Svæði valið</string>
+    <string name="image_editor_ai_erasing">Fjarlægi hlutinn</string>
+    <string name="image_editor_ai_upscaling">Stækka myndina</string>
+    <string name="image_editor_ai_unsupported">Gervigreind fyrir myndir krefst 64 bita tækis.</string>
+    <string name="image_editor_ai_download">Sækja (%1$s)</string>
+    <string name="image_editor_ai_download_text">Líkaninu (%1$s) er hlaðið niður einu sinni og það keyrir síðan á þessu tæki. Myndin þín fer aldrei úr tækinu.</string>
+    <string name="image_editor_ai_download_progress">%1$s af %2$s</string>
+    <string name="image_editor_ai_download_not_found">Líkanið er ekki tiltækt í augnablikinu. Reyndu aftur síðar.</string>
+    <string name="image_editor_ai_remove_models">Fjarlægja gervigreindarlíkön (%1$s)</string>
+    <string name="image_viewer_details">Upplýsingar</string>
+    <string name="image_viewer_details_lens">Linsa</string>
+    <string name="image_viewer_details_exposure">Lýsing</string>
+    <string name="image_viewer_details_show_on_map">Sýna á korti</string>
+    <string name="image_export_too_large">Myndin er of stór til að flytja hana út í upprunalegri stærð. Veldu minni stærð.</string>
+    <string name="image_editor_ai_studio">Gervigreindartól</string>
+    <string name="image_editor_ai_studio_text">Öll vinnsla fer fram í tækinu þínu</string>
+    <string name="image_editor_ai_card_cutout">Fjarlægja bakgrunn</string>
+    <string name="image_editor_ai_card_cutout_text">Aðeins myndefnið verður eftir</string>
+    <string name="image_editor_ai_card_erase_text">Málaðu yfir hlutinn</string>
+    <string name="image_editor_ai_card_upscale_text">Fleiri pixlar, fleiri smáatriði</string>
+    <string name="image_editor_ai_card_auto">Bæta sjálfvirkt</string>
+    <string name="image_editor_ai_card_auto_text">Birta og birtuskil</string>
+    <string name="image_editor_ai_card_heal_text">Eitt pikk nægir</string>
+    <string name="image_editor_ai_card_download">Sækir %1$s einu sinni</string>
+    <string name="image_editor_reset_value">Endurstilla gildi</string>
+    <string name="image_editor_ai_card_tap">Klippa út</string>
+    <string name="image_editor_ai_mobile_data">Sækja með farsímagögnum</string>
+    <string name="image_editor_ai_card_tap_text">Pikkaðu á það sem á að vera eftir</string>
+    <string name="image_editor_show_clipping">Sýna útbrennda og alsvarta fleti</string>
+    <string name="image_editor_crop_corner_top_left">Efra vinstra horn skurðarrammans</string>
+    <string name="image_editor_crop_corner_top_right">Efra hægra horn skurðarrammans</string>
+    <string name="image_editor_crop_corner_bottom_right">Neðra hægra horn skurðarrammans</string>
+    <string name="image_editor_crop_corner_bottom_left">Neðra vinstra horn skurðarrammans</string>
+    <string name="image_editor_crop_edge_top">Efri brún skurðarrammans</string>
+    <string name="image_editor_crop_edge_right">Hægri brún skurðarrammans</string>
+    <string name="image_editor_crop_edge_bottom">Neðri brún skurðarrammans</string>
+    <string name="image_editor_crop_edge_left">Vinstri brún skurðarrammans</string>
+    <string name="image_editor_crop_move">Færa skurðarramma</string>
+    <string name="image_editor_before">Fyrir</string>
+    <string name="image_editor_after">Eftir</string>
+    <string name="image_editor_hue_red">Rautt</string>
+    <string name="image_editor_hue_orange">Appelsínugult</string>
+    <string name="image_editor_hue_lime">Límónugrænt</string>
+    <string name="image_editor_hue_green">Grænt</string>
+    <string name="image_editor_hue_cyan">Blágrænt</string>
+    <string name="image_editor_hue_blue">Blátt</string>
+    <string name="image_editor_hue_violet">Fjólublátt</string>
+    <string name="image_editor_hue_pink">Bleikt</string>
+    <string name="image_editor_tool_filter">Síur</string>
+    <string name="image_editor_tool_spots">Fjarlægja bletti</string>
+    <string name="image_editor_tool_part">Aðeins hluti</string>
+    <string name="image_editor_tool_colors">Litir</string>
+    <string name="image_editor_tool_tint">Litatónn</string>
+    <string name="image_editor_hint_erase">Málaðu yfir það sem á að hverfa</string>
+    <string name="image_editor_hint_tap">Pikkaðu á það sem á að vera eftir</string>
+    <string name="image_editor_hint_heal">Pikkaðu á blett</string>
+    <string name="image_editor_hint_curves">Dragðu línuna upp til að auka birtu og niður til að minnka hana</string>
+    <string name="image_editor_hint_area">Dragðu svæðið til að færa það eða punkt til að breyta stærðinni</string>
+    <string name="image_editor_hint_area_brush">Málaðu yfir hlutann sem þú vilt breyta</string>
+    <string name="image_editor_ai_quality_slow">Bestu gæði (tekur lengri tíma)</string>
+    <string name="image_editor_ai_finding">Leita að myndefninu …</string>
+    <string name="image_editor_area_title">Hvaða hluta viltu breyta?</string>
+    <string name="image_editor_area_gradient">Stigull</string>
+    <string name="image_editor_area_gradient_example">t.d. himinn</string>
+    <string name="image_editor_area_circle">Hringur</string>
+    <string name="image_editor_area_circle_example">t.d. andlit</string>
+    <string name="image_editor_area_brush_example">málaðu svæðið</string>
+    <string name="image_editor_area_more">Annað svæði</string>
+    <string name="image_editor_area_show">Sýna svæði</string>
+    <string name="image_editor_channel_all">Allt</string>
+    <string name="image_editor_turn">Snúa</string>
+    <string name="image_editor_save_copy">Vista afrit</string>
+    <string name="legal_title">Lagalegar upplýsingar og persónuvernd</string>
+    <string name="legal_imprint_title">Lagalegar upplýsingar</string>
+    <string name="legal_privacy_title">Persónuverndarstefna</string>
+    <string-array name="legal_imprint_titles">
+        <item>Þjónustuveitandi (5. gr. DDG, Þýskalandi)</item>
+        <item>Samskiptaupplýsingar</item>
+        <item>Ábyrgðaraðili efnisins</item>
+        <item>Opinn hugbúnaður og ábyrgð</item>
+        <item>Lausn ágreiningsmála</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nÞýskaland</item>
+        <item>Netfang: belkis.aslani@gmail.com\nSími: +49 176 81462526</item>
+        <item>Belkis Aslani, heimilisfang eins og að ofan.</item>
+        <item>Ordo er ókeypis hugbúnaður með opnum frumkóða. Forritið er gefið út samkvæmt GNU General Public License, útgáfu 3 eða nýrri. Það er án ábyrgðar að því marki sem lög heimila.\n\nFrumkóði: https://github.com/BEKO2210/ordo\n\nOrdo byggir á „Material Files“ eftir Hai Zhang.</item>
+        <item>Ég tek ekki þátt í málsmeðferð hjá úrskurðarnefnd neytendamála og mér er það ekki skylt.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Í stuttu máli</item>
+        <item>Ábyrgðaraðili</item>
+        <item>Heimildir</item>
+        <item>Gögn í tækinu þínu</item>
+        <item>Öryggishólf</item>
+        <item>Öryggisafrit</item>
+        <item>Þínir eigin netþjónar</item>
+        <item>Gervigreindarskipanir</item>
+        <item>Google Play</item>
+        <item>Vefsvæði</item>
+        <item>Samskipti með tölvupósti</item>
+        <item>Réttindi þín</item>
+        <item>Síðast uppfært</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo birtir engar auglýsingar, stundar hvorki rakningu né notkunargreiningu og sendir mér ekki skrárnar þínar. Skrárnar þínar verða áfram í tækinu nema þú spilir skrá í sjónvarpi, sendir hana á netþjón sem þú hefur sett upp eða hafir innbyggða FTP-þjóninn í gangi. Ordo opnar aldrei nettengingu að eigin frumkvæði. Ordo tengist aðeins að þinni beiðni: við netþjón sem þú hefur sett upp; í gegnum innbyggða FTP-þjóninn meðan kveikt er á honum svo annað tæki á netinu þínu geti sótt skrár; þegar þú leitar að tölvum á Wi-Fi-netinu þínu með því að kanna hvort samnýtt mappa sé á hverju vistfangi heimanetsins; þegar þú opnar Spila í sjónvarpi með því að leita að sjónvarpi á Wi-Fi-netinu þínu og fyrst eftir að þú velur sjónvarp með því að senda því lagið eða myndskeiðið, forsíðumynd eða skjátexta þess og titilinn (fyrir lag einnig flytjanda, plötu og laganúmer ef þær upplýsingar eru í skránni; ef titil vantar er skráarheitið notað sem titill; engar aðrar skrár). Skráaflutningurinn er ódulkóðaður og fer eingöngu fram á heimanetinu þínu. Þegar þú setur upp gervigreindarskipanir er tungumálalíkanið sótt einu sinni. Ef þú ýtir á „Sækja“ undir „Taleinangrun plús“ í myndspilaranum er lítið tallíkan einnig sótt einu sinni. Við niðurhal tallíkansins eru tengingarupplýsingar sem Android bætir við einnig sendar, þar á meðal Android-útgáfan og gerð símans, og netþjónninn sér IP-töluna þína. Ef þú velur að gefa forritinu einkunn, deila því eða senda ábendingu opnar Ordo forritaverslunina, deilivalmyndina eða GitHub-síðu. Í ábendingunni eru þegar upplýsingar um útgáfu forritsins, framleiðanda og gerð símans og Android-útgáfuna, en engin skráarheiti. Ef þú ýtir á „Sýna heimilisfang“ á ljósmynd eða myndskeiði með staðsetningarupplýsingum leitar Ordo til heimilisfangaþjónustu tækisins.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nÞýskaland\nNetfang: belkis.aslani@gmail.com</item>
+        <item>Ordo biður aðeins um þær heimildir sem skráastjóri þarf:\n\n• Aðgangur að öllum skrám: til að sýna, afrita, færa, endurnefna og eyða skrám.\n• Skoða uppsett forrit: til að sýna yfirlit yfir forrit og opna skrár í réttu forriti.\n• Setja upp og fjarlægja forrit: aðeins þegar þú velur að gera það í Ordo.\n• Internet og staða Wi-Fi: fyrir netþjóna sem þú setur upp, innbyggða FTP-þjóninn, leit að tölvum á Wi-Fi-netinu þínu, Spila í sjónvarpi, niðurhal gervigreindarlíkansins í eitt skipti og valfrjálsa tallíkanið í myndspilaranum.\n• Tilkynningar og bakgrunnsþjónusta: löng verkefni halda áfram og framvinda þeirra er sýnd. Sams konar þjónusta heldur tónlist í gangi, heldur áfram að spila hljóð myndskeiðs þegar þú ferð úr því og heldur FTP-þjóninum gangandi.\n• Hljóðstillingar: svo hægt sé að senda tónlist óbreytta í USB-hljóðtæki.\n• Fingrafar eða skjálás: Android sér um auðkenninguna. Ordo fær aðeins að vita hvort hún tókst.\n• Flýtileiðir: aðeins þegar þú bætir flýtileið við heimaskjáinn.</item>
+        <item>Ordo geymir gögn aðeins í tækinu þínu: stillingar, bókamerki og innskráningarupplýsingar fyrir netþjóna sem þú setur upp. Skrár sem þú eyðir eru geymdar í möppunni „.OrdoTrash“ í sama geymslurými, venjulega í 30 daga.\n\nOrdo sendir ekkert af þessu til mín eða annarra. Ordo er undanskilið öryggisafritun Android. Stillingar, innskráningarupplýsingar og öryggishólfið fara aldrei á Google-reikninginn þinn eða yfir í nýjan síma við flutning.\n\nÞegar þú fjarlægir Ordo eyðir Android forritsgögnunum í tækinu.\n\nÍ eiginleikum ljósmyndar eða myndskeiðs með staðsetningarupplýsingum sýnir Ordo fyrst aðeins hnitin. Heimilisfangið er aðeins sótt þegar þú ýtir á „Sýna heimilisfang“. Ordo leitar þá til heimilisfangaþjónustu tækisins sem sendir hnitin yfirleitt til Google. Ordo sjálft geymir þau ekki og sendir þau ekki.</item>
+        <item>Ordo dulkóðar skrár í öryggishólfinu með AES-256 og geymir þær í vörðu geymslurými forritsins. Lykillinn er geymdur í lyklageymslu tækisins og fer aldrei þaðan.\n\nÞegar þú færir skrá í öryggishólfið geymir Ordo upplýsingar um fyrri staðsetningu hennar á dulkóðuðu formi þar til ummerki utan hólfsins hafa verið fjarlægð: spilunarferill, færslur á spilunarlistum og forskoðunarmyndir í skyndiminni. Ef forritinu er lokað á meðan heldur það áfram næst þegar það er opnað.\n\nMikilvægt: Ef þú fjarlægir Ordo eða hreinsar forritsgögn þess glatast skrárnar í öryggishólfinu. Taktu þær fyrst úr hólfinu eða gerðu öryggisafrit af þeim.</item>
+        <item>Öryggisafrit er ZIP-skrá á stað sem þú velur, til dæmis á USB-drifi. Ef þú vilt dulkóðar Ordo hana með lykilorðinu þínu (AES-256). Ordo geymir ekki lykilorðið.\n\nEf þú velur skýjageymslu á borð við Google Drive sér forrit þjónustuveitandans um flutning skrárinnar. Persónuverndarstefna þjónustuveitandans gildir.</item>
+        <item>Þegar þú setur upp netþjón (FTP, SFTP, SMB eða WebDAV) tengist Ordo honum beint. Rekstraraðili netþjónsins sér IP-töluna þína og skrárnar sem þú flytur. FTP, WebDAV-netþjónn sem þú slærð inn með HTTP-vefslóð og SMB geta virkað án dulkóðunar. Enginn annar kemur að því.\n\nInnbyggði FTP-þjónninn er aðeins í gangi meðan þú hefur kveikt á honum. Á meðan getur annað tæki á netinu þínu sótt skrár og sá flutningur er ódulkóðaður.\n\nEf þú leitar að tölvum á Wi-Fi-netinu þínu kannar Ordo hvort samnýtt mappa sé á hverju vistfangi heimanetsins. Engar skrár eru sendar við þá leit. Ekkert úr leitinni er sent til mín.\n\nÞegar þú opnar Spila í sjónvarpi leitar Ordo að sjónvarpi á Wi-Fi-netinu þínu án þess að tengjast því strax. Eftir að þú velur sjónvarp fær það lagið eða myndskeiðið sem er í spilun, forsíðumyndina eða skjátextana og titilinn. Fyrir lag fær það einnig flytjanda, plötu og laganúmer ef þær upplýsingar eru í skránni. Ef titil vantar er skráarheitið notað sem titill. Engar aðrar skrár eru sendar. Gögnin eru aðeins send til þessa sjónvarps og aðeins meðan á spilun stendur. Þegar þú breytir hljóðstyrknum fær sjónvarpið þær upplýsingar líka. Skráaflutningurinn fer eingöngu fram á heimanetinu þínu og er ódulkóðaður. Ekkert af þessu er sent til mín.</item>
+        <item>Slökkt er á gervigreindarskipunum þar til þú setur þær upp. Ordo biður þá niðurhalsþjónustu Android að sækja tungumálalíkanið Qwen3.5-4B (um 2,6 GB) eða, fyrir síma með minna vinnsluminni, minna líkanið Qwen3.5-2B með sérþjálfun Ordo (um 1,2 GB) einu sinni frá Hugging Face (Hugging Face, Inc., Bandaríkjunum). Hugging Face sér IP-töluna þína til að afhenda skrána (f-liður 1. mgr. 6. gr. GDPR): https://huggingface.co/privacy\n\nOrdo tilgreinir aðeins þessa fyrirfram ákveðnu skrá, heiti niðurhalsins „Ordo KI“, hvort heimilt sé að nota farsímagögn og möppuna í tækinu þínu. Ordo bætir hvorki við skráarheitum þínum, skipunum né reikningsupplýsingum. Niðurhalsþjónusta Android bætir við eigin tengingarupplýsingum sem Ordo stillir ekki. Eftir það keyrir gervigreindin eingöngu í tækinu þínu. Skipanir þínar og skráarheiti fara aldrei úr því. Þú getur hvenær sem er fjarlægt líkanið á gervigreindarspjaldinu.\n\nGervigreindarverkfærið í myndritlinum virkar á sama hátt og er einnig óvirkt þar til þú notar það. Hvert líkan er sótt einu sinni úr eigin líkanasafni Ordo á Hugging Face þegar þú notar viðkomandi hluta verkfærisins í fyrsta sinn og staðfestir. Myndirnar þínar eru aldrei sendar á netþjón og líkönin keyra eingöngu í tækinu þínu. Þú getur hvenær sem er fjarlægt þau í gervigreindarverkfærinu.\n\nSlökkt er á „Taleinangrun plús“ í myndspilaranum þar til þú ýtir á „Sækja“ og staðfestir. Ordo sækir þá lítið tallíkan (um 8 MB) einu sinni frá GitHub (GitHub, Inc., Bandaríkjunum). GitHub sér IP-töluna þína til að afhenda skrána (f-liður 1. mgr. 6. gr. GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo biður um þessa fyrirfram ákveðnu skrá. Ordo bætir hvorki við skráarheitum þínum, skipunum né reikningsupplýsingum. Android bætir við venjulegum tengingarupplýsingum, þar á meðal Android-útgáfunni og gerð símans. GitHub getur framsent beiðnina og Ordo fylgir þeirri tilvísun. Ekki var kannað hvaða netþjónn svarar þá. Eftir það keyrir líkanið eingöngu í tækinu þínu.</item>
+        <item>Þegar þú sækir Ordo á Google Play vinnur Google úr gögnum samkvæmt eigin reglum: https://policies.google.com/privacy\n\nGoogle veitir mér aðeins samanteknar tölur, svo sem fjölda uppsetninga og hrunskýrslur ef þú hefur heimilað þær í Android. Ég get ekki auðkennt neinn út frá þeim.</item>
+        <item>Vefsvæði Ordo er hýst á GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Bandaríkjunum). Þegar þú opnar það vinnur GitHub úr tæknilegum gögnum, svo sem IP-tölunni þinni, til að veita aðgang að vefsvæðinu og vernda það. Lagagrundvöllurinn er f-liður 1. mgr. 6. gr. GDPR. GitHub vinnur einnig úr gögnum í Bandaríkjunum og styðst við EU-US Data Privacy Framework og stöðluð samningsákvæði.\n\nVefsvæðið notar engar vafrakökur og sækir ekkert frá öðrum þjónustuveitendum.\n\nNánar: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Þegar þú sendir mér tölvupóst vinn ég úr netfanginu þínu og skilaboðum til að svara þér (f-liður 1. mgr. 6. gr. GDPR). Ég eyði þeim þegar afgreiðslu erindisins er lokið. Tölvupóstþjónustan mín er hjá Proton AG í Sviss.\n\nEf Ordo lokast óvænt spyr það einu sinni við næstu ræsingu hvort þú viljir senda hrunskýrslu. Aðeins ef þú ýtir á Senda opnast tölvupóstforritið þitt með skýrslunni: útgáfu forritsins, gerð símans, Android-útgáfu, tímasetningu og tæknilegum upplýsingum um villuna, en engum skrám. Þú getur lesið skýrsluna fyrst. Villuskilaboðum, sem geta innihaldið skráarheiti, er sleppt og Ordo eyðir skýrslunni þegar þú hefur tekið ákvörðun. Ef þú slekkur á þessari spurningu í stillingum eyðir Ordo skýrslum sem bíða afgreiðslu og vistar engar nýjar.</item>
+        <item>Þú átt rétt á aðgangi að gögnum um þig (15. gr. GDPR), leiðréttingu (16. gr.), eyðingu (17. gr.), takmörkun vinnslu (18. gr.), flutningi eigin gagna (20. gr.) og andmælum (21. gr.). Sendu mér tölvupóst til að nýta þessi réttindi.\n\nÞú getur einnig lagt fram kvörtun hjá eftirlitsyfirvaldi (77. gr. GDPR). Eftirlitsyfirvaldið sem ber ábyrgð á eftirliti með mér er persónuverndar- og upplýsingafrelsisfulltrúi Baden-Württemberg: https://www.baden-wuerttemberg.datenschutz.de\n\nÞar sem Ordo sendir mér engin gögn hef ég engin gögn um þig úr forritinu.</item>
+        <item>6. desember 2026. Ég uppfæri þennan texta þegar forritið breytist. Þýska útgáfan er bindandi.</item>
+    </string-array>
+    <string name="onboarding_skip">Sleppa</string>
+    <string name="onboarding_next">Áfram</string>
+    <string name="onboarding_start">Byrjum</string>
+    <string name="onboarding_allow">Veita aðgang</string>
+    <string name="onboarding_page">Síða %1$d af %2$d</string>
+    <string name="onboarding_welcome_title">Velkomin í Ordo</string>
+    <string name="onboarding_access_title">Aðgangur að skránum þínum</string>
+    <string name="onboarding_access_done">Aðgangur veittur. Allt tilbúið.</string>
+    <string name="tour_welcome_text">Skrárnar þínar, snyrtilega skipulagðar.</string>
+    <string name="tour_look_title">Veldu útlit</string>
+    <string name="tour_look_text">Þú getur breytt því hvenær sem er í Stillingum.</string>
+    <string name="tour_pictures_title">Láttu myndirnar skína</string>
+    <string name="tour_pictures_text">Lýsing, litir og útlit með einni snertingu. Upprunalega myndin helst óbreytt.</string>
+    <string name="tour_before">Fyrir</string>
+    <string name="tour_after">Eftir</string>
+    <string name="tour_music_title">Þín tónlist, þinn hljómur</string>
+    <string name="tour_music_text">Spilaðu lögin þín með tónjafnara og lagatextum.</string>
+    <string name="tour_command_title">Segðu bara hvað þú vilt</string>
+    <string name="tour_command_text">Ordo sýnir þér áætlunina fyrst og byrjar þegar þú samþykkir hana.</string>
+    <string name="tour_command_note">Þú þarft síma með 12 GB af vinnsluminni. Sækja þarf 2,6 GB einu sinni.</string>
+    <string name="tour_vault_title">Einkamálin þín eru örugg</string>
+    <string name="tour_vault_text">Öryggishólfið dulkóðar skrárnar þínar og opnast aðeins með skjálásnum.</string>
+    <string name="tour_access_why">Ordo þarf aðgang til að sýna, flokka og vernda skrárnar þínar.</string>
+    <string name="tour_access_private">Allt helst í símanum þínum: enginn notandareikningur, engar auglýsingar, engin rakning.</string>
+    <string name="tour_access_row">Leyfa aðgang að umsjón með öllum skrám</string>
+    <string name="tour_access_switch">Android opnar síðu. Kveiktu á rofanum og farðu svo til baka.</string>
+    <string name="tour_access_dialog">Android spyr þig einu sinni.</string>
+    <string name="tour_access_denied">Án aðgangs getur Ordo ekki sýnt neinar skrár. Þú getur veitt aðgang hvenær sem er.</string>
+    <string name="tour_ready_title">Allt tilbúið</string>
+    <string name="tour_ready_text">Njóttu þess að nota Ordo.</string>
+    <string name="settings_tour_title">Skoða kynningu</string>
+    <string name="settings_tour_summary">Kynntu þér Ordo á hálfri mínútu</string>
+    <string name="settings_group_general">Almennt</string>
+    <string name="settings_group_files">Skrár</string>
+    <string name="settings_group_more">Meira</string>
+    <string name="settings_section_appearance">Útlit</string>
+    <string name="settings_section_appearance_summary">Áherslulitur, dökk stilling, leitarstika, hreyfingar, tungumál</string>
+    <string name="settings_section_ai">Gervigreindaraðstoð</string>
+    <string name="settings_section_ai_summary">Hraði og tungumálalíkan í tækinu</string>
+    <string name="settings_section_files">Skrár og birting</string>
+    <string name="settings_section_files_summary">Upphafsskjár, skráarheiti, safnskrár, APK-skrár</string>
+    <string name="settings_section_storage">Geymslurými og möppur</string>
+    <string name="settings_section_storage_summary">Listi yfir geymslurými, sjálfgefnar möppur, bókamerki</string>
+    <string name="settings_section_trash_summary">Geymdu eyddar skrár um stund</string>
+    <string name="settings_link_ftp_server_summary">Deildu skrám á Wi-Fi-netinu þínu</string>
+    <string name="settings_link_legal_summary">Persónuverndarstefna og leyfi</string>
+    <string name="settings_about_summary">Útgáfa %1$s</string>
+    <string name="settings_wallpaper_colors_title">Litir bakgrunnsmyndar</string>
+    <string name="settings_wallpaper_colors_summary">Notaðu liti bakgrunnsmyndarinnar í stað lita Ordo</string>
+    <string name="settings_accent_title">Áherslulitur</string>
+    <string-array name="settings_accent_entries">
+        <item>Norðurljós</item>
+        <item>Heiðblátt</item>
+        <item>Blátt</item>
+        <item>Fjólublátt</item>
+        <item>Fjólubleikt</item>
+        <item>Bleikt</item>
+        <item>Rúbínrautt</item>
+        <item>Appelsínugult</item>
+        <item>Rafgult</item>
+        <item>Límónugrænt</item>
+        <item>Myntugrænt</item>
+        <item>Túrkísblátt</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Sérsniðinn litur</string>
+    <string name="settings_accent_custom_summary">Veldu hvaða lit sem er sem\u00A0áherslulit</string>
+    <string name="settings_accent_custom_note">Ordo stillir birtustigið svo textinn sé áfram\u00A0læsilegur.</string>
+    <string name="settings_accent_custom_hex">Hex-kóði</string>
+    <string name="settings_accent_custom_hex_helper">Sex stafir, til dæmis\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Sláðu inn sex stafi (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Nota lit</string>
+    <string name="settings_accent_custom_swatch">%1$s, par %2$d af %3$d</string>
+    <string name="settings_accent_custom_source">Litapör frá Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Rautt</item>
+        <item>Appelsínugult</item>
+        <item>Gult</item>
+        <item>Límónugrænt</item>
+        <item>Grænt</item>
+        <item>Blágrænt</item>
+        <item>Sýanblátt</item>
+        <item>Blátt</item>
+        <item>Indígóblátt</item>
+        <item>Fjólublátt</item>
+        <item>Purpurarautt</item>
+        <item>Bleikt</item>
+    </string-array>
+    <string name="settings_design_title">Hönnun</string>
+    <string-array name="settings_design_entries">
+        <item>Nýtt – litríkt og skýrt</item>
+        <item>Klassískt – rólegt og einfalt</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Leitarstika á heimaskjá</string>
+    <string name="settings_home_customize_summary">Raðaðu köflunum, sýndu þá eða feldu</string>
+    <string name="settings_home_tiles_title">Reitir á heimaskjá</string>
+    <string name="settings_home_tiles_summary">%1$d af %2$d sýnilegir</string>
+    <string name="settings_home_tiles_keep_one">Að minnsta kosti einn reitur verður að vera á heimaskjánum</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Efst</item>
+        <item>Neðst – auðvelt að ná með þumlinum</item>
+    </string-array>
+    <string name="settings_motion_title">Hreyfingar</string>
+    <string-array name="settings_motion_entries">
+        <item>Allar – öll áhrif</item>
+        <item>Hóflegar – aðeins skjáskipti</item>
+        <item>Slökkt</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Hraði</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – hraðast, lengur í viðbragðsstöðu</item>
+        <item>Jafnvægi</item>
+        <item>Milt – hægar, heldur símanum svalari</item>
+    </string-array>
+    <string name="settings_ai_model_title">Tungumálalíkan í tækinu</string>
+    <string name="settings_ai_model_ready">Tilbúið · %1$s í þessu tæki</string>
+    <string name="settings_ai_model_missing">Ekki uppsett enn. Ýttu til að setja upp</string>
+    <string name="settings_ai_model_downloading">Sæki … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Athuga niðurhalið …</string>
+    <string name="settings_ai_model_failed">Uppsetning stöðvaðist. Ýttu til að reyna aftur</string>
+    <string name="settings_ai_privacy_summary">Ordo skilur skipanirnar þínar í þessu tæki. Þær eru aldrei sendar úr tækinu.</string>
+    <string name="settings_section_launcher_icons">Innbyggð forrit</string>
+    <string name="settings_section_launcher_icons_summary">Sérstök tákn fyrir innbyggð forrit og litir tákna</string>
+    <string name="launcher_icons_info">Ordo virkjar aldrei tákn sjálfkrafa.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Spilari og safn</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Sérstakt tákn í forritalistanum sem opnar tónlistarsafnið beint</string>
+    <string name="launcher_video_summary">Sérstakt tákn í forritalistanum sem opnar öll myndskeiðin þín beint</string>
+    <string name="launcher_images_summary">Sérstakt tákn í forritalistanum sem opnar myndirnar þínar og myndritilinn beint</string>
+    <string name="launcher_coming_soon">Kemur um leið og forritið er tilbúið</string>
+    <string name="launcher_soon_title">Væntanlegt</string>
+    <string name="launcher_icon_enabled_message">Kveikt er á „%1$s“. Það getur tekið smástund fyrir táknið að birtast.</string>
+    <string name="launcher_icon_disabled_message">Slökkt er á „%1$s“. Táknið hverfur um leið og ræsiforritið uppfærist.</string>
+    <string name="launcher_icon_failed">Ekki tókst að breyta tákninu.</string>
+    <string name="launcher_colors_title">Litir tákna</string>
+    <string name="launcher_color_description">Táknlitur %1$s</string>
+    <string name="launcher_color_off_summary">Tekur gildi um leið og þú kveikir á tákninu</string>
+    <string name="launcher_color_pending_summary">Breytist um leið og þú ferð úr Ordo</string>
+    <string name="launcher_color_changed_message">„%1$s“ hefur fengið táknlitinn %2$s. Heimaskjárinn gæti þurft smástund til að uppfærast og á sumum tækjum þarftu að setja táknið aftur á heimaskjáinn.</string>
+    <string name="launcher_color_saved_message">Vistað. „%1$s“ fær táknlitinn %2$s þegar þú kveikir á því.</string>
+    <string name="launcher_color_blue">Blár</string>
+    <string name="launcher_color_teal">Blágrænn</string>
+    <string name="launcher_color_green">Grænn</string>
+    <string name="launcher_color_amber">Rafgulur</string>
+    <string name="launcher_color_red">Rauður</string>
+    <string name="launcher_color_pink">Bleikur</string>
+    <string name="launcher_color_violet">Fjólublár</string>
+    <string name="launcher_color_graphite">Dökkgrár</string>
+    <string name="launcher_music_start_title">Tónlist</string>
+    <string name="music_tab_songs">Lög</string>
+    <string name="music_tab_albums">Plötur</string>
+    <string name="music_tab_artists">Flytjendur</string>
+    <string name="music_tab_folders">Möppur</string>
+    <string name="music_shuffle_all">Spila allt af handahófi (%1$d)</string>
+    <string name="music_shuffle">Spila af handahófi</string>
+    <string name="music_unknown_album">Óþekkt plata</string>
+    <string name="music_search_hint">Leita að tónlist</string>
+    <string name="music_empty">Engin tónlist hefur fundist enn. Settu lög í möppu eins og Music eða Download og þá birtast þau hér.</string>
+    <string name="music_no_results">Ekkert fannst fyrir „%1$s“</string>
+    <string name="music_access_message">Leyfðu aðgang að geymslurými svo Ordo geti fundið tónlistina þína.</string>
+    <string name="music_play_next">Spila næst</string>
+    <string name="music_add_to_queue">Bæta í spilunarröð</string>
+    <string name="music_show_file">Sýna í möppu</string>
+    <string name="music_more_options">Fleiri valkostir fyrir %1$s</string>
+    <string name="music_has_lyrics">Lagatexti í boði</string>
+    <string name="music_added_next">Spilast næst</string>
+    <string name="music_added_to_queue">Bætt í spilunarröð</string>
+    <string name="music_nav_library">Safn</string>
+    <string name="music_nav_recent">Nýlega spilað</string>
+    <string name="music_nav_most">Mest spilað</string>
+    <string name="music_nav_files">Fara í skráastjórann</string>
+    <string name="music_history_empty">Ekkert hefur verið spilað enn. Lögin sem þú hlustar á birtast hér.</string>
+    <string name="music_edit_tags">Breyta upplýsingum</string>
+    <string name="music_edit_tags_all">Breyta öllu</string>
+    <string name="music_tag_change_cover">Breyta umslagsmynd</string>
+    <string name="music_tag_remove_cover">Fjarlægja</string>
+    <string name="music_tag_edit_copy">Breyta afriti</string>
+    <string name="music_tag_save">Vista</string>
+    <string name="music_tag_title">Titill</string>
+    <string name="music_tag_artist">Flytjandi</string>
+    <string name="music_tag_album">Plata</string>
+    <string name="music_tag_album_artist">Flytjandi plötu</string>
+    <string name="music_tag_track">Lag nr.</string>
+    <string name="music_tag_track_total">af</string>
+    <string name="music_tag_disc">Diskur</string>
+    <string name="music_tag_year">Ár</string>
+    <string name="music_tag_genre">Tónlistarstefna</string>
+    <string name="music_tag_lyrics">Lagatexti</string>
+    <string name="music_tag_several">Mismunandi gildi</string>
+    <string name="music_tag_error_year">Fjórir tölustafir, t.d. 2026</string>
+    <string name="music_tag_error_number">Tala frá 1 til 999</string>
+    <string name="music_tag_error_track">Hærra en fjöldi laga</string>
+    <string name="music_tag_readonly_format">Ordo getur ekki vistað upplýsingar í %1$s-skrám ennþá, svo þú getur aðeins skoðað þær hér. Þú getur breytt upplýsingum í MP3, FLAC, Ogg Vorbis og M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo hefur ekki heimild til að breyta skránni þar sem hún er (til dæmis á SD-korti án aðgangsheimildar eða í varinni möppu). Þú getur í staðinn breytt afriti í Music-möppunni þinni.</string>
+    <string name="music_tag_readonly_android">Til að breyta tónlistarupplýsingum þarftu Android 8 eða nýrri útgáfu.</string>
+    <string name="music_tag_preview_title">Vista þessar breytingar?</string>
+    <string name="music_tag_preview_files">Í %1$d skrám</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">autt</string>
+    <string name="music_tag_preview_cover_new">Umslagsmynd: ný mynd</string>
+    <string name="music_tag_preview_cover_removed">Umslagsmynd: fjarlægð</string>
+    <string name="music_tag_nothing_changed">Ekkert hefur breyst.</string>
+    <string name="music_tag_saving">Vista…</string>
+    <string name="music_tag_saved">Upplýsingar vistaðar</string>
+    <string name="music_tag_undo">Afturkalla</string>
+    <string name="music_tag_undone">Fyrri upplýsingar hafa verið endurheimtar</string>
+    <string name="music_tag_failed">Ekki vistað, skráin er óbreytt: %1$s</string>
+    <string name="music_tag_restore_error">Ekki tókst að endurheimta öryggisafritið</string>
+    <string name="music_tag_cover_too_large">Þessi mynd er stærri en 10 MB. Veldu minni mynd.</string>
+    <string name="music_tag_read_failed">Ordo gat ekki lesið upplýsingar um þessa skrá.</string>
+    <string name="music_nav_favorites">Uppáhaldslög</string>
+    <string name="music_nav_playlists">Spilunarlistar</string>
+    <string name="music_favorite_add">Bæta við uppáhaldslögin</string>
+    <string name="music_favorite_remove">Fjarlægja úr uppáhaldslögum</string>
+    <string name="music_favorite_added">Bætt við uppáhaldslögin</string>
+    <string name="music_favorite_removed">Fjarlægt úr uppáhaldslögum</string>
+    <string name="music_playlist_add">Bæta við spilunarlista…</string>
+    <string name="music_playlist_new">Nýr spilunarlisti</string>
+    <string name="music_playlist_name">Heiti</string>
+    <string name="music_playlist_added">Bætt við „%1$s“</string>
+    <string name="music_playlist_remove">Fjarlægja af spilunarlista</string>
+    <string name="music_playlist_delete">Eyða spilunarlista</string>
+    <string name="music_playlist_delete_confirm">Eyða „%1$s“? Lögunum sjálfum verður ekki eytt.</string>
+    <string name="music_playlist_failed">Ekki tókst að vista spilunarlistann.</string>
+    <string name="music_playlists_empty">Engir spilunarlistar enn. Notaðu ⋮ við lag eða haltu inni á lagi til að velja fleiri og búa til lista.</string>
+    <string name="music_favorites_empty">Engin uppáhaldslög enn. Ýttu á hjartað í spilaranum eða notaðu ⋮ við lag.</string>
+    <string name="music_selection_close">Ljúka vali</string>
+    <string name="music_now_playing">Í spilun: %1$s, %2$s. Opnar spilarann</string>
+    <string name="music_mini_player_close">Stöðva spilun</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Safn</string>
+    <string name="settings_music_extra_folders_title">Fleiri tónlistarmöppur</string>
+    <string name="settings_music_extra_folders_none">Engar viðbótarmöppur</string>
+    <string name="settings_music_extra_folders_add">Bæta við möppu</string>
+    <string name="settings_music_extra_folders_remove">Fjarlægja</string>
+    <string name="settings_music_extra_folders_remove_named">Fjarlægja %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Veldu möppu í þessu tæki eða á tengdu geymslutæki</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Sami og í Ordo</string>
+    <string name="settings_app_accent_title">Litur</string>
+    <string name="settings_music_cover_colors_title">Litir af plötuumslagi</string>
+    <string name="settings_music_cover_colors_on">Spilarinn og smáspilarinn nota liti úr plötuumslagi lagsins sem er í spilun</string>
+    <string name="settings_music_cover_colors_off">Spilarinn notar áherslulitinn sem þú velur hér fyrir neðan</string>
+    <string name="settings_music_preview_cover">Smáspilarinn í litum umslags lagsins sem er í spilun</string>
+    <string name="settings_music_preview_accent">Smáspilarinn í völdum áherslulit</string>
+    <string name="settings_music_icon_colors_title">Litur tákns Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Litur tákns forritsins á heimaskjánum</string>
+    <string name="settings_music_effects_title">Sjónræn áhrif</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Hámark (eyðir aðeins meiri rafhlöðuorku)</item>
+        <item>Jafnvægi</item>
+        <item>Sparnaður (minni rafhlöðunotkun)</item>
+    </string-array>
+    <string name="settings_rate_title">Gefa Ordo einkunn</string>
+    <string name="settings_rate_summary">Á Google Play – hjálpar öðrum að finna Ordo</string>
+    <string name="settings_share_title">Deila Ordo</string>
+    <string name="settings_share_summary">Sendu vinum þínum hlekkinn</string>
+    <string name="settings_share_text">Ég nota Ordo, ókeypis skráastjóra án auglýsinga eða rakningar: %1$s</string>
+    <string name="settings_feedback_title">Senda ábendingu eða tilkynna villu</string>
+    <string name="settings_feedback_summary">Birt opinberlega á GitHub, aðeins með útgáfu forritsins og gerð tækis</string>
+    <string name="settings_feedback_body">Hvað gerðist eða hverju óskarðu eftir?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Líkar þér við Ordo? Einkunn hjálpar öðrum að finna forritið.</string>
+    <string name="rate_hint_action">Gefa einkunn</string>
+    <string name="settings_search_hint">Leita í stillingum</string>
+    <string name="settings_search_empty">Engar stillingar\u00A0fundust</string>
+    <string name="launcher_navigation_title">Í hliðarvalmynd</string>
+    <string name="launcher_navigation_summary">Hvaða innbyggðu forrit birtast í hliðarvalmyndinni</string>
+    <string name="launcher_navigation_none">Engin</string>
+    <string name="navigation_images_subtitle">Myndasafn og myndvinnsla</string>
+    <string name="settings_offer_crash_reports_title">Bjóða upp á hrunskýrslur</string>
+    <string name="settings_offer_crash_reports_summary">Ef Ordo lokast óvænt færðu einu sinni spurningu um hvort þú viljir senda skýrslu með tölvupósti. Ekkert er sent nema þú ýtir á „Senda“.</string>
+    <string name="crash_report_title">Ordo lokaðist óvænt</string>
+    <string name="crash_report_message">Senda skýrslu? Hún inniheldur útgáfu forritsins, gerð símans, Android-útgáfu og upplýsingar um villuna, en engar skrár. Þú getur lesið hana fyrst. Hún er send með tölvupósti.</string>
+    <string name="crash_report_show">Sýna skýrslu</string>
+    <string name="crash_report_send">Senda</string>
+    <string name="crash_report_not_now">Ekki núna</string>
+    <string name="crash_report_never">Ekki spyrja aftur</string>
+    <string name="crash_report_subject">Hrunskýrsla Ordo</string>
+    <string name="settings_open_in_other_apps_title">Opna með öðrum forritum</string>
+    <string name="settings_open_in_other_apps_hint">Þegar þú ýtir á skrá af merktri gerð opnast forritið sem þú velur í Android. Ordo opnar allar aðrar skrár sjálft. „Opna með“ í valmynd skrár býður alltaf upp á báða kosti.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Myndir</item>
+        <item>Tónlist</item>
+        <item>Myndskeið</item>
+        <item>PDF-skrár</item>
+        <item>Textaskrár</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo opnar allt sjálft</string>
+    <string name="settings_open_in_other_apps_some">Önnur forrit opna: %1$s</string>
+    <string name="playlist_reorder">Breyta röð á spilunarlista</string>
+    <string name="playlist_saved">Spilunarlisti vistaður</string>
+    <string name="playlist_deleted">Spilunarlista eytt</string>
+    <string name="playlist_removed">Fjarlægt af spilunarlista</string>
+    <string name="playlist_delete_confirm">Eyða „%1$s“? Skránum sjálfum verður ekki eytt.</string>
+    <string name="playlist_empty">Engir spilunarlistar enn.</string>
+    <string name="video_play_as_music">Spila sem tónlist</string>
+    <string name="video_add_to_music_playlist">Bæta við tónlistarspilunarlista…</string>
+    <string name="video_no_audio">„%1$s“ er án hljóðrásar.</string>
+    <string name="too_many_files">Of margar skrár í einu. Veldu færri.</string>
+    <string name="file_open_unavailable">Þessi skrá er ekki lengur tiltæk</string>
+    <string name="file_list_pick_private">Ekki er hægt að deila einkaskrám Ordo með öðrum forritum</string>
+    <string name="file_list_folder_gone">Þessi mappa er ekki lengur til</string>
+    <string name="file_job_write_notification_title">Skrifa</string>
+    <string name="file_job_cannot_replace_type_message">Skrá getur ekki komið í stað möppu og mappa getur ekki komið í stað skrár.</string>
+    <string name="file_job_read_error_message_format">Ekki er hægt að lesa „%1$s“.\n%2$s</string>
+    <string name="file_job_write_changed_title">Skrá breyttist</string>
+    <string name="file_job_write_changed_message_format">Annað forrit breytti eða fjarlægði „%1$s“ eftir að skráin var opnuð. Viltu setja breyttu útgáfuna í hennar stað?</string>
+    <string name="file_share_from_background_title_format">Nú er hægt að deila „%1$s“</string>
+    <string name="file_share_from_background_text">Ýttu til að deila</string>
+    <string name="file_list_action_create_link">Tengill</string>
+    <string name="file_create_link_title">Nýr tengill</string>
+    <string name="file_list_title_link_target">Áfangastaður tengils</string>
+    <string name="link_target_not_allowed">Tengill getur ekki vísað þangað.</string>
+    <string name="link_missing_title">Áfangastaður fannst ekki</string>
+    <string name="link_missing_message">Mappan eða skráin sem tengillinn vísar á fannst ekki. Hugsanlega hefur hún verið færð, endurnefnd eða henni eytt.</string>
+    <string name="link_unreachable_title">Ekki næst samband við netþjón</string>
+    <string name="link_unreachable_message">Netþjónninn sem tengillinn vísar á svarar ekki í augnablikinu. Reyndu aftur síðar eða veldu nýjan áfangastað.</string>
+    <string name="link_broken_title">Ekki er hægt að opna tengil</string>
+    <string name="link_broken_message">Tengillinn er skemmdur eða vísar á stað sem Ordo getur ekki opnað með tengli.</string>
+    <string name="link_choose_target">Veldu nýjan áfangastað</string>
+    <string name="link_confirm_title">Opna þessa skrá?</string>
+    <string name="link_confirm_message_format">Tengillinn vísar á skrá sem opnast í öðru forriti eða uppsetningarforritinu.\n\nSkrá: %1$s\nStaðsetning: %2$s</string>
+    <string name="file_list_empty_hidden_only">Aðeins faldir hlutir</string>
+    <string name="file_list_action_size_small">Lítil</string>
+    <string name="file_list_action_size_medium">Miðlungs</string>
+    <string name="file_list_action_size_large">Stór</string>
+    <string name="file_list_action_hide_from_view">Fela á listanum</string>
+    <string name="file_list_action_unhide_from_view">Sýna aftur á listanum</string>
+    <string name="file_list_hide_from_view_limit_message">Listinn yfir falda hluti er fullur (5.000 færslur). Ekkert var falið.</string>
+    <string name="colour_world_title">Litaheimur</string>
+    <string name="colour_world_ordo">Ordo-litir</string>
+    <string name="colour_world_number">Nr. %1$s</string>
+    <string name="colour_world_text">Einn af milljón. Hvítur texti er læsilegur á þeim öllum.</string>
+    <string name="colour_world_shuffle">Velja af handahófi</string>
+    <string name="colour_world_back">Fara í fyrri litaheim</string>
+    <string name="colour_world_apply">Nota þennan</string>
+    <string name="colour_world_enter">Sláðu inn númer</string>
+    <string name="colour_world_enter_hint">1 til 1.000.000, eins og í Combo Studio</string>
+    <string name="colour_world_number_description">Litaheimur %1$s, ýttu til að slá inn númer</string>
+    <string name="file_list_view_title">Birting</string>
+    <string name="file_list_sort_title">Raða eftir</string>
+    <string name="file_list_sort_chip_format">Röðun: %1$s</string>
+    <string name="file_list_view_chip_format">Birting: %1$s</string>
+    <string name="file_list_error_title">Ekki er hægt að sýna þessa möppu</string>
+    <string name="file_list_empty_title">Pláss fyrir eitthvað nýtt</string>
+    <string name="file_list_empty_text">Búðu til eitthvað hér eða færðu skrár í þessa möppu.</string>
+    <string name="file_list_empty_create">Búa til skrá eða möppu</string>
+    <string name="file_properties_media_address_show">Sýna heimilisfang</string>
+    <string name="file_properties_media_address_hint">Notar heimilisfangaþjónustu tækisins, yfirleitt frá Google. Hnit eru aðeins send þegar þú ýtir á „Sýna heimilisfang“.</string>
+    <string name="file_properties_media_address_loading">Fletti upp heimilisfangi…</string>
+    <string name="file_properties_media_address_failed">Ekkert heimilisfang fannst í augnablikinu. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="file_properties_media_address_unavailable">Engin heimilisfangaþjónusta er í þessu tæki.</string>
+    <string name="storage_remove_title_format">Fjarlægja „%1$s“?</string>
+    <string name="storage_remove_server_message">Ordo gleymir vistfanginu og innskráningarupplýsingunum. Engu er eytt af netþjóninum.</string>
+    <string name="storage_remove_folder_message">Ordo gleymir þessari möppu. Mappan og skrárnar í henni verða áfram á sínum stað.</string>
+    <string name="storage_removed_format">„%1$s“ fjarlægt</string>
+    <string name="storage_add_document_tree_permission_failed">Ekki tókst að vista aðgangsheimild að þessari möppu.</string>
+    <string name="extract_open_with_title">Afþjappa</string>
+    <string name="extract_open_with_error">Ekki er hægt að lesa þessa safnskrá</string>
+    <string name="extract_open_with_copying">Afrita safnskrána</string>
+    <string name="extract_open_with_no_space">Ekki er nóg laust pláss til að afþjappa þessari safnskrá</string>
+    <string name="text_editor_external_refused">Ordo opnar aðeins skrár í sameiginlegu geymslurými eða efni sem hefur verið deilt úr öðru forriti.</string>
+    <string name="music_tag_discard">Henda óvistuðum breytingum á upplýsingum um lagið?</string>
+    <string name="music_tag_changed">Lagi hefur verið breytt. Afritaðu breytingarnar þínar, opnaðu lagið aftur og reyndu á ný.</string>
+    <string name="text_editor_lossy_save_message">Ekki er hægt að vista suma stafi í skránni með valinni stafakóðun. Við vistun koma aðrir stafir í þeirra stað og skráin getur skemmst.</string>
+    <string name="text_editor_encode_failed">Ekki er hægt að vista textann með þessari stafakóðun. Veldu aðra stafakóðun og vistaðu aftur.</string>
+    <string name="text_editor_save_anyway">Vista samt</string>
+    <string name="settings_show_home_on_start_title">Sýna heimaskjá við ræsingu</string>
+    <string name="home_title">Heim</string>
+    <string name="home_recent">Nýlegar skrár</string>
+    <string name="documents_root_summary">Bókamerkin þín</string>
+    <string name="documents_recent_summary">Nýlega notað í Ordo</string>
+    <string name="home_recent_empty">Engar nýlegar skrár</string>
+    <string name="home_recent_file_actions">Skráaraðgerðir fyrir %1$s</string>
+    <string name="file_action_show_in_folder">Sýna í möppu</string>
+    <string name="home_recent_move">Færa</string>
+    <string name="home_categories">Flokkar</string>
+    <string name="home_storage">Geymslurými</string>
+    <string name="home_quick_access">Flýtiaðgangur</string>
+    <string name="home_quick_access_actions">Aðgerðir fyrir %1$s í flýtiaðgangi</string>
+    <string name="home_quick_access_remove">Fjarlægja úr flýtiaðgangi</string>
+    <string name="home_quick_access_removed">%1$s fjarlægt úr flýtiaðgangi. Mappan og skrárnar í henni eru óbreyttar.</string>
+    <string name="home_permission_message">Leyfðu aðgang að geymslurými til að sjá skrár, flokka og notkun geymslurýmis.</string>
+    <string name="home_permission_action">Veita aðgang</string>
+    <string name="home_category_images">Myndir</string>
+    <string name="home_screenshots">Skjámyndir</string>
+    <string name="gallery_today">Í dag</string>
+    <string name="gallery_yesterday">Í gær</string>
+    <string name="gallery_timeline">Tímalína</string>
+    <string name="gallery_albums">Myndaalbúm</string>
+    <string name="gallery_memories">Minningar</string>
+    <string name="gallery_search_hint">Heiti eða dagsetning</string>
+    <string name="gallery_no_results">Engar myndir fundust</string>
+    <string name="gallery_show_as_list">Sýna sem lista</string>
+    <string name="gallery_empty">Engar myndir enn</string>
+    <string name="gallery_permission_message">Leyfðu aðgang að geymslurými til að sjá myndirnar þínar.</string>
+    <string name="gallery_load_error">Ekki tókst að hlaða inn myndunum.</string>
+    <string name="gallery_selected">Valið</string>
+    <string name="gallery_thumbnail_unavailable">Forskoðun ekki tiltæk</string>
+    <string name="home_category_videos">Myndskeið</string>
+    <string name="home_category_audio">Hljóð</string>
+    <string name="home_category_documents">Skjöl</string>
+    <string name="home_category_downloads">Niðurhal</string>
+    <string name="home_category_apks">APK-skrár</string>
+    <string name="home_category_archives">Safnskrár</string>
+    <string name="home_storage_free">%1$s laust</string>
+    <string name="home_storage_other">Annað</string>
+    <string name="home_storage_used">%1$s í notkun</string>
+    <string name="home_storage_of">af %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s af %2$s í notkun</string>
+    <string name="navigation_vault">Öryggishólf</string>
+    <string name="vault_title">Öryggishólf</string>
+    <string name="vault_locked_title">Öryggishólfið er læst</string>
+    <string name="vault_locked_message">Opnaðu það með fingrafari eða skjálás til að sjá skrárnar þínar.</string>
+    <string name="vault_unlock_action">Opna öryggishólf</string>
+    <string name="vault_lock_action">Læsa öryggishólfi</string>
+    <string name="vault_prompt_title">Opna öryggishólf</string>
+    <string name="vault_no_screen_lock_title">Settu fyrst upp skjálás</string>
+    <string name="vault_no_screen_lock_message">Öryggishólfið verndar skrárnar þínar með skjálásnum. Settu upp PIN-númer, mynstur eða fingrafar til að nota það.</string>
+    <string name="vault_open_settings_action">Opna öryggisstillingar</string>
+    <string name="vault_empty">Engar skrár í öryggishólfinu enn.\nVeldu skrár og ýttu á „Færa í öryggishólf“ til að vernda þær.</string>
+    <string name="vault_notice">Skrár í öryggishólfinu eru aðeins til í þessu tæki. Endurheimtu þær áður en þú fjarlægir Ordo eða hreinsar gögn þess, annars glatast þær.</string>
+    <string name="vault_item_description_format">Bætt við %1$s · %2$s\nÚr %3$s</string>
+    <string name="vault_recovered_file_name">Endurheimt skrá</string>
+    <string name="vault_item_recovered_description_format">Bætt við %1$s · %2$s\nHeiti og möppu vantar. Við endurheimt fer skráin í Download.</string>
+    <string name="vault_damaged_file_name">Skemmd skrá</string>
+    <string name="vault_item_damaged_description_format">Bætt við %1$s · %2$s\nEkki hægt að endurheimta. Þú getur aðeins eytt skránni.</string>
+    <string name="vault_restore_damaged_skipped">Verið er að endurheimta hinar skrárnar. Skemmdar skrár verða áfram í öryggishólfinu.</string>
+    <string name="vault_pdf_android7_unsupported">Ekki er hægt að opna PDF-skrár í öryggishólfinu í þessari Android-útgáfu.</string>
+    <string name="vault_move_action">Færa í öryggishólf</string>
+    <string name="vault_move_title">Færa í öryggishólf?</string>
+    <string name="vault_move_confirm_action">Færa</string>
+    <string name="vault_error_message">Ekki tókst að opna öryggishólfið. Endurræstu tækið og reyndu aftur.</string>
+    <string name="vault_key_lost_message">Dulkóðunarlykill öryggishólfsins hefur glatast, til dæmis eftir enduruppsetningu eða endurstillingu á öruggri geymslu tækisins. Ekki er lengur hægt að opna skrárnar í því. Hægt er að endurheimta skrár sem vistaðar eru í öryggisafriti.</string>
+    <string name="file_job_vault_move_notification_title">Færi í öryggishólf</string>
+    <string name="file_job_vault_restore_notification_title">Endurheimti úr öryggishólfi</string>
+    <string name="file_job_vault_error_title">Villa við færslu í öryggishólf</string>
+    <string name="file_job_vault_error_message_format">Villa kom upp við vinnslu á „%1$s“.\n%2$s</string>
+    <string name="home_vault_summary_short">Dulkóðað</string>
+    <string name="home_cloud">Ský</string>
+    <string name="home_cloud_summary_short">Opna forrit</string>
+    <string name="home_cloud_title">Skýjaforrit</string>
+    <string name="home_cloud_note">Ordo opnar aðeins forritið. Það sér ekki skrárnar þínar í skýinu.</string>
+    <string name="home_cloud_empty">Ordo fann engin skýjaforrit í þessu tæki. Það þekkir Google Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton Drive og Box. Þegar þú setur eitt þeirra upp birtist það hér.</string>
+    <string name="home_vault_summary">Varið með skjálásnum þínum</string>
+    <string name="navigation_backup">Öryggisafrit</string>
+    <string name="backup_title">Öryggisafrit</string>
+    <string name="home_backup_summary">Taktu öryggisafrit á USB-drif eða í skýið</string>
+    <string name="backup_target_title">Hvar á að vista?</string>
+    <string name="backup_target_usb">USB-drif</string>
+    <string name="backup_target_usb_waiting">Tengdu USB-drif. Það birtist sjálfkrafa hér.</string>
+    <string name="backup_target_usb_connected_format">Tengt · %1$s laust</string>
+    <string name="backup_target_usb_connected">Tengt. Þú velur það í næsta skrefi.</string>
+    <string name="backup_target_sd">SD-kort</string>
+    <string name="backup_target_sd_summary_format">Í þessu tæki · %1$s laust. USB-drif er öruggara því það er geymt aðskilið frá símanum.</string>
+    <string name="backup_target_other">Google Drive eða annar staður</string>
+    <string name="backup_target_other_summary">Þú velur staðinn í næsta skrefi</string>
+    <string name="backup_target_usb_missing_error">Ekkert USB-drif fannst enn. Tengdu það eða veldu annan stað.</string>
+    <string name="backup_content_title">Hvaða gögn á að taka öryggisafrit af?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Bæta við möppu</string>
+    <string name="backup_remove_folder_format">Fjarlægja %1$s af listanum</string>
+    <string name="backup_folder_removed">Mappa fjarlægð. Skrár hennar haldast óbreyttar.</string>
+    <string name="backup_folder_unavailable">Ekki tiltæk</string>
+    <string name="backup_folder_unavailable_error">Valin mappa er ekki tiltæk. Tengdu geymslurými hennar aftur eða afveldu hana.</string>
+    <string name="backup_folder_removed_undo">Afturkalla</string>
+    <string name="backup_add_folder_error">Ekki er hægt að taka öryggisafrit af þessari möppu. Veldu möppu í tækinu.</string>
+    <string name="backup_content_empty_error">Veldu að minnsta kosti eina möppu.</string>
+    <string name="backup_protection_title">Vernd</string>
+    <string name="backup_encrypt">Dulkóða með lykilorði</string>
+    <string name="backup_encrypt_summary">Aðeins þú getur opnað öryggisafritið</string>
+    <string name="backup_encrypt_vault_summary">Nauðsynlegt fyrir öryggishólfið. Dulkóðun þess er bundin við þetta tæki. Í öryggisafritinu verndar aðeins þetta lykilorð hólfið.</string>
+    <string name="backup_password_hint">Lykilorð</string>
+    <string name="backup_password_repeat_hint">Endurtaktu lykilorð</string>
+    <string name="backup_password_short_error">Lykilorðið þarf að innihalda að minnsta kosti 8 stafi.</string>
+    <string name="backup_password_short_vault_error">Ef þú tekur öryggisafrit af öryggishólfinu þarf lykilorðið að innihalda að minnsta kosti 12 stafi. Þá er mun erfiðara að giska á það.</string>
+    <string name="backup_password_mismatch_error">Lykilorðin stemma ekki.</string>
+    <string name="backup_password_notice">Mundu lykilorðið vel. Enginn getur opnað öryggisafritið án þess, ekki einu sinni þú. Skráarheiti eru áfram læsileg.</string>
+    <string name="backup_start_action">Taka öryggisafrit núna</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Opnaðu öryggishólfið til að taka öryggisafrit</string>
+    <string name="backup_notification_title">Öryggisafritun í gangi</string>
+    <string name="backup_running_title">Tek öryggisafrit …</string>
+    <string name="backup_counting">Tel skrár …</string>
+    <string name="backup_running_notice">Öryggisafritun heldur áfram þegar þú ferð úr Ordo. Ekki aftengja USB-drif fyrr en afrituninni er lokið.</string>
+    <string name="backup_cancel_action">Hætta við öryggisafritun</string>
+    <string name="backup_done_toast">Öryggisafritun lokið</string>
+    <string name="backup_done_restore_hint">Þú getur endurheimt þetta öryggisafrit hér hvenær sem þú þarft á því að halda.</string>
+    <string name="backup_done_action">Lokið</string>
+    <string name="backup_failed_title">Öryggisafritun ólokið</string>
+    <string name="backup_failed_empty">Engar skrár eru í völdu möppunum.</string>
+    <string name="backup_failed_large">Öryggisafritið er stærra en 4 GB. Mörg USB-drif geta ekki geymt svo stórar skrár. Veldu færri möppur eða annan stað.</string>
+    <string name="backup_failed_name_taken">Öryggisafrit eða önnur skrá með þessu heiti er þegar til. Veldu nýtt skráarheiti.</string>
+    <string name="backup_failed_message">Athugaðu hvort USB-drifið sé enn tengt og hafi nóg laust pláss. Reyndu svo aftur.</string>
+    <string name="backup_failed_space_format">Ekki nægilegt pláss. Öryggisafritið þarf %1$s en aðeins %2$s eru laus. Veldu færri möppur eða annan stað.</string>
+    <string name="backup_failed_read_format">Ekki tókst að lesa „%1$s“ í heild og öryggisafritun var því stöðvuð. Athugaðu skrána eða slepptu möppunni hennar og reyndu aftur.</string>
+    <string name="backup_failed_target_gone">Öryggisafritið vantar, er tómt eða hefur breyst. Athugaðu vistunarstaðinn og reyndu aftur.</string>
+    <string name="backup_retry_action">Reyna aftur</string>
+    <string name="file_job_timeout_title">Verk stöðvað</string>
+    <string name="file_job_timeout_message">Android stöðvaði verkið eftir 6 klukkustundir í bakgrunni. Byrjaðu aftur og hafðu Ordo opið á meðan.</string>
+    <string name="restore_section_title">Endurheimta öryggisafrit</string>
+    <string name="restore_choose_title">Veldu ZIP-öryggisafrit</string>
+    <string name="restore_choose_summary">Ordo athugar afritið og sýnir hvað gerist áður en skrár eru vistaðar</string>
+    <string name="restore_checking_title">Athuga öryggisafrit …</string>
+    <string name="restore_checking_message">Allar skrár eru athugaðar áður en nokkuð er vistað.</string>
+    <string name="restore_password_title">Lykilorð nauðsynlegt</string>
+    <string name="restore_password_message">Þetta öryggisafrit er dulkóðað. Sláðu inn lykilorðið svo Ordo geti athugað það.</string>
+    <string name="restore_password_action">Athuga öryggisafrit</string>
+    <string name="restore_password_empty_error">Sláðu inn lykilorð öryggisafritsins.</string>
+    <string name="restore_preview_title">Tilbúið til endurheimtar</string>
+    <string name="restore_preview_destination_format">Skrár fara aftur í upprunalegar möppur undir %1$s.</string>
+    <string name="restore_conflict_rule">Aldrei er skrifað yfir skrár sem þegar eru til. Skrá á sömu slóð með sama innihaldi er sleppt. Ef innihaldið er ólíkt fær endurheimta skráin viðbótina „(restored)“ á undan skráarendingunni.</string>
+    <string name="restore_without_vault_message">Endurheimta hinar skrárnar án skráa úr öryggishólfinu?</string>
+    <string name="restore_without_vault_action">Endurheimta án skráa úr hólfinu</string>
+    <string name="restore_vault_prompt_title">Opnaðu öryggishólfið til að endurheimta skrárnar</string>
+    <string name="restore_confirm_action">Endurheimta núna</string>
+    <string name="restore_choose_another_action">Velja annað</string>
+    <string name="restore_cancel_action">Hætta við endurheimt</string>
+    <string name="restore_running_title">Endurheimti …</string>
+    <string name="restore_running_notice">Endurheimt heldur áfram þegar þú ferð úr Ordo. Ekki er skrifað yfir skrár sem þegar eru til.</string>
+    <string name="restore_notification_title">Endurheimt í gangi</string>
+    <string name="restore_done_title">Endurheimt lokið</string>
+    <string name="restore_done_with_problems_title">Endurheimt lokið með villum</string>
+    <string name="restore_counts_format">Endurheimt: %1$d · sleppt: %2$d · mistókst: %3$d</string>
+    <string name="restore_done_detail">Skrárnar sem var sleppt voru þegar til á sömu slóð með sama innihaldi.</string>
+    <string name="restore_done_failed_detail">Ekki tókst að vista sumar skrár. Athugaðu laust pláss og reyndu aftur að endurheimta öryggisafritið.</string>
+    <string name="restore_failed_title">Endurheimt stöðvuð</string>
+    <string name="restore_retry_password_action">Slá inn lykilorð aftur</string>
+    <string name="restore_error_wrong_password">Lykilorðið opnaði ekki öryggisafritið. Endurheimt var stöðvuð og engar fleiri skrár vistaðar.</string>
+    <string name="restore_error_corrupt_archive">Öryggisafritið er skemmt eða ófullkomið. Endurheimt var stöðvuð og engar fleiri skrár vistaðar.</string>
+    <string name="restore_error_unsafe_archive">Þetta öryggisafrit inniheldur skrá sem gæti verið óörugg og því endurheimti Ordo ekki afritið.</string>
+    <string name="restore_error_read_archive">Ordo gat ekki lesið þetta öryggisafrit. Gakktu úr skugga um að það sé enn tiltækt og reyndu aftur.</string>
+    <string name="restore_error_write">Ekki tókst að endurheimta skrá. Endurheimt var stöðvuð. Skrár sem þegar hafa verið endurheimtar haldast á sínum stað og ekki var skrifað yfir neinar skrár. Athugaðu laust pláss og reyndu aftur.</string>
+    <string name="restore_error_changed_archive">Öryggisafritið breyttist eftir að Ordo athugaði það. Endurheimt var stöðvuð og engar fleiri skrár vistaðar.</string>
+    <string name="restore_error_empty">Þetta öryggisafrit inniheldur engar skrár til að endurheimta.</string>
+    <string name="restore_error_vault_only">Þetta öryggisafrit inniheldur aðeins skrár úr öryggishólfinu. Ekki er hægt að endurheimta þær á öruggan hátt þar sem afritið inniheldur ekki nægar upplýsingar til að endurgera hólfið.</string>
+    <string name="restore_error_cancelled">Hætt var við endurheimt. Skrár sem þegar hafa verið vistaðar haldast á sínum stað.</string>
+    <string name="navigation_trash">Rusl</string>
+    <string name="trash_title">Rusl</string>
+    <string name="trash_empty">Ruslið er tómt</string>
+    <string name="trash_empty_retention_days">Eyddar skrár geymast hér í %1$d daga og þeim er síðan eytt fyrir fullt og allt.</string>
+    <string name="trash_empty_retention_never">Eyddar skrár eru hér þar til þú tæmir ruslið.</string>
+    <string name="trash_selected_format">Valið: %1$d</string>
+    <string name="trash_item_description_format">Eytt %1$s · %2$s\nÚr %3$s</string>
+    <string name="trash_restore_action">Endurheimta</string>
+    <string name="trash_move_action">Færa í ruslið</string>
+    <string name="trash_delete_permanently_action">Eyða varanlega</string>
+    <string name="trash_empty_action">Tæma ruslið</string>
+    <string name="trash_move_message_one_format">Færa „%1$s“ í ruslið?</string>
+    <string name="trash_move_message_directory_format">Færa möppuna „%1$s“ og innihald hennar í ruslið?</string>
+    <string name="trash_move_message_directory_hidden_format">Færa möppuna „%1$s“ ásamt öllum földum skrám í ruslið?</string>
+    <string name="trash_move_hidden_contents">Faldar skrár í möppunum fara líka í ruslið.</string>
+    <string name="trash_not_supported_message">Ekki er hægt að færa þessar skrár í ruslið. Þeim verður eytt varanlega.</string>
+    <string name="file_job_trash_error_title">Villa við að færa í ruslið</string>
+    <string name="file_job_restore_trash_error_title">Villa við endurheimt</string>
+    <string name="file_job_restore_error_message_format">Villa kom upp við að endurheimta „%1$s“.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">„%1$s“ er þegar til hér. Endurheimt sem „%2$s“.</string>
+    <string name="settings_trash_title">Rusl</string>
+    <string name="settings_trash_enabled_title">Færa eyddar skrár í ruslið</string>
+    <string name="settings_trash_enabled_summary">Hægt er að endurheimta skrár úr innra geymslurými og af SD-kortum</string>
+    <string name="settings_trash_offer_permanent_title">Bjóða upp á „Eyða varanlega“</string>
+    <string name="settings_trash_offer_permanent_summary">Sýna hnapp til að eyða án þess að færa í ruslið</string>
+    <string name="settings_trash_retention_title">Tæma ruslið sjálfkrafa</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Eftir 7 daga</item>
+        <item>Eftir 30 daga</item>
+        <item>Eftir 90 daga</item>
+        <item>Aldrei</item>
+    </string-array>
+    <string name="navigation_analysis">Greina geymslurými</string>
+    <string name="analysis_title">Greina geymslurými</string>
+    <string name="analysis_tab_folders">Möppur</string>
+    <string name="analysis_empty">Ekkert fannst hér</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Valið: %1$d · %2$s</string>
+    <string name="analysis_delete">Eyða</string>
+    <string name="analysis_select_all_but_newest">Velja aukaeintök</string>
+    <string name="duplicate_rule">Eitt eintak er alltaf eftir.</string>
+    <string name="analysis_interrupted_deletion">Ordo lokaðist áður en hægt var að sýna niðurstöðu tiltektarinnar. Sumum skrám gæti hafa verið eytt varanlega. Athugaðu möppurnar og ruslið. Ekki er lengur hægt að velja „Afturkalla“.</string>
+    <string name="duplicate_only">Eina eintakið, varðveitt</string>
+    <string name="duplicate_kept">Halda</string>
+    <string name="analysis_installed_apks">APK-skrár fyrir forrit sem eru uppsett í sömu eða nýrri útgáfu</string>
+    <string name="analysis_permanent">varanlega</string>
+    <string name="analysis_removed">Eytt varanlega: %1$d</string>
+    <string name="analysis_skipped">Sleppt. Atriðið breyttist eða ekki tókst að staðfesta það. Skannaðu aftur.</string>
+    <string name="analysis_trash_space">Geymslurými losnar aðeins þegar þú tæmir ruslið. Opnaðu Möguleg tiltekt › Rusl.</string>
+    <string name="duplicate_in">%1$s í %2$s</string>
+    <string name="duplicate_away">Fjarlægja: %1$s</string>
+    <string name="duplicate_stays">Halda: %1$s</string>
+    <string name="duplicate_unsafe">Hópi sleppt. Skrá vantar, hefur breyst eða ekki er hægt að staðfesta að hún sé sérstakt eintak með nákvæmlega sama innihaldi. Skannaðu aftur.</string>
+    <string name="duplicate_failed">Ekki tókst að fjarlægja sumar skrár.</string>
+    <string name="duplicate_which">„Halda“ sýnir hvaða eintak verður eftir.</string>
+    <string name="duplicate_remove">Fjarlægja</string>
+    <string name="duplicate_permanent">Eyða þessu eintaki varanlega?</string>
+    <string name="duplicate_trash">Færa þetta eintak í ruslið?</string>
+    <string name="duplicate_undo_brief">„Afturkalla“ er aðeins í boði í stutta stund.</string>
+    <string name="duplicate_space">Geymslurými losnar aðeins þegar þú tæmir ruslið.</string>
+    <string name="duplicate_deleted">Eintaki eytt. %1$s verður áfram í %2$s.</string>
+    <string name="analysis_trash_undo">Veldu „Afturkalla“ til að endurheimta skrár úr ruslinu. Það er aðeins í boði í stutta stund.</string>
+    <string name="duplicate_last_warning">Þú hefur valið öll þekkt eintök, líka það síðasta. %1$s</string>
+    <string name="duplicate_checking">Athuga tvíteknar skrár…</string>
+    <string name="analysis_cancelled">Hætt við aðgerð.</string>
+    <string name="analysis_deleting">Fjarlægi skrár…</string>
+    <string name="duplicate_undo_failed">Ekki tókst að endurheimta sum eintök. Athugaðu möppurnar.</string>
+    <string name="analysis_scan_failed">Greining stöðvaðist: ekki er lengur hægt að lesa úr geymslurýminu.</string>
+    <string name="analysis_choose_storage">Veldu geymslurými</string>
+    <string name="analysis_rescan">Skanna aftur</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s eftir</string>
+    <string name="file_list_action_search_content">Leita í innihaldi skráa</string>
+    <string name="file_list_action_search_regex">Regluleg segð</string>
+    <string name="navigation_apps">Forrit</string>
+    <string name="apps_title">Forrit</string>
+    <string name="apps_empty">Engin forrit fundust</string>
+    <string name="apps_search_hint">Leita að forritum</string>
+    <string name="apps_show_system">Sýna kerfisforrit</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Opna</string>
+    <string name="apps_info">Forritsupplýsingar</string>
+    <string name="apps_backup">Vista APK</string>
+    <string name="apps_uninstall">Fjarlægja</string>
+    <string name="apps_backup_done">APK vistað</string>
+    <string name="apps_backup_failed">Ekki tókst að vista APK</string>
+    <string name="file_list_paste_action_move_here">Færa hingað</string>
+    <string name="file_list_paste_action_copy_here">Afrita hingað</string>
+    <string name="home_storage_internal">Innra geymslurými</string>
+    <string name="storage_volume_usb">USB-drif</string>
+    <string name="storage_volume_sd">SD-kort</string>
+    <string name="storage_access_title">Leyfðu aðgang að þessu geymslurými</string>
+    <string name="storage_access_message_format">Android verndar „%1$s“ og því þarftu að veita Ordo leyfi einu sinni. Veldu „%1$s“ á næsta skjá og ýttu á „Velja“ eða „Leyfa“.</string>
+    <string name="storage_access_continue">Halda áfram</string>
+    <string name="storage_access_wrong_format">Þetta var ekki „%1$s“. Veldu „%1$s“ sjálft í valmyndinni en ekki möppu í því.</string>
+    <string name="file_action_copy_to">Afrita í…</string>
+    <string name="file_action_move_to">Færa í…</string>
+    <string name="file_list_selection_more">Meira</string>
+    <string name="batch_rename_title_format">Endurnefna %1$d atriði</string>
+    <string name="batch_rename_pattern_hint">Nýtt heiti ({n} = númer)</string>
+    <string name="batch_rename_default_pattern">Skrá_{n}</string>
+    <string name="pdf_viewer_title">PDF-lesari</string>
+    <string name="pdf_viewer_page_format">Síða %1$d af %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo getur ekki opnað PDF-skrár á öruggan hátt í þessu tæki. Skráin var ekki opnuð.</string>
+    <string name="pdf_viewer_stopped">Ordo hætti við að opna þessa PDF-skrá. Opnunin gæti krafist of mikils minnis eða tekið of langan tíma.</string>
+    <string name="pdf_viewer_error">Ekki er hægt að opna þessa PDF-skrá. Hún gæti verið skemmd eða varin með lykilorði.</string>
+    <string name="pdf_viewer_page_error_format">Ekki er hægt að birta síðu %1$d. Hún gæti verið skemmd eða of stór.</string>
+    <string name="pdf_viewer_go_to_page">Fara á síðu</string>
+    <string name="pdf_viewer_page_label">Síða</string>
+    <string name="pdf_viewer_page_count_format">af %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Sláðu inn síðunúmer frá 1 til %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Heldur áfram á síðu %1$d</string>
+    <string name="pdf_viewer_dark">Dökkt</string>
+    <string name="pdf_viewer_dark_pages">Dökkar síður</string>
+    <string name="pdf_viewer_no_text">Engan texta er hægt að velja á þessari síðu. Hún gæti verið skönnuð.</string>
+    <string name="pdf_viewer_text_error">Ekki er hægt að lesa textann á þessari síðu.</string>
+    <string name="pdf_viewer_find_no_text">Enginn texti í þessari PDF-skrá. Hún gæti verið skönnuð.</string>
+    <string name="pdf_viewer_find_gaps">Fannst ekki. Ekki er hægt að leita á sumum síðum.</string>
+    <string name="pdf_viewer_match_format">Niðurstaða %1$d af %2$d</string>
+    <string name="pdf_viewer_toggle_bars">sýna eða fela stikuna</string>
+    <string name="pdf_viewer_continuous">Fletta samfellt</string>
+    <string name="pdf_viewer_outline">Efnisyfirlit</string>
+    <string name="pdf_viewer_back_to_page_format">Til baka á síðu %1$d</string>
+    <string name="pdf_viewer_link_title">Opna þennan tengil?</string>
+    <string name="pdf_viewer_link_message_format">Tengillinn vísar á %1$s.\n\nFullt veffang: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Þetta opnar tölvupóstforritið þitt með skilaboðum til %1$s.</string>
+    <string name="pdf_viewer_password_message">Þessi PDF-skrá er varin með lykilorði. Ordo vistar ekki lykilorðið.</string>
+    <string name="pdf_viewer_password_wrong">Rangt lykilorð. Reyndu aftur.</string>
+    <string name="pdf_viewer_find_gave_up">Leit stöðvuð. Ordo gat ekki lesið nokkrar síður.</string>
+    <string name="pdf_viewer_replaced">PDF-skráin breyttist. Hleð henni aftur.</string>
+    <string name="pdf_viewer_limit">Aðeins fyrstu %1$,d síðurnar eru tiltækar.</string>
+    <string name="pdf_viewer_no_access">Ordo hefur ekki lengur lesaðgang að þessari skrá. Opnaðu hana aftur úr upprunaforritinu.</string>
+    <string name="home_customize_recent">Nýlegar skrár</string>
+    <string name="home_recent_view_grid">Reitasýn</string>
+    <string name="home_recent_view_row">Lárétt</string>
+    <string name="home_recent_view_hidden">Fela</string>
+    <string name="home_customize_title">Sérsníða heimaskjá</string>
+    <string name="home_customize_hint">Rofarnir sýna eða fela hluta og örvarnar breyta röðinni. Breytingar taka strax gildi.</string>
+    <string name="home_customize_tiles_button">Velja flokkareiti</string>
+    <string name="home_customize_reset_done">Heimaskjár endurstilltur</string>
+    <string name="home_customize_tiles">Flokkareitir</string>
+    <string name="home_customize_move_up">Færa „%1$s“ upp</string>
+    <string name="home_customize_move_down">Færa „%1$s“ niður</string>
+    <string name="home_customize_move">Færa „%1$s“</string>
+    <string name="home_customize_moved">„%1$s“ er nú í sæti %2$d af %3$d</string>
+    <string name="home_customize_shown">sýnilegt</string>
+    <string name="home_customize_hidden">falið</string>
+    <string name="home_tiles_hint">Merktir reitir birtast á heimaskjánum.</string>
+    <string name="home_tile_analysis">Greining geymslurýmis</string>
+    <string name="home_tile_analysis_short">Greining</string>
+    <string name="home_search_hint">Leita að skrám</string>
+    <string name="home_show_quick_access">Sýna flýtiaðgang</string>
+    <string name="drag_handle_description">Dragðu til að breyta röð</string>
+    <string name="audio_player_title">Tónlistarspilari</string>
+    <string name="audio_player_unknown_title">Óþekkt heiti</string>
+    <string name="audio_player_unknown_artist">Óþekktur flytjandi</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Spila</string>
+    <string name="audio_player_pause">Gera hlé</string>
+    <string name="audio_player_previous">Fyrra</string>
+    <string name="audio_player_next">Næsta</string>
+    <string name="audio_player_shuffle">Stokkun</string>
+    <string name="audio_player_shuffle_on">Stokkun virk</string>
+    <string name="audio_player_shuffle_off">Stokkun óvirk</string>
+    <string name="audio_player_repeat">Endurtaka</string>
+    <string name="audio_player_repeat_off">Endurtekning óvirk</string>
+    <string name="audio_player_repeat_all">Endurtaka allt</string>
+    <string name="audio_player_repeat_one">Endurtaka þetta lag</string>
+    <string name="audio_player_position">Spilunarstaða</string>
+    <string name="music_queue">Spilunarröð</string>
+    <string name="music_queue_next">Næst í röð · %1$d</string>
+    <string name="music_queue_move_up">Færa upp</string>
+    <string name="music_queue_move_down">Færa niður</string>
+    <string name="music_queue_remove">Fjarlægja úr spilunarröð</string>
+    <string name="music_queue_limit">Aðeins fyrstu %1$d völdu lögin verða spiluð.</string>
+    <string name="music_queue_clear">Hreinsa spilunarröð</string>
+    <string name="music_queue_cleared">Spilunarröð hreinsuð</string>
+    <string name="music_lyrics">Lagatexti</string>
+    <string name="music_lyrics_close">Loka lagatexta</string>
+    <string name="music_lyrics_jump">Hoppa hingað</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s af %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Hraðastilling er óvirk við bitanákvæma spilun</string>
+    <string name="audio_player_external_refused">Ordo spilar aðeins hljóð sem deilt er úr öðrum forritum.</string>
+    <string name="audio_player_error">Ekki tókst að spila þetta lag.</string>
+    <string name="audio_player_connection_error">Ekki tókst að opna spilarann.</string>
+    <string name="music_resume_notice">Heldur áfram frá %1$s</string>
+    <string name="music_resume_from_start">Frá upphafi</string>
+    <string name="audio_sound_title">Hljóð</string>
+    <string name="audio_sound_checking">Athuga hljóðbrellur…</string>
+    <string name="audio_sound_equalizer">Tónjafnari</string>
+    <string name="audio_sound_curve_hint">Haltu fingri á stillipunkti í 150 ms og dragðu hann síðan.</string>
+    <string name="audio_sound_fine_tune">Fínstilling</string>
+    <string name="audio_sound_collapsed">Fellt saman</string>
+    <string name="audio_sound_expanded">Opnað</string>
+    <string name="audio_sound_fine_tune_collapsed">Fínstilling felld saman</string>
+    <string name="audio_sound_fine_tune_expanded">Fínstilling opnuð</string>
+    <string name="audio_sound_off">Slökkt</string>
+    <string name="audio_sound_pre_gain">Formögnun</string>
+    <string name="audio_sound_bass_boost">Bassamögnun</string>
+    <string name="audio_sound_effects_heading">Hljóðbrellur</string>
+    <string name="audio_sound_bass_summary">Styrkir lágar tíðnir</string>
+    <string name="audio_sound_strength">Styrkur</string>
+    <string name="audio_sound_normalization_heading">Hljóðstyrkur</string>
+    <string name="audio_sound_normalization">Jafna hljóðstyrk</string>
+    <string name="audio_sound_normalization_summary">Notar ReplayGain-/R128-merki eða mælir hljóðstyrk einu sinni í skrám án þeirra</string>
+    <string name="audio_sound_normalization_preamp">Formögnun</string>
+    <string name="audio_sound_playback_heading">Spilun</string>
+    <string name="audio_output_title">Spila í…</string>
+    <string name="audio_sound_speed">Spilunarhraði</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Sleppa þögn</string>
+    <string name="audio_sound_skip_silence_summary">Sleppir hljóðlátum köflum</string>
+    <string name="audio_sound_mono">Mónóhljóð</string>
+    <string name="audio_sound_mono_summary">Sameinar báðar hljóðrásir</string>
+    <string name="audio_sound_balance">Hljóðjafnvægi</string>
+    <string name="audio_sound_balance_recenter">Færa aftur í miðju</string>
+    <string name="audio_sound_balance_center">Miðja</string>
+    <string name="audio_sound_balance_left">V %1$d %%</string>
+    <string name="audio_sound_balance_right">H %1$d %%</string>
+    <string name="audio_sound_focus_title">Þegar önnur forrit spila hljóð</string>
+    <string name="audio_sound_focus_summary">Veldu hvað gerist þegar annað forrit spilar hljóð</string>
+    <string name="audio_sound_focus_duck">Lækka hljóðstyrk Ordo</string>
+    <string name="audio_sound_focus_pause">Gera hlé á spilun í Ordo</string>
+    <string name="audio_sound_resume_headphones">Halda áfram þegar heyrnartól tengjast</string>
+    <string name="audio_sound_headphones_summary">Hefur spilun aftur þegar heyrnartól tengjast ef hún var í hléi.</string>
+    <string name="audio_sound_bit_perfect">Bitanákvæm spilun í USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Sendir hvert lag óbreytt í USB DAC sem styður bitanákvæma spilun. Á meðan er slökkt á hljóðbrellum, jöfnun hljóðstyrks og&#160;styrktakmarkaranum.</string>
+    <string name="audio_sound_bypassed">Bitanákvæm spilun í USB DAC – hljóðstillingar eru óvirkar fyrir þetta lag</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC-inn getur ekki spilað þetta lag óbreytt, svo það er spilað eins og venjulega með öllum hljóðstillingum.</string>
+    <string name="audio_output_bit_perfect_format">Bitanákvæmt · %1$s</string>
+    <string name="audio_output_offload">Vélbúnaðarafkóðun</string>
+    <string name="audio_sound_sleep_heading">Svefntímastillir</string>
+    <string name="audio_sound_sleep_summary">Gerir hlé eftir ákveðinn tíma eða í lok lags</string>
+    <string name="audio_sleep_off">Slökkt</string>
+    <string name="audio_sleep_minutes">%1$d mín.</string>
+    <string name="audio_sleep_end_track">Í lok lags</string>
+    <string name="audio_sound_decrease">Minnka %1$s</string>
+    <string name="audio_sound_increase">Auka %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Tónjafnari er ekki í boði í þessu tæki</string>
+    <string name="audio_preset_flat">Hlutlaust</string>
+    <string name="audio_preset_bass">Bassi</string>
+    <string name="audio_preset_treble">Diskantur</string>
+    <string name="audio_preset_vocal">Söngur</string>
+    <string name="audio_preset_rock">Rokk</string>
+    <string name="audio_preset_pop">Popp</string>
+    <string name="audio_preset_jazz">Djasstónlist</string>
+    <string name="audio_preset_classical">Klassísk tónlist</string>
+    <string name="audio_preset_night">Nótt</string>
+    <string name="audio_preset_custom">Sérsniðið</string>
+    <string name="audio_sound_presets">Forstillingar</string>
+    <string name="audio_sound_status_custom">Sérsniðin stilling</string>
+    <string name="audio_sound_curve_off">Slökkt á tónjafnara</string>
+    <string name="audio_sound_reset">Endurstilla</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f desíbel</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertz</string>
+    <string name="audio_frequency_khz_spoken">%1$d kílóhertz</string>
+    <string name="audio_sound_unavailable_row">%1$s: ekki í boði í þessu tæki</string>
+    <string name="audio_sound_speed_hint">Tónhæð helst óbreytt</string>
+    <string name="audio_sound_speed_fine">Fínstilling (0.05×)</string>
+    <string name="audio_sleep_remaining">%1$d mín. eftir</string>
+    <string name="audio_sleep_until_end">Þar til laginu lýkur</string>
+    <string name="audio_sleep_cancel">Hætta við svefntímastilli</string>
+    <string name="audio_sound_focus_pause_short">Gera hlé</string>
+    <string name="audio_sound_focus_duck_short">Lækka hljóðið</string>
+    <string name="audio_sound_balance_picture">Hljóðjafnvægi: frá vinstri hátalara til hægri hátalara</string>
+    <string name="audio_sound_crossfeed">Rýmishljóð fyrir heyrnartól</string>
+    <string name="audio_sound_crossfeed_summary">Lætur tónlistina hljóma eins og hún komi að framan. Aðeins fyrir heyrnartól.</string>
+    <string name="audio_sound_width">Breidd víðóms</string>
+    <string name="audio_sound_width_summary">0 % er mónó, 100 % er upprunaleg breidd, 150 % er aukin breidd</string>
+    <string name="audio_sound_reverb">Endurómur</string>
+    <string name="audio_sound_reverb_summary">Lætur tónlistina hljóma eins og hún sé leikin í herbergi</string>
+    <string name="audio_sound_reverb_mix">Magn enduróms</string>
+    <string name="audio_reverb_room">Herbergi</string>
+    <string name="audio_reverb_studio">Hljóðver</string>
+    <string name="audio_reverb_club">Skemmtistaður</string>
+    <string name="audio_reverb_hall">Tónleikasalur</string>
+    <string name="audio_sound_warmth">Hlýja hliðræns hljóðs</string>
+    <string name="audio_sound_warmth_summary">Mýkir hljóðtoppa líkt og segulband eða lampamagnari</string>
+    <string name="audio_sound_clarity">Skýrleiki</string>
+    <string name="audio_sound_clarity_summary">Dregur fram lágvær smáatriði án ofmögnunar</string>
+    <string name="audio_sound_level">Styrkur</string>
+    <string name="audio_sound_level_light">Vægur</string>
+    <string name="audio_sound_level_medium">Miðlungs</string>
+    <string name="audio_sound_level_strong">Mikill</string>
+    <string name="audio_sound_on">Kveikt</string>
+    <string name="audio_sound_mono_greyed">Slökkt á meðan mónóhljóð er virkt</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Lok lags</string>
+    <string name="audio_sound_highs">Bæta við hátónum sem vantar</string>
+    <string name="audio_sound_highs_summary">Bætir hátónum sem vantar við mikið þjappaðar skrár, með lágum styrk og aðeins ofan við tíðnimörk þeirra</string>
+    <string name="audio_sound_highs_found">Tíðnimörk fundust við %1$.1f kHz og hátónum var bætt við ofan þeirra</string>
+    <string name="audio_sound_highs_none">Enga hátóna vantar, engu er bætt við</string>
+    <string name="audio_sound_quiet">Fyllri hljómur við lágan styrk</string>
+    <string name="audio_sound_quiet_summary">Hækkar bassa og hátóna lítillega þegar lágt er stillt</string>
+    <string name="audio_sound_quiet_value">allt að +%1$d dB í bassa við þennan hljóðstyrk</string>
+    <string name="settings_folder_color_title">Litur möppu</string>
+    <string name="folder_color_theme">Þemalitur</string>
+    <string name="folder_color_yellow">Gulur</string>
+    <string name="folder_color_orange">Appelsínugulur</string>
+    <string name="folder_color_red">Rauður</string>
+    <string name="folder_color_pink">Bleikur</string>
+    <string name="folder_color_purple">Fjólublár</string>
+    <string name="folder_color_blue">Blár</string>
+    <string name="folder_color_teal">Blágrænn</string>
+    <string name="folder_color_green">Grænn</string>
+    <string name="folder_color_lime">Límónugrænn</string>
+    <string name="folder_color_description">Litur möppu: %1$s</string>
+    <string name="folder_color_default">Sjálfgefinn</string>
+    <string name="image_editor_local">Svæðisstilling</string>
+    <string name="image_editor_local_number">Svæðisstilling %1$d</string>
+    <string name="image_editor_linear_gradient">Línuleg stigun</string>
+    <string name="image_editor_radial_gradient">Geislalaga stigun</string>
+    <string name="image_editor_brush">Pensill</string>
+    <string name="image_editor_brush_size">Stærð pensils</string>
+    <string name="image_editor_softness">Mýkt</string>
+    <string name="image_editor_eraser">Strokleður</string>
+    <string name="image_editor_show_mask">Sýna grímu</string>
+    <string name="image_editor_invert">Snúa við</string>
+    <string name="image_editor_delete_local">Eyða svæðisstillingu</string>
+    <string name="image_editor_add_local">Bæta við svæðisstillingu</string>
+    <string name="image_editor_add_local_hint">Bættu við svæðisstillingu til að breyta ákveðnum hlutum myndarinnar</string>
+    <string name="image_editor_local_deleted">Svæðisstillingu eytt</string>
+    <string name="image_editor_more_local_options">Fleiri valkostir fyrir svæðisstillingu</string>
+    <string name="image_editor_paint">Mála</string>
+    <string name="image_editor_erase">Stroka út</string>
+    <string name="image_editor_state_on">Kveikt</string>
+    <string name="image_editor_state_off">Slökkt</string>
+    <string name="image_editor_local_pin">Svæðisstilling %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Svæðisstilling %1$d, %2$s, valin</string>
+    <string name="settings_terminal_app_title">Útstöðvarforrit</string>
+    <string name="terminal_app_ask">Spyrja í hvert sinn</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Nota þetta forrit alltaf</string>
+    <string name="terminal_chooser_open">Opna</string>
+    <string name="termux_permission_title">Leyfa Termux-skipanir</string>
+    <string name="termux_permission_message">Ordo þarf heimild til að hefja Termux-lotu í þessari möppu.</string>
+    <string name="termux_permission_settings_message">Leyfðu Ordo að keyra Termux-skipanir í stillingum forritsins og komdu svo aftur hingað.</string>
+    <string name="termux_permission_required">Ekki er hægt að opna Termux án heimildar til að keyra skipanir.</string>
+    <string name="termux_error_external_apps_title">Termux lokar á Ordo</string>
+    <string name="termux_error_external_apps_message">Termux tekur ekki enn við skipunum frá öðrum forritum. Límdu þessa línu einu sinni í Termux og reyndu aftur.</string>
+    <string name="termux_error_storage_title">Termux getur ekki opnað þessa möppu</string>
+    <string name="termux_error_storage_message">Termux hefur ekki enn aðgang að skránum þínum. Límdu þessa skipun í Termux, leyfðu aðgang og reyndu aftur.</string>
+    <string name="termux_error_not_installed_title">Termux fannst ekki</string>
+    <string name="termux_error_not_installed_message">Settu upp Termux frá F-Droid eða GitHub. Útgáfan í Play Store er of gömul til að virka með Ordo.</string>
+    <string name="termux_error_other_title">Termux gat ekki opnað þessa möppu</string>
+    <string name="termux_error_copy_and_open">Afrita og opna Termux</string>
+    <string name="termux_error_get_termux">Sækja Termux</string>
+    <string name="termux_error_copied">Skipun afrituð</string>
+    <string name="file_job_space_title">Ekki nóg pláss</string>
+    <string name="file_job_space_message_format">Þetta krefst %1$s en aðeins %2$s eru laus. Eyddu einhverju fyrst eða veldu annan stað.</string>
+    <string name="file_job_space_try">Reyna samt</string>
+    <string name="file_job_interrupted_title_format">Afritun í „%1$s“ rofnaði</string>
+    <string name="file_job_interrupted_message">Sumar skrár vantar þar. Geymdu frumskrárnar og byrjaðu aftur.</string>
+    <string name="file_job_older_version_title_format">Eldri útgáfa af „%1$s“ er til</string>
+    <string name="file_job_older_version_message_format">Vegna truflunar varð hún eftir í sömu möppu undir heitinu „%1$s“. Skrár sem byrja á punkti sjást aðeins þegar birting falinna skráa er virk. Berðu útgáfurnar saman og eyddu þeirri sem þú þarft ekki.</string>
+    <string name="file_job_reason_root">Þessi mappa tilheyrir Android sjálfu. Aðeins er hægt að opna hana í tæki með rótaraðgangi.</string>
+    <string name="file_job_reason_pending_replacement">Ordo getur ekki lokið við að skipta út þessari skrá á öruggan hátt. Athugaðu báðar útgáfurnar áður en þú færir skrána í öryggishólfið.</string>
+    <string name="vault_open_other_app">Leyfa öðru forriti að lesa þessa skrá úr öryggishólfinu?</string>
+    <string name="file_job_reason_in_use">Annað forrit er enn að skrifa í þessa skrá. Bíddu þar til því lýkur og reyndu aftur.</string>
+    <string name="file_job_reason_name">Þetta heiti er ekki leyfilegt þar. Endurnefndu skrána og reyndu aftur.</string>
+    <string name="file_job_reason_full">Geymslurýmið er fullt. Losaðu um pláss og reyndu aftur.</string>
+    <string name="file_job_reason_too_big">Skráin er stærri en 4 GB. Drifið rúmar ekki svo stórar skrár því það er forsniðið sem FAT32.</string>
+    <string name="file_job_reason_drive">Drifið svarar ekki. Athugaðu hvort það sé enn tengt og reyndu aftur.</string>
+    <string name="file_job_reason_read_only">Ekki er hægt að vista neitt hér því staðsetningin er skrifvarin. Veldu annan stað.</string>
+    <string name="file_job_reason_access">Aðgangur er ekki leyfður hér. Veldu annan stað eða athugaðu heimildir forritsins eða netþjónsins.</string>
+    <string name="file_job_reason_gone">Skráin eða mappan er ekki lengur hér. Hún hefur verið færð eða henni eytt í millitíðinni.</string>
+    <string name="file_job_reason_server_removed">Þessi netþjónn er ekki lengur í Ordo. Bættu honum við aftur til að opna hann.</string>
+    <string name="file_job_reason_connection">Tengingin rofnaði. Athugaðu Wi-Fi-tenginguna og netþjóninn og reyndu aftur.</string>
+    <string name="file_job_reason_unknown">Þetta tókst ekki. Reyndu aftur.</string>
+    <string name="archive_open_text">Skoða innihaldið án þess að afþjappa</string>
+    <string name="archive_extract">Afþjappa</string>
+    <string name="archive_extract_text">Setja skrárnar í möppu</string>
+    <string name="file_job_write_recovery_kept_format">Frumskráin er varðveitt á %1$s. Ordo gat ekki lokið við að endurheimta hana. Opnaðu þessa möppu til að endurheimta afritið.</string>
+    <string name="image_unit_incomplete">Ekki tókst að flytja eða fjarlægja allar myndbreytingar. Upprunaskrár gætu hafa verið varðveittar. Athugaðu upprunastað og áfangastað áður en þú eyðir nokkru.</string>
+    <string name="image_unit_replace_failed">Ekki tókst að varðveita núverandi mynd og breytingar á henni á öruggan hátt. Hætt var við að skipta henni út.</string>
+    <string name="navigation_home">Heim</string>
+    <string name="file_list_show_in_folder_hidden">Þessi skrá er falin. Kveiktu á „Sýna faldar skrár“ til að sjá hana.</string>
+    <string name="ftp_password_copied">Lykilorð afritað</string>
+    <string name="ftp_password_unavailable">Ekki er hægt að lesa FTP-lykilorðið. Reyndu aftur síðar eða settu nýtt lykilorð.</string>
+    <string name="server_credentials_not_saved">Ekki tókst að vista stillingar netþjónsins á öruggan hátt. Breytingar gætu glatast þegar þú endurræsir forritið.</string>
+    <string name="text_editor_page_lost">Ritillinn hætti að svara. Athugaðu textann hér fyrir neðan og vistaðu aftur.</string>
+    <string name="text_editor_find">Finna og skipta út</string>
+    <string name="text_editor_find_hint">Finna</string>
+    <string name="text_editor_replace_hint">Skipta út fyrir</string>
+    <string name="text_editor_replace_all">Skipta öllu út</string>
+    <string name="text_editor_match_case">Greina há- og lágstafi</string>
+    <string name="text_editor_whole_word">Heil orð</string>
+    <string name="text_editor_next_match">Næsta samsvörun</string>
+    <string name="text_editor_previous_match">Fyrri samsvörun</string>
+    <string name="text_editor_no_match">Engin samsvörun</string>
+    <string name="text_editor_bad_expression">Þessi segð er ógild</string>
+    <string name="text_editor_go_to_line">Fara í línu</string>
+    <string name="text_editor_line">Lína</string>
+    <string name="text_editor_line_numbers">Línunúmer</string>
+    <string name="text_editor_wrap">Sjálfvirk línuskipting</string>
+    <string name="text_editor_text_size">Textastærð</string>
+    <string name="text_editor_indent">Draga inn</string>
+    <string name="text_editor_outdent">Minnka inndrátt</string>
+    <string name="text_editor_draft_lost">Óvistaður texti í þessum glugga er horfinn. Hann var vistaður eða honum hent í öðrum glugga, eða ekki tókst að varðveita hann. Athugaðu skrána áður en þú heldur áfram.</string>
+    <string name="text_editor_plain">Texti</string>
+    <string name="text_editor_formatted">Sniðinn texti</string>
+    <string name="text_editor_beside">Texti og sniðinn texti hlið við hlið</string>
+    <string name="text_editor_italic">Skáletrað</string>
+    <string name="text_editor_quote">Tilvitnun</string>
+    <string name="text_editor_rule">Aðgreiningarlína</string>
+    <string name="text_editor_code_block">Kóðablokk</string>
+    <string name="text_editor_brackets">Svigar</string>
+    <string name="text_editor_comment">Athugasemd</string>
+    <string name="text_editor_signs">Stafir</string>
+    <string name="text_editor_bigger">Stærra</string>
+    <string name="text_editor_smaller">Minna</string>
+    <string name="text_editor_wrong">Eitthvað er ekki rétt hér</string>
+    <string name="text_editor_bracket_open">Það vantar samsvarandi lokasviga</string>
+    <string name="text_editor_bracket_close">Þessi svigi á ekki heima hér</string>
+    <string name="text_editor_tag_open">Lokamerkið &lt;/%1$s&gt; vantar</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt; hefur ekkert upphafsmerki</string>
+    <string name="text_editor_rows_more">Aðeins fyrstu 2.000 línurnar eru sýndar hér. Þú finnur þær allar undir „Texti“.</string>
+    <string name="text_editor_bold">Feitletrað</string>
+    <string name="text_editor_heading">Fyrirsögn</string>
+    <string name="text_editor_list">Listi</string>
+    <string name="text_editor_task">Verkefni</string>
+    <string name="text_editor_link">Tengill</string>
+    <string name="text_editor_table">Tafla</string>
+    <string name="text_editor_open_link">Opna þennan tengil?</string>
+    <string name="text_editor_draft_back">Óvistaðar breytingar þínar eru komnar aftur</string>
+    <string name="text_editor_draft_ask">Til er óvistaður texti fyrir þessa skrá og skráin gæti hafa breyst síðan. Hvað sem þú velur er engu eytt. Þú finnur textann í Ordo Text undir „Óvistað“.</string>
+    <string name="text_editor_draft_show">Sýna óvistaðan texta</string>
+    <string name="text_editor_draft_file">Núverandi skrá</string>
+    <string name="text_editor_draft_more">Til er meiri óvistaður texti fyrir þessa skrá. Þú finnur hann í Ordo Text undir „Óvistað“.</string>
+    <string name="text_editor_draft_failed">Ekki tókst að varðveita óvistaða textann þinn á öruggan hátt. Vistaðu skrána áður en þú ferð.</string>
+    <string name="text_editor_draft_older">Ekki tókst að varðveita það síðasta sem þú skrifaðir. Þetta er eldri útgáfa af óvistaða textanum þínum.</string>
+    <string name="text_editor_size_limit">Ordo Text vistar texta allt að 1 MB að stærð og þessi texti er nálægt þeim mörkum eða stærri. Ekkert glatast. Styttu textann eða færðu hluta hans í aðra skrá.</string>
+    <string name="text_editor_draft_not_its">Á heima annars staðar</string>
+    <string name="text_editor_drafts_left">Aðrir textar sem þú átt eftir að taka afstöðu til: %1$d</string>
+    <string name="text_editor_draft_undeleted">Ekki tókst að eyða óvistaða textanum. Hann er áfram undir „Óvistað“.</string>
+    <string name="text_home_notes">Minnispunktar</string>
+    <string name="text_home_code">Kóði</string>
+    <string name="text_home_code_contents">Kóði, gögn og atvikaskrár</string>
+    <string name="text_open_ordo">Opna Ordo</string>
+    <string name="text_home_no_notes">Engir minnispunktar enn</string>
+    <string name="text_home_no_code">Enginn kóði og engar gagna- eða atvikaskrár</string>
+    <string name="text_home_no_folders">Engar möppur með textum</string>
+    <string name="text_home_all">Allt</string>
+    <string name="text_home_all_texts">Allir textar</string>
+    <string name="text_home_show_all">Sýna allt</string>
+    <string name="text_home_less">Sýna minna</string>
+    <string name="text_home_descending">Lækkandi röð</string>
+    <string name="text_home_folders">Möppur</string>
+    <string name="text_home_edited">Síðast breytt</string>
+    <string name="text_home_line">Lína %1$s</string>
+    <string name="text_home_access">Leyfðu aðgang að geymslurými svo Ordo geti fundið textana þína.</string>
+    <string name="text_home_empty">Engir textar eru enn í þessu tæki. Ýttu á plúsmerkið til að skrifa texta.</string>
+    <string name="text_home_search_hint">Leita í heitum og textum</string>
+    <string name="text_home_new">Nýr texti</string>
+    <string name="text_home_new_name">Nýr minnispunktur</string>
+    <string name="text_home_discard_message">Það sem þú skrifaðir en vistaðir ekki glatast. Skráin sjálf helst óbreytt.</string>
+    <string name="navigation_text_subtitle">Minnispunktar og kóði</string>
+    <string name="launcher_text_summary">Sérstakt tákn á forritalistanum veitir beinan aðgang að textunum þínum</string>
+    <string name="settings_text_wrap_summary">Slökkt: langar línur halda áfram út fyrir skjáinn</string>
+    <string name="settings_text_remember">Muna breytta texta</string>
+    <string name="settings_text_remember_summary">„Síðast breytt“ færir þig aftur á línuna þar sem þú hættir. Faldar skrár og skrár í öryggishólfinu eru aldrei á listanum.</string>
+    <string name="file_job_reason_unsaved_text">Í Ordo Text er óvistaður texti sem tilheyrir þessari skrá eða gæti tilheyrt henni. Vistaðu hann eða hentu honum og reyndu aftur.</string>
+    <string name="text_editor_link_unseen">Tengillinn er ekki opnaður því slóðin felur hvert hann vísar.</string>
+    <string name="text_editor_link_host">Vísar á %1$s</string>
+    <string name="trash_undo_action">Afturkalla</string>
+    <string name="video_settings_background">Halda spilun áfram í bakgrunni</string>
+    <string-array name="video_settings_background_entries">
+        <item>Slökkt</item>
+        <item>Aðeins hljóð</item>
+    </string-array>
+    <string name="video_settings_pip">Mynd í mynd</string>
+    <string name="video_settings_pip_summary">Þegar þú ferð á heimaskjáinn heldur myndskeiðið áfram í litlum glugga</string>
+    <string name="video_settings_back_pip">Halda spilun áfram í litlum glugga þegar farið er til baka</string>
+    <string name="video_settings_back_pip_summary">Þegar þú ferð til baka meðan myndskeið spilast heldur það áfram í litlum glugga</string>
+    <string name="video_settings_back_pip_unsupported">Ekki í boði: tækið styður ekki mynd í mynd</string>
+    <string name="video_settings_back_pip_denied">Ekki í boði: slökkt er á mynd í mynd fyrir Ordo í kerfisstillingum</string>
+    <string name="video_background_channel">Spilun myndskeiða</string>
+    <string name="video_player_pip">Mynd í mynd</string>
+    <string name="video_player_sleep_timer">Svefntímastillir</string>
+    <string name="video_sleep_off">Slökkt</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Í lok myndskeiðs</string>
+    <string name="video_sleep_remaining_format">Stöðvast eftir %1$d mín</string>
+    <string name="video_sleep_remaining_end">Stöðvast í lok þessa myndskeiðs</string>
+    <string name="video_sleep_set_format">Myndskeiðið stöðvast eftir %1$d mín.</string>
+    <string name="video_sleep_set_end">Spilun stöðvast þegar myndskeiðinu lýkur.</string>
+    <string name="video_sleep_cancelled">Slökkt á svefntímastilli.</string>
+    <string name="video_library_series">Sjónvarpsþættir</string>
+    <string name="video_library_films">Kvikmyndir</string>
+    <string name="video_library_recent">Nýlega bætt við</string>
+    <string name="video_library_season_format">Þáttaröð %1$d</string>
+    <string name="video_library_episode_format">Þáttur %1$d</string>
+    <string name="video_library_next_episode_format">Næst · S%1$d Þ%2$d</string>
+    <string name="video_library_next_episode_description_format">Næsti þáttur: þáttaröð %1$d, þáttur %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Séð</string>
+    <string name="video_library_unwatched">Óséð</string>
+    <string name="video_library_unwatched_only">Aðeins óséð</string>
+    <string name="video_library_search">Leita</string>
+    <string name="video_library_search_hint">Myndskeið, möppur, sjónvarpsþættir</string>
+    <string name="video_library_results">Niðurstöður</string>
+    <string name="video_library_no_results">Engin myndskeið passa við leitina.</string>
+    <string name="video_library_no_unwatched">Þú hefur horft á allt hér.</string>
+    <string name="video_library_select">Velja</string>
+    <string name="video_library_vault_title">Myndskeið í öryggishólfi</string>
+    <string name="video_library_deselect">Afvelja</string>
+    <string name="video_library_selected">Valið</string>
+    <string name="video_library_close_selection">Loka vali</string>
+    <string name="video_library_play_selection">Spila</string>
+    <string name="video_library_mark_watched">Merkja sem séð</string>
+    <string name="video_library_mark_unwatched">Merkja sem óséð</string>
+    <string name="video_library_share">Deila</string>
+    <string name="video_library_trash">Færa í ruslið</string>
+    <string name="video_library_delete">Eyða</string>
+    <string name="video_library_trash_message">Þú getur endurheimt þau úr rusli Ordo.</string>
+    <string name="video_library_delete_message">Ruslið er óvirkt og því er ekki hægt að afturkalla eyðinguna.</string>
+    <string name="video_look_also_started">Einnig byrjað á</string>
+    <string name="video_look_lock">Læsa</string>
+    <string name="video_look_rotate">Snúa</string>
+    <string name="video_look_voices_summary">Hækkar í röddum miðað við tónlist og hávaða</string>
+    <string name="video_look_voices_state">Nú heyrist betur í röddunum</string>
+    <string name="video_look_understand_summary">Dregur fram raddir og lækkar hljóðið í háværum atriðum. Skjátextar hjálpa líka.</string>
+    <string name="video_look_level_measured">Hljóðstyrkur myndarinnar hefur verið mældur og jafnaður</string>
+    <string name="video_look_curve_hint">Haltu fingri á punkti og dragðu hann upp eða niður</string>
+    <string name="video_look_isolate_summary">Aðskilur raddir frá tónlist og hávaða í símanum og dregur úr öðru hljóði. Fyrir kvikmyndir, ekki tónlist.</string>
+    <string name="video_network_buffering_format">Hleð … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Tenging rofnaði. Tengist aftur …</string>
+    <string name="video_network_error_unreachable">Næ ekki sambandi við netþjóninn. Ordo reynir aftur um leið og netsamband næst.</string>
+    <string name="video_network_error_missing">Þetta myndskeið er ekki lengur á netþjóninum.</string>
+    <string name="video_library_network">Net</string>
+    <string name="video_library_network_empty">Engin myndskeið í bókamerktum möppum á netþjónum.</string>
+    <string name="video_cast_privacy">Ordo sendir þessu sjónvarpi myndskeiðið, skjátexta ef þeir eru til og titilinn. Aðeins til þessa sjónvarps og aðeins meðan myndskeiðið er í spilun.</string>
+    <string name="video_cast_no_screen">%1$s er ekki með skjá. Veldu sjónvarp.</string>
+    <string name="video_cast_format_unsupported">Sjónvörp geta ekki spilað myndskeið á %1$s-sniði. MP4, WebM og MKV virka.</string>
+    <string name="video_cast_error_format">Sjónvarpið getur ekki spilað þetta myndskeið. Prófaðu annað snið eða horfðu á það hér.</string>
+    <string name="video_cast_error_lost">Tenging við %1$s rofnaði. Spilun myndskeiðsins er í hléi hér.</string>
+    <string name="video_cast_watch_here">Horfa í þessum síma</string>
+    <string name="video_cast_loading">Hleð í sjónvarpinu …</string>
+    <string name="video_cast_paused">Í hléi</string>
+    <string name="video_cast_subtitles">Skjátextar</string>
+    <string name="video_cast_volume_format">Hljóðstyrkur %1$d %%</string>
+    <string name="video_cast_volume_down">Lækka</string>
+    <string name="video_cast_volume_up">Hækka</string>
+    <string name="video_cast_continues_here">%1$s Spilun myndskeiðsins heldur áfram hér.</string>
+    <string name="video_settings_cat_picture">Mynd</string>
+    <string name="video_settings_frame_rate">Samstilla við rammatíðni</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Slökkt</item>
+        <item>Aðeins án truflana</item>
+        <item>Alltaf (skjárinn gæti svartnað í augnablik)</item>
+    </string-array>
+    <string name="video_settings_picture">Myndbæting</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Slökkt</item>
+        <item>Jafnvægi</item>
+        <item>Hámark</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR-birting</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Sjálfvirkt</item>
+        <item>Slökkt (Android umbreytir)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR með Ordo fyrir þennan skjá: mæld hámarksbirta %2$s nits, markmið %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR með Ordo fyrir þennan skjá: mæli hámarksbirtu, markmið %2$s nits</string>
+    <string name="video_signal_stages_hdr">Aðeins HDR í SDR (ferill úr viðauka 5 við BT.2408, hámarksbirta mæld í hverju atriði)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android umbreytir í SDR: umbreyting Ordo var of hæg hér (%2$s ms á ramma, hámark %3$s ms)</string>
+    <string name="video_hdr_slow_notice">HDR-umbreyting er of hæg í þessu tæki. Android sér um umbreytinguna í staðinn.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Myndbæting</string>
+    <string name="video_picture_on">Kveikt á myndbætingu</string>
+    <string name="video_picture_off">Slökkt á myndbætingu</string>
+    <string name="video_picture_on_idle_format">Kveikt á myndbætingu, en hún er óvirk hér: %1$s</string>
+    <string name="video_picture_too_slow_notice">Hlé á myndbætingu: tækið ræður ekki við hana í þessu myndskeiði.</string>
+    <string name="video_software_slow_notice">Þetta myndskeið er afkóðað með hugbúnaði og spilunin gæti hikstað í þessu tæki.</string>
+    <string name="video_picture_off_no_video">engin mynd enn</string>
+    <string name="video_picture_off_hdr">HDR-myndskeið</string>
+    <string name="video_picture_off_drm">varið myndskeið</string>
+    <string name="video_picture_off_software">hugbúnaðarafkóðun krefst alls vinnsluaflsins</string>
+    <string name="video_picture_off_setting">slökkt í stillingum</string>
+    <string name="video_picture_off_switched">slökkt</string>
+    <string name="video_picture_off_too_slow">tækið hafði ekki undan</string>
+    <string name="video_picture_off_not_smaller">myndskeiðið er ekki minna en skjárinn</string>
+    <string name="video_picture_off_failed">grafíkörgjörvinn réð ekki við myndbætinguna</string>
+    <string name="video_signal_title">Merkjaleið</string>
+    <string name="video_signal_picture">Mynd</string>
+    <string name="video_signal_sound">Hljóð</string>
+    <string name="video_signal_decoder">Afkóðari</string>
+    <string name="video_signal_codec">Snið</string>
+    <string name="video_signal_resolution">Upplausn</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Rammatíðni</string>
+    <string name="video_signal_enhancement">Myndbæting</string>
+    <string name="video_signal_dropped">Slepptir rammar</string>
+    <string name="video_signal_result">Niðurstaða</string>
+    <string name="video_signal_sound_stages">Hljóðvinnslustig</string>
+    <string name="video_signal_output">Úttak</string>
+    <string name="video_signal_sample_rate">Sýnatökutíðni</string>
+    <string name="video_signal_channels">Rásir</string>
+    <string name="video_signal_hardware_format">Vélbúnaður · %1$s</string>
+    <string name="video_signal_software_format">Hugbúnaður, notar meiri rafhlöðuorku · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Afkóðun í hugbúnaði (FFmpeg) þar sem kubburinn styður ekki þetta snið · %1$s</string>
+    <string name="video_signal_passthrough">Engin vinnsla: straumurinn fer óbreyttur í tækið</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, skjárinn skalar myndina</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s með Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, pixli fyrir pixla</string>
+    <string name="video_signal_sdr">Nei (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, birt beint á skjánum</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android breytir myndinni í SDR fyrir þennan skjá (tónvörpun)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · skjár %2$s Hz · tíðnisamsvörun: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">óþekkt · skjár %1$s Hz · tíðnisamsvörun: %2$s</string>
+    <string name="video_signal_stages_balanced">Upplausnaraukning (Lanczos 3), skerping (CAS), minnkun litabanda, dreifing litaskekkju · í jafnvægi</string>
+    <string name="video_signal_stages_max">Upplausnaraukning (Lanczos 3), skerping (CAS), minnkun litabanda, dreifing litaskekkju · hámark</string>
+    <string name="video_signal_off_format">Slökkt: %1$s</string>
+    <string name="video_signal_untouched">Óbreytt</string>
+    <string name="video_signal_changed_format">Breytt: %1$s</string>
+    <string name="video_signal_change_enhanced">myndbæting</string>
+    <string name="video_signal_change_tone_mapped">HDR breytt í SDR</string>
+    <string name="video_signal_change_stages">hljóðvinnslustig</string>
+    <string name="video_signal_change_speed">hraði</string>
+    <string name="video_signal_change_resampled">sýnatökutíðni breytt</string>
+    <string name="video_signal_change_downmixed">blandað í færri rásir</string>
+    <string name="video_signal_change_spatialized">rýmishljóð</string>
+    <string name="video_signal_none">Engin</string>
+    <string name="video_signal_speed_format">Hraði %1$s, tónhæð óbreytt</string>
+    <string name="video_signal_rate_same_format">%1$s, óbreytt</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (umbreytt)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → rýmishljóð kerfisins</string>
+    <string name="video_signal_device_speaker">Hátalari símans</string>
+    <string name="video_signal_device_wired">Heyrnartól með snúru</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-hljóð</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Annað tæki</string>
+    <string name="video_signal_bit_perfect">bitaóbreytt</string>
+    <string name="video_signal_offload">afkóðun færð í hljóðkubb</string>
+    <string name="video_signal_waiting">Bíð eftir spilun</string>
+    <string name="video_info_signal_path">Merkjaleið</string>
+    <string name="video_settings_ambient_gamma">Laga gamma að birtu í herbergi (tilraunastilling)</string>
+    <string name="video_settings_ambient_gamma_summary">Eykur birtu millitóna í björtum herbergjum (ITU-R BT.2390), aðeins þegar myndbæting er virk</string>
+    <string name="video_signal_pacing">Tímasetning ramma</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s á %2$s Hz: %3$d:%4$d endurtekning í %5$s rammanna, %6$s langir (búist við %7$s, fjöldi ramma: %8$d)</string>
+    <string name="video_signal_pacing_measuring">Mæli …</string>
+    <string name="video_signal_ambient">Birta í herbergi</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (viðmið %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, virkar aðeins þegar myndbæting er virk</string>
+    <string name="video_picture_adjust_menu">Stilla mynd</string>
+    <string name="video_picture_adjust_title">Mynd</string>
+    <string name="video_picture_adjust_brightness">Birta</string>
+    <string name="video_picture_adjust_contrast">Birtuskil</string>
+    <string name="video_picture_adjust_saturation">Litmettun</string>
+    <string name="video_picture_adjust_temperature">Lithiti</string>
+    <string name="video_picture_adjust_sharpness">Skerpa</string>
+    <string name="video_picture_adjust_less_format">%1$s −</string>
+    <string name="video_picture_adjust_more_format">%1$s +</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Endurstilla</string>
+    <string name="video_picture_adjust_unavailable">Ekki í boði fyrir HDR eða varin myndskeið.</string>
+    <string name="video_picture_adjust_not_remembered">Breytingarnar taka strax gildi en vistast ekki fyrir þetta myndskeið.</string>
+    <string name="video_picture_deinterlace">Fjarlægja fléttun</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Sjálfvirkt</item>
+        <item>Kveikt</item>
+        <item>Slökkt</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Þetta myndskeið er fléttað. Sjálfvirk stilling fjarlægir fléttunina.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Þetta myndskeið er með heila ramma. Sjálfvirk stilling lætur þá óbreytta.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Skráin tilgreinir ekki hvort myndskeiðið sé fléttað. Kveiktu á stillingunni ef þú sérð kambmynstur við hreyfingu.</string>
+    <string name="video_settings_upscaler">Upplausnaraukning</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Venjuleg (Lanczos)</item>
+        <item>Aukin smáatriði: kvikmynd</item>
+        <item>Aukin smáatriði: teiknimynd</item>
+        <item>Sjálfvirkt</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Vinnsla með „Aukin smáatriði“ fer eingöngu fram í tækinu og hefst við 1,5× stækkun. Ef vinnslan verður of hæg tekur Lanczos við.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 stækkar myndina hratt og skarpt í öllum tækjum.</item>
+        <item>Lítið tauganet endurheimtir fín smáatriði í kvikmyndum og þáttum. Notar meiri rafhlöðuorku.</item>
+        <item>Tauganet fyrir skýrar línur og einsleita litafleti. Notar meiri rafhlöðuorku.</item>
+        <item>Velur fyrir hvert myndskeið: Aukin smáatriði ef tækið er nógu hratt, teiknimyndastilling fyrir anime, annars Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Hlé á vinnslu með „Aukin smáatriði“: Tækið nær ekki að vinna myndskeiðið nógu hratt. Lanczos sér um stækkunina í staðinn.</string>
+    <string name="video_signal_upscaler">Upplausnaraukning</string>
+    <string name="video_signal_upscaler_detail_format">Aukin smáatriði %1$s, síðan Lanczos 3</string>
+    <string name="video_signal_upscaler_film">kvikmyndir (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">teiknimyndir (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (aukin smáatriði frá 1,5× stækkun)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (vinnsla með „Aukin smáatriði“ var of hæg í þessu tæki)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (aukin smáatriði krefjast OpenGL ES 3 með áferðum á fleytitöluformi)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms til ráðstöfunar</string>
+    <string name="video_signal_upscaler_auto_measuring">vinnslutími er mældur</string>
+    <string name="video_signal_upscaler_auto_film_format">Sjálfvirkt: Aukin smáatriði fyrir kvikmyndir vegna %1$s → %2$s og %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Sjálfvirkt: Aukin smáatriði fyrir teiknimyndir þar sem anime greindist, %1$s → %2$s og %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Sjálfvirkt: Aukin smáatriði fyrir kvikmyndir þar sem anime greindist en tauganet teiknimynda er of hægt hér, %1$s → %2$s og %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Sjálfvirkt: Lanczos 3 meðan afköst aukinna smáatriða eru mæld í bakgrunni</string>
+    <string name="video_signal_upscaler_auto_slow_format">Sjálfvirkt: Lanczos 3 þar sem aukin smáatriði þyrftu %1$s ms hér (markmið %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Sjálfvirkt: Lanczos 3 þar sem vinnsla með „Aukin smáatriði“ var of hæg hér</string>
+    <string name="video_signal_upscaler_auto_small_format">Sjálfvirkt: Lanczos 3 þar sem stækkunin er aðeins %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Sjálfvirkt: Lanczos 3 vegna þess að myndskeiðið er í HDR eða afritunarvarið eða slökkt er á myndbætingu</string>
+    <string name="video_signal_upscaler_auto_unsupported">Sjálfvirkt: Lanczos 3 þar sem tækið styður ekki OpenGL ES 3 með áferðum á fleytitöluformi</string>
+    <string name="video_meter_title">Mælingar</string>
+    <string name="video_meter_off">Óvirkt. Pikkaðu til að hefja mælingu.</string>
+    <string name="video_meter_on">Mæling í gangi. Pikkaðu til að stöðva.</string>
+    <string name="video_meter_expanded">útvíkkað</string>
+    <string name="video_meter_collapsed">fellt saman</string>
+    <string name="video_meter_timer">Tímamæling</string>
+    <string name="video_meter_timer_gpu">GPU-tímamælir (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU-klukka með glFinish (tækið er án GPU-tímamælis)</string>
+    <string name="video_meter_timer_none">Engin myndvinnsla í gangi</string>
+    <string name="video_meter_gpu">GPU-tími á ramma (meðaltal · hámark)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Aukin smáatriði</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Myndbæting</string>
+    <string name="video_meter_no_gpu">Engin gildi enn</string>
+    <string name="video_meter_dropped">Slepptir rammar frá upphafi</string>
+    <string name="video_meter_headroom">Svigrúm til hitamarka</string>
+    <string name="video_meter_headroom_format">%1$s (tækið dregur úr afköstum við 1,00)</string>
+    <string name="video_meter_headroom_unknown">Krefst Android 11</string>
+    <string name="video_meter_audio">Vinnslutími hljóðs á hvert biðminni (meðaltal · hámark)</string>
+    <string name="video_meter_audio_idle">Engin biðminni á síðustu sekúndu</string>
+    <string name="video_meter_underruns">Hljóðtruflanir vegna tóms biðminnis</string>
+    <string name="video_meter_duration">Mælitími</string>
+    <string name="video_meter_share">Deila sem CSV</string>
+    <string name="video_player_title">Myndspilari</string>
+    <string name="video_player_back">Til baka</string>
+    <string name="video_player_play">Spila</string>
+    <string name="video_player_pause">Gera hlé</string>
+    <string name="video_player_rewind">10 sekúndur til baka</string>
+    <string name="video_player_forward">10 sekúndur áfram</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Staðsetning í myndskeiði</string>
+    <string name="video_player_progress_format">%1$s af %2$s</string>
+    <string name="video_player_show_remaining">Sýna tíma sem eftir er</string>
+    <string name="video_player_show_elapsed">Sýna liðinn tíma</string>
+    <string name="video_player_show_controls">Sýna stýringar</string>
+    <string name="video_player_previous">Fyrra myndskeið</string>
+    <string name="video_player_next">Næsta myndskeið</string>
+    <string name="video_player_speed">Hraði</string>
+    <string name="video_player_speed_title">Spilunarhraði</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Myndsnið</string>
+    <string name="video_player_resize_fit">Laga að skjá</string>
+    <string name="video_player_resize_fill">Fylla skjá</string>
+    <string name="video_player_resize_stretch">Teygja</string>
+    <string name="video_player_rotate">Snúa skjá</string>
+    <string name="video_player_lock">Læsa stýringum</string>
+    <string name="video_player_locked">Læst</string>
+    <string name="video_player_unlock">Aflæsa</string>
+    <string name="video_player_unlock_hint">Haltu inni til að aflæsa</string>
+    <string name="video_player_resume_format">Halda áfram frá %1$s</string>
+    <string name="video_player_open_with">Opna með öðru forriti</string>
+    <string name="video_player_file_info">Upplýsingar um myndskeið</string>
+    <string name="video_player_external_refused">Ordo spilar aðeins myndskeið sem deilt er úr öðrum forritum.</string>
+    <string name="video_player_error_format">Ordo getur ekki spilað þetta myndskeiðssnið.</string>
+    <string name="video_player_error_damaged">Skráin virðist skemmd eða ófullgerð.</string>
+    <string name="video_player_error_read">Ordo getur ekki lesið þessa skrá.</string>
+    <string name="video_player_error">Ekki tókst að spila myndskeiðið.</string>
+    <string name="video_player_brightness_format">Birta %1$d %%</string>
+    <string name="video_player_volume_format">Hljóðstyrkur %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Endurtaka</string>
+    <string name="video_player_repeat_stop">Stöðva í lokin</string>
+    <string name="video_player_repeat_one">Endurtaka þetta myndskeið</string>
+    <string name="video_player_repeat_next">Spila næsta sjálfkrafa</string>
+    <string name="video_player_watch_again">Horfa aftur</string>
+    <string name="video_player_error_device_format">Tækið getur ekki spilað þetta myndskeiðssnið (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10 bita</string>
+    <string name="video_player_audio_unsupported_format">Tækið styður ekki %1$s hljóðrásina.</string>
+    <string name="video_player_audio_switched_format">Tækið styður ekki %1$s hljóðrásina. Önnur hljóðrás er spiluð í staðinn.</string>
+    <string name="video_settings_cat_playback">Spilun</string>
+    <string name="video_settings_cat_gestures">Snertihreyfingar</string>
+    <string name="video_settings_cat_sound">Hljóð</string>
+    <string name="video_settings_cat_library">Safn</string>
+    <string name="video_settings_cat_privacy">Persónuvernd</string>
+    <string name="video_settings_end">Í lokin</string>
+    <string name="video_settings_resume">Halda áfram</string>
+    <string name="video_settings_speed">Sjálfgefinn hraði</string>
+    <string name="video_settings_jump">Stökk við tvípikk</string>
+    <string name="video_settings_resize">Myndsnið við upphaf</string>
+    <string name="video_settings_orientation">Skjástefna</string>
+    <string name="video_settings_keep_screen_on">Halda skjánum virkum</string>
+    <string name="video_settings_keep_screen_on_summary">Meðan myndskeið er spilað</string>
+    <string name="video_settings_g_brightness">Strjúka til að stilla birtu</string>
+    <string name="video_settings_g_brightness_summary">Upp og niður á vinstri helmingi</string>
+    <string name="video_settings_g_volume">Strjúka til að stilla hljóðstyrk</string>
+    <string name="video_settings_g_volume_summary">Upp og niður á hægri helmingi</string>
+    <string name="video_settings_g_seek">Strjúka til að færa spilunarstöðu</string>
+    <string name="video_settings_g_seek_summary">Til hliðar. Spilunarstaðan breytist þegar þú sleppir.</string>
+    <string name="video_settings_g_double_tap">Pikka tvisvar til að stökkva</string>
+    <string name="video_settings_g_double_tap_summary">Til baka vinstra megin, áfram hægra megin</string>
+    <string name="video_settings_g_hold">Halda inni til að hraða spilun</string>
+    <string name="video_settings_g_hold_summary">Hraðari spilun meðan þú heldur fingri á myndinni</string>
+    <string name="video_settings_hold_speed">Hraði þegar haldið er inni</string>
+    <string name="video_settings_remember_brightness">Muna birtustillingu</string>
+    <string name="video_settings_remember_brightness_summary">Næsta myndskeið hefst með síðustu birtustillingu sem þú valdir með því að strjúka</string>
+    <string name="video_settings_audio_language">Æskilegt tungumál hljóðrásar</string>
+    <string name="video_settings_sort">Raða eftir</string>
+    <string name="video_settings_view">Birting</string>
+    <string name="video_settings_show_continue">Sýna „Halda áfram að horfa“</string>
+    <string name="video_settings_show_continue_summary">Efst í safninu</string>
+    <string name="video_settings_camera_names">Læsileg skráarheiti úr myndavél</string>
+    <string name="video_settings_camera_names_summary">„VID_20261118_141941“ birtist sem dagsetning og tími</string>
+    <string name="video_settings_hidden_folders">Faldar möppur</string>
+    <string name="video_settings_hidden_folders_none">Engar</string>
+    <string name="video_settings_clear_history">Hreinsa „Halda áfram að horfa“</string>
+    <string name="video_settings_clear_history_summary">Gleyma spilunarstöðu allra myndskeiða</string>
+    <string name="video_settings_clear_history_confirm">Gleyma spilunarstöðu allra myndskeiða?</string>
+    <string name="video_settings_clear_history_action">Hreinsa</string>
+    <string name="video_settings_clear_history_done">„Halda áfram að horfa“ er tómt.</string>
+    <string name="video_settings_no_history">Ekki muna spilunarstöðu</string>
+    <string name="video_settings_no_history_summary">Myndskeið byrja alltaf frá upphafi</string>
+    <string-array name="video_settings_end_entries">
+        <item>Stöðva í lokin</item>
+        <item>Endurtaka þetta myndskeið</item>
+        <item>Spila næsta sjálfkrafa</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Spyrja</item>
+        <item>Alltaf sjálfkrafa</item>
+        <item>Aldrei</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (venjulegur)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Laga að skjá</item>
+        <item>Fylla skjá</item>
+        <item>Teygja</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Fylgja myndskeiði</item>
+        <item>Fylgja kerfi</item>
+        <item>Alltaf lárétt</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Tungumál tækis</item>
+        <item>Frummál</item>
+        <item>Þýska</item>
+        <item>Enska</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Nýjustu</item>
+        <item>Heiti</item>
+        <item>Stærð</item>
+        <item>Lengd</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Reitir</item>
+        <item>Listi</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d sek. til baka</string>
+    <string name="video_player_seek_ahead_n">%1$d sek. áfram</string>
+    <string name="video_info_title">Upplýsingar um myndskeið</string>
+    <string name="video_info_name">Titill</string>
+    <string name="video_info_file_name">Skráarheiti</string>
+    <string name="video_info_duration">Lengd</string>
+    <string name="video_info_resolution">Upplausn</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Myndkóðun</string>
+    <string name="video_info_bitrate">Bitahraði</string>
+    <string name="video_info_audio">Hljóðrásir</string>
+    <string name="video_info_subtitles">Skjátextar</string>
+    <string name="video_info_size">Stærð</string>
+    <string name="video_info_folder">Mappa</string>
+    <string name="video_info_recorded">Upptökutími</string>
+    <string name="video_info_yes">Já</string>
+    <string name="video_info_no">Nei</string>
+    <string name="video_info_none">Ekkert</string>
+    <string name="video_info_copied">Afritað</string>
+    <string name="video_info_not_playable">ekki hægt að spila á þessu tæki</string>
+    <string name="video_info_all_details">Allar skráarupplýsingar</string>
+    <string name="video_library_continue">Halda áfram að horfa</string>
+    <string name="video_library_all">Öll</string>
+    <string name="video_library_all_videos">Öll myndskeið</string>
+    <string name="video_library_folders">Möppur</string>
+    <string name="video_library_left_format">%1$s eftir</string>
+    <string name="video_library_empty">Engin myndskeið fundust enn. Settu myndskeið í möppu eins og Movies, DCIM eða Download og þá birtast þau hér.</string>
+    <string name="video_library_access_message">Leyfðu aðgang að geymslurými svo Ordo geti fundið myndskeiðin þín.</string>
+    <string name="video_more_button">Fleiri valkostir</string>
+    <string name="video_more_title">Meira</string>
+    <string name="video_more_picture_sound">Mynd og hljóð</string>
+    <string name="video_more_playback">Spilun</string>
+    <string name="video_more_file">Skrá</string>
+    <string name="video_seek_chapters">Kaflar</string>
+    <string name="video_seek_chapter_untitled">Kafli %1$d</string>
+    <string name="video_seek_chapter_current">Í spilun</string>
+    <string name="video_seek_frame_mode">Rammi fyrir ramma</string>
+    <string name="video_seek_frame_back">Fyrri rammi</string>
+    <string name="video_seek_frame_ahead">Næsti rammi</string>
+    <string name="video_seek_frame_close">Hætta spilun ramma fyrir ramma</string>
+    <string name="video_seek_frame_format">Rammi %1$d</string>
+    <string name="video_seek_ab_set_a">Veldu upphaf endurtekningar (A)</string>
+    <string name="video_seek_ab_set_b">Veldu lok endurtekningar (B)</string>
+    <string name="video_seek_ab_clear">Stöðva A–B-endurtekningu</string>
+    <string name="video_seek_ab_a_format">A við %1$s. Veldu nú B.</string>
+    <string name="video_seek_ab_looping_format">Endurtekið %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">A–B-endurtekningu lokið</string>
+    <string name="video_seek_ab_too_short">Stilltu B aðeins fjær A</string>
+    <string name="video_seek_snapshot">Vista ramma</string>
+    <string name="video_seek_snapshot_saved">Rammi vistaður í Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Opna</string>
+    <string name="video_seek_snapshot_failed">Ekki tókst að vista rammann</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Aðdráttur %1$s. Pikkaðu til að endurstilla.</string>
+    <string name="video_sound_menu">Hljóð</string>
+    <string name="video_sound_own_settings">Aðeins fyrir myndskeið – hljóðstillingar tónlistar haldast óbreyttar</string>
+    <string name="video_sound_dialog">Skýrt tal</string>
+    <string name="video_sound_dialog_summary">Stillir tal 10 LU (Væg) eða 15 LU (Öflug) yfir tónlist og hávaða</string>
+    <string name="video_sound_dialog_light">Væg · 10 LU</string>
+    <string name="video_sound_dialog_strong">Öflug · 15 LU</string>
+    <string name="video_sound_dialog_state">Tal nú %1$s LU yfir öðru hljóði (áður: %2$s LU)</string>
+    <string name="video_sound_understand">Heyrðu tal betur</string>
+    <string name="video_sound_understand_summary">Stillir tal 15 LU yfir öðru hljóði og virkjar næturstillingu með einni snertingu. Skjátextar hjálpa líka.</string>
+    <string name="loudness_target_original">Upprunalegt · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Á ferðinni · −16 LUFS</string>
+    <string name="video_sound_level_measured">Markgildi %1$s LUFS · þessi mynd %2$s LUFS</string>
+    <string name="video_sound_night">Næturstilling</string>
+    <string name="video_sound_night_summary">Dregur úr hljóðstyrk háværra atriða og magnar upp lágt tal</string>
+    <string name="video_sound_bass_summary">Meiri bassi fyrir litla hátalara</string>
+    <string name="video_sound_surround_format">Blöndun Ordo: %1$s hljóð er blandað fyrir tvo hátalara og tal helst skýrt</string>
+    <string name="video_sound_spatial_held_back_format">Blöndun Ordo: Ordo blandar %1$s hljóði í stað þess að nota rýmishljóð kerfisins þegar skýrt tal, næturstilling eða einrásarhljóð er virkt</string>
+    <string name="video_sound_spatial_format">Rýmishljóð kerfisins: %1$s hljóð fer óbreytt til Android</string>
+    <string name="video_sound_level">Jafna hljóðstyrk</string>
+    <string name="video_sound_level_summary">Mælir hverja kvikmynd einu sinni í bakgrunni svo hljóðlátar og háværar myndir spilist með svipuðum hljóðstyrk</string>
+    <string name="video_audio_track_menu">Hljóðrás</string>
+    <string name="video_audio_track_title">Hljóðrás</string>
+    <string name="video_audio_track_unknown_language">Rás %1$d</string>
+    <string name="video_audio_track_channels">%1$d rásir</string>
+    <string name="video_audio_track_unplayable">ekki hægt að spila á þessu tæki</string>
+    <string name="video_audio_track_none">Þetta myndskeið hefur enga hljóðrás.</string>
+    <string name="video_audio_sync">Samstilling hljóðs</string>
+    <string name="video_audio_sync_summary">Ef varahreyfingar og tal passa ekki saman skaltu færa hljóðið í 50 ms skrefum. Ordo man stillinguna fyrir hvert hljóðúttak, til dæmis Bluetooth-heyrnartólin þín.</string>
+    <string name="video_audio_sync_zero">Samstillt (0 ms)</string>
+    <string name="video_audio_sync_later">Hljóð %1$d ms síðar</string>
+    <string name="video_audio_sync_earlier">Hljóð %1$d ms fyrr</string>
+    <string name="video_audio_sync_earlier_button">Hljóð fyrr</string>
+    <string name="video_audio_sync_later_button">Hljóð síðar</string>
+    <string name="video_audio_sync_device">Gildir fyrir: %1$s</string>
+    <string name="video_audio_sync_speaker">hátalara tækisins</string>
+    <string name="video_audio_sync_unknown_device">þetta hljóðúttak</string>
+    <string name="video_audio_sync_reset">Endurstilla</string>
+    <string name="video_sound_balance_left_button">Meira til vinstri</string>
+    <string name="video_sound_balance_right_button">Meira til hægri</string>
+    <string name="video_signal_stage_downmix">Blöndun Ordo í víðóma hljóð</string>
+    <string name="video_sound_isolate">Taleinangrun plús</string>
+    <string name="video_sound_isolate_summary">Tallíkan í tækinu aðskilur raddir frá tónlist og hljóðbrellum og lækkar annað hljóð um 9\u00A0dB. Fyrir kvikmyndir, ekki tónlist.</string>
+    <string name="video_sound_isolate_downloading">Hleð niður líkani … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Ekki tókst að hlaða niður líkaninu. Athugaðu tenginguna og reyndu aftur.</string>
+    <string name="video_sound_isolate_idle">Virkar aðeins með 48 kHz hljóði. Þessi mynd spilast óbreytt.</string>
+    <string name="video_sound_isolate_note">Sjálfgefið óvirkt. Þegar þú kveikir fyrst á þessu biður Ordo um leyfi til að sækja líkanið einu sinni af GitHub (8\u00A0MB, DeepFilterNet3, MIT eða Apache 2.0). Eftir það virkar það án nettengingar.</string>
+    <string name="video_sound_isolate_confirm_title">Sækja tallíkanið?</string>
+    <string name="video_sound_isolate_confirm_message">Taleinangrun plús þarf DeepFilterNet3-líkanið (8\u00A0MB, MIT eða Apache 2.0). Ordo sækir það einu sinni af GitHub. Eftir það virkar það án nettengingar í þessu tæki. Virkar með stillingunni „Skýrt tal“.</string>
+    <string name="video_sound_isolate_confirm_load">Sækja</string>
+    <string name="video_subtitles_title">Skjátextar</string>
+    <string name="video_subtitles_off">Slökkt</string>
+    <string name="video_subtitles_load">Hlaða inn skjátextum…</string>
+    <string name="video_subtitles_forced">þvingaðir</string>
+    <string name="video_subtitles_track_format">Rás %1$d</string>
+    <string name="video_subtitles_delay">Seinkun</string>
+    <string name="video_subtitles_earlier_format">Birta %1$s fyrr</string>
+    <string name="video_subtitles_later_format">Birta %1$s síðar</string>
+    <string name="video_subtitles_delay_text_only">Aðeins er hægt að færa til skjátexta á textaformi.</string>
+    <string name="video_subtitles_charset">Stafakóðun</string>
+    <string name="video_subtitles_charset_auto_format">Sjálfvirk (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Vesturevrópsk (Windows-1252)</item>
+        <item>Vesturevrópsk (ISO-8859-15)</item>
+        <item>Miðevrópsk (Windows-1250)</item>
+        <item>Kyrillísk (Windows-1251)</item>
+        <item>Grísk (Windows-1253)</item>
+        <item>Tyrknesk (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Stærð</string>
+    <string name="video_subtitles_size_smaller">Minni</string>
+    <string name="video_subtitles_size_larger">Stærri</string>
+    <string name="video_subtitles_style">Útlit skjátexta</string>
+    <string name="video_subtitles_style_system">Samkvæmt kerfisstillingum</string>
+    <string name="video_subtitles_style_system_summary">Skjátextastillingar Android (Aðgengi › Skjátextar)</string>
+    <string name="video_subtitles_style_file">Samkvæmt skrá</string>
+    <string name="video_subtitles_style_file_summary">ASS- og SSA-skrár halda eigin litum, leturgerðum og stærðum</string>
+    <string name="video_subtitles_style_reset">Endurstilla útlit</string>
+    <string name="video_subtitles_preview_text">Kveðja frá Köln –\nsvona líta skjátextarnir út.</string>
+    <string name="video_subtitles_preview_description">Forskoðun skjátexta á ljósri og dökkri mynd</string>
+    <string name="video_subtitles_font">Leturgerð</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Venjuleg</item>
+        <item>Miðlungsþykk</item>
+        <item>Þjöppuð</item>
+        <item>Með þverendum</item>
+    </string-array>
+    <string name="video_subtitles_position">Hæð</string>
+    <string name="video_subtitles_position_summary">Fjarlægð frá neðri brún myndarinnar</string>
+    <string name="video_subtitles_position_lower">Neðar</string>
+    <string name="video_subtitles_position_higher">Ofar</string>
+    <string name="video_subtitles_background">Útlínur og bakgrunnur</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Útlínur</item>
+        <item>Skuggi</item>
+        <item>Bakgrunnskassi</item>
+    </string-array>
+    <string name="video_subtitles_color">Litur</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Hvítur</item>
+        <item>Gulur</item>
+        <item>Blágrænn</item>
+        <item>Grænn</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Þessi skjátextarás er úr myndum og því hefur breyting á stærð eða lit engin áhrif.</string>
+    <string name="video_subtitles_not_subtitle">Þessi skrá er ekki skjátextaskrá (SRT, VTT, ASS, SSA eða TTML).</string>
+    <string name="video_subtitles_read_error">Ekki tókst að lesa skjátextana.</string>
+    <string name="video_subtitles_too_large">Skjátextaskráin er of stór.</string>
+    <string name="video_settings_cat_subtitles">Skjátextar</string>
+    <string name="video_settings_subtitle_language">Æskilegt tungumál skjátexta</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Tungumál tækis</item>
+        <item>Þýska</item>
+        <item>Enska</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Sjálfvirkir skjátextar</string>
+    <string name="video_settings_subtitles_auto_summary">Þegar hljóðið er á öðru tungumáli birtast skjátextar á þínu tungumáli, fyrst úr skjátextaskrá í sömu möppu og myndskeiðið, annars úr innbyggðri skjátextarás.</string>
+    <string name="video_settings_subtitle_reading">Lestrarhjálp</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Slökkt</item>
+        <item>Venjulegur (17 stafir á sekúndu)</item>
+        <item>Hægur (13 stafir á sekúndu)</item>
+        <item>Hraður (20 stafir á sekúndu)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Hægja tímabundið á spilun þegar skjátextar birtast hratt</string>
+    <string name="video_settings_subtitle_slow_down_summary">Meðan skjátextalína birtist hraðar en lestrarhjálpin leyfir spilast myndskeiðið á 0,9× hraða. Tónhæðin helst óbreytt.</string>
+    <string name="video_settings_subtitle_sounds">Birta hljóðlýsingar</string>
+    <string name="video_settings_subtitle_sounds_summary">Merkingar eins og [TÓNLIST] eða (HURÐ SKELLUR) í skjátextaskrám</string>
+    <string name="video_settings_subtitle_speaker_colors">Lita nöfn mælenda</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Hvert nafn mælanda, t.d. ANNA:, fær sinn lit: gulan, blágrænan eða grænan</string>
+</resources>

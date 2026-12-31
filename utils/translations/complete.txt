@@ -4,3 +4,4 @@ nl uk ar vi
 pt-rPT cs ro el
 hu da nb fi
 bg ca lt iw
+fa is gl eu

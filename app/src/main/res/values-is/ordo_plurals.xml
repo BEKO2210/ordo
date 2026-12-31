@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d skrá · %2$s</item>
+        <item quantity="other">%1$d skrár · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Sýna allar skrár (%1$d)</item>
+        <item quantity="other">Sýna allar skrár (%1$d)</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Skrá sem verður fyrir áhrifum (%1$d)</item>
+        <item quantity="other">Skrár sem verða fyrir áhrifum (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Eldra en %d dags</item>
+        <item quantity="other">Eldra en %d daga</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Eldra en %d viku</item>
+        <item quantity="other">Eldra en %d vikna</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Eldra en %d mánaðar</item>
+        <item quantity="other">Eldra en %d mánaða</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Eldra en %d árs</item>
+        <item quantity="other">Eldra en %d ára</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Viltu örugglega færa %d skrá í ruslið?</item>
+        <item quantity="other">Viltu örugglega færa %d skrár í ruslið?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d skrá færð</item>
+        <item quantity="other">%d skrár færðar</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d skrá afrituð</item>
+        <item quantity="other">%d skrár afritaðar</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d skrá færð í ruslið</item>
+        <item quantity="other">%d skrár færðar í ruslið</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d skrá flokkuð</item>
+        <item quantity="other">%d skrár flokkaðar</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d mín</item>
+        <item quantity="other">%d mín</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d sek</item>
+        <item quantity="other">%d sek</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d skrá sleppt</item>
+        <item quantity="other">%d skrám sleppt</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d skrá færð til baka</item>
+        <item quantity="other">%d skrár færðar til baka</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">frá því fyrir %d degi</item>
+        <item quantity="other">frá síðustu %d dögum</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">frá því fyrir %d viku</item>
+        <item quantity="other">frá síðustu %d vikum</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">frá því fyrir %d mánuði</item>
+        <item quantity="other">frá síðustu %d mánuðum</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">frá því fyrir %d ári</item>
+        <item quantity="other">frá síðustu %d árum</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">eldri en %d dags</item>
+        <item quantity="other">eldri en %d daga</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">eldri en %d viku</item>
+        <item quantity="other">eldri en %d vikna</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">eldri en %d mánaðar</item>
+        <item quantity="other">eldri en %d mánaða</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">eldri en %d árs</item>
+        <item quantity="other">eldri en %d ára</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">%d efsta skráin</item>
+        <item quantity="other">%d efstu skrárnar</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Breytt fyrir %d degi eða minna</item>
+        <item quantity="other">Breytt síðustu %d daga</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Breytt fyrir %d viku eða minna</item>
+        <item quantity="other">Breytt síðustu %d vikur</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Breytt fyrir %d mánuði eða minna</item>
+        <item quantity="other">Breytt síðustu %d mánuði</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Breytt fyrir %d ári eða minna</item>
+        <item quantity="other">Breytt síðustu %d ár</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Aðeins %d stærsta skráin</item>
+        <item quantity="other">Aðeins %d stærstu skrárnar</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Aðeins %d elsta skráin</item>
+        <item quantity="other">Aðeins %d elstu skrárnar</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Aðeins %d minnsta skráin</item>
+        <item quantity="other">Aðeins %d minnstu skrárnar</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Aðeins %d nýjasta skráin</item>
+        <item quantity="other">Aðeins %d nýjustu skrárnar</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d skrá hefur breyst frá forskoðun og var látin í friði</item>
+        <item quantity="other">%d skrár hafa breyst frá forskoðun og voru látnar í friði</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d skrá · %2$s</item>
+        <item quantity="other">%1$,d skrár · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d mappa til viðbótar</item>
+        <item quantity="other">%d möppur til viðbótar</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d mappa</item>
+        <item quantity="other">%,d möppur</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d skrá</item>
+        <item quantity="other">%,d skrár</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">skrá</item>
+        <item quantity="other">skrár</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d minni tegund</item>
+        <item quantity="other">%d minni tegundir</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Færa %1$d tóma möppu í ruslið?</item>
+        <item quantity="other">Færa %1$d tómar möppur í ruslið?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Eyða %1$d tómri möppu fyrir fullt og allt? Ekki er hægt að afturkalla þetta.</item>
+        <item quantity="other">Eyða %1$d tómum möppum fyrir fullt og allt? Ekki er hægt að afturkalla þetta.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d lag</item>
+        <item quantity="other">%d lög</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d valið</item>
+        <item quantity="other">%d valin</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d stilling fannst</item>
+        <item quantity="other">%d stillingar fundust</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d falinn hlutur</item>
+        <item quantity="other">%1$,d faldir hlutir</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d hlutur birtist ekki lengur á listanum</item>
+        <item quantity="other">%1$,d hlutir birtast ekki lengur á listanum</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d hlutur</item>
+        <item quantity="other">%1$,d hlutir</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d mynd</item>
+        <item quantity="other">%1$d myndir</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Fyrir %1$d ári</item>
+        <item quantity="other">Fyrir %1$d árum</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d skrá verður dulkóðuð og fjarlægð úr möppunni sinni. Hún verður þá aðeins til í öryggishólfinu í þessu tæki. Endurheimtu hana áður en þú fjarlægir Ordo.</item>
+        <item quantity="other">%1$d skrár verða dulkóðaðar og fjarlægðar úr möppunum sínum. Þær verða þá aðeins til í öryggishólfinu í þessu tæki. Endurheimtu þær áður en þú fjarlægir Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d skrá, aðeins með lykilorði</item>
+        <item quantity="other">%1$d skrár, aðeins með lykilorði</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">Öryggisafrit af %1$d skrá tekið (%2$s)</item>
+        <item quantity="other">Öryggisafrit af %1$d skrám tekið (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">Ekki tókst að afrita %1$d skrá og hana vantar í öryggisafritið:\n%2$s</item>
+        <item quantity="other">Ekki tókst að afrita %1$d skrár og þær vantar í öryggisafritið:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d skrá · %2$s</item>
+        <item quantity="other">%1$d skrár · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Öryggisafritið inniheldur einnig %1$d skrá úr öryggishólfinu. Henni var sleppt þar sem hólfið var læst. Endurheimtu öryggisafritið aftur og opnaðu hólfið til að fá hana til baka.</item>
+        <item quantity="other">Öryggisafritið inniheldur einnig %1$d skrár úr öryggishólfinu. Þeim var sleppt þar sem hólfið var læst. Endurheimtu öryggisafritið aftur og opnaðu hólfið til að fá þær til baka.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Öryggisafritið inniheldur einnig %1$d skrá úr öryggishólfinu. Hún fer aftur í hólfið, dulkóðuð fyrir þetta tæki. Ordo biður þig fyrst um að opna hólfið. Þú getur líka endurheimt aðeins hinar skrárnar.</item>
+        <item quantity="other">Öryggisafritið inniheldur einnig %1$d skrár úr öryggishólfinu. Þær fara aftur í hólfið, dulkóðaðar fyrir þetta tæki. Ordo biður þig fyrst um að opna hólfið. Þú getur líka endurheimt aðeins hinar skrárnar.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d skrá er aftur komin í öryggishólfið.</item>
+        <item quantity="other">%1$d skrár eru aftur komnar í öryggishólfið.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Færa %1$d atriði í ruslið?</item>
+        <item quantity="other">Færa %1$d atriði í ruslið?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Eyða %1$d atriði varanlega? Ekki er hægt að afturkalla þetta.</item>
+        <item quantity="other">Eyða %1$d atriðum varanlega? Ekki er hægt að afturkalla þetta.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Eyða öllu í ruslinu (%1$d atriði) varanlega? Ekki er hægt að afturkalla þetta.</item>
+        <item quantity="other">Eyða öllum %1$d atriðunum í ruslinu varanlega? Ekki er hægt að afturkalla þetta.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d skrá var endurheimt með nýju heiti þar sem fyrra heitið var þegar í notkun.</item>
+        <item quantity="other">%1$d skrár voru endurheimtar með nýjum heitum þar sem fyrri heitin voru þegar í notkun.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d eintak · hægt að losa um %2$s</item>
+        <item quantity="other">%1$d eintök · hægt að losa um %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Færa %1$d skrá (%2$s) í ruslið?</item>
+        <item quantity="other">Færa %1$d skrár (%2$s) í ruslið?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Eyða %1$d skrá (%2$s) varanlega? Ekki er hægt að afturkalla þetta.</item>
+        <item quantity="other">Eyða %1$d skrám (%2$s) varanlega? Ekki er hægt að afturkalla þetta.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d forrit</item>
+        <item quantity="other">%1$d forrit</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d niðurstaða</item>
+        <item quantity="other">%1$d niðurstöður</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d skrá afrituð.</item>
+        <item quantity="other">%1$,d skrár afritaðar.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d skrá færð.</item>
+        <item quantity="other">%1$,d skrár færðar.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d skrá afþjöppuð.</item>
+        <item quantity="other">%1$,d skrár afþjappaðar.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d skrá þjöppuð.</item>
+        <item quantity="other">%1$,d skrár þjappaðar.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d sleppt.</item>
+        <item quantity="other">%1$,d sleppt.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d heiti aðlagað þar sem sumir stafir eru ekki leyfðir þar.</item>
+        <item quantity="other">%1$,d heiti aðlöguð þar sem sumir stafir eru ekki leyfðir þar.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Eyða %1$d eintaki varanlega?</item>
+        <item quantity="other">Eyða %1$d eintökum varanlega?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Færa %1$d eintak í ruslið?</item>
+        <item quantity="other">Færa %1$d eintök í ruslið?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Eyða %1$d eintaki?</item>
+        <item quantity="other">Eyða %1$d eintökum?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">og %1$d í viðbót</item>
+        <item quantity="other">og %1$d í viðbót</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d eintaki eytt. Eitt verður eftir í hverjum hópi.</item>
+        <item quantity="other">%1$d eintökum eytt. Eitt verður eftir í hverjum hópi.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d eintaki eytt, þar af %2$d varanlega. Eitt verður eftir í hverjum hópi.</item>
+        <item quantity="other">%1$d eintökum eytt, þar af %2$d varanlega. Eitt verður eftir í hverjum hópi.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d texti</item>
+        <item quantity="other">%d textar</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d atriði fært í ruslið</item>
+        <item quantity="other">%1$d atriði færð í ruslið</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d þáttaröð</item>
+        <item quantity="other">%1$d þáttaraðir</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d þáttur</item>
+        <item quantity="other">%1$d þættir</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d valið</item>
+        <item quantity="other">%1$d valin</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Færa %1$d myndskeið í ruslið?</item>
+        <item quantity="other">Færa %1$d myndskeið í ruslið?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Eyða %1$d myndskeiði?</item>
+        <item quantity="other">Eyða %1$d myndskeiðum?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android blandar niður í %2$d rás</item>
+        <item quantity="other">%1$s → Android blandar niður í %2$d rásir</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s á %2$s Hz: %3$s jafnt (%4$d vsync á ramma, fjöldi ramma: %5$d)</item>
+        <item quantity="other">%1$s á %2$s Hz: %3$s jafnt (%4$d vsync á ramma, fjöldi ramma: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d biðminni á síðustu sekúndu</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d biðminni á síðustu sekúndu</item>
+    </plurals>
+</resources>
