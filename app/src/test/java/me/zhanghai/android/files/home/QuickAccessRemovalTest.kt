@@ -48,19 +48,19 @@ class QuickAccessRemovalTest {
         val menu = PopupMenu(RuntimeEnvironment.getApplication(), android.widget.TextView(RuntimeEnvironment.getApplication()))
             .apply { inflate(R.menu.home_quick_access); QuickAccessRemoval.configureMenu(this.menu, item) }
         assertEquals(
-            listOf(R.id.action_open, R.id.action_rename, R.id.action_remove_from_quick_access),
+            listOf(R.id.action_open, R.id.action_open_in_new_task, R.id.action_rename, R.id.action_remove_from_quick_access),
             QuickAccessRemoval.visibleActionIds(item)
         )
         assertTrue(menu.menu.findItem(R.id.action_rename).isVisible)
     }
 
     @Test
-    fun standardFolderMenuShowsOpenAndRemoveOnly() {
+    fun standardFolderMenuOffersBothWaysToOpenButNoRename() {
         val item = standard("Download")
         val menu = PopupMenu(RuntimeEnvironment.getApplication(), android.widget.TextView(RuntimeEnvironment.getApplication()))
             .apply { inflate(R.menu.home_quick_access); QuickAccessRemoval.configureMenu(this.menu, item) }
         assertEquals(
-            listOf(R.id.action_open, R.id.action_remove_from_quick_access),
+            listOf(R.id.action_open, R.id.action_open_in_new_task, R.id.action_remove_from_quick_access),
             QuickAccessRemoval.visibleActionIds(item)
         )
         assertFalse(menu.menu.findItem(R.id.action_rename).isVisible)

@@ -20,6 +20,7 @@ import me.zhanghai.android.files.file.MpegTsSniffer
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isVideo
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.filelist.ShortcutTasks
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.TrashEntry
@@ -411,6 +412,7 @@ private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean
             if (!edit.commit()) throw IOException("Cannot remove file preferences")
         } else edit.apply()
     }
+    if (journaled) attempt { OwnWindow.forget(application, uris) }
     attempt { PlayHistoryStore(application).forget(uris) }
     attempt { LongFormPositionStore(application).forget(uris) }
     attempt { AudioPlaybackService.forget(application, uris, fromPlayer, waitForQueue = journaled) }

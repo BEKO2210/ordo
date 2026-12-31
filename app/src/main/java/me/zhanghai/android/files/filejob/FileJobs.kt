@@ -7,6 +7,7 @@ package me.zhanghai.android.files.filejob
 
 import me.zhanghai.android.files.settings.FolderColors
 import me.zhanghai.android.files.settings.HiddenFromView
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ai.CommandRunner
 
 import android.app.PendingIntent
@@ -117,6 +118,8 @@ import me.zhanghai.android.files.filelist.OpenFileAsDialogActivity
 import me.zhanghai.android.files.filelist.OpenFileAsDialogFragment
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.OrdoLink
+import me.zhanghai.android.files.filelist.OwnWindow
+import me.zhanghai.android.files.filelist.putPlayerQueue
 import me.zhanghai.android.files.filelist.name
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
@@ -198,6 +201,7 @@ import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.toEnumSet
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VAULT_EDIT_ENDINGS
 import me.zhanghai.android.files.vault.Vault
@@ -2330,10 +2334,8 @@ class OpenFileJob(
                         ImageViewerActivity.putExtras(this, listOf(file), 0)
                     } else if (own && mimeType.isPlayableAudio) {
                         setClass(service, AudioPlayerActivity::class.java)
-                        AudioPlayerActivity.putExtras(this, listOf(file), 0)
                     } else if (own && mimeType.isVideo) {
                         setClass(service, VideoPlayerActivity::class.java)
-                        VideoPlayerActivity.putExtras(this, listOf(file), 0)
                     } else if (own && mimeType.value == "application/pdf") {
                         setClass(service, PdfViewerActivity::class.java)
                         FileListOrigin.stamp(this)
@@ -2385,10 +2387,22 @@ private fun FileJob.open(
     intentCreator: (Path) -> Intent
 ) {
     val targetFile = copyToOpenCache(file, newOpenCacheFolder(cacheKind)) ?: return
-    BackgroundActivityStarter.startActivity(
-        intentCreator(targetFile), getString(notificationTitleFormatRes, getTargetFileName(file)),
-        getString(notificationTextRes), service
-    )
+    val intent = intentCreator(targetFile)
+    fun start(target: Intent) {
+        target.putPlayerQueue(listOf(targetFile), 0)
+        BackgroundActivityStarter.startActivity(
+            target, getString(notificationTitleFormatRes, getTargetFileName(file)),
+            getString(notificationTextRes), service
+        )
+    }
+    // A tap on an archive entry: use the entry as the key, not the new cache copy. A delayed
+    // notification must keep the private editor trampoline and never bring a task forward here.
+    if (this is OpenFileJob && BackgroundActivityStarter.isInForeground &&
+        Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat) {
+        runBlocking { OwnWindow.launch(service, file, intent, file.name, ::start) }
+    } else {
+        start(intent)
+    }
 }
 
 /**

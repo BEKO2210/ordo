@@ -188,7 +188,8 @@ Dateien `…Look.kt` kleiden nur die vorhandenen Ansichten ein: Ids, Gesten und 
   Darunter „Auch angefangen“ und die Regale; eine Überschrift mit Pfeil öffnet das ganze Regal. Jede Karte zeigt eine Zeit:
   die Länge oder, nach dem Anfangen, was übrig ist.
 - **Player** (`VideoPlayerLook`): Zurück, −10, Pause, +10 und Weiter stehen auf dem Bild, darunter die Spulleiste mit den Zeiten
-  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und fünf Werkzeuge mit Namen. Im Hochformat rückt alles direkt unter
+  (rechts, was übrig ist; ein Tipp zeigt die ganze Länge) und die Werkzeuge. Ihre Namen stehen auf einer Grundlinie
+  unter den Symbolen. Das längste Wort bestimmt die gemeinsame Schriftgröße. Im Hochformat rückt alles direkt unter
   den Film. Kapitel sind Lücken in der Spulleiste. Dunkel wird nur der Rand, nicht der Film.
 - **Blätter** (`VideoSheetLook`): „Mehr“ ist ein Raster aus Kacheln. Das Klang-Blatt erklärt sich ohne Fachwörter, und sein
   Schalter steht beim Equalizer, den er einschaltet.
@@ -830,12 +831,15 @@ Alles in `VideoSeekPro` (Bedienung), `SeekThumbnails`, `SeekBarMarks`, `SeekKeys
 getestet in `SeekLogicTest`). Der Player-Bildschirm reicht nur Berührungen, Tasten und die Wisch-Vorschau durch;
 die neuen Einträge hängt `VideoSeekPro` selbst ins ⋮-Menü und in die Ansicht.
 
-- **Vorschaubild:** Beim Ziehen am Balken (nach dem 150-ms-Halten) und beim waagrechten Spul-Wisch steht über dem
-  Balken ein Bild der Zielstelle mit dem Kapitelnamen. `MediaMetadataRetriever` auf einem Hintergrund-Thread, nächstes
-  Schlüsselbild (`OPTION_CLOSEST_SYNC`, schnell, bis zu einem Schlüsselbild-Abstand daneben), 160 dp breit (Tablet
-  220 dp), LRU im Speicher (12 MB). Raster: Länge / 200, mindestens 1 s, höchstens 10 s. Nur lokale Dateien und
+- **Spulvorschau** Beim Wischen im Bild zeigt der Punkt die laufende Stelle und ein Ring das Ziel. Beim Ziehen am Balken
+  (nach 150 ms Halten) folgt der Punkt dem Finger und der Ring markiert den Ausgangspunkt. Die Strecke dazwischen ist
+  hervorgehoben. Unten stehen Zielzeit und Restzeit ab dem Ziel. Über dem Ziel stehen Zeit, Bild im Filmformat und
+  gegebenenfalls Kapitelname. Bis das erste Vorschaubild geladen ist, steht ein Filmsymbol an seiner Stelle.
+  `MediaMetadataRetriever` holt im Hintergrund das nächste Schlüsselbild
+  (`OPTION_CLOSEST_SYNC`, bis zu einem Schlüsselbild-Abstand daneben), längere Seite 160 dp (Tablet 220 dp),
+  LRU im Speicher (12 MB). Raster: Länge / 200, mindestens 1 s, höchstens 10 s. Nur lokale Dateien und
   `content://`; SMB/SFTP/WebDAV/FTP zeigen kein Bild (ein zweiter Leser über das Netz würde mit der Wiedergabe
-  konkurrieren), nur den Kapitelnamen, wenn es einen gibt.
+  konkurrieren), aber Zeit und gegebenenfalls Kapitelname bleiben sichtbar.
 - **Kapitel:** Media3 1.11 liest Kapitel aus MP4 (Nero/QuickTime) und Matroska als `Chapter` in den Metadaten der
   Spuren. Ab zwei Kapiteln: Striche im Balken, ⋮ › „Kapitel“ als Blatt (aktuelles mit Abspiel-Symbol in der Akzentfarbe, „Läuft gerade“ für TalkBack,
   Tippen springt), Name in der Vorschau.

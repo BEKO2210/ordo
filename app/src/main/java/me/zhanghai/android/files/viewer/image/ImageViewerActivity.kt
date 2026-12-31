@@ -22,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.compat.DocumentsContractCompat
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.app.AppActivity
@@ -72,6 +73,7 @@ class ImageViewerActivity : AppActivity() {
         }
         if (vaultUris().any { isVaultContentUri(it, packageName) }) closeOnVaultLock()
         if (model?.vaulted == true) return closeForVault()
+        if (!externalValidationPending) OwnWindow.present(this)
         viewers += this
         // Calls ensureSubDecor().
         findViewById<View>(android.R.id.content)
