@@ -120,7 +120,7 @@ back 1; back 2
 
 # 4. Settings: the "Subtitles" group.
 a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLauncherActivity" >/dev/null; guard
-ui tap actionSettings >/dev/null
+video_library_settings >/dev/null
 # Far down the list: in landscape 8 swipes only reached the gestures (A15, qa8).
 scroll_to "Untertitel automatisch an|Subtitles automatically" 20
 check "Ordo Video's settings have \"Subtitles automatically\"" ui has "Untertitel automatisch an|Subtitles automatically"

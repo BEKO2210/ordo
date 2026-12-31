@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.viewer.audio
 
+import me.zhanghai.android.files.design.LibrarySheet
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.design.TitleCoverDrawable
@@ -303,15 +306,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         binding.root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateArtworkSize() }
         // Down, not away: the music plays on in the mini player of the list below.
         binding.toolbar.setNavigationOnClickListener { finish() }
+        if (studio != null) binding.toolbar.roundButtons(labelsOnly = true)
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.actionCast) {
                 showCastChooser()
                 true
-            } else if (item.itemId == R.id.actionQueue) {
-                showQueue()
-                true
-            } else if (item.itemId == R.id.actionLyrics) {
-                showLyrics()
+            } else if (item.itemId == R.id.library_more) {
+                showMore()
                 true
             } else if (item.itemId == R.id.actionSound) {
                 if (supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) == null) {
@@ -335,19 +336,6 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                         ).show()
                     }
                 }
-                true
-            } else if (item.itemId == R.id.actionEditTags) {
-                currentFilePath()?.let {
-                    editTagsLauncher.launch(MusicTagEditorActivity.createIntent(this, listOf(it)))
-                }
-                true
-            } else if (item.itemId == R.id.actionShowInFolder) {
-                ownPath(controller?.currentMediaItem?.mediaId)?.let {
-                    startActivitySafe(FileListActivity.createShowInFolderIntent(it))
-                }
-                true
-            } else if (item.itemId == R.id.actionDelete) {
-                confirmDelete()
                 true
             } else if (item.itemId == R.id.actionOutput) {
                 showOutputPicker()
@@ -467,6 +455,41 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
         super.onStop()
+    }
+
+    /** The queue stays available for any source. A track change cannot redirect a file action to the next song. */
+    private fun showMore() {
+        val mediaId = controller?.currentMediaItem?.mediaId
+        fun sameTrack() = controller?.currentMediaItem?.mediaId == mediaId
+        val sheet = LibrarySheet(this)
+        sheet.group(R.string.video_more_playback, R.drawable.audio_playback_icon_24dp, buildList {
+            add(Action(R.id.actionQueue, R.string.music_queue, R.drawable.queue_music_icon_white_24dp, ::showQueue))
+            if (lyrics != null && lyricsKey == mediaId) {
+                add(Action(R.id.actionLyrics, R.string.music_lyrics, R.drawable.tag_lyrics_icon_white_24dp) {
+                    if (sameTrack()) showLyrics()
+                })
+            }
+        })
+        sheet.group(R.string.video_more_file, R.drawable.audio_icon_white_24dp, buildList {
+            currentFilePath()?.let { file ->
+                add(Action(R.id.actionEditTags, R.string.music_edit_tags, R.drawable.tag_edit_icon_white_24dp) {
+                    if (sameTrack()) editTagsLauncher.launch(
+                        MusicTagEditorActivity.createIntent(this@AudioPlayerActivity, listOf(file))
+                    )
+                })
+            }
+            ownPath(mediaId)?.let { path ->
+                add(Action(R.id.actionShowInFolder, R.string.file_action_show_in_folder, R.drawable.directory_line_icon_24dp) {
+                    if (sameTrack()) startActivitySafe(FileListActivity.createShowInFolderIntent(path))
+                })
+            }
+            if (deletablePath(mediaId) != null) {
+                add(Action(R.id.actionDelete, R.string.delete, R.drawable.delete_line_icon_24dp) {
+                    if (sameTrack()) confirmDelete()
+                })
+            }
+        })
+        sheet.show(atmosphere.veilColor.takeIf { it != 0 })
     }
 
     // A second tap before the sheet covers its button opened a second sheet on top.
@@ -735,11 +758,6 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     private fun updateUi(player: Player) {
         val filePath = currentFilePath()
-        binding.toolbar.menu.findItem(R.id.actionEditTags)?.isVisible = filePath != null
-        binding.toolbar.menu.findItem(R.id.actionShowInFolder)?.isVisible =
-            ownPath(player.currentMediaItem?.mediaId) != null
-        binding.toolbar.menu.findItem(R.id.actionDelete)?.isVisible =
-            deletablePath(player.currentMediaItem?.mediaId) != null
         if (filePath != favoritePath) {
             favoritePath = filePath
             favorite = false
@@ -1055,13 +1073,11 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             lyricsKey = mediaId
             lyrics = null
             lyricsJob?.cancel()
-            binding.toolbar.menu.findItem(R.id.actionLyrics)?.isVisible = false
             if (mediaId != null) {
                 lyricsJob = lifecycleScope.launch {
                     val loaded = runCatching { LyricsRepository.load(mediaId) }.getOrNull()
                     if (lyricsKey != mediaId) return@launch
                     lyrics = loaded
-                    binding.toolbar.menu.findItem(R.id.actionLyrics)?.isVisible = loaded != null
                     controller?.let { updatePills(it) }
                     if (loaded != null && openLyricsPending) {
                         openLyricsPending = false

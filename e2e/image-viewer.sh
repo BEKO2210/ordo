@@ -55,7 +55,7 @@ check "no crash on that restore" eval '[ "$(crashes)" = 0 ]'
 guard
 check "the picture is shown again" ui wait a.png 8
 
-ui tap "Weitere Optionen|More options" >/dev/null
+ui tap library_more >/dev/null
 sleep 1
 ui tap "Löschen|Delete" >/dev/null
 sleep 1

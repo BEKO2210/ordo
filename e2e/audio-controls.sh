@@ -39,10 +39,10 @@ pause_playback() { a shell input keyevent KEYCODE_MEDIA_PAUSE >/dev/null; }
 paused_ui() { pause_playback; sleep 0.3; ui "$@"; }
 song() { paused_ui texts | awk -F'|' '$2 == "title" { print $1; exit }'; }
 song_is() { local i; for i in 1 2 3 4 5 6; do [[ "$(song)" == $1 ]] && return 0; sleep 0.7; done; return 1; }
-# player_menu ID TITLE: a toolbar entry by its id, or through the overflow when the bar has no room for it.
+# The player keeps the queue and the available file actions in More.
 player_menu() {
-    if paused_ui has "$1"; then ui tap "$1" >/dev/null
-    else ui tap "Weitere Optionen|More options" >/dev/null; sleep 0.8; ui tap "$2" >/dev/null; fi
+    paused_ui tap library_more >/dev/null && ui wait actionQueue 5 >/dev/null &&
+        scroll_to "$1" 5 && ui tap "$1" >/dev/null
     sleep 1
 }
 
@@ -73,7 +73,7 @@ tap_pp; media_wait PAUSE 4
 check "Pause stops it" eventually 6 eval '! session_playing'
 
 # Queue sheet.
-player_menu actionQueue "Warteschlange|Queue"
+player_menu actionQueue
 check_or_abort "the queue sheet opens and lists the third title" ui wait "03-three|03-three.wav" 6
 check "it lists the first title" ui has "01-one|01-one.wav"
 check "it lists the third title" ui has "03-three|03-three.wav"
@@ -107,7 +107,7 @@ back 1
 check "Back closes the sheet and the player is there" on viewer.audio.AudioPlayerActivity
 
 # Edit info and back.
-player_menu actionEditTags "Infos bearbeiten|Edit info"
+player_menu actionEditTags
 check "Edit info opens the tag editor" wait_on viewer.audio.MusicTagEditorActivity 6
 back 1.5
 ui has "Verwerfen|Discard" && { ui tap "Verwerfen|Discard" >/dev/null; sleep 1; }

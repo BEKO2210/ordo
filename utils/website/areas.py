@@ -292,7 +292,7 @@ AREAS = {
                 ("Wie höre ich leise Dialoge besser?",
                  "Öffne im Player „Klang“ und probiere den Dialog-Verstärker. Auf geeigneten 64-Bit-Geräten gibt es zusätzlich „Dialog freistellen plus“ für Ton mit 48 kHz. Das optionale Modell lädt Ordo einmalig nach deiner Bestätigung herunter und nutzt es dann offline."),
                 ("Kann ich verhindern, dass Ordo meine Abspielposition speichert?",
-                 "Ja. Öffne über das Zahnrad die Einstellungen von Ordo Video. Unter „Datenschutz“ kannst du „Keine Stellen merken“ einschalten und die bisherigen Einträge in „Weiterschauen“ löschen."),
+                 "Ja. Tippe in der Bibliothek von Ordo Video auf „Mehr“ und dann auf „Einstellungen“. Unter „Datenschutz“ kannst du „Keine Stellen merken“ einschalten und die bisherigen Einträge in „Weiterschauen“ löschen."),
             ],
         },
         "en": {
@@ -353,7 +353,7 @@ AREAS = {
                 ("How can I make quiet dialogue easier to hear?",
                  "Open Sound in the player and try Clear dialogue. On supported 64-bit devices, Dialogue isolation plus also works with 48 kHz audio. It uses an optional model that runs offline after a one-time download you approve."),
                 ("Can I stop Ordo from saving my place?",
-                 "Yes. Tap the gear in Ordo Video to open Settings. Under Privacy, turn on “Don’t remember places”. You can also clear the entries in Continue watching."),
+                 "Yes. In the Ordo Video library, tap More and then Settings. Under Privacy, turn on “Don’t remember places”. You can also clear the entries in Continue watching."),
             ],
         },
     },

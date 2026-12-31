@@ -39,7 +39,7 @@ SUM_A=$(mv_sum "$DIR/01-a.jpg"); SUM_B=$(mv_sum "$DIR/02-b.jpg")
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
-overflow() { ui tap "Weitere Optionen|More options" >/dev/null && sleep 0.8; }
+overflow() { ui tap library_more >/dev/null && sleep 0.8; }
 exists() { [ "$(a shell "test -e '$1' && echo y" | tr -d '\r')" = y ]; }
 in_recipe() { eventually 15 eval "a shell \"cat '$DIR/$1.ordo-edit.json' 2>/dev/null\" | grep -q '$2'"; }
 # The system took the focus away from Ordo (the share chooser, the file picker); $1 half-seconds at most (default 6).
@@ -90,7 +90,7 @@ check "the overflow's Share opens the chooser with the edited version" system_fo
 a shell input keyevent KEYCODE_BACK; sleep 1.5; guard
 
 # Edit, from the overflow and from the bottom bar; without a change Back closes the editor with no question.
-overflow; ui tap "Bearbeiten|Edit" >/dev/null
+overflow; ui tap action_edit_image >/dev/null
 check "the overflow's Edit opens the editor" wait_on editor.image.ImageEditorActivity 8
 back 1.5
 check "Back on an unchanged picture leaves without a question" on viewer.image.ImageViewerActivity

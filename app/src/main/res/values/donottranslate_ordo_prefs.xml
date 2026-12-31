@@ -241,6 +241,8 @@
     <string name="pref_key_open_in_other_apps">key_open_in_other_apps</string>
 
     <!-- Ordo Images' settings page (settings_pictures.xml); meanings in gallery/GallerySettings.kt. -->
+    <string name="pref_key_gallery_accent">key_gallery_accent</string>
+    <string name="pref_key_gallery_accent_custom_color">key_gallery_accent_custom_color</string>
     <string name="pref_key_gallery_start">key_gallery_start</string>
     <string name="pref_default_value_gallery_start">timeline</string>
     <string-array name="pref_entry_values_gallery_start">

@@ -10,6 +10,11 @@
         app:actionViewClass="me.zhanghai.android.files.ui.FixQueryChangeSearchView"
         app:showAsAction="always|collapseActionView" />
 
+    <item
+        android:id="@id/library_more"
+        android:title="@string/file_list_selection_more"
+        app:showAsAction="always|withText" />
+
     <!-- On an album, artist or folder page: edit the info of all its songs at once. -->
     <item
         android:id="@+id/actionEditAll"
@@ -17,7 +22,7 @@
         android:title="@string/music_edit_tags_all"
         app:iconTint="?colorControlNormal"
         android:visible="false"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="always" />
 
     <!-- A playlist's page: delete the list (the songs stay). -->
     <item
@@ -26,7 +31,7 @@
         android:title="@string/music_playlist_delete"
         android:visible="false"
         app:iconTint="?colorControlNormal"
-        app:showAsAction="ifRoom" />
+        app:showAsAction="always" />
 
     <!-- fitSelectionActions keeps the leading icons that fit. AppCompat rolls back the entire
          group, including Play, if even one ifRoom item misses its half-screen budget. -->
@@ -69,15 +74,6 @@
             app:showAsAction="never" />
     </group>
 
-    <!-- Only in the new design, where the tile on the home screen opens this app instead of the list. -->
-    <item
-        android:id="@+id/actionShowAsList"
-        android:title="@string/gallery_show_as_list"
-        android:visible="false"
-        app:showAsAction="never" />
-    <item android:id="@+id/actionNewPlaylist" android:title="@string/music_playlist_new" android:visible="false" />
-    <item android:id="@+id/actionRenamePlaylist" android:title="@string/rename" android:visible="false" />
-    <item android:id="@+id/actionReorderPlaylist" android:title="@string/playlist_reorder" android:visible="false" />
     <item
         android:id="@+id/action_home"
         android:title="@string/navigation_home"

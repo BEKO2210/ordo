@@ -146,6 +146,8 @@ effective together with Ordo’s token). Logic without Android in `VideoLibrary`
 
 ## Series, Watched, search, selection (library Pro)
 
+**More** opens the library controls first, with sorting, picture cards for list and grid and the **Unwatched only** switch. Playlists add their own actions. **Appearance** offers colour and icon. **Ordo Video** contains Settings and **Open Ordo**. Selecting videos keeps the selection bar.
+
 - **Series:** `library/VideoEpisodes` reads episodes from file and folder names: `S01E02`/`s2e10`/`S01.E03`, `1x02`
   (not `1920x1080`, not `10x264`), “Folge 3”, “Episode 9”, “Ep. 4”, “E03”, “Teil 2” (with “Staffel 2”/“Season 2”/
   “S2” in the name or folder), fansub anime “[Gruppe] Name - 03” (at least two digits, no resolution like
@@ -160,7 +162,7 @@ effective together with Ordo’s token). Logic without Android in `VideoLibrary`
 - **Watched** (`library/VideoWatchedStore`, SharedPreferences `video_watched`, key path + size): the player
   marks at 95 % or less than 10 s left (not with Don’t remember places and not when repeating one
   video), manually via selection. Each card shows its progress; watched a full bar, never
-  started a dot in the accent colour; ⋮ › Unwatched only filters. A position older than the
+  started a dot in the accent colour; More › Unwatched only filters. A position older than the
   watched mark drops out of Continue watching.
 - **Search** (magnifier): every word must appear in title, folder name, or series name; case and accents
   ignored (“lowenzahn” finds “Löwenzahn”).
@@ -231,12 +233,11 @@ because it is explicit.
 `CustomThemeHelper` applies the overlay per Activity (`AppAccentActivity`); changes rebuild the open screens of
 the app immediately. Resolution (app choice → effective accent) is tested in `AppAccentTest`. Deliberately not
 recoloured: the music player cover colours (Colours from the cover switch), placeholder covers, neutral
-veils and pills over the video (black/grey with white text). Ordo Video settings open via the
-gear in its library; Ordo Music’s via its side menu.
+veils and pills over the video (black/grey with white text). Both libraries offer **More › Settings**. Ordo Music also offers Settings in the side menu.
 
 ## Ordo Video settings
 
-Via the library gear (`settings_video.xml`, values in `Settings.kt`, meaning in `VideoPrefs`, tested in
+Via **More › Settings** in the library (`settings_video.xml`, values in `Settings.kt`, meaning in `VideoPrefs`, tested in
 `VideoPrefsTest`). Only lists and switches, no sliders; each row states its value.
 
 - **Appearance:** Colour (see above).

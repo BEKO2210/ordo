@@ -30,6 +30,8 @@ import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
@@ -420,7 +422,7 @@ class VideoLauncherBehaviorTest {
         val film = video("/storage/emulated/0/Movies/Only.mp4", duration = 120_000, added = 0)
         install(listOf(film))
         val toolbar = activity.findViewById<Toolbar>(R.id.toolbar)
-        assertTrue(toolbar.menu.performIdentifierAction(R.id.actionSettings, 0))
+        toolbar.openMore().tapAction(R.id.actionSettings)
         assertTrue(shadowOf(activity).nextStartedActivity.component?.className.orEmpty().endsWith("SettingsActivity"))
 
         select("Only")

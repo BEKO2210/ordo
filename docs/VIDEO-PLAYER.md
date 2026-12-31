@@ -148,6 +148,8 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
 
 ## Serien, Gesehen, Suche, Auswahl (Bibliothek Pro)
 
+**Mehr** öffnet zuerst die Bibliothek mit Sortierung, Bildkarten für Liste und Raster sowie dem Schalter **Nur ungesehene**. Bei Wiedergabelisten kommen die passenden Aktionen hinzu. Unter **Aussehen** stehen Farbe und Symbol, unter **Ordo Video** die Einstellungen und **Ordo öffnen**. Bei einer Auswahl bleibt die Aktionsleiste erhalten.
+
 - **Serien:** `library/VideoEpisodes` liest Folgen aus Datei- und Ordnernamen: `S01E02`/`s2e10`/`S01.E03`, `1x02`
   (nicht `1920x1080`, nicht `10x264`), „Folge 3“, „Episode 9“, „Ep. 4“, „E03“, „Teil 2“ (mit „Staffel 2“/„Season 2“/
   „S2“ im Namen oder im Ordner), Fansub-Anime „[Gruppe] Name - 03“ (mindestens zwei Ziffern, keine Auflösung wie
@@ -162,7 +164,7 @@ zusammen mit Ordos Token wirksam). Logik ohne Android in `VideoLibrary`, geteste
 - **Gesehen** (`library/VideoWatchedStore`, SharedPreferences `video_watched`, Schlüssel Pfad + Größe): der Player
   markiert bei 95 % oder weniger als 10 s Rest (nicht bei „Keine Stellen merken“ und nicht beim Wiederholen eines
   Videos), von Hand über die Auswahl. Jede Karte zeigt ihren Fortschritt, gesehene einen vollen Balken, nie
-  begonnene einen Punkt in der Akzentfarbe; ⋮ › „Nur ungesehene“ filtert. Eine Stelle, die älter ist als die
+  begonnene einen Punkt in der Akzentfarbe; „Mehr“ › „Nur ungesehene“ filtert. Eine Stelle, die älter ist als die
   Gesehen-Marke, fällt aus „Weiterschauen“.
 - **Suche** (Lupe): jedes Wort muss in Titel, Ordnername oder Serienname stehen, Groß-/Kleinschreibung und Akzente
   egal („lowenzahn“ findet „Löwenzahn“).
@@ -239,12 +241,11 @@ denn sie ist ausdrücklich.
 `CustomThemeHelper` legt das Overlay je Activity an (`AppAccentActivity`), Änderungen bauen die offenen Bildschirme
 der App sofort neu auf. Die Auflösung (App-Wahl → wirksamer Akzent) ist in `AppAccentTest` getestet. Bewusst nicht
 umgefärbt: die Cover-Farben des Musik-Players (Schalter „Farben aus dem Cover“), die Platzhalter-Cover, die neutralen
-Schleier und Pillen über dem Video (Schwarz/Grau mit weißer Schrift). Ordo Videos Einstellungen öffnen sich über das
-Zahnrad in seiner Sammlung, Ordo Musiks über sein Seitenmenü.
+Schleier und Pillen über dem Video (Schwarz/Grau mit weißer Schrift). In beiden Bibliotheken führt **Mehr › Einstellungen** zu den App-Einstellungen. In Ordo Musik führt auch das Seitenmenü dorthin.
 
 ## Einstellungen von Ordo Video
 
-Über das Zahnrad der Sammlung (`settings_video.xml`, Werte in `Settings.kt`, Bedeutung in `VideoPrefs`, getestet in
+Über **Mehr › Einstellungen** in der Bibliothek (`settings_video.xml`, Werte in `Settings.kt`, Bedeutung in `VideoPrefs`, getestet in
 `VideoPrefsTest`). Nur Listen und Schalter, keine Regler; jede Zeile nennt ihren Wert.
 
 - **Aussehen:** Farbe (siehe oben).

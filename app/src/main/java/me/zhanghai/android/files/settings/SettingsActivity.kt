@@ -39,6 +39,7 @@ class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, On
             SECTION_MUSIC -> Settings.MUSIC_ACCENT
             SECTION_VIDEO -> Settings.VIDEO_ACCENT
             SECTION_TEXT -> Settings.TEXT_ACCENT
+            SECTION_PICTURES -> Settings.GALLERY_ACCENT
             SECTION_PDF -> Settings.PDF_ACCENT
             else -> null
         }

@@ -192,14 +192,21 @@ class AccentPageTest : NewDesignScreens() {
         }
     }
 
-    /** The narrowest phone needs more lines; Ordo Musik has one choice more. Never a line with a single colour. */
+    /** The narrowest phone needs more lines; the app palettes have one choice more. Never a line with a single colour. */
     @Test
     @Config(qualifiers = "de-w320dp-h640dp-port-notnight-xhdpi")
     fun aNarrowPhoneGetsMoreLines() {
         val accent = row(open(), R.string.settings_accent_title)
         assertEquals(listOf(4, 4, 4), fills(accent, accent.width - accent.paddingRight, "320"))
-        val music = row(open(SettingsActivity.SECTION_MUSIC), R.string.settings_app_accent_title)
-        assertEquals(listOf(5, 4, 4), fills(music, music.width - music.paddingRight, "320 music"))
+        closeAll()
+        for (section in listOf(
+            SettingsActivity.SECTION_MUSIC, SettingsActivity.SECTION_VIDEO, SettingsActivity.SECTION_PICTURES,
+            SettingsActivity.SECTION_PDF, SettingsActivity.SECTION_TEXT
+        )) {
+            val palette = row(open(section), R.string.settings_app_accent_title)
+            assertEquals(listOf(5, 4, 4), fills(palette, palette.width - palette.paddingRight, "320 $section"))
+            closeAll()
+        }
     }
 
     /** What a dot shows is what the app then wears: list, names and overlays are written down in different places. */

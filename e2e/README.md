@@ -199,7 +199,7 @@ scroll position). A control that moves on a fixed screen (e.g. below a message o
 | `category-search.sh` | searching inside a category does not crash | fixed in 0.3.3 |
 | `back-navigation.sh` | back from a storage or the analysis returns to home in one step; in the file list the toolbar stays while the list scrolls (menu, search, sort and more, each icon measured at 3:1 or more against the bar) and the end of the list scrolls clear of the + button; exactly one back leads home from every tile (images, videos, audio, documents, downloads, APKs, archives, apps, trash; #621, seen only with a default folder below the storage). The tiles were written without a device at hand, first run still to come | fixed in 0.3.2, toolbar 0.18.0, tiles after 1.4.1 |
 | `bars-replay.sh` | every storage bar, measured on its own in a screen recording, is still empty when home comes back and then grows in | fixed in 0.4.2 / 0.4.3 |
-| `home-header.sh` | the home screen's top bar: search, assistant and every entry under "more" work, back returns home | 0.5.0 |
+| `home-header.sh` | home search and assistant, the More sheet with recent view choices, Quick access round trip, settings and legal notice | 0.5.0 |
 | `header-position.sh` | the search bar set to the bottom moves without a restart, floats above the navigation bar, the page's end scrolls clear of it, search, wand, more and side menu still work; the setting is put back as it was | after 0.7.1 |
 | `home-pull.sh` | pulling down on the home screen only refreshes when meant: 90 dp or scrolling back up into the top does nothing, 170 dp from the top refreshes once | 0.9.0 |
 | `home-auto-refresh.sh` (`--write`) | 50 new files reload the home screen once or twice, the storage bar moves in place instead of emptying and growing in again (screen recording), nothing reloads while it is hidden; after coming back the test waits for the first reload, then verifies that the 3 s debounce window produces no duplicate | 0.9.0, bar after 0.9.0 |
@@ -315,6 +315,17 @@ Needs: `adb`, `python3` (with Pillow), and `ffmpeg` for the suites that make the
 environment.
 
 Open: the file-job property test follows as a device test (instrumentation/e2e), because `LinuxCopyMove` uses native syscalls that are not available on the JVM.
+
+### Ordo Text on the S21, 31 December 2026
+
+Use a disposable local Markdown file. Change the first line to a distinctive word, leave the editor via Text home
+without saving and close Ordo. Remove the original outside Ordo. Reopen Ordo Text. The draft card under Continue
+writing must show the new first line. Repeat with a second file so the older draft moves to Not saved and verify
+both previews. Hidden files, trash and vault files must have no preview. Discard only the test drafts afterwards.
+
+With enough cards to scroll, scroll down in grid and list. New disappears. Scroll a little towards the top and
+New returns. Enable TalkBack and repeat. New remains visible and the last name and folder can be read in full at
+the bottom. Restore the original TalkBack setting.
 
 ## Real servers
 

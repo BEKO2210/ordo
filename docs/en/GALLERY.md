@@ -2,6 +2,10 @@
 
 # Image gallery
 
+**More** opens **Library**, **Appearance** and **Ordo Images**, in that order. Picture cards let you start with the timeline, albums or the last tab you used and choose the size of timeline pictures. The chronological order stays the same. **Appearance** offers colour and icon. The colour initially follows Ordo. A custom colour applies to the gallery and viewer controls. The pictures and editor stay unchanged. **Settings** and **Open Ordo** come last.
+
+In the viewer, **More** groups the available tools for editing and copying or pasting settings under **Tools**. **File** contains Details, Share and Delete. **Open** lets you show the file in its folder when Ordo knows the path. For vault images, the sheet offers only **Details**.
+
 The **Images** tile on the home screen opens a dedicated gallery with **Timeline** and **Albums** sections. It reads images from the shared MediaStore view for all mounted storage, shows the newest first, and loads thumbnails using Ordo's existing Coil configuration. Saved image-editing recipes are applied to thumbnails; edited images carry the accessible **Edited** icon in the timeline. Without a local file resolution (for example, a content URI without a MediaStore file path), the thumbnail remains unchanged. While a thumbnail loads, the tile remains a quiet surface; if loading fails (missing, unreadable, or damaged file), the same rounded tile shows a centered `broken_image` icon in `onSurfaceVariant`, with the TalkBack hint **Preview unavailable**, and no file-name text in the tile.
 
 Moving a picture to the vault closes every viewer that contains it, even if you rotate the device during the move. This also applies if you renamed the picture in Details or the file list and then changed its name back.
@@ -27,7 +31,7 @@ The home screen additionally shows a **Screenshots** tile if `DCIM/Screenshots` 
 
 With **Settings > Appearance > Design > New** the images of the timeline reach from edge to edge: the first image of a day is large (2 × 2 fields), the others fill the columns beside and below it, and every row is full. Two images stand as an equal pair, a single one gets the row for itself. The heading names the day, the date and the number of images and stays at the top until the next day pushes it away. **Timeline | Albums** floats below the images; on wide screens it stands in the title bar. Albums are cards with the name and the number of images on the picture; only the first one is large, Camera or otherwise the newest.
 
-**Select** in the title bar starts a selection without a long press; after that **Select all** stands there, and the **X** on the left ends it. Below are **Share**, **Show in folder** (for one image), **Paste settings** (with a copied recipe) and, at the end, **Delete**.
+**More** › **Select** starts a selection without a long press. The title bar then shows **Select all**, and the **X** on the left ends it. Below are **Share**, **Show in folder** (for one image), **Paste settings** (with a copied recipe) and, at the end, **Delete**.
 
 **Memories** stands above “Today” when there are images from this day in earlier years: one card per year, a tap opens its images in the image viewer. Only `DATE_TAKEN` counts; screenshots are left out.
 
@@ -64,7 +68,7 @@ For these formats the fallback decoder checks for cancellation between reads and
 
 ## Refresh and access
 
-While the gallery is visible, it observes MediaStore Images. Many notifications during copying or deletion are combined using the same throttled refresh as on the home screen. Without storage access, the familiar permission action appears instead of the gallery. The overflow-menu item **View as list** continues to open the existing image file list.
+While the gallery is visible, it observes MediaStore Images. Many notifications during copying or deletion are combined using the same throttled refresh as on the home screen. Without storage access, the familiar permission action appears instead of the gallery. **More** › **Show as list** continues to open the existing image file list.
 
 The interface uses the shared theme attributes and inset helpers. It therefore follows light, dark, and black modes, as well as both the Material Components and Material 3 theme families.
 

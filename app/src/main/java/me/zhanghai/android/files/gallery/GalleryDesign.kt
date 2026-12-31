@@ -73,16 +73,20 @@ import me.zhanghai.android.files.design.floatAsGlass
 import me.zhanghai.android.files.design.neutralActive
 import me.zhanghai.android.files.design.neutralBackdrop
 import me.zhanghai.android.files.design.neutralRaised
+import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.design.shrinkInto
 import me.zhanghai.android.files.design.shrinkWordsInto
 import me.zhanghai.android.files.design.signColor
 import me.zhanghai.android.files.design.springOnTouch
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.theme.custom.AppAccent
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.ui.ordoSpring
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 import me.zhanghai.android.files.util.getColorByAttr
+import me.zhanghai.android.files.util.valueCompat
 
 /**
  * Ordo Images in the new design, on gallery_fragment_design.xml: the mosaic, the floating switch and the floating actions of a
@@ -115,14 +119,16 @@ internal class GalleryDesign(
         activity.window.setBackgroundDrawable(ColorDrawable(backdrop))
         activity.drawToTheEdge()
         binding.toolbar.roundButtons()
-        binding.toolbar.keepHeadline(margin, if (isWide) 32f else 26f)
+        binding.toolbar.keepHeadline(margin, if (isWide) 32f else 24f)
         // The panes of the buttons stand on the margin of the texts: they are 40 dp wide in a target of 56 and of 48 dp.
         // As high as its back button, which is larger on a wide screen.
-        binding.toolbar.minimumHeight = dp(if (isWide) 64 else 56)
+        binding.toolbar.minimumHeight = dp(64)
         binding.root.findViewById<ImageView>(R.id.emptyIcon).setImageDrawable(
-            OrbDrawable(context, ACCENT.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp))
+            OrbDrawable(context, StudioTone.VIOLET.tone(), ContextCompat.getDrawable(context, R.drawable.image_icon_white_24dp))
         )
-        binding.permissionButton.backgroundTintList = ColorStateList.valueOf(ACCENT.tone().deep)
+        val accent = context.galleryAccent()
+        binding.permissionButton.backgroundTintList = ColorStateList.valueOf(accent)
+        binding.permissionButton.setTextColor(onTile(accent))
 
         val layout = GalleryLayoutManager(arrange)
         val list = binding.recyclerView
@@ -265,11 +271,10 @@ internal class GalleryDesign(
     private val cancelButton = selectionBar.findViewById<MaterialButton>(R.id.selectionMoreButton)
 
     /**
-     * While pictures are chosen the title bar offers the way out and "Select all" and nothing else, otherwise "Select" where there
-     * is something to choose: nobody finds the long press. While a search is open that keeps the title bar, so the way out of a
-     * selection stays below. The actions come with the first picture.
+     * An open search keeps the toolbar, so the way out of a selection stays below.
+     * The actions come with the first picture.
      */
-    fun showSelection(selecting: Boolean, count: Int, hasOneFile: Boolean, canSelect: Boolean, menu: Menu?) {
+    fun showSelection(selecting: Boolean, count: Int, hasOneFile: Boolean, menu: Menu?) {
         showActions(count > 0, hasOneFile)
         activity.supportActionBar?.run {
             setHomeAsUpIndicator(if (selecting) R.drawable.close_icon_control_normal_24dp else 0)
@@ -277,11 +282,7 @@ internal class GalleryDesign(
         }
         val isSearching = menu?.findItem(R.id.action_search)?.isActionViewExpanded == true
         menu?.findItem(R.id.action_search)?.isVisible = !selecting || isSearching
-        menu?.findItem(R.id.action_show_as_list)?.isVisible = !selecting
-        menu?.findItem(R.id.action_settings)?.isVisible = !selecting
-        menu?.findItem(R.id.action_show_in_folder)?.isVisible = false
         menu?.findItem(R.id.action_select_all)?.isVisible = selecting && !isSearching
-        menu?.findItem(R.id.action_select_pictures)?.isVisible = canSelect && !selecting && !isSearching
         cancelButton.isVisible = isSearching
         switchBar.isVisible = hasSwitch && !selecting
         messageAnchor.isVisible = isSwitchBelow || selecting
@@ -351,8 +352,10 @@ internal class GalleryDesign(
 
 private const val FADE_DP = 34
 
-/** The one accent of Ordo Images: what is chosen. */
-private val ACCENT = StudioTone.VIOLET
+/** Keep the gallery's original marks until the user picks a colour for this app. */
+private fun Context.galleryAccent() = if (Settings.GALLERY_ACCENT.valueCompat == AppAccent.FOLLOW) {
+    StudioTone.VIOLET.tone().deep
+} else getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
 
 /** A header's own padding, which its place makes up for: its text stands on the margin, its glass begins a little before. */
 private const val HEADER_PADDING_DP = 10
@@ -427,7 +430,9 @@ internal fun GalleryImageItemBinding.showGallerySelection(selected: Boolean, sel
     root.findViewById<View>(R.id.selectionHint).isVisible = selecting && !selected
     val mark = selectionOverlay as ImageView
     if (mark.backgroundTintList == null) {
-        mark.backgroundTintList = ColorStateList.valueOf(ACCENT.tone().deep)
+        val accent = root.context.galleryAccent()
+        mark.backgroundTintList = ColorStateList.valueOf(accent)
+        mark.imageTintList = ColorStateList.valueOf(onTile(accent))
         root.backgroundTintList = ColorStateList.valueOf(neutralRaised(root.context))
         // A tile that comes into the list selected gets its size only after this.
         root.addOnLayoutChangeListener { view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->

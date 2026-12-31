@@ -27,9 +27,9 @@ In Classic, “Save” appears below the disk icon or on its own with large font
 Use “More” to switch between grid and list, select files or change the sort order. Long press a file to pin or share it. A pin marks pinned files. Appearance lets you choose the colour, icon and paper. The selected paper colour appears by name next to the samples. On first launch you can add Ordo Text to the home screen.
 “All texts” shows the file count and can be sorted by name, last modified date, type or size in either direction.
 
-Cards show headings, bold text and tasks or coloured code. For visible cards Ordo reads up to 4 KiB in the background. Hidden files, trash and vault files have no preview. Large, binary or unreadable files show an icon. Moving a file to the vault clears its cover, pin and history entry.
+Cards show headings, bold text and tasks or coloured code. For visible cards Ordo reads up to 4 KiB in the background. Hidden files, trash and vault files have no preview. Continue writing and Not saved use the draft for the preview even if the original is missing or unreadable. An icon appears when no preview is available. Moving a file to the vault clears its cover, pin and history entry.
 
-“New” offers a note, list or code file. Lists start with an empty Markdown task. The button shrinks to a plus as you scroll down.
+“New” offers a note, list or code file. Lists start with an empty Markdown task. New hides when you scroll down and reappears when you scroll up. With TalkBack it stays visible. There is room for it below the last card.
 
 In the editor, “More” shows the available views and writing options. Under “Appearance”, a sample page updates as you change text size, line spacing and paper. In the File group, choose Edit for encoding and reload. Under Open, “Text home” leads to Ordo Text and “Open Ordo” to Ordo. In the new design, line navigation and search are on the bottom bar. The formatting bar takes their place while you type. Once you make a change, Save appears next to the file name.
 

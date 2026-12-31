@@ -19,19 +19,23 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.file.isAppPrivateFile
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextDrafts
 import me.zhanghai.android.files.viewer.text.TextEditorViewModel
 import me.zhanghai.android.files.viewer.text.codeColors
 import me.zhanghai.android.files.viewer.text.nameOf
 
-/** Only a real, local public file can be pinned, shared or read for a cover. Never follow a link. */
-internal fun File.isPublicText(): Boolean = try {
-    isAbsolute && "/." !in path && "/${Trash.DIRECTORY_NAME}/" !in path && isFile && canonicalPath == path &&
+/** A draft can outlive its original. Keep the same path restrictions even when the file is gone. */
+private fun File.isPublicTextPath(requireFile: Boolean): Boolean = try {
+    isAbsolute && "/." !in path && "/${Trash.DIRECTORY_NAME}/" !in path && (!requireFile || isFile) && canonicalPath == path &&
         !application.isAppPrivateFile(path) && generateSequence(Paths.get(path)) { it.parent }.none(HiddenFromView::contains)
 } catch (_: Exception) {
     false
 }
+
+/** Pins, sharing and previews read from the original still require a real file. */
+internal fun File.isPublicText(): Boolean = isPublicTextPath(requireFile = true)
 
 internal class TextPins : FilePlaceStore(application, NAME, keepsStart = true) {
     fun set(files: List<String>, on: Boolean, done: () -> Unit) = enqueue {
@@ -51,10 +55,18 @@ internal object TextPreviews {
     suspend fun load(file: TextFile, accent: Int): CharSequence? = runInterruptible(io) {
         try {
             val local = File(file.path)
-            if (!local.isPublicText() || local.length() > TextEditorViewModel.MAX_FILE_SIZE) return@runInterruptible null
-            val prefix = if (file.draft == null) local.inputStream().use { read(it) }
-                else TextDrafts.prefix(file.draft, file.file, LIMIT, ::read)
-            if (prefix.isNullOrBlank() || !local.isPublicText()) null else format(prefix, file.kind, accent)
+            val draft = file.draft
+            if (VaultProvider.isVault(file.file) || !local.isPublicTextPath(requireFile = draft == null)) {
+                return@runInterruptible null
+            }
+            val prefix = if (draft != null) {
+                TextDrafts.prefix(draft, file.file, LIMIT, ::read)
+            } else {
+                if (local.length() > TextEditorViewModel.MAX_FILE_SIZE) return@runInterruptible null
+                local.inputStream().use { read(it) }
+            }
+            if (prefix.isNullOrBlank() || !local.isPublicTextPath(requireFile = draft == null)) null
+            else format(prefix, file.kind, accent)
         } catch (_: java.io.IOException) {
             null
         } catch (_: SecurityException) {

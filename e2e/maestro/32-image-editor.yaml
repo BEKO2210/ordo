@@ -5,8 +5,10 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
 - tapOn:
     id: "nameText"
     text: "e2e-image.png"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - assertVisible: "Zuschnitt|Crop"
 - tapOn: "Licht|Light"
 - tapOn: "Belichtung|Exposure"
@@ -55,8 +57,10 @@ name: Image editor saves light, heal and built-in look adjustments, marks the vi
     duration: 400
 - tapOn: "Speichern|Save"
 - assertVisible: "Bearbeitet|Edited"
-- tapOn: "Weitere Optionen|More options"
-- tapOn: "Bearbeiten|Edit"
+- tapOn:
+    id: "library_more"
+- tapOn:
+    id: "action_edit_image"
 - tapOn: "Weitere Optionen|More options"
 - tapOn: "Alles zurücksetzen|Reset all"
 - tapOn: "Speichern|Save"

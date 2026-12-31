@@ -370,11 +370,16 @@ scroll_to() {
     return 1
 }
 
+# The app group is at the bottom of the sheet. It may start out of sight in landscape.
+video_library_settings() {
+    ui tap library_more && ui wait actionUnwatchedOnly 5 && scroll_to actionSettings 5 && ui tap actionSettings
+}
+
 # From the home screen to the list of all audio files. In the new design the tile opens Ordo Music, whose menu leads on to the list.
 open_audio_list() {
     scroll_to "Audio" && ui tap "Audio" >/dev/null || return 1
     wait_on filelist.FileListActivity 4 && return 0
-    ui tap "Weitere Optionen|More options" >/dev/null && ui tap "Als Liste anzeigen|Show as list" >/dev/null &&
+    ui tap library_more >/dev/null && ui wait actionShowAsList 5 && ui tap actionShowAsList >/dev/null &&
         wait_on filelist.FileListActivity 6
 }
 

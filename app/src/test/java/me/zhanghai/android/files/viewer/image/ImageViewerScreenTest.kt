@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.image
 
+import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.RotateOperation
 import me.zhanghai.android.files.editor.image.CropOperation
 import android.graphics.Bitmap
@@ -40,9 +41,12 @@ import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.file.fileProviderUri
+import me.zhanghai.android.files.testing.openMore
+import me.zhanghai.android.files.testing.tapAction
 import org.robolectric.shadows.ShadowToast
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.trash.Trash
@@ -178,6 +182,11 @@ open class ImageViewerScreenTest {
         mockkObject(provider)
         try {
             every { provider.isVault(any()) } returns true
+            activity.toolbar().openMore().apply {
+                assertActions(R.id.action_details)
+                assertTrue(window!!.attributes.flags and secure != 0)
+                dismiss()
+            }
             val dialog = activity.openDetails()
             assertTrue(dialog.window!!.attributes.flags and secure != 0)
             val rows = dialog.findViewById<ViewGroup>(R.id.rows)
@@ -231,10 +240,10 @@ open class ImageViewerScreenTest {
         assertTrue(activity.findViewById<View>(R.id.deleteButton).isShown)
         // Not a Linux path: the editor writes next to the file and cannot.
         assertFalse(activity.findViewById<View>(R.id.editButton).isShown)
-        val menu = activity.toolbar().menu
-        assertTrue(menu.findItem(R.id.action_delete).isVisible)
-        assertFalse(menu.findItem(R.id.action_edit_image).isVisible)
-        assertFalse(menu.findItem(R.id.action_copy_image_settings).isVisible)
+        activity.toolbar().openMore().apply {
+            assertActions(R.id.action_details, R.id.action_share, R.id.action_delete, R.id.action_show_in_folder)
+            dismiss()
+        }
     }
 
     @Test
@@ -406,7 +415,7 @@ open class ImageViewerScreenTest {
     fun cancellingTheDeleteKeepsThePicture() {
         val file = picture("a.png")
         val activity = launchPictures(file, picture("b.png"))
-        activity.toolbar().menu.performIdentifierAction(R.id.action_delete, 0)
+        activity.toolbar().openMore().tapAction(R.id.action_delete)
         shadowOf(Looper.getMainLooper()).idle()
         latestDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
@@ -491,6 +500,33 @@ open class ImageViewerScreenTest {
     }
 
     @Test
+    fun editedLocalImageKeepsBothRecipeActions() {
+        val file = picture("edited.png")
+        val recipe = EditRecipe(listOf(ExposureOperation(1f)))
+        File(file.path + EditRecipeStore.SUFFIX).writeText(recipe.toJson())
+        // Recipe loading checks the path when the viewer opens, before the menu is created.
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        mockkObject(EditRecipeClipboard)
+        try {
+            every { EditRecipeClipboard.load() } returns recipe
+            val activity = launchPictures(file)
+            waitFor("the local recipe") {
+                val sheet = activity.toolbar().openMore()
+                val ready = sheet.findViewById<View>(R.id.action_copy_image_settings) != null
+                if (ready) sheet.assertActions(
+                    R.id.action_edit_image, R.id.action_copy_image_settings, R.id.action_paste_image_settings,
+                    R.id.action_details, R.id.action_share, R.id.action_delete, R.id.action_show_in_folder
+                )
+                sheet.dismiss()
+                ready
+            }
+        } finally {
+            unmockkObject(EditRecipeClipboard)
+        }
+    }
+
+    @Test
     fun anEditedPictureShowsTheEditAndHoldingShowsTheOriginal() {
         val file = picture("a.png")
         EditRecipeStore(temp.newFolder("recipes").toPath()).save(file.toPath(), EditRecipe(listOf(ExposureOperation(1f))))
@@ -565,7 +601,7 @@ open class ImageViewerScreenTest {
             .childFragmentManager.findFragmentByTag(ImageDetailsSheet.TAG) as ImageDetailsSheet?
 
     protected fun ImageViewerActivity.openDetails(): android.app.Dialog {
-        toolbar().menu.performIdentifierAction(R.id.action_details, 0)
+        toolbar().openMore().tapAction(R.id.action_details)
         waitFor("the details") { detailsSheet()?.dialog?.isShowing == true }
         return detailsSheet()!!.dialog!!
     }

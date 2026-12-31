@@ -797,7 +797,7 @@
     <string name="crash_report_never">আর জিজ্ঞাসা করবেন না</string>
     <string name="crash_report_subject">Ordo ক্র্যাশ রিপোর্ট</string>
     <string name="settings_open_files_in_own_window_title">আলাদা উইন্ডোতে ফাইল খুলুন</string>
-    <string name="settings_open_files_in_own_window_summary">Ordo-তে ফাইল দেখার বা চালানোর সময় ফোল্ডারটি খোলা থাকে। ভল্টের ফাইল একই উইন্ডোতে খোলে।</string>
+    <string name="settings_open_files_in_own_window_summary">ফোল্ডারটি খোলা থাকে। ভল্টের ক্ষেত্রে প্রযোজ্য নয়।</string>
     <string name="settings_open_in_other_apps_title">অন্য অ্যাপ দিয়ে খুলুন</string>
     <string name="settings_open_in_other_apps_hint">টিক দেওয়া ধরনগুলোতে ট্যাপ করলে Android-এ আপনার বাছাই করা অ্যাপ খুলবে। বাকি সব Ordo নিজেই খুলবে। কোনো ফাইলের মেনুতে “এর মাধ্যমে খুলুন” অপশনটি সবসময় দুটোই দেখায়।</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1688,10 +1688,10 @@
         <item quantity="one">%1$dটি মিল</item>
         <item quantity="other">%1$dটি মিল</item>
     </plurals>
-    <string name="home_customize_recent">সাম্প্রতিক ফাইল</string>
+    <string name="home_action_customize">কাস্টমাইজ করুন</string>
     <string name="home_recent_view_grid">গ্রিড</string>
-    <string name="home_recent_view_row">অনুভূমিক</string>
-    <string name="home_recent_view_hidden">লুকান</string>
+    <string name="home_recent_view_row">সারি</string>
+    <string name="home_recent_view_hidden">বন্ধ</string>
     <string name="home_customize_title">হোম স্ক্রীন কাস্টমাইজ করুন</string>
     <string name="home_customize_hint">সুইচ দিয়ে কোনো সেকশন দেখান বা লুকান, আর তীরচিহ্ন দিয়ে ক্রম পরিবর্তন করুন। পরিবর্তনগুলো সাথে সাথেই কার্যকর হয়।</string>
     <string name="home_customize_tiles_button">ক্যাটাগরি টাইল বেছে নিন</string>
@@ -1707,7 +1707,7 @@
     <string name="home_tile_analysis">স্টোরেজ বিশ্লেষণ</string>
     <string name="home_tile_analysis_short">বিশ্লেষণ</string>
     <string name="home_search_hint">ফাইল খুঁজুন</string>
-    <string name="home_show_quick_access">দ্রুত অ্যাক্সেস দেখান</string>
+    <string name="home_action_legal">আইনি তথ্য</string>
     <string name="drag_handle_description">ক্রম পরিবর্তন করতে টেনে নিন</string>
     <string name="audio_player_title">মিউজিক প্লেয়ার</string>
     <string name="audio_player_unknown_title">অজানা শিরোনাম</string>

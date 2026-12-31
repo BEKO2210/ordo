@@ -42,6 +42,9 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.RateOrdo
 import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
+import me.zhanghai.android.files.design.LibrarySheet
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.EditRecipeStore
@@ -172,6 +175,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
         val activity = activity as AppCompatActivity
         activity.setSupportActionBar(binding.toolbar)
+        if (Settings.isNewDesign) binding.toolbar.roundButtons(labelsOnly = true)
         activity.supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         val insetsController = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
         // The immersive viewer is dark even when the device uses the light theme.
@@ -397,32 +401,60 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         super.onCreateOptionsMenu(menu, inflater)
 
-        // A Tresor image is not deleted or shared from here: restoring it is the way out of the vault.
-        if (argsPaths.none { VaultProvider.isVault(it) }) {
-            inflater.inflate(R.menu.image_viewer, menu)
-        }
-        // Everywhere, the Tresor too: the menu is the way to the details without the swipe (TalkBack).
-        inflater.inflate(R.menu.image_viewer_details, menu)
+        menu.add(0, R.id.library_more, 0, R.string.file_list_selection_more)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
     }
 
     override fun onPrepareOptionsMenu(menu: Menu) {
         super.onPrepareOptionsMenu(menu)
-        if (::paths.isInitialized && paths.isEmpty()) {
-            menu.clear()
-            return
+        menu.findItem(R.id.library_more)?.isVisible = paths.isNotEmpty()
+    }
+
+    private fun showMore() {
+        if (paths.isEmpty()) return
+        val activity = requireActivity()
+        val path = currentPath
+        // Keep the original menu as the authority, including for mixed lists containing a vault image.
+        val menu = android.widget.PopupMenu(activity, binding.toolbar).menu
+        if (argsPaths.none { VaultProvider.isVault(it) }) {
+            activity.menuInflater.inflate(R.menu.image_viewer, menu)
+            val editable = path.canEdit()
+            menu.findItem(R.id.action_edit_image).isVisible = editable
+            menu.findItem(R.id.action_show_in_folder).isVisible = ownPath(path.toUri().toString()) != null
+            menu.findItem(R.id.action_copy_image_settings).isVisible = currentRecipe != null
+            menu.findItem(R.id.action_paste_image_settings).isVisible = editable && EditRecipeClipboard.load() != null
         }
-        menu.findItem(R.id.action_edit_image)?.isVisible = ::paths.isInitialized && paths.isNotEmpty()
-            && currentPath.canEdit()
-        // A picture of another app has no place in the file list.
-        menu.findItem(R.id.action_show_in_folder)?.isVisible =
-            ::paths.isInitialized && paths.isNotEmpty() && ownPath(currentPath.toUri().toString()) != null
-        menu.findItem(R.id.action_copy_image_settings)?.isVisible = currentRecipe != null
-        menu.findItem(R.id.action_paste_image_settings)?.isVisible =
-            ::paths.isInitialized && paths.isNotEmpty() && currentPath.canEdit() && EditRecipeClipboard.load() != null
+        // Details must be reachable without swiping, including in the vault.
+        activity.menuInflater.inflate(R.menu.image_viewer_details, menu)
+        fun actions(vararg entries: Pair<Int, Int>) = entries.mapNotNull { (id, icon) ->
+            val item = menu.findItem(id)?.takeIf { it.isVisible } ?: return@mapNotNull null
+            Action(item, icon) {
+                if (view != null && paths.isNotEmpty() && currentPath == path) onOptionsItemSelected(item)
+            }
+        }
+        val sheet = LibrarySheet(activity)
+        sheet.group(R.string.image_editor_tools, R.drawable.edit_line_icon_24dp, actions(
+            R.id.action_edit_image to R.drawable.edit_line_icon_24dp,
+            R.id.action_copy_image_settings to R.drawable.copy_line_icon_24dp,
+            R.id.action_paste_image_settings to R.drawable.paste_line_icon_24dp
+        ))
+        sheet.group(R.string.video_more_file, R.drawable.image_icon_white_24dp, actions(
+            R.id.action_details to R.drawable.video_info_line_icon_24dp,
+            R.id.action_share to R.drawable.share_line_icon_24dp,
+            R.id.action_delete to R.drawable.delete_line_icon_24dp
+        ))
+        sheet.group(R.string.apps_open, R.drawable.directory_line_icon_24dp, actions(
+            R.id.action_show_in_folder to R.drawable.directory_line_icon_24dp
+        ))
+        sheet.show()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.library_more -> {
+                showMore()
+                true
+            }
             R.id.action_edit_image -> {
                 editCurrentImage()
                 true
@@ -668,7 +700,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
 
     private fun updateBottomBar() {
         if (!::paths.isInitialized || paths.isEmpty() || view == null) return
-        // A Tresor image is not deleted or shared from here, see onCreateOptionsMenu.
+        // A Tresor image is not deleted or shared from here, see showMore().
         val inVault = argsPaths.any { VaultProvider.isVault(it) }
         binding.shareButton.isVisible = !inVault
         binding.deleteButton.isVisible = !inVault

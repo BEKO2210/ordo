@@ -17,7 +17,6 @@ import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -41,6 +40,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoLauncherActivityBinding
+import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.design.springOnTouch
 import me.zhanghai.android.files.ui.AspectRatioFrameLayout
 import me.zhanghai.android.files.util.dpToDimension
@@ -106,8 +106,9 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         header.addView(toolbar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height))
         (list.parent as FrameLayout).addView(header, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         (list.parent as FrameLayout).addView(edge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(21f)))
-        bar = GlassBar(toolbar, if (wide) 32f else 28f)
+        bar = GlassBar(toolbar, if (wide) 32f else 24f)
         bar.overFilm = false
+        toolbar.roundButtons(labelsOnly = true)
         val onBarSize = { _: View, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int, _: Int ->
             list.post { list.invalidateItemDecorations() }
             sizeEdge()
@@ -234,11 +235,6 @@ internal class VideoLibraryLook(private val activity: Activity, private val bind
         heading.setCompoundDrawablesRelative(null, null, arrow, null)
         heading.setOnClickListener(open?.let { { _ -> it() } })
         heading.isClickable = open != null
-    }
-
-    /** The menu's symbols are lines, like the magnifier among them. */
-    fun menu(menu: Menu) {
-        menu.findItem(R.id.actionSettings)?.setIcon(R.drawable.settings_line_icon_24dp)
     }
 
     /** How many cards of a shelf fit beside each other: one on a phone, two [small] ones; more on a wide screen. */

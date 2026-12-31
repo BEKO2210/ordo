@@ -26,6 +26,7 @@ import me.zhanghai.android.files.editor.image.LoadedRecipe
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.openMore
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import org.junit.After
@@ -94,7 +95,11 @@ open class GallerySelectionScreenTest {
         assertEquals(selectedTitle(2), activity.title)
 
         activity.onBackPressedDispatcher.onBackPressed()
-        assertTrue(toolbar.menu.findItem(R.id.action_home).isVisible)
+        assertFalse(toolbar.menu.findItem(R.id.action_home).isVisible)
+        toolbar.openMore().apply {
+            assertTrue(findViewById<View>(R.id.action_home).isClickable)
+            dismiss()
+        }
         assertFalse(activity.findViewById<View>(R.id.selectionBar).isVisible)
         assertFalse(activity.isFinishing)
     }

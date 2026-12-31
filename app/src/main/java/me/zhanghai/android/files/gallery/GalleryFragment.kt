@@ -48,7 +48,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.fastscroll.PopupTextProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.design.MediaLibrary
 import me.zhanghai.android.files.home.HomeNavigationGuard
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.bindFileSharing
 import me.zhanghai.android.files.viewer.image.editedShareModel
 import me.zhanghai.android.files.util.showToast
@@ -248,7 +251,7 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(if (design != null) R.menu.gallery_design else R.menu.gallery, menu)
         optionsMenu = menu
-        menu.findItem(R.id.action_show_in_folder).isVisible = selectedFilePath() != null
+        menu.findItem(R.id.action_home)?.isVisible = false
         val item = menu.findItem(R.id.action_search)
         val searchView = item.actionView as FixQueryChangeSearchView
         design?.dressSearch(searchView)
@@ -308,10 +311,8 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
             showSelectedInFolder()
             true
         }
-        R.id.action_select_pictures -> {
-            viewModel.isSelecting = true
-            adapter.isSelecting = true
-            updateSelectionBar()
+        R.id.library_more -> {
+            showLibrary()
             true
         }
         R.id.action_select_all -> {
@@ -329,6 +330,34 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
             true
         }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    private fun showLibrary() {
+        val activity = requireActivity()
+        MediaLibrary.IMAGES.show(activity, buildList {
+            if (design != null && binding.recyclerView.adapter === adapter && displayedItemCount > 0) {
+                add(Action(R.id.action_select_pictures, R.string.select, R.drawable.select_all_line_icon_24dp) {
+                    if (binding.recyclerView.adapter === adapter && displayedItemCount > 0) {
+                        viewModel.isSelecting = true
+                        adapter.isSelecting = true
+                        updateSelectionBar()
+                    }
+                })
+            }
+            add(Action(R.id.action_show_as_list, R.string.gallery_show_as_list, R.drawable.design_list_icon_24dp) {
+                startActivity(FileListActivity.createCategoryIntent(HomeCategory.IMAGES))
+            })
+        }) {
+            galleryChoices(activity, Settings.GALLERY_START.valueCompat, Settings.GALLERY_PICTURE_SIZE.valueCompat,
+                start = {
+                    Settings.GALLERY_START.putValue(it)
+                    onTabShown()
+                },
+                resize = {
+                    Settings.GALLERY_PICTURE_SIZE.putValue(it)
+                    render(latestState)
+                })
+        }
     }
 
     private fun updatePermission() {
@@ -480,15 +509,20 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         val bar = binding.root.findViewById<View>(R.id.selectionBar)
         val selected = selectedImages.isNotEmpty()
         selectionBackCallback.isEnabled = selected || viewModel.isSelecting
-        optionsMenu?.findItem(R.id.action_home)?.isVisible = !selectionBackCallback.isEnabled
-        if (design == null) bar.isVisible = selected
+        optionsMenu?.findItem(R.id.library_more)?.isVisible = !selectionBackCallback.isEnabled
+        if (design == null) {
+            bar.isVisible = selected
+            // The classic selection keeps its own overflow, including the single-file folder action.
+            optionsMenu?.findItem(R.id.action_settings)?.isVisible = selected
+            optionsMenu?.findItem(R.id.action_show_as_list)?.isVisible = selected
+            optionsMenu?.findItem(R.id.action_show_in_folder)?.isVisible = selectedFilePath() != null
+        }
         updateGalleryBottomPadding()
         val pasteButton = bar.findViewById<MaterialButton>(R.id.selectionCopyButton)
         pasteButton.isVisible = selected && EditRecipeClipboard.load() != null
-        optionsMenu?.findItem(R.id.action_show_in_folder)?.isVisible = selectedFilePath() != null
         design?.showSelection(
             selected || viewModel.isSelecting, selectedImages.size, selectedFilePath() != null,
-            canSelect = binding.recyclerView.adapter === adapter && displayedItemCount > 0, optionsMenu
+            optionsMenu
         )
         requireActivity().title = if (selected || viewModel.isSelecting) {
             getString(R.string.file_list_select_title_format, selectedImages.size)
