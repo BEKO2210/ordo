@@ -1,44 +1,315 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<!--
-  ~ Copyright (c) 2026 Ordo contributors
-  ~ SPDX-License-Identifier: GPL-3.0-or-later
-  -->
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="@dimen/abc_dialog_title_divider_material"
-    android:paddingBottom="8dp">
+    android:paddingStart="?ordoGutter"
+    android:paddingEnd="?ordoGutter">
+
+    <me.zhanghai.android.files.ui.WordLabel
+        android:id="@+id/renameTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/phi_13"
+        android:accessibilityHeading="true"
+        android:textAppearance="@style/TextAppearance.Ordo.Display" />
+
+    <LinearLayout
+        android:id="@+id/choices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <me.zhanghai.android.files.ui.WordRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/phi_8"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:showDividers="middle">
+            <TextView
+                android:id="@+id/modeNumber"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/design_choice"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:padding="@dimen/phi_8"
+                android:text="@string/batch_number"
+                android:textAppearance="?textAppearanceLabelLarge"
+                android:textColor="@color/design_choice_ink" />
+            <TextView
+                android:id="@+id/modeExtension"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/design_choice"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:padding="@dimen/phi_8"
+                android:text="@string/batch_extension"
+                android:textAppearance="?textAppearanceLabelLarge"
+                android:textColor="@color/design_choice_ink" />
+        </me.zhanghai.android.files.ui.WordRow>
+
+        <me.zhanghai.android.files.ui.WordRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/phi_8"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:showDividers="middle">
+            <TextView
+                android:id="@+id/modeAdd"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/design_choice"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:padding="@dimen/phi_8"
+                android:text="@string/batch_add"
+                android:textAppearance="?textAppearanceLabelLarge"
+                android:textColor="@color/design_choice_ink" />
+            <TextView
+                android:id="@+id/modeReplace"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/design_choice"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:padding="@dimen/phi_8"
+                android:text="@string/batch_replace"
+                android:textAppearance="?textAppearanceLabelLarge"
+                android:textColor="@color/design_choice_ink" />
+        </me.zhanghai.android.files.ui.WordRow>
+    </LinearLayout>
+
+    <me.zhanghai.android.files.ui.WordLabel
+        android:id="@+id/renameHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/phi_8"
+        android:textAppearance="?textAppearanceBodyMedium" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/patternLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="?dialogPreferredPadding"
-        android:layout_marginEnd="?dialogPreferredPadding"
         android:layout_marginTop="@dimen/phi_5"
-        android:hint="@string/batch_rename_pattern_hint">
+        android:layout_marginBottom="@dimen/phi_8">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/patternEdit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:importantForAutofill="no"
-            android:inputType="textFilter|textNoSuggestions">
-            <requestFocus />
-        </com.google.android.material.textfield.TextInputEditText>
+            android:inputType="textFilter|textNoSuggestions"
+            android:saveEnabled="false" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <TextView
-        android:id="@+id/previewText"
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/otherLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="?dialogPreferredPadding"
-        android:layout_marginEnd="?dialogPreferredPadding"
-        android:layout_marginTop="@dimen/phi_13"
-        android:textAppearance="?textAppearanceBody2"
-        android:textColor="?android:textColorSecondary" />
+        android:layout_marginTop="@dimen/phi_5"
+        android:layout_marginBottom="@dimen/phi_8">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/otherEdit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textFilter|textNoSuggestions"
+            android:saveEnabled="false" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/matchCase"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/phi_55"
+        android:text="@string/text_editor_match_case" />
+
+    <LinearLayout
+        android:id="@+id/numberOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/counters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:showDividers="middle"
+            android:layout_marginBottom="@dimen/phi_8">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <me.zhanghai.android.files.ui.WordLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:labelFor="@+id/startValue"
+                    android:text="@string/batch_start"
+                    android:textAppearance="?textAppearanceLabelLarge" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/design_choice"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/startMinus"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?selectableItemBackgroundBorderless"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="−"
+                        android:textAppearance="?textAppearanceTitleLarge"
+                        android:textColor="?colorPrimary" />
+
+                    <EditText
+                        android:id="@+id/startValue"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:gravity="center"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="10"
+                        android:padding="0dp"
+                        android:saveEnabled="false"
+                        android:selectAllOnFocus="true"
+                        android:textAppearance="?textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/startPlus"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?selectableItemBackgroundBorderless"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="+"
+                        android:textAppearance="?textAppearanceTitleLarge"
+                        android:textColor="?colorPrimary" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <me.zhanghai.android.files.ui.WordLabel
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:labelFor="@+id/digitsValue"
+                    android:text="@string/batch_digits"
+                    android:textAppearance="?textAppearanceLabelLarge" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/design_choice"
+                    android:gravity="center_vertical">
+                    <TextView
+                        android:id="@+id/digitsMinus"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?selectableItemBackgroundBorderless"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="−"
+                        android:textAppearance="?textAppearanceTitleLarge"
+                        android:textColor="?colorPrimary" />
+
+                    <EditText
+                        android:id="@+id/digitsValue"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:gravity="center"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="3"
+                        android:padding="0dp"
+                        android:saveEnabled="false"
+                        android:selectAllOnFocus="true"
+                        android:textAppearance="?textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/digitsPlus"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="?selectableItemBackgroundBorderless"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:text="+"
+                        android:textAppearance="?textAppearanceTitleLarge"
+                        android:textColor="?colorPrimary" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <me.zhanghai.android.files.ui.WordRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/phi_8"
+            android:baselineAligned="false"
+            android:divider="@drawable/design_gap_8"
+            android:showDividers="middle">
+            <TextView
+                android:id="@+id/frontButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/design_choice"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:padding="@dimen/phi_8"
+                android:text="@string/batch_front"
+                android:textAppearance="?textAppearanceLabelLarge"
+                android:textColor="@color/design_choice_ink" />
+            <TextView
+                android:id="@+id/backButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/design_choice"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="@dimen/phi_55"
+                android:padding="@dimen/phi_8"
+                android:text="@string/batch_back"
+                android:textAppearance="?textAppearanceLabelLarge"
+                android:textColor="@color/design_choice_ink" />
+        </me.zhanghai.android.files.ui.WordRow>
+    </LinearLayout>
+
+    <me.zhanghai.android.files.ui.WordLabel
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/phi_8"
+        android:layout_marginBottom="@dimen/phi_5"
+        android:accessibilityHeading="true"
+        android:text="@string/analysis_preview"
+        android:textAppearance="@style/TextAppearance.Ordo.Display.Section" />
 </LinearLayout>

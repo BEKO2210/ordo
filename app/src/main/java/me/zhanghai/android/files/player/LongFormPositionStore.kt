@@ -7,6 +7,7 @@ package me.zhanghai.android.files.player
 
 import android.content.Context
 import androidx.core.content.edit
+import me.zhanghai.android.files.viewer.PathChanges
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -48,6 +49,12 @@ class LongFormPositionStore(context: Context) {
         write(updated)
     }
 
+    internal fun follow(changes: PathChanges) = synchronized(LOCK) {
+        val entries = read()
+        val kept = follow(entries, changes)
+        if (kept != entries) write(kept)
+    }
+
     fun forget(pathUri: String) = forget(setOf(pathUri))
 
     internal fun forget(pathUris: Set<String>): Unit = synchronized(LOCK) {
@@ -71,6 +78,9 @@ class LongFormPositionStore(context: Context) {
         private const val FINISHED_FRACTION = 0.98
         /** How far into a track a start may be and still count as "from the beginning" when the queue moves on. */
         internal const val FROM_START_SLACK_MS = 1_000L
+
+        internal fun follow(entries: List<Entry>, changes: PathChanges): List<Entry> =
+            entries.mapNotNull { entry -> changes.after(entry.pathUri)?.let { entry.copy(pathUri = it) } }
 
         /** An audiobook or podcast as Android marks it ([markedByAndroid]), or any track of 20 minutes or more. */
         internal fun isLongForm(markedByAndroid: Boolean, durationMs: Long): Boolean =

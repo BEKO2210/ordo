@@ -20,6 +20,8 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.RenameRoute
+import me.zhanghai.android.files.filejob.RenameTransaction
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -53,7 +55,7 @@ internal class PartFileJournal(
     private val vaultTargets = mutableSetOf<String>()
 
     private fun targetOf(record: String): String? = when {
-        record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) -> null
+        record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) || record.startsWith(RenameTransaction.PREFIX) -> null
         record.startsWith(ImageFileUnits.JOURNAL_PREFIX) -> try {
             JSONObject(record.substringAfter(':')).getString("target")
         } catch (e: org.json.JSONException) {
@@ -62,8 +64,37 @@ internal class PartFileJournal(
         else -> record.removePrefix(KEPT).substringBefore(SEPARATOR)
     }
 
+    // A rename has multiple names, none of which is a disposable replacement backup.
+    private fun batch(record: String): RenameTransaction.Targets? {
+        if (!record.startsWith(RenameTransaction.PREFIX)) return null
+        return try {
+            RenameTransaction.Targets(RenameRoute.decode(record))
+        } catch (e: Exception) {
+            throw PendingReplacementException(e)
+        }
+    }
+
+    private fun matchesTarget(record: String, keys: Set<String>): Boolean {
+        val batch = batch(record) ?: return targetOf(record)?.lowercase() in keys
+        return keys.any { it in batch }
+    }
+
+    private fun checkRenames(record: String, previous: Set<String>) {
+        val next = batch(record)
+        val target = targetOf(record)
+        for (old in previous) {
+            val pending = batch(old)
+            val conflict = when {
+                next != null && pending != null -> next.overlaps(pending)
+                next != null -> targetOf(old)?.let { it in next } == true
+                else -> pending != null && target != null && target in pending
+            }
+            if (conflict) throw PendingReplacementException()
+        }
+    }
+
     private fun checkVault(record: String) {
-        if (vaultTargets.isNotEmpty() && targetOf(record)?.lowercase() in vaultTargets) {
+        if (vaultTargets.isNotEmpty() && matchesTarget(record, vaultTargets)) {
             throw FileInUseException(record.substringBefore(SEPARATOR))
         }
     }
@@ -73,13 +104,14 @@ internal class PartFileJournal(
         val names = setOf(path.toJournalString(), path.toUri().toString(), writable.toJournalString())
         val keys = names.mapTo(mutableSetOf()) { it.lowercase() }
         val records = synchronized(this) {
-            fun matches(record: String) = targetOf(record)?.lowercase() in keys
+            fun matches(record: String) = matchesTarget(record, keys)
             if (keys.any { it in vaultTargets } || live.any(::matches)) throw FileInUseException(path.toString())
             val found = try {
                 read().filter(::matches)
             } catch (e: IOException) {
                 throw PendingReplacementException(e)
             }
+            if (found.any { it.startsWith(RenameTransaction.PREFIX) }) throw PendingReplacementException()
             vaultTargets.addAll(keys)
             live.addAll(found)
             found
@@ -210,27 +242,29 @@ internal class PartFileJournal(
         if ('\n' in path || '\r' in path || '\uFFFD' in path) {
             return
         }
+        val previous = if (isSynced) read().also { checkRenames(path, it) } else null
         live += path
         try {
-            write(read() + path)
+            write((previous ?: read()) + path)
         } catch (e: IOException) {
             e.printStackTrace()
         }
     }
 
     @Synchronized
-    internal fun recordRequired(record: String) {
+    internal fun recordRequired(record: String, installed: () -> Unit = {}) {
         checkVault(record)
         require(record.none { it == '\n' || it == '\r' })
         val previous = read()
+        if (isSynced) checkRenames(record, previous)
         try {
-            write(previous + record)
+            write(previous + record, installed = installed)
         } catch (e: IOException) {
             // Directory sync may fail after rename. No part will be created, so don't leave a
             // cleanup instruction for a name that somebody else could use later.
-            if (record.startsWith(VAULT_PART) && record !in previous) {
+            if ((record.startsWith(VAULT_PART) || record.startsWith(RenameTransaction.PREFIX)) && record !in previous) {
                 try {
-                    if (record in read()) write(previous)
+                    if (record in read()) write(previous, retiringRename = record.startsWith(RenameTransaction.PREFIX))
                 } catch (rollback: IOException) {
                     e.addSuppressed(rollback)
                 }
@@ -242,14 +276,19 @@ internal class PartFileJournal(
 
     /** Returns the key to forget or release. A failed sync must stop the restore before creation. */
     internal fun recordVaultPart(part: Path): String =
-        (VAULT_PART + part.toJournalString()).also(::recordRequired)
+        (VAULT_PART + part.toJournalString()).also { recordRequired(it) }
 
-    /** Save the chosen destination before moving the first file of an image and its edits. */
+    /** Change the phase of a claimed operation before making any change in the next phase. */
     @Synchronized
-    internal fun redirectImage(record: String, updated: String) {
+    internal fun updateRequired(record: String, updated: String, installed: (() -> Unit)? = null) {
         val index = live.indexOf(record)
-        if (index < 0) throw IOException("Image replacement no longer claimed")
-        write(withoutRecord(record) + updated)
+        if (index < 0) throw IOException("Journal entry no longer claimed")
+        write(withoutRecord(record) + updated) {
+            if (installed != null) {
+                live[index] = updated
+                installed()
+            }
+        }
         live[index] = updated
     }
 
@@ -286,8 +325,10 @@ internal class PartFileJournal(
             }
             try {
                 val remaining = if (isSynced) withoutRecord(path) else read() - path
-                write(if (keep) remaining + (KEPT + path) else remaining)
+                write(if (keep) remaining + (KEPT + path) else remaining,
+                    retiringRename = path.startsWith(RenameTransaction.PREFIX))
             } catch (e: IOException) {
+                if (path.startsWith(RenameTransaction.PREFIX)) throw e
                 e.printStackTrace()
             }
         }
@@ -363,6 +404,7 @@ internal class PartFileJournal(
     ) {
         for (record in pending()) {
             if (record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) ||
+                record.startsWith(RenameTransaction.PREFIX) ||
                 record.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX)) continue
             val (target, backup) = record.removePrefix(KEPT).split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
             val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
@@ -434,9 +476,11 @@ internal class PartFileJournal(
     // Ordinary copies alone do not need a flush per file. While even one vault part is on
     // the list, every replacement of the journal must preserve it across power loss.
     @Throws(IOException::class)
-    private fun write(paths: Set<String>) {
+    private fun write(paths: Set<String>, retiringRename: Boolean = false, installed: () -> Unit = {}) {
         val vault = paths.any { it.startsWith(VAULT_PART) }
-        val sync = vault || isSynced && paths.isNotEmpty()
+        // An older rename instruction must not reappear after later changes to the same names,
+        // including when the completed batch was the last record.
+        val sync = retiringRename || vault || isSynced && paths.isNotEmpty()
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
@@ -445,7 +489,9 @@ internal class PartFileJournal(
         if (!temp.renameTo(file)) {
             throw IOException("Cannot rename $temp to $file")
         }
-        if (sync) LinuxCopyMove.syncDirectoryOf(file.path, requireSync = vault)
+        installed()
+        if (sync) LinuxCopyMove.syncDirectoryOf(file.path,
+            requireSync = retiringRename || vault || paths.any { it.startsWith(RenameTransaction.PREFIX) })
     }
 
     companion object {
@@ -582,6 +628,7 @@ private fun isThereOrNull(path: String): Boolean? =
 /** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
 internal fun putBackReplacedFiles() {
     try {
+        RenameTransaction.recover()
         me.zhanghai.android.files.editor.image.ImageFileUnits.recoverReplacements()
         inPlaceWrites.recover()
     } finally {

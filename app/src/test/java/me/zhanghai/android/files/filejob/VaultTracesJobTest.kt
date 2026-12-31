@@ -509,6 +509,27 @@ class VaultTracesJobTest : FileJobTestBase() {
     ).associateWith { preferences(it).all.toMap() }
 
     @Test
+    fun copyLeavesMediaAloneAndMovingTheOriginalThenVaultingItLeavesNoTrace() {
+        val song = file("old/book.m4b").also(::remember)
+        val list = File(playlists, "books.m3u8").apply { writeText(song.path + "\n") }
+        val before = remembered()
+        CopyFileJob(listOf(song.path()), dir("copies").path()).runJobOk()
+        assertEquals(before, remembered())
+        assertEquals(song.path, list.readLines().single())
+        val target = dir("new")
+        fs.beforeMove = { from, _ -> if (from == song.parentFile!!.path()) throw IOException("walk the folder") }
+        MoveFileJob(listOf(song.parentFile!!.path()), target.path()).runJobOk()
+        val moved = File(target, "old/book.m4b")
+        assertTrue(moved.isFile)
+        me.zhanghai.android.files.viewer.FilePlaceStore.drain()
+        assertEquals(moved.path, list.readLines().single())
+        assertEquals(moved.path().toUri().toString(), LongFormPositionStore(context).read().single().pathUri)
+        moveToVault(moved)
+        assertTrue(remembered().values.none { "book.m4b" in it.toString() })
+        assertEquals("", list.readText())
+    }
+
+    @Test
     @Config(application = CountingApplication::class)
     fun deletingAThousandFilesReadsEachStoreOnceAndLeavesVideoThumbnailsAlone() {
         val files = List(1000) { file("many/$it.txt") }

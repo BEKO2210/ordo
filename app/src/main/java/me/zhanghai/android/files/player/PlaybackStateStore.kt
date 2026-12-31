@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.annotation.MainThread
 import androidx.core.content.edit
 import androidx.media3.common.Player
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 import org.json.JSONArray
 import org.json.JSONObject
@@ -30,19 +31,33 @@ class PlaybackStateStore(context: Context) {
     fun readModes(): Modes = decodeModes(preferences.getString(KEY_MODES, null))
 
     fun writeQueue(paths: List<String>) {
-        preferences.edit { putString(KEY_QUEUE, encodeQueue(paths)) }
+        val queue = encodeQueue(paths)
+        synchronized(QUEUE_LOCK) {
+            ++revision
+            preferences.edit { putString(KEY_QUEUE, queue) }
+        }
     }
 
-    /** Return the paths written, so the player's last-save check compares against the renamed queue. */
-    @MainThread
-    internal fun follow(from: String, to: String): List<String>? {
-        val raw = preferences.getString(KEY_QUEUE, null) ?: return null
-        if (from.substringAfterLast('/') !in raw) return null
-        val paths = decodeQueue(raw) ?: return null
-        val renamed = paths.map { (Renamed.of(it, from, to) as? Renamed.To)?.name ?: it }
-        if (paths == renamed) return null
-        writeQueue(renamed)
-        return renamed
+    /** The file worker handles saved queues, including those without a running service. A new queue
+     * from the player already has current names and must not go through the same swap again. */
+    internal fun follow(changes: PathChanges, expected: Long) {
+        val state = read() ?: return
+        val paths = state.paths.mapNotNull(changes::after)
+        if (paths == state.paths) return
+        val kept = if (paths.size == state.paths.size) state else restorableState(state) { changes(it) != Renamed.Gone }
+        val queue = encodeQueue(paths)
+        synchronized(QUEUE_LOCK) {
+            if (revision != expected) return
+            preferences.edit {
+                if (kept == null) {
+                    remove(KEY_QUEUE)
+                    remove(KEY_POSITION)
+                } else {
+                    putString(KEY_QUEUE, queue)
+                    if (kept !== state) putString(KEY_POSITION, encodePosition(kept.currentIndex, kept.positionMs))
+                }
+            }
+        }
     }
 
     fun writePosition(index: Int, positionMs: Long) {
@@ -54,7 +69,8 @@ class PlaybackStateStore(context: Context) {
     }
 
     /** Forgets the queue and the position; the modes are a preference and stay. */
-    fun clearQueue() {
+    fun clearQueue() = synchronized(QUEUE_LOCK) {
+        ++revision
         preferences.edit {
             remove(KEY_QUEUE)
             remove(KEY_POSITION)
@@ -93,6 +109,9 @@ class PlaybackStateStore(context: Context) {
     )
 
     companion object {
+        private val QUEUE_LOCK = Any()
+        @Volatile internal var revision = 0L
+            private set
         internal const val PREFERENCES_NAME = "audio_playback_state"
         internal const val KEY_QUEUE = "queue"
         private const val KEY_POSITION = "position"

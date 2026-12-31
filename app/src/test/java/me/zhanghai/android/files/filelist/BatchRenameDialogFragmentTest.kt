@@ -1,299 +1,283 @@
-/*
- * Copyright (c) 2026 Ordo contributors
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
+/* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.filelist
 
-import android.content.DialogInterface
-import android.os.Looper
-import android.os.Parcelable
+import android.app.Dialog
+import android.graphics.Color
+import android.os.Bundle
+import android.view.View
 import android.widget.EditText
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
-import com.google.android.material.textfield.TextInputLayout
-import java.text.Collator
+import androidx.recyclerview.widget.RecyclerView
 import java8.nio.file.Paths
-import java8.nio.file.attribute.BasicFileAttributes
-import java8.nio.file.attribute.FileTime
-import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.AppActivity
+import me.zhanghai.android.files.design.Look
+import me.zhanghai.android.files.design.NewDesignScreens
 import me.zhanghai.android.files.file.FileItem
-import me.zhanghai.android.files.file.MimeType
-import me.zhanghai.android.files.provider.document.DocumentFileSystem
-import me.zhanghai.android.files.provider.document.DocumentFileSystemProvider
+import me.zhanghai.android.files.file.loadFileItem
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowFolderSync
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
+import me.zhanghai.android.files.provider.root.RootStrategy
 import me.zhanghai.android.files.provider.sftp.SftpFileSystem
 import me.zhanghai.android.files.provider.sftp.SftpFileSystemProvider
 import me.zhanghai.android.files.provider.sftp.client.Authority
-import me.zhanghai.android.files.testing.useRobolectricApplication
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Before
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.testing.idleMainUntil
+import me.zhanghai.android.files.testing.picture
+import me.zhanghai.android.files.testing.resetFileJobService
+import me.zhanghai.android.files.testing.runStartedFileJobs
+import me.zhanghai.android.files.testing.screenshotFolder
+import me.zhanghai.android.files.testing.startJournalsAgain
+import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.android.controller.ActivityController
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-/** Batch rename: title, live preview, validation, and renameFiles callback. */
-@RunWith(RobolectricTestRunner::class)
-class BatchRenameDialogFragmentTest {
+@Config(shadows = [ShadowSyscall::class, ShadowFolderSync::class], instrumentedPackages = [SYSCALL_PACKAGE])
+class BatchRenameDialogFragmentTest : NewDesignScreens() {
     @get:Rule val folder = TemporaryFolder()
-    private lateinit var controller: ActivityController<AppCompatActivity>
 
-    @Before
-    fun setUp() {
-        useRobolectricApplication()
-        Host.reset()
-    }
+    class HostActivity : AppActivity()
 
-    @After
-    fun tearDown() {
-        if (::controller.isInitialized) {
-            controller.pause().stop().destroy()
+    class Host : Fragment(android.R.layout.simple_list_item_1), BatchRenameDialogFragment.Listener {
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            bindRenameUndo(view) {}
         }
-        Host.reset()
+        var received: List<Pair<FileItem, String>>? = null
+        override fun fileNames(): List<String> = listOf("occupied.txt")
+        override fun renameFiles(renames: List<Pair<FileItem, String>>) { received = renames }
     }
 
-    private fun idle() = shadowOf(Looper.getMainLooper()).idle()
+    private val dialog: Dialog get() = ShadowDialog.getLatestDialog()
+    private val list get() = dialog.findViewById<RecyclerView>(R.id.renameList)!!
+    private val edit get() = dialog.findViewById<EditText>(R.id.patternEdit)!!
+    private val ok get() = dialog.findViewById<TextView>(R.id.renameAccept)!!
+    private fun tap(id: Int) { dialog.findViewById<View>(id)!!.performClick() }
+    private fun waitForRows(count: Int) = idleMainUntil { list.adapter!!.itemCount == count + 1 }
 
-    private fun host(): Host =
-        controller.get().supportFragmentManager.findFragmentByTag(HOST_TAG) as Host
-
-    private fun show(
-        files: List<FileItem>,
-        existing: List<String> = files.map { it.name }
-    ): AlertDialog {
-        controller = Robolectric.buildActivity(AppCompatActivity::class.java)
+    private fun show(names: List<String>, remote: Boolean = false): Host {
+        Settings.ROOT_STRATEGY.putValue(RootStrategy.NEVER)
+        val server = if (remote) SftpFileSystem(io.mockk.mockk<SftpFileSystemProvider>(), Authority("host", 22, "user")) else null
+        val files = names.mapTo(FileItemSet()) {
+            val item = Paths.get(folder.newFile(it).apply { writeText(it) }.path).loadFileItem()
+            if (server == null) item else item.copy(path = server.getPath("/$it"))
+        }
+        val controller = Robolectric.buildActivity(HostActivity::class.java)
+        controllers += controller
         controller.get().setTheme(R.style.Theme_MaterialFiles)
         val activity = controller.setup().get()
-        val host = Host().also { it.existingNames = existing }
-        activity.supportFragmentManager.beginTransaction()
-            .add(android.R.id.content, host, HOST_TAG)
-            .commitNow()
-        BatchRenameDialogFragment.show(FileItemSet().apply { addAll(files) }, host)
-        idle()
-        return ShadowDialog.getLatestDialog() as AlertDialog
+        val host = Host()
+        activity.supportFragmentManager.beginTransaction().add(android.R.id.content, host, "host").commitNow()
+        BatchRenameDialogFragment.show(files, host)
+        settle(activity)
+        waitForRows(names.size)
+        return host
     }
 
-    private fun AlertDialog.patternEdit(): EditText = findViewById(R.id.patternEdit)!!
-
-    private fun AlertDialog.patternLayout(): TextInputLayout = findViewById(R.id.patternLayout)!!
-
-    private fun AlertDialog.preview(): String =
-        findViewById<TextView>(R.id.previewText)!!.text.toString()
-
-    private fun AlertDialog.titleText(): String =
-        findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString()
-
-    private fun AlertDialog.clickOk() {
-        getButton(DialogInterface.BUTTON_POSITIVE).performClick()
-        idle()
+    @Test fun allRowsAreReachableAndErrorsAwayFromTheScreenDisableRename() {
+        show((1..301).map { "a$it.txt" })
+        folder.newFile("taken301.txt")
+        // Refresh the directory snapshot when a new sheet is created.
+        controllers.first().recreate()
+        settle(controllers.first().get())
+        val issues = dialog.findViewById<TextView>(R.id.renameIssues)
+        for (prefix in listOf("tak", "taken", "other", "taken")) edit.setText(prefix)
+        idleMainUntil { issues.isShown && issues.text == dialog.context.getString(R.string.batch_issues, 1) }
+        assertFalse(ok.isEnabled)
+        assertEquals(302, list.adapter!!.itemCount)
+        assertTrue(list.childCount < 301)
+        tap(R.id.renameIssues)
+        settle(controllers.first().get())
+        val last = list.findViewHolderForAdapterPosition(301)?.itemView
+        assertNotNull("The jump must show the last row", last)
+        assertTrue(last!!.findViewById<TextView>(R.id.newName).text.contains("taken301.txt"))
+        assertTrue(last.findViewById<TextView>(R.id.problem).isShown)
+        dialog.cancel()
+        assertEquals(302, folder.root.listFiles()!!.size)
     }
 
-    @Test
-    fun titlePreviewAndDefaultPattern() {
-        val files = listOf(
-            fileItem("/storage/emulated/0/a.jpg"),
-            fileItem("/storage/emulated/0/b.jpg")
-        )
-        val dialog = show(files)
-        assertEquals(
-            dialog.context.getString(R.string.batch_rename_title_format, 2),
-            dialog.titleText()
-        )
-        assertEquals(
-            dialog.context.getString(R.string.batch_rename_default_pattern),
-            dialog.patternEdit().text.toString()
-        )
-        assertEquals(
-            "a.jpg → File_01.jpg\nb.jpg → File_02.jpg",
-            dialog.preview()
-        )
+    @Test fun changesOnlyCountMatchesAndNeverSubmitOnCancel() {
+        val host = show(listOf("one.txt", "two.txt"))
+        tap(R.id.modeReplace)
+        edit.setText("one")
+        idleMainUntil { dialog.findViewById<View>(R.id.renameIssues).visibility == View.VISIBLE }
+        assertFalse(ok.isEnabled)
+        dialog.findViewById<EditText>(R.id.otherEdit).setText("new")
+        idleMainUntil { ok.isEnabled }
+        assertEquals(dialog.context.getString(R.string.batch_confirm, 1), ok.text.toString())
+        tap(R.id.renameCancel)
+        assertNull(host.received)
+        assertEquals(setOf("one.txt", "two.txt"), folder.root.list()!!.toSet())
     }
 
-    @Test
-    fun previewTruncatesAfterThreeRows() {
-        val files = (1..4).map { fileItem("/storage/emulated/0/f$it.txt") }
-        val dialog = show(files)
-        dialog.patternEdit().setText("X_{n}")
-        idle()
-        val preview = dialog.preview()
-        assertTrue(preview.endsWith("\n…"))
-        assertEquals(3, preview.lines().count { "→" in it })
-    }
-
-    @Test
-    fun blankPatternDoesNothing() {
-        val dialog = show(listOf(fileItem("/storage/emulated/0/a.txt")))
-        dialog.patternEdit().setText("   ")
-        dialog.clickOk()
-        assertNull(Host.renames)
+    @Test fun invalidNamesAndDuplicatesNeverStartAJob() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h740dp-port-notnight-xhdpi")
+        show(listOf("a.txt", "a.md"))
+        edit.setText("a/b")
+        assertFalse(ok.isEnabled)
+        tap(R.id.modeExtension)
+        edit.setText(".md")
+        idleMainUntil { dialog.findViewById<View>(R.id.renameIssues).visibility == View.VISIBLE }
+        if (screenshotFolder != null) {
+            shoot(controllers.first().get(), "konflikt", Look.PHONE_360, dialog.window, sound = false)
+        }
+        ok.performClick()
         assertTrue(dialog.isShowing)
+        assertFalse(ok.isEnabled)
+        assertEquals(setOf("a.txt", "a.md"), folder.root.list()!!.toSet())
     }
 
-    @Test
-    fun invalidAndExistingTargetsShowErrors() {
-        val files = listOf(
-            fileItem("/storage/emulated/0/a.txt"),
-            fileItem("/storage/emulated/0/b.txt")
-        )
-        val dialog = show(files, existing = listOf("a.txt", "b.txt", "out_01.txt"))
-
-        dialog.patternEdit().setText("bad/name_{n}")
-        dialog.clickOk()
-        assertEquals(
-            dialog.context.getString(R.string.file_name_error_invalid),
-            dialog.patternLayout().error
-        )
-        assertTrue(dialog.isShowing)
-
-        dialog.patternEdit().setText("out_{n}")
-        dialog.clickOk()
-        assertEquals(
-            dialog.context.getString(R.string.file_name_error_already_exists),
-            dialog.patternLayout().error
-        )
-        assertNull(Host.renames)
+    @Test fun restoreFieldsAndCompanionsAfterRecreation() {
+        show(listOf("a.jpg", "a.jpg.ordo-edit.json", "a.jpg.ordo-edit.json.bak"))
+        edit.setText("Trip")
+        tap(R.id.startPlus)
+        tap(R.id.digitsPlus)
+        tap(R.id.frontButton)
+        controllers.first().recreate()
+        settle(controllers.first().get())
+        waitForRows(3)
+        assertEquals("Trip", edit.text.toString())
+        assertEquals("2", dialog.findViewById<EditText>(R.id.startValue).text.toString())
+        assertTrue(dialog.findViewById<View>(R.id.frontButton).isSelected)
+        assertEquals(dialog.context.getString(R.string.batch_confirm, 1), ok.text.toString())
     }
 
-    @Test
-    fun validPatternCallsRenameFilesAndDismisses() {
-        val files = listOf(
-            fileItem("/storage/emulated/0/a.txt"),
-            fileItem("/storage/emulated/0/b.txt")
-        )
-        val dialog = show(files)
-        dialog.patternEdit().setText("Trip_{n}")
-        dialog.clickOk()
-        assertEquals(
-            listOf("a.txt" to "Trip_01.txt", "b.txt" to "Trip_02.txt"),
-            Host.renames!!.map { it.first.name to it.second }
-        )
+    @Test fun networkRetainsNumberingOnlyAndPassesOriginalPaths() {
+        val host = show(listOf("a.txt", "b.txt"), remote = true)
+        assertFalse(dialog.findViewById<View>(R.id.modeExtension).isShown)
+        edit.setText("Trip_{n}")
+        idleMainUntil { ok.isEnabled }
+        ok.performClick()
+        assertEquals(listOf("Trip_01.txt", "Trip_02.txt"), host.received!!.map { it.second })
         assertFalse(dialog.isShowing)
     }
 
-    @Test
-    fun networkFolderAndNeighbourBothReachPreviewAndJob() {
-        val remote = SftpFileSystem(io.mockk.mockk<SftpFileSystemProvider>(), Authority("host", 22, "user"))
-        val files = listOf(fileItem("/trip.jpg", true), fileItem("/trip.jpg.ordo-edit.json"))
-            .map { it.copy(path = remote.getPath(it.path.toString())) }
-        val dialog = show(files)
-        assertEquals(2, dialog.preview().lines().size)
-        dialog.clickOk()
-        assertEquals(files, Host.renames!!.map { it.first })
-    }
-
-    @Test
-    fun previewUsesOnlyLoadedAttributes() {
-        val provider = io.mockk.mockk<DocumentFileSystemProvider>()
-        val disk = DocumentFileSystem(provider, android.net.Uri.parse("content://test/tree/album"))
-        val files = listOf(fileItem("/trip.jpg"), fileItem("/trip.jpg.ordo-edit.json", true))
-            .map { it.copy(path = disk.getPath(it.path.toString())) }
-        val dialog = show(files)
-        assertEquals(2, dialog.preview().lines().size)
-        dialog.clickOk()
-        assertEquals(files, Host.renames!!.map { it.first })
-        io.mockk.verify(exactly = 0) { provider.readAttributes(any(), BasicFileAttributes::class.java, *anyVararg()) }
-    }
-
-    @Test
-    fun selectedPictureAndRecipesProduceOnlyOneRenameAfterRecreation() {
-        val picture = folder.newFile("a.jpg").apply { writeText("picture") }
-        val edit = folder.newFile("a.jpg.ordo-edit.json").apply { writeText("opaque") }
-        val backup = folder.newFile("a.jpg.ordo-edit.json.bak").apply { writeText("older") }
-        show(listOf(picture, edit, backup).map { fileItem(it.path) }).patternEdit().setText("Trip_{n}")
-        controller.recreate()
-        idle()
-        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        assertEquals("a.jpg → Trip_01.jpg", dialog.preview())
-        dialog.clickOk()
-        assertEquals(listOf("a.jpg" to "Trip_01.jpg"), Host.renames!!.map { it.first.name to it.second })
-        assertNull(dialog.patternLayout().error)
-    }
-
-    @Test
-    fun cancelDoesNotRename() {
-        val dialog = show(listOf(fileItem("/storage/emulated/0/a.txt")))
-        dialog.patternEdit().setText("New_{n}")
-        dialog.getButton(DialogInterface.BUTTON_NEGATIVE).performClick()
-        idle()
-        assertNull(Host.renames)
-        assertFalse(dialog.isShowing)
-    }
-
-    @Test
-    fun recreationKeepsPatternAndStillRenames() {
-        val files = listOf(
-            fileItem("/storage/emulated/0/a.txt"),
-            fileItem("/storage/emulated/0/b.txt")
-        )
-        show(files).patternEdit().setText("Keep_{n}")
-        controller.recreate()
-        idle()
-        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        assertEquals("Keep_{n}", dialog.patternEdit().text.toString())
-        assertTrue("a.txt → Keep_01.txt" in dialog.preview())
-        dialog.clickOk()
-        assertEquals(
-            listOf("Keep_01.txt", "Keep_02.txt"),
-            Host.renames!!.map { it.second }
-        )
-        assertTrue(host().isAdded)
-    }
-
-    class Host : Fragment(), BatchRenameDialogFragment.Listener {
-        var existingNames: List<String> = emptyList()
-
-        override fun fileNames(): List<String> = existingNames
-
-        override fun renameFiles(renames: List<Pair<FileItem, String>>) {
-            Host.renames = renames
-        }
-
-        companion object {
-            var renames: List<Pair<FileItem, String>>? = null
-
-            fun reset() {
-                renames = null
-            }
+    @Test fun actualJobFollowsDisplayOrderAndOffersOneUndoAcrossRotation() {
+        startJournalsAgain()
+        try {
+            show(listOf("b.txt", "a.txt"))
+            edit.setText("Part")
+            idleMainUntil { ok.isEnabled }
+            val button = ok
+            repeat(2) { button.performClick() }
+            runStartedFileJobs()
+            assertEquals(setOf("Part01.txt", "Part02.txt"), folder.root.list()!!.toSet())
+            assertEquals("b.txt", folder.root.resolve("Part01.txt").readText())
+            val controller = controllers.first()
+            controller.recreate()
+            val action = com.google.android.material.R.id.snackbar_action
+            idleMainUntil { controller.get().findViewById<View>(action)?.isShown == true }
+            controller.get().findViewById<View>(action).performClick()
+            runStartedFileJobs()
+            assertEquals(setOf("a.txt", "b.txt"), folder.root.list()!!.toSet())
+            assertEquals("a.txt", folder.root.resolve("a.txt").readText())
+        } finally {
+            resetFileJobService()
         }
     }
 
-    @Parcelize
-    private data class TestFileAttributes(
-        private val directory: Boolean
-    ) : BasicFileAttributes, Parcelable {
-        override fun lastModifiedTime(): FileTime = FileTime.fromMillis(0)
-        override fun lastAccessTime(): FileTime = lastModifiedTime()
-        override fun creationTime(): FileTime = lastModifiedTime()
-        override fun isRegularFile(): Boolean = !directory
-        override fun isDirectory(): Boolean = directory
-        override fun isSymbolicLink(): Boolean = false
-        override fun isOther(): Boolean = false
-        override fun size(): Long = 1L
-        override fun fileKey(): Any? = null
+    @Test fun blankPatternsAndUnmatchedReplacementsCannotSubmit() {
+        show(listOf("a.txt", "b.txt"))
+        edit.setText("  ")
+        idleMainUntil { dialog.findViewById<View>(R.id.renameIssues).isShown }
+        assertFalse(ok.isEnabled)
+        tap(R.id.modeReplace)
+        edit.setText("absent")
+        idleMainUntil { ok.text.toString() == dialog.context.getString(R.string.batch_confirm, 0) }
+        assertFalse(ok.isEnabled)
+        ok.performClick()
+        assertTrue(dialog.isShowing)
     }
 
-    private fun fileItem(path: String, directory: Boolean = false): FileItem {
-        val parsed = Paths.get(path)
-        val name = parsed.fileName.toString()
-        return FileItem(
-            parsed, Collator.getInstance().getCollationKeyForFileName(name),
-            TestFileAttributes(directory), null, null, false, MimeType.GENERIC
-        )
+    @Test fun bothTextFieldsStayLiveAndLongFileNamesAreComplete() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h740dp-port-night-xhdpi")
+        val stem = "Sommerurlaub an der Nordsee – Ansicht vom alten Leuchtturm 2026"
+        show(listOf("$stem.jpg", "Reise.jpg"))
+        tap(R.id.modeAdd)
+        edit.setText("Vorher ")
+        dialog.findViewById<EditText>(R.id.otherEdit).setText(" fertig")
+        idleMainUntil { ok.isEnabled }
+        val activity = controllers.first().get()
+        settle(activity)
+        val first = list.findViewHolderForAdapterPosition(1)!!.itemView
+        assertTrue(first.findViewById<TextView>(R.id.oldName).text.contains("$stem.jpg"))
+        assertTrue(first.findViewById<TextView>(R.id.newName).text.contains("Vorher $stem fertig.jpg"))
+        for (id in listOf(R.id.oldName, R.id.newName)) {
+            val label = first.findViewById<TextView>(id)
+            assertTrue(label.width <= list.width)
+            assertTrue("${label.lineCount} lines at ${label.width} px: ${label.text}", label.lineCount in 2..3)
+        }
+        tap(R.id.modeReplace)
+        edit.setText("SOMMER")
+        dialog.findViewById<EditText>(R.id.otherEdit).setText("Winter")
+        idleMainUntil { ok.isEnabled }
+        assertEquals(dialog.context.getString(R.string.batch_confirm, 1), ok.text.toString())
+        if (screenshotFolder != null) shoot(activity, "ersetzen", Look.PHONE_360, dialog.window, sound = false)
+        tap(R.id.matchCase)
+        idleMainUntil { ok.text.toString() == dialog.context.getString(R.string.batch_confirm, 0) }
+        assertFalse(ok.isEnabled)
+        tap(R.id.modeAdd)
+        assertEquals("Vorher ", edit.text.toString())
+        assertEquals(" fertig", dialog.findViewById<EditText>(R.id.otherEdit).text.toString())
     }
 
-    companion object {
-        private const val HOST_TAG = "batch-rename-host"
+    @Test fun veryLongNamesKeepTheChangedMiddleAndTheExtensionInView() {
+        RuntimeEnvironment.setQualifiers("de-w360dp-h740dp-port-notnight-xhdpi")
+        val prefix = "Berlin ".repeat(17)
+        val suffix = " Reise".repeat(18) + ".mkv"
+        show(listOf("${prefix}Sommer$suffix", "Reise.jpg"))
+        tap(R.id.modeReplace)
+        edit.setText("Sommer")
+        dialog.findViewById<EditText>(R.id.otherEdit).setText("Winter")
+        idleMainUntil { ok.isEnabled }
+        val activity = controllers.first().get()
+        shoot(activity, "lange-namen", Look.PHONE_360, dialog.window, sound = false)
+        val first = list.findViewHolderForAdapterPosition(1)!!.itemView
+        for ((id, change) in listOf(R.id.oldName to "Sommer", R.id.newName to "Winter")) {
+            val label = first.findViewById<TextView>(id)
+            assertTrue(label.width <= list.width)
+            assertTrue("${label.lineCount} lines at ${label.width} px: ${label.text}", label.lineCount in 2..3)
+            assertTrue(label.text.contains(change) && label.text.contains(".mkv") && label.text.contains("…"))
+            assertTrue(label.text.toString(), label.text.contains(" … "))
+            assertTrue(label.contentDescription.contains(prefix + change + suffix))
+            for (line in 0 until label.lineCount) assertTrue(label.layout.getLineRight(line) <= label.width + 1)
+        }
+        val longName = first.findViewById<TextView>(R.id.newName)
+        assertTrue(longName.performClick())
+        settle(activity)
+        assertTrue(longName.text.contains(prefix + "Winter" + suffix))
+    }
+
+    @Test fun sheetInBothDesigns() {
+        for (design in listOf("golden", "classic")) for (tablet in listOf(false, true)) for (night in listOf(false, true)) {
+            Settings.DESIGN.putValue(design)
+            val size = if (tablet) "sw800dp-w800dp-h1280dp" else "w360dp-h740dp"
+            val light = if (night) "night" else "notnight"
+            RuntimeEnvironment.setQualifiers("de-$size-port-$light-xhdpi")
+            show(listOf("Clip_14.mkv", "Clip_16.mkv", "Clip_18.mkv", "Clip_20.mkv"))
+            edit.setText("TV Show S04E")
+            idleMainUntil { ok.isEnabled }
+            val activity = controllers.first().get()
+            shoot(activity, "umbenennen-$design-$size-$light", if (tablet) Look.TABLET_UP else Look.PHONE_360,
+                dialog.window, sound = false)
+            // Measure the rendered fill with the same renderer as the reference screenshots.
+            val rendered = picture(dialog.window!!)
+            val position = IntArray(2)
+            ok.getLocationInWindow(position)
+            val fill = rendered.getPixel(position[0] + ok.width / 2, position[1] + ok.height / 4)
+            rendered.recycle()
+            assertEquals(255, Color.alpha(fill))
+            val ratio = ColorUtils.calculateContrast(ok.currentTextColor, fill)
+            assertTrue("$design $size $light contrast $ratio text ${ok.currentTextColor} fill $fill", ratio >= 4.5)
+            closeAll()
+            folder.root.listFiles()!!.forEach { it.delete() }
+        }
     }
 }

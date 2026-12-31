@@ -309,6 +309,9 @@ class FileJobService : Service() {
             context.getString(R.string.file_job_older_version_message_format, backup.fileName)
         )
 
+        internal fun notifyRenameRecovery(context: Context, file: Path, message: String) =
+            notify(context, file, file.parent, context.getString(R.string.rename), message)
+
         @SuppressLint("MissingPermission")
         private fun notify(context: Context, about: Path, folder: Path, title: String, message: String) {
             val notification = backgroundActivityStartNotificationTemplate.createBuilder(context)
@@ -488,6 +491,17 @@ class FileJobService : Service() {
 
         fun rename(path: Path, newName: String, context: Context) {
             startJob(RenameFileJob(path, newName), context)
+        }
+
+        internal fun renameBatch(
+            plan: RenameBatch.Plan, context: Context, offerUndo: ((RenameBatch.Plan, Int) -> Unit)? = null
+        ) {
+            startJob(object : FileJob() {
+                override fun run() {
+                    val reverse = RenameBatch.apply(plan)
+                    if (offerUndo != null) service.mainHandler.post { offerUndo(reverse, plan.count) }
+                }
+            }, context)
         }
 
         fun restoreSeLinuxContext(path: Path, recursive: Boolean, context: Context) {

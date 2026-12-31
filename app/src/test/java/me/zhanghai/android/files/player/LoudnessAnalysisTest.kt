@@ -185,6 +185,17 @@ class LoudnessAnalysisTest {
     }
 
     @Test
+    fun aMeasurementFinishingAfterAMoveCannotRecreateTheOldName() {
+        val file = File.createTempFile("measure", ".flac").apply { writeText("data") }
+        val analysis = LoudnessAnalysis(cache, {
+            assertTrue(file.delete())
+            null
+        })
+        assertNull(analysis.measure(file))
+        assertTrue(cache.values.isEmpty())
+    }
+
+    @Test
     fun theCacheIsKeyedByPathAndIgnoresAStaleStamp() {
         val file = File("/music/retag.mp3")
         cache.values[file.path] = "1|1|2.0;0.1"

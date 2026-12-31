@@ -120,6 +120,8 @@ state; the slider says “x of y”. The picture area has 10 seconds back/ahead 
 
 ## Continue where you left off
 
+When you rename or move a video or its folder in Ordo, it keeps its playback position, watched status, subtitle and picture settings, and playlist entries. You can also resume after restoring it from the trash. A copy starts at the beginning.
+
 `VideoResumeStore` (own SharedPreferences `video_resume`): key path + size + modification time, value position and
 save time. At most 300 entries, oldest dropped; under 10 s, over 95 %, or with less than 10 s left the
 entry is removed. Continue watching applies the same rule when reading with length from MediaStore (never

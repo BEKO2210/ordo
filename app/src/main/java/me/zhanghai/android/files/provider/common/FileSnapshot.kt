@@ -12,7 +12,7 @@ import me.zhanghai.android.files.provider.smb.SmbFileKey
 
 /** A name can be reused with the same size and timestamp. Compare the key too, where available. */
 internal data class FileSnapshot private constructor(
-    val key: Any?, val state: Pair<Long?, FileTime?>?, private val link: Boolean, val directory: Boolean,
+    val key: Any?, val state: Pair<Long?, FileTime?>?, val link: Boolean, val directory: Boolean,
     val verifiedSize: Long? = null
 ) {
     companion object {

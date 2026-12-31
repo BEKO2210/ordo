@@ -7,6 +7,7 @@ package me.zhanghai.android.files.player
 
 import android.content.Context
 import androidx.core.content.edit
+import me.zhanghai.android.files.viewer.PathChanges
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -22,6 +23,12 @@ class PlayHistoryStore(context: Context) {
 
     fun record(pathUri: String, nowMs: Long): Unit = synchronized(LOCK) {
         preferences.edit { putString(KEY_HISTORY, encode(record(read(), pathUri, nowMs))) }
+    }
+
+    internal fun follow(changes: PathChanges) = synchronized(LOCK) {
+        val entries = read()
+        val kept = entries.mapNotNull { entry -> changes.after(entry.pathUri)?.let { entry.copy(pathUri = it) } }
+        if (kept != entries) preferences.edit { putString(KEY_HISTORY, encode(kept)) }
     }
 
     fun forget(pathUri: String) = forget(setOf(pathUri))

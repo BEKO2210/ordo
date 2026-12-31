@@ -123,6 +123,8 @@ Zustand, der Regler sagt „x von y“. Die Bildfläche hat die Aktionen „10 S
 
 ## Weiter, wo du warst
 
+Wenn du in Ordo ein Video oder seinen Ordner umbenennst oder verschiebst, bleiben die Wiedergabeposition, die Gesehen-Marke, die Untertitel- und Bildeinstellungen sowie die Einträge in Wiedergabelisten erhalten. Auch nach dem Wiederherstellen aus dem Papierkorb kannst du an der gemerkten Stelle weiterschauen. Eine Kopie beginnt von vorn.
+
 `VideoResumeStore` (eigene SharedPreferences `video_resume`): Schlüssel Pfad + Größe + Änderungszeit, Wert Position und
 Speicherzeit. Höchstens 300 Einträge, die ältesten fliegen; unter 10 s, über 95 % oder mit weniger als 10 s Rest wird
 der Eintrag gelöscht. „Weiterschauen“ prüft dieselbe Regel beim Lesen noch einmal mit der Länge aus MediaStore (nie

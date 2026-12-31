@@ -85,6 +85,7 @@ class LoudnessAnalysis internal constructor(
      * With [remember] false nothing is written (Ordo Video's "Don't remember places").
      */
     fun measure(file: File, remember: Boolean = true): ReplayGainInfo? {
+        val before = stamp(file)
         val result = try {
             openSource(file)?.use { measure(it) }
         } catch (_: Throwable) {
@@ -92,10 +93,11 @@ class LoudnessAnalysis internal constructor(
             null
         }
         if (Thread.currentThread().isInterrupted) return null
-        if (remember) {
+        // The decoder may still hold a file that has since moved, even into the vault.
+        if (remember && stamp(file) == before) {
             val payload = if (result == null) "$CACHE_VERSION$FAILED"
             else "$CACHE_VERSION${result.gainDb};${result.peak ?: 0f}"
-            cache.put(key(file), stamp(file) + "|" + payload)
+            cache.put(key(file), "$before|$payload")
         }
         return result
     }
@@ -171,7 +173,9 @@ class LoudnessAnalysis internal constructor(
         private val preferences = context.getSharedPreferences(CACHE_NAME, Context.MODE_PRIVATE)
         override fun get(key: String): String? = preferences.getString(key, null)
         override fun put(key: String, value: String) {
-            preferences.edit().putString(key, value).apply()
+            val file = File(key)
+            if (file.isFile) preferences.edit().putString(key, value).apply()
+            if (!file.isFile) preferences.edit().remove(key).apply()
         }
     }
 

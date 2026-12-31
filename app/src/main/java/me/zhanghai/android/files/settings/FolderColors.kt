@@ -65,7 +65,16 @@ object FolderColors {
     fun move(source: Path, target: Path, descendants: Boolean = true) {
         val from = key(source) ?: return
         val to = key(target)
-        update { if (to != null) colors.move(from, to, descendants) else colors.delete(from) }
+        update { moveKey(from, to, descendants) }
+    }
+
+    /** Publish only after every name is final. No intermediate names in preferences. */
+    internal fun moveAll(steps: List<Pair<Path, Path>>) = update {
+        for ((source, target) in steps) moveKey(key(source) ?: continue, key(target), true)
+    }
+
+    private fun moveKey(from: String, to: String?, descendants: Boolean) {
+        if (to != null) colors.move(from, to, descendants) else colors.delete(from)
     }
 
     /** [targetCreated] is false when the target directory already existed and the move merged into it. */

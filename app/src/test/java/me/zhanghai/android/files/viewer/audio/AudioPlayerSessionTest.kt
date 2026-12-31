@@ -44,6 +44,8 @@ import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.text.TextMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -451,6 +453,28 @@ class AudioPlayerSessionTest {
         assertEquals(listOf("Eins.wav", "Zwei.wav"), activity.openQueue().titles())
         activity.player().seekToNextMediaItem()
         waitFor("the title") { activity.findViewById<TextView>(R.id.title).text.toString() == "Zwei.wav" }
+    }
+
+    @Test
+    fun favouritingAnOpenSongAfterARenameUsesItsNewName() {
+        val activity = launchShared()
+        val old = java8.nio.file.Paths.get(wav.path)
+        val renamed = File(wav.parent, "renamed-${wav.name}")
+        val lists = PlaylistStore.music()
+        try {
+            val menu = activity.findViewById<Toolbar>(R.id.toolbar).menu
+            activity.player().setMediaItem(AudioPlaybackService.mediaItem(old.toUri().toString()))
+            waitFor("the favourite button") { menu.findItem(R.id.actionFavorite).isVisible }
+            assertTrue(wav.renameTo(renamed))
+            TextMemory.moved(old, java8.nio.file.Paths.get(renamed.path))
+            FilePlaceStore.drain()
+            menu.performIdentifierAction(R.id.actionFavorite, 0)
+            waitFor("a favourite") { lists.read(PlaylistStore.FAVORITES_FILE).isNotEmpty() }
+            assertEquals(listOf(renamed.path), lists.read(PlaylistStore.FAVORITES_FILE))
+        } finally {
+            lists.delete(PlaylistStore.FAVORITES_FILE)
+            renamed.delete()
+        }
     }
 
     @Test

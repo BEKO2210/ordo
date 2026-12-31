@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import me.zhanghai.android.files.util.loadPreferences
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 
 /**
@@ -72,6 +73,14 @@ class SubtitleStore private constructor(private val preferences: SharedPreferenc
 
         internal suspend fun load(open: () -> SharedPreferences): SubtitleStore =
             SubtitleStore(loadPreferences(open))
+
+        /** The external subtitle is a path of its own. Preserve all remaining fields, including the save time. */
+        internal fun follow(value: String, changes: PathChanges): String {
+            val encoded = value.substringBefore(FIELD)
+            val file = SubtitleChoice.decode(encoded) as? SubtitleChoice.File ?: return value
+            val uri = changes.after(file.uri)
+            return if (uri == file.uri) value else uri?.let { SubtitleChoice.File(it).encode() }.orEmpty() + value.drop(encoded.length)
+        }
 
         internal fun encode(entry: Entry, savedAtMs: Long): String =
             listOf(

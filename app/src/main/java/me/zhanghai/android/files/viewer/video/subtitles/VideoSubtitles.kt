@@ -52,6 +52,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.viewer.MediaMemory
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.provider.common.exists
@@ -84,7 +86,8 @@ class VideoSubtitles(
     private val bottomBar: View,
     /** Lets text tracks inside the film run early; null: they can only run late. */
     private val lead: SubtitleLead? = null,
-    private val store: SubtitleStore
+    private val store: SubtitleStore,
+    private val currentName: (String) -> String? = { it }
 ) {
     /** A subtitle file the player can show: found next to the film, remembered, or loaded by hand. */
     data class FileSubtitle(val uri: String, val fileName: String, val language: String?, val forced: Boolean)
@@ -370,7 +373,7 @@ class VideoSubtitles(
         filesReady = false
         initialApplied = false
         val path = currentPath()
-        entry = path?.let { mediaId?.let(store::read) } ?: SubtitleStore.Entry(null)
+        entry = path?.let { mediaId?.let(currentName)?.let(store::read) } ?: SubtitleStore.Entry(null)
         updateLead()
         // Left from the previous film: switched-off text would stay off for this one.
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -453,19 +456,33 @@ class VideoSubtitles(
 
     fun file(choice: SubtitleChoice.File): FileSubtitle? = files.firstOrNull { it.uri == choice.uri }
 
+    private fun SubtitleStore.Entry.follow(resolve: (String) -> String?): SubtitleStore.Entry {
+        val file = choice as? SubtitleChoice.File ?: return this
+        val uri = resolve(file.uri)
+        return if (uri == file.uri) this else copy(choice = uri?.let { SubtitleChoice.File(it) })
+    }
+
+    internal fun follow(changes: PathChanges) {
+        entry = entry.follow(changes::after)
+        fun moved(file: FileSubtitle) = changes.after(file.uri)?.let { file.copy(uri = it) }
+        files = files.mapNotNull(::moved)
+        activeFile = activeFile?.let(::moved)
+    }
+
     private fun save(newEntry: SubtitleStore.Entry) {
         entry = newEntry
-        val id = mediaId ?: return
+        val id = mediaId?.let(currentName) ?: return
         // As "Continue watching": nothing for other apps' content:// films, nothing with "don't remember places".
         if (currentPath() == null || Settings.VIDEO_NO_HISTORY.valueCompat) return
-        store.write(id, newEntry)
+        val saved = newEntry.follow(MediaMemory::current)
+        MediaMemory.save(id) { store.write(it, saved) }
     }
 
     val isVaultFilm: Boolean
         get() = VaultVideos.isVault(mediaId)
 
     private fun currentPath(): Path? =
-        mediaId?.takeIf { !it.startsWith("${ContentResolver.SCHEME_CONTENT}:") }
+        mediaId?.let(currentName)?.takeIf { !it.startsWith("${ContentResolver.SCHEME_CONTENT}:") }
             ?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }
 
     // --- Files on screen ---
