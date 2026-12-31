@@ -173,10 +173,7 @@ object LauncherIcons {
     private val pending = mutableSetOf<String>()
 
     /** The same resources as the aliases, without PackageManager loading our APK again for each preview. */
-    fun icon(context: Context, prefix: String, color: IconColor): Drawable? =
-        iconRes(prefix, color)?.let { ContextCompat.getDrawable(context, it) }
-
-    fun icon(context: Context, prefix: String, color: IconColor, style: IconStyle): Drawable? =
+    fun icon(context: Context, prefix: String, color: IconColor, style: IconStyle = chosenStyle(context)): Drawable? =
         iconRes(prefix, color, style)?.let { ContextCompat.getDrawable(context, it) }
 
     @DrawableRes

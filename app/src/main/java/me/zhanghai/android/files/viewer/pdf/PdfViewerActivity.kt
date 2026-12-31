@@ -77,6 +77,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.drawToTheEdge
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -227,6 +228,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPa
         }
         if (isVaultDocument()) closeOnVaultLock()
 
+        if (isOwnStart) OwnWindow.present(this)
         binding = PdfViewerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Register before opening the descriptor, including a recreation during the move.

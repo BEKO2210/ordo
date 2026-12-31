@@ -87,6 +87,9 @@ class FileListActivity : AppActivity() {
                 .setAction(Intent.ACTION_VIEW)
                 .apply { extraPath = path }
 
+        fun createNewTaskIntent(path: Path): Intent = createViewIntent(path)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+
         // A PendingIntent starts as Ordo on every supported version. The one-time stamp is made at launch.
         internal fun createPrivateLaunchIntent(path: Path): Intent =
             FileListLaunchActivity::class.createIntent().setAction(Intent.ACTION_VIEW)

@@ -796,6 +796,8 @@
     <string name="crash_report_not_now">अभी नहीं</string>
     <string name="crash_report_never">दोबारा न पूछें</string>
     <string name="crash_report_subject">Ordo क्रैश रिपोर्ट</string>
+    <string name="settings_open_files_in_own_window_title">फ़ाइलें अलग विंडो में खोलें</string>
+    <string name="settings_open_files_in_own_window_summary">Ordo में फ़ाइल देखते या चलाते समय फ़ोल्डर खुला रहता है। वॉल्ट की फ़ाइलें उसी विंडो में खुलती हैं।</string>
     <string name="settings_open_in_other_apps_title">दूसरे ऐप से खोलें</string>
     <string name="settings_open_in_other_apps_hint">टिक किए गए फ़ाइल प्रकार पर टैप करने से Android में आपका चुना हुआ ऐप खुलेगा। बाकी सभी फ़ाइलें Ordo खुद खोलेगा। फ़ाइल के मेन्यू में “इससे खोलें” हमेशा दोनों विकल्प देता है।</string>
     <string-array name="settings_open_in_other_apps_entries">
