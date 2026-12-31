@@ -44,6 +44,7 @@ class OpenFileAsDialogFragment : AppCompatDialogFragment() {
     private fun openAs(mimeType: MimeType) {
         val intent = args.path.createOpenIntent(mimeType)
             .let {
+                OpenWith.remember(args.path, mimeType, it.data)
                 if (mimeType.isTextEditorType()) {
                     it.withChooser(
                         Intent(it).apply { extraPath = args.path }.setClass(

@@ -330,6 +330,21 @@ class VideoLauncherBehaviorTest {
     }
 
     @Test
+    fun tappingAnAudioOnlyWebmInTheLibraryPlaysJustThatFileInMusic() {
+        val song = video("/storage/emulated/0/Movies/Song.webm")
+        val format = android.media.MediaFormat.createAudioFormat("audio/opus", 48000, 2)
+        org.robolectric.shadows.ShadowMediaExtractor.addTrack(
+            org.robolectric.shadows.util.DataSource.toDataSource(song.path), format, byteArrayOf()
+        )
+        install(listOf(song, video("/storage/emulated/0/Movies/Film.mp4")))
+        card("Song").performClick()
+        waitFor("the player") { shadowOf(activity).peekNextStartedActivity() != null }
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(me.zhanghai.android.files.viewer.audio.AudioPlayerActivity::class.java.name, intent.component?.className)
+        assertEquals(listOf(Paths.get(song.path)), launchRequest(intent).paths)
+    }
+
+    @Test
     fun playSelectionStartsAtTheFirstSelectedVideoAndClosesSelectionMode() {
         val first = video("/storage/emulated/0/Movies/A.mp4", duration = 120_000, added = 0)
         val second = video("/storage/emulated/0/Movies/B.mp4", duration = 120_000, added = 0)

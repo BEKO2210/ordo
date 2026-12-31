@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
 import me.zhanghai.android.files.app.application
+import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
@@ -34,6 +35,7 @@ import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.file.isApk
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.file.isVideo
+import me.zhanghai.android.files.player.isAudioOnlyWebm
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
@@ -60,6 +62,7 @@ class OpenFileLaunchActivity : OpenFileActivity()
 
 open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener {
     private var isOwnStart = false
+    private val pickedOrdo get() = isOwnStart && intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false)
     private val isPinned get() = this is OpenFileLaunchActivity
     private var pendingArchive: Path? = null
     private var openingArchive: Path? = null
@@ -138,10 +141,18 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
         }
         // Android/media only for Ordo's own screens (Recent, lists): another app must not make Ordo hand out a
         // messenger's files; openFile then keeps such a file inside Ordo's own viewers.
-        return sharedFileCanonical(path.toString()) { Trash.rootOf(it) != null || isOwnStart && Trash.isSharedMedia(it) }
+        return sharedFileCanonical(path.toString()) {
+            Trash.rootOf(it) != null || isOwnStart && Trash.isSharedMedia(it) ||
+                // Only a stamped return from the chooser can reopen FileJobService's read-only archive copy.
+                pickedOrdo && AppPrivateStorage.isInsideOpenCache(it, AppPrivateStorage.openCache(this))
+        }
     }
 
     private suspend fun openFile(path: Path, mimeType: MimeType) {
+        if (pickedOrdo && OpenWith.kindOf(mimeType, path.name) == null && !mimeType.canOpenAsText(path.name)) {
+            showToast(R.string.file_open_unavailable)
+            return
+        }
         if (Trash.isSharedMedia(path.toString()) &&
             !(mimeType.isImage || mimeType.isVideo || mimeType.isPlayableAudio)) {
             // Only pictures, videos and audio from Android/media, and only in Ordo's viewers: no grant leaves the app.
@@ -173,7 +184,6 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
         }
         // Only for a start from Ordo itself (#497) or from its shortcut of this file.
         val isTrusted = isOwnStart || isPinned
-        val pickedOrdo = isOwnStart && intent.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false)
         val other = isTrusted && !pickedOrdo && OpenWith.handsOver(this, path, mimeType)
         val asText = if (isTrusted) mimeType.canOpenAsText(path.name) else mimeType.isTextEditorType(null)
         val intent = if (asText && !other) {
@@ -192,7 +202,7 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
                     setClass(this@OpenFileActivity, PdfViewerActivity::class.java)
                     // The path was checked above, so the PDF viewer may open this provider URI.
                     FileListOrigin.stamp(this)
-                } else if (mimeType.isPlayableAudio) {
+                } else if (mimeType.isPlayableAudio || mimeType.isVideo && path.isAudioOnlyWebm()) {
                     setClass(this@OpenFileActivity, AudioPlayerActivity::class.java)
                 } else if (mimeType.isVideo) {
                     setClass(this@OpenFileActivity, VideoPlayerActivity::class.java)
@@ -325,12 +335,12 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
 }
 
 /** Register only when actually starting the player. A resumed window keeps its existing queue. */
-internal fun Intent.putPlayerQueue(paths: List<Path>, position: Int) {
+internal fun Intent.putPlayerQueue(paths: List<Path>, position: Int, playlist: Boolean = false) {
     val player = component ?: return
     if (player.packageName != application.packageName) return
     when (player.className) {
-        AudioPlayerActivity::class.java.name -> AudioPlayerActivity.putExtras(this, paths, position)
-        VideoPlayerActivity::class.java.name -> VideoPlayerActivity.putExtras(this, paths, position)
+        AudioPlayerActivity::class.java.name -> AudioPlayerActivity.putExtras(this, paths, position, playlist = playlist)
+        VideoPlayerActivity::class.java.name -> VideoPlayerActivity.putExtras(this, paths, position, playlist = playlist)
     }
 }
 

@@ -138,6 +138,8 @@ Nur APKs mit gleicher oder neuerer installierter Version zählen zum sicheren Au
 
 ### Jedes Album. Jeder Film.
 
+Wähle in der Dateiliste Musiktitel oder Videos aus und tippe auf **Mehr › Abspielen**. Ordo spielt nur die markierten Dateien in der angezeigten Reihenfolge. Lokale WebM-Dateien mit reinem Ton öffnet Ordo Musik. Über **Öffnen mit** kannst du auch Ordos eigene Player wählen.
+
 **Ordo Musik** ordnet Titel, Alben, Interpreten, Ordner, Playlists und Favoriten; Hörbücher und Podcasts merken sich deine Position. Tippst du bei mehr als 1000 ausgewählten Titeln auf „Abspielen“, weist Ordo darauf hin, dass nur die ersten 1000 laufen. Der Player übernimmt die Farben des Covers und hält Liedtexte und Warteschlange griffbereit, während 10-Band-Equalizer, Voreinstellungen, ReplayGain und Einschlaftimer den Klang prägen. Eine Tempo-Taste im Player zeigt die aktuelle Geschwindigkeit und öffnet die Auswahl; bei Bit-perfect-Wiedergabe steht sie gedimmt auf 1× und erklärt beim Antippen, warum. **Ordo Video** spielt lokale Dateien und Netzwerkfreigaben, merkt sich deine Position, gruppiert Serienfolgen und unterstützt Untertitel, mehrere Tonspuren, Bild-in-Bild, Chromecast und Google TV. Das erste richtungsbestimmende Zeichen jeder Untertitelzeile legt die Leserichtung fest, unabhängig von der App-Sprache.
 
 <p align="center">

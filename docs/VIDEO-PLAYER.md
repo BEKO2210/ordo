@@ -7,6 +7,8 @@ Stand: 19.11.2026. Dieser Stand beschreibt den Code, nicht einen Gerätetest. Pl
 
 ## Öffnen
 
+Für Symbol, Kategorie und Auswahl zählt `.webm` als Video. Erst beim Öffnen prüft Ordo die Spuren lokaler WebM-Dateien im Hintergrund. Erkennt Ordo ausschließlich Ton, öffnet Ordo Musik die Datei. Bei einer Bildspur oder unklarem Ergebnis bleibt es bei Ordo Video. **Mehr › Abspielen** übergibt die gesamte Auswahl an Musik, wenn alle gewählten Videos reine Tondateien sind. Sonst übernimmt Video die Auswahl. Zusammen mit Musikdateien wie MP3 ist WebM eine gemischte Auswahl ohne „Abspielen“.
+
 Ein Video aus der Dateiliste (`MimeType.isVideo`) öffnet `viewer/video/VideoPlayerActivity`. Die Warteschlange sind
 die Videos desselben Ordners in der sichtbaren Reihenfolge, ab dem angetippten; bei mehr als 1000 ein Fenster um ihn
 (`audioQueue`, wie beim Musik-Player). Sie reist nicht im Intent: `AudioQueueRequests` hält sie im Prozess, der Intent
@@ -16,7 +18,8 @@ das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileLaunchActivity`) öff
 oder die andere App, wenn Videos unter „Mit anderen Apps öffnen“ angehakt sind (#629).
 
 Ab Android 8 öffnet eine Verknüpfung die gewählte App mit Leserecht. Bis Android alte Verknüpfungen aktualisiert, öffnen sie wie auf Android 7 weiter in Ordo. Nach einem Prozessende bleibt auch von einer Auswahl nur das aktuelle Video. „Alle wiederholen“ wiederholt dann nur dieses Video. Gespeicherte Wiedergabelisten bleiben erhalten.
-Videos in Archiven gehen wie bisher über `FileJobService.open` an andere Apps; „Öffnen mit“ bietet weiter alle Apps an.
+
+**Öffnen mit** bietet auch Ordos eigene Betrachter an. Ordo erkennt die genaue Adresse seines Dateianbieters für 120 Sekunden und nimmt sie einmal zurück. Tresordateien und Dateien in `Android/media` bleiben ausgeschlossen. Bei einem Archiveintrag öffnet Ordo die schreibgeschützte Kopie aus `FileJobService.open`.
 
 Die Activity ist für `video/*` exportiert. Von anderen Apps spielt sie nur eine `content://`-URI mit Lese-Grant, nie
 eine von Ordos eigenen Providern; `file://` und Pfad-Extras werden abgelehnt (Hinweis und Schließen). Ein `content://`-Video startet

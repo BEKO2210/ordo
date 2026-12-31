@@ -53,6 +53,7 @@ import me.zhanghai.android.files.filelist.FileItemSet
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.filelist.FileSortOptions
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
 import me.zhanghai.android.files.filelist.ShowRequestStoragePermissionRationaleDialogFragment
@@ -84,7 +85,6 @@ import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showOnce
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.viewer.document.bindDocumentSearch
 import me.zhanghai.android.files.viewer.document.setUpDocuments
 import me.zhanghai.android.files.viewer.document.showDocumentSort
@@ -469,7 +469,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         checked(paths) {
             when (action) {
                 R.id.action_show_in_folder -> startActivitySafe(FileListActivity.createShowInFolderIntent(paths.single()))
-                R.id.action_open_with -> startActivitySafe(paths.single().createOpenIntent(MimeType.PDF).withChooser())
+                R.id.action_open_with -> startActivitySafe(OpenWith.chooser(paths.single(), MimeType.PDF))
                 R.id.action_share -> shareFiles(paths, paths.map { MimeType.PDF })
                 R.id.action_copy_to, R.id.action_move_to -> {
                     state.transfer = (action == R.id.action_copy_to) to paths

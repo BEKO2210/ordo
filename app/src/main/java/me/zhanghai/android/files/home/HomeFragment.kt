@@ -66,6 +66,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
@@ -77,7 +78,6 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
@@ -86,7 +86,6 @@ import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
@@ -338,10 +337,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private fun onRecentFileAction(action: Int, file: FileItem): Boolean {
         when (action) {
             R.id.action_show_in_folder -> showInFolder(file.path)
-            R.id.action_open_with -> startActivitySafe(
-                file.path.createOpenIntent(file.mimeType)
-                    .withChooser()
-            )
+            R.id.action_open_with -> startActivitySafe(OpenWith.chooser(file.path, file.mimeType))
             R.id.action_share -> shareFiles(listOf(file.path), listOf(file.mimeType))
             R.id.action_copy_to, R.id.action_move_to -> {
                 pendingTransfer = (action == R.id.action_copy_to) to file.path

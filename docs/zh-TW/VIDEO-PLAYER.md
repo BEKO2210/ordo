@@ -7,6 +7,8 @@
 
 ## 開啟
 
+圖示、分類和選取選單都將 `.webm` 視為影片。Ordo 只在開啟本機 WebM 檔案時才在背景檢查媒體軌。若全部都是音軌，檔案會在 Ordo Music 中開啟。若有影像軌或無法確定，則仍由 Ordo Video 開啟。輕觸**更多 › 播放**時，若選取的影片全都只有音軌，Ordo Music 會播放整份清單，否則由 Ordo Video 播放。將 WebM 與 MP3 等音樂檔案一起選取時，選單不會顯示「播放」。
+
 從檔案清單點一部影片（`MimeType.isVideo`）會開啟 `viewer/video/VideoPlayerActivity`。播放佇列是
 同一資料夾裡、依可見順序排列的影片，從被輕觸的那部開始；超過 1000 部時，取它周圍的一個視窗
 （`audioQueue`，和音樂播放器一樣）。佇列不放進 Intent：`AudioQueueRequests` 把它留在處理程序裡，Intent
@@ -16,7 +18,8 @@
 如果在「用其他應用程式開啟」裡勾選了影片，則開啟那個應用程式（#629）。
 
 在 Android 8 以上版本中，捷徑會授予所選應用程式讀取權限。舊捷徑在 Android 更新前仍會像 Android 7 一樣在 Ordo 中開啟。 處理程序結束後，選取的影片中只保留目前的影片，此時「全部重複播放」只會重複播放這部影片。已儲存的播放清單不受影響。
-壓縮檔裡的影片仍和以前一樣，經 `FileJobService.open` 交給其他應用程式；「開啟方式」繼續列出所有應用程式。
+
+在**開啟方式**裡也可以選擇 Ordo 內建的檢視器。Ordo 會記住檔案提供者的完整 URI，允許在 120 秒內用相同的位址返回一次。保險庫和 `Android/media` 中的檔案除外。對於壓縮檔內的檔案，Ordo 會開啟 `FileJobService.open` 建立的唯讀副本。
 
 這個 Activity 對 `video/*` 是匯出的。其他應用程式播它時，只能是帶讀取授權的 `content://` URI，絕不會是
 Ordo 自己的 Provider；`file://` 和路徑 extra 會被拒絕（提示後關閉）。一部 `content://` 影片開始時

@@ -11,8 +11,6 @@ import me.zhanghai.android.files.design.LibrarySheet
 import me.zhanghai.android.files.design.LibrarySheet.Action
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filejob.FileJobService
-import me.zhanghai.android.files.util.createOpenIntent
-import me.zhanghai.android.files.util.withChooser
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ContentResolver
@@ -1029,7 +1027,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPa
             })
             sheet.group(R.string.apps_open, R.drawable.open_with_line_icon_24dp, buildList {
                 if (local) add(Action(R.string.pdf_tool_open_with, R.drawable.open_with_line_icon_24dp) {
-                    withPublicFile { startActivitySafe(it.createOpenIntent(MimeType.PDF).withChooser()) }
+                    withPublicFile { startActivitySafe(OpenWith.chooser(it, MimeType.PDF)) }
                 })
                 add(Action(R.string.pdf_tool_start, R.drawable.settings_home_icon_white_24dp) {
                     startActivitySafe(Intent(this@PdfViewerActivity, PdfLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

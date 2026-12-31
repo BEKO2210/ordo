@@ -9,11 +9,13 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
-import me.zhanghai.android.files.R
 import java8.nio.file.Path
+import me.zhanghai.android.files.BuildConfig
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.fileProviderUri
 import me.zhanghai.android.files.file.isImage
@@ -22,8 +24,12 @@ import me.zhanghai.android.files.file.prefersExternalViewer
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
+import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createViewIntent
+import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.util.withChooser
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.viewer.text.isTextEditorType
 
 /**
@@ -71,14 +77,28 @@ object OpenWith {
      */
     fun handsOver(context: Context, path: Path, mimeType: MimeType): Boolean {
         if (!mimeType.prefersExternalViewer && !mimeType.isHandedToOtherApps(path.name)) return false
-        if (Trash.isSharedMedia(path.toString())) return false
+        if (excluded(path)) return false
         val uri = path.fileProviderUri
         if (!hasOtherViewer(context, uri.createViewIntent(mimeType))) return false
+        remember(path, mimeType, uri)
+        return true
+    }
+
+    private fun excluded(path: Path) = Trash.isSharedMedia(path.toString()) || VaultProvider.isVault(path)
+
+    /** A chooser may return to Ordo even when a normal tap stays in Ordo. Keep the path out of the intent. */
+    internal fun remember(path: Path, mimeType: MimeType, uri: Uri?) {
+        if (excluded(path) || uri?.authority != BuildConfig.FILE_PROVIDIER_AUTHORITY) return
         synchronized(handedOver) {
             handedOver[uri.toString()] = Triple(path, mimeType, SystemClock.elapsedRealtime())
             while (handedOver.size > 16) handedOver.remove(handedOver.keys.first())
         }
-        return true
+    }
+
+    internal fun chooser(path: Path, mimeType: MimeType): Intent {
+        val view = path.createOpenIntent(mimeType)
+        remember(path, mimeType, view.data)
+        return view.withChooser()
     }
 
     internal fun hasOtherViewer(context: Context, intent: Intent): Boolean {
@@ -92,7 +112,12 @@ object OpenWith {
      */
     fun takeBack(activity: Activity): Boolean {
         val key = activity.intent.data?.toString() ?: return false
-        val (path, mimeType, time) = synchronized(handedOver) { handedOver.remove(key) } ?: return false
+        // A direct tap after cancelling the chooser already has its own path and possibly a folder queue.
+        val (path, mimeType, time) = synchronized(handedOver) {
+            if (key !in handedOver) return false
+            if (runCatching { activity.intent.extraPathUri != null }.getOrDefault(true)) return false
+            handedOver.remove(key)
+        } ?: return false
         if (!isFresh(time, SystemClock.elapsedRealtime())) return false
         activity.startActivity(OpenFileActivity.createOwnIntent(path, mimeType).putExtra(EXTRA_IN_ORDO, true))
         activity.finish()
