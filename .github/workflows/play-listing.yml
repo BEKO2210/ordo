@@ -24,7 +24,8 @@ on:
         default: false
 
 permissions:
-  contents: read
+  # write, because only then the token sees the draft release that holds the pictures
+  contents: write
 
 jobs:
   listing:
@@ -33,6 +34,19 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 36 languages of screenshots are about 650 MB, too much for the repository. They wait as store-images.tar in the
+      # draft release "store-images" and are laid over fastlane/ here.
+      - name: Fetch the pictures
+        if: inputs.images || inputs.graphics
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download store-images --pattern 'store-images-*.tar' --dir "$RUNNER_TEMP"
+          for f in "$RUNNER_TEMP"/store-images-*.tar; do tar -tf "$f" | grep -q '^fastlane/metadata/android/' || exit 1; done
+          find fastlane/metadata/android -type d \( -name phoneScreenshots -o -name sevenInchScreenshots -o -name tenInchScreenshots \) -prune -exec rm -r {} +
+          for f in "$RUNNER_TEMP"/store-images-*.tar; do tar -xf "$f"; done
+          test "$(find fastlane/metadata/android -path '*phoneScreenshots*' -name '*.jpg' | wc -l)" -ge 288
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199 # v1.338.0
