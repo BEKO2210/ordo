@@ -345,7 +345,9 @@ class VideoSubtitlesTest {
         val id = play(expectedFiles = 1)
         load(fileChoice())
         subtitles.changeCharset("windows-1252")
-        waitFor("the file read again") { store.read(id)?.charset == null && subtitles.usedCharset == "UTF-8" }
+        waitFor("the file read again") { subtitles.charsetOverride == null && subtitles.usedCharset == "UTF-8" }
+        // Both saves run in order in the background; CI once looked between them (31.12.2026).
+        FilePlaceStore.drain()
         idle()
         // The sheet shows "Automatic (UTF-8)" again, and the text stays right.
         assertNull(subtitles.charsetOverride)

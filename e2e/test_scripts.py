@@ -423,14 +423,14 @@ class PdfViewerChecks(unittest.TestCase):
         script = (self.helpers() + '\nW=1200; H=1920\n'
                   'a() { echo "gesture $*"; }\n'
                   'ui() { echo "state $*"; }\n'
-                  'white_share() { echo paper; }\n'
+                  'drawn() { echo paper; }\n'
                   'eventually() { shift; "$@"; }\n'
                   'sleep() { echo "unexpected sleep"; }\n'
                   'swipe_page 8 2 2\n')
         result = subprocess.run(["bash", "-c", script], capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(["paper", "gesture shell input swipe 960 960 240 960 300",
-                          "state wait Seite 2 von 3|Page 2 of 3 5", "paper"], result.stdout.splitlines())
+                          "state wait Seite 2 von 3|Page 2 of 3 12", "paper"], result.stdout.splitlines())
 
     def test_a_missing_target_page_is_a_failure_without_another_swipe(self):
         from pathlib import Path
@@ -443,7 +443,7 @@ class PdfViewerChecks(unittest.TestCase):
         script = (self.helpers() + '\n' + check + '\n' + ordinary_check + '\nW=1200; H=1920\n'
                   'a() { echo gesture; }\n'
                   'ui() { return 1; }\n'
-                  'white_share() { return 0; }\n'
+                  'white_share() { return 0; }; drawn() { return 0; }\n'
                   'eventually() { shift; "$@"; }\n'
                   'pass() { :; }; fail() { echo "FAIL $*"; }; finish() { exit 1; }\n'
                   'sleep() { :; }\n'
