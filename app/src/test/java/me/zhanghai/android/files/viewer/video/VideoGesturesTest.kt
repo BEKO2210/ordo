@@ -12,6 +12,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VideoGesturesTest {
+    @Test
+    fun onlyDeliberatelyBoostedVideoCanSwipeAboveTheSystemMaximum() {
+        fun swipe(start: Int, boost: Int, dy: Float) = VideoGestures.volume(start, 15, boost, dy, 1000)
+        assertEquals(15 to 100, swipe(15, 100, -500f))
+        assertEquals(15 to 150, swipe(15, 110, -240f))
+        assertEquals(15 to 200, swipe(15, 180, -500f))
+        assertEquals(15 to 110, swipe(15, 150, 240f))
+        assertEquals(15 to 100, swipe(15, 150, 300f))
+        assertEquals(12 to 100, swipe(15, 150, 420f))
+        // With Android below maximum, a downward swipe must not turn it up to match the boost.
+        assertEquals(7 to 150, swipe(10, 150, 120f))
+        assertEquals(15 to 150, swipe(10, 150, -200f))
+        assertEquals(15 to 170, swipe(10, 150, -320f))
+    }
+
     private fun gestures(x: Float = 200f, y: Float = 500f, allowed: Boolean = true) =
         VideoGestures(10f).apply { down(x, y, allowed) }
 

@@ -73,9 +73,22 @@ Ordo 從一般檔案清單用自己的播放器開啟音訊，只要 ExoPlayer �
 
 從 API 28 起，`DynamicsProcessing` 掛在 Media3 回報的音訊工作階段 ID 上。Media3 換掉 AudioTrack、因而換掉工作階段時，`Player.Listener.onAudioSessionIdChanged` 會釋放舊效果，並為新 ID 重建。Pre-EQ 有十個頻段（31、62、125、250、500 Hz，以及 1、2、4、8 與 16 kHz），各為 −12 到 +12 dB；另外有前置增益、限幅器與逐聲道平衡。在 API 24–27，十個目標值以對數對應到裝置提供的 `Equalizer` 頻段；那裡的前置增益由 `LoudnessEnhancer` 負責。這些版本上平衡是停用的，因為舊的 Equalizer 沒有逐聲道增益。Flat、Bass、Treble、Vocal、Rock、Pop、Jazz、Classical、Loudness-at-night 與 Custom 在程式碼與單元測試裡是固定的對照表。`BassBoost` 只在裝置效果支援強度 0–1000 時出現。平台的 `Virtualizer`（API 35 起已過時，在 AOSP 裡只給耳機）Ordo 不再使用；改由自己的耳機房間音效接手（見下），讀取時會承接已儲存的 Virtualizer 開關（強度 0–333 → 輕，334–667 → 中，668–1000 → 強）。裝置若拒絕某個效果，播放仍可繼續，Sheet 安靜地說明缺少支援，並停用相關滑桿。
 
+### 音量超過 100%
+
+錄音音量較低時，開啟**聲音**，輕觸 **+ 調高**。每次調整 10 個百分點。
+設為 200% 時，Ordo 在限幅前將振幅加倍。輕觸**設為 100%** 即可還原。這些按鈕不會改變 Android 系統音量。
+
+預設只對目前的曲目生效，暫停和跳轉時保留。開啟**也套用至接下來的曲目**後，設定會保留到目前的佇列結束，
+每首曲目開始時都會逐漸提高音量。建立新佇列、更換輸出裝置、投放或重新啟動後會回到 100%。
+音樂和影片的設定彼此獨立。每次啟動應用程式後，每個耳機輸出首次提高音量時都會要求確認。請先調低耳機音量。
+
+只能在本機 PCM 混音時調整。直通、位元完美高解析度 USB 輸出、硬體卸載或 Cast 模式下，面板會顯示原因。
+耳機校正後，現有的 `TruePeakLimiter` 會將額外增益與響度平衡一起套用。限幅只針對 Ordo 的數位訊號，
+實際聽到的音量還取決於裝置和耳機。
+
 ### 自己的音效
 
-依據是研究 `../KLANG-EFFEKTE-RECHERCHE.md`（原始來源、授權）。四個效果由 Ordo 自己算，作為單一音效鏈的各級（`KlangAudioProcessor`，放在 AudioTrack 之前的一個 Media3 `AudioProcessor`），順序是：單聲道 → 耳機房間音效 → 立體聲寬度 → 類比溫暖感 → 混響（`KlangProcessors`）。這條鏈只處理 16 位元立體聲（沒有 `setEnableFloatOutput` 時，`DefaultAudioSink` 一律給 16 位元）；單聲道來源與其他格式原樣通過。它轉換成浮點一次，讓每個啟用的級去算，柔和限制一次（從 −0.9 dBFS 起），再用 TPDF 抖動寫回 16 位元一次（峰對峰 2 LSB，Lipshitz/Wannamaker/Vanderkooy 1992）；以前五個處理器各自四捨五入，沒有抖動（`../AUDIO-QUALITAET-RECHERCHE.md`，第 4 節）。沒有任何一級開啟時，緩衝區逐位元複製，不抖動。然後 `TruePeakLimiter` 把音量均衡拉到所選的 EBU R 128 s2 目標（「原始」−23 LUFS 或「外出」−16 LUFS；以前它是 `DynamicsProcessing` 裡的輸入增益），並把輸出壓在最高 −1 dBTP，以 4 倍過取樣測量（細節與測量值在 `../VIDEO-SOUND.md`）；它只在音效鏈事先處理過這個緩衝區時才介入，並固定延遲 47 個音訊幀（48 kHz 時為 1 ms）。設定是 `@Volatile` 欄位，下一個緩衝區就生效，不必重新開始播放；搜尋與格式變更（`flush`）以及每次開啟，都從空的濾波器與混響狀態開始。沒有任何一級在音訊路徑上配置記憶體；混響在 `flush` 時、取樣率有變才保留它的延遲線。
+依據是研究 `../KLANG-EFFEKTE-RECHERCHE.md`（原始來源、授權）。四個效果由 Ordo 自己算，作為單一音效鏈的各級（`KlangAudioProcessor`，放在 AudioTrack 之前的一個 Media3 `AudioProcessor`），順序是：單聲道 → 耳機房間音效 → 立體聲寬度 → 類比溫暖感 → 混響（`KlangProcessors`）。這條鏈只處理 16 位元立體聲（沒有 `setEnableFloatOutput` 時，`DefaultAudioSink` 一律給 16 位元）；單聲道來源與其他格式原樣通過。它轉換成浮點一次，讓每個啟用的級去算，柔和限制一次（從 −0.9 dBFS 起），再用 TPDF 抖動寫回 16 位元一次（峰對峰 2 LSB，Lipshitz/Wannamaker/Vanderkooy 1992）；以前五個處理器各自四捨五入，沒有抖動（`../AUDIO-QUALITAET-RECHERCHE.md`，第 4 節）。沒有任何一級開啟時，緩衝區逐位元複製，不抖動。然後 `TruePeakLimiter` 把音量均衡拉到所選的 EBU R 128 s2 目標（「原始」−23 LUFS 或「外出」−16 LUFS；以前它是 `DynamicsProcessing` 裡的輸入增益），並把輸出壓在最高 −1 dBTP，以 4 倍過取樣測量（細節與測量值在 `../VIDEO-SOUND.md`）。啟用音效處理、音量均衡或手動提高音量時，限幅器會介入，並固定延遲 47 個音訊幀（48 kHz 時為 1 ms）。設定是 `@Volatile` 欄位，下一個緩衝區就生效，不必重新開始播放；搜尋與格式變更（`flush`）以及每次開啟，都從空的濾波器與混響狀態開始。沒有任何一級在音訊路徑上配置記憶體；混響在 `flush` 時、取樣率有變才保留它的延遲線。
 
 - **耳機房間音效**（`CrossfeedStage`）：Bauer 的 crossfeed，從 libbs2b 移植（MIT，© 2005 Boris Mikhaylov；檔案頭與關於 › 許可證中有註明）。三個級別依 bs2b 預設：輕 650 Hz／9.5 dB，中 700 Hz／4.5 dB，強 700 Hz／3 dB。只在接上耳機時運行（有線、USB、藍牙、助聽器、BLE），並隨輸出裝置的切換自己開關。
 - **立體聲寬度**（`WidthStage`）：中／側，`L' = M + w·S`，`R' = M − w·S`，從 0 %（單聲道）到 150 %，每步 10 %。
@@ -128,7 +141,7 @@ Ordo 從一般檔案清單用自己的播放器開啟音訊，只要 ExoPlayer �
 
 預設關閉。音量小時，耳朵先失去低頻，最高的高頻也少一點（等響度曲線）。從耳機套件起，Ordo 在自己的鏈裡依 ISO 226:2003 補上（True-Peak-Limiter 之前的兩個擱架濾波器，`QuietLoudnessStage`），不再走均衡器頻段，聽感電平來自裝置的音量曲線以及「你的耳機聲音有多大？」（−10/0/+10 dB）；從 80 phon 起逐位元精確地關閉。細節、測量值與來源：[耳機.md](../KOPFHOERER.md)。開關現在只在「耳機」Sheet 裡（與影片共用）；音樂的聲音 Sheet 有一行導到那裡，開啟時顯示目前音量下的低音提升（最多 +10 dB）。數值仍存在同一個鍵（`quietFull`），所以以前打開的開關維持開啟。
 
-音量正規化只讀 Media3 1.11.1 真正提供的中繼資料：LAME MP3 Info 的 ReplayGain、Vorbis 註解，以及 ReplayGain 或 R128 的 ID3 `TXXX`。曲目值優先於專輯值。R128 值（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）對應 EBU R 128，也就是 −23 LUFS（RFC 7845，第 5.2 節；EBU R 128（2014），第 h 點），ReplayGain 2.0 對應 −18 LUFS；因此 Ordo 把 R128 值加 5 dB 換到 ReplayGain 的基準，否則帶 R128 標籤的 Opus 會小聲 5 dB（`ReplayGainMetadataTest`）。−18 LUFS 寫在 hydrogenaudio 的 ReplayGain 2.0 規格裡，該站拒絕自動抓取（Cloudflare）；這裡這個數值由 RG2 掃描器 rsgain 的文件佐證。一旦有東西可能把電平拉高（音量均衡、拉高的均衡頻段、前置增益、低音），DynamicsProcessing 的限幅器就用 −1 dB 而不是 −0.1 dB（EBU R 128：最高 −1 dBTP）；未處理的音樂維持 −0.1 dB。沒有標籤的本機檔案，Ordo 在背景依 ITU-R BS.1770 量一次（`LoudnessAnalysis` 用 `MediaExtractor`／`MediaCodec` 解碼，`LoudnessMeter` 計算 K 加權，400 ms 區塊、75 % 重疊，絕對門限 −70 LKFS，相對門限 −10 LU），並把對 −18 LUFS 基準的增益與峰值放進依路徑、大小與修改時間做鍵的快取；增益然後像其他變更一樣滑進去。`LoudnessMeterTest` 用標準的表格核對濾波器係數（48 kHz）、校準（997 Hz、0 dBFS、單聲道：−3.01 LKFS，在 44.1 與 48 kHz），EBU Tech 3341 案例 1（立體聲 −23 dBFS：−23.0 LUFS）以及門限。媒體檔案不可信，所以解碼有限制：開頭以及每次格式變更都要是合理格式（1–8 聲道、8–384 kHz、16 位元或浮點），最長比標示的時長多 10 %（絕不超過 4 h），執行最多 30 s，解碼器 5 s 沒有輸出就中止；錯誤與記憶體不足會被接住，失敗的檔案當作已測量記住，絕不再解碼。測量在自己的低優先權背景執行緒上跑，換曲就中止（`LoudnessAnalysisTest`）。所有聲道權重都是 1（多聲道時這和標準不同）；網路檔案不測量。與真實檔案上的 `ffmpeg -af ebur128` 比較尚未做。可調的正規化前置增益會加到標籤增益上；若有峰值標籤，`−20 log10(peak)` 把增益限制在最高 0 dBFS。Media3 並未涵蓋每一種容器／標籤變體；程式碼裡為此有明確的 `TODO(TagLib)`，沒有自己發明的解析器。
+音量正規化只讀 Media3 1.11.1 真正提供的中繼資料：LAME MP3 Info 的 ReplayGain、Vorbis 註解，以及 ReplayGain 或 R128 的 ID3 `TXXX`。曲目值優先於專輯值。R128 值（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）對應 EBU R 128，也就是 −23 LUFS（RFC 7845，第 5.2 節；EBU R 128（2014），第 h 點），ReplayGain 2.0 對應 −18 LUFS；因此 Ordo 把 R128 值加 5 dB 換到 ReplayGain 的基準，否則帶 R128 標籤的 Opus 會小聲 5 dB（`ReplayGainMetadataTest`）。−18 LUFS 寫在 hydrogenaudio 的 ReplayGain 2.0 規格裡，該站拒絕自動抓取（Cloudflare）；這裡這個數值由 RG2 掃描器 rsgain 的文件佐證。一旦有東西可能把電平拉高（手動提高音量、音量均衡、拉高的均衡頻段、前置增益、低音），DynamicsProcessing 的限幅器就用 −1 dB 而不是 −0.1 dB（EBU R 128：最高 −1 dBTP）；未處理的音樂維持 −0.1 dB。沒有標籤的本機檔案，Ordo 在背景依 ITU-R BS.1770 量一次（`LoudnessAnalysis` 用 `MediaExtractor`／`MediaCodec` 解碼，`LoudnessMeter` 計算 K 加權，400 ms 區塊、75 % 重疊，絕對門限 −70 LKFS，相對門限 −10 LU），並把對 −18 LUFS 基準的增益與峰值放進依路徑、大小與修改時間做鍵的快取；增益然後像其他變更一樣滑進去。`LoudnessMeterTest` 用標準的表格核對濾波器係數（48 kHz）、校準（997 Hz、0 dBFS、單聲道：−3.01 LKFS，在 44.1 與 48 kHz），EBU Tech 3341 案例 1（立體聲 −23 dBFS：−23.0 LUFS）以及門限。媒體檔案不可信，所以解碼有限制：開頭以及每次格式變更都要是合理格式（1–8 聲道、8–384 kHz、16 位元或浮點），最長比標示的時長多 10 %（絕不超過 4 h），執行最多 30 s，解碼器 5 s 沒有輸出就中止；錯誤與記憶體不足會被接住，失敗的檔案當作已測量記住，絕不再解碼。測量在自己的低優先權背景執行緒上跑，換曲就中止（`LoudnessAnalysisTest`）。所有聲道權重都是 1（多聲道時這和標準不同）；網路檔案不測量。與真實檔案上的 `ffmpeg -af ebur128` 比較尚未做。可調的正規化前置增益會加到標籤增益上；若有峰值標籤，`−20 log10(peak)` 把增益限制在最高 0 dBFS。Media3 並未涵蓋每一種容器／標籤變體；程式碼裡為此有明確的 `TODO(TagLib)`，沒有自己發明的解析器。
 
 另外已儲存且即時生效的設定有：速度 0.5–2.0、音高 1.0（`PlaybackParameters`），跳過靜音，單聲道混合，音訊焦點為暫停或降低音量，以及「連接耳機時繼續播放」（預設關閉）。自己的音訊焦點控制器從 Android 8 起使用 `AudioFocusRequest`；較舊版本上，壓低音量時由 Ordo 自己降低音量。睡眠定時器提供 15／30／45／60 分鐘與曲目結束時，在最後十秒線性淡出並暫停。Media3 平常的無縫播放維持不變、保持啟用。
 

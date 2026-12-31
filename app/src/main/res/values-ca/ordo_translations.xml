@@ -2314,4 +2314,13 @@
     <string name="text_tool_start">Inici de text</string>
     <string name="home_action_customize">Personalitza</string>
     <string name="home_action_legal">Informació legal</string>
+    <string name="boost_title">Volum superior al %1$s</string>
+    <string name="boost_hint">Per a gravacions amb volum baix</string>
+    <string name="boost_lower">Abaixa</string>
+    <string name="boost_raise">Apuja</string>
+    <string name="boost_target">Ajusta al %1$s</string>
+    <string name="boost_tracks">També per a les pistes següents</string>
+    <string name="boost_videos">També per als vídeos següents</string>
+    <string name="boost_warning">El volum alt pot danyar l’oïda. Primer abaixa el volum dels auriculars.</string>
+    <string name="boost_unavailable">No disponible amb %1$s</string>
 </resources>

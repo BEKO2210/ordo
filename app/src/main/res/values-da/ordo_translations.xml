@@ -2279,4 +2279,13 @@
     <string name="text_tool_start">Tekst-start</string>
     <string name="home_action_customize">Tilpas</string>
     <string name="home_action_legal">Juridisk</string>
+    <string name="boost_title">Højere end %1$s</string>
+    <string name="boost_hint">Til optagelser med lav lyd</string>
+    <string name="boost_lower">Lavere</string>
+    <string name="boost_raise">Højere</string>
+    <string name="boost_target">Indstil til %1$s</string>
+    <string name="boost_tracks">Også for de næste numre</string>
+    <string name="boost_videos">Også for de næste videoer</string>
+    <string name="boost_warning">Høj lyd kan skade hørelsen. Skru først ned for hovedtelefonerne.</string>
+    <string name="boost_unavailable">Ikke tilgængelig med %1$s</string>
 </resources>

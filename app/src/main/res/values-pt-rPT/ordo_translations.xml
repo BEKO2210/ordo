@@ -2270,4 +2270,13 @@
     <string name="text_tool_start">Início dos textos</string>
     <string name="home_action_customize">Personalizar</string>
     <string name="home_action_legal">Informação legal</string>
+    <string name="boost_title">Volume acima de %1$s</string>
+    <string name="boost_hint">Para gravações com som baixo</string>
+    <string name="boost_lower">Baixar</string>
+    <string name="boost_raise">Aumentar</string>
+    <string name="boost_target">Definir para %1$s</string>
+    <string name="boost_tracks">Também nas faixas seguintes</string>
+    <string name="boost_videos">Também nos vídeos seguintes</string>
+    <string name="boost_warning">O volume elevado pode prejudicar a audição. Baixe primeiro o volume dos auscultadores.</string>
+    <string name="boost_unavailable">Indisponível com %1$s</string>
 </resources>

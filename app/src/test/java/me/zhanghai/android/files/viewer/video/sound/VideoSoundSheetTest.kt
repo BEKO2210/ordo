@@ -15,6 +15,8 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.EqualizerPreset
 import me.zhanghai.android.files.player.LoudnessTarget
+import me.zhanghai.android.files.player.VolumeBoost
+import me.zhanghai.android.files.viewer.audio.soundLabel
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -94,6 +96,25 @@ class VideoSoundSheetTest {
         val presets = find<ViewGroup>(R.id.presets)
         return (0 until presets.childCount).map { presets.getChildAt(it) as Chip }
             .first { it.text == activity.getString(text) }
+    }
+
+    @Test
+    fun boostInTheSoundMenuFollowsTheLocalEngineAndDisappearsOnCast() {
+        val item = activity.moreMenu.findItem(R.id.actionSound)
+        engine.boost.path(VolumeBoost.Path.PCM)
+        idle()
+        click(R.id.boostPlus)
+        assertEquals(activity.soundLabel(R.string.video_sound_menu, 110), item.title)
+        assertEquals(activity.getString(R.string.audio_sound_percent, 110), find<TextView>(R.id.boostValue).text)
+        engine.boost.cast(true)
+        idle()
+        assertFalse(find<View>(R.id.boostSteps).isVisible())
+        assertTrue(find<TextView>(R.id.boostHint).text.contains("Cast"))
+        assertEquals(activity.getString(R.string.video_sound_menu), item.title)
+        engine.boost.cast(false)
+        idle()
+        assertTrue(find<View>(R.id.boostSteps).isVisible())
+        assertEquals(100, engine.boost.state.percent)
     }
 
     @Test

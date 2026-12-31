@@ -2098,4 +2098,13 @@
     <string name="document_add_icon">Adicionar</string>
     <string name="pdf_empty_message">Os PDFs que você salvar neste dispositivo aparecerão aqui.</string>
     <string name="pdf_pages_badge">%1$d pág.</string>
+    <string name="boost_title">Volume acima de %1$s</string>
+    <string name="boost_hint">Para gravações com som baixo</string>
+    <string name="boost_lower">Diminuir</string>
+    <string name="boost_raise">Aumentar</string>
+    <string name="boost_target">Definir como %1$s</string>
+    <string name="boost_tracks">Também nas próximas faixas</string>
+    <string name="boost_videos">Também nos próximos vídeos</string>
+    <string name="boost_warning">O volume alto pode prejudicar sua audição. Primeiro, diminua o volume dos fones de ouvido.</string>
+    <string name="boost_unavailable">Indisponível com %1$s</string>
 </resources>

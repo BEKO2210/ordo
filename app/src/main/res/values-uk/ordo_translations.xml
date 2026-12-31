@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Головна текстів</string>
     <string name="home_action_customize">Змінити</string>
     <string name="home_action_legal">Правова інформація</string>
+    <string name="boost_title">Гучність понад %1$s</string>
+    <string name="boost_hint">Для тихих записів</string>
+    <string name="boost_lower">Тихіше</string>
+    <string name="boost_raise">Гучніше</string>
+    <string name="boost_target">Установити %1$s</string>
+    <string name="boost_tracks">Також для наступних треків</string>
+    <string name="boost_videos">Також для наступних відео</string>
+    <string name="boost_warning">Висока гучність може пошкодити слух. Спершу зменште гучність у навушниках.</string>
+    <string name="boost_unavailable">Недоступно з %1$s</string>
 </resources>

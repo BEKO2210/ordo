@@ -2365,4 +2365,13 @@
     <string name="text_tool_start">Metin ana ekranı</string>
     <string name="home_action_customize">Özelleştir</string>
     <string name="home_action_legal">Yasal bilgiler</string>
+    <string name="boost_title">%1$s üzerinde ses</string>
+    <string name="boost_hint">Düşük sesli kayıtlar için</string>
+    <string name="boost_lower">Azalt</string>
+    <string name="boost_raise">Artır</string>
+    <string name="boost_target">%1$s olarak ayarla</string>
+    <string name="boost_tracks">Sonraki parçalarda da kullan</string>
+    <string name="boost_videos">Sonraki videolarda da kullan</string>
+    <string name="boost_warning">Yüksek ses işitme duyunuza zarar verebilir. Önce kulaklığın sesini kısın.</string>
+    <string name="boost_unavailable">%1$s ile kullanılamaz</string>
 </resources>

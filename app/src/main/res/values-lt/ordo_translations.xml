@@ -2349,4 +2349,13 @@
     <string name="text_tool_start">Tekstų pradžia</string>
     <string name="home_action_customize">Tinkinti</string>
     <string name="home_action_legal">Teisinė informacija</string>
+    <string name="boost_title">Garsumas virš %1$s</string>
+    <string name="boost_hint">Tyliems įrašams</string>
+    <string name="boost_lower">Tyliau</string>
+    <string name="boost_raise">Garsiau</string>
+    <string name="boost_target">Nustatyti %1$s</string>
+    <string name="boost_tracks">Taip pat kitiems kūriniams</string>
+    <string name="boost_videos">Taip pat kitiems vaizdo įrašams</string>
+    <string name="boost_warning">Didelis garsumas gali pakenkti klausai. Pirmiausia pritildykite ausines.</string>
+    <string name="boost_unavailable">Nepasiekiama naudojant %1$s</string>
 </resources>

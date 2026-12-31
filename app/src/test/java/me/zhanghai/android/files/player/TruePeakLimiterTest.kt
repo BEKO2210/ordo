@@ -7,6 +7,8 @@ package me.zhanghai.android.files.player
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
+import me.zhanghai.android.files.player.headphones.Rbj
+import me.zhanghai.android.files.player.headphones.AutoEqProfile
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,9 +31,26 @@ class TruePeakLimiterTest {
     private val rate = 48_000
 
     /** Runs interleaved stereo (−1..1) through a limiter in 1024-frame buffers and drains it. */
-    private fun limit(signal: DoubleArray, armed: Boolean = true, gainDb: Float = 0f): ShortArray {
-        val limiter = TruePeakLimiter().apply { this.armed = armed; this.gainDb = gainDb }
-        limiter.configure(AudioProcessor.AudioFormat(rate, 2, C.ENCODING_PCM_16BIT))
+    private fun limit(
+        signal: DoubleArray, armed: Boolean = true, gainDb: Float = 0f, boost: Int = 100, eq: Boolean = false
+    ): ShortArray {
+        val chain = KlangProcessors()
+        val format = AudioProcessor.AudioFormat(rate, 2, C.ENCODING_PCM_16BIT)
+        if (eq) {
+            chain.headphones.correction.apply {
+                profile = AutoEqProfile(
+                    "test", "test", 0f, intArrayOf(Rbj.PEAKING), floatArrayOf(1000f),
+                    floatArrayOf(12f), floatArrayOf(1f)
+                )
+                effectEnabled = true
+            }
+            chain.processor.configure(format)
+            chain.processor.flush()
+        }
+        val limiter = chain.truePeak.apply { this.armed = armed; this.gainDb = gainDb }
+        limiter.boost.path(VolumeBoost.Path.PCM)
+        repeat((boost - 100) / 10) { limiter.boost.step(1) }
+        limiter.configure(format)
         limiter.flush()
         val out = ArrayList<Short>()
         fun drain() {
@@ -46,7 +65,10 @@ class TruePeakLimiterTest {
                 input.putShort((signal[position + i] * 32_767).toInt().coerceIn(-32_768, 32_767).toShort())
             }
             input.flip()
-            limiter.queueInput(input)
+            if (eq) {
+                chain.processor.queueInput(input)
+                limiter.queueInput(chain.processor.output)
+            } else limiter.queueInput(input)
             drain()
             position += count
         }
@@ -94,6 +116,75 @@ class TruePeakLimiterTest {
         val out = DoubleArray(frames) { n -> kernel.indices.sumOf { white[n + it] * kernel[it] } }
         val peak = out.maxOf { abs(it) }
         return DoubleArray(frames) { out[it] / peak }
+    }
+
+    @Test
+    fun boostRampsFromUnityEvenAfterFlushAndMultipliesReplayGainOnce() {
+        val quiet = stereo(rate) { 0.05 }
+        val original = limit(quiet, armed = false, gainDb = 6f)
+        val boosted = limit(quiet, armed = false, gainDb = 6f, boost = 200)
+        assertEquals(original.first().toDouble(), boosted.first().toDouble(), 2.0)
+        assertTrue(boosted[rate / 10] in (original.last() + 1) until original.last() * 2)
+        assertEquals(2.0 * original.last(), boosted.last().toDouble(), 2.0)
+        assertEquals(1.5 * original.last(), limit(quiet, gainDb = 6f, boost = 150).last().toDouble(), 2.0)
+    }
+
+    @Test
+    fun boostStartsDuringPlaybackWithoutAJumpAndReturnsToExactPcm() {
+        val limiter = TruePeakLimiter()
+        limiter.configure(AudioProcessor.AudioFormat(rate, 1, C.ENCODING_PCM_16BIT))
+        limiter.flush()
+        fun block(): ShortArray {
+            val input = ByteBuffer.allocateDirect(rate * 2).order(ByteOrder.nativeOrder())
+            repeat(rate) { input.putShort(4_000) }
+            input.flip()
+            limiter.queueInput(input)
+            val output = limiter.output
+            return ShortArray(output.remaining() / 2) { output.getShort() }
+        }
+        assertTrue(block().all { it.toInt() == 4_000 })
+        limiter.boost.path(VolumeBoost.Path.PCM)
+        repeat(10) { limiter.boost.step(1) }
+        val up = block()
+        assertTrue(up[TruePeakLimiter.LATENCY].toInt() in 4_000..4_002)
+        assertTrue((1 until up.size).all { up[it] - up[it - 1] in 0..2 })
+        assertEquals(8_000, up.last().toInt())
+        limiter.boost.follow(true)
+        limiter.boost.nextItem()
+        val next = block()
+        assertTrue(next[TruePeakLimiter.LATENCY].toInt() in 4_000..4_002)
+        assertEquals(8_000, next.last().toInt())
+        limiter.boost.resetLevel()
+        assertEquals(4_000, block().last().toInt())
+        assertTrue(block().all { it.toInt() == 4_000 })
+    }
+
+    @Test
+    fun boostLimitsSineImpulsesAndMusicWithTwelveDbEq() {
+        // The headphone EQ is in Ordo's signal path. Android's downstream session EQ needs a device recording.
+        val music = stereo(rate) { n ->
+            val t = n.toDouble() / rate
+            val attack = kotlin.math.exp(-12 * (t % 0.25))
+            val chord = sin(2 * PI * 250 * t) + sin(2 * PI * 375 * t) + sin(2 * PI * 1000 * t)
+            0.15 * attack * chord
+        }
+        val signals = mapOf(
+            "sine" to stereo(rate) { sin(PI / 2 * it + PI / 4) },
+            "impulses" to stereo(rate) { if (it % 2400 == 0 || it == rate - 1) -1.0 else 0.0 },
+            "music" to music
+        )
+        for ((name, signal) in signals) {
+            val input = ShortArray(signal.size) { (signal[it] * 32_767).toInt().toShort() }
+            assertArrayEquals(input, limit(signal, armed = false, boost = 100))
+            for (eq in listOf(false, true)) {
+                val boosted = limit(signal, armed = false, boost = 200, eq = eq)
+                val peak = truePeakDb(boosted)
+                println("200 %, $name, EQ +12 dB $eq: $peak dBTP")
+                assertEquals(input.size, boosted.size)
+                assertTrue("$name: $peak dBTP", peak <= -1.0)
+                if (name != "music" || eq) assertTrue(peak > -2.0)
+            }
+        }
     }
 
     @Test

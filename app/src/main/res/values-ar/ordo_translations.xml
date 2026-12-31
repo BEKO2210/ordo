@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">صفحة النصوص الرئيسية</string>
     <string name="home_action_customize">خصّص</string>
     <string name="home_action_legal">معلومات قانونية</string>
+    <string name="boost_title">صوت أعلى من %1$s</string>
+    <string name="boost_hint">للتسجيلات الهادئة</string>
+    <string name="boost_lower">خفض</string>
+    <string name="boost_raise">رفع</string>
+    <string name="boost_target">ضبط على %1$s</string>
+    <string name="boost_tracks">للمقاطع التالية أيضًا</string>
+    <string name="boost_videos">للفيديوهات التالية أيضًا</string>
+    <string name="boost_warning">قد يضر الصوت المرتفع بسمعك. اخفض صوت سماعات الرأس أولًا.</string>
+    <string name="boost_unavailable">غير متاح مع %1$s</string>
 </resources>

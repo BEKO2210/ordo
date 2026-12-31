@@ -108,6 +108,8 @@ class AudioPlaybackService : MediaSessionService() {
     private var destroyed = false
     private lateinit var soundEffects: SoundEffectController
     private val klang = KlangProcessors()
+    private val boost get() = klang.truePeak.boost
+    private lateinit var boostOutput: VolumeBoostOutput
     // Surround layouts the system's spatializer renders itself; Ordo's virtual surround leaves those alone.
     private var spatialChannels: Set<Int> = emptySet()
     private val spatial by lazy {
@@ -195,6 +197,7 @@ class AudioPlaybackService : MediaSessionService() {
         override fun onReceive(context: Context, intent: Intent) {
             // playWhenReady, not isPlaying: while buffering, the music would otherwise go on aloud afterwards.
             if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY && player.playWhenReady) {
+                boost.reset()
                 pausedForDisconnectedHeadphones = true
                 // At once, no fade: the speaker must not keep playing aloud for another 120 ms.
                 fader.immediate { player.pause() }
@@ -204,6 +207,7 @@ class AudioPlaybackService : MediaSessionService() {
 
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+            boostOutput.refresh()
             // The headphone crossfeed follows the route: on with headphones, off on the speaker; a USB DAC may
             // switch bit-perfect on.
             applySoundSettings()
@@ -217,6 +221,7 @@ class AudioPlaybackService : MediaSessionService() {
         }
 
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+            boostOutput.refresh()
             // Also gives the mixer back when the USB DAC is gone.
             applySoundSettings()
         }
@@ -352,12 +357,16 @@ class AudioPlaybackService : MediaSessionService() {
                 }
             }
             if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
+                (player.playbackState == Player.STATE_ENDED || player.playbackState == Player.STATE_IDLE)) boost.reset()
+            if (events.contains(Player.EVENT_PLAYBACK_STATE_CHANGED) &&
                 player.playbackState == Player.STATE_ENDED && sleepAtEndOfTrack) {
                 cancelSleepTimer()
             }
         }
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED || mediaItem == null) boost.reset()
+            else if (!boost.state.following) boost.nextItem()
             if (mediaItem?.mediaId != silentVideo) silentVideo = null
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) hasPlayed = false
             // The user jumped in the queue (next, previous, a tap): a book continues where it stopped. A new queue is
@@ -446,6 +455,10 @@ class AudioPlaybackService : MediaSessionService() {
         soundEffects = SoundEffectController(handler) { action ->
             if (::player.isInitialized && player.isPlaying) fader.duck(action) else fader.immediate(action)
         }
+        boostOutput = VolumeBoostOutput(getSystemService(AudioManager::class.java), handler, boost) {
+            soundEffects.volumeBoosted = it.state.percent > VolumeBoost.NORMAL
+            if (running === this) boostData.value = it
+        }
         applyKlang()
         hiRes = HiResOutput(this, allowsBitPerfect = true).apply {
             // The song went bit-perfect or not: its stages follow (the platform effects too).
@@ -491,6 +504,7 @@ class AudioPlaybackService : MediaSessionService() {
                         audioTrackConfig: AudioSink.AudioTrackConfig
                     ) {
                         offloaded = audioTrackConfig.offload
+                        if (offloaded) boost.path(VolumeBoost.Path.OFFLOAD)
                         publishOutput()
                     }
 
@@ -581,6 +595,7 @@ class AudioPlaybackService : MediaSessionService() {
         CastManager.attach(this, mediaSession)
         CastManager.addListener(castPhaseListener)
         running = this
+        boostData.value = boost
     }
 
     private fun refreshMediaNotificationIcon() {
@@ -641,6 +656,7 @@ class AudioPlaybackService : MediaSessionService() {
         }
     }
     private val castPhaseListener: () -> Unit = {
+        boost.cast(mediaSession.player is CastPlayer)
         mediaSession.player.takeIf { it is CastPlayer }?.let {
             it.addListener(castSleepListener)
             it.addListener(castPersistenceListener)
@@ -661,10 +677,12 @@ class AudioPlaybackService : MediaSessionService() {
     override fun onDestroy() {
         if (running === this) {
             running = null
+            boostData.value = null
             queueNames.retain(clearedQueue?.state?.mediaItems.orEmpty().asSequence())
         }
         hasItemData.value = false
         // Ends casting first, so the session holds the local player again when it is released.
+        if (::boostOutput.isInitialized) boostOutput.release()
         CastManager.removeListener(castPhaseListener)
         CastManager.detach()
         if (::hiRes.isInitialized) hiRes.onChanged = null
@@ -1438,6 +1456,10 @@ class AudioPlaybackService : MediaSessionService() {
             ++clearGeneration
             clearedQueue = null
         }
+
+        // Local UI only. Never expose a way to increase the gain to external media controllers.
+        private val boostData = MutableLiveData<VolumeBoost?>()
+        internal val volumeBoost: LiveData<VolumeBoost?> get() = boostData
 
         private val hasItemData = MutableLiveData(false)
 

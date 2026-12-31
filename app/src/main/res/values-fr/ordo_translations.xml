@@ -2098,4 +2098,13 @@
     <string name="document_add_icon">Ajouter</string>
     <string name="pdf_empty_message">Les PDF enregistrés sur cet appareil apparaîtront ici.</string>
     <string name="pdf_pages_badge">%1$d p.</string>
+    <string name="boost_title">Volume au-delà de %1$s</string>
+    <string name="boost_hint">Pour les enregistrements à faible volume</string>
+    <string name="boost_lower">Baisser</string>
+    <string name="boost_raise">Monter</string>
+    <string name="boost_target">Régler sur %1$s</string>
+    <string name="boost_tracks">Aussi pour les titres suivants</string>
+    <string name="boost_videos">Aussi pour les vidéos suivantes</string>
+    <string name="boost_warning">Un volume élevé peut abîmer votre audition. Baissez d’abord le son du casque.</string>
+    <string name="boost_unavailable">Indisponible avec %1$s</string>
 </resources>

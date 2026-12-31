@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Inicio de texto</string>
     <string name="home_action_customize">Personalizar</string>
     <string name="home_action_legal">Información legal</string>
+    <string name="boost_title">Volume superior ao %1$s</string>
+    <string name="boost_hint">Para gravacións con volume baixo</string>
+    <string name="boost_lower">Baixar</string>
+    <string name="boost_raise">Subir</string>
+    <string name="boost_target">Axustar ao %1$s</string>
+    <string name="boost_tracks">Tamén para as pistas seguintes</string>
+    <string name="boost_videos">Tamén para os vídeos seguintes</string>
+    <string name="boost_warning">O volume alto pode danar a audición. Baixa primeiro o volume dos auriculares.</string>
+    <string name="boost_unavailable">Non dispoñible con %1$s</string>
 </resources>

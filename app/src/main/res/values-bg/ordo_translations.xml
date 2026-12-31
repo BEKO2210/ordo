@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Начало – текст</string>
     <string name="home_action_customize">Персонализиране</string>
     <string name="home_action_legal">Правна информация</string>
+    <string name="boost_title">Сила на звука над %1$s</string>
+    <string name="boost_hint">За тихи записи</string>
+    <string name="boost_lower">По-тихо</string>
+    <string name="boost_raise">По-силно</string>
+    <string name="boost_target">Задаване на %1$s</string>
+    <string name="boost_tracks">И за следващите песни</string>
+    <string name="boost_videos">И за следващите видеоклипове</string>
+    <string name="boost_warning">Силният звук може да увреди слуха ви. Първо намалете звука в слушалките.</string>
+    <string name="boost_unavailable">Не е налично с %1$s</string>
 </resources>

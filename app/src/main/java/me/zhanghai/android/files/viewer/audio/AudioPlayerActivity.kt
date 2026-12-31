@@ -308,6 +308,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // Down, not away: the music plays on in the mini player of the list below.
         binding.toolbar.setNavigationOnClickListener { finish() }
         if (studio != null) binding.toolbar.roundButtons(labelsOnly = true)
+        AudioPlaybackService.volumeBoost.observe(this) { showBoost(it?.state?.percent ?: 100) }
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.actionCast) {
                 showCastChooser()
@@ -599,6 +600,27 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
             resumeSavedQueue(newController)
             updateUi(newController)
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    /** A visible level beside Sound in either player layout, only while above the normal level. */
+    private fun showBoost(percent: Int) {
+        val label = soundLabel(R.string.audio_sound_title, percent)
+        val item = binding.toolbar.menu.findItem(R.id.actionSound) ?: return
+        item.title = label
+        if (studio != null) {
+            binding.root.findViewById<TextView>(R.id.actionSound).text = label
+        } else if (percent > 100) {
+            val button = item.actionView as? TextView ?: me.zhanghai.android.files.ui.WordLabel(this).apply {
+                id = R.id.actionSound
+                gravity = Gravity.CENTER
+                minWidth = resources.getDimensionPixelSize(R.dimen.klang_touch_target)
+                minHeight = minWidth
+                textSize = 12f
+                setOnClickListener { binding.toolbar.menu.performIdentifierAction(R.id.actionSound, 0) }
+                item.actionView = this
+            }
+            button.text = getString(R.string.audio_sound_title) + "\n" + getString(R.string.audio_sound_percent, percent)
+        } else if (item.actionView != null) item.actionView = null
     }
 
     /** The output badge: bit-perfect with bits and rate, or offload; hidden otherwise. */

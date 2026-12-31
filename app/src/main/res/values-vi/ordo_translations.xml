@@ -2352,4 +2352,13 @@
     <string name="text_tool_start">Trang chủ văn bản</string>
     <string name="home_action_customize">Tuỳ chỉnh</string>
     <string name="home_action_legal">Pháp lý</string>
+    <string name="boost_title">Âm lượng trên %1$s</string>
+    <string name="boost_hint">Dành cho bản ghi có âm thanh nhỏ</string>
+    <string name="boost_lower">Giảm</string>
+    <string name="boost_raise">Tăng</string>
+    <string name="boost_target">Đặt thành %1$s</string>
+    <string name="boost_tracks">Cả các bài tiếp theo</string>
+    <string name="boost_videos">Cả các video tiếp theo</string>
+    <string name="boost_warning">Âm lượng cao có thể làm hại thính giác. Hãy giảm âm lượng tai nghe trước.</string>
+    <string name="boost_unavailable">Không dùng được với %1$s</string>
 </resources>

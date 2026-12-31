@@ -34,6 +34,8 @@ import me.zhanghai.android.files.player.ReplayGainInfo
 import me.zhanghai.android.files.player.SoundEffectController
 import me.zhanghai.android.files.player.TransportFader
 import me.zhanghai.android.files.player.TruePeakLimiter
+import me.zhanghai.android.files.player.VolumeBoost
+import me.zhanghai.android.files.player.VolumeBoostOutput
 import me.zhanghai.android.files.player.headphones.HeadphoneOutput
 import me.zhanghai.android.files.viewer.video.picture.VideoPicture
 import me.zhanghai.android.files.player.headphones.HeadphoneStages
@@ -47,7 +49,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 /**
  * The video player's sound, built from Ordo Musik's Klang engine: [SoundEffectController] (equalizer, bass, balance
- * and loudness levelling on the platform's DynamicsProcessing, switched only in silence or inside a short dip) and a
+ * on the platform's DynamicsProcessing, switched only in silence or inside a short dip) and a
  * [KlangAudioProcessor] chain with mono, the dialog enhancer and night mode. Before it, [DownmixProcessor] folds
  * 5.1/7.1 to stereo with the centre kept audible (unless the system's spatializer takes the channels, [VideoSpatial]);
  * after it the [TruePeakLimiter] (−1 dBTP) and [AvDelayProcessor] (A/V sync, remembered per output device). The headphone
@@ -111,6 +113,13 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
     private val effects = SoundEffectController(handler) { action ->
         if (player?.isPlaying == true) fader.duck(action) else fader.immediate(action)
     }
+    internal val boost get() = truePeak.boost
+    internal var onBoostChanged: ((Int) -> Unit)? = null
+    private val boostOutput = VolumeBoostOutput(audioManager, handler, boost) {
+        effects.volumeBoosted = it.state.percent > VolumeBoost.NORMAL
+        onBoostChanged?.invoke(it.state.percent)
+        notifyChanged()
+    }
     private var replayGain: ReplayGainInfo? = null
     /** Levels measured while this player is open, also those that "Don't remember places" keeps out of the cache. */
     private val sessionLoudness = HashMap<String, ReplayGainInfo?>()
@@ -132,7 +141,15 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
             if (isPlaying) applyDeviceDelay()
         }
 
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = onItem(mediaItem)
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED || mediaItem == null) boost.reset()
+            else if (!boost.state.following) boost.nextItem()
+            onItem(mediaItem)
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            if (playbackState == Player.STATE_ENDED || playbackState == Player.STATE_IDLE) boost.reset()
+        }
 
         override fun onTracksChanged(tracks: Tracks) {
             sourceChannelCount = tracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
@@ -407,6 +424,7 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
 
     /** The output may have changed: its own delay applies (0 for one never set). */
     private fun applyDeviceDelay() {
+        boostOutput.refresh()
         val device = audioManager?.let(VideoDeviceDelay::output)
         delayDevice = device
         if (deviceDelay.route(device?.let(VideoDeviceDelay::key))) applyDelay(deviceDelay.delayMs)
@@ -510,6 +528,8 @@ class VideoSoundEngine internal constructor(private val context: Context, delayS
         released = true
         onChanged = null
         onUnderstandBetter = null
+        onBoostChanged = null
+        boostOutput.release()
         spatial.stop()
         audioManager?.unregisterAudioDeviceCallback(routeCallback)
         context.contentResolver.unregisterContentObserver(volumeObserver)

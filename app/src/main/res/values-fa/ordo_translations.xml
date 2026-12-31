@@ -2358,4 +2358,13 @@
     <string name="text_tool_start">صفحهٔ اصلی متن</string>
     <string name="home_action_customize">شخصی‌سازی</string>
     <string name="home_action_legal">اطلاعات حقوقی</string>
+    <string name="boost_title">صدای بلندتر از %1$s</string>
+    <string name="boost_hint">برای ضبط‌های کم‌صدا</string>
+    <string name="boost_lower">کاهش</string>
+    <string name="boost_raise">افزایش</string>
+    <string name="boost_target">تنظیم روی %1$s</string>
+    <string name="boost_tracks">برای آهنگ‌های بعدی هم</string>
+    <string name="boost_videos">برای ویدیوهای بعدی هم</string>
+    <string name="boost_warning">صدای بلند ممکن است به شنوایی آسیب بزند. ابتدا صدای هدفون را کم کنید.</string>
+    <string name="boost_unavailable">با %1$s در دسترس نیست</string>
 </resources>

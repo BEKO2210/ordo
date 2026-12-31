@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Strona tekstów</string>
     <string name="home_action_customize">Dostosuj</string>
     <string name="home_action_legal">Informacje prawne</string>
+    <string name="boost_title">Głośność powyżej %1$s</string>
+    <string name="boost_hint">Do cichych nagrań</string>
+    <string name="boost_lower">Ciszej</string>
+    <string name="boost_raise">Głośniej</string>
+    <string name="boost_target">Ustaw na %1$s</string>
+    <string name="boost_tracks">Także dla kolejnych utworów</string>
+    <string name="boost_videos">Także dla kolejnych filmów</string>
+    <string name="boost_warning">Duża głośność może uszkodzić słuch. Najpierw ścisz słuchawki.</string>
+    <string name="boost_unavailable">Niedostępne przy użyciu %1$s</string>
 </resources>

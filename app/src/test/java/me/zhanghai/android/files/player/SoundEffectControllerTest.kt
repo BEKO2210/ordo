@@ -74,6 +74,24 @@ class SoundEffectControllerTest {
     }
 
     @Test
+    fun extraVolumeLeavesGainToOrdoAndReservesHeadroomOnTheSessionEq() {
+        controller.attach(42)
+        controller.volumeBoosted = true
+        assertFalse(effect().enabled)
+        controller.apply(boosted(-3f))
+        settle()
+        assertTrue(effect().enabled)
+        assertEquals(-3f, band(0), 0f)
+        assertEquals(0f, effect().getInputGainByChannelIndex(0), 0f)
+        assertEquals(-1f, effect().getLimiterByChannelIndex(0).threshold, 0f)
+        controller.volumeBoosted = false
+        assertEquals(-0.1f, effect().getLimiterByChannelIndex(0).threshold, 0.001f)
+        controller.apply(boosted(12f))
+        settle()
+        assertEquals(-1f, effect().getLimiterByChannelIndex(0).threshold, 0f)
+    }
+
+    @Test
     fun switchingTheEffectOnWhileMusicPlaysHappensInADip() {
         controller.attach(42)
         controller.setAudible(true)

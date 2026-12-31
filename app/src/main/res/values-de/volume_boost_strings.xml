@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="boost_title">Lauter als %1$s</string>
+    <string name="boost_hint">Für leise Aufnahmen</string>
+    <string name="boost_lower">Leiser</string>
+    <string name="boost_raise">Lauter</string>
+    <string name="boost_target">Auf %1$s</string>
+    <string name="boost_tracks">Auch für die nächsten Titel</string>
+    <string name="boost_videos">Auch für die nächsten Videos</string>
+    <string name="boost_warning">Hohe Lautstärke kann dein Gehör schädigen. Stell die Kopfhörer zuerst leiser.</string>
+    <string name="boost_unavailable">Mit %1$s nicht verfügbar</string>
+</resources>

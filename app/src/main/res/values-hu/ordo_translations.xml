@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Szöveges kezdőlap</string>
     <string name="home_action_customize">Testreszabás</string>
     <string name="home_action_legal">Jogi információk</string>
+    <string name="boost_title">Hangerő %1$s felett</string>
+    <string name="boost_hint">Halk felvételekhez</string>
+    <string name="boost_lower">Halkítás</string>
+    <string name="boost_raise">Hangosítás</string>
+    <string name="boost_target">Beállítás %1$s-ra</string>
+    <string name="boost_tracks">A következő számoknál is</string>
+    <string name="boost_videos">A következő videóknál is</string>
+    <string name="boost_warning">A nagy hangerő károsíthatja a hallást. Először halkítsd le a fejhallgatót.</string>
+    <string name="boost_unavailable">%1$s használatakor nem érhető el</string>
 </resources>

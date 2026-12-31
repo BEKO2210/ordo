@@ -43,6 +43,13 @@ Knopf nicht.
 
 ## Bedienung
 
+Unter **Mehr › Klang › Lauter als 100 %** stellst du die Verstärkung mit **− Leiser** und **+ Lauter**
+in Zehnerschritten zwischen 100 und 200 % ein. **Auf 100 %** setzt sie zurück.
+**Auch für die nächsten Videos** gilt nur für die aktuelle Warteschlange. Die Wahl ist unabhängig von
+Ordo Musik. Es gelten dieselben [Ausgänge und Kopfhörerhinweise](AUDIO-PLAYER.md#lauter-als-100-).
+Erst nach dem Anheben im Blatt kann ein Wisch rechts am oberen Ende der Android-Lautstärke die
+Verstärkung regeln. Bei 100 % endet diese Möglichkeit.
+
 - Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
   Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
   Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“

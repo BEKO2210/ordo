@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Start van Tekst</string>
     <string name="home_action_customize">Aanpassen</string>
     <string name="home_action_legal">Juridisch</string>
+    <string name="boost_title">Luider dan %1$s</string>
+    <string name="boost_hint">Voor zachte opnamen</string>
+    <string name="boost_lower">Zachter</string>
+    <string name="boost_raise">Luider</string>
+    <string name="boost_target">Instellen op %1$s</string>
+    <string name="boost_tracks">Ook voor de volgende nummers</string>
+    <string name="boost_videos">Ook voor de volgende video’s</string>
+    <string name="boost_warning">Een hoog volume kan je gehoor beschadigen. Zet eerst je koptelefoon zachter.</string>
+    <string name="boost_unavailable">Niet beschikbaar met %1$s</string>
 </resources>

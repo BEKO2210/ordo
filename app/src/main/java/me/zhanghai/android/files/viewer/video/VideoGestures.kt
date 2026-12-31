@@ -6,6 +6,8 @@
 package me.zhanghai.android.files.viewer.video
 
 import kotlin.math.abs
+import kotlin.math.roundToInt
+import me.zhanghai.android.files.player.VolumeBoost
 
 /**
  * Which swipe a finger on the picture makes, without Android in it (unit-tested). A swipe only starts after twice the
@@ -72,6 +74,20 @@ internal class VideoGestures(private val slopPx: Float) {
             if (maxIndex <= 0) return 0
             val start = startIndex.coerceIn(0, maxIndex).toFloat() / maxIndex
             return kotlin.math.round(levelAfter(start, dyPx, heightPx) * maxIndex).toInt().coerceIn(0, maxIndex)
+        }
+
+        /** Android volume first, extra gain only beyond the top and only after a deliberate step in Sound. */
+        fun volume(start: Int, max: Int, boost: Int, dy: Float, height: Int): Pair<Int, Int> {
+            if (boost <= VolumeBoost.NORMAL || max <= 0 || height <= 0) {
+                return volumeIndex(start, max, dy, height) to VolumeBoost.NORMAL
+            }
+            val sweep = height * LEVEL_FULL_HEIGHT_FRACTION
+            val pastTop = -dy / sweep - (max - start).toFloat() / max
+            if (start < max && pastTop <= 0f) return volumeIndex(start, max, dy, height) to boost
+            val level = boost + pastTop * 100
+            if (level < VolumeBoost.NORMAL) return volumeIndex(max, max, (100 - level) * sweep / 100, height) to 100
+            val steps = (level / VolumeBoost.STEP).roundToInt()
+            return max to (steps * VolumeBoost.STEP).coerceAtMost(VolumeBoost.MAX)
         }
 
         /** Brightness or volume (0..1) after a vertical swipe of [dyPx] (up is negative, so up raises it). */

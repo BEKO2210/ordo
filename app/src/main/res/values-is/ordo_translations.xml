@@ -2263,4 +2263,13 @@
     <string name="text_tool_start">Textayfirlit</string>
     <string name="home_action_customize">Sérsníða</string>
     <string name="home_action_legal">Lagalegt efni</string>
+    <string name="boost_title">Hærra en %1$s</string>
+    <string name="boost_hint">Fyrir hljóðlátar upptökur</string>
+    <string name="boost_lower">Lækka</string>
+    <string name="boost_raise">Hækka</string>
+    <string name="boost_target">Stilla á %1$s</string>
+    <string name="boost_tracks">Líka fyrir næstu lög</string>
+    <string name="boost_videos">Líka fyrir næstu myndskeið</string>
+    <string name="boost_warning">Hár hljóðstyrkur getur skaðað heyrnina. Lækkaðu fyrst í heyrnartólunum.</string>
+    <string name="boost_unavailable">Ekki í boði með %1$s</string>
 </resources>
