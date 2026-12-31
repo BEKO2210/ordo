@@ -1352,6 +1352,7 @@
     <string name="file_job_reason_root">このフォルダはAndroidシステム専用のものです。root権限のあるデバイスでのみ開けます。</string>
     <string name="file_job_reason_in_use">別のアプリがこのファイルに書き込み中です。完了するまで待ってから、もう一度お試しください。</string>
     <string name="file_job_reason_name">この名前は保存先で使用できません。ファイルの名前を変更してから、もう一度お試しください。</string>
+    <string name="file_job_vault_damaged_name">保管庫には何も移動していません。ファイル名の一部が文字化けしています。先にそのファイルの名前を変更してください。</string>
     <string name="file_job_reason_full">ストレージがいっぱいです。空き容量を増やしてから、もう一度お試しください。</string>
     <string name="file_job_reason_too_big">ファイルが4 GBを超えています。このドライブはFAT32でフォーマットされているため、これほど大きなファイルは保存できません。</string>
     <string name="file_job_reason_drive">ドライブが応答しません。接続されているか確認してから、もう一度お試しください。</string>

@@ -1918,6 +1918,7 @@
     <string name="file_job_reason_root">यह फ़ोल्डर Android सिस्टम का है। इसे सिर्फ़ रूट एक्सेस वाले डिवाइस पर ही खोला जा सकता है।</string>
     <string name="file_job_reason_in_use">कोई दूसरा ऐप अभी इस फ़ाइल में डेटा लिख रहा है। उसके पूरा होने का इंतज़ार करें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_name">वहाँ यह नाम मान्य नहीं है। फ़ाइल का नाम बदलें, फिर दोबारा कोशिश करें।</string>
+    <string name="file_job_vault_damaged_name">वॉल्ट में कोई फ़ाइल नहीं ले जाई गई। एक फ़ाइल के नाम में एक अक्षर खराब है। पहले उस फ़ाइल का नाम बदलें।</string>
     <string name="file_job_reason_full">स्टोरेज भर गया है। थोड़ी जगह खाली करें, फिर दोबारा कोशिश करें।</string>
     <string name="file_job_reason_too_big">यह फ़ाइल 4 GB से बड़ी है। इस ड्राइव में इतनी बड़ी फ़ाइलें नहीं आ सकतीं, क्योंकि यह FAT32 में फ़ॉर्मेट की गई है।</string>
     <string name="file_job_reason_drive">ड्राइव से कोई जवाब नहीं मिल रहा। जाँचें कि यह अभी भी जुड़ी हुई है, फिर दोबारा कोशिश करें।</string>

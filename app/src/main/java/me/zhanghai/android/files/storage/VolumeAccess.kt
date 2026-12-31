@@ -30,6 +30,7 @@ import me.zhanghai.android.files.compat.isPrimaryCompat
 import me.zhanghai.android.files.compat.pathFileCompat
 import me.zhanghai.android.files.compat.stateCompat
 import me.zhanghai.android.files.compat.uuidCompat
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.file.asDocumentTreeUriOrNull
 import me.zhanghai.android.files.file.documentTreeUri
 import me.zhanghai.android.files.file.storageVolume
@@ -100,6 +101,7 @@ object VolumeAccess {
     /** [path] in the document tree the user allowed; null without that permission or where none is needed. */
     fun systemPath(path: Path): Path? {
         val volume = volumeOf(path) ?: return null
+        if (!exactName(path)) return null
         val treeUri = volume.documentTreeUri.value
         if (contentResolver.persistedUriPermissions.none { it.uri == treeUri && it.isWritePermission }) return null
         val root = treeUri.createDocumentTreeRootPath()
@@ -121,6 +123,8 @@ object VolumeAccess {
     /** [path] in the form Ordo can change: [path] itself nearly always. */
     @Throws(VolumeAccessRequiredException::class)
     fun writablePath(path: Path): Path {
+        // A document tree can address only text. Never change a different file under the decoded name.
+        if (path.isLinuxPath && !exactName(path)) return path
         val volume = volumeOf(path) ?: return path
         return systemPath(path) ?: throw VolumeAccessRequiredException(path, volume)
     }

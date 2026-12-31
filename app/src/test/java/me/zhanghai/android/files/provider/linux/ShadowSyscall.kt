@@ -316,8 +316,10 @@ fun nameOnDisk(name: ByteString): String = buildString {
     var i = 0
     while (i < bytes.size) {
         val length = when (bytes[i].toInt() and 0xFF) { in 0..0x7F -> 1; in 0xC2..0xDF -> 2; in 0xE0..0xEF -> 3; else -> 4 }
-        val text = bytes.copyOfRange(i, minOf(i + length, bytes.size)).decodeToString()
-        if ('\uFFFD' in text) {
+        val encoded = bytes.copyOfRange(i, minOf(i + length, bytes.size))
+        val text = encoded.decodeToString()
+        // A literal U+FFFD (EF BF BD) must be a different file from a malformed byte.
+        if ('\uFFFD' in text && !text.toByteArray().contentEquals(encoded)) {
             append('\uF700' + (bytes[i++].toInt() and 0xFF))
         } else {
             append(text)

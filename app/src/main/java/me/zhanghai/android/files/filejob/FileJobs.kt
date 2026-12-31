@@ -23,7 +23,6 @@ import android.system.Os
 import android.system.OsConstants
 import android.system.StructStat
 import android.text.format.DateUtils
-import android.util.Log
 import android.widget.Toast
 import androidx.annotation.AnyRes
 import androidx.annotation.PluralsRes
@@ -101,6 +100,7 @@ import me.zhanghai.android.files.backup.withoutNestedFolders
 import me.zhanghai.android.files.compat.mainExecutorCompat
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.MAX_RECIPE_FILE_BYTES
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.FileItem
@@ -196,7 +196,6 @@ import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.showToast
-import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.util.toEnumSet
 import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.vault.VAULT_EDIT_ENDINGS
@@ -1605,6 +1604,9 @@ class DeleteFileJob(
         entry: TrashEntry? = null
     ) {
         fun remove(item: Path, regularFile: Boolean, checkEmpty: Boolean = false): Boolean {
+            if (!exactName(item)) {
+                return delete(item, transferInfo, actionAllInfo, checkEmpty = checkEmpty)
+            }
             val file = File(VolumeAccess.directPath(item).toString())
             val original = if (entry == null) item else entry.originalForDeletion(file)
             val video = regularFile && original != null && hasVideoThumbnail(original, if (entry == null) null else file)
@@ -2447,6 +2449,7 @@ class ShareFileJob(
 class RenameFileJob(private val path: Path, private val newName: String) : FileJob() {
     @Throws(IOException::class)
     override fun run() {
+        if (!exactName(newName)) throw InvalidFileNameException(null)
         val path = writable(path)
         rename(path, path.resolveSibling(newName))
     }
@@ -3479,7 +3482,7 @@ private fun FileJob.write(
             retry = true
         } catch (e: IOException) {
             if (e is InterruptedIOException && e.isJobCancel()) throw e
-            e.printStackTrace()
+            logFailure(e)
             if (e is UserActionRequiredException) {
                 val result = showUserAction(e)
                 if (result) {
@@ -3490,7 +3493,7 @@ private fun FileJob.write(
             val result = showErrorDialog(
                 getString(R.string.file_job_write_error_title, getFileName(file)),
                 getString(
-                    R.string.file_job_write_error_message_format, getFileName(file), e.toUserMessage(service)
+                    R.string.file_job_write_error_message_format, getFileName(file), failureMessage(e)
                 ),
                 getReadOnlyFileStore(file, e),
                 false,
@@ -3735,13 +3738,12 @@ private fun FileJob.vaultCountText(position: Int, count: Int): String =
 private fun FileJob.vaultErrorNotificationText(exception: IOException): String? =
     exception.userMessageRes()?.let { getString(it) }
 
-/** Its text mostly names the file, and logcat goes into every bug report. */
-private fun logVaultError(exception: IOException) {
-    Log.w("VaultJob", exception.stackTraceWithoutMessages())
-}
+internal class DamagedVaultNameException : IOException()
 
 class MoveToVaultJob(paths: List<Path>) : FileJob() {
     private val paths by lazy {
+        // Check the whole selection before pairing edits, asking for access or copying a single file.
+        if (paths.any { !exactName(it) }) throw DamagedVaultNameException()
         // VaultTraces reads only app-accessible local edits.
         ImageFileUnits.withoutCompanions(paths) {
             it.isLinuxPath && java.nio.file.Files.isRegularFile(it.toFile().toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)
@@ -3787,12 +3789,12 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
             } catch (e: IOException) {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
                 batch.flush()
-                logVaultError(e)
+                logFailure(e)
                 if (e is UnsavedTextException) {
                     // One at a time: what is said about this one says nothing of the others.
                     val draft = e.drafts.first()
                     val message = listOf(
-                        getString(R.string.file_job_vault_error_message_format, getFileName(path), e.toUserMessage(service)),
+                        getString(R.string.file_job_vault_error_message_format, getFileName(path), failureMessage(e)),
                         TextEditorActivity.describe(draft, path),
                         if (e.drafts.size > 1) getString(R.string.text_editor_drafts_left, e.drafts.size - 1) else ""
                     ).filter { it.isNotEmpty() }.joinToString("\n\n")
@@ -3810,7 +3812,7 @@ class MoveToVaultJob(paths: List<Path>) : FileJob() {
                     getString(R.string.file_job_vault_error_title),
                     getString(
                         R.string.file_job_vault_error_message_format, getFileName(path),
-                        e.toUserMessage(service)
+                        failureMessage(e)
                     ),
                     null,
                     false,
@@ -3915,17 +3917,17 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                     checkTarget()
                     published[entry.originalPath] = target
                     if (!Vault.store.delete(entry)) {
-                        throw IOException("Cannot remove ${entry.name} from the vault")
+                        throw IOException("Cannot remove the restored file from the vault")
                     }
                 }
                 return
             } catch (e: IOException) {
                 if (e is InterruptedIOException && e.isJobCancel()) throw e
-                logVaultError(e)
+                logFailure(e)
                 val result = showErrorDialog(
                     getString(R.string.file_job_restore_trash_error_title),
                     getString(
-                        R.string.file_job_vault_error_message_format, entry.name, e.toUserMessage(service)
+                        R.string.file_job_vault_error_message_format, entry.name, failureMessage(e)
                     ),
                     null,
                     false,
@@ -3968,10 +3970,10 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
         }
         val journalPath = part.toJournalString()
         Vault.store.open(entry).use { input ->
-            partFileJournal?.record(journalPath)
+            // Do not write plaintext if a restart could not find it after an interrupted restore.
+            val journal = partFileJournal ?: throw IOException("No part file journal")
+            journal.recordRequired(journalPath)
             var created = false
-            // Decrypted data that cannot be deleted now keeps its record, so the next start deletes it.
-            var isLeft = false
             try {
                 part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
                     created = true
@@ -3986,20 +3988,22 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                 })
                 return LinuxCopyMove.withNameLock {
                     part.moveTo(VolumeAccess.writablePath(target), StandardCopyOption.ATOMIC_MOVE)
+                    created = false
                     target to (fileState(target) ?: throw NoSuchFileException(target.toString()))
                 }
-            } catch (e: IOException) {
-                if (created) {
+            } catch (e: Throwable) {
+                if (created) LinuxCopyMove.duringCleanup {
                     try {
                         part.deleteIfExists()
-                    } catch (e2: IOException) {
-                        isLeft = true
+                        created = false
+                    } catch (e2: Exception) {
                         e.addSuppressed(e2)
                     }
                 }
                 throw e
             } finally {
-                if (isLeft) partFileJournal?.release(journalPath) else partFileJournal?.forget(journalPath)
+                // If even cleanup failed, leave the record for the next start.
+                if (created) journal.release(journalPath) else journal.forget(journalPath)
             }
         }
     }

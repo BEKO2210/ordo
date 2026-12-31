@@ -149,6 +149,8 @@ Only APKs with the same or a newer version installed count towards safe cleanup.
 
 The vault protects files with **AES-256-GCM** and your device screen lock. Back up folders and vault files as ZIP archives to USB or another destination from Android's storage picker. Vault backups require a password, hide original names and restore files to the vault; ordinary-folder backups can use a password too, and restore never replaces existing files.
 
+If a selected file has a damaged character in its name, the entire selection stays outside the vault. Rename the affected file and try again. Until then, Ordo shows the original picture.
+
 <p align="center">
   <img src="docs/screenshots/en/pairs/vault.webp" width="49%" alt="Unlocked vault, new and classic">
   <img src="docs/screenshots/en/pairs/backup.webp" width="49%" alt="Backup sources and destination, new and classic">

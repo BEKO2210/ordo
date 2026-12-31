@@ -156,6 +156,7 @@ import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.RecipeBatchTarget
 import me.zhanghai.android.files.filejob.WriteVersion
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
 import me.zhanghai.android.files.home.HomeCategory
@@ -2260,7 +2261,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                         val path = file.path
                         RecipeBatchTarget(
                             file.name,
-                            path.takeIf { it.isLinuxPath && !it.isArchivePath }?.toFile()
+                            path.takeIf { it.isLinuxPath && !it.isArchivePath && exactName(it) }?.toFile()
                         )
                     }
                     showRecipePasteDialog(targets, recipe, showExportChoice = true) {

@@ -45,6 +45,7 @@ import me.zhanghai.android.files.databinding.ImageViewerFragmentBinding
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.ImageEditorActivity
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.showRecipePasteDialog
@@ -411,14 +412,13 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
             return
         }
         menu.findItem(R.id.action_edit_image)?.isVisible = ::paths.isInitialized && paths.isNotEmpty()
-            && currentPath.isLinuxPath && !currentPath.isArchivePath
+            && currentPath.canEdit()
         // A picture of another app has no place in the file list.
         menu.findItem(R.id.action_show_in_folder)?.isVisible =
             ::paths.isInitialized && paths.isNotEmpty() && ownPath(currentPath.toUri().toString()) != null
         menu.findItem(R.id.action_copy_image_settings)?.isVisible = currentRecipe != null
         menu.findItem(R.id.action_paste_image_settings)?.isVisible =
-            ::paths.isInitialized && paths.isNotEmpty() && currentPath.isLinuxPath &&
-                !currentPath.isArchivePath && EditRecipeClipboard.load() != null
+            ::paths.isInitialized && paths.isNotEmpty() && currentPath.canEdit() && EditRecipeClipboard.load() != null
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
@@ -440,7 +440,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
                 true
             }
             R.id.action_paste_image_settings -> {
-                EditRecipeClipboard.load()?.let { recipe ->
+                if (currentPath.canEdit()) EditRecipeClipboard.load()?.let { recipe ->
                     showRecipePasteDialog(
                         listOf(RecipeBatchTarget(currentPath.fileName.toString(), currentPath.toFile())),
                         recipe,
@@ -619,8 +619,10 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         updateBottomBar()
     }
 
-    private fun editCurrentImage() =
+    private fun editCurrentImage() {
+        if (!exactName(currentPath)) return
         editImage.launch(ImageEditorActivity.createIntent(requireContext(), currentPath), design?.editorOptions())
+    }
 
     private fun setUpClassicGlassBars() {
         val barColor = requireContext().getColorByAttr(com.google.android.material.R.attr.colorSurface)
@@ -670,7 +672,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         val inVault = argsPaths.any { VaultProvider.isVault(it) }
         binding.shareButton.isVisible = !inVault
         binding.deleteButton.isVisible = !inVault
-        binding.editButton.isVisible = currentPath.isLinuxPath && !currentPath.isArchivePath
+        binding.editButton.isVisible = currentPath.canEdit()
         binding.bottomBar.isVisible = binding.shareButton.isVisible || binding.editButton.isVisible
         fitBottomBar()
     }
@@ -700,13 +702,15 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) { RateOrdo.recordSuccess(context) }
     }
 
+    private fun Path.canEdit() = isLinuxPath && !isArchivePath && exactName(this)
+
     private fun loadCurrentRecipe() {
         if (!::paths.isInitialized || paths.isEmpty() || view == null) return
         val path = currentPath
         currentRecipe = null
         requireActivity().invalidateOptionsMenu()
         recipeLoadJob?.cancel()
-        if (!path.isLinuxPath || path.isArchivePath) return
+        if (!path.canEdit()) return
         val context = requireContext()
         recipeLoadJob = viewLifecycleOwner.lifecycleScope.launch {
             val recipe = try {

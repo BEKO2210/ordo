@@ -57,6 +57,8 @@ Für eine beschreibbare lokale Datei `bild.jpg` liegt das Rezept als `bild.jpg.o
 
 **Tresor:** Kommt ein Bild in den Tresor, geht sein Rezept verschlüsselt mit und die Datei daneben verschwindet, sofern sie sich löschen lässt; aus dem Tresor zurückgelegt, liegt es wieder beim Bild. Im Tresor zeigt der Betrachter das Original ohne Bearbeitung. Eine Tresorsicherung enthält das Rezept als eigene Datei; beim Einspielen kommt es wieder zu seinem Bild. Jede Datei behält auf dem Weg durch den Tresor ihr Änderungsdatum, wo das Laufwerk es annimmt.
 
+Kann Ordo einen Namen nicht verlustfrei lesen, zeigen Bildansicht und Vorschau das Original. Bearbeiten und Einfügen von Bildeinstellungen sind erst nach dem Umbenennen möglich. Enthält die Auswahl einen solchen Pfad, stoppt Ordo den gesamten Tresorauftrag vor der ersten Kopie. Beim Umbenennen im selben lokalen Ordner erkennt Ordo benachbarte `.ordo-edit.json`- und `.ordo-edit.json.bak`-Dateien an den ursprünglichen Namensbytes. Kann Ordo eine Begleitdatei nicht lesen, bleibt sie unter ihrem bisherigen Namen erhalten und Ordo warnt dich. Ein korrekt gespeichertes `U+FFFD` ist ein gültiges Zeichen.
+
 Während Ordo ein Bild ersetzt, kannst du den lokalen Zielordner und seine übergeordneten Ordner weder umbenennen noch verschieben oder löschen. Das gilt auch für den Papierkorb. Scheitert die Übertragung, kann Ordo das bisherige Rezept wieder dem alten Bild zuordnen. Nach erfolgreichem Ersetzen durch Verschieben räumt Ordo die alten Begleitdateien auch bei Abbruch auf.
 
 ## Pixel- und Operationsmodell

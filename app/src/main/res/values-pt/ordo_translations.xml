@@ -1354,6 +1354,7 @@
     <string name="file_job_reason_root">Esta pasta pertence ao próprio Android. Ela só pode ser aberta em um dispositivo com acesso root.</string>
     <string name="file_job_reason_in_use">Outro app ainda está gravando neste arquivo. Aguarde até que termine e tente novamente.</string>
     <string name="file_job_reason_name">Esse nome não é permitido lá. Renomeie o arquivo e tente novamente.</string>
+    <string name="file_job_vault_damaged_name">Nenhum arquivo foi movido para o cofre. O nome de um arquivo contém um caractere corrompido. Renomeie o arquivo primeiro.</string>
     <string name="file_job_reason_full">O armazenamento está cheio. Libere espaço e tente novamente.</string>
     <string name="file_job_reason_too_big">O arquivo tem mais de 4 GB. Esta unidade não suporta arquivos desse tamanho porque está formatada em FAT32.</string>
     <string name="file_job_reason_drive">A unidade não responde. Verifique se ela ainda está conectada e tente novamente.</string>

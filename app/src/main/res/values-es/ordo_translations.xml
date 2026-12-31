@@ -1354,6 +1354,7 @@
     <string name="file_job_reason_root">Esta carpeta pertenece al propio Android. Solo se puede abrir en un dispositivo con acceso root.</string>
     <string name="file_job_reason_in_use">Otra app todavía está escribiendo en este archivo. Espera a que termine e inténtalo de nuevo.</string>
     <string name="file_job_reason_name">Este nombre no está permitido allí. Cambia el nombre del archivo e inténtalo de nuevo.</string>
+    <string name="file_job_vault_damaged_name">No se ha movido nada a la bóveda. El nombre de un archivo contiene un carácter dañado. Cambia primero el nombre del archivo.</string>
     <string name="file_job_reason_full">El almacenamiento está lleno. Libera espacio e inténtalo de nuevo.</string>
     <string name="file_job_reason_too_big">El archivo supera los 4 GB. Esta unidad no admite archivos tan grandes porque está formateada en FAT32.</string>
     <string name="file_job_reason_drive">La unidad no responde. Comprueba que siga conectada e inténtalo de nuevo.</string>

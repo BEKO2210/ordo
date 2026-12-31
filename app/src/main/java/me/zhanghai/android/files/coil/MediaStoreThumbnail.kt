@@ -17,6 +17,7 @@ import androidx.annotation.RequiresApi
 import java.io.File
 import java8.nio.file.Path
 import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.provider.common.exactName
 
 /**
  * The thumbnail Android keeps for a photo or video. Decoding a 12-megapixel JPEG for a list icon reads the whole file every
@@ -83,6 +84,7 @@ object MediaStoreThumbnail {
         context: Context, path: Path, attributes: BasicFileAttributes, video: Boolean, width: Int, height: Int,
         signal: CancellationSignal
     ): Bitmap? {
+        if (!exactName(path)) return null
         return try {
             val resolver = context.contentResolver
             val uri = if (video) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)

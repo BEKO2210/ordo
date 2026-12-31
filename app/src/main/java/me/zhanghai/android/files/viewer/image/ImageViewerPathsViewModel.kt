@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.storage.VolumeAccess
+import me.zhanghai.android.files.provider.common.exactName
+import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.vault.DeletedFiles
 import me.zhanghai.android.files.vault.hasVideoThumbnail
 import me.zhanghai.android.files.provider.common.delete
@@ -191,6 +193,7 @@ class ImageViewerPathsViewModel : ViewModel() {
         viewModelScope.launch {
             val newPath = try {
                 withContext(NonCancellable + Dispatchers.IO) {
+                    if (!exactName(newName)) throw InvalidFileNameException(null)
                     val writable = VolumeAccess.awaitWritablePath(path)
                     writable.moveTo(
                         writable.resolveSibling(newName), LinkOption.NOFOLLOW_LINKS, StandardCopyOption.ATOMIC_MOVE

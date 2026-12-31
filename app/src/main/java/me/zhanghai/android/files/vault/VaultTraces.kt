@@ -43,6 +43,7 @@ import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
 import me.zhanghai.android.files.editor.image.readRecipeBytes
 import me.zhanghai.android.files.player.AudioPlaybackService
@@ -211,7 +212,8 @@ internal class VaultTraceSnapshot(paths: List<Path>) {
 /** As in AndroidFileTypeDetector, a local .ts file needs a look at the bytes before they go. */
 internal fun hasVideoThumbnail(path: Path, payload: File? = null): Boolean {
     val direct = VolumeAccess.directPath(path)
-    return direct.isLinuxPath && hasVideoThumbnail(payload ?: File(direct.toString()), direct.toString())
+    return direct.isLinuxPath && exactName(direct) &&
+        hasVideoThumbnail(payload ?: File(direct.toString()), direct.toString())
 }
 
 private fun hasVideoThumbnail(file: File, original: String = file.path): Boolean {
@@ -248,6 +250,7 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
     }
 
     fun deleted(path: Path, video: Boolean) {
+        if (!exactName(path)) return
         gone.add(path)
         gone.add(VolumeAccess.directPath(path))
         if (video) videoRemoved = true

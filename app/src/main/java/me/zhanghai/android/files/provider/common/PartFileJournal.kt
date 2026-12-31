@@ -24,6 +24,7 @@ import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.root.isRunningAsRoot
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -321,8 +322,9 @@ internal class PartFileJournal(
                         delete(path)
                     }
                     write(read() - path)
-                } catch (e: IOException) {
-                    e.printStackTrace()
+                } catch (e: Exception) {
+                    // This may be a restore from the vault. Keep its record and never log its name.
+                    System.err.println(e.stackTraceWithoutMessages())
                 }
             }
         }

@@ -187,7 +187,7 @@ internal object LinuxCopyMove {
             if (targetStat != null) {
                 try {
                     withNameLock {
-                        ImageFileUnits.requireFolderAvailable(File(target.toString()))
+                        ImageFileUnits.requireFolderAvailable(LinuxFileSystemProvider.fileSystem.getPath(target))
                         if (requireSameName(target, targetStat)) Syscall.remove(target)
                     }
                 } catch (e: SyscallException) {
@@ -350,13 +350,15 @@ internal object LinuxCopyMove {
     private fun tryRename(source: ByteString, target: ByteString, copyOptions: CopyOptions): Pair<StructStat, StructStat?>? {
         val sourceStat = statOf(source)
         val targetStat = try { statOf(target) } catch (_: java8.nio.file.NoSuchFileException) { null }
-        InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(source))
-        InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(target))
+        val sourcePath = LinuxFileSystemProvider.fileSystem.getPath(source)
+        val targetPath = LinuxFileSystemProvider.fileSystem.getPath(target)
+        InPlaceWriteJournal.requireAvailable(sourcePath)
+        InPlaceWriteJournal.requireAvailable(targetPath)
         if (OsConstants.S_ISDIR(sourceStat.st_mode)) {
-            ImageFileUnits.requireFolderAvailable(File(source.toString()))
-            ImageFileUnits.requireFolderAvailable(File(target.toString()))
+            ImageFileUnits.requireFolderAvailable(sourcePath)
+            ImageFileUnits.requireFolderAvailable(targetPath)
         } else if (targetStat != null && OsConstants.S_ISDIR(targetStat.st_mode)) {
-            ImageFileUnits.requireFolderAvailable(File(target.toString()))
+            ImageFileUnits.requireFolderAvailable(targetPath)
         }
         if (targetStat != null) {
             if (sourceStat.st_dev == targetStat.st_dev && sourceStat.st_ino == targetStat.st_ino) {
@@ -404,8 +406,9 @@ internal object LinuxCopyMove {
         source: ByteString, target: ByteString, sourceStat: StructStat, targetStat: StructStat?,
         written: StructStat?, renamedInode: Boolean, compared: Pair<DuplicateStamp, DuplicateStamp>? = null
     ): Boolean {
-        InPlaceWriteJournal.requireAvailable(LinuxFileSystemProvider.fileSystem.getPath(source))
-        if (OsConstants.S_ISDIR(sourceStat.st_mode)) ImageFileUnits.requireFolderAvailable(File(source.toString()))
+        val sourcePath = LinuxFileSystemProvider.fileSystem.getPath(source)
+        InPlaceWriteJournal.requireAvailable(sourcePath)
+        if (OsConstants.S_ISDIR(sourceStat.st_mode)) ImageFileUnits.requireFolderAvailable(sourcePath)
         // Last, right before the delete: the sync can take a while on a card.
         if (OsConstants.S_ISREG(sourceStat.st_mode)) {
             val current = statOf(target)

@@ -1354,6 +1354,7 @@
     <string name="file_job_reason_root">Ce dossier appartient au système Android. Il ne peut être ouvert que sur un appareil disposant d\'un accès root.</string>
     <string name="file_job_reason_in_use">Une autre application écrit encore dans ce fichier. Patientez jusqu\'à la fin de l\'opération, puis réessayez.</string>
     <string name="file_job_reason_name">Ce nom n\'est pas autorisé à cet emplacement. Renommez le fichier, puis réessayez.</string>
+    <string name="file_job_vault_damaged_name">Aucun fichier déplacé dans le coffre-fort. Le nom d’un fichier contient un caractère endommagé. Renommez d’abord ce fichier.</string>
     <string name="file_job_reason_full">Le stockage est plein. Libérez de l’espace, puis réessayez.</string>
     <string name="file_job_reason_too_big">Le fichier dépasse 4 Go. Ce lecteur ne peut pas stocker de fichiers aussi volumineux, car il est formaté en FAT32.</string>
     <string name="file_job_reason_drive">Le lecteur ne répond pas. Vérifiez qu’il est toujours branché, puis réessayez.</string>

@@ -12,6 +12,7 @@ import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.analysis.ScannedFile
 import me.zhanghai.android.files.analysis.StorageAnalysis
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.filelist.ContentSearch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -45,7 +46,7 @@ object CommandFiles {
     ): Preview {
         val filter = Filter.of(plan, now) ?: return Preview(emptyList())
         val files = (source.listFiles() ?: return Preview(emptyList())).filter { file ->
-            active() && file.isFile && !file.name.startsWith(".") &&
+            active() && exactName(file.path) && file.isFile && !file.name.startsWith(".") &&
                 (!plan.duplicates || !ImageFileUnits.isEditName(file.name)) && filter.matches(file)
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
         if (!plan.duplicates) return Preview(ordered(files, plan, byName = true))
@@ -84,7 +85,7 @@ object CommandFiles {
             if (parts.firstOrNull() == "Android" && parts.size >= 2 && parts[1] != "media") return
             for (child in dir.listFiles() ?: return) {
                 if (stopped || !active()) return
-                if (child.name.startsWith(".")) continue
+                if (child.name.startsWith(".") || !exactName(child.path)) continue
                 if (child.isDirectory) {
                     walk(child)
                 } else if (child.isFile && (!plan.duplicates || !ImageFileUnits.isEditName(child.name)) &&
