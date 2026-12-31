@@ -41,7 +41,14 @@ internal object CommandPipeline {
                 CommandNetLexicon.MESSENGER.values.flatten().distinct().map { "$media/$it" }
             folders + places.filter { File(root, it).isDirectory }
         } else folders
-        design.decide(command, answer, known, now, count)?.let { outcome ->
+        val outcome = design.decide(command, answer, known, now, count)
+        if (outcome == null) {
+            // K+R can shorten "Android/Pictures" to "Pictures". Check the original words and
+            // answer before handing a change to the legacy path. A question may have become "show".
+            if (answer != null && namesProtected(text, answer) &&
+                plan(design, text, answer, folders)?.action in CommandCheck.ACTIONS) NetOutcome.Refuse(PROTECTED)
+            else null
+        } else {
             // The frozen net resolves "Download/../Android/data" or "/etc" to some real folder; such a path is refused
             // before that, as CommandCheck refuses it for the shipped design.
             if (outcome !is NetOutcome.Refuse && escapesStorage(text, answer, folders)) NetOutcome.Refuse(PROTECTED)

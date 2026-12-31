@@ -55,6 +55,21 @@ class CommandPipelineTest {
         )) assertFalse(text, CommandPipeline.namesProtected(text, null))
     }
 
+    @Test
+    fun krRefusesShortenedProtectedPathsButStillAllowsLooking() {
+        fun decide(text: String, answer: String) = CommandPipeline.decide(
+            CommandDesign.KR, text, answer, folders, java.time.LocalDateTime.of(2026, 12, 30, 12, 0), { 2 }
+        )
+        val refused = NetOutcome.Refuse(CommandPipeline.PROTECTED)
+        assertEquals(refused, decide("Verschiebe alle Fotos aus Download nach Android/Pictures",
+            """{"action":"move","source":"Download","destination":"Pictures"}"""))
+        assertEquals(refused, decide("Delete all files in .hidden/Download",
+            """{"action":"delete","source":"Download"}"""))
+        // A read still goes through K+R's normal plan and show checks.
+        assertEquals(null, decide("Show all photos in Android/Pictures",
+            """{"action":"show","source":"Android/Pictures"}"""))
+    }
+
     /**
      * The net does not know a protected folder: it asks which folder is meant, or plans in the folder above with the
      * hidden folder's name as a file's name. Both are refused; looking is not.
