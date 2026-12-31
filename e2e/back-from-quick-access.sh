@@ -46,11 +46,11 @@ tap_tile() {
 }
 # Quick access is a setting of its own (home's More menu) and was off on the A15 (15.12.2026): on for the test, put
 # back at the end.
-QUICK="Schnellzugriff anzeigen|Show quick access"
+QUICK="Schnellzugriff|Quick access"
 more() { guard; ui tap moreButton >/dev/null 2>&1; sleep 1; }
 quick_was=shown
 more; ui checked "$QUICK" || quick_was=hidden; back 1
-if [ "$quick_was" = hidden ]; then more; ui tap "$QUICK" title >/dev/null; sleep 1.5; fi # deliberate: written, then read
+if [ "$quick_was" = hidden ]; then more; ui tap action_show_quick_access >/dev/null; back 1; fi # deliberate: written, then read
 # The page's own scroller: without it the deepest one is the sideways recent-files row.
 check_or_abort "the Pictures tile is on the home screen" scroll_to quickAccessList 8 scrollView
 check_or_abort "the Pictures tile opens the file list" eval 'tap_tile && wait_on filelist.FileListActivity 6'
@@ -67,6 +67,6 @@ back
 check "back from the test folder shows Pictures" ui see ordo-e2e-back nameText
 back 2
 check "back on Pictures, where the tile opened, returns home" on home.HomeActivity
-if [ "$quick_was" = hidden ]; then more; ui tap "$QUICK" title >/dev/null; sleep 1.5; fi # deliberate: as above
+if [ "$quick_was" = hidden ]; then more; ui tap action_show_quick_access >/dev/null; back 1; fi # deliberate: as above
 if [ "$pics_was" = off ] && std_list; then ui tap "$PICS" >/dev/null; sleep 1; fi
 finish

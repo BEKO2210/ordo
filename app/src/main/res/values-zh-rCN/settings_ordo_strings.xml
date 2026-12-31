@@ -265,7 +265,7 @@
     <string name="crash_report_never">不再询问</string>
     <string name="crash_report_subject">Ordo 崩溃报告</string>
     <string name="settings_open_files_in_own_window_title">在单独的窗口中打开文件</string>
-    <string name="settings_open_files_in_own_window_summary">在 Ordo 中查看或播放文件时，文件夹会保持打开状态。保险库中的文件仍在原窗口中打开。</string>
+    <string name="settings_open_files_in_own_window_summary">文件夹保持打开。此设置不适用于保险库。</string>
     <string name="settings_open_in_other_apps_title">用其他应用打开</string>
     <string name="settings_open_in_other_apps_hint">点按已勾选的文件类型时，会用你在 Android 中选择的应用打开。其余类型由 Ordo 自己打开。文件菜单中的“打开方式”始终提供两种选择。</string>
     <string-array name="settings_open_in_other_apps_entries">

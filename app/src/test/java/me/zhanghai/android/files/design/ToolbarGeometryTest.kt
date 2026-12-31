@@ -589,7 +589,11 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 if (abs(x - start) > 1f) issues += "start $x"
             }
             if (view.isOverflow()) {
-                val edge = (if (bar.id == R.id.searchCard) (bar.parent as View).width else bar.width) / d - x
+                // Home can add a word before the dots. The dots keep their position at the end.
+                val edge = if (view.id == R.id.moreButton && view is TextView) {
+                    val dots = view.compoundDrawablesRelative[2]
+                    ((bar.parent as View).width - bar.left - (pos[0] - origin[0]) - view.width + view.paddingEnd + dots.bounds.width() / 2f) / d
+                } else (if (bar.id == R.id.searchCard) (bar.parent as View).width else bar.width) / d - x
                 if (!end.isFinite() && name == "FileList/toolbar") end = edge
                 if (abs(edge - end) > 1f) issues += "end $edge"
             }

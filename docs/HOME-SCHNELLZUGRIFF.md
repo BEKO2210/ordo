@@ -1,5 +1,11 @@
 # Schnellzugriff auf der Startseite
 
+Tippe auf der Startseite auf **Mehr**. Unter **Startseite** kannst du mit **Anpassen** die Abschnitte ordnen,
+mit **Aktualisieren** die Seite neu laden und **Schnellzugriff** sowie versteckte Dateien ein- oder ausblenden.
+Die Schalter wirken sofort. Unter **Zuletzt verwendet** zeigt ein Häkchen, ob **Raster**, **Reihe** oder **Aus**
+gewählt ist. **Aussehen** führt zur Wahl des Designs und im neuen Design zur **Farbwelt** mit einer kleinen
+Vorschau. Unter **Ordo** findest du **Einstellungen** und **Rechtliches**.
+
 Der Abschnitt **Schnellzugriff** zeigt eingeschaltete **Standardordner** (Einstellungen → Speicher →
 **Standardordner**) und **Lesezeichen** (dieselbe Liste wie im Seitenmenü).
 
@@ -29,4 +35,4 @@ Mit **Zurück** gelangst du wieder zur Liste. Musik spielt weiter.
 Dateien aus dem Tresor bekommen kein eigenes Fenster und keine eigene Karte in der Übersicht.
 **Öffnen mit** und die Auswahl unter **Mit anderen Apps öffnen** funktionieren wie bisher.
 
-Tests in `QuickAccessRemovalTest`, `HomeQuickAccessMenuTest` und `OwnWindowTest`.
+Tests in `HomeSheetTest`, `QuickAccessRemovalTest`, `HomeQuickAccessMenuTest` und `OwnWindowTest`.

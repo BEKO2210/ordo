@@ -767,7 +767,7 @@
     <string name="crash_report_never">今後確認しない</string>
     <string name="crash_report_subject">Ordo クラッシュレポート</string>
     <string name="settings_open_files_in_own_window_title">ファイルを別のウィンドウで開く</string>
-    <string name="settings_open_files_in_own_window_summary">Ordo でファイルを表示、再生している間もフォルダは開いたままです。保管庫内のファイルは同じウィンドウで開きます。</string>
+    <string name="settings_open_files_in_own_window_summary">フォルダは開いたままです。保管庫は対象外です。</string>
     <string name="settings_open_in_other_apps_title">他のアプリで開く</string>
     <string name="settings_open_in_other_apps_hint">チェックを入れた種類のファイルをタップすると、Android で選んだアプリで開きます。それ以外は Ordo 自身で開きます。ファイルメニューの「アプリで開く」では常に両方を選べます。</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1122,10 +1122,10 @@
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 件の一致</item>
     </plurals>
-    <string name="home_customize_recent">最近のファイル</string>
+    <string name="home_action_customize">カスタマイズ</string>
     <string name="home_recent_view_grid">グリッド</string>
-    <string name="home_recent_view_row">横並び</string>
-    <string name="home_recent_view_hidden">非表示</string>
+    <string name="home_recent_view_row">横一列</string>
+    <string name="home_recent_view_hidden">オフ</string>
     <string name="home_customize_title">ホーム画面をカスタマイズ</string>
     <string name="home_customize_hint">スイッチでセクションの表示・非表示を切り替え、矢印で順序を変更できます。変更はすぐに反映されます。</string>
     <string name="home_customize_tiles_button">カテゴリタイルを選択</string>
@@ -1141,7 +1141,7 @@
     <string name="home_tile_analysis">ストレージ分析</string>
     <string name="home_tile_analysis_short">分析</string>
     <string name="home_search_hint">ファイルを検索</string>
-    <string name="home_show_quick_access">クイックアクセスを表示</string>
+    <string name="home_action_legal">法的情報</string>
     <string name="drag_handle_description">ドラッグして並べ替え</string>
     <string name="audio_player_title">音楽プレーヤー</string>
     <string name="audio_player_unknown_title">不明なタイトル</string>

@@ -8,7 +8,7 @@ home() { on home.HomeActivity; }
 sheet_closed() { ! ui has "headerOrb|setupLayout"; }
 check "the menu icon has a label" ui has "Navigationsmenü öffnen|Open navigation drawer"
 check "the wand has a label" ui has "Ordo einen Befehl geben|Give Ordo a command"
-check "more has a label" ui has "Weitere Optionen|More options"
+check "more has a label" ui has "Mehr|More" moreButton
 
 ui tap searchCard >/dev/null
 check "the search field opens the search in the file list" wait_on filelist.FileListActivity 5; guard
@@ -26,25 +26,26 @@ check "the home screen is still there" home
 # While the menu is open, only its entries are on screen for the driver.
 more() { guard; ui tap moreButton >/dev/null 2>&1; sleep 1; }
 more
-check "more: recent files" ui has "Zuletzt verwendet|Recent files" title
-check "more: hidden files" ui has "Versteckte Dateien anzeigen|Show hidden files" title
-ui tap "Zuletzt verwendet|Recent files" title >/dev/null
-check "recent files: grid" ui see "Raster|Grid" title
-check "recent files: horizontal" ui has "Waagerecht|Horizontal" title
-check "recent files: hide" ui has "Ausblenden|Hide" title
-# Close the submenu and the menu. On a phone the popup does not cover the more button, so check the entries.
-for _ in 1 2 3; do ui has "Raster|Grid|Versteckte Dateien anzeigen|Show hidden files" title || break; back; done
-# The section may lie below the fold on a shorter screen, so read the tick of the menu entry instead.
-quick() { more; ui checked "Schnellzugriff anzeigen|Show quick access" && echo shown || echo hidden; back 1; }
+check "more: customise" ui has action_customize
+check "more: refresh" ui has action_refresh
+check "more: hidden files" scroll_to action_show_hidden_files
+check "recent files: grid" scroll_to action_recent_grid
+check "recent files: row" ui has action_recent_row
+check "recent files: off" ui has action_recent_hidden
+check "more: design" scroll_to action_design
+back 1
+# Switches take effect without closing the sheet.
+quick() { more; ui checked "Schnellzugriff|Quick access" && echo shown || echo hidden; back 1; }
+toggle_quick() { more; ui tap action_show_quick_access >/dev/null; back 1; }
 before=$(quick)
-more; ui tap "Schnellzugriff anzeigen|Show quick access" title >/dev/null; sleep 1.5
+toggle_quick
 check "show quick access switches the section" test "$(quick)" != "$before"
-more; ui tap "Schnellzugriff anzeigen|Show quick access" title >/dev/null; sleep 1.5 # deliberate: the setting is written before it is read back
+toggle_quick
 check "and switches it back" test "$(quick)" = "$before"
-more; ui tap "Einstellungen|Settings" title >/dev/null
+more; scroll_to action_settings && ui tap action_settings >/dev/null
 check "more: settings open" wait_on settings.SettingsActivity 4; guard
 back 2
-more; ui tap "Impressum & Datenschutz|Legal notice & privacy" title >/dev/null
+more; scroll_to action_legal && ui tap action_legal >/dev/null
 check "more: legal notice opens" wait_on legal.LegalActivity 4; guard
 back 2
 check "back returns to the home screen" home

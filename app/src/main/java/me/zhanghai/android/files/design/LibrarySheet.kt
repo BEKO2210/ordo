@@ -177,8 +177,11 @@ internal class LibrarySheet(
     }
 
     inner class Group(private val card: LinearLayout) {
-        fun row(@StringRes name: Int, icon: Int, picture: View? = null, run: () -> Unit) {
-            sheet.row(card, icon, activity.getString(name), end = picture) { choose(run) }.minimumHeight = dp(48)
+        fun row(@StringRes name: Int, icon: Int, picture: View? = null, id: Int = View.NO_ID, run: () -> Unit) {
+            sheet.row(card, icon, activity.getString(name), end = picture) { choose(run) }.also {
+                it.id = id
+                it.minimumHeight = dp(48)
+            }
         }
 
         /** Each choice is one talkable, keyboard-focusable control, including its whole example. */
@@ -191,7 +194,7 @@ internal class LibrarySheet(
         fun <T> pictures(
             items: List<T>, selected: T?, label: (T) -> Int, example: (T) -> View,
             height: Int = if (Settings.isNewDesign) 80 else 75, stayOpen: Boolean = false, @StringRes description: Int = 0,
-            change: (T) -> Unit
+            actionId: (T) -> Int = { View.NO_ID }, change: (T) -> Unit
         ) {
             val line = LinearLayout(activity).apply { isBaselineAligned = false }
             val marks = mutableListOf<(T) -> Unit>()
@@ -200,6 +203,7 @@ internal class LibrarySheet(
                 val choice = LinearLayout(activity).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
+                    id = actionId(on)
                     isSelected = picked
                     contentDescription = (if (description == 0) "" else activity.getString(description) + ", ") + activity.getString(label(on))
                     setPadding(dp(3), dp(3), dp(3), dp(6))

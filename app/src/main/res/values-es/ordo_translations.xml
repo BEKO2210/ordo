@@ -767,7 +767,7 @@
     <string name="crash_report_never">No volver a preguntar</string>
     <string name="crash_report_subject">Informe de fallo de Ordo</string>
     <string name="settings_open_files_in_own_window_title">Abrir archivos en una ventana aparte</string>
-    <string name="settings_open_files_in_own_window_summary">La carpeta sigue abierta mientras ves o reproduces un archivo en Ordo. Los archivos de la bóveda se abren en la misma ventana.</string>
+    <string name="settings_open_files_in_own_window_summary">La carpeta sigue abierta. No se aplica a la bóveda.</string>
     <string name="settings_open_in_other_apps_title">Abrir con otras apps</string>
     <string name="settings_open_in_other_apps_hint">Al tocar un tipo marcado, se abre la app que elijas en Android. Los demás los abre el propio Ordo. “Abrir con” en el menú de un archivo siempre ofrece ambas opciones.</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1124,10 +1124,10 @@
         <item quantity="many">%1$d coincidencias</item>
         <item quantity="other">%1$d coincidencias</item>
     </plurals>
-    <string name="home_customize_recent">Archivos recientes</string>
+    <string name="home_action_customize">Personalizar</string>
     <string name="home_recent_view_grid">Cuadrícula</string>
-    <string name="home_recent_view_row">Horizontal</string>
-    <string name="home_recent_view_hidden">Ocultar</string>
+    <string name="home_recent_view_row">Fila</string>
+    <string name="home_recent_view_hidden">No</string>
     <string name="home_customize_title">Personalizar pantalla de inicio</string>
     <string name="home_customize_hint">Los interruptores muestran u ocultan una sección y las flechas cambian el orden. Los cambios se aplican al instante.</string>
     <string name="home_customize_tiles_button">Elegir mosaicos de categorías</string>
@@ -1143,7 +1143,7 @@
     <string name="home_tile_analysis">Análisis de almacenamiento</string>
     <string name="home_tile_analysis_short">Análisis</string>
     <string name="home_search_hint">Buscar archivos</string>
-    <string name="home_show_quick_access">Mostrar acceso rápido</string>
+    <string name="home_action_legal">Aviso legal</string>
     <string name="drag_handle_description">Arrastra para reordenar</string>
     <string name="audio_player_title">Reproductor de música</string>
     <string name="audio_player_unknown_title">Título desconocido</string>

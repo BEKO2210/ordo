@@ -221,6 +221,11 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 
 ### Startseite (umgestellt)
 
+- **Mehr** steht neben den Punkten, wenn der Suchhinweis und das Wort zusammen Platz haben. Der Knopf öffnet
+  in beiden Designs das gemeinsame Blatt (`LibrarySheet`). Die Gruppen heißen **Startseite**, **Zuletzt verwendet**,
+  **Aussehen** und **Ordo**. Die beiden Schalter wirken sofort. Die Bildkarten zeigen die gewählte Ansicht mit
+  einem Häkchen. Im neuen Design zeigt eine Miniatur unter **Aussehen** die aktuelle Farbwelt.
+  `HomeSheetTest` vergleicht die verfügbaren Aktionen mit dem früheren Menü samt Untermenü.
 - Abstände, Größen und Rundungen der Startseite nehmen nur noch die φ-Reihe: Bildschirmrand 21 dp, klassisch 16 dp (Listenrand
   `?ordoCardListGutter` + Kartenrand `phi_8`), Abschnitte 34 dp, Karteninnenrand 13/21 dp, Kacheln 8 dp.
 - Kategorie-, Schnellzugriff- und „Zuletzt“-Kacheln sind φ : 1 breit zu hoch (`PhiTileCardView`, `PhiImageView`); braucht
@@ -257,6 +262,7 @@ Jeder Schritt: Abstände auf die Reihe umstellen, auf Telefon (412 dp) und Table
 - Akzent- und Ordnerfarben: sichtbarer Kreis 40 dp in einem 55-dp-Feld, Auswahlring 3 dp stark im Abstand von 3 dp zum
   Kreis. Die Reihen füllen die ganze Breite, jede von Rand zu Rand und gleichmäßig (zwölf Akzente als 6 + 6, zehn
   Ordnerfarben einschließlich Designfarbe als 5 + 5 mit genau gleichen Spalten, bei genug Platz alle in einer Reihe).
+  Die App-Farbpaletten richten die sichtbaren Kreise am linken Inhaltsrand aus. Auf schmalen Telefonen verteilen sie die Farben gleichmäßig auf die Reihen, ab 360 dp bleiben die Spalten auch in der letzten Reihe ausgerichtet.
   Der Kreis „Designfarbe“ zeigt in den Einstellungen und im Ordnerdialog die Grundfarbe der Vorschau. Im neuen Design
   berechnet `FolderLook` daraus Licht und Schatten, im klassischen Design trägt die Lasche genau diese Farbe. Limette
   schließt den Farbkreis von Grün zurück zu Gelb; gespeichert wird `lime`, alle bisherigen Werte bleiben gleich.
