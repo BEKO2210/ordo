@@ -59,12 +59,6 @@ import me.zhanghai.android.files.ai.CommandSheetFragment
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.databinding.HomeFragmentBinding
-import me.zhanghai.android.files.design.FileActionSheet
-import me.zhanghai.android.files.design.fileActionIcon
-import me.zhanghai.android.files.file.bindFolderIcon
-import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity
-import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
-import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.file.FileItem
 import me.zhanghai.android.files.file.loadFileItem
@@ -329,48 +323,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         val position = binding.quickAccessList.getChildAdapterPosition(anchor)
         if (quickAccessAdapter.items.getOrNull(position)?.path != item.path) return
         if (!QuickAccessRemoval.isThere(item)) return
-        val context = requireContext()
-        PopupMenu(context, anchor, Gravity.END).apply {
-            inflate(R.menu.home_quick_access)
-            QuickAccessRemoval.configureMenu(menu, item)
-            setOnMenuItemClickListener { menuItem -> onQuickAccessAction(menuItem.itemId, item) }
-            if (Settings.isNewDesign) {
-                FileActionSheet.show(
-                    context, item.name, item.path.toString(), menu,
-                    bindPreview = {
-                        it.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
-                        it.bindFolderIcon(
-                            item.path, Settings.isNewDesign || item.iconRes == R.drawable.directory_icon_white_24dp,
-                            it.imageTintList
-                        )
-                    },
-                    actionIcon = {
-                        when (it.itemId) {
-                            R.id.action_open -> R.drawable.directory_line_icon_24dp
-                            else -> fileActionIcon(it)
-                        }
-                    }
-                ) { menu.performIdentifierAction(it, 0) }
-            } else {
-                show()
-            }
-        }
-    }
-
-    private fun onQuickAccessAction(action: Int, item: QuickAccessItem): Boolean {
-        when (action) {
-            R.id.action_open -> startActivity(FileListActivity.createViewIntent(item.path))
-            R.id.action_rename -> {
-                val bookmark = (item.kind as? QuickAccessKind.Bookmark)?.directory ?: return false
-                startActivitySafe(
-                    EditBookmarkDirectoryDialogActivity::class.createIntent()
-                        .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmark))
-                )
-            }
-            R.id.action_remove_from_quick_access -> viewModel.removeQuickAccess(item)
-            else -> return false
-        }
-        return true
+        item.showFolderMenu(anchor, { startActivitySafe(it) }) { viewModel.removeQuickAccess(item) }
     }
 
     private fun showQuickAccessRemoved(offer: HomeViewModel.QuickAccessRemovalOffer) {

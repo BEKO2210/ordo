@@ -42,6 +42,7 @@ import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -166,14 +167,15 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
         if (validationAccepted) addEditorFragment()
     }
 
-    /** This text was opened as a document from Ordo Text: it has a card of its own, and back leads there. */
+    /** A document has its own card, whether it came from Ordo Text or from the file list. */
     val isDocument: Boolean
-        get() = internalLaunch && intent.getBooleanExtra(EXTRA_DOCUMENT, false)
+        get() = internalLaunch && (intent.getBooleanExtra(EXTRA_DOCUMENT, false) || OwnWindow.isDocument(intent))
 
     /** The card of a document carries the name of its [file]; without one only that of Ordo Text. */
     @Suppress("DEPRECATION")
     fun describeCard(file: Path?) {
-        if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false)) return
+        if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false) && !OwnWindow.isDocument(intent)) return
+        if (isVaultText) return
         setTaskDescription(ActivityManager.TaskDescription(
             file?.fileName?.toString() ?: getString(R.string.ordo_text_title), getDrawable(R.mipmap.ic_launcher_text)!!.toBitmap(96, 96)
         ))
@@ -181,7 +183,9 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
 
     fun leave() {
         if (isDocument) {
-            startActivitySafe(Intent(this, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (intent.getBooleanExtra(EXTRA_DOCUMENT, false)) {
+                startActivitySafe(Intent(this, TextLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
             finishAndRemoveTask()
         } else {
             finish()

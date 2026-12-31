@@ -2,6 +2,7 @@
 package me.zhanghai.android.files.home
 
 import android.app.AppOpsManager
+import android.content.Intent
 import android.Manifest
 import android.view.MenuItem
 import android.view.View
@@ -16,7 +17,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.FileListActivity
+import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.navigation.NavigationFragment
+import me.zhanghai.android.files.navigation.navigationItems
+import me.zhanghai.android.files.settings.StandardDirectoryListActivity
+import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogActivity
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
@@ -160,7 +167,8 @@ class HomeQuickAccessMenuTest {
             launch(design)
             longPress(downloadTitle, design)
             assertEquals(
-                listOf(R.string.apps_open, R.string.home_quick_access_remove).map(application::getString),
+                listOf(R.string.apps_open, R.string.file_list_breadcrumb_action_open_in_new_task,
+                    R.string.home_quick_access_remove).map(application::getString),
                 menuTitles(design)
             )
             if (design == "classic") shadowOf(application).latestPopupWindow.dismiss()
@@ -168,10 +176,54 @@ class HomeQuickAccessMenuTest {
 
             longPress("Projects", design)
             assertEquals(
-                listOf(R.string.apps_open, R.string.rename, R.string.home_quick_access_remove).map(application::getString),
+                listOf(R.string.apps_open, R.string.file_list_breadcrumb_action_open_in_new_task,
+                    R.string.rename, R.string.home_quick_access_remove).map(application::getString),
                 menuTitles(design)
             )
             controller.pause().stop().destroy()
+        }
+    }
+
+    private fun assertNewWindow(folder: File) {
+        val intent = shadowOf(application).nextStartedActivity
+        assertEquals(FileListActivity::class.java.name, intent.component!!.className)
+        assertEquals(Paths.get(folder.path), intent.extraPath)
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+        assertTrue(intent.flags and Intent.FLAG_ACTIVITY_MULTIPLE_TASK != 0)
+        assertTrue(FileListOrigin.admit(intent).second)
+    }
+
+    @Test
+    fun bothKindsOfTileOpenANewFolderWindowWithTheFileSwitchOff() {
+        launch("golden")
+        for ((title, folder) in listOf(downloadTitle to File(external, "Download"), "Projects" to projectsDir)) {
+            longPress(title, "golden")
+            clickMenu("golden", R.string.file_list_breadcrumb_action_open_in_new_task)
+            assertNewWindow(folder)
+        }
+    }
+
+    @Test
+    fun drawerOffersANewWindowAndKeepsBothFormerLongPressActions() {
+        val home = launch("classic")
+        val listener = home.childFragmentManager.findFragmentById(R.id.navigationFragment) as NavigationFragment
+        val newWindow = R.string.file_list_breadcrumb_action_open_in_new_task
+        for ((title, previous, target) in listOf(
+            Triple("Projects", R.string.edit, EditBookmarkDirectoryDialogActivity::class.java),
+            Triple(downloadTitle, R.string.settings_standard_directories_title, StandardDirectoryListActivity::class.java)
+        )) {
+            val item = navigationItems.filterNotNull().single { it.getTitle(application) == title }
+            fun showMenu() {
+                assertTrue(item.onLongClick(tileNamed(title), listener))
+                ShadowLooper.idleMainLooper()
+                assertEquals(listOf(newWindow, previous).map(application::getString), menuTitles("classic"))
+            }
+            showMenu()
+            clickMenu("classic", newWindow)
+            assertNewWindow(if (title == downloadTitle) File(external, "Download") else projectsDir)
+            showMenu()
+            clickMenu("classic", previous)
+            assertEquals(target.name, shadowOf(application).nextStartedActivity.component!!.className)
         }
     }
 

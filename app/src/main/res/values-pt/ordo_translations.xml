@@ -759,6 +759,8 @@
     <string name="crash_report_not_now">Agora não</string>
     <string name="crash_report_never">Não perguntar novamente</string>
     <string name="crash_report_subject">Relatório de falha do Ordo</string>
+    <string name="settings_open_files_in_own_window_title">Abrir arquivos em uma janela separada</string>
+    <string name="settings_open_files_in_own_window_summary">A pasta continua aberta enquanto você visualiza ou reproduz um arquivo no Ordo. Os arquivos do cofre abrem na mesma janela.</string>
     <string name="settings_open_in_other_apps_title">Abrir com outros apps</string>
     <string name="settings_open_in_other_apps_hint">Ao tocar em um tipo marcado, o arquivo é aberto no app que você escolher no Android. O Ordo abre todos os outros. “Abrir com” no menu de um arquivo sempre oferece as duas opções.</string>
     <string-array name="settings_open_in_other_apps_entries">

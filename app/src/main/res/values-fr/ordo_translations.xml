@@ -759,6 +759,8 @@
     <string name="crash_report_not_now">Pas maintenant</string>
     <string name="crash_report_never">Ne plus demander</string>
     <string name="crash_report_subject">Rapport de plantage Ordo</string>
+    <string name="settings_open_files_in_own_window_title">Ouvrir les fichiers dans une fenêtre séparée</string>
+    <string name="settings_open_files_in_own_window_summary">Le dossier reste ouvert pendant la consultation ou la lecture d’un fichier dans Ordo. Les fichiers du coffre-fort s’ouvrent dans la même fenêtre.</string>
     <string name="settings_open_in_other_apps_title">Ouvrir avec d’autres applications</string>
     <string name="settings_open_in_other_apps_hint">Un appui sur un type de fichier coché ouvre l’application choisie dans Android. Ordo ouvre lui-même tous les autres. « Ouvrir avec » dans le menu d’un fichier propose toujours les deux.</string>
     <string-array name="settings_open_in_other_apps_entries">

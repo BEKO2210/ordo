@@ -759,6 +759,8 @@
     <string name="crash_report_not_now">今はしない</string>
     <string name="crash_report_never">今後確認しない</string>
     <string name="crash_report_subject">Ordo クラッシュレポート</string>
+    <string name="settings_open_files_in_own_window_title">ファイルを別のウィンドウで開く</string>
+    <string name="settings_open_files_in_own_window_summary">Ordo でファイルを表示、再生している間もフォルダは開いたままです。保管庫内のファイルは同じウィンドウで開きます。</string>
     <string name="settings_open_in_other_apps_title">他のアプリで開く</string>
     <string name="settings_open_in_other_apps_hint">チェックを入れた種類のファイルをタップすると、Android で選んだアプリで開きます。それ以外は Ordo 自身で開きます。ファイルメニューの「アプリで開く」では常に両方を選べます。</string>
     <string-array name="settings_open_in_other_apps_entries">

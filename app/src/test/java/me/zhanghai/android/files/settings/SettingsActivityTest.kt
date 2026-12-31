@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.settings
 
+import androidx.preference.SwitchPreferenceCompat
+import me.zhanghai.android.files.R
 import me.zhanghai.android.files.ftpserver.FtpServerActivity
+import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.util.getArgsOrNull
 import org.junit.Assert.assertEquals
@@ -21,6 +24,24 @@ import org.robolectric.RobolectricTestRunner
 class SettingsActivityTest {
     @Before
     fun setUp() = useRobolectricApplication()
+
+    @Test
+    fun separateFileWindowsAreOptInOnTheFilesPage() {
+        val controller = launchPreferenceScreen(R.xml.settings_files)
+        try {
+            val key = controller.get().getString(R.string.pref_key_open_files_in_own_window)
+            val row = hostOf(controller).findPreference<SwitchPreferenceCompat>(key)!!
+            assertFalse(row.isChecked)
+            assertFalse(Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat)
+            row.isChecked = true
+            idleMain()
+            assertTrue(Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat)
+            assertTrue(controller.get().defaultPrefs().getBoolean(key, false))
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+            controller.pause().stop().destroy()
+        }
+    }
 
     @Test
     fun sectionListsMatchEverySettingsPageAndOmitStandalonePages() {

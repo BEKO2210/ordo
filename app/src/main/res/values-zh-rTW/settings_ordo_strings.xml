@@ -257,6 +257,8 @@
     <string name="crash_report_not_now">以後再說</string>
     <string name="crash_report_never">不再詢問</string>
     <string name="crash_report_subject">Ordo 當機報告</string>
+    <string name="settings_open_files_in_own_window_title">在獨立視窗中開啟檔案</string>
+    <string name="settings_open_files_in_own_window_summary">在 Ordo 中檢視或播放檔案時，資料夾會保持開啟。保險庫中的檔案仍在原視窗中開啟。</string>
     <string name="settings_open_in_other_apps_title">用其他應用程式開啟</string>
     <string name="settings_open_in_other_apps_hint">輕觸已勾選的檔案類型時，會用你在 Android 中選擇的應用程式開啟。其餘類型由 Ordo 自己開啟。檔案選單中的「開啟方式」一律提供兩種選擇。</string>
     <string-array name="settings_open_in_other_apps_entries">

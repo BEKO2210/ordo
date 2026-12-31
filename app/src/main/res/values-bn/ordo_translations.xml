@@ -789,6 +789,8 @@
     <string name="crash_report_not_now">এখন নয়</string>
     <string name="crash_report_never">আর জিজ্ঞাসা করবেন না</string>
     <string name="crash_report_subject">Ordo ক্র্যাশ রিপোর্ট</string>
+    <string name="settings_open_files_in_own_window_title">আলাদা উইন্ডোতে ফাইল খুলুন</string>
+    <string name="settings_open_files_in_own_window_summary">Ordo-তে ফাইল দেখার বা চালানোর সময় ফোল্ডারটি খোলা থাকে। ভল্টের ফাইল একই উইন্ডোতে খোলে।</string>
     <string name="settings_open_in_other_apps_title">অন্য অ্যাপ দিয়ে খুলুন</string>
     <string name="settings_open_in_other_apps_hint">টিক দেওয়া ধরনগুলোতে ট্যাপ করলে Android-এ আপনার বাছাই করা অ্যাপ খুলবে। বাকি সব Ordo নিজেই খুলবে। কোনো ফাইলের মেনুতে “এর মাধ্যমে খুলুন” অপশনটি সবসময় দুটোই দেখায়।</string>
     <string-array name="settings_open_in_other_apps_entries">

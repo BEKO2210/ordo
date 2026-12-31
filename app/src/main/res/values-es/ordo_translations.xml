@@ -759,6 +759,8 @@
     <string name="crash_report_not_now">Ahora no</string>
     <string name="crash_report_never">No volver a preguntar</string>
     <string name="crash_report_subject">Informe de fallo de Ordo</string>
+    <string name="settings_open_files_in_own_window_title">Abrir archivos en una ventana aparte</string>
+    <string name="settings_open_files_in_own_window_summary">La carpeta sigue abierta mientras ves o reproduces un archivo en Ordo. Los archivos de la bóveda se abren en la misma ventana.</string>
     <string name="settings_open_in_other_apps_title">Abrir con otras apps</string>
     <string name="settings_open_in_other_apps_hint">Al tocar un tipo marcado, se abre la app que elijas en Android. Los demás los abre el propio Ordo. “Abrir con” en el menú de un archivo siempre ofrece ambas opciones.</string>
     <string-array name="settings_open_in_other_apps_entries">

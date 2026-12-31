@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.util.DataState
 import io.mockk.every
 import io.mockk.mockkStatic
@@ -26,6 +27,8 @@ import java8.nio.file.spi.FileSystemProvider
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filejob.NioTestFileSystem
+import me.zhanghai.android.files.filelist.OwnWindow
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -620,6 +623,29 @@ class TextEditorScreenTest {
         latestDialog().cancel()
         idle()
         assertTrue(activity.isFinishing)
+    }
+
+    @Test
+    fun fileListDocumentGetsThePrivateEditorLaunchAndBackDoesNotOpenTheTextLibrary() {
+        val context = RuntimeEnvironment.getApplication()
+        val path = nio(textFile("notes.txt", "hello".toByteArray()))
+        val intent = Intent(context, TextEditorInternalActivity::class.java).setAction(Intent.ACTION_VIEW)
+        intent.extraPath = path
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            var started: Intent? = null
+            runBlocking { OwnWindow.launch(context, path, intent, "notes.txt") { started = it } }
+            val document = checkNotNull(started)
+            assertEquals(TextEditorActivity::class.java.name, document.component!!.className)
+            val activity = launch(document).get()
+            waitFor("the text") { activity.textEdit()?.text?.toString() == "hello" }
+            assertTrue(activity.isDocument)
+            activity.leave()
+            assertTrue(activity.isFinishing)
+            assertNull(shadowOf(activity).nextStartedActivity)
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+        }
     }
 
     @Test

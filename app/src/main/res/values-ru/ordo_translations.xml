@@ -759,6 +759,8 @@
     <string name="crash_report_not_now">Не сейчас</string>
     <string name="crash_report_never">Больше не спрашивать</string>
     <string name="crash_report_subject">Отчёт о сбое Ordo</string>
+    <string name="settings_open_files_in_own_window_title">Открывать файлы в отдельном окне</string>
+    <string name="settings_open_files_in_own_window_summary">При просмотре или воспроизведении файла в Ordo папка остаётся открытой. Файлы из сейфа открываются в том же окне.</string>
     <string name="settings_open_in_other_apps_title">Открывать в других приложениях</string>
     <string name="settings_open_in_other_apps_hint">При нажатии на файл отмеченного типа он откроется в выбранном вами приложении. Остальные файлы Ordo открывает сам. Команда «Открыть с помощью» в меню файла всегда предлагает оба варианта.</string>
     <string-array name="settings_open_in_other_apps_entries">

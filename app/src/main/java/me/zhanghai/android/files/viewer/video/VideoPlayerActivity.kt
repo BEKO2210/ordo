@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.viewer.video
 
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
@@ -396,6 +397,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             closeOnVaultLock()
         }
+        if (!isVault && request != null) OwnWindow.present(this)
         setUpControls()
         // Tresor videos never leave Ordo: no "Open with another app".
         if (isVault) {
