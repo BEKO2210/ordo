@@ -214,7 +214,7 @@ Aus dem Play-Eintrag, `fastlane/metadata/android/de-DE/full_description.txt`.
 **Ordo Video**
 
 - Weiterschauen, Serien nach Folgen, Wischgesten für Helligkeit, Lautstärke und Spulen
-- Beim Wischen im Video siehst du Zielzeit und Restzeit. Beim Ziehen am Balken zeigt ein Ring die Ausgangsstelle.
+- Beim Wischen im Video siehst du Zielzeit und Restzeit. Der Ring markiert das Ziel schon beim Laden der Vorschau. Ziehst du am Balken, zeigt er die Ausgangsstelle.
 - Software-Decoder für Formate, die dein Handy nicht kann, etwa DivX, MPEG-2, VC-1, HEVC 10 Bit
 - HDR-Filme umgerechnet für normale Bildschirme
 - Detail plus: kleine Videos schärfer hochskaliert, wo dein Gerät schnell genug ist

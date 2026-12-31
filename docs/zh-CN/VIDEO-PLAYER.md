@@ -270,7 +270,7 @@ Ordo Musik 与 Ordo Video 的所有界面（播放器、媒体库、标签编辑
 
 全在 `VideoSeekPro`（操控）、`SeekThumbnails`、`SeekBarMarks`、`SeekKeys`、`SeekLogic`（无 Android，`SeekLogicTest`）。播放器界面只透传触摸、键与横向滑动预览；新项由 `VideoSeekPro` 挂入 ⋮ 与视图。
 
-- **跳转预览** 在画面上横滑时，圆点跟随播放进度，圆环标出目标位置。按住进度条 150 ms 后拖动时，圆点跟随手指，圆环标出起点。两者之间的区段会高亮显示。下方显示目标时间和从该处算起的剩余时间。目标位置上方显示时间、按影片比例显示的预览图和章节名（如有）。`MediaMetadataRetriever` 在后台提取最近的关键帧（`OPTION_CLOSEST_SYNC`，最多相差一个关键帧间隔），长边 160 dp（平板 220 dp），LRU 内存 12 MB。栅格：长度/200，至少 1 s，最多 10 s。仅本地与 `content://`；SMB/SFTP/WebDAV/FTP 无图（第二路网络读会与播放抢），仍显示时间和章节名（如有）。
+- **跳转预览** 在画面上横滑时，圆点跟随播放进度，圆环标出目标位置。按住进度条 150 ms 后拖动时，圆点跟随手指，圆环标出起点。两者之间的区段会高亮显示。下方显示目标时间和从该处算起的剩余时间。目标位置上方显示时间、按影片比例显示的预览图和章节名（如有）。首张预览图加载时，其位置会先显示影片图标。`MediaMetadataRetriever` 在后台提取最近的关键帧（`OPTION_CLOSEST_SYNC`，最多相差一个关键帧间隔），长边 160 dp（平板 220 dp），LRU 内存 12 MB。栅格：长度/200，至少 1 s，最多 10 s。仅本地与 `content://`；SMB/SFTP/WebDAV/FTP 无图（第二路网络读会与播放抢），仍显示时间和章节名（如有）。
 - **章节：** Media3 1.11 从 MP4（Nero/QuickTime）与 Matroska 读章节为轨元数据 `Chapter`。两章以上：条上刻度，⋮ › “章节”面板（当前带强调色播放图标，“正在播放”给 TalkBack，点击跳转），预览名。
 - **逐帧播放：** ⋮ › “逐帧播放”暂停，标题下 ‹ 第 n 帧 › ✕；`,` 与 `.` 无栏也可用。目标 = 视频轨帧率下一/上一帧始（否则 30 fps），ms 向下取整；ExoPlayer 默认精确寻址（`SeekParameters.DEFAULT` = `EXACT`），从前关键帧解码显第一帧 ≥ 目标。固定帧率精确；可变帧率可能跳/重复一帧。后退需一关键帧间隔解码时间。播放退出模式。
 - **A-B 循环：** ⋮ › “设置循环起点 (A)” → “设置循环终点 (B)” → “结束 A-B 循环”。B 在 A 前则交换，间隔 <0,5 s 仍等 B。`PlayerMessage` 在 B（`deleteAfterDelivery = false`）精确跳 A，每次。条上标记与色带强调色。换视频清除循环。

@@ -833,7 +833,8 @@ die neuen Einträge hängt `VideoSeekPro` selbst ins ⋮-Menü und in die Ansich
 - **Spulvorschau** Beim Wischen im Bild zeigt der Punkt die laufende Stelle und ein Ring das Ziel. Beim Ziehen am Balken
   (nach 150 ms Halten) folgt der Punkt dem Finger und der Ring markiert den Ausgangspunkt. Die Strecke dazwischen ist
   hervorgehoben. Unten stehen Zielzeit und Restzeit ab dem Ziel. Über dem Ziel stehen Zeit, Bild im Filmformat und
-  gegebenenfalls Kapitelname. `MediaMetadataRetriever` holt im Hintergrund das nächste Schlüsselbild
+  gegebenenfalls Kapitelname. Bis das erste Vorschaubild geladen ist, steht ein Filmsymbol an seiner Stelle.
+  `MediaMetadataRetriever` holt im Hintergrund das nächste Schlüsselbild
   (`OPTION_CLOSEST_SYNC`, bis zu einem Schlüsselbild-Abstand daneben), längere Seite 160 dp (Tablet 220 dp),
   LRU im Speicher (12 MB). Raster: Länge / 200, mindestens 1 s, höchstens 10 s. Nur lokale Dateien und
   `content://`; SMB/SFTP/WebDAV/FTP zeigen kein Bild (ein zweiter Leser über das Netz würde mit der Wiedergabe

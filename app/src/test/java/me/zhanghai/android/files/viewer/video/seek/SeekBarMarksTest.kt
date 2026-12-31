@@ -51,7 +51,6 @@ class SeekBarMarksTest {
         )
         slider.layout(0, 0, 400, 60)
         marks = SeekBarMarks(slider, Color.RED)
-        marks.setBounds(0, 0, 400, 60)
     }
 
     @After

@@ -213,7 +213,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 **Ordo Video**
 
 - Continue watching, series by episode, swipe gestures for brightness, volume and seeking
-- Swipe across a video to see the target time and time left. Drag the seek bar to see where you started.
+- Swipe across a video to see the target time and time left. The ring marks the target while the preview loads. Drag the seek bar to see where you started.
 - Software decoders for formats your phone cannot play, such as DivX, MPEG-2, VC-1 and 10-bit HEVC
 - HDR movies converted for regular screens
 - Detail plus: sharper upscaling of small videos where your device is fast enough

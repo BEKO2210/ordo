@@ -12,6 +12,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
 import android.os.Handler
@@ -27,6 +28,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
+import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.ui.PlayerView
@@ -41,12 +43,15 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.layoutProblems
 import me.zhanghai.android.files.testing.settleLayout
+import me.zhanghai.android.files.testing.showSystemBars
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.PlayerSeekSlider
 import me.zhanghai.android.files.viewer.video.library.ContinueCard
 import me.zhanghai.android.files.viewer.video.library.VideoShelves
+import me.zhanghai.android.files.viewer.video.seek.SeekBarMarks
+import me.zhanghai.android.files.viewer.video.seek.SeekThumbnails
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -413,13 +418,67 @@ class VideoLookTest {
     @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
     fun seekOnTabletFromRightToLeft() = seekPictures("tablet-rtl")
 
-    private fun seekPictures(name: String) {
+    @Test
+    @Config(sdk = [35], qualifiers = "de-w384dp-h853dp-night-450dpi")
+    fun seekAfterLayoutDrawsTheRingOnTheTrackAsControlsAppear() {
+        val activity = seekPlayer()
+        val frame = activity.film(tall = true)
+        val bar = activity.findViewById<PlayerSeekSlider>(R.id.seekBar)
+        val controls = ReflectionHelpers.getField<VideoControls>(activity, "controls")
+        val gestures = ReflectionHelpers.getField<VideoControls.GestureHandler>(activity, "gestureHandler")
+        showSystemBars(activity)
+        settleLayout(activity)
+        controls.setShown(false)
+        settleLayout(activity)
+        assertFalse(bar.isShown)
+        // The player can attach after the bar has already been laid out. No second layout before the first draw.
+        val pro = activity.seekPro!!
+        val accent = activity.videoTone.light
+        ReflectionHelpers.setField(pro, "marks", SeekBarMarks(bar, accent))
+        // Give the silent test source a portrait size and a local file whose frame is still outstanding.
+        val player = activity.findViewById<PlayerView>(R.id.playerView).player!!
+        ReflectionHelpers.setField(player, "videoSize", VideoSize(1080, 1920))
+        ReflectionHelpers.getField<SeekThumbnails>(pro, "thumbnails").setSource(temp.newFile().path)
+        gestures.begin(VideoGestures.Mode.SEEK)
+        showSystemBars(activity)
+        gestures.update(VideoGestures.Mode.SEEK, activity.findViewById<View>(R.id.root).width / 5f, 0f)
+        assertTrue(bar.isShown)
+        val image = Bitmap.createBitmap(bar.width, bar.height, Bitmap.Config.ARGB_8888)
+        bar.draw(Canvas(image))
+        val x = bar.trackSidePadding + bar.trackWidth / 2
+        val ring = (0 until bar.height).filter { image.getPixel(x, it) == accent }
+        val track = (0 until bar.height).filter { Color.alpha(image.getPixel(x + bar.trackWidth / 4, it)) > 0 }
+        assertTrue(ring.isNotEmpty() && track.isNotEmpty())
+        assertEquals((track.first() + track.last()) / 2f, (ring.first() + ring.last()) / 2f, 1f)
+        settleLayout(activity)
+        val time = ReflectionHelpers.getField<TextView>(pro, "previewTime")
+        fun top(view: View) = IntArray(2).also(view::getLocationInWindow)[1]
+        assertTrue(top(time) + time.height < top(bar) + ring.first())
+        assertTrue(pro.previewImage.isShown)
+        shoot("spulen-s21-platzhalter", activity.window)
+        val placeholderTop = top(pro.preview)
+        if (frame != null) {
+            pro.showFrame(frame)
+            settleLayout(activity)
+            shoot("spulen-s21-vorschau", activity.window)
+            assertEquals(placeholderTop, top(pro.preview))
+        }
+        gestures.end(VideoGestures.Mode.SEEK, 0f, 0f)
+    }
+
+    private fun seekPlayer(): VideoPlayerActivity {
         val activity = player()
         val player = activity.findViewById<PlayerView>(R.id.playerView).player as ExoPlayer
         player.pause()
         player.setMediaSource(SilenceMediaSource(60_000_000))
         player.prepare()
         waitFor("duration") { player.duration == 60_000L }
+        return activity
+    }
+
+    private fun seekPictures(name: String) {
+        val activity = seekPlayer()
+        val player = activity.findViewById<PlayerView>(R.id.playerView).player!!
         val frame = activity.film(tall = name == "hoch")
         player.seekTo(30_000)
         settleLayout(activity)

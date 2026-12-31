@@ -32,6 +32,7 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -42,7 +43,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.getSystemService
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
@@ -158,6 +158,13 @@ internal class VideoSeekPro(
         addView(previewChapter, LinearLayout.LayoutParams(thumbWidthPx, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
+    private val previewViews = listOf(previewTime, preview)
+    private val barBounds = Rect()
+    private val positionPreview = ViewTreeObserver.OnPreDrawListener {
+        place(lastFraction)
+        true
+    }
+
     // Frame by frame: a row under the title bar, part of the controls.
     private var frameMode = false
     // Back first ends frame by frame (like closing its bar), then leaves the player.
@@ -252,13 +259,10 @@ internal class VideoSeekPro(
             listOf(preview, frameBar, zoomPill).forEach { it.asGlassBubble() }
             previewImage.clipToRoundRect(17 * density)
         }
-        for (view in listOf(preview, previewTime)) {
+        for (view in previewViews) {
             binding.root.addView(view, FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.LEFT
             ))
-        }
-        binding.seekBar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            if (isPreviewing) place(lastFraction)
         }
         binding.controls.addView(frameBar, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -311,7 +315,7 @@ internal class VideoSeekPro(
     fun previewAt(positionMs: Long, originMs: Long? = null) {
         val duration = duration()
         if (duration <= 0) return
-        if (!isPreviewing) binding.root.doOnPreDraw { if (isPreviewing) place(lastFraction) }
+        if (!isPreviewing) binding.root.viewTreeObserver.addOnPreDrawListener(positionPreview)
         lastFraction = positionMs.toFloat() / duration
         marks.durationMs = duration
         marks.showGhost((originMs ?: positionMs).toFloat() / duration)
@@ -326,13 +330,24 @@ internal class VideoSeekPro(
             // Still the wish of a finger that has not lifted (hidePreview resets it).
             if (readyMs == wantedThumbMs) showFrame(bitmap)
         }
-        if (!thumbnails.hasSource) previewImage.isVisible = false
+        if (cached != null) {
+            showFrame(cached)
+            return
+        }
+        if (thumbnails.hasSource && !previewImage.isVisible) {
+            previewAspect()?.let { aspect ->
+                sizePreview(aspect)
+                previewImage.scaleType = ImageView.ScaleType.CENTER_INSIDE
+                previewImage.setImageResource(R.drawable.video_icon_white_24dp)
+                previewImage.isVisible = true
+            }
+        }
         preview.isVisible = previewImage.isVisible || chapter != null
-        if (cached != null) showFrame(cached) else place(lastFraction)
     }
 
     fun hidePreview(landed: Boolean = false) {
         marks.hideGhost(landed)
+        if (isPreviewing) binding.root.viewTreeObserver.removeOnPreDrawListener(positionPreview)
         wantedThumbMs = -1L
         previewTime.isVisible = false
         previewImage.isVisible = false
@@ -340,42 +355,55 @@ internal class VideoSeekPro(
         previewImage.setImageDrawable(null)
     }
 
-    internal fun showFrame(bitmap: Bitmap) {
-        previewImage.setImageBitmap(bitmap)
-        previewImage.isVisible = true
+    private fun previewAspect(): Float? {
+        // VideoSize already includes rotation. Before the first frame or with effects use the input format.
+        val size = player.videoSize
+        if (size.width > 0 && size.height > 0) return size.width * size.pixelWidthHeightRatio / size.height
+        val format = player.videoFormat ?: selectedVideoFormat() ?: return null
+        if (format.width <= 0 || format.height <= 0) return null
+        val aspect = format.width * format.pixelWidthHeightRatio / format.height
+        return if (format.rotationDegrees % 180 == 0) aspect else 1 / aspect
+    }
+
+    private fun sizePreview(aspect: Float) {
         // Fit the longer edge. The chapter follows the frame width, including for portrait video.
-        val scale = thumbWidthPx.toFloat() / maxOf(bitmap.width, bitmap.height)
-        val width = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
-        val height = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
+        val width = (thumbWidthPx * minOf(aspect, 1f)).roundToInt().coerceAtLeast(1)
+        val height = (thumbWidthPx / maxOf(aspect, 1f)).roundToInt().coerceAtLeast(1)
         if (previewImage.layoutParams.width != width || previewImage.layoutParams.height != height) {
             previewImage.updateLayoutParams { this.width = width; this.height = height }
             previewChapter.updateLayoutParams { this.width = width }
         }
-        preview.isVisible = true
-        place(lastFraction)
     }
 
+    internal fun showFrame(bitmap: Bitmap) {
+        // Keep the reserved dimensions even if the decoder rounds a scaled frame to whole pixels.
+        if (!previewImage.isVisible) sizePreview(bitmap.width.toFloat() / bitmap.height)
+        previewImage.scaleType = ImageView.ScaleType.FIT_CENTER
+        previewImage.setImageBitmap(bitmap)
+        previewImage.isVisible = true
+        preview.isVisible = true
+    }
+
+    // Insets can move the controls without laying out the slider again. Anchor both views after layout,
+    // just before drawing, so neither the first frame nor the decoded picture uses an old margin.
     internal fun place(fraction: Float) {
         val root = binding.root
         val bar = binding.seekBar
-        val rootLocation = IntArray(2).also(root::getLocationInWindow)
-        val barLocation = IntArray(2).also(bar::getLocationInWindow)
-        val barLeft = barLocation[0] - rootLocation[0]
+        bar.getDrawingRect(barBounds)
+        root.offsetDescendantRectToMyCoords(bar, barBounds)
+        val barLeft = barBounds.left
         val centerX = barLeft + marks.trackX(fraction)
         // The new design fits the bar to the picture, which can be narrower than the window.
         val left = if (newDesign) barLeft.toFloat() else binding.controls.paddingLeft + 8 * density
         val right = if (newDesign) left + bar.width else root.width - binding.controls.paddingRight - 8 * density
-        var bottom = root.height - (barLocation[1] - rootLocation[1] + bar.height / 2) + (16 * density).roundToInt()
+        var bottom = barBounds.top + marks.trackCenterY - root.height - (16 * density).roundToInt()
         // Clamp separately so the time stays close to the target even when the frame reaches an edge.
-        for (view in listOf(previewTime, preview)) {
+        for (view in previewViews) {
             if (!view.isVisible) continue
-            view.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-            val maxX = (right - view.measuredWidth).coerceAtLeast(left)
-            view.translationX = (centerX - view.measuredWidth / 2f).coerceIn(left, maxX)
-            if ((view.layoutParams as FrameLayout.LayoutParams).bottomMargin != bottom) {
-                view.updateLayoutParams<FrameLayout.LayoutParams> { bottomMargin = bottom }
-            }
-            bottom += view.measuredHeight + (4 * density).roundToInt()
+            val maxX = (right - view.width).coerceAtLeast(left)
+            view.translationX = (centerX - view.width / 2f).coerceIn(left, maxX)
+            view.translationY = bottom.toFloat()
+            bottom -= view.height + (4 * density).roundToInt()
         }
     }
 
@@ -464,10 +492,11 @@ internal class VideoSeekPro(
         frameLabel.text = context.getString(R.string.video_seek_frame_format, frame)
     }
 
-    private fun fps(): Float = player.currentTracks.groups
+    private fun selectedVideoFormat() = player.currentTracks.groups
         .firstOrNull { it.type == C.TRACK_TYPE_VIDEO && it.isSelected }
         ?.let { group -> (0 until group.length).firstOrNull(group::isTrackSelected)?.let(group::getTrackFormat) }
-        ?.frameRate?.takeIf { it > 0f } ?: SeekLogic.FALLBACK_FPS
+
+    private fun fps(): Float = selectedVideoFormat()?.frameRate?.takeIf { it > 0f } ?: SeekLogic.FALLBACK_FPS
 
     /** A-B loop and zoom across a recreated screen (the picture's pipeline rebuild, #104). */
     fun saveState(outState: Bundle) {

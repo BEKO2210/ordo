@@ -19,8 +19,8 @@ import com.google.android.material.slider.Slider
 import me.zhanghai.android.files.ui.Motion
 
 /**
- * Chapter ticks and the A-B stretch drawn over the seek bar (its ViewOverlay, so the slider's layout and touch stay
- * untouched). Positions follow the slider's track, mirrored for right-to-left.
+ * The slider draws the seek ring, chapters and A-B stretch in its own foreground pass.
+ * Positions follow the slider's track, mirrored for right-to-left.
  */
 internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Drawable() {
     var chapterStartsMs: LongArray = LongArray(0)
@@ -83,11 +83,11 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
     }
 
     init {
-        slider.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-            setBounds(0, 0, view.width, view.height)
-        }
-        slider.overlay.add(this)
+        // The player can attach after layout. The view supplies the bounds even on that first draw.
+        slider.foreground = this
     }
+
+    val trackCenterY get() = slider.height / 2
 
     private fun x(timeMs: Long) = trackX(timeMs.toFloat() / durationMs)
 
@@ -101,7 +101,7 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
 
     override fun draw(canvas: Canvas) {
         if (durationMs <= 0) return
-        val cy = bounds.height() / 2f
+        val cy = trackCenterY.toFloat()
         val half = 2 * density
         val tickHalfHeight = 7 * density
         if (ab.hasA) {
