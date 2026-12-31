@@ -40,6 +40,8 @@ Die Analyse blendet `.ordo-edit.json`, `.ordo-edit.json.bak` und nummerierte Sic
 eine Bearbeitung hinzu, kann Ordo das Bild weder entfernen noch als Beleg für eine identische Kopie verwenden.
 Bei einer normalen Löschung über eine andere Seite gehören die Bearbeitungen zum Bild.
 
+Lässt sich ein Dateiname nicht verlustfrei lesen, fehlt für die Wiederherstellung ein sicherer Zielpfad. Benenne die Datei zuerst um, wenn du sie in den Papierkorb legen möchtest. Beim endgültigen Löschen und beim Leeren des Papierkorbs verwendet Ordo auf lokalem Speicher die ursprünglichen Namensbytes. Eine gleich aussehende Datei mit anderem Namen bleibt unberührt.
+
 „Überzählige auswählen“ wählt die zusätzlichen Kopien aus. Die Löschfrage zeigt für bis zu drei Gruppen
 zuerst die mit „Bleibt“ markierte Kopie und danach die ausgewählten Dateien, jeweils mit Name und Ort.
 Bei gemischter Auswahl steht an der Zeile, was endgültig gelöscht wird und was in den Papierkorb kommt.

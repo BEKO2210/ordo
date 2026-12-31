@@ -16,6 +16,7 @@ import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.editor.image.BitmapRecipeRenderer
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.LutResolver
 import me.zhanghai.android.files.editor.image.readRecipeFile
 
@@ -46,6 +47,7 @@ internal fun recipeThumbnailCacheKey(baseKey: String, revision: RecipeThumbnailR
  * does. A picture without either costs a few file checks.
  */
 internal fun readRecipeThumbnail(path: Path): RecipeThumbnailInfo? {
+    if (!exactName(path)) return null
     val adjacent = path.resolveSibling(path.fileName.toString() + EditRecipeStore.SUFFIX)
     val sidecar = if (try { Files.isRegularFile(adjacent) } catch (_: Exception) { false }) {
         java.io.File(adjacent.toString()).toPath()

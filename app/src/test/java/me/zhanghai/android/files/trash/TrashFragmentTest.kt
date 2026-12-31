@@ -21,6 +21,10 @@ import io.mockk.unmockkObject
 import java.io.File
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
+import me.zhanghai.android.files.provider.linux.LinuxFileSystemProvider
+import me.zhanghai.android.files.provider.linux.nameOfDisk
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -36,11 +40,13 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowDialog
 
 /** The trash screen on real trashed files: listing, selection, and which files a delete or restore is about. */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class TrashFragmentTest {
     private lateinit var root: String
     private lateinit var controller: ActivityController<TrashActivity>
@@ -179,7 +185,7 @@ class TrashFragmentTest {
         fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         // Both the file and its info file go, nothing of the other entry.
-        assertEquals(listOf(selected.file.path, selected.infoFile.path), viewModel.pendingDeletePaths)
+        assertEquals(listOf(selected.file.path, selected.infoFile.path), viewModel.pendingDeletePaths.map { it.toString() })
         val dialog = latestAlertDialog()
         assertEquals(
             activity.resources.getQuantityString(R.plurals.trash_delete_message_format, 1, 1),
@@ -258,7 +264,7 @@ class TrashFragmentTest {
         }
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(
-            entries.flatMap { listOf(it.file.path, it.infoFile.path) }.toSet(), viewModel.pendingDeletePaths.toSet()
+            entries.flatMap { listOf(it.file.path, it.infoFile.path) }.toSet(), viewModel.pendingDeletePaths.map { it.toString() }.toSet()
         )
         assertEquals(
             activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 3, 3),
@@ -283,7 +289,7 @@ class TrashFragmentTest {
             viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
         }
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf(orphan.path), viewModel.pendingDeletePaths)
+        assertEquals(listOf(orphan.path), viewModel.pendingDeletePaths.map { it.toString() })
         val dialog = latestAlertDialog()
         assertEquals(
             activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 1, 1),
@@ -292,6 +298,28 @@ class TrashFragmentTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(FileJobService::class.java.name, startedService()?.component?.className)
+    }
+
+    @Test
+    fun emptyTrashConfirmsEveryDistinctNameEvenWhenTheLabelsCoincide() {
+        val directory = Trash.filesDir(root).apply { mkdirs() }
+        val expected = listOf("a\uF7ED\uF7A0\uF7BD", "a\uF7E9", "a\uFFFD").map { name ->
+            val file = File(directory, name).apply { writeText(name) }
+            LinuxFileSystemProvider.fileSystem.getPath(nameOfDisk(file.path))
+        }
+        launch(0)
+        @Suppress("DEPRECATION")
+        fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
+        idleMainUntil {
+            viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(3, viewModel.pendingDeletePaths.size)
+        assertEquals(expected.toSet(), viewModel.pendingDeletePaths.toSet())
+        assertEquals(
+            activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 3, 3),
+            latestAlertDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()
+        )
     }
 
     @Test
@@ -307,7 +335,7 @@ class TrashFragmentTest {
             viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
         }
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf(invalid.file.path), viewModel.pendingDeletePaths)
+        assertEquals(listOf(invalid.file.path), viewModel.pendingDeletePaths.map { it.toString() })
         assertEquals(
             activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 1, 1),
             latestAlertDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()
@@ -325,7 +353,7 @@ class TrashFragmentTest {
         row(0).performClick()
         fragment.requireView().findViewById<View>(R.id.deletePermanentlyButton).performClick()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf(entry.file.path, entry.infoFile.path), viewModel.pendingDeletePaths)
+        assertEquals(listOf(entry.file.path, entry.infoFile.path), viewModel.pendingDeletePaths.map { it.toString() })
         latestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick()
         @Suppress("DEPRECATION")
         fragment.onOptionsItemSelected(RoboMenuItem(R.id.action_empty))
@@ -333,7 +361,7 @@ class TrashFragmentTest {
             viewModel.pendingDeletePaths.isNotEmpty() && fragment.childFragmentManager.fragments.isNotEmpty()
         }
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(listOf(entry.file.path, entry.infoFile.path, orphan.path), viewModel.pendingDeletePaths)
+        assertEquals(listOf(entry.file.path, entry.infoFile.path, orphan.path), viewModel.pendingDeletePaths.map { it.toString() })
         assertEquals(
             activity.resources.getQuantityString(R.plurals.trash_empty_message_format, 2, 2),
             latestAlertDialog().findViewById<TextView>(android.R.id.message)!!.text.toString()

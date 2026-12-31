@@ -31,6 +31,7 @@ import me.zhanghai.android.files.provider.common.Searchable
 import me.zhanghai.android.files.provider.common.WalkFileTreeSearchable
 import me.zhanghai.android.files.provider.common.WatchServicePathObservable
 import me.zhanghai.android.files.provider.common.decodedPathByteString
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.toAccessModes
 import me.zhanghai.android.files.provider.common.toByteString
@@ -104,7 +105,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
         }
         // Reads (thumbnails, playback, copy sources) must not queue MediaProvider work; only opens that can
         // change the file, so a save or a copy target is still scanned afterwards.
-        if (openOptions.scansMediaStore()) {
+        if (openOptions.scansMediaStore() && exactName(file)) {
             val javaFile = file.toFile()
             MediaScanner.scan(javaFile)
             return MediaScanner.createScanOnCloseFileChannel(fileChannel, javaFile)
@@ -146,7 +147,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
             e.maybeThrowInvalidFileNameException(directoryBytes.toString())
             throw e.toFileSystemException(directoryBytes.toString())
         }
-        MediaScanner.scan(directory.toFile())
+        directory.scanMedia()
     }
 
     @Throws(IOException::class)
@@ -167,7 +168,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
             e.maybeThrowInvalidFileNameException(linkBytes.toString())
             throw e.toFileSystemException(linkBytes.toString(), targetBytes.toString())
         }
-        MediaScanner.scan(link.toFile())
+        link.scanMedia()
     }
 
     @Throws(IOException::class)
@@ -182,7 +183,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
             e.maybeThrowInvalidFileNameException(newPathBytes.toString())
             throw e.toFileSystemException(newPathBytes.toString(), oldPathBytes.toString())
         }
-        MediaScanner.scan(link.toFile())
+        link.scanMedia()
     }
 
     @Throws(IOException::class)
@@ -194,7 +195,12 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
         } catch (e: SyscallException) {
             throw e.toFileSystemException(pathBytes.toString())
         }
-        MediaScanner.scan(path.toFile(), true)
+        path.scanMedia(isDeleted = true)
+    }
+
+    // MediaStore addresses files by text. Even a deletion scan could remove a different row.
+    private fun LinuxPath.scanMedia(isDeleted: Boolean = false) {
+        if (exactName(this)) MediaScanner.scan(toFile(), isDeleted)
     }
 
     @Throws(IOException::class)
@@ -218,7 +224,7 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
         val targetBytes = target.toByteString()
         val copyOptions = options.toCopyOptions()
         LinuxCopyMove.copy(sourceBytes, targetBytes, copyOptions)
-        MediaScanner.scan(target.toFile())
+        target.scanMedia()
     }
 
     @Throws(IOException::class)
@@ -229,8 +235,8 @@ class LocalLinuxFileSystemProvider(provider: LinuxFileSystemProvider) : FileSyst
         val targetBytes = target.toByteString()
         val copyOptions = options.toCopyOptions()
         LinuxCopyMove.move(sourceBytes, targetBytes, copyOptions)
-        MediaScanner.scan(source.toFile())
-        MediaScanner.scan(target.toFile())
+        source.scanMedia()
+        target.scanMedia()
     }
 
     @Throws(IOException::class)
