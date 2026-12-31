@@ -42,6 +42,8 @@ import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.app.AppActivity
@@ -174,8 +176,11 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
     @Suppress("DEPRECATION")
     fun describeCard(file: Path?) {
         if (!intent.getBooleanExtra(EXTRA_DOCUMENT, false)) return
+        val prefix = BuiltInApp.TEXT.aliasPrefix!!
+        val icon = LauncherIcons.iconRes(prefix, LauncherIcons.chosenColor(this, prefix), LauncherIcons.chosenStyle(this))!!
         setTaskDescription(ActivityManager.TaskDescription(
-            file?.fileName?.toString() ?: getString(R.string.ordo_text_title), getDrawable(R.mipmap.ic_launcher_text)!!.toBitmap(96, 96)
+            file?.fileName?.toString() ?: getString(R.string.ordo_text_title),
+            getDrawable(icon)!!.toBitmap(96, 96)
         ))
     }
 

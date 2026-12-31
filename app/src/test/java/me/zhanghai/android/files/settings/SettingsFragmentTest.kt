@@ -88,11 +88,12 @@ class SettingsFragmentTest {
     }
 
     @Test
-    fun launcherSectionBuildsSwitchesAndColorsFromAvailableApps() {
+    fun launcherSectionBuildsStyleSwitchesAndColorsFromAvailableApps() {
         launch(SettingsActivity.SECTION_LAUNCHER_ICONS)
         val fragment = preferenceFragment() as LauncherIconsPreferenceFragment
         val screen = fragment.preferenceScreen
 
+        assertTrue(screen.findPreference<Preference>("launcher_icon_style") is IconStylePreference)
         BuiltInApp.available.forEach { app ->
             val preference = screen.findPreference<Preference>(
                 "${LauncherIconsPreferenceFragment.KEY_PREFIX}${app.name.lowercase()}"

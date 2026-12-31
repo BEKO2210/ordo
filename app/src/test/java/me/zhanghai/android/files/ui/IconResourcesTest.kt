@@ -9,6 +9,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.math.hypot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.w3c.dom.Element
@@ -106,6 +107,10 @@ class IconResourcesTest {
         resources.listFiles { file -> file.name.startsWith("drawable") }!!
             .flatMap { it.listFiles { file -> pictogramName.matches(file.name) }!!.toList() }
 
+    private fun drawableFile(name: String): File =
+        resources.listFiles { file -> file.name.startsWith("drawable") }!!
+            .map { File(it, "$name.xml") }.firstOrNull { it.isFile } ?: File(resources, "drawable/$name.xml")
+
     // Pictograms come from one set (Material Symbols, 960 grid, written by
     // utils/material-symbols.py), so a new icon in another style fails here.
     @Test
@@ -128,6 +133,48 @@ class IconResourcesTest {
             for (path in vector.paths()) {
                 val color = path.getAttribute("android:fillColor").ifEmpty { path.getAttribute("android:strokeColor") }
                 assertTrue(file.path, color.firstOrNull() in listOf('@', '?'))
+            }
+        }
+    }
+
+    @Test
+    fun everyLauncherAliasHasAdaptiveAndAndroid7Artwork() {
+        val manifest = parse(File("src/main/AndroidManifest.xml"))
+        val aliases = manifest.getElementsByTagName("activity-alias")
+        assertTrue(aliases.length > 0)
+        for (index in 0 until aliases.length) {
+            val alias = aliases.item(index) as Element
+            val name = alias.getAttribute("android:name")
+            val icon = alias.getAttribute("android:icon").removePrefix("@mipmap/")
+            val adaptiveFile = File(resources, "mipmap-anydpi-v26/$icon.xml")
+            assertTrue("$name: $adaptiveFile is missing", adaptiveFile.isFile)
+            val adaptive = parse(adaptiveFile)
+            assertEquals("$name adaptive root", "adaptive-icon", adaptive.tagName)
+            for (layer in listOf("foreground", "monochrome")) {
+                val node = adaptive.getElementsByTagName(layer).item(0) as? Element
+                assertNotNull("$name has no $layer layer", node)
+                val drawable = node!!.getAttribute("android:drawable").removePrefix("@drawable/")
+                assertTrue("$name: drawable/$drawable.xml is missing", drawableFile(drawable).isFile)
+            }
+
+            val legacyFile = File(resources, "mipmap-anydpi/$icon.xml")
+            if (!legacyFile.isFile) {
+                val densityBitmap = resources.listFiles { file ->
+                    file.name.startsWith("mipmap-") && !file.name.startsWith("mipmap-anydpi")
+                }!!.any { folder ->
+                    folder.listFiles { file ->
+                        file.name.substringBeforeLast('.') == icon && file.extension in setOf("png", "webp")
+                    }?.isNotEmpty() == true
+                }
+                assertTrue("$name has no Android 7 artwork", densityBitmap)
+                continue
+            }
+            val legacy = parse(legacyFile)
+            assertEquals("$name Android 7 root", "layer-list", legacy.tagName)
+            val drawables = Regex("""@drawable/([\w]+)""").findAll(legacyFile.readText()).map { it.groupValues[1] }
+            assertTrue("$name has no Android 7 foreground", drawables.any { it.contains("ic_launcher") || it == "launcher_icon_foreground_vector" })
+            for (drawable in drawables) {
+                assertTrue("$name: drawable/$drawable.xml is missing", drawableFile(drawable).isFile)
             }
         }
     }

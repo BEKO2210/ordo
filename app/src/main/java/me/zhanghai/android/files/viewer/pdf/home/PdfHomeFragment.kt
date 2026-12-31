@@ -339,19 +339,26 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
                 startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF, getString(R.string.pref_key_pdf_accent)))
             }
             val prefix = BuiltInApp.PDF.aliasPrefix!!
+            val icon = LauncherIcons.iconRes(
+                prefix, LauncherIcons.chosenColor(activity, prefix), LauncherIcons.chosenStyle(activity)
+            )!!
             val sign = ImageView(activity).apply {
                 val side = activity.dpToDimensionPixelSize(42)
                 layoutParams = LinearLayout.LayoutParams(side, side).apply {
                     marginEnd = activity.dpToDimensionPixelSize(29)
                 }
                 roundLauncherIcon()
-                setImageDrawable(LauncherIcons.icon(activity, prefix, LauncherIcons.chosenColor(activity, prefix)))
+                setImageDrawable(
+                    LauncherIcons.icon(
+                        activity, prefix, LauncherIcons.chosenColor(activity, prefix), LauncherIcons.chosenStyle(activity)
+                    )
+                )
             }
             row(R.string.pdf_tool_icon, R.drawable.apps_icon_white_24dp, sign) {
                 startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_LAUNCHER_ICONS, "launcher_pdf"))
             }
         }
-        sheet.group(R.string.launcher_pdf_label, R.drawable.pdf_app_icon_24dp, listOf(
+        sheet.group(R.string.launcher_pdf_label, icon, listOf(
             Action(R.string.settings_title, R.drawable.settings_line_icon_24dp) {
                 startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF))
             },
