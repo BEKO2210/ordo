@@ -155,8 +155,74 @@ class PdfTextTest {
         assertEquals(emptyList<String>(), text.found("Strasse"))
     }
 
-    @Test fun theSearchFindsArabicWithAndWithoutItsVowels() =
-        assertEquals(listOf("كِتَاب"), text("هذا كِتَاب").found("كتاب"))
+    // PDFium 8244, FPDFText_GetUnicode and the left/right pairs from GetLooseCharBox, rounded
+    // to points on one row. A zero pair is a space with no ink. The usual fakeText lays out Latin.
+    private fun line(chars: String, vararg x: Int): PdfText {
+        require(x.size == chars.length * 2)
+        return PdfText(chars, CharArray(chars.length * 4) { i ->
+            when (i % 4) {
+                0 -> x[i / 4 * 2]
+                2 -> x[i / 4 * 2 + 1]
+                1 -> 0
+                else -> 24
+            }.toChar()
+        })
+    }
+
+    @Test fun theSearchFindsArabicWithAndWithoutItsVowels() {
+        val text = line("هذا كِتَاب", 90, 100, 80, 90, 70, 80, 0, 0, 50, 60, 50, 60, 40, 50, 40, 50, 30, 40, 20, 30)
+        assertEquals(listOf("كِتَاب"), text.found("كتاب"))
+    }
+
+    @Test fun theThreeHarbourWordsFromTheCairoPdfsAreFoundOnceUnderTheirOwnLetters() {
+        val ar = line("يقتلن دنع ءانيملا", 434, 479, 479, 511, 511, 530, 529, 548, 547, 564, 0, 0,
+            346, 372, 371, 389, 389, 419, 0, 0, 195, 217, 217, 234, 234, 252, 252, 270, 270, 300, 299, 315, 316, 331)
+        val he = line("שגפינ למנב", 451, 486, 486, 504, 504, 532, 531, 546, 545, 563, 0, 0,
+            340, 364, 364, 395, 395, 413, 413, 439)
+        val fa = line("رارق ام رد ردنب", 466, 493, 493, 508, 506, 535, 534, 563, 0, 0, 409, 426,
+            425, 453, 0, 0, 344, 371, 371, 393, 0, 0, 244, 271, 270, 296, 295, 314, 313, 330)
+        fun check(text: PdfText, query: String, start: Int) {
+            val hit = text.find(query, 10).single()
+            assertEquals(start, hit.first)
+            assertEquals(text.boxes.around(start, text.chars.length), hit.rows().single())
+        }
+        check(ar, "الميناء", 10)
+        check(he, "בנמל", 6)
+        check(fa, "بندر", 11)
+        assertEquals(listOf("دنع ءانيملا"), ar.found("عند الميناء"))
+        assertTrue(ar.found("عندالميناء").isEmpty())
+        assertTrue(ar.found("لا").isEmpty()) // Reversing the query as well would find the definite article.
+        // Partial words across a space: exclude both the first and the last letters of the two words.
+        val mark = he.find("גש בנ", 10).single().rows().single()
+        assertEquals(he.box(8).left, mark.left, 0f)
+        assertEquals(he.box(1).right, mark.right, 0f)
+    }
+
+    @Test fun chromiumMixesLogicalAndVisualWordsAndPangoSometimesSplitsOneWord() {
+        val chrome = line("يقتلن دنع الميناء ميدقلا", 542, 555, 554, 563, 563, 568, 568, 574, 573, 577, 0, 0,
+            513, 521, 521, 526, 526, 534, 507, 512, 502, 507, 497, 501, 488, 498, 483, 488, 478, 483,
+            474, 478, 465, 473, 460, 465, 419, 429, 429, 433, 434, 442, 442, 451, 450, 454, 455, 460)
+        assertEquals(listOf(chrome.chars), chrome.found("نلتقي عند الميناء القديم"))
+        assertEquals(listOf("الميناء"), chrome.found("\u202bالم\u200fيناء\u202c"))
+        val split = line("למנ ב", 61, 75, 75, 91, 91, 101, 0, 0, 101, 115)
+        assertEquals(listOf(split.chars), split.found("בנמל"))
+        assertEquals(split.boxes.around(2, 5), split.find("בנ", 1).single().rows().single())
+        val camera = line("ماكلا ي ار", 311, 322, 323, 330, 329, 341, 340, 346, 346, 351, 0, 0,
+            303, 312, 0, 0, 290, 295, 293, 304)
+        assertEquals(listOf(camera.chars), camera.found("الكاميرا"))
+    }
+
+    @Test fun lamAlefCanBeTwoLettersInOneBoxOrAPresentationForm() {
+        val pango = line("ال سلام مل ملاس", 192, 197, 197, 202, 0, 0, 163, 183, 157, 164, 150, 157, 134, 149,
+            0, 0, 103, 119, 119, 126, 0, 0, 45, 61, 61, 68, 68, 75, 75, 95)
+        assertEquals(listOf(pango.chars), pango.found("لا سلام لم سالم"))
+        val same = line("لا مرحبا", 569, 578, 569, 578, 564, 569, 555, 564, 545, 555, 535, 546, 530, 536, 525, 531)
+        assertEquals(listOf("لا"), same.found("\ufefb"))
+        val shaped = line("م\u200e\ufefcس", 10, 20, 0, 0, 20, 30, 30, 40)
+        assertEquals(listOf(shaped.chars), shaped.found("سلام"))
+        assertEquals(shaped.box(2), shaped.find("لا", 1).single().rows().single())
+        assertTrue(shaped.found("\u202a\u202d\u202e\u2067\u2069").isEmpty())
+    }
 
     @Test fun theSearchEndsAtItsLimit() = assertEquals(3, text("a".repeat(500)).find("a", 3).size)
 
