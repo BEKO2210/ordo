@@ -797,7 +797,7 @@
     <string name="crash_report_never">दोबारा न पूछें</string>
     <string name="crash_report_subject">Ordo क्रैश रिपोर्ट</string>
     <string name="settings_open_files_in_own_window_title">फ़ाइलें अलग विंडो में खोलें</string>
-    <string name="settings_open_files_in_own_window_summary">Ordo में फ़ाइल देखते या चलाते समय फ़ोल्डर खुला रहता है। वॉल्ट की फ़ाइलें उसी विंडो में खुलती हैं।</string>
+    <string name="settings_open_files_in_own_window_summary">फ़ोल्डर खुला रहता है। यह वॉल्ट पर लागू नहीं होता।</string>
     <string name="settings_open_in_other_apps_title">दूसरे ऐप से खोलें</string>
     <string name="settings_open_in_other_apps_hint">टिक किए गए फ़ाइल प्रकार पर टैप करने से Android में आपका चुना हुआ ऐप खुलेगा। बाकी सभी फ़ाइलें Ordo खुद खोलेगा। फ़ाइल के मेन्यू में “इससे खोलें” हमेशा दोनों विकल्प देता है।</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1688,10 +1688,10 @@
         <item quantity="one">%1$d मिलान</item>
         <item quantity="other">%1$d मिलान</item>
     </plurals>
-    <string name="home_customize_recent">हाल की फ़ाइलें</string>
+    <string name="home_action_customize">कस्टमाइज़ करें</string>
     <string name="home_recent_view_grid">ग्रिड</string>
-    <string name="home_recent_view_row">हॉरिज़ॉन्टल</string>
-    <string name="home_recent_view_hidden">छिपाएं</string>
+    <string name="home_recent_view_row">पंक्ति</string>
+    <string name="home_recent_view_hidden">बंद</string>
     <string name="home_customize_title">होम स्क्रीन कस्टमाइज़ करें</string>
     <string name="home_customize_hint">स्विच से कोई सेक्शन दिखाया या छिपाया जाता है और तीरों से क्रम बदलता है। बदलाव तुरंत लागू होते हैं।</string>
     <string name="home_customize_tiles_button">कैटेगरी टाइल चुनें</string>
@@ -1707,7 +1707,7 @@
     <string name="home_tile_analysis">स्टोरेज विश्लेषण</string>
     <string name="home_tile_analysis_short">विश्लेषण</string>
     <string name="home_search_hint">फ़ाइलें खोजें</string>
-    <string name="home_show_quick_access">क्विक एक्सेस दिखाएं</string>
+    <string name="home_action_legal">कानूनी जानकारी</string>
     <string name="drag_handle_description">क्रम बदलने के लिए खींचें</string>
     <string name="audio_player_title">म्यूज़िक प्लेयर</string>
     <string name="audio_player_unknown_title">अज्ञात शीर्षक</string>

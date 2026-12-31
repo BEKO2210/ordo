@@ -4,7 +4,7 @@
 # navigation bar, the end of the page scrolls clear of it, and every control in it still works. Switches the setting
 # to "bottom" and back to what it was before; otherwise read-only.
 . "$(dirname "$0")/lib.sh" "$@"
-# The bar moves, and the "more" popup with it: remembered tap spots would hit the old place.
+# The bar moves with its More button: remembered tap spots would hit the old place.
 export E2E_FAST=0
 launch
 read -r W H < <(screen_size)
@@ -19,8 +19,7 @@ menu_closed() { ! ui visible navigationFragment; }
 at_top() { local y; y=$(bar_top); [ -n "$y" ] && [ "$y" -lt $((H / 2)) ]; }
 appearance() {
     guard; ui tap moreButton >/dev/null 2>&1 || return 1
-    ui tap "Einstellungen|Settings" title >/dev/null || return 1; guard
-    ui tap "Aussehen|Appearance" >/dev/null || return 1; sleep 1.5; guard
+    ui wait action_customize 5 && scroll_to action_design && ui tap action_design >/dev/null || return 1; sleep 1.5; guard
 }
 # position ENTRY: picks the entry in the settings and returns to the home screen. The row and, on a short
 # landscape phone, the dialog row start below the window. A missed tap is a failure of the caller, not a success.
@@ -74,7 +73,7 @@ ui has headerOrb && back   # the first back only hid the keyboard
 check "back closes the command sheet" sheet_closed
 
 guard; ui tap moreButton >/dev/null 2>&1
-check "more opens its menu" ui see "Zuletzt verwendet|Recent files" title
+check "more opens its menu" ui see action_customize
 back 1
 
 ui tap menuButton >/dev/null 2>&1; sleep 1

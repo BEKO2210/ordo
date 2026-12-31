@@ -1284,10 +1284,10 @@
         <item quantity="one">%1$d match</item>
         <item quantity="other">%1$d matches</item>
     </plurals>
-    <string name="home_customize_recent">Recent files</string>
+    <string name="home_action_customize">Customise</string>
     <string name="home_recent_view_grid">Grid</string>
-    <string name="home_recent_view_row">Horizontal</string>
-    <string name="home_recent_view_hidden">Hide</string>
+    <string name="home_recent_view_row">Row</string>
+    <string name="home_recent_view_hidden">Off</string>
     <string name="home_customize_title">Customise home screen</string>
     <string name="home_customize_hint">The switches show or hide a section, the arrows change the order. Changes apply at once.</string>
     <string name="home_customize_tiles_button">Choose category tiles</string>
@@ -1303,7 +1303,7 @@
     <string name="home_tile_analysis">Storage analysis</string>
     <string name="home_tile_analysis_short">Analysis</string>
     <string name="home_search_hint">Search files</string>
-    <string name="home_show_quick_access">Show quick access</string>
+    <string name="home_action_legal">Legal</string>
     <string name="drag_handle_description">Drag to reorder</string>
     <string name="audio_player_title">Music player</string>
     <string name="audio_player_unknown_title">Unknown title</string>

@@ -1075,10 +1075,10 @@
     <plurals name="pdf_viewer_matches_format">
         <item quantity="other">%1$d 个匹配项</item>
     </plurals>
-    <string name="home_customize_recent">最近的文件</string>
+    <string name="home_action_customize">自定义</string>
     <string name="home_recent_view_grid">网格</string>
-    <string name="home_recent_view_row">横向</string>
-    <string name="home_recent_view_hidden">隐藏</string>
+    <string name="home_recent_view_row">单行</string>
+    <string name="home_recent_view_hidden">关闭</string>
     <string name="home_customize_title">自定义主页</string>
     <string name="home_customize_hint">开关用于显示或隐藏各部分，箭头用于调整顺序。更改立即生效。</string>
     <string name="home_customize_tiles_button">选择分类中的项目</string>
@@ -1094,7 +1094,7 @@
     <string name="home_tile_analysis">存储分析</string>
     <string name="home_tile_analysis_short">分析</string>
     <string name="home_search_hint">搜索文件</string>
-    <string name="home_show_quick_access">显示快速访问</string>
+    <string name="home_action_legal">法律信息</string>
     <string name="drag_handle_description">拖动以重新排序</string>
     <string name="audio_player_title">音乐播放器</string>
     <string name="audio_player_unknown_title">未知标题</string>

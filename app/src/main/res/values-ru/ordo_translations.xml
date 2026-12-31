@@ -767,7 +767,7 @@
     <string name="crash_report_never">Больше не спрашивать</string>
     <string name="crash_report_subject">Отчёт о сбое Ordo</string>
     <string name="settings_open_files_in_own_window_title">Открывать файлы в отдельном окне</string>
-    <string name="settings_open_files_in_own_window_summary">При просмотре или воспроизведении файла в Ordo папка остаётся открытой. Файлы из сейфа открываются в том же окне.</string>
+    <string name="settings_open_files_in_own_window_summary">Папка остаётся открытой. На сейф это не влияет.</string>
     <string name="settings_open_in_other_apps_title">Открывать в других приложениях</string>
     <string name="settings_open_in_other_apps_hint">При нажатии на файл отмеченного типа он откроется в выбранном вами приложении. Остальные файлы Ordo открывает сам. Команда «Открыть с помощью» в меню файла всегда предлагает оба варианта.</string>
     <string-array name="settings_open_in_other_apps_entries">
@@ -1125,10 +1125,10 @@
         <item quantity="many">%1$d совпадений</item>
         <item quantity="other">%1$d совпадения</item>
     </plurals>
-    <string name="home_customize_recent">Недавние файлы</string>
+    <string name="home_action_customize">Настроить</string>
     <string name="home_recent_view_grid">Сетка</string>
-    <string name="home_recent_view_row">Горизонтально</string>
-    <string name="home_recent_view_hidden">Скрыть</string>
+    <string name="home_recent_view_row">Ряд</string>
+    <string name="home_recent_view_hidden">Выкл.</string>
     <string name="home_customize_title">Настроить главный экран</string>
     <string name="home_customize_hint">Переключатели показывают или скрывают разделы, а стрелки меняют их порядок. Изменения применяются сразу.</string>
     <string name="home_customize_tiles_button">Выбрать плитки категорий</string>
@@ -1144,7 +1144,7 @@
     <string name="home_tile_analysis">Анализ памяти</string>
     <string name="home_tile_analysis_short">Анализ</string>
     <string name="home_search_hint">Поиск файлов</string>
-    <string name="home_show_quick_access">Показать быстрый доступ</string>
+    <string name="home_action_legal">Правовая информация</string>
     <string name="drag_handle_description">Перетащите, чтобы изменить порядок</string>
     <string name="audio_player_title">Музыкальный проигрыватель</string>
     <string name="audio_player_unknown_title">Неизвестное название</string>
