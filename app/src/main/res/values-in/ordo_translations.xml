@@ -1363,6 +1363,7 @@
     <string name="file_job_reason_root">Folder ini milik Android sendiri. Hanya dapat dibuka di perangkat dengan akses root.</string>
     <string name="file_job_reason_in_use">Aplikasi lain masih menulis ke berkas ini. Tunggu hingga selesai, lalu coba lagi.</string>
     <string name="file_job_reason_name">Nama ini tidak diizinkan di sana. Ganti nama berkas, lalu coba lagi.</string>
+    <string name="file_job_vault_damaged_name">Tidak ada berkas yang dipindahkan ke brankas. Salah satu nama berkas berisi karakter yang rusak. Ganti nama berkas itu terlebih dahulu.</string>
     <string name="file_job_reason_full">Penyimpanan penuh. Kosongkan ruang, lalu coba lagi.</string>
     <string name="file_job_reason_too_big">Ukuran berkas lebih dari 4 GB. Drive ini tidak dapat menyimpan berkas sebesar itu karena diformat sebagai FAT32.</string>
     <string name="file_job_reason_drive">Drive tidak merespons. Pastikan masih terpasang, lalu coba lagi.</string>

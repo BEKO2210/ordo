@@ -59,7 +59,7 @@ object MediaScanner {
             val volumeRoots = try {
                 storageManager.storageVolumesCompat.mapNotNull { it.directoryCompat?.path }
             } catch (e: Exception) {
-                Log.w(TAG, "Listing storage volumes failed", e)
+                Log.w(TAG, "Listing storage volumes failed: ${e.stackTraceWithoutMessages()}")
                 emptyList()
             }
             for (path in paths) {
@@ -135,7 +135,7 @@ object MediaScanner {
             try {
                 deleteMediaStoreEntrySync(file)
             } catch (e: Exception) {
-                e.printStackTrace()
+                Log.w(TAG, "Removing a MediaStore entry failed: ${e.stackTraceWithoutMessages()}")
             }
         }
     }

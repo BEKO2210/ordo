@@ -12,18 +12,25 @@ import java.io.IOException
 import java.util.Properties
 import java.util.UUID
 import androidx.core.content.edit
+import java8.nio.file.DirectoryIteratorException
+import java8.nio.file.Files
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.StandardCopyOption
+import java8.nio.file.attribute.BasicFileAttributes
+import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.common.moveTo
 import me.zhanghai.android.files.provider.common.notExists
+import me.zhanghai.android.files.provider.common.toByteString
+import me.zhanghai.android.files.provider.linux.LinuxPath
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.VolumeAccess
@@ -61,7 +68,7 @@ class TrashEntry(
     }
 }
 
-data class TrashScan(val entries: List<TrashEntry>, val orphans: List<File>)
+data class TrashScan(val entries: List<TrashEntry>, val orphans: List<Path>)
 
 /** What a delete question offers. */
 enum class DeleteOffer { TRASH, TRASH_OR_PERMANENT, PERMANENT }
@@ -134,7 +141,7 @@ object Trash {
 
     // Info files live on shared storage, so other apps could forge them; restore only to safe paths.
     fun isValidOriginalPath(path: String, root: String): Boolean =
-        '\u0000' !in path && path.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." } &&
+        exactName(path) && path.split('/').drop(1).none { it.isEmpty() || it == "." || it == ".." } &&
             rootOf(path) == root
 
     /** "/sdcard/a" as "<primaryRoot>/a". Only these fixed names are resolved, never a symlink inside a volume. */
@@ -166,7 +173,7 @@ object Trash {
 
     /** The trashed file that [path], itself or its record, belongs to; null for anything outside the trash. */
     fun payloadOf(path: Path): File? {
-        if (!path.isLinuxPath) return null
+        if (!path.isLinuxPath || !exactName(path)) return null
         val file = File(path.toString())
         val root = file.parentFile?.parentFile?.takeIf { it.name == DIRECTORY_NAME }?.parent ?: return null
         return when (file.parentFile) {
@@ -220,6 +227,7 @@ object Trash {
 
     @Throws(IOException::class)
     internal fun moveToTrashEntry(path: Path, stillSafe: (() -> Boolean)?): TrashEntry {
+        if (!exactName(path)) throw InvalidFileNameException(null)
         val path = realPath(path)
         val entry = prepare(path)
         val trashPath = Paths.get(entry.file.path)
@@ -269,12 +277,12 @@ object Trash {
     }
 
     /** Trashed files with no record or an invalid one; emptying the trash removes them too. */
-    fun orphans(): List<File> = scan().orphans
+    fun orphans(): List<Path> = scan().orphans
 
     fun scan(): TrashScan {
         // Payloads before records: a trash move writes its record first, so a new payload never looks orphaned.
         val roots = roots()
-        val payloads = roots.associateWith { root -> filesDir(root).listFiles().orEmpty().toList() }
+        val payloads = roots.associateWith { root -> Paths.get(filesDir(root).path).children().orEmpty() }
         val knownFiles = hashSetOf<String>()
         val unreadableRoots = hashSetOf<String>()
         val entries = roots.flatMap { entriesIn(it, knownFiles, unreadableRoots) }
@@ -283,14 +291,17 @@ object Trash {
             entries,
             payloads.flatMap { (root, files) ->
                 if (root in unreadableRoots) {
-                    emptyList<File>()
+                    emptyList<Path>()
                 } else {
-                    val names = files.mapTo(hashSetOf()) { it.name }
-                    files.filter { file ->
+                    val names = files.toHashSet()
+                    files.filter { path ->
+                        // Ordo only makes text IDs. Keep any other name byte-for-byte for "Empty trash".
+                        if (!exactName(path)) return@filter !path.notExists(LinkOption.NOFOLLOW_LINKS)
+                        val file = path.toFile()
                         file.path !in knownFiles && file.exists() && ImageFileUnits.endings.none { ending ->
                             if (!file.name.endsWith(ending)) return@none false
                             val name = file.name.removeSuffix(ending)
-                            if (name in names) return@none true
+                            if (path.resolveSibling(name) in names) return@none true
                             // Edits arrive before the picture. Check the move's reservation first,
                             // then confirm absence in case the rename finished during this scan.
                             val picture = File(file.parentFile, name).toPath()
@@ -312,7 +323,7 @@ object Trash {
     fun parseInfo(id: String, root: String, properties: Properties): TrashEntry? {
         // The id comes from a file name another app may have chosen: "...info", "..info" or ".info" would make the
         // entry a trash folder itself, and a purge or delete would take every trashed file with it.
-        if (id.isEmpty() || id == "." || id == "..") return null
+        if (id.isEmpty() || id == "." || id == ".." || !exactName(id)) return null
         val path = properties.getProperty(KEY_PATH)?.takeIf { isValidOriginalPath(it, root) }
             ?: return null
         val deletedAt = properties.getProperty(KEY_DELETED_AT)?.toLongOrNull() ?: return null
@@ -355,17 +366,18 @@ object Trash {
         unreadableRoots: MutableSet<String>? = null
     ): List<TrashEntry> {
         val directory = infoDir(root)
-        val infoFiles = directory.listFiles()
+        val infoFiles = Paths.get(directory.path).children()
         if (infoFiles == null) {
             if (directory.exists()) {
                 unreadableRoots?.add(root)
             }
             return emptyList()
         }
-        return infoFiles.mapNotNull { infoFile ->
-            if (!infoFile.name.endsWith(INFO_SUFFIX)) {
-                return@mapNotNull null
-            }
+        return infoFiles.mapNotNull { path ->
+            // A lossy .info name must never claim another file with a literal replacement character.
+            if (!exactName(path)) return@mapNotNull null
+            val infoFile = path.toFile()
+            if (!infoFile.name.endsWith(INFO_SUFFIX)) return@mapNotNull null
             val id = infoFile.name.removeSuffix(INFO_SUFFIX)
             val properties = try {
                 readInfo(infoFile)
@@ -418,6 +430,7 @@ object Trash {
     private const val SUMMARY_MTIME_TICK_MILLIS = 2_000L
 
     fun restoreTarget(originalPath: String, firstNumber: Int = 1, exists: (String) -> Boolean): String {
+        if (!exactName(originalPath)) throw InvalidFileNameException(null)
         if (!exists(originalPath)) {
             return originalPath
         }
@@ -485,8 +498,8 @@ object Trash {
             if (isExpired(entry, retentionDays, now)) {
                 withClaim(entry.file) {
                     // Restored meanwhile: nothing of it is left here to delete.
-                    if (entry.file.exists() && entry.file.deleteTree(entry, batch)) {
-                        val removedPath = Paths.get(entry.file.path)
+                    val removedPath = Paths.get(entry.file.path)
+                    if (entry.file.exists() && removedPath.deleteTree(entry, batch)) {
                         FolderColors.delete(removedPath)
                         HiddenFromView.delete(removedPath)
                         TextMemory.deleted(removedPath)
@@ -497,17 +510,21 @@ object Trash {
         }
         // Orphans (#441) have no record; their name still starts with the time they were trashed. A payload
         // without such a name has no known age and waits for "Empty trash".
-        for (orphan in scan.orphans) {
-            // An invalid record may be forged: only a user's "Empty trash" removes its payload.
-            if (infoFileForPayload(orphan)?.exists() == true) continue
-            val deletedAt = orphan.name.substringBefore('-').toLongOrNull() ?: continue
+        for (path in scan.orphans) {
+            val deletedAt = path.fileName.toString().substringBefore('-').toLongOrNull() ?: continue
             if (isExpired(deletedAt, retentionDays, now)) {
-                withClaim(orphan) {
-                    if (orphan.deleteTree()) {
-                        val removedPath = Paths.get(orphan.path)
-                        FolderColors.delete(removedPath)
-                        HiddenFromView.delete(removedPath)
-                        TextMemory.deleted(removedPath)
+                // A forged or unreadable record protects its payload until explicit emptying.
+                // Match the exact bytes even when another name has the same displayed spelling.
+                val infoDir = path.parent.parent.resolve(INFO_DIRECTORY_NAME)
+                val info = if (path is LinuxPath && infoDir is LinuxPath) {
+                    infoDir.resolve(path.fileNameByteString!! + INFO_SUFFIX.toByteString())
+                } else infoDir.resolve(path.fileName.toString() + INFO_SUFFIX)
+                withClaim(path.toFile()) {
+                    if (!info.notExists(LinkOption.NOFOLLOW_LINKS) || !path.deleteTree()) return@withClaim
+                    if (exactName(path)) {
+                        FolderColors.delete(path)
+                        HiddenFromView.delete(path)
+                        TextMemory.deleted(path)
                     }
                 }
             }
@@ -537,39 +554,41 @@ internal class PrimaryAliasResolver(
     }
 }
 
-/**
- * Deletes a file or a folder with all it holds. A link goes itself, never what it points to: Kotlin's
- * deleteRecursively() walks through links to folders.
- */
-internal fun File.deleteTree(entry: TrashEntry? = null, batch: DeletedFiles? = null): Boolean {
-    val original = entry?.originalForDeletion(this)
-    val regular = isFile
-    val video = regular && original != null && hasVideoThumbnail(original, this)
-    if (regular) {
-        try {
-            if (!LinuxCopyMove.withNameLock { ImageFileUnits.deleteLocal(this) }) return false
-        } catch (e: IOException) {
-            // Keep the payload and its record for the next purge.
-            e.printStackTrace()
-            return false
+// File.listFiles() can give two different children the same String. Keep what readdir returned.
+private fun Path.children(): List<Path>? = try {
+    Files.newDirectoryStream(this).use { it.toList() }
+} catch (_: IOException) {
+    null
+} catch (_: DirectoryIteratorException) {
+    null
+}
+
+/** Never follow a link or remove a folder's record while a child could not be deleted. */
+internal fun Path.deleteTree(entry: TrashEntry? = null, batch: DeletedFiles? = null): Boolean {
+    try {
+        val attributes = Files.readAttributes(this, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
+        val file = if (exactName(this)) toFile() else null
+        val original = file?.let { entry?.originalForDeletion(it) }
+        val video = attributes.isRegularFile && original != null && hasVideoThumbnail(original, file)
+        if (attributes.isDirectory) {
+            ImageFileUnits.checkFolder(this)
+            val children = children() ?: return false
+            var complete = true
+            for (child in ImageFileUnits.withoutCompanions(children)) {
+                if (!child.deleteTree(entry, batch)) complete = false
+            }
+            if (!complete) return false
         }
-    } else {
-        fun removeIfFree() = LinuxCopyMove.withNameLock {
-            ImageFileUnits.requireFolderAvailable(this)
+        if (file != null && attributes.isRegularFile) {
+            if (!LinuxCopyMove.withNameLock { ImageFileUnits.deleteLocal(file) }) return false
+        } else {
             delete()
         }
-        try {
-            if (!removeIfFree()) {
-                if (isLink()) return false
-                listFiles()?.filterNot { ImageFileUnits.isCompanionFile(it) }?.forEach { it.deleteTree(entry, batch) }
-                if (!removeIfFree()) return false
-            }
-        } catch (_: IOException) {
-            return false
-        }
+        if (original != null) batch?.deleted(original, video)
+        return true
+    } catch (_: IOException) {
+        return false
     }
-    if (original != null) batch?.deleted(original, video)
-    return true
 }
 
 /** The entry itself is a link when resolving it changes more than its parent folder. */

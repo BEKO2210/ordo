@@ -12,6 +12,7 @@ import java.io.InterruptedIOException
 import java.util.UUID
 import me.zhanghai.android.files.analysis.DuplicateSelection
 import me.zhanghai.android.files.editor.image.ImageFileUnits
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -284,7 +285,8 @@ class CommandRunner internal constructor(
 
     /** A plain file, no link, still directly inside [source]. */
     private fun isSafeFile(file: File, source: File): Boolean = try {
-        file.isFile && !file.isLink() && file.canonicalFile.parentFile == source.canonicalFile
+        exactName(file.path) && file.isFile && !file.isLink() &&
+            file.canonicalFile.parentFile == source.canonicalFile
     } catch (e: IOException) {
         false
     }

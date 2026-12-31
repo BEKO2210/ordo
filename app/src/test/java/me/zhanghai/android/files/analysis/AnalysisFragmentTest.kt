@@ -26,6 +26,8 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.OpenFileActivity
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.After
@@ -40,6 +42,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.fakes.RoboMenuItem
@@ -58,6 +61,7 @@ internal fun android.app.Dialog.confirmationRows(): List<View> {
  * cancel/rescan, and rotation keeping the done state.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class AnalysisFragmentTest {
     @get:Rule
     val folder = TemporaryFolder()

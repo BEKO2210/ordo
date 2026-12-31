@@ -9,6 +9,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import java8.nio.file.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -29,7 +30,7 @@ class TrashViewModel : ViewModel() {
     var isSelecting = false
 
     // The files and .info files the open delete confirmation is about (too many for the dialog's arguments).
-    var pendingDeletePaths: List<String> = emptyList()
+    var pendingDeletePaths: List<Path> = emptyList()
 
     /** Trashed files without a record (#441): not in [items], but "Empty trash" must still be offered for them. */
     var hasOrphans = false

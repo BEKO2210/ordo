@@ -30,13 +30,14 @@ import me.zhanghai.android.files.file.guessFromExtension
 import me.zhanghai.android.files.file.isImage
 import me.zhanghai.android.files.filejob.isJobCancel
 import me.zhanghai.android.files.filejob.userMessageRes
-import me.zhanghai.android.files.provider.common.ByteStringListPath
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.ForeignCopyMove
 import me.zhanghai.android.files.provider.common.FreshFileAttributes
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
+import me.zhanghai.android.files.provider.common.InvalidFileNameException
 import me.zhanghai.android.files.provider.common.copyTo
 import me.zhanghai.android.files.provider.common.createDirectories
 import me.zhanghai.android.files.provider.common.delete
@@ -99,6 +100,7 @@ internal object ImageFileUnits {
     }
 
     fun hasEdit(picture: File): Boolean {
+        if (!exactName(picture.path)) return true
         if (!isPicture(picture.name)) return false
         return try {
             if (endings.any { (picture.name + it).toByteArray().size <= 255 && File(picture.path + it).exists() }) true
@@ -123,6 +125,7 @@ internal object ImageFileUnits {
     fun wasHandled(path: Path): Boolean = job.get()?.handled?.contains(path) == true
 
     fun transferLocal(source: File, target: File, move: Boolean, action: () -> Unit) {
+        if (!exactName(source.path) || !exactName(target.path)) throw InvalidFileNameException(null)
         if (!isPicture(pictureName(source)) && !isPicture(pictureName(target)) &&
             !(move && source.isDirectory)) return action()
         transfer(Paths.get(source.path), Paths.get(target.path), move, arrayOf(LinkOption.NOFOLLOW_LINKS), action)
@@ -130,6 +133,7 @@ internal object ImageFileUnits {
 
     // Only the active names matter. A textual prefix would also block a sibling such as Album2.
     fun requireFolderAvailable(file: File) {
+        if (!exactName(file.path)) throw InvalidFileNameException(null)
         val folder = file.toPath().normalize()
         if (EditRecipeStore.replacing.any { it.normalize().startsWith(folder) } ||
             InPlaceWriteJournal.hasWriterUnder(folder)) {
@@ -137,8 +141,14 @@ internal object ImageFileUnits {
         }
     }
 
+    fun requireFolderAvailable(path: Path) {
+        if (exactName(path)) return requireFolderAvailable(path.toFile())
+        // A raw name cannot own a text recipe, but a byte-addressed writer may still be active.
+        if (InPlaceWriteJournal.hasWriterUnder(path.normalize())) throw FileInUseException(null)
+    }
+
     fun checkFolder(path: Path) {
-        if (path.isLinuxPath) LinuxCopyMove.withNameLock { requireFolderAvailable(path.toFile()) }
+        if (path.isLinuxPath) LinuxCopyMove.withNameLock { requireFolderAvailable(path) }
     }
 
     fun deleteLocal(file: File): Boolean {
@@ -165,6 +175,7 @@ internal object ImageFileUnits {
     fun deleteUnchangedCopy(
         original: File, copy: File, delete: (File) -> Boolean, sameContent: () -> Boolean
     ): Boolean {
+        if (!exactName(original.path) || !exactName(copy.path)) return false
         val picture = isPicture(copy.name)
         fun stamps() = listOf(original, copy).associateWith { file ->
             val edits = when {
@@ -219,11 +230,7 @@ internal object ImageFileUnits {
         false
     }
 
-    // A replacement character from decoding a raw name could address a different file.
-    private fun hasRawName(path: Path): Boolean = path is ByteStringListPath<*> &&
-        '\uFFFD' in path.toString() && path.toByteString() != path.toString().toByteString()
-
-    fun isPicture(path: Path): Boolean = !hasRawName(path) && isPicture(path.fileName?.toString().orEmpty())
+    fun isPicture(path: Path): Boolean = exactName(path) && isPicture(path.fileName?.toString().orEmpty())
 
     private fun pictureName(path: Path): String =
         if (path.isLinuxPath) pictureName(path.toFile()) else path.fileName?.toString().orEmpty()
@@ -274,7 +281,7 @@ internal object ImageFileUnits {
     }
 
     fun recipes(path: Path, includeShadowed: Boolean = false, known: BasicFileAttributes? = null): Map<String, Path> {
-        if (hasRawName(path) || path.parent == null || !isPicture(pictureName(path)) ||
+        if (!exactName(path) || path.parent == null || !isPicture(pictureName(path)) ||
             !(known?.isRegularFile ?: regular(path))) return emptyMap()
         if (path.isLinuxPath && appOrNull() != null) {
             // Adjacent files can be readable only through Ordo's root-capable provider.
@@ -303,7 +310,7 @@ internal object ImageFileUnits {
 
     fun companionOf(path: Path): Path? {
         val name = path.fileName?.toString() ?: return null
-        return companionName(name)?.takeUnless { hasRawName(path) }?.let { path.resolveSibling(it) }
+        return companionName(name)?.takeIf { exactName(path) }?.let { path.resolveSibling(it) }
     }
 
     private fun companionName(name: String): String? {
@@ -312,7 +319,7 @@ internal object ImageFileUnits {
         return picture.takeIf(::isPicture)
     }
 
-    private fun regularFile(file: File) = java.nio.file.Files.isRegularFile(
+    private fun regularFile(file: File) = exactName(file.path) && java.nio.file.Files.isRegularFile(
         file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS
     )
 
@@ -335,13 +342,10 @@ internal object ImageFileUnits {
     fun isEditName(name: String) = endings.any { name.endsWith(it, ignoreCase = true) } ||
         setAsideName.containsMatchIn(name)
 
-    fun isCompanionFile(file: File) =
-        pair(file, companionName(file.name)?.let { File(file.parentFile, it) }, ::regularFile)
-
     fun withoutCompanions(paths: List<Path>, target: Path? = null, regular: (Path) -> Boolean = {
         Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS)
     }): List<Path> {
-        if (target != null && hasRawName(target)) return paths
+        if (target != null && !exactName(target)) return paths
         val selected = paths.toCollection(linkedSetOf())
         return selected.filterNot { edit ->
             val paired = pair(edit, companionOf(edit)?.takeIf(selected::contains), regular)
@@ -351,7 +355,7 @@ internal object ImageFileUnits {
     }
 
     fun accompaniesPicture(path: Path, attributes: BasicFileAttributes, target: Path? = null) =
-        (target == null || !hasRawName(target)) && pair(path, companionOf(path)) {
+        (target == null || exactName(target)) && pair(path, companionOf(path)) {
             if (it == path) attributes.isRegularFile else Files.isRegularFile(it, LinkOption.NOFOLLOW_LINKS)
         }
 
@@ -417,7 +421,7 @@ internal object ImageFileUnits {
         clearAdjacentOrphans(target)
         if (!target.isLinuxPath || appOrNull() == null || !store.hasPrivateFiles()) return
         val path = target.toFile().toPath()
-        val files = if (content.isLinuxPath) {
+        val files = if (content.isLinuxPath && exactName(content)) {
             if (Files.isSymbolicLink(content)) return
             store.privateFilesFor(path, content.toFile().toPath())
         } else {
@@ -469,12 +473,61 @@ internal object ImageFileUnits {
         return from !is LinuxFileKey || to !is LinuxFileKey || from.onSameDevice(to)
     }
 
+    // A rename can repair the name without ever opening the picture through its decoded spelling.
+    // Only the two exact byte siblings can follow it. Private recipes have no such byte key.
+    private fun renameRawPicture(source: LinuxPath, target: LinuxPath, action: () -> Unit) = withCheckedNames {
+        val sourceAttributes = attributes(source)
+        if (!sourceAttributes.isRegularFile || exists(target)) return@withCheckedNames action()
+        requireAvailable(target)
+        val picture = FileSnapshot.from(source, sourceAttributes)
+        val edits = endings.mapNotNull { ending ->
+            val name = source.fileNameByteString!! + ending.toByteString()
+            if (name.length > 255) return@mapNotNull null
+            val file = source.resolveSibling(name)
+            try {
+                val edit = attributes(file)
+                if (edit.isRegularFile) Triple(ending, file, FileSnapshot.from(file, edit)) else null
+            } catch (_: NoSuchFileException) {
+                null
+            } catch (e: IOException) {
+                // Leave an unreadable edit alone. Warn, but allow repairing the picture name.
+                report(source, e)
+                null
+            }
+        }
+        clearOrphans(target, source, picture)
+        picture.check(source)
+        action()
+        LinuxCopyMove.duringCleanup {
+            for ((ending, file, state) in edits) {
+                try {
+                    picture.check(target)
+                    if (exists(source)) throw FileInUseException(source.toString())
+                    state.check(file)
+                    val to = destination(target, ending)
+                    if (to.parent != target.parent) to.parent.createDirectories()
+                    file.moveTo(to, StandardCopyOption.ATOMIC_MOVE, LinkOption.NOFOLLOW_LINKS)
+                    EditRecipeStore.invalidateLookup()
+                } catch (e: IOException) {
+                    report(target, e)
+                }
+            }
+        }
+    }
+
     fun transfer(source: Path, target: Path, move: Boolean, options: Array<out CopyOption>, action: () -> Unit) {
         if (raw.get() == true || source == target) return action()
         retained.get().remove(source)
         withoutRecipes {
             val atomic = StandardCopyOption.ATOMIC_MOVE in options
-            if ((atomic && source.provider != target.provider) || hasRawName(source) || hasRawName(target)) {
+            if ((atomic && source.provider != target.provider) || !exactName(target)) {
+                return@withoutRecipes action()
+            }
+            if (!exactName(source)) {
+                if (move && atomic && source is LinuxPath && target is LinuxPath && source.parent == target.parent &&
+                    StandardCopyOption.REPLACE_EXISTING !in options && isPicture(target)) {
+                    return@withoutRecipes renameRawPicture(source, target, action)
+                }
                 return@withoutRecipes action()
             }
             val local = if (move && source.isLinuxPath && target.isLinuxPath) attributes(source) else null
@@ -945,8 +998,8 @@ internal object ImageFileUnits {
     fun delete(path: Path, action: () -> Unit) {
         if (raw.get() == true) return action()
         LinuxCopyMove.withLocalNameLock(path) {
-            if (path.isLinuxPath) requireFolderAvailable(path.toFile())
-            if (hasRawName(path) || !isPicture(pictureName(path))) return action()
+            if (path.isLinuxPath) requireFolderAvailable(path)
+            if (!exactName(path) || !isPicture(pictureName(path))) return action()
             locked(path.isLinuxPath) {
                 requireAvailable(path)
                 val edits = try {

@@ -81,6 +81,26 @@ class TrashStorageTest {
         }
 
     @Test
+    fun deleteTree_removesALinkButNotWhatItPointsTo() {
+        val root = kotlin.io.path.createTempDirectory(File(this.root).toPath(), "links").toFile()
+        try {
+            val outside = root.resolve("outside").apply { mkdirs() }
+            outside.resolve("keep.txt").writeText("keep")
+            val trashed = root.resolve("trashed").apply { resolve("sub").mkdirs() }
+            trashed.resolve("sub/a.txt").writeText("a")
+            java.nio.file.Files.createSymbolicLink(trashed.resolve("sub/link").toPath(), outside.toPath())
+
+            val removed = Paths.get(trashed.path).deleteTree()
+            assertTrue(SyscallLog.calls.joinToString("\n"), removed)
+
+            assertFalse(trashed.exists())
+            assertEquals("keep", outside.resolve("keep.txt").readText())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun trashingAFolderRemovesRenderedCopiesOfItsChildren() {
         val folder = File(root, "pictures").apply { mkdirs() }
         File(folder, "holiday.jpg").writeText("photo")
@@ -126,7 +146,7 @@ class TrashStorageTest {
         val kept = trashFile("kept.txt", 1_000)
         val orphan = File(kept.file.parentFile, "2000-deadbeef").apply { writeText("lost") }
 
-        assertEquals(listOf(orphan.path), Trash.orphans().map { it.path })
+        assertEquals(listOf(orphan.path), Trash.orphans().map { it.toString() })
     }
 
     @Test
@@ -148,7 +168,7 @@ class TrashStorageTest {
         }
 
         assertTrue(Trash.entries().isEmpty())
-        assertEquals(edits.toSet(), Trash.orphans().toSet())
+        assertEquals(edits.toSet(), Trash.orphans().map { it.toFile() }.toSet())
         Trash.purgeExpired(expired)
         assertTrue(edits.none { it.exists() })
     }
@@ -167,7 +187,7 @@ class TrashStorageTest {
         val invalid = trashFile("corrupt.txt", PLAUSIBLE)
         invalid.infoFile.writeText("path=\\uZZZZ\ndeletedAt=$PLAUSIBLE\n")
 
-        assertEquals(listOf(invalid.file.path), Trash.orphans().map { it.path })
+        assertEquals(listOf(invalid.file.path), Trash.orphans().map { it.toString() })
 
         Trash.purgeExpired(Long.MAX_VALUE / 2)
 
@@ -185,7 +205,7 @@ class TrashStorageTest {
         val scan = Trash.scan()
 
         assertEquals(emptyList<TrashEntry>(), scan.entries)
-        assertEquals(emptyList<File>(), scan.orphans)
+        assertEquals(emptyList<java8.nio.file.Path>(), scan.orphans)
         assertTrue(entry.file.exists())
     }
 
@@ -312,7 +332,7 @@ class TrashStorageTest {
         assertTrue(kept.file.exists())
         assertTrue(kept.infoFile.exists())
         assertEquals(listOf("kept.txt"), Trash.entries().map { it.name })
-        assertEquals(setOf(freshOrphan.path, unnamedOrphan.path), Trash.orphans().map { it.path }.toSet())
+        assertEquals(setOf(freshOrphan.path, unnamedOrphan.path), Trash.orphans().map { it.toString() }.toSet())
     }
 
     /** Trashed while the phone's clock was wrong, as after an empty battery: the real age is unknown. */

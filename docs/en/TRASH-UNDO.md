@@ -16,6 +16,8 @@ metadata. Entries removed from playlists and other lists stay removed.
 Analysis skips picture edit files and their backups, including numbered backups such as
 `.ordo-edit.json.bak.1` and `.ordo-edit-<UUID>.bak.1`, even when the picture is missing.
 
+When Ordo cannot read a filename without losing information, it cannot safely restore the file to its old path. Rename it before moving it to the trash. Permanent deletion and emptying the trash use the original filename bytes on local storage. A different file whose name looks the same stays untouched.
+
 If Ordo closes before showing the result, cleanup may already be complete. Check the folders and trash.
 Cleanup can continue even without space for a reminder at the next start. Undo is unavailable after a restart.
 Files in the trash can still be restored there.

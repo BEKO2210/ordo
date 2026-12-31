@@ -43,6 +43,17 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import java8.nio.file.attribute.PosixFileAttributeView as Java8PosixFileAttributeView
 
+// Neither File.toPath() nor a round trip through a String may choose a different file.
+// U+FFFD is a legal character in its own right. Only the original bytes tell the two cases apart.
+internal fun exactName(text: String): Boolean = '\u0000' !in text &&
+    (text.none { it.isSurrogate() } || Charsets.UTF_8.newEncoder().canEncode(text))
+
+internal fun exactName(path: Path): Boolean {
+    val text = path.toString()
+    return exactName(text) && (path !is ByteStringListPath<*> || '\uFFFD' !in text ||
+        path.toByteString() == text.toByteString())
+}
+
 @Throws(IOException::class)
 fun Path.checkAccess(vararg modes: AccessMode) {
     provider.checkAccess(this, *modes)

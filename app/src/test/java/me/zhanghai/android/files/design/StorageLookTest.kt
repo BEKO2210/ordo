@@ -20,6 +20,8 @@ import me.zhanghai.android.files.apps.AppsActivity
 import me.zhanghai.android.files.backup.BackupActivity
 import me.zhanghai.android.files.backup.BackupStatus
 import me.zhanghai.android.files.backup.BackupStatusLiveData
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.screenshotPhotos
 import me.zhanghai.android.files.trash.Trash
@@ -35,9 +37,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowStatFs
 
 /** Storage analysis, trash, vault, backup and apps in the new design, on every kind of screen. */
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class StorageLookTest : NewDesignScreens() {
     @Suppress("DEPRECATION")
     private val root: File = Environment.getExternalStorageDirectory()

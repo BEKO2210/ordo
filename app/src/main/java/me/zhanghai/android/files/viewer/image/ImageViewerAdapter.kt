@@ -46,6 +46,7 @@ import me.zhanghai.android.files.editor.image.CropOperation
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.decodePictureOriented
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.LutStore
 import me.zhanghai.android.files.coil.FallbackImageFormat
 import me.zhanghai.android.files.coil.probeFallbackImageFormat
@@ -236,7 +237,7 @@ class ImageViewerAdapter(
         }
         val bitmapOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         newInputStream().use { BitmapFactory.decodeStream(it, null, bitmapOptions) }
-        val recipe = if (runCatching { toFile().isFile }.getOrDefault(false)) {
+        val recipe = if (exactName(this) && runCatching { toFile().isFile }.getOrDefault(false)) {
             runCatching { EditRecipeStore(File(context.applicationInfo.dataDir, "no_backup/image-edit-recipes").toPath()).load(toFile().toPath())?.recipe?.takeIf { it.operations.isNotEmpty() } }.getOrNull()
         } else null
         return ImageInfo(
