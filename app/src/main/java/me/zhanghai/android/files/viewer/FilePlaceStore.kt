@@ -108,11 +108,6 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         if (!pathUriExists(pathUri)) preferences.edit { remove(pathUri) }
     }
 
-    private fun <T> onStoreThread(block: () -> T): T {
-        if (Thread.currentThread() === workerThread) return block()
-        return executor.submit(Callable { block() }).get()
-    }
-
     companion object {
         @Volatile
         private var workerThread: Thread? = null
@@ -127,10 +122,13 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         /** Coordinate related writes with moves and the vault's synchronous removal. */
         fun enqueue(action: () -> Unit) = executor.execute(action)
 
-        /** Wait for previous moves and saves before taking a vault snapshot or inspecting the stores. */
-        fun drain() {
-            if (Thread.currentThread() !== workerThread) executor.submit<Unit> { }.get()
+        fun <T> onStoreThread(block: () -> T): T {
+            if (Thread.currentThread() === workerThread) return block()
+            return executor.submit(Callable { block() }).get()
         }
+
+        /** Wait for previous moves and saves before taking a vault snapshot or inspecting the stores. */
+        fun drain() = onStoreThread { }
     }
 }
 

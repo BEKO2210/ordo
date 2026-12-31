@@ -98,8 +98,7 @@ internal object MediaMemory {
             if (current) target to "$updated|${value.substringAfterLast('|')}" else "$target|$updated" to value
         }
         followFolders(local)
-        PlaylistStore.followUndo(local)
-        val failures = listOf(PlaylistStore.music(), PlaylistStore.video()).flatMap { it.follow(local.paths) }
+        val failures = PlaylistStore.followAll(local)
         if (failures.isNotEmpty()) mainExecutor.execute { application.showToast(R.string.music_playlist_failed) }
     }
 

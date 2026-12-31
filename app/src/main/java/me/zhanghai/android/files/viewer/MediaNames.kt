@@ -5,7 +5,10 @@
 
 package me.zhanghai.android.files.viewer
 
+import android.os.Looper
 import androidx.lifecycle.ViewModel
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 
@@ -55,6 +58,14 @@ internal class MediaWindow : ViewModel() {
         // renames and vault matches on the file worker before this hand-off.
         fun dispatch(action: () -> Unit) {
             Dispatchers.Main.immediate.asExecutor().execute(action)
+        }
+
+        /** The file job must see the player's last saves before it cleans the stores. */
+        fun dispatchAndWait(action: () -> Unit) {
+            if (Looper.myLooper() == Looper.getMainLooper()) return action()
+            val task = FutureTask(action, Unit)
+            dispatch { task.run() }
+            task.get(10, TimeUnit.SECONDS)
         }
     }
 }

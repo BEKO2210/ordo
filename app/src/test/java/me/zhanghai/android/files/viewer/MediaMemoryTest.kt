@@ -6,6 +6,9 @@
 package me.zhanghai.android.files.viewer
 
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import java8.nio.file.Paths
 import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.app.application
@@ -223,6 +226,55 @@ class MediaMemoryTest {
         lists.forEach { assertEquals(listOf(b.path), it.read(PlaylistStore.FAVORITES_FILE)) }
     }
 
+    @Test fun forgettingDuringAQueueRenameDoesNotResurrectTheVaultedSong() {
+        val queue = PlaybackStateStore(application)
+        val gone = file("private.mp3").uri
+        val old = file("before.mp3").uri
+        val new = file("after.mp3").uri
+        queue.writeQueue(listOf(gone, old))
+        queue.writePosition(1, 23_000)
+        val read = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        // Stop follow after it has read the saved queue and before it publishes the renamed one.
+        val changes = PathChanges(object : Map<String, String> by mapOf(old to new) {
+            override fun get(key: String): String? {
+                read.countDown()
+                check(resume.await(10, TimeUnit.SECONDS))
+                return if (key == old) new else null
+            }
+        })
+        val revision = PlaybackStateStore.revision
+        val follow = FutureTask { queue.follow(changes, revision) }
+        val forget = FutureTask { PlaybackStateStore(application).forget(gone) }
+        Thread(follow).start()
+        try {
+            assertTrue(read.await(10, TimeUnit.SECONDS))
+            // A correctly serialised forget will wait until the rename releases the queue.
+            Thread(forget).apply { start() }.join(1_000)
+        } finally {
+            resume.countDown()
+        }
+        follow.get(10, TimeUnit.SECONDS)
+        forget.get(10, TimeUnit.SECONDS)
+        assertEquals(PlaybackStateStore.State(listOf(new), 0, 23_000), queue.read())
+        assertEquals(revision + 2, PlaybackStateStore.revision)
+    }
+
+    @Test fun alreadyQueuedRenamesSurviveAForgetButNeverReplayOnAReplacementQueue() {
+        val queue = PlaybackStateStore(application)
+        queue.writeQueue(listOf("private", "a", "b"))
+        val revision = PlaybackStateStore.revision
+        val swap = PathChanges(mapOf("a" to "b", "b" to "a"))
+        queue.forget("private")
+        queue.follow(swap, revision)
+        queue.follow(PathChanges(mapOf("a" to "c")), revision)
+        assertEquals(listOf("b", "c"), queue.read()!!.paths)
+        assertEquals(revision + 3, PlaybackStateStore.revision)
+        queue.writeQueue(listOf("a", "b"))
+        queue.follow(swap, revision)
+        assertEquals(listOf("a", "b"), queue.read()!!.paths)
+    }
+
     @Test fun savedQueueDropsTheOverwrittenTrackAndKeepsThePlayingOne() {
         val a = file("new.mp3")
         val b = file("old.mp3")
@@ -250,6 +302,12 @@ class MediaMemoryTest {
             assertEquals(0, AudioQueueRequests.from(token)!!.startIndex)
             assertTrue(b.delete())
             TextMemory.deleted(b.nio)
+            assertTrue(AudioQueueRequests.from(token)!!.paths.isEmpty())
+            val c = file("pending.mp3")
+            AudioQueueRequests.update(token) { AudioQueueRequests.Request(listOf(c.nio), 0) }
+            assertTrue(c.delete())
+            DeletedFiles().use { it.deleted(c.nio, false) }
+            ShadowLooper.idleMainLooper()
             assertTrue(AudioQueueRequests.from(token)!!.paths.isEmpty())
         } finally {
             AudioQueueRequests.release(token)

@@ -272,6 +272,8 @@ When you open a local or server file in another app, that app can save changes t
 
 Ordo removes entries from playback history, playlists and the preview cache for every 20 files moved into the vault, with additional cleanups during slow moves. When the job finishes or you cancel it, Ordo clears the remaining entries for files already moved. If Ordo stops while moving files into the vault, it resumes removing those files from playback history, playlists and cached previews the next time it starts.
 
+If you move a subtitle file into the vault or delete it permanently, Ordo clears the selection even while the video is playing.
+
 Ordo encrypts saved FTP passwords with Android Keystore and marks copied passwords as sensitive. Turning off crash reports stops Ordo from saving new reports and discards pending ones.
 
 [Privacy policy](https://beko2210.github.io/ordo/privacy.html) · [Legal notice](https://beko2210.github.io/ordo/imprint.html) · [Permission inventory](docs/en/PLAY-BERECHTIGUNGEN.md) · [Report a security issue](SECURITY.md)

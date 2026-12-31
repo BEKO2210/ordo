@@ -229,6 +229,8 @@ spielt der nächste; nach dem letzten schließt sich der Player.
 
 Beim Verschieben in den Tresor entfernt Ordo den Film auch nach einer Umbenennung aus offenen Warteschlangen. Das gilt auch für Bild-in-Bild und die Wiedergabe auf dem Fernseher. Ist der ursprüngliche Pfad inzwischen neu belegt, prüft Ordo beim Verschieben in den Tresor sowohl diesen Pfad als auch den neuen Namen des Films.
 
+Verschiebst du eine externe Untertiteldatei in den Tresor oder löschst sie endgültig, entfernt Ordo sie aus dem laufenden Video und vergisst die Auswahl. Der eingestellte Untertitelversatz bleibt erhalten.
+
 ## Gerätetest
 
 `e2e/video-player.sh` (`--write`) prüft die Ziele 1–7 und 9 des Plans mit Clips aus `ffmpeg`;

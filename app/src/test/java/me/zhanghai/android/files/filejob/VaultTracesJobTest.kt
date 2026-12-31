@@ -85,10 +85,19 @@ class VaultTracesJobTest : FileJobTestBase() {
     // Count at the backing stores, including reads a store makes inside another method.
     class CountingApplication : Application() {
         val reads = java.util.concurrent.ConcurrentHashMap<String, Int>()
+        var failFlushOf: String? = null
 
         override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
             val prefs = super.getSharedPreferences(name, mode)
             return object : SharedPreferences by prefs {
+                override fun edit(): SharedPreferences.Editor {
+                    val edit = prefs.edit()
+                    if (name != failFlushOf) return edit
+                    return object : SharedPreferences.Editor by edit {
+                        override fun commit() = false
+                    }
+                }
+
                 override fun getString(key: String?, defValue: String?): String? {
                     val id = "$name/$key"
                     reads[id] = reads.getOrDefault(id, 0) + 1
@@ -1228,6 +1237,25 @@ class VaultTracesJobTest : FileJobTestBase() {
         moveToVault(song)
         assertTrue(checked)
         assertTrue(PlayHistoryStore(context).read().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    @Config(application = CountingApplication::class)
+    fun theJournalWaitsForVideoRemovalEvenWhenThePlayerAlreadyClearedTheKeyInMemory() {
+        val app = context as CountingApplication
+        val film = file("private.mp4").also(::remember)
+        fs.beforeDelete = {
+            // letGo's apply() has already removed both keys by the time the batch reads the stores.
+            preferences("video_resume").edit().clear().apply()
+            preferences("video_watched").edit().clear().apply()
+            app.failFlushOf = "video_watched"
+        }
+        moveToVault(film)
+        assertFalse(film.exists())
+        assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+        app.failFlushOf = null
+        Vault.cleanUp()
         assertTrue(traceDirectory.list().isNullOrEmpty())
     }
 

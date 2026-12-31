@@ -34,6 +34,11 @@ class VideoResumeStore(context: Context) {
 
     fun forget(key: String) = preferences.edit { remove(key) }
 
+    /** After unlink, the decoder's original time may differ from the last time on another volume. */
+    internal fun forgetPath(uri: String) = preferences.edit {
+        preferences.all.keys.filter { parseKey(it)?.first == uri }.forEach(::remove)
+    }
+
     data class Entry(val pathUri: String, val size: Long, val positionMs: Long, val savedAtMs: Long)
 
     fun write(key: String, positionMs: Long, durationMs: Long, nowMs: Long = System.currentTimeMillis()) {

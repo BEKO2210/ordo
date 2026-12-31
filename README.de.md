@@ -272,6 +272,8 @@ Tresorschlüssel bleiben im Android Keystore. App-Daten sind von Androids Cloud-
 
 Beim Verschieben in den Tresor bereinigt Ordo Verlauf, Wiedergabelisten und Vorschauen nach jeweils 20 verschobenen Dateien und bei längeren Vorgängen auch zwischendurch. Bei Abschluss oder Abbruch räumt Ordo die restlichen Einträge der bereits verschobenen Dateien auf. Wird Ordo beim Verschieben in den Tresor beendet, entfernt es beim nächsten Start noch ausstehende Einträge aus dem Wiedergabeverlauf, aus Wiedergabelisten und aus dem Speicher für Vorschaubilder.
 
+Wenn du eine Untertiteldatei in den Tresor verschiebst oder endgültig löschst, hebt Ordo die Auswahl auch im laufenden Video auf.
+
 Ordo verschlüsselt gespeicherte FTP-Passwörter mit dem Android Keystore und kennzeichnet kopierte Passwörter als vertraulich. Wenn du Absturzberichte abschaltest, verwirft Ordo ausstehende Berichte und speichert keine neuen.
 
 [Datenschutzerklärung](https://beko2210.github.io/ordo/datenschutz.html) · [Impressum](https://beko2210.github.io/ordo/impressum.html) · [Berechtigungen](docs/PLAY-BERECHTIGUNGEN.md) · [Sicherheitsproblem melden](SECURITY.md)

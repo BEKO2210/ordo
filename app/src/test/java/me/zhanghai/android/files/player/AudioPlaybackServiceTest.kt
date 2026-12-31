@@ -437,6 +437,26 @@ class AudioPlaybackServiceTest {
     }
 
     @Test
+    fun aDelayedResumptionCannotRestoreASongThatWasForgottenMeanwhile() {
+        val session = startService()
+        val io = AudioPlaybackService::class.java.getDeclaredField("ioExecutor")
+            .apply { isAccessible = true }.get(controller.get()) as java.util.concurrent.ExecutorService
+        val song = tempFile().mediaId()
+        val kept = "smb://nas/kept.mp3"
+        store.writeQueue(listOf(song, "content://expired", kept))
+        val release = java.util.concurrent.CountDownLatch(1)
+        io.execute { check(release.await(10, java.util.concurrent.TimeUnit.SECONDS)) }
+        val result = try {
+            session.callback().onPlaybackResumption(session, own, true).also { store.forget(song) }
+        } finally {
+            release.countDown()
+        }
+        val resumed = result.await()
+        assertEquals(listOf(kept), store.read()?.paths)
+        assertEquals(listOf(kept), resumed.mediaItems.map { it.mediaId })
+    }
+
+    @Test
     fun resumingRestoresOnlyWhatIsStillThere() {
         val session = startService()
         val callback = session.callback()
@@ -465,6 +485,31 @@ class AudioPlaybackServiceTest {
     }
 
     private fun File.mediaId() = Paths.get(path).toUri().toString()
+
+    @Test
+    fun aViewerDeletionStopsTheOpenBookFromResavingWhileItWaitsForTheResult() {
+        val player = startService().player
+        val book = tempFile()
+        val positions = LongFormPositionStore(context)
+        @Suppress("UNCHECKED_CAST")
+        val marked = AudioPlaybackService::class.java.getDeclaredField("markedLongForm")
+            .apply { isAccessible = true }.get(controller.get()) as MutableMap<String, Boolean>
+        marked[book.mediaId()] = true
+        val ready = AudioPlaybackService::class.java.getDeclaredField("longFormEntries").apply { isAccessible = true }
+        until { ready.get(controller.get()) != null }
+        player.setMediaItems(listOf(item(book.mediaId())), 0, 60_000L)
+        until { positions.read().any { it.positionMs == 60_000L } }
+        assertTrue(book.delete())
+        me.zhanghai.android.files.vault.DeletedFiles(fromPlayer = true).use {
+            it.deleted(Paths.get(book.path), false)
+        }
+        idle()
+        player.seekTo(120_000L)
+        idle()
+        FilePlaceStore.drain()
+        assertTrue(positions.read().isEmpty())
+        assertNull(store.read())
+    }
 
     @Test
     fun aRunningBookSavesOnlyAtItsNewNameAndTheVaultCanStillForgetIt() {
