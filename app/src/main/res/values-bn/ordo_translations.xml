@@ -2125,9 +2125,9 @@
         <item>চালু</item>
         <item>বন্ধ</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">স্বয়ংক্রিয় মোডে ইন্টারলেসিং সরে</string>
-    <string name="video_picture_deinterlace_detected_progressive">সম্পূর্ণ ফ্রেম অটোতে বদলায় না</string>
-    <string name="video_picture_deinterlace_detected_unknown">অজানা · আঁচড়ের মতো রেখা দেখলে চালু করুন</string>
+    <string name="video_picture_deinterlace_detected_interlaced">স্বয়ংক্রিয় মোডে ইন্টারলেসিং দূর হয়</string>
+    <string name="video_picture_deinterlace_detected_progressive">স্বয়ংক্রিয় মোডে ফুল ফ্রেম অপরিবর্তিত থাকে</string>
+    <string name="video_picture_deinterlace_detected_unknown">অজানা · চিরুনির মতো দাগ দেখলে চালু করুন</string>
     <string name="video_settings_upscaler">আপস্কেলিং</string>
     <string-array name="video_settings_upscaler_entries">
         <item>স্ট্যান্ডার্ড (Lanczos)</item>
@@ -2516,7 +2516,7 @@
     <string name="video_settings_subtitle_sounds">শব্দের বিবরণ দেখান</string>
     <string name="video_settings_subtitle_sounds_summary">[সঙ্গীত]-এর মতো বর্ণনা দেখান</string>
     <string name="video_settings_subtitle_speaker_colors">বক্তার নাম রঙিন করুন</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">প্রতি নামের আলাদা রং</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম আলাদা রঙে দেখা যায়</string>
     <string name="image_editor_ai_studio">AI টুল</string>
     <string name="image_editor_ai_studio_text">সবকিছু আপনার ডিভাইসেই হয়</string>
     <string name="image_editor_ai_card_cutout">ব্যাকগ্রাউন্ড সরান</string>

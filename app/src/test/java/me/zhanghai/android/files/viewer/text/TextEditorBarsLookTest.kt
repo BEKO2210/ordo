@@ -215,7 +215,7 @@ class TextEditorBarsLookTest : NewDesignScreens() {
                 assertEquals("$look", activity.getString(R.string.text_editor_unsaved), toolbar.subtitle.toString())
                 assertEquals("$look", name, toolbar.title.toString())
                 assertStateFits(toolbar, "$look")
-                if (design == "classic") assertSaveAndName(toolbar, "$look")
+                if (design == "classic" || look == Look.PHONE_320) assertSaveAndName(toolbar, "$look")
                 if (name.endsWith(".md")) assertSwitch(activity, "$design $look")
                 val bar = activity.findViewById<ViewGroup>(R.id.toolBar)
                 assertEquals("$look", activity.resources.configuration.screenHeightDp >= 480, bar.isShown)
@@ -321,6 +321,8 @@ class TextEditorBarsLookTest : NewDesignScreens() {
 
     private fun assertStateFits(toolbar: Toolbar, look: String) {
         val state = toolbar.children.filterIsInstance<TextView>().last { it.text == toolbar.subtitle }
+        assertTrue(look, state.lineCount in 1..2)
+        assertEquals(look, state.text.length, state.layout.getLineEnd(state.lineCount - 1))
         assertWhole(state, look)
     }
 

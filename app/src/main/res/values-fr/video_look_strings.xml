@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">Les voix sont maintenant plus faciles à entendre</string>
     <string name="video_look_understand_summary">Met les voix en avant et adoucit les scènes bruyantes. Les sous-titres aident aussi.</string>
     <string name="video_look_level_measured">Ce film a été mesuré et son volume est ajusté</string>
-    <string name="video_look_curve_hint">Maintenez et glissez</string>
+    <string name="video_look_curve_hint">Maintenez, puis glissez</string>
     <string name="video_look_isolate_summary">Atténue le fond sonore des films</string>
 </resources>

@@ -1377,9 +1377,9 @@
         <item>Solo sonido</item>
     </string-array>
     <string name="video_settings_pip">Imagen en imagen</string>
-    <string name="video_settings_pip_summary">Sigue en una ventana al ir a Inicio</string>
+    <string name="video_settings_pip_summary">Al ir a la pantalla de inicio, el vídeo sigue en una ventana</string>
     <string name="video_settings_back_pip">Seguir en una ventana pequeña al volver atrás</string>
-    <string name="video_settings_back_pip_summary">Atrás mantiene el vídeo en una ventana</string>
+    <string name="video_settings_back_pip_summary">Al volver atrás, sigue en una ventana pequeña</string>
     <string name="video_settings_back_pip_unsupported">Dispositivo sin imagen en imagen</string>
     <string name="video_settings_back_pip_denied">Android desactiva imagen en imagen para Ordo</string>
     <string name="video_background_channel">Reproducción de vídeo</string>
@@ -1554,14 +1554,14 @@
     <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
     <string name="video_picture_adjust_reset">Restablecer</string>
     <string name="video_picture_adjust_unavailable">No es posible en vídeos HDR o protegidos.</string>
-    <string name="video_picture_adjust_not_remembered">Cambios solo para esta vez</string>
+    <string name="video_picture_adjust_not_remembered">Los cambios se aplican, pero no se guardan</string>
     <string name="video_picture_deinterlace">Eliminar entrelazado</string>
     <string-array name="video_picture_deinterlace_names">
         <item>Automático</item>
         <item>Activado</item>
         <item>Desactivado</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">Automático elimina el entrelazado</string>
+    <string name="video_picture_deinterlace_detected_interlaced">El modo automático corrige el entrelazado</string>
     <string name="video_picture_deinterlace_detected_progressive">Automático conserva el vídeo progresivo</string>
     <string name="video_picture_deinterlace_detected_unknown">Sin datos · Activa si ves líneas de peine</string>
     <string name="video_settings_upscaler">Reescalado</string>
@@ -1695,7 +1695,7 @@
     <string name="video_settings_g_hold_summary">Mantén pulsado el vídeo para acelerar</string>
     <string name="video_settings_hold_speed">Velocidad al mantener pulsado</string>
     <string name="video_settings_remember_brightness">Recordar brillo</string>
-    <string name="video_settings_remember_brightness_summary">Usa el último brillo en el siguiente vídeo</string>
+    <string name="video_settings_remember_brightness_summary">El siguiente vídeo usa el brillo ajustado al deslizar</string>
     <string name="video_settings_audio_language">Idioma de audio preferido</string>
     <string name="video_settings_sort">Ordenar por</string>
     <string name="video_settings_view">Vista</string>
@@ -1842,7 +1842,7 @@
     <string name="video_sound_spatial_held_back_format">Mezcla de Ordo: Ordo mezcla el sonido %1$s en lugar de usar el audio espacial del sistema mientras Diálogos claros, modo noche o mono estén activados</string>
     <string name="video_sound_spatial_format">Audio espacial del sistema: el sonido %1$s llega a Android sin cambios</string>
     <string name="video_sound_level">Nivelar volumen</string>
-    <string name="video_sound_level_summary">Mide cada película una vez e iguala el volumen</string>
+    <string name="video_sound_level_summary">Mide el volumen una vez por película para igualarlo</string>
     <string name="video_audio_track_menu">Pista de audio</string>
     <string name="video_audio_track_title">Pista de audio</string>
     <string name="video_audio_track_unknown_language">Pista %1$d</string>
@@ -1927,7 +1927,7 @@
         <item>Cian</item>
         <item>Verde</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">Tamaño y color fijos en subtítulos de imagen</string>
+    <string name="video_subtitles_bitmap_note">Subtítulos de imagen con tamaño y color fijos</string>
     <string name="video_subtitles_not_subtitle">Este archivo no es de subtítulos (SRT, VTT, ASS, SSA o TTML).</string>
     <string name="video_subtitles_read_error">No se pudieron leer los subtítulos.</string>
     <string name="video_subtitles_too_large">El archivo de subtítulos es demasiado grande.</string>
@@ -1996,7 +1996,7 @@
     <string name="image_editor_hint_tap">Toca lo que debe quedarse</string>
     <string name="image_editor_hint_heal">Toca una mancha</string>
     <string name="image_editor_hint_curves">Arriba aclara, abajo oscurece</string>
-    <string name="image_editor_hint_area">Arrastra la zona o ajusta el punto</string>
+    <string name="image_editor_hint_area">Arrastra · Redimensiona con un punto</string>
     <string name="image_editor_hint_area_brush">Pinta la zona que quieras editar</string>
     <string name="image_editor_ai_quality_slow">Mejor calidad (tarda más)</string>
     <string name="image_editor_ai_finding">Buscando el motivo …</string>

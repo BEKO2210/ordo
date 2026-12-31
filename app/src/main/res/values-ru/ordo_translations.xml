@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">Открыть в списке файлов</string>
     <string name="analysis_share_of_files">%s ваших файлов</string>
     <string name="analysis_share_of_folder">%1$s из %2$s</string>
-    <string name="analysis_files_subtitle">Круг — детали, строка — файлы</string>
+    <string name="analysis_files_subtitle">Кольцо — подробности, строка — файлы</string>
     <string name="analysis_scan_walking">Чтение памяти</string>
     <string name="analysis_scan_comparing">Поиск дубликатов</string>
     <string name="analysis_chart_show_each">Показать отдельно</string>
@@ -240,7 +240,7 @@
     <string name="headphones_entry_summary">Выкл. · Объёмный звук, тихий режим, коррекция</string>
     <string name="headphones_open">Открыть настройки наушников</string>
     <string name="headphones_virtual_surround">Виртуальный объёмный звук</string>
-    <string name="headphones_virtual_surround_summary">Объёмный звук 5.1 и 7.1 в наушниках</string>
+    <string name="headphones_virtual_surround_summary">В наушниках звук 5.1 и 7.1 окружает вас</string>
     <string name="headphones_virtual_surround_format">Виртуальный объёмный звук: звук %1$s воспроизводится так, будто динамики расположены вокруг вас</string>
     <string name="headphones_calibration_title">Насколько громко звучат ваши наушники?</string>
     <string name="headphones_calibration_summary">Если на малой громкости уже громко, выберите «Громче»</string>
@@ -412,7 +412,7 @@
     <string name="image_editor_selection_ready">Область выделена</string>
     <string name="image_editor_ai_erasing">Удаление объекта</string>
     <string name="image_editor_ai_upscaling">Увеличение</string>
-    <string name="image_editor_ai_unsupported">Для ИИ нужно устройство на 64 бита</string>
+    <string name="image_editor_ai_unsupported">ИИ-обработка фото: нужно 64-битное устройство</string>
     <string name="image_editor_ai_download">Скачать (%1$s)</string>
     <string name="image_editor_ai_download_text">Модель (%1$s) скачивается один раз, а затем работает на этом устройстве. Изображение никуда с него не передаётся.</string>
     <string name="image_editor_ai_download_progress">%1$s из %2$s</string>
@@ -715,7 +715,7 @@
     <string name="settings_accent_same_as_ordo">Как в Ordo</string>
     <string name="settings_app_accent_title">Цвет</string>
     <string name="settings_music_cover_colors_title">Цвета обложки</string>
-    <string name="settings_music_cover_colors_on">Цвета обложки в обоих плеерах</string>
+    <string name="settings_music_cover_colors_on">Цвета обложки в плеере и мини-плеере</string>
     <string name="settings_music_cover_colors_off">Плеер использует выбранный ниже цвет</string>
     <string name="settings_music_preview_cover">Мини-плеер в цветах текущей обложки</string>
     <string name="settings_music_preview_accent">Мини-плеер в выбранном акцентном цвете</string>
@@ -1210,11 +1210,11 @@
     <string name="audio_sound_focus_duck">Снизить громкость Ordo</string>
     <string name="audio_sound_focus_pause">Приостановить Ordo</string>
     <string name="audio_sound_resume_headphones">Возобновлять воспроизведение при подключении наушников</string>
-    <string name="audio_sound_headphones_summary">Продолжить при подключении наушников</string>
+    <string name="audio_sound_headphones_summary">Возобновляет музыку при подключении наушников</string>
     <string name="audio_sound_bit_perfect">Bit-perfect на USB-ЦАП</string>
     <string name="audio_sound_bit_perfect_summary">На USB-ЦАП без эффектов, выравнивания и лимитера</string>
-    <string name="audio_sound_bypassed">USB-ЦАП без эффектов</string>
-    <string name="audio_sound_bit_perfect_song_not">ЦАП не поддерживает трек · Эффекты включены</string>
+    <string name="audio_sound_bypassed">USB-ЦАП · Эффекты для песни отключены</string>
+    <string name="audio_sound_bit_perfect_song_not">ЦАП не воспроизведёт трек напрямую · Эффекты вкл.</string>
     <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
     <string name="audio_output_offload">Аппаратное декодирование</string>
     <string name="audio_sound_sleep_heading">Таймер сна</string>
@@ -1281,7 +1281,7 @@
     <string name="audio_sleep_end_track_short">Конец трека</string>
     <string name="audio_sound_highs">Восстановление высоких частот</string>
     <string name="audio_sound_highs_summary">Мягко восполняет высокие частоты, потерянные при сжатии</string>
-    <string name="audio_sound_highs_found">Дополняет выше %1$.1f кГц</string>
+    <string name="audio_sound_highs_found">Добавляет ВЧ выше %1$.1f кГц</string>
     <string name="audio_sound_highs_none">Высокие не урезаны</string>
     <string name="audio_sound_quiet">Насыщенный звук на низкой громкости</string>
     <string name="audio_sound_quiet_summary">Усиливает бас и верха на малой громкости</string>
@@ -1380,7 +1380,7 @@
     <string name="video_settings_pip">Картинка в картинке</string>
     <string name="video_settings_pip_summary">На главном экране играет в окне</string>
     <string name="video_settings_back_pip">Продолжать в небольшом окне при нажатии «Назад»</string>
-    <string name="video_settings_back_pip_summary">При возврате видео идёт в окне</string>
+    <string name="video_settings_back_pip_summary">При переходе назад видео идёт в окне</string>
     <string name="video_settings_back_pip_unsupported">Устройство без режима «Картинка в картинке»</string>
     <string name="video_settings_back_pip_denied">В Android для Ordo выключено малое окно</string>
     <string name="video_background_channel">Воспроизведение видео</string>
@@ -1562,9 +1562,9 @@
         <item>Вкл.</item>
         <item>Выкл.</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">Авто убирает чересстрочность</string>
-    <string name="video_picture_deinterlace_detected_progressive">Авто не меняет полные кадры</string>
-    <string name="video_picture_deinterlace_detected_unknown">Нет данных · Включите при гребёнке</string>
+    <string name="video_picture_deinterlace_detected_interlaced">Автоматически устраняет чересстрочность</string>
+    <string name="video_picture_deinterlace_detected_progressive">Авто не меняет прогрессивную развёртку</string>
+    <string name="video_picture_deinterlace_detected_unknown">Нет данных · Включите при эффекте гребёнки</string>
     <string name="video_settings_upscaler">Масштабирование</string>
     <string-array name="video_settings_upscaler_entries">
         <item>Стандартный (Lanczos)</item>
@@ -1843,7 +1843,7 @@
     <string name="video_sound_spatial_held_back_format">Микс Ordo: пока включены чёткий диалог, ночной режим или моно, Ordo микширует звук %1$s вместо пространственного звука системы</string>
     <string name="video_sound_spatial_format">Пространственный звук системы: звук %1$s передаётся в Android без изменений</string>
     <string name="video_sound_level">Выровнять громкость</string>
-    <string name="video_sound_level_summary">Один замер на фильм для ровной громкости</string>
+    <string name="video_sound_level_summary">Один замер на фильм для выравнивания громкости</string>
     <string name="video_audio_track_menu">Аудиодорожка</string>
     <string name="video_audio_track_title">Аудиодорожка</string>
     <string name="video_audio_track_unknown_language">Дорожка %1$d</string>
@@ -1851,7 +1851,7 @@
     <string name="video_audio_track_unplayable">не воспроизводится на этом устройстве</string>
     <string name="video_audio_track_none">В этом видео нет аудиодорожки.</string>
     <string name="video_audio_sync">Синхронизация звука</string>
-    <string name="video_audio_sync_summary">Шаг 50 мс, память по выходам</string>
+    <string name="video_audio_sync_summary">Шаг 50 мс · Сохраняется для выхода</string>
     <string name="video_audio_sync_zero">Синхронно (0 мс)</string>
     <string name="video_audio_sync_later">Звук на %1$d мс позже</string>
     <string name="video_audio_sync_earlier">Звук на %1$d мс раньше</string>
@@ -1865,10 +1865,10 @@
     <string name="video_sound_balance_right_button">Правее</string>
     <string name="video_signal_stage_downmix">Сведение в стерео (Ordo)</string>
     <string name="video_sound_isolate">Улучшенное выделение диалога</string>
-    <string name="video_sound_isolate_summary">В фильмах приглушает фон на 9 дБ</string>
+    <string name="video_sound_isolate_summary">В фильмах приглушает всё, кроме речи, на 9 дБ</string>
     <string name="video_sound_isolate_downloading">Загрузка модели … %1$d %%</string>
     <string name="video_sound_isolate_failed">Не удалось загрузить модель. Проверьте подключение и повторите попытку.</string>
-    <string name="video_sound_isolate_idle">Выключено · Только 48 кГц</string>
+    <string name="video_sound_isolate_idle">Здесь отключено · Только для звука 48 кГц</string>
     <string name="video_sound_isolate_note">По умолчанию выключено. При первом включении Ordo запросит разрешение на однократную загрузку модели с GitHub (8 МБ, DeepFilterNet3, MIT или Apache 2.0). Затем она будет работать офлайн.</string>
     <string name="video_sound_isolate_confirm_title">Загрузить модель обработки речи?</string>
     <string name="video_sound_isolate_confirm_message">Для улучшенного выделения диалога нужна модель DeepFilterNet3 (8 МБ, MIT или Apache 2.0). Ordo один раз загрузит её с GitHub, после чего она будет работать офлайн на этом устройстве. Совместимо с функцией «Чёткий диалог».</string>
@@ -1940,7 +1940,7 @@
         <item>Английский</item>
     </string-array>
     <string name="video_settings_subtitles_auto">Включать субтитры автоматически</string>
-    <string name="video_settings_subtitles_auto_summary">Другой язык — файл, затем дорожка</string>
+    <string name="video_settings_subtitles_auto_summary">Другой язык озвучки · Файл, затем дорожка</string>
     <string name="video_settings_subtitle_reading">Помощь при чтении</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>Выкл.</item>
@@ -1949,7 +1949,7 @@
         <item>Быстрая (20 знаков в секунду)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">Замедлять видео при быстрой смене субтитров</string>
-    <string name="video_settings_subtitle_slow_down_summary">Быстрый текст — 0,9× без смены тона</string>
+    <string name="video_settings_subtitle_slow_down_summary">Частая смена субтитров · 0,9× без изменения тона</string>
     <string name="video_settings_subtitle_sounds">Показывать описания звуков</string>
     <string name="video_settings_subtitle_sounds_summary">Показывает пометки вроде [МУЗЫКА]</string>
     <string name="video_settings_subtitle_speaker_colors">Выделять имена говорящих цветом</string>
@@ -1997,7 +1997,7 @@
     <string name="image_editor_hint_tap">Коснитесь того, что нужно оставить</string>
     <string name="image_editor_hint_heal">Коснитесь пятна</string>
     <string name="image_editor_hint_curves">Вверх светлее, вниз темнее</string>
-    <string name="image_editor_hint_area">Тяните точку для смены размера</string>
+    <string name="image_editor_hint_area">Сдвигайте зону, тяните за точку</string>
     <string name="image_editor_hint_area_brush">Закрасьте нужную область</string>
     <string name="image_editor_ai_quality_slow">Лучшее качество (дольше)</string>
     <string name="image_editor_ai_finding">Ищем объект …</string>

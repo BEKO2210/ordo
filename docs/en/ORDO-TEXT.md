@@ -16,7 +16,7 @@ When you tap a web page (`.html`, `.htm`, `.xhtml`) in the file list, Android op
 
 An update keeps explicitly enabled line numbers and wrapping when Ordo can distinguish that choice from the previous defaults. Renaming a file on an SD card preserves the view and line. The vault recognises text by name and type just like the file list. Ordo asks for confirmation before offering a choice of other apps. If a replacement is pending, Ordo moves clearly identified backups into the vault as separate files. If ownership is unclear, the move stops.
 
-In Classic, “Save” appears below the disk icon or on its own with large fonts. In both cases the button lines up with the other toolbar controls. For editable files, both designs show “Saved” or “Not saved” under the name. The two equal halves of the “Text | Formatted” switch sit below the title on phones and beside it on tablets. The switch stays visible while reading. With motion reduced or off, the selection changes instantly.
+In Classic, “Save” appears below the disk icon or on its own with large fonts. In both cases the button lines up with the other toolbar controls. For editable files, both designs show “Saved” or “Not saved” under the name. In the new design, the status can wrap to a second line when space beside “Save” is tight. The two equal halves of the “Text | Formatted” switch sit below the title on phones and beside it on tablets. The switch stays visible while reading. With motion reduced or off, the selection changes instantly.
 
 **First page, from top to bottom:**
 

@@ -1210,8 +1210,8 @@
     <string name="audio_sound_headphones_summary">接続後、一時停止していた再生を再開します</string>
     <string name="audio_sound_bit_perfect">USB DACへのビットパーフェクト出力</string>
     <string name="audio_sound_bit_perfect_summary">USB DAC に直送、効果・音量補正・制限なし</string>
-    <string name="audio_sound_bypassed">USB DAC は効果なし</string>
-    <string name="audio_sound_bit_perfect_song_not">非対応のDAC・音響効果は有効</string>
+    <string name="audio_sound_bypassed">USB DACへの出力時は音響効果が無効です</string>
+    <string name="audio_sound_bit_perfect_song_not">この曲はDACで無加工再生できません。効果は有効です</string>
     <string name="audio_output_bit_perfect_format">ビットパーフェクト · %1$s</string>
     <string name="audio_output_offload">オフロード</string>
     <string name="audio_sound_sleep_heading">スリープタイマー</string>
@@ -1533,7 +1533,7 @@
     <string name="video_signal_waiting">再生待機中</string>
     <string name="video_info_signal_path">信号経路</string>
     <string name="video_settings_ambient_gamma">部屋の明るさに合わせてガンマを調整（試験運用）</string>
-    <string name="video_settings_ambient_gamma_summary">明るい場所で画質補正時に中間調を明るく</string>
+    <string name="video_settings_ambient_gamma_summary">高画質化中、明るい部屋で中間調を明るくします</string>
     <string name="video_signal_pacing">フレームペーシング</string>
     <string name="video_signal_pacing_pulldown_format">%1$s（%2$s Hz）：フレームの %5$s で %3$d:%4$d プルダウン、長フレーム %6$s（期待値 %7$s、%8$d フレーム）</string>
     <string name="video_signal_pacing_measuring">計測中…</string>
@@ -1822,14 +1822,14 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">ズーム %1$s。タップするとリセットされます。</string>
     <string name="video_sound_menu">音声</string>
-    <string name="video_sound_own_settings">動画にのみ適用</string>
+    <string name="video_sound_own_settings">動画にのみ適用されます</string>
     <string name="video_sound_dialog">セリフ強調</string>
-    <string name="video_sound_dialog_summary">声を背景音より10または15 LU強調</string>
+    <string name="video_sound_dialog_summary">声を背景音より10 LUまたは15 LU大きくします</string>
     <string name="video_sound_dialog_light">弱 · 10 LU</string>
     <string name="video_sound_dialog_strong">強 · 15 LU</string>
     <string name="video_sound_dialog_state">現在、声は他の音より%1$s LU大きくなっています（適用前：%2$s LU）</string>
     <string name="video_sound_understand">セリフを聞き取りやすく</string>
-    <string name="video_sound_understand_summary">ワンタップで声を15 LU強調し、夜間モードをオンに。字幕も役立ちます。</string>
+    <string name="video_sound_understand_summary">1タップで声を他の音より15 LU大きくし、ナイトモードをオンにします。字幕も役立ちます。</string>
     <string name="loudness_target_original">オリジナル · −23 LUFS</string>
     <string name="loudness_target_on_the_go">外出先 · −16 LUFS</string>
     <string name="video_sound_level_measured">目標 %1$s LUFS · この動画 %2$s LUFS</string>
@@ -1840,7 +1840,7 @@
     <string name="video_sound_spatial_held_back_format">Ordo ミックス：セリフ強調、ナイトモード、またはモノラルがオンの間は、システムの空間オーディオの代わりに Ordo が %1$s 音声をミックスします</string>
     <string name="video_sound_spatial_format">システムの空間オーディオ：%1$s 音声をそのまま Android に渡します</string>
     <string name="video_sound_level">音量を均一化</string>
-    <string name="video_sound_level_summary">映画ごとに一度測定し音量を統一</string>
+    <string name="video_sound_level_summary">動画ごとに一度測定し、音量をそろえます</string>
     <string name="video_audio_track_menu">音声トラック</string>
     <string name="video_audio_track_title">音声トラック</string>
     <string name="video_audio_track_unknown_language">トラック %1$d</string>
@@ -1862,10 +1862,10 @@
     <string name="video_sound_balance_right_button">右寄りに</string>
     <string name="video_signal_stage_downmix">Ordo ミックス（ステレオ）</string>
     <string name="video_sound_isolate">セリフ分離プラス</string>
-    <string name="video_sound_isolate_summary">映画の会話以外を9 dB下げます</string>
+    <string name="video_sound_isolate_summary">映画では声以外の音量を9 dB下げます</string>
     <string name="video_sound_isolate_downloading">モデルをダウンロード中… %1$d%%</string>
     <string name="video_sound_isolate_failed">モデルをダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
-    <string name="video_sound_isolate_idle">この動画では無効（48 kHz のみ）</string>
+    <string name="video_sound_isolate_idle">この動画では無効です（48 kHzの音声のみ）</string>
     <string name="video_sound_isolate_note">初期設定ではオフです。初めてオンにすると、GitHubからモデル（8 MB、DeepFilterNet3、MITまたはApache 2.0）をダウンロードする前に確認が表示されます。ダウンロードは一度だけで、その後はオフラインで動作します。</string>
     <string name="video_sound_isolate_confirm_title">音声モデルをダウンロードしますか？</string>
     <string name="video_sound_isolate_confirm_message">「セリフ分離プラス」にはDeepFilterNet3モデル（8 MB、MITまたはApache 2.0）が必要です。OrdoがGitHubから一度だけダウンロードします。その後は端末上でオフラインで動作します。「セリフ強調」と併用できます。</string>
@@ -1946,7 +1946,7 @@
         <item>速め（毎秒20文字）</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">字幕の表示が速いときに一時的に減速</string>
-    <string name="video_settings_subtitle_slow_down_summary">速い字幕は0.9倍速、音程は維持</string>
+    <string name="video_settings_subtitle_slow_down_summary">字幕が速いときは音程を保ち、0.9倍速で再生します</string>
     <string name="video_settings_subtitle_sounds">音の説明を表示</string>
     <string name="video_settings_subtitle_sounds_summary">［音楽］などの説明を表示</string>
     <string name="video_settings_subtitle_speaker_colors">話者名を色分け</string>

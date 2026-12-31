@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">फ़ाइल लिस्ट में खोलें</string>
     <string name="analysis_share_of_files">आपकी फ़ाइलों का %s</string>
     <string name="analysis_share_of_folder">%2$s का %1$s</string>
-    <string name="analysis_files_subtitle">विवरण के लिए रिंग, फ़ाइलों के लिए पंक्ति</string>
+    <string name="analysis_files_subtitle">जानकारी के लिए रिंग पर, फ़ाइलों के लिए पंक्ति पर टैप करें</string>
     <string name="analysis_scan_walking">आपका स्टोरेज स्कैन किया जा रहा है</string>
     <string name="analysis_scan_comparing">डुप्लिकेट खोजे जा रहे हैं</string>
     <string name="analysis_chart_show_each">अलग-अलग दिखाएं</string>
@@ -255,7 +255,7 @@
     <string name="headphones_correction_source">%1$s द्वारा मापा गया</string>
     <string name="headphones_correction_selected">%1$s, चुना गया</string>
     <string name="headphones_correction_none">कोई मॉडल नहीं मिला</string>
-    <string name="headphones_correction_more">%2$d में से %1$d · और लिखें</string>
+    <string name="headphones_correction_more">%2$d में से %1$d · फ़िल्टर करने के लिए और टाइप करें</string>
     <string name="headphones_correction_count">%1$d मॉडल</string>
     <string name="home_storage_open">खोलें</string>
     <string name="home_storage_analyze">विश्लेषण करें</string>
@@ -2414,7 +2414,7 @@
     <string name="video_audio_track_unplayable">इस डिवाइस पर नहीं चल सकता</string>
     <string name="video_audio_track_none">इस वीडियो में कोई ऑडियो ट्रैक नहीं है।</string>
     <string name="video_audio_sync">ऑडियो सिंक</string>
-    <string name="video_audio_sync_summary">50 ms के चरण, हर आउटपुट के लिए सेव</string>
+    <string name="video_audio_sync_summary">50 ms के अंतर से · हर आउटपुट के लिए सेव</string>
     <string name="video_audio_sync_zero">सिंक में (0 ms)</string>
     <string name="video_audio_sync_later">साउंड %1$d ms बाद में</string>
     <string name="video_audio_sync_earlier">साउंड %1$d ms पहले</string>
@@ -2491,7 +2491,7 @@
         <item>सियान</item>
         <item>हरा</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">चित्र वाले सबटाइटल का रंग और आकार तय है</string>
+    <string name="video_subtitles_bitmap_note">तस्वीर वाले सबटाइटल का आकार और रंग तय हैं</string>
     <string name="video_subtitles_not_subtitle">यह फ़ाइल सबटाइटल फ़ाइल नहीं है (SRT, VTT, ASS, SSA या TTML)।</string>
     <string name="video_subtitles_read_error">सबटाइटल पढ़े नहीं जा सके।</string>
     <string name="video_subtitles_too_large">सबटाइटल फ़ाइल बहुत बड़ी है।</string>
@@ -2559,8 +2559,8 @@
     <string name="image_editor_hint_erase">जो हटाना है उस पर पेंट करें</string>
     <string name="image_editor_hint_tap">जो रखना है उस पर टैप करें</string>
     <string name="image_editor_hint_heal">दाग पर टैप करें</string>
-    <string name="image_editor_hint_curves">लाइन को ऊपर खींचने से तस्वीर ज़्यादा रोशन और नीचे खींचने से गहरी होती है</string>
-    <string name="image_editor_hint_area">खिसकाने के लिए ड्रैग करें, आकार बदलने के लिए बिंदु खींचें</string>
+    <string name="image_editor_hint_curves">ऊपर खींचें तो चमक बढ़ेगी, नीचे तो घटेगी</string>
+    <string name="image_editor_hint_area">खींचकर खिसकाएँ, बिंदु खींचकर आकार बदलें</string>
     <string name="image_editor_hint_area_brush">जिस हिस्से को बदलना है उस पर पेंट करें</string>
     <string name="image_editor_ai_quality_slow">सबसे अच्छी क्वालिटी (ज़्यादा समय)</string>
     <string name="image_editor_ai_finding">सब्जेक्ट खोजा जा रहा है…</string>

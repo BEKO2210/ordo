@@ -360,6 +360,10 @@ object StorageAnalysis {
         null
     } catch (e: ErrnoException) {
         null
+    } catch (e: IllegalArgumentException) {
+        // InvalidPathException: a name with half an emoji or broken UTF-8 has no path. Caught by its parent class,
+        // because desugaring may rename the exception and miss the one Android throws.
+        null
     }
 
     private fun <K> List<ScannedFile>.groupByNotNull(

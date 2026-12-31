@@ -1535,7 +1535,7 @@
     <string name="video_signal_waiting">Menunggu pemutaran</string>
     <string name="video_info_signal_path">Jalur sinyal</string>
     <string name="video_settings_ambient_gamma">Sesuaikan gamma dengan cahaya ruangan (eksperimental)</string>
-    <string name="video_settings_ambient_gamma_summary">Cerahkan warna tengah saat terang</string>
+    <string name="video_settings_ambient_gamma_summary">Peningkatan: rona tengah lebih cerah di ruang terang</string>
     <string name="video_signal_pacing">Ritme frame</string>
     <string name="video_signal_pacing_pulldown_format">%1$s pada %2$s Hz: pulldown %3$d:%4$d pada %5$s frame, %6$s berdurasi panjang (seharusnya %7$s, %8$d frame)</string>
     <string name="video_signal_pacing_measuring">Mengukur …</string>
@@ -1695,7 +1695,7 @@
     <string name="video_settings_g_hold_summary">Lebih cepat selama jari menyentuh gambar</string>
     <string name="video_settings_hold_speed">Kecepatan saat menahan</string>
     <string name="video_settings_remember_brightness">Ingat kecerahan</string>
-    <string name="video_settings_remember_brightness_summary">Pakai kecerahan terakhir di video berikut</string>
+    <string name="video_settings_remember_brightness_summary">Video berikutnya memakai kecerahan hasil geseran</string>
     <string name="video_settings_audio_language">Bahasa audio pilihan</string>
     <string name="video_settings_sort">Urutkan berdasarkan</string>
     <string name="video_settings_view">Tampilan</string>
@@ -1850,7 +1850,7 @@
     <string name="video_audio_track_unplayable">tidak dapat diputar di perangkat ini</string>
     <string name="video_audio_track_none">Video ini tidak memiliki trek audio.</string>
     <string name="video_audio_sync">Sinkronisasi audio</string>
-    <string name="video_audio_sync_summary">Langkah 50 ms, disimpan per output</string>
+    <string name="video_audio_sync_summary">Kelipatan 50 ms, disimpan per output</string>
     <string name="video_audio_sync_zero">Sinkron (0 ms)</string>
     <string name="video_audio_sync_later">Suara %1$d ms lebih lambat</string>
     <string name="video_audio_sync_earlier">Suara %1$d ms lebih awal</string>
@@ -1996,7 +1996,7 @@
     <string name="image_editor_hint_tap">Ketuk yang ingin dipertahankan</string>
     <string name="image_editor_hint_heal">Ketuk noda</string>
     <string name="image_editor_hint_curves">Naik lebih terang, turun lebih gelap</string>
-    <string name="image_editor_hint_area">Geser posisi, tarik titik untuk ukuran</string>
+    <string name="image_editor_hint_area">Seret area, atur ukuran dengan titik</string>
     <string name="image_editor_hint_area_brush">Sapukan pada area yang ingin diedit</string>
     <string name="image_editor_ai_quality_slow">Kualitas terbaik (lebih lama)</string>
     <string name="image_editor_ai_finding">Mencari subjek …</string>

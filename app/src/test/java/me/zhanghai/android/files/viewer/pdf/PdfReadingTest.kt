@@ -9,6 +9,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
 import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
@@ -361,8 +363,17 @@ open class PdfReadingTest {
         page.goTo(PdfPlace(0, 8f, 0.5f, 0.5f))
         waitFor("the part") { document.parts.any { it.width < it.fullWidth } }
         val part = document.parts.last()
-        assertEquals(page.displayRect.width(), part.fullWidth.toFloat(), 1f)
-        assertTrue("$part", part.width <= page.width + 1 && part.height <= page.height + 1)
+        val shown = page.displayRect
+        assertEquals(shown.width(), part.fullWidth.toFloat(), 0.5f)
+        assertEquals(shown.height(), part.fullHeight.toFloat(), 0.5f)
+        // Rounding the full page to bitmap pixels can put both edges just inside neighbouring
+        // pixels. Require the smallest integer rectangle covering the viewport on that grid.
+        val sx = part.fullWidth / shown.width()
+        val sy = part.fullHeight / shown.height()
+        val visible = RectF(-shown.left * sx, -shown.top * sy, (page.width - shown.left) * sx, (page.height - shown.top) * sy)
+        val expected = Rect()
+        visible.roundOut(expected)
+        assertEquals("$part, visible $visible", expected, Rect(part.x, part.y, part.x + part.width, part.y + part.height))
         assertEquals(0.5f, part.place.centerX(), 0.01f)
         assertEquals(0.5f, part.place.centerY(), 0.01f)
         // Nothing is drawn again as long as nothing moves, and the whole page needs no part.
