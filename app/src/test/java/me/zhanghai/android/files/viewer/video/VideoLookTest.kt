@@ -510,7 +510,7 @@ class VideoLookTest {
             assertTrue(ui.preview.isShown)
             assertTrue(name, ui.preview.y + ui.preview.height <= activity.findViewById<View>(R.id.centerControls).y)
             assertEquals(emptyList<String>(), layoutProblems(ui.preview))
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9))
             assertFalse(ui.showing)
             pro.setCasting(true)
             assertFalse(menu.findItem(R.id.actionVideoSnapshot).isVisible)

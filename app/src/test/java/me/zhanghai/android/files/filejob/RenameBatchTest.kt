@@ -438,8 +438,12 @@ class RenameBatchTest {
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         try {
+            // The queue is saved by the store's worker.
             val undo = RenameBatch.apply(preview("x02.mp3", "x01.mp3"))
+            me.zhanghai.android.files.testing.idleMainUntil { seen.isNotEmpty() }
             RenameBatch.apply(undo)
+            me.zhanghai.android.files.testing.idleMainUntil { seen.size > 1 }
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
             assertEquals(listOf(uris.reversed(), uris), seen)
         } finally {
             prefs.unregisterOnSharedPreferenceChangeListener(listener)
