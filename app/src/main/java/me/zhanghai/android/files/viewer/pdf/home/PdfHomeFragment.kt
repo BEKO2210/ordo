@@ -171,7 +171,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
             state.filter = it
             openFolder(null)
         }
-        binding.recyclerView.addItemDecoration(PdfHomeAdapter.Spacing())
+        binding.recyclerView.addItemDecoration(adapter.spacing())
         setUpSelectionBar()
         state.trashUndo.bind(viewLifecycleOwner, binding.root)
         HiddenFromView.changes.observe(viewLifecycleOwner) { load() }

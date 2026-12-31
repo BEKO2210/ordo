@@ -1,7 +1,6 @@
 /* Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later */
 package me.zhanghai.android.files.viewer.pdf.home
 
-import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
@@ -245,20 +244,7 @@ internal class PdfHomeAdapter(
         }
     }
 
-    class Spacing : RecyclerView.ItemDecoration() {
-        override fun getItemOffsets(rect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
-            val type = parent.getChildViewHolder(view).itemViewType
-            if (type != GRID && type != LIST && type != RESUME) return
-            val edge = pageMargin(parent.context)
-            val gap = parent.context.dpToDimensionPixelSize(13)
-            val columns = if (type == GRID) (parent.layoutManager as GridLayoutManager).spanCount else 1
-            val column = (view.layoutParams as GridLayoutManager.LayoutParams).spanIndex.coerceIn(0, columns - 1)
-            val start = edge - column * (2 * edge - gap) / columns
-            val end = edge - (columns - column - 1) * (2 * edge - gap) / columns
-            val rtl = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            rect.set(if (rtl) end else start, 0, if (rtl) start else end, gap)
-        }
-    }
+    fun spacing() = me.zhanghai.android.files.viewer.document.DocumentSpacing(GRID, LIST, RESUME)
 
     private companion object {
         const val HEADING = 0

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="text_tool_continue">继续编写</string>
+    <string name="text_tool_new">新建</string>
+    <string name="text_tool_note">笔记</string>
+    <string name="text_tool_write">编写</string>
+    <string name="text_tool_paper">纸张</string>
+    <string name="text_tool_cream">米色</string>
+    <string name="text_tool_spacing">行距</string>
+    <string name="text_tool_tight">紧凑</string>
+    <string name="text_tool_normal">标准</string>
+    <string name="text_tool_wide">宽松</string>
+    <string name="text_tool_start">Text 首页</string>
+</resources>

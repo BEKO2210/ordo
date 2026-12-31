@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="text_tool_continue">Continue writing</string>
+    <string name="text_tool_new">New</string>
+    <string name="text_tool_note">Note</string>
+    <string name="text_tool_write">Writing</string>
+    <string name="text_tool_paper">Paper</string>
+    <string name="text_tool_cream">Cream</string>
+    <string name="text_tool_spacing">Line spacing</string>
+    <string name="text_tool_tight">Tight</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Wide</string>
+    <string name="text_tool_start">Text home</string>
+</resources>

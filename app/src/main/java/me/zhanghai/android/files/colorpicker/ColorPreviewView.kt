@@ -166,6 +166,7 @@ class ColorPreviewView @JvmOverloads constructor(
         super.onDetachedFromWindow()
     }
 
+    internal var libraryTitle = "Ordo PDF"
     internal var pdfGrid: Boolean? = null
 
     override fun onDraw(canvas: Canvas) {
@@ -176,7 +177,7 @@ class ColorPreviewView @JvmOverloads constructor(
             canvas.save()
             canvas.translate((width - scale * 89) / 2, (height - scale * 55) / 2)
             canvas.scale(scale, scale)
-            canvas.drawLibrary(paint, it, displayedAccent(), onSurface)
+            canvas.drawLibrary(paint, it, displayedAccent(), onSurface, libraryTitle)
             canvas.restore()
             return
         }

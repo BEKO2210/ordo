@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="text_tool_continue">लिखना जारी रखें</string>
+    <string name="text_tool_new">नया</string>
+    <string name="text_tool_note">नोट</string>
+    <string name="text_tool_write">लिखें</string>
+    <string name="text_tool_paper">काग़ज़</string>
+    <string name="text_tool_cream">क्रीम</string>
+    <string name="text_tool_spacing">पंक्ति की दूरी</string>
+    <string name="text_tool_tight">कम</string>
+    <string name="text_tool_normal">सामान्य</string>
+    <string name="text_tool_wide">ज़्यादा</string>
+    <string name="text_tool_start">Text का होम</string>
+</resources>

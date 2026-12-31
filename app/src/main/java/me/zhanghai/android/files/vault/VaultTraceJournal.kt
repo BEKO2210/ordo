@@ -17,6 +17,7 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.util.UUID
 import java8.nio.file.LinkOption
 import java8.nio.file.Path
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -159,11 +160,14 @@ internal object VaultTraceJournal {
 
 /** A slow next copy must not postpone cleanup of the previous one. Only the job thread touches the
  * snapshot. The timer only sees completed moves and a flush waits for any earlier flush to finish. */
-internal class VaultTraceBatch : Closeable {
+internal class VaultTraceBatch(
+    private val timerDispatcher: CoroutineDispatcher = Dispatchers.IO
+) : Closeable {
     private var batch = DeletedFiles()
     private val records = mutableListOf<File>()
     private val retry = mutableListOf<File>()
     private var timer: Job? = null
+    private var sinceBoundary = 0
 
     // The job records the move under the source locks, after checking the picture and its edit.
     // Wait for earlier batches and clean up only after releasing both locks.
@@ -193,12 +197,13 @@ internal class VaultTraceBatch : Closeable {
     private fun moved(record: File, retryEdits: Boolean, collect: (DeletedFiles) -> Unit) {
         collect(batch)
         if (retryEdits) retry.add(record) else records.add(record)
-        val count = records.size + retry.size
-        if (count == LIMIT) {
+        // An intermediate flush must not postpone the next 20-file boundary.
+        if (++sinceBoundary == LIMIT) {
+            sinceBoundary = 0
             flush()
-        } else if (count == 1) {
+        } else if (records.size + retry.size == 1) {
             val current = batch
-            timer = CoroutineScope(Dispatchers.IO).launch {
+            timer = CoroutineScope(timerDispatcher).launch {
                 delay(2_000)
                 synchronized(this@VaultTraceBatch) {
                     if (current === batch) flush()

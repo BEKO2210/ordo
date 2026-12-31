@@ -22,7 +22,7 @@ const MAX_COLORED = 200000
 const MAX_ROWS = 2000
 
 const STYLE = `
-html { background: var(--paper); color: var(--text); font: var(--size)/1.6 sans-serif; -webkit-text-size-adjust: none }
+html { background: var(--paper); color: var(--text); font: var(--size)/var(--leading, 1.6) sans-serif; -webkit-text-size-adjust: none }
 body { box-sizing: border-box; margin: 0; padding: var(--top) var(--right) calc(var(--top) * 2) var(--left);
   overflow-wrap: anywhere }
 ::selection { color: var(--text); background-color: var(--mark) }
@@ -44,7 +44,7 @@ table { border-collapse: collapse; line-height: 1.4; margin: 0 }
 td, th { border: 1px solid var(--line); font-size: .93em; hyphens: auto; min-width: 2em; padding: 5px 6px; vertical-align: top }
 th { background: var(--shade); text-align: start }
 /* A file that is code or a table all through: a line stays a line, and the whole page is moved instead. */
-.source { background: none; border-radius: 0; line-height: 1.5; margin: 0; overflow: visible; padding: 0 var(--right) 0 0; width: max-content }
+.source { background: none; border-radius: 0; line-height: var(--leading, 1.5); margin: 0; overflow: visible; padding: 0 var(--right) 0 0; width: max-content }
 hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0 }
 img { height: auto; max-width: 100% }
 mark { background: var(--mark); color: inherit }

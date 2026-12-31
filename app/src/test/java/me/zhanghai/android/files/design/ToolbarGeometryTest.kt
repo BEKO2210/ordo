@@ -11,7 +11,6 @@ import android.graphics.Rect
 import android.os.Binder
 import android.os.Bundle
 import android.provider.MediaStore
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -373,9 +372,9 @@ class ToolbarGeometryTest : NewDesignScreens() {
                 measure("$name/tools", tools as ViewGroup)
             }
             if (activity is TextEditorActivity && Settings.isNewDesign) {
-                // In the new design Save moves from the menu into the bar when the text changes.
+                // In the new design Save appears in the bar when the text changes.
                 val bar = activity.findViewById<Toolbar>(R.id.toolbar)
-                bar.menu.findItem(R.id.action_save).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+                bar.menu.findItem(R.id.action_save).isVisible = true
                 settle(activity)
                 check(bar.findViewById<View>(R.id.action_save)?.isShown == true)
                 measure("$name/withSave", bar)
@@ -483,8 +482,9 @@ class ToolbarGeometryTest : NewDesignScreens() {
             "PdfViewer/toolbar" -> if (modern) emptyList() else listOf("darkButton", "searchButton", "pdf_more")
             "PdfViewer/tools" -> listOf("pdfPageButton", "searchButton", "darkButton", "pdfMoreButton")
             "PdfViewer/find", "TextEditor/find" -> listOf("findPreviousButton", "findNextButton", "findCloseButton")
-            "Apps/toolbar", "Settings/toolbar", "TextLauncher/toolbar" -> listOf("action_search")
-            "TextEditor/toolbar" -> if (modern) emptyList() else listOf("action_save")
+            "Apps/toolbar", "Settings/toolbar" -> listOf("action_search")
+            "TextLauncher/toolbar" -> listOf("action_search", "pdf_more")
+            "TextEditor/toolbar" -> if (modern) listOf("pdf_more") else listOf("action_save", "pdf_more")
             "TextEditor/withSave" -> listOf("action_save")
             "Analysis/selection" -> listOf("deleteButton")
             "TrashSelection/restoreDeleteBar", "VaultSelection/restoreDeleteBar" ->
