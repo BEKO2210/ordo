@@ -60,7 +60,8 @@ begin=$(date +%s%3N); start
 check_or_abort "Ordo Text opens its first page" eventually 8 on_home
 guard
 # In a full phone the new files are the newest texts: they stand at the top.
-check_or_abort "the note is listed" eventually 15 ui has e2e-notiz.md
+eventually 15 ui has "Alle Texte.*|All texts.*|e2e-notiz.md" >/dev/null
+check_or_abort "the note is listed" scroll_to e2e-notiz.md 6
 echo "INFO the texts of this phone were listed after $(($(date +%s%3N) - begin)) ms, screen reading included"
 not_listed() { ! ui has "$1"; }
 check "a hidden text is not" not_listed .e2e-geheim.txt
