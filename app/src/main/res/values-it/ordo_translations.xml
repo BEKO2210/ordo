@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Indicazioni come [MUSICA] o (PORTA CHE SBATTE) nei file dei sottotitoli</string>
     <string name="video_settings_subtitle_speaker_colors">Colora i nomi di chi parla</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Assegna a ogni nome, come ANNA:, un colore diverso tra giallo, ciano e verde</string>
+    <string name="document_offer_icon">%1$s sulla Schermata Home</string>
+    <string name="launcher_pdf_summary">Apri i PDF direttamente dall’elenco delle app</string>
+    <string name="pdf_all">Tutti i PDF</string>
+    <string name="pdf_continue">Continua a leggere</string>
+    <string name="pdf_pinned">Fissati</string>
+    <string name="pdf_recent">Recenti</string>
+    <string name="pdf_pin">Fissa</string>
+    <string name="pdf_unpin">Rimuovi dai fissati</string>
+    <string name="pdf_empty">Nessun PDF</string>
+    <string name="pdf_no_pins">Tieni premuto un PDF per fissarlo qui.</string>
+    <string name="pdf_no_recent">I PDF che apri appariranno qui.</string>
+    <string name="pdf_access">Consenti l’accesso all’archiviazione per permettere a Ordo di trovare i tuoi PDF.</string>
+    <string name="pdf_search">Cerca PDF per nome</string>
+    <string name="pdf_previews">Anteprima della prima pagina</string>
+    <string name="pdf_remember">Ricorda i PDF aperti di recente</string>
+    <string name="pdf_remember_summary">Disattivando questa opzione, cancelli la cronologia dei PDF e le posizioni di lettura.</string>
+    <string name="document_add_icon">Aggiungi</string>
+    <string name="pdf_empty_message">I PDF che salvi su questo dispositivo appariranno qui.</string>
+    <string name="pdf_pages_badge">%1$d pagg.</string>
+    <string name="pdf_tool_page">Pagina</string>
+    <string name="pdf_tool_find">Trova</string>
+    <string name="pdf_tool_reading">Leggi</string>
+    <string name="pdf_tool_single">Pagina per pagina</string>
+    <string name="pdf_tool_continuous">Continuo</string>
+    <string name="pdf_tool_fullscreen">Schermo intero</string>
+    <string name="pdf_tool_light">Chiaro</string>
+    <string name="pdf_tool_sort">Ordina</string>
+    <string name="pdf_tool_icon">Icona</string>
+    <string name="pdf_tool_colour">Colore</string>
+    <string name="pdf_tool_folder">Cartella</string>
+    <string name="pdf_tool_start">Home PDF</string>
+    <string name="pdf_tool_open_with">Apri con</string>
+    <string name="pdf_tool_view">Visualizzazione</string>
+    <string name="pdf_tool_library">Raccolta</string>
+    <string name="pdf_tool_night">Notte</string>
+    <string name="pdf_tool_paper">Colore della pagina</string>
+    <string name="pdf_tool_turn">Cambio pagina</string>
+    <string name="launcher_icon_style_title">Stile delle icone</string>
+    <string name="launcher_icon_style_summary">Pulse usa il colore scelto per ogni app. Inlay e Fold usano il blu.</string>
+    <string name="launcher_color_style_summary">I colori si applicano a Pulse. Inlay e Fold restano blu.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Ora le icone delle app usano %1$s. L’icona principale di Ordo resta invariata.</string>
+    <string name="settings_open_files_in_own_window_title">Apri i file in una finestra separata</string>
+    <string name="settings_open_files_in_own_window_summary">La cartella resta aperta mentre visualizzi o riproduci un file in Ordo. I file nella cassaforte restano nella stessa finestra.</string>
+    <string name="image_editor_ai_subject_short">Individua il soggetto principale</string>
+    <string name="image_editor_ai_erase_short">Passa il pennello sull’oggetto</string>
+    <string name="image_editor_ai_upscale_short">4× più grande, fino a 32 MP</string>
+    <string name="image_editor_ai_fast">Versione rapida</string>
+    <string name="ai_command_short">Scrivi o detta un comando</string>
+    <string name="ai_setup_short">Confermi prima il piano</string>
+    <string name="ai_ram_short">RAM insufficiente</string>
+    <string name="ai_device_short">Processore non supportato</string>
+    <string name="ai_space_short">Spazio insufficiente</string>
+    <string name="home_customize_short">Mostra e riordina le sezioni</string>
+    <string name="home_tiles_short">Seleziona per mostrare nella Home</string>
+    <string name="open_with_short">Seleziona per aprire in un’altra app</string>
+    <string name="page_storages_short">Dispositivo, schede SD e server</string>
+    <string name="page_bookmarks_short">Cartelle nel menu laterale</string>
+    <string name="analysis_mine_short">Foto, file</string>
+    <string name="analysis_system_short">Android, app</string>
+    <string name="analysis_free_short">Per nuovi file</string>
+    <string name="analysis_thumbnails_short">Rigenerate</string>
+    <string name="video_audio_sync_detail">Se il movimento delle labbra e la voce non coincidono, sposta l’audio a intervalli di 50 ms. Ordo ricorda la regolazione per ogni uscita audio, ad esempio per le cuffie Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Un modello vocale sul dispositivo separa le voci dalla musica e dagli effetti sonori e attenua il resto di 9 dB. Per i film, non per la musica.</string>
+    <string name="headphones_virtual_surround_detail">L’audio 5.1 e 7.1 sembra provenire da altoparlanti intorno a te anziché dall’interno della testa. Funziona solo con le cuffie e se l’audio spaziale di Android non è già attivo. Per la musica, dal brano successivo.</string>
+    <string name="headphones_calibration_detail">Adatta «Suono pieno a basso volume» alle tue cuffie. Scegli «Più forte» se suonano già forte a basso volume.</string>
+    <string name="audio_sound_bit_perfect_detail">Invia ogni brano senza modifiche a un DAC USB compatibile. Quando è attivo, gli effetti sonori, la normalizzazione del volume e il limitatore sono&#160;disattivati.</string>
+    <string name="file_job_vault_damaged_name">Nessun file spostato nella cassaforte. Il nome di un file contiene un carattere danneggiato. Prima rinominalo.</string>
+    <string name="text_tool_continue">Continua a scrivere</string>
+    <string name="text_tool_new">Nuovo</string>
+    <string name="text_tool_note">Nota</string>
+    <string name="text_tool_write">Scrittura</string>
+    <string name="text_tool_paper">Carta</string>
+    <string name="text_tool_cream">Crema</string>
+    <string name="text_tool_spacing">Interlinea</string>
+    <string name="text_tool_tight">Stretta</string>
+    <string name="text_tool_normal">Normale</string>
+    <string name="text_tool_wide">Ampia</string>
+    <string name="text_tool_start">Home testi</string>
 </resources>

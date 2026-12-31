@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Anotacións como [MÚSICA] ou (PORTAZO) nos ficheiros de subtítulos</string>
     <string name="video_settings_subtitle_speaker_colors">Colorear os nomes de quen fala</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Cada nome de quen fala, como ANNA:, ten a súa propia cor: amarelo, ciano ou verde</string>
+    <string name="document_offer_icon">%1$s na túa pantalla de inicio</string>
+    <string name="launcher_pdf_summary">Abre os teus PDF directamente desde a lista de aplicacións</string>
+    <string name="pdf_all">Todos os PDF</string>
+    <string name="pdf_continue">Seguir lendo</string>
+    <string name="pdf_pinned">Fixados</string>
+    <string name="pdf_recent">Recentes</string>
+    <string name="pdf_pin">Fixar</string>
+    <string name="pdf_unpin">Desfixar</string>
+    <string name="pdf_empty">Aínda non hai PDF</string>
+    <string name="pdf_no_pins">Mantén premido un PDF para fixalo aquí.</string>
+    <string name="pdf_no_recent">Os PDF que abras aparecerán aquí.</string>
+    <string name="pdf_access">Permite o acceso ao almacenamento para que Ordo atope os teus PDF.</string>
+    <string name="pdf_search">Buscar PDF por nome</string>
+    <string name="pdf_previews">Previsualizar a primeira páxina</string>
+    <string name="pdf_remember">Lembrar os PDF abertos recentemente</string>
+    <string name="pdf_remember_summary">Ao desactivar esta opción, bórranse os PDF da lista de recentes e as posicións de lectura.</string>
+    <string name="document_add_icon">Engadir</string>
+    <string name="pdf_empty_message">Os PDF que gardes neste dispositivo aparecerán aquí.</string>
+    <string name="pdf_pages_badge">%1$d páxs.</string>
+    <string name="pdf_tool_page">Páxina</string>
+    <string name="pdf_tool_find">Buscar</string>
+    <string name="pdf_tool_reading">Ler</string>
+    <string name="pdf_tool_single">Páxina a páxina</string>
+    <string name="pdf_tool_continuous">Continuo</string>
+    <string name="pdf_tool_fullscreen">Pantalla completa</string>
+    <string name="pdf_tool_light">Claro</string>
+    <string name="pdf_tool_sort">Ordenar</string>
+    <string name="pdf_tool_icon">Icona</string>
+    <string name="pdf_tool_colour">Cor</string>
+    <string name="pdf_tool_folder">Cartafol</string>
+    <string name="pdf_tool_start">Inicio de PDF</string>
+    <string name="pdf_tool_open_with">Abrir con</string>
+    <string name="pdf_tool_view">Vista</string>
+    <string name="pdf_tool_library">Biblioteca</string>
+    <string name="pdf_tool_night">Nocturno</string>
+    <string name="pdf_tool_paper">Cor da páxina</string>
+    <string name="pdf_tool_turn">Paso de páxina</string>
+    <string name="launcher_icon_style_title">Estilo das iconas</string>
+    <string name="launcher_icon_style_summary">Pulse usa a cor escollida para cada aplicación. Inlay e Fold usan o azul.</string>
+    <string name="launcher_color_style_summary">As cores aplícanse a Pulse. Inlay e Fold seguen en azul.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">As iconas das aplicacións usan agora %1$s. A icona principal de Ordo non cambia.</string>
+    <string name="settings_open_files_in_own_window_title">Abrir ficheiros nunha xanela separada</string>
+    <string name="settings_open_files_in_own_window_summary">O cartafol queda aberto mentres ves ou reproduces un ficheiro en Ordo. Os ficheiros da caixa forte quedan na mesma xanela.</string>
+    <string name="image_editor_ai_subject_short">Detecta o motivo principal</string>
+    <string name="image_editor_ai_erase_short">Pinta sobre o obxecto</string>
+    <string name="image_editor_ai_upscale_short">4× máis grande, ata 32 MP</string>
+    <string name="image_editor_ai_fast">Versión rápida</string>
+    <string name="ai_command_short">Escribe ou dita unha orde</string>
+    <string name="ai_setup_short">Ti aprobas o plan antes</string>
+    <string name="ai_ram_short">RAM insuficiente</string>
+    <string name="ai_device_short">Procesador incompatible</string>
+    <string name="ai_space_short">Almacenamento insuficiente</string>
+    <string name="home_customize_short">Mostrar e reordenar seccións</string>
+    <string name="home_tiles_short">Marca para mostrar en Inicio</string>
+    <string name="open_with_short">Marca para abrir noutra aplicación</string>
+    <string name="page_storages_short">Dispositivo, tarxetas SD e servidores</string>
+    <string name="page_bookmarks_short">Cartafoles do menú lateral</string>
+    <string name="analysis_mine_short">Fotos, ficheiros</string>
+    <string name="analysis_system_short">Android, aplicacións</string>
+    <string name="analysis_free_short">Para novos ficheiros</string>
+    <string name="analysis_thumbnails_short">Volven xerarse</string>
+    <string name="video_audio_sync_detail">Se os beizos e a voz non coinciden, axusta o son en pasos de 50 ms. Ordo lembra o axuste para cada saída de son, como os teus auriculares Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Un modelo de voz no dispositivo separa as voces da música e dos efectos e baixa o volume do resto en 9 dB. Para películas, non para música.</string>
+    <string name="headphones_virtual_surround_detail">O son 5.1 e 7.1 parece vir de altofalantes ao teu redor en vez do interior da túa cabeza. Só con auriculares e se Android non está a usar xa o audio espacial. Música: a partir da seguinte pista.</string>
+    <string name="headphones_calibration_detail">Adapta «Son pleno a volume baixo» aos teus auriculares. Escolle «Máis alto» se soan forte a baixo volume.</string>
+    <string name="audio_sound_bit_perfect_detail">Envía cada canción sen cambios a un DAC USB compatible. Mentres está activo, desactívanse os efectos de son, a nivelación do volume e o&#160;limitador.</string>
+    <string name="file_job_vault_damaged_name">Non se moveu nada á caixa forte. Un ficheiro ten un carácter danado no nome. Renoméao primeiro.</string>
+    <string name="text_tool_continue">Seguir escribindo</string>
+    <string name="text_tool_new">Novo</string>
+    <string name="text_tool_note">Nota</string>
+    <string name="text_tool_write">Escritura</string>
+    <string name="text_tool_paper">Papel</string>
+    <string name="text_tool_cream">Crema</string>
+    <string name="text_tool_spacing">Interliñado</string>
+    <string name="text_tool_tight">Estreito</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Amplo</string>
+    <string name="text_tool_start">Inicio de texto</string>
 </resources>

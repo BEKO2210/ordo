@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">ملاحظات مثل [موسيقى] أو (إغلاق الباب بقوة) في ملفات الترجمة</string>
     <string name="video_settings_subtitle_speaker_colors">لوّن أسماء المتحدثين</string>
     <string name="video_settings_subtitle_speaker_colors_summary">يظهر اسم كل متحدث، مثل «آنا:»، بلون خاص به من الأصفر والسماوي والأخضر</string>
+    <string name="document_offer_icon">%1$s على شاشتك الرئيسية</string>
+    <string name="launcher_pdf_summary">افتح ملفات PDF مباشرة من قائمة التطبيقات</string>
+    <string name="pdf_all">كل ملفات PDF</string>
+    <string name="pdf_continue">تابع القراءة</string>
+    <string name="pdf_pinned">المثبّتة</string>
+    <string name="pdf_recent">الأخيرة</string>
+    <string name="pdf_pin">ثبّت</string>
+    <string name="pdf_unpin">ألغِ التثبيت</string>
+    <string name="pdf_empty">لا توجد ملفات PDF بعد</string>
+    <string name="pdf_no_pins">اضغط مطولًا على ملف PDF لتثبيته هنا.</string>
+    <string name="pdf_no_recent">ستظهر هنا ملفات PDF التي تفتحها.</string>
+    <string name="pdf_access">اسمح بالوصول إلى وحدة التخزين ليعثر Ordo على ملفات PDF.</string>
+    <string name="pdf_search">ابحث في أسماء ملفات PDF</string>
+    <string name="pdf_previews">معاينة الصفحة الأولى</string>
+    <string name="pdf_remember">تذكّر ملفات PDF المفتوحة مؤخرًا</string>
+    <string name="pdf_remember_summary">يؤدي إيقاف هذا الخيار إلى مسح قائمة الملفات الأخيرة ومواضع القراءة.</string>
+    <string name="document_add_icon">أضف</string>
+    <string name="pdf_empty_message">ستظهر هنا ملفات PDF التي تحفظها على هذا الجهاز.</string>
+    <string name="pdf_pages_badge">%1$d ص.</string>
+    <string name="pdf_tool_page">الصفحة</string>
+    <string name="pdf_tool_find">ابحث</string>
+    <string name="pdf_tool_reading">اقرأ</string>
+    <string name="pdf_tool_single">صفحة تلو الأخرى</string>
+    <string name="pdf_tool_continuous">تمرير مستمر</string>
+    <string name="pdf_tool_fullscreen">ملء الشاشة</string>
+    <string name="pdf_tool_light">فاتح</string>
+    <string name="pdf_tool_sort">رتّب</string>
+    <string name="pdf_tool_icon">الأيقونة</string>
+    <string name="pdf_tool_colour">اللون</string>
+    <string name="pdf_tool_folder">المجلد</string>
+    <string name="pdf_tool_start">رئيسية PDF</string>
+    <string name="pdf_tool_open_with">افتح باستخدام</string>
+    <string name="pdf_tool_view">العرض</string>
+    <string name="pdf_tool_library">المكتبة</string>
+    <string name="pdf_tool_night">ليلي</string>
+    <string name="pdf_tool_paper">لون الصفحة</string>
+    <string name="pdf_tool_turn">تقليب الصفحات</string>
+    <string name="launcher_icon_style_title">نمط الأيقونات</string>
+    <string name="launcher_icon_style_summary">يستخدم Pulse اللون المختار لكل تطبيق. ويستخدم Inlay وFold اللون الأزرق.</string>
+    <string name="launcher_color_style_summary">تُطبّق الألوان على Pulse، ويبقى Inlay وFold باللون الأزرق.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">تستخدم أيقونات التطبيقات الآن نمط %1$s. تبقى أيقونة Ordo الرئيسية كما هي.</string>
+    <string name="settings_open_files_in_own_window_title">فتح الملفات في نافذة منفصلة</string>
+    <string name="settings_open_files_in_own_window_summary">يبقى المجلد مفتوحًا أثناء عرض ملف أو تشغيله في Ordo. تُفتح ملفات الخزنة في النافذة نفسها.</string>
+    <string name="image_editor_ai_subject_short">يحدّد العنصر الرئيسي</string>
+    <string name="image_editor_ai_erase_short">مرّر الفرشاة فوق العنصر</string>
+    <string name="image_editor_ai_upscale_short">تكبير 4× حتى 32 MP</string>
+    <string name="image_editor_ai_fast">الإصدار السريع</string>
+    <string name="ai_command_short">اكتب أمرًا أو أمله صوتيًا</string>
+    <string name="ai_setup_short">وافق على الخطة أولًا</string>
+    <string name="ai_ram_short">ذاكرة RAM غير كافية</string>
+    <string name="ai_device_short">المعالج غير مدعوم</string>
+    <string name="ai_space_short">مساحة التخزين غير كافية</string>
+    <string name="home_customize_short">أظهر الأقسام ورتّبها</string>
+    <string name="home_tiles_short">حدّد ما تريد إظهاره في الرئيسية</string>
+    <string name="open_with_short">حدّد للفتح في تطبيق آخر</string>
+    <string name="page_storages_short">الجهاز وبطاقات SD والخوادم</string>
+    <string name="page_bookmarks_short">المجلدات في القائمة الجانبية</string>
+    <string name="analysis_mine_short">الصور والملفات</string>
+    <string name="analysis_system_short">Android والتطبيقات</string>
+    <string name="analysis_free_short">للملفات الجديدة</string>
+    <string name="analysis_thumbnails_short">تُنشأ مجددًا</string>
+    <string name="video_audio_sync_detail">إذا لم تتزامن حركة الشفاه مع الصوت، قدّم الصوت أو أخّره بمقدار 50 ms في كل خطوة. يحفظ Ordo الضبط لكل مخرج صوت، مثل سماعات Bluetooth.</string>
+    <string name="video_sound_isolate_detail">يفصل نموذج للكلام على الجهاز الأصوات البشرية عن الموسيقى والمؤثرات، ويخفض مستوى بقية الأصوات بمقدار 9 dB. مخصّص للأفلام دون الموسيقى.</string>
+    <string name="headphones_virtual_surround_detail">يبدو صوت 5.1 و7.1 وكأنه صادر من مكبرات تحيط بك بدلًا من داخل رأسك. يعمل مع سماعات الرأس فقط وعندما يكون الصوت المكاني في Android غير نشط. للموسيقى، يبدأ من المقطع التالي.</string>
+    <string name="headphones_calibration_detail">يضبط خيار «صوت ممتلئ عند مستوى منخفض» بما يناسب سماعاتك. اختر «أعلى» إذا كانت تعطي صوتًا مرتفعًا عند مستوى صوت منخفض.</string>
+    <string name="audio_sound_bit_perfect_detail">يرسل كل أغنية دون تعديل إلى محوّل USB DAC يدعم ذلك. أثناء التشغيل، تُعطّل المؤثرات الصوتية وتسوية مستوى الصوت ومحدّد الصوت.</string>
+    <string name="file_job_vault_damaged_name">لم يُنقل شيء إلى الخزنة. يحتوي اسم أحد الملفات على حرف تالف. أعد تسميته أولًا.</string>
+    <string name="text_tool_continue">تابع الكتابة</string>
+    <string name="text_tool_new">جديد</string>
+    <string name="text_tool_note">ملاحظة</string>
+    <string name="text_tool_write">الكتابة</string>
+    <string name="text_tool_paper">الورق</string>
+    <string name="text_tool_cream">كريمي</string>
+    <string name="text_tool_spacing">تباعد الأسطر</string>
+    <string name="text_tool_tight">ضيق</string>
+    <string name="text_tool_normal">عادي</string>
+    <string name="text_tool_wide">واسع</string>
+    <string name="text_tool_start">رئيسية النصوص</string>
 </resources>

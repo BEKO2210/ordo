@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Ενδείξεις όπως [ΜΟΥΣΙΚΗ] ή (Η ΠΟΡΤΑ ΚΛΕΙΝΕΙ ΜΕ ΠΑΤΑΓΟ) στα αρχεία υποτίτλων</string>
     <string name="video_settings_subtitle_speaker_colors">Χρωματισμός ονομάτων ομιλητών</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Κάθε όνομα ομιλητή, όπως ΑΝΝΑ:, εμφανίζεται με το δικό του χρώμα (κίτρινο, κυανό, πράσινο)</string>
+    <string name="document_offer_icon">%1$s στην αρχική οθόνη σας</string>
+    <string name="launcher_pdf_summary">Ανοίξτε τα PDF σας απευθείας από τη λίστα εφαρμογών</string>
+    <string name="pdf_all">Όλα τα PDF</string>
+    <string name="pdf_continue">Συνέχεια ανάγνωσης</string>
+    <string name="pdf_pinned">Καρφιτσωμένα</string>
+    <string name="pdf_recent">Πρόσφατα</string>
+    <string name="pdf_pin">Καρφίτσωμα</string>
+    <string name="pdf_unpin">Ξεκαρφίτσωμα</string>
+    <string name="pdf_empty">Δεν υπάρχουν ακόμη PDF</string>
+    <string name="pdf_no_pins">Πατήστε παρατεταμένα ένα PDF για να το καρφιτσώσετε εδώ.</string>
+    <string name="pdf_no_recent">Τα PDF που ανοίγετε θα εμφανίζονται εδώ.</string>
+    <string name="pdf_access">Επιτρέψτε την πρόσβαση στον χώρο αποθήκευσης, ώστε το Ordo να βρίσκει τα PDF σας.</string>
+    <string name="pdf_search">Αναζήτηση ονομάτων PDF</string>
+    <string name="pdf_previews">Προεπισκόπηση πρώτης σελίδας</string>
+    <string name="pdf_remember">Απομνημόνευση πρόσφατων PDF</string>
+    <string name="pdf_remember_summary">Η απενεργοποίηση διαγράφει το ιστορικό πρόσφατων PDF και τις θέσεις ανάγνωσης.</string>
+    <string name="document_add_icon">Προσθήκη</string>
+    <string name="pdf_empty_message">Τα PDF που αποθηκεύετε σε αυτή τη συσκευή θα εμφανίζονται εδώ.</string>
+    <string name="pdf_pages_badge">%1$d σελ.</string>
+    <string name="pdf_tool_page">Σελίδα</string>
+    <string name="pdf_tool_find">Εύρεση</string>
+    <string name="pdf_tool_reading">Ανάγνωση</string>
+    <string name="pdf_tool_single">Σελίδα προς σελίδα</string>
+    <string name="pdf_tool_continuous">Συνεχής</string>
+    <string name="pdf_tool_fullscreen">Πλήρης οθόνη</string>
+    <string name="pdf_tool_light">Φωτεινό</string>
+    <string name="pdf_tool_sort">Ταξινόμηση</string>
+    <string name="pdf_tool_icon">Εικονίδιο</string>
+    <string name="pdf_tool_colour">Χρώμα</string>
+    <string name="pdf_tool_folder">Φάκελος</string>
+    <string name="pdf_tool_start">Αρχική PDF</string>
+    <string name="pdf_tool_open_with">Άνοιγμα με</string>
+    <string name="pdf_tool_view">Προβολή</string>
+    <string name="pdf_tool_library">Βιβλιοθήκη</string>
+    <string name="pdf_tool_night">Νυχτερινό</string>
+    <string name="pdf_tool_paper">Χρώμα σελίδας</string>
+    <string name="pdf_tool_turn">Αλλαγή σελίδας</string>
+    <string name="launcher_icon_style_title">Στιλ εικονιδίων</string>
+    <string name="launcher_icon_style_summary">Το Pulse χρησιμοποιεί το επιλεγμένο χρώμα κάθε εφαρμογής. Τα Inlay και Fold χρησιμοποιούν μπλε.</string>
+    <string name="launcher_color_style_summary">Τα χρώματα εφαρμόζονται στο Pulse. Τα Inlay και Fold παραμένουν μπλε.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Τα εικονίδια εφαρμογών χρησιμοποιούν πλέον το %1$s. Το κύριο εικονίδιο του Ordo παραμένει ίδιο.</string>
+    <string name="settings_open_files_in_own_window_title">Άνοιγμα αρχείων σε ξεχωριστό παράθυρο</string>
+    <string name="settings_open_files_in_own_window_summary">Ο φάκελος παραμένει ανοιχτός όσο προβάλλετε ή αναπαράγετε ένα αρχείο στο Ordo. Τα αρχεία του θησαυροφυλακίου παραμένουν στο ίδιο παράθυρο.</string>
+    <string name="image_editor_ai_subject_short">Εντοπίζει το κύριο θέμα</string>
+    <string name="image_editor_ai_erase_short">Χρωματίστε πάνω στο αντικείμενο</string>
+    <string name="image_editor_ai_upscale_short">4× μεγαλύτερη εικόνα, έως 32 MP</string>
+    <string name="image_editor_ai_fast">Γρήγορη έκδοση</string>
+    <string name="ai_command_short">Πληκτρολογήστε ή υπαγορεύστε μια εντολή</string>
+    <string name="ai_setup_short">Εγκρίνετε πρώτα το σχέδιο ενεργειών</string>
+    <string name="ai_ram_short">Ανεπαρκής μνήμη RAM</string>
+    <string name="ai_device_short">Μη υποστηριζόμενος επεξεργαστής</string>
+    <string name="ai_space_short">Ανεπαρκής χώρος αποθήκευσης</string>
+    <string name="home_customize_short">Εμφάνιση και αναδιάταξη ενοτήτων</string>
+    <string name="home_tiles_short">Επιλέξτε για εμφάνιση στην αρχική οθόνη</string>
+    <string name="open_with_short">Επιλέξτε για άνοιγμα σε άλλη εφαρμογή</string>
+    <string name="page_storages_short">Συσκευή, κάρτες SD και διακομιστές</string>
+    <string name="page_bookmarks_short">Φάκελοι στο πλαϊνό μενού</string>
+    <string name="analysis_mine_short">Φωτογραφίες, αρχεία</string>
+    <string name="analysis_system_short">Android, εφαρμογές</string>
+    <string name="analysis_free_short">Για νέα αρχεία</string>
+    <string name="analysis_thumbnails_short">Δημιουργούνται ξανά</string>
+    <string name="video_audio_sync_detail">Αν η κίνηση των χειλιών δεν συμβαδίζει με τη φωνή, ρυθμίστε τον συγχρονισμό του ήχου ανά 50 ms. Το Ordo αποθηκεύει τη ρύθμιση για κάθε έξοδο ήχου, όπως τα ακουστικά Bluetooth σας.</string>
+    <string name="video_sound_isolate_detail">Ένα μοντέλο ομιλίας στη συσκευή διαχωρίζει τις φωνές από τη μουσική και τα εφέ και μειώνει την ένταση των υπόλοιπων ήχων κατά 9 dB. Για ταινίες, όχι για μουσική.</string>
+    <string name="headphones_virtual_surround_detail">Ο ήχος 5.1 και 7.1 ακούγεται σαν να προέρχεται από ηχεία γύρω σας αντί από το εσωτερικό του κεφαλιού σας. Μόνο με ακουστικά και εφόσον το Android δεν χρησιμοποιεί ήδη χωρικό ήχο. Στη μουσική εφαρμόζεται από το επόμενο κομμάτι.</string>
+    <string name="headphones_calibration_detail">Προσαρμόζει τον «Πλούσιο ήχο σε χαμηλή ένταση» στα ακουστικά σας. Επιλέξτε «Πιο δυνατά» αν ακούγονται δυνατά ακόμη και σε χαμηλή ένταση.</string>
+    <string name="audio_sound_bit_perfect_detail">Στέλνει κάθε κομμάτι χωρίς αλλοιώσεις σε συμβατό USB DAC. Όσο είναι ενεργό, τα ηχητικά εφέ, η εξισορρόπηση έντασης και ο περιοριστής έντασης είναι&#160;απενεργοποιημένα.</string>
+    <string name="file_job_vault_damaged_name">Δεν μετακινήθηκε τίποτα στο θησαυροφυλάκιο. Ένα αρχείο έχει μη έγκυρο χαρακτήρα στο όνομά του. Μετονομάστε το πρώτα.</string>
+    <string name="text_tool_continue">Συνέχεια γραφής</string>
+    <string name="text_tool_new">Νέο</string>
+    <string name="text_tool_note">Σημείωση</string>
+    <string name="text_tool_write">Γραφή</string>
+    <string name="text_tool_paper">Χαρτί</string>
+    <string name="text_tool_cream">Κρεμ</string>
+    <string name="text_tool_spacing">Διάστιχο</string>
+    <string name="text_tool_tight">Μικρό</string>
+    <string name="text_tool_normal">Κανονικό</string>
+    <string name="text_tool_wide">Μεγάλο</string>
+    <string name="text_tool_start">Αρχική κειμένων</string>
 </resources>

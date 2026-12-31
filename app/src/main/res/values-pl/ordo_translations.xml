@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Opisy w plikach napisów, np. [MUZYKA] lub (TRZAŚNIĘCIE DRZWIAMI)</string>
     <string name="video_settings_subtitle_speaker_colors">Wyróżniaj nazwy rozmówców kolorami</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Każde oznaczenie rozmówcy, np. ANNA:, ma własny kolor: żółty, cyjan lub zielony</string>
+    <string name="document_offer_icon">%1$s na ekranie głównym</string>
+    <string name="launcher_pdf_summary">Otwieraj pliki PDF prosto z listy aplikacji</string>
+    <string name="pdf_all">Wszystkie PDF-y</string>
+    <string name="pdf_continue">Czytaj dalej</string>
+    <string name="pdf_pinned">Przypięte</string>
+    <string name="pdf_recent">Ostatnie</string>
+    <string name="pdf_pin">Przypnij</string>
+    <string name="pdf_unpin">Odepnij</string>
+    <string name="pdf_empty">Brak plików PDF</string>
+    <string name="pdf_no_pins">Naciśnij i przytrzymaj plik PDF, aby go tu przypiąć.</string>
+    <string name="pdf_no_recent">Otwarte pliki PDF pojawią się tutaj.</string>
+    <string name="pdf_access">Zezwól na dostęp do pamięci, aby Ordo mogło znaleźć pliki PDF.</string>
+    <string name="pdf_search">Szukaj według nazwy pliku PDF</string>
+    <string name="pdf_previews">Podgląd pierwszej strony</string>
+    <string name="pdf_remember">Zapamiętuj ostatnio otwarte pliki PDF</string>
+    <string name="pdf_remember_summary">Wyłączenie tej opcji usuwa historię otwierania plików PDF i zapamiętane miejsca czytania.</string>
+    <string name="document_add_icon">Dodaj</string>
+    <string name="pdf_empty_message">Zapisane na tym urządzeniu pliki PDF pojawią się tutaj.</string>
+    <string name="pdf_pages_badge">%1$d str.</string>
+    <string name="pdf_tool_page">Strona</string>
+    <string name="pdf_tool_find">Znajdź</string>
+    <string name="pdf_tool_reading">Czytaj</string>
+    <string name="pdf_tool_single">Strona po stronie</string>
+    <string name="pdf_tool_continuous">Przewijanie ciągłe</string>
+    <string name="pdf_tool_fullscreen">Pełny ekran</string>
+    <string name="pdf_tool_light">Jasny</string>
+    <string name="pdf_tool_sort">Sortuj</string>
+    <string name="pdf_tool_icon">Ikona</string>
+    <string name="pdf_tool_colour">Kolor</string>
+    <string name="pdf_tool_folder">Katalog</string>
+    <string name="pdf_tool_start">Ekran główny PDF</string>
+    <string name="pdf_tool_open_with">Otwórz za pomocą</string>
+    <string name="pdf_tool_view">Widok</string>
+    <string name="pdf_tool_library">Biblioteka</string>
+    <string name="pdf_tool_night">Nocny</string>
+    <string name="pdf_tool_paper">Kolor strony</string>
+    <string name="pdf_tool_turn">Przewracanie stron</string>
+    <string name="launcher_icon_style_title">Styl ikon</string>
+    <string name="launcher_icon_style_summary">Pulse używa koloru wybranego dla każdej aplikacji. Inlay i Fold są niebieskie.</string>
+    <string name="launcher_color_style_summary">Kolory dotyczą stylu Pulse. Inlay i Fold pozostają niebieskie.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Ikony aplikacji mają teraz styl %1$s. Główna ikona Ordo pozostaje bez zmian.</string>
+    <string name="settings_open_files_in_own_window_title">Otwieraj pliki w osobnym oknie</string>
+    <string name="settings_open_files_in_own_window_summary">Katalog pozostaje otwarty podczas wyświetlania lub odtwarzania pliku w Ordo. Pliki w sejfie otwierają się w tym samym oknie.</string>
+    <string name="image_editor_ai_subject_short">Wykrywa główny obiekt</string>
+    <string name="image_editor_ai_erase_short">Zamaluj obiekt</string>
+    <string name="image_editor_ai_upscale_short">4× większy obraz, do 32 MP</string>
+    <string name="image_editor_ai_fast">Szybka wersja</string>
+    <string name="ai_command_short">Wpisz lub podyktuj polecenie</string>
+    <string name="ai_setup_short">Najpierw zatwierdź plan</string>
+    <string name="ai_ram_short">Za mało pamięci RAM</string>
+    <string name="ai_device_short">Nieobsługiwany procesor</string>
+    <string name="ai_space_short">Za mało wolnej pamięci</string>
+    <string name="home_customize_short">Wyświetlaj sekcje i zmieniaj ich kolejność</string>
+    <string name="home_tiles_short">Zaznacz, aby pokazać na ekranie głównym</string>
+    <string name="open_with_short">Zaznacz, aby otwierać w innej aplikacji</string>
+    <string name="page_storages_short">Urządzenie, karty SD i serwery</string>
+    <string name="page_bookmarks_short">Katalogi w menu bocznym</string>
+    <string name="analysis_mine_short">Zdjęcia, pliki</string>
+    <string name="analysis_system_short">Android, aplikacje</string>
+    <string name="analysis_free_short">Na nowe pliki</string>
+    <string name="analysis_thumbnails_short">Tworzone ponownie</string>
+    <string name="video_audio_sync_detail">Jeśli ruch ust nie zgadza się z głosem, przesuń dźwięk co 50 ms. Ordo zapamięta ustawienie dla każdego wyjścia audio, np. słuchawek Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Model rozpoznawania mowy działający na urządzeniu oddziela głosy od muzyki i efektów oraz wycisza resztę o 9 dB. Do filmów, nie do muzyki.</string>
+    <string name="headphones_virtual_surround_detail">Dźwięk 5.1 i 7.1 brzmi jak z głośników wokół głowy, a nie z jej wnętrza. Działa tylko w słuchawkach, gdy Android nie przetwarza już dźwięku przestrzennego. W przypadku muzyki działa od następnego utworu.</string>
+    <string name="headphones_calibration_detail">Dostosowuje opcję „Pełne brzmienie przy niskiej głośności” do słuchawek. Wybierz „Głośniej”, jeśli grają głośno przy niskim poziomie głośności.</string>
+    <string name="audio_sound_bit_perfect_detail">Przesyła każdy utwór bez zmian do zgodnego przetwornika USB DAC. W tym trybie efekty dźwiękowe, wyrównywanie głośności i ogranicznik są&#160;wyłączone.</string>
+    <string name="file_job_vault_damaged_name">Nic nie przeniesiono do sejfu. Nazwa jednego z plików zawiera uszkodzony znak. Najpierw zmień jego nazwę.</string>
+    <string name="text_tool_continue">Pisz dalej</string>
+    <string name="text_tool_new">Nowy</string>
+    <string name="text_tool_note">Notatka</string>
+    <string name="text_tool_write">Pisanie</string>
+    <string name="text_tool_paper">Papier</string>
+    <string name="text_tool_cream">Kremowy</string>
+    <string name="text_tool_spacing">Odstęp między wierszami</string>
+    <string name="text_tool_tight">Mały</string>
+    <string name="text_tool_normal">Normalny</string>
+    <string name="text_tool_wide">Duży</string>
+    <string name="text_tool_start">Ekran główny tekstów</string>
 </resources>

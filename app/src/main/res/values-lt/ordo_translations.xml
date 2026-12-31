@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2266,4 +2267,85 @@
     <string name="video_settings_subtitle_sounds_summary">Pastabos subtitrų failuose, pvz., [MUZIKA] arba (TRENKIA DURYS)</string>
     <string name="video_settings_subtitle_speaker_colors">Spalvinti kalbėtojų vardus</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Kiekvieno kalbėtojo vardas, pvz., ANNA:, rodomas sava spalva – geltona, žydra arba žalia</string>
+    <string name="document_offer_icon">%1$s pagrindiniame ekrane</string>
+    <string name="launcher_pdf_summary">Atverkite PDF failus tiesiai iš programų sąrašo</string>
+    <string name="pdf_all">Visi PDF</string>
+    <string name="pdf_continue">Tęsti skaitymą</string>
+    <string name="pdf_pinned">Prisegti</string>
+    <string name="pdf_recent">Naujausi</string>
+    <string name="pdf_pin">Prisegti</string>
+    <string name="pdf_unpin">Atsegti</string>
+    <string name="pdf_empty">PDF failų dar nėra</string>
+    <string name="pdf_no_pins">Paspauskite ir palaikykite PDF failą, kad prisegtumėte jį čia.</string>
+    <string name="pdf_no_recent">Čia bus rodomi jūsų atverti PDF failai.</string>
+    <string name="pdf_access">Suteikite prieigą prie saugyklos, kad „Ordo“ rastų jūsų PDF failus.</string>
+    <string name="pdf_search">Ieškoti pagal PDF pavadinimą</string>
+    <string name="pdf_previews">Rodyti pirmojo puslapio peržiūrą</string>
+    <string name="pdf_remember">Įsiminti neseniai atvertus PDF failus</string>
+    <string name="pdf_remember_summary">Išjungus išvalomas neseniai atvertų PDF failų sąrašas ir skaitymo vietos.</string>
+    <string name="document_add_icon">Pridėti</string>
+    <string name="pdf_empty_message">Čia bus rodomi šiame įrenginyje išsaugoti PDF failai.</string>
+    <string name="pdf_pages_badge">%1$d psl.</string>
+    <string name="pdf_tool_page">Puslapis</string>
+    <string name="pdf_tool_find">Rasti</string>
+    <string name="pdf_tool_reading">Skaityti</string>
+    <string name="pdf_tool_single">Po puslapį</string>
+    <string name="pdf_tool_continuous">Nepertraukiamai</string>
+    <string name="pdf_tool_fullscreen">Visas ekranas</string>
+    <string name="pdf_tool_light">Šviesus</string>
+    <string name="pdf_tool_sort">Rikiuoti</string>
+    <string name="pdf_tool_icon">Piktograma</string>
+    <string name="pdf_tool_colour">Spalva</string>
+    <string name="pdf_tool_folder">Aplankas</string>
+    <string name="pdf_tool_start">PDF pradžia</string>
+    <string name="pdf_tool_open_with">Atverti naudojant</string>
+    <string name="pdf_tool_view">Rodinys</string>
+    <string name="pdf_tool_library">Biblioteka</string>
+    <string name="pdf_tool_night">Naktinis</string>
+    <string name="pdf_tool_paper">Puslapio spalva</string>
+    <string name="pdf_tool_turn">Puslapių vartymas</string>
+    <string name="launcher_icon_style_title">Piktogramų stilius</string>
+    <string name="launcher_icon_style_summary">„Pulse“ naudoja kiekvienai programai parinktą spalvą. „Inlay“ ir „Fold“ naudoja mėlyną.</string>
+    <string name="launcher_color_style_summary">Spalvos taikomos „Pulse“, o „Inlay“ ir „Fold“ lieka mėlynos.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Programų piktogramoms dabar taikomas stilius „%1$s“. Pagrindinė „Ordo“ piktograma nepasikeitė.</string>
+    <string name="settings_open_files_in_own_window_title">Atverti failus atskirame lange</string>
+    <string name="settings_open_files_in_own_window_summary">Aplankas lieka atvertas, kol peržiūrite ar leidžiate failą programoje „Ordo“. Seifo failai atveriami tame pačiame lange.</string>
+    <string name="image_editor_ai_subject_short">Randa pagrindinį objektą</string>
+    <string name="image_editor_ai_erase_short">Uždažykite objektą</string>
+    <string name="image_editor_ai_upscale_short">4× didesnis, iki 32 MP</string>
+    <string name="image_editor_ai_fast">Greita versija</string>
+    <string name="ai_command_short">Įveskite arba padiktuokite komandą</string>
+    <string name="ai_setup_short">Pirmiausia patvirtinkite planą</string>
+    <string name="ai_ram_short">Nepakanka operatyviosios atminties</string>
+    <string name="ai_device_short">Nepalaikomas procesorius</string>
+    <string name="ai_space_short">Nepakanka vietos saugykloje</string>
+    <string name="home_customize_short">Rodyti skyrius ir keisti jų tvarką</string>
+    <string name="home_tiles_short">Pažymėkite, kad būtų rodoma pradžioje</string>
+    <string name="open_with_short">Pažymėkite, kad būtų atveriama kita programa</string>
+    <string name="page_storages_short">Įrenginys, SD kortelės ir serveriai</string>
+    <string name="page_bookmarks_short">Aplankai šoniniame meniu</string>
+    <string name="analysis_mine_short">Nuotraukos, failai</string>
+    <string name="analysis_system_short">Android, programos</string>
+    <string name="analysis_free_short">Naujiems failams</string>
+    <string name="analysis_thumbnails_short">Sukuriamos iš naujo</string>
+    <string name="video_audio_sync_detail">Jei lūpų judesiai nesutampa su balsu, pastumkite garsą 50 ms intervalais. „Ordo“ įsimena nustatymą kiekvienai garso išvesčiai, pavyzdžiui, jūsų „Bluetooth“ ausinėms.</string>
+    <string name="video_sound_isolate_detail">Šiame įrenginyje veikiantis kalbos modelis atskiria balsus nuo muzikos bei efektų ir likusį garsą pritildo 9 dB. Skirta filmams, ne muzikai.</string>
+    <string name="headphones_virtual_surround_detail">5.1 ir 7.1 garsas sklinda tarsi iš aplink jus esančių garsiakalbių. Veikia tik su ausinėmis ir tik kai „Android“ nenaudoja erdvinio garso. Muzikai taikoma nuo kito kūrinio.</string>
+    <string name="headphones_calibration_detail">Pritaiko funkciją „Sodrus garsas klausantis tyliai“ jūsų ausinėms. Rinkitės „Garsiau“, jei jos garsiai skamba net nustačius mažą garsumą.</string>
+    <string name="audio_sound_bit_perfect_detail">Perduoda kiekvieną kūrinį be pakeitimų į tai palaikantį USB DAC. Tuo metu garso efektai, garsumo išlyginimas ir ribotuvas yra&#160;išjungti.</string>
+    <string name="file_job_vault_damaged_name">Į seifą niekas neperkelta. Failo pavadinime yra sugadintas simbolis. Pirmiausia pervadinkite failą.</string>
+    <string name="text_tool_continue">Tęsti rašymą</string>
+    <string name="text_tool_new">Naujas</string>
+    <string name="text_tool_note">Užrašas</string>
+    <string name="text_tool_write">Rašymas</string>
+    <string name="text_tool_paper">Popierius</string>
+    <string name="text_tool_cream">Kreminis</string>
+    <string name="text_tool_spacing">Tarpai tarp eilučių</string>
+    <string name="text_tool_tight">Maži</string>
+    <string name="text_tool_normal">Įprasti</string>
+    <string name="text_tool_wide">Dideli</string>
+    <string name="text_tool_start">Tekstų pradžia</string>
 </resources>

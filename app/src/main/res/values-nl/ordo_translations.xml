@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Aanduidingen zoals [MUZIEK] of (DEUR SLAAT DICHT) in ondertitelbestanden</string>
     <string name="video_settings_subtitle_speaker_colors">Namen van sprekers kleuren</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Elke sprekersnaam, zoals ANNA:, krijgt een eigen kleur: geel, cyaan of groen</string>
+    <string name="document_offer_icon">%1$s op je startscherm</string>
+    <string name="launcher_pdf_summary">Open je pdf’s direct vanuit de applijst</string>
+    <string name="pdf_all">Alle pdf’s</string>
+    <string name="pdf_continue">Verder lezen</string>
+    <string name="pdf_pinned">Vastgezet</string>
+    <string name="pdf_recent">Recent</string>
+    <string name="pdf_pin">Vastzetten</string>
+    <string name="pdf_unpin">Losmaken</string>
+    <string name="pdf_empty">Nog geen pdf’s</string>
+    <string name="pdf_no_pins">Houd een pdf ingedrukt om die hier vast te zetten.</string>
+    <string name="pdf_no_recent">Pdf’s die je opent, verschijnen hier.</string>
+    <string name="pdf_access">Geef Ordo toegang tot de opslag om je pdf’s te vinden.</string>
+    <string name="pdf_search">Zoeken op pdf-naam</string>
+    <string name="pdf_previews">Voorbeeld van de eerste pagina</string>
+    <string name="pdf_remember">Recent geopende pdf’s onthouden</string>
+    <string name="pdf_remember_summary">Als je dit uitzet, worden de lijst met recente pdf’s en de leesposities gewist.</string>
+    <string name="document_add_icon">Toevoegen</string>
+    <string name="pdf_empty_message">Pdf’s die je op dit apparaat opslaat, verschijnen hier.</string>
+    <string name="pdf_pages_badge">%1$d pag.</string>
+    <string name="pdf_tool_page">Pagina</string>
+    <string name="pdf_tool_find">Zoeken</string>
+    <string name="pdf_tool_reading">Lezen</string>
+    <string name="pdf_tool_single">Pagina voor pagina</string>
+    <string name="pdf_tool_continuous">Doorlopend</string>
+    <string name="pdf_tool_fullscreen">Volledig scherm</string>
+    <string name="pdf_tool_light">Licht</string>
+    <string name="pdf_tool_sort">Sorteren</string>
+    <string name="pdf_tool_icon">Pictogram</string>
+    <string name="pdf_tool_colour">Kleur</string>
+    <string name="pdf_tool_folder">Map</string>
+    <string name="pdf_tool_start">Pdf-startscherm</string>
+    <string name="pdf_tool_open_with">Openen met</string>
+    <string name="pdf_tool_view">Weergave</string>
+    <string name="pdf_tool_library">Bibliotheek</string>
+    <string name="pdf_tool_night">Nacht</string>
+    <string name="pdf_tool_paper">Paginakleur</string>
+    <string name="pdf_tool_turn">Bladeren</string>
+    <string name="launcher_icon_style_title">Pictogramstijl</string>
+    <string name="launcher_icon_style_summary">Pulse gebruikt de gekozen kleur van elke app. Inlay en Fold zijn blauw.</string>
+    <string name="launcher_color_style_summary">Kleuren gelden voor Pulse; Inlay en Fold blijven blauw.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">App-pictogrammen gebruiken nu %1$s. Het hoofdpictogram van Ordo blijft hetzelfde.</string>
+    <string name="settings_open_files_in_own_window_title">Bestanden in een apart venster openen</string>
+    <string name="settings_open_files_in_own_window_summary">De map blijft open terwijl je een bestand in Ordo bekijkt of afspeelt. Bestanden in de kluis blijven in hetzelfde venster.</string>
+    <string name="image_editor_ai_subject_short">Vindt het hoofdonderwerp</string>
+    <string name="image_editor_ai_erase_short">Strijk over het object</string>
+    <string name="image_editor_ai_upscale_short">4× groter, tot 32 MP</string>
+    <string name="image_editor_ai_fast">Snelle versie</string>
+    <string name="ai_command_short">Typ of dicteer een opdracht</string>
+    <string name="ai_setup_short">Je keurt eerst het plan goed</string>
+    <string name="ai_ram_short">Onvoldoende werkgeheugen</string>
+    <string name="ai_device_short">Processor niet ondersteund</string>
+    <string name="ai_space_short">Onvoldoende opslagruimte</string>
+    <string name="home_customize_short">Secties tonen en ordenen</string>
+    <string name="home_tiles_short">Vink aan voor het startscherm</string>
+    <string name="open_with_short">Vink aan om in een andere app te openen</string>
+    <string name="page_storages_short">Apparaat, SD-kaarten en servers</string>
+    <string name="page_bookmarks_short">Mappen in het zijmenu</string>
+    <string name="analysis_mine_short">Foto’s, bestanden</string>
+    <string name="analysis_system_short">Android, apps</string>
+    <string name="analysis_free_short">Voor nieuwe bestanden</string>
+    <string name="analysis_thumbnails_short">Opnieuw aangemaakt</string>
+    <string name="video_audio_sync_detail">Als beeld en stem niet synchroon lopen, verschuif je het geluid in stappen van 50 ms. Ordo onthoudt dit per audio-uitvoer, zoals je Bluetooth-koptelefoon.</string>
+    <string name="video_sound_isolate_detail">Een spraakmodel op dit apparaat scheidt stemmen van muziek en effecten en dempt de rest met 9 dB. Voor films, niet voor muziek.</string>
+    <string name="headphones_virtual_surround_detail">5.1- en 7.1-geluid klinkt alsof er luidsprekers om je heen staan in plaats van in je hoofd. Alleen met een koptelefoon en als Android nog geen ruimtelijke audio gebruikt. Muziek: vanaf het volgende nummer.</string>
+    <string name="headphones_calibration_detail">Stemt ‘Vol geluid bij laag volume’ af op je koptelefoon. Kies ‘Harder’ als die al bij laag volume hard klinkt.</string>
+    <string name="audio_sound_bit_perfect_detail">Stuurt elk nummer ongewijzigd naar een USB-DAC die dit ondersteunt. Ondertussen staan geluidseffecten, volumenormalisatie en de limiter&#160;uit.</string>
+    <string name="file_job_vault_damaged_name">Er is niets naar de kluis verplaatst. Een bestand heeft een ongeldig teken in de naam. Wijzig eerst de naam.</string>
+    <string name="text_tool_continue">Verder schrijven</string>
+    <string name="text_tool_new">Nieuw</string>
+    <string name="text_tool_note">Notitie</string>
+    <string name="text_tool_write">Schrijven</string>
+    <string name="text_tool_paper">Papier</string>
+    <string name="text_tool_cream">Crème</string>
+    <string name="text_tool_spacing">Regelafstand</string>
+    <string name="text_tool_tight">Krap</string>
+    <string name="text_tool_normal">Normaal</string>
+    <string name="text_tool_wide">Ruim</string>
+    <string name="text_tool_start">Tekststartscherm</string>
 </resources>

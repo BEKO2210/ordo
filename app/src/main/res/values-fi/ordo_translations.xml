@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2289,4 +2290,85 @@
     <string name="video_settings_subtitle_sounds_summary">Merkinnät kuten [MUSIIKKIA] tai (OVI PAUKAHTAA) tekstitystiedostoissa</string>
     <string name="video_settings_subtitle_speaker_colors">Väritä puhujien nimet</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Jokainen puhujan nimi, kuten ANNA:, saa oman värinsä: keltaisen, syaanin tai vihreän</string>
+    <string name="document_offer_icon">%1$s aloitusnäytössä</string>
+    <string name="launcher_pdf_summary">Avaa PDF-tiedostot suoraan sovellusluettelosta</string>
+    <string name="pdf_all">Kaikki PDF-tiedostot</string>
+    <string name="pdf_continue">Jatka lukemista</string>
+    <string name="pdf_pinned">Kiinnitetyt</string>
+    <string name="pdf_recent">Viimeisimmät</string>
+    <string name="pdf_pin">Kiinnitä</string>
+    <string name="pdf_unpin">Irrota</string>
+    <string name="pdf_empty">Ei vielä PDF-tiedostoja</string>
+    <string name="pdf_no_pins">Kiinnitä PDF-tiedosto tähän painamalla sitä pitkään.</string>
+    <string name="pdf_no_recent">Avaamasi PDF-tiedostot näkyvät tässä.</string>
+    <string name="pdf_access">Salli tallennustilan käyttö, jotta Ordo löytää PDF-tiedostot.</string>
+    <string name="pdf_search">Hae PDF-tiedostoja nimellä</string>
+    <string name="pdf_previews">Näytä ensimmäisen sivun esikatselu</string>
+    <string name="pdf_remember">Muista viimeksi avatut PDF-tiedostot</string>
+    <string name="pdf_remember_summary">Tämän poistaminen käytöstä tyhjentää viimeksi avattujen PDF-tiedostojen luettelon ja lukukohdat.</string>
+    <string name="document_add_icon">Lisää</string>
+    <string name="pdf_empty_message">Tälle laitteelle tallentamasi PDF-tiedostot näkyvät tässä.</string>
+    <string name="pdf_pages_badge">%1$d s.</string>
+    <string name="pdf_tool_page">Sivu</string>
+    <string name="pdf_tool_find">Etsi</string>
+    <string name="pdf_tool_reading">Lue</string>
+    <string name="pdf_tool_single">Sivu kerrallaan</string>
+    <string name="pdf_tool_continuous">Jatkuva</string>
+    <string name="pdf_tool_fullscreen">Koko näyttö</string>
+    <string name="pdf_tool_light">Vaalea</string>
+    <string name="pdf_tool_sort">Lajittele</string>
+    <string name="pdf_tool_icon">Kuvake</string>
+    <string name="pdf_tool_colour">Väri</string>
+    <string name="pdf_tool_folder">Kansio</string>
+    <string name="pdf_tool_start">PDF-aloitusnäkymä</string>
+    <string name="pdf_tool_open_with">Avaa sovelluksella</string>
+    <string name="pdf_tool_view">Näkymä</string>
+    <string name="pdf_tool_library">Kirjasto</string>
+    <string name="pdf_tool_night">Yö</string>
+    <string name="pdf_tool_paper">Sivun väri</string>
+    <string name="pdf_tool_turn">Sivunvaihto</string>
+    <string name="launcher_icon_style_title">Kuvaketyyli</string>
+    <string name="launcher_icon_style_summary">Pulse käyttää kullekin sovellukselle valittua väriä. Inlay ja Fold ovat sinisiä.</string>
+    <string name="launcher_color_style_summary">Värivalinnat koskevat Pulsea. Inlay ja Fold pysyvät sinisinä.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Sovelluskuvakkeiden tyyliksi vaihdettiin %1$s. Ordon pääkuvake säilyy ennallaan.</string>
+    <string name="settings_open_files_in_own_window_title">Avaa tiedostot erillisessä ikkunassa</string>
+    <string name="settings_open_files_in_own_window_summary">Kansio pysyy auki, kun katselet tai toistat tiedostoa Ordossa. Holvin tiedostot avautuvat samassa ikkunassa.</string>
+    <string name="image_editor_ai_subject_short">Tunnistaa kuvan pääkohteen</string>
+    <string name="image_editor_ai_erase_short">Maalaa kohteen yli</string>
+    <string name="image_editor_ai_upscale_short">4× suurempi, enintään 32 MP</string>
+    <string name="image_editor_ai_fast">Nopea versio</string>
+    <string name="ai_command_short">Kirjoita tai sanele komento</string>
+    <string name="ai_setup_short">Hyväksy ensin suunnitelma</string>
+    <string name="ai_ram_short">RAM-muisti ei riitä</string>
+    <string name="ai_device_short">Suoritinta ei tueta</string>
+    <string name="ai_space_short">Tallennustila ei riitä</string>
+    <string name="home_customize_short">Näytä ja järjestä osiot</string>
+    <string name="home_tiles_short">Valitse aloitusnäytössä näytettävät</string>
+    <string name="open_with_short">Valitse toisessa sovelluksessa avaamista varten</string>
+    <string name="page_storages_short">Laite, SD-kortit ja palvelimet</string>
+    <string name="page_bookmarks_short">Kansiot sivuvalikossa</string>
+    <string name="analysis_mine_short">Kuvat, tiedostot</string>
+    <string name="analysis_system_short">Android, sovellukset</string>
+    <string name="analysis_free_short">Uusille tiedostoille</string>
+    <string name="analysis_thumbnails_short">Luodaan uudelleen</string>
+    <string name="video_audio_sync_detail">Jos suun liikkeet ja puhe eivät täsmää, siirrä ääntä 50 ms:n askelin. Ordo muistaa säädön kullekin äänilaitteelle, kuten Bluetooth-kuulokkeille.</string>
+    <string name="video_sound_isolate_detail">Laitteessa toimiva puhemalli erottaa puheen musiikista ja äänitehosteista ja vaimentaa muita ääniä 9 dB. Tarkoitettu elokuville, ei musiikille.</string>
+    <string name="headphones_virtual_surround_detail">5.1- ja 7.1-ääni kuulostaa siltä kuin kaiuttimet olisivat ympärilläsi eikä ääni pään sisällä. Toimii vain kuulokkeilla, kun Androidin tilaääni ei ole käytössä. Musiikissa seuraavasta kappaleesta alkaen.</string>
+    <string name="headphones_calibration_detail">Mukauttaa ”Täyteläinen ääni hiljaisella” -toiminnon kuulokkeille. Valitse ”Voimakkaampi”, jos kuulokkeet soivat kovaa jo pienellä äänenvoimakkuudella.</string>
+    <string name="audio_sound_bit_perfect_detail">Lähettää jokaisen kappaleen muuttamattomana sitä tukevaan USB DAC -muuntimeen. Tällöin äänitehosteet, äänenvoimakkuuden tasaus ja rajoitin ovat&#160;pois käytöstä.</string>
+    <string name="file_job_vault_damaged_name">Holviin ei siirretty mitään. Tiedoston nimessä on vioittunut merkki. Nimeä tiedosto ensin uudelleen.</string>
+    <string name="text_tool_continue">Jatka kirjoittamista</string>
+    <string name="text_tool_new">Uusi</string>
+    <string name="text_tool_note">Muistiinpano</string>
+    <string name="text_tool_write">Kirjoita</string>
+    <string name="text_tool_paper">Paperi</string>
+    <string name="text_tool_cream">Kermanvärinen</string>
+    <string name="text_tool_spacing">Riviväli</string>
+    <string name="text_tool_tight">Tiivis</string>
+    <string name="text_tool_normal">Normaali</string>
+    <string name="text_tool_wide">Väljä</string>
+    <string name="text_tool_start">Tekstien aloitusnäkymä</string>
 </resources>

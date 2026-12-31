@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Merknader som [MUSIKK] eller (DØREN SMELLER) i undertekstfiler</string>
     <string name="video_settings_subtitle_speaker_colors">Fargelegg navn på dem som snakker</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Navnet på hver person som snakker, for eksempel ANNA:, får sin egen farge: gul, cyan eller grønn.</string>
+    <string name="document_offer_icon">%1$s på startskjermen</string>
+    <string name="launcher_pdf_summary">Åpne PDF-filene dine direkte fra applisten</string>
+    <string name="pdf_all">Alle PDF-filer</string>
+    <string name="pdf_continue">Fortsett å lese</string>
+    <string name="pdf_pinned">Festet</string>
+    <string name="pdf_recent">Nylige</string>
+    <string name="pdf_pin">Fest</string>
+    <string name="pdf_unpin">Løsne</string>
+    <string name="pdf_empty">Ingen PDF-filer ennå</string>
+    <string name="pdf_no_pins">Trykk og hold på en PDF-fil for å feste den her.</string>
+    <string name="pdf_no_recent">PDF-filer du åpner, vises her.</string>
+    <string name="pdf_access">Gi Ordo tilgang til lagring for å finne PDF-filene dine.</string>
+    <string name="pdf_search">Søk etter PDF-navn</string>
+    <string name="pdf_previews">Forhåndsvis første side</string>
+    <string name="pdf_remember">Husk nylig åpnede PDF-filer</string>
+    <string name="pdf_remember_summary">Slår du av dette, tømmes listen over nylige PDF-filer og lagrede leseposisjoner.</string>
+    <string name="document_add_icon">Legg til</string>
+    <string name="pdf_empty_message">PDF-filer du lagrer på denne enheten, vises her.</string>
+    <string name="pdf_pages_badge">%1$d s.</string>
+    <string name="pdf_tool_page">Side</string>
+    <string name="pdf_tool_find">Finn</string>
+    <string name="pdf_tool_reading">Les</string>
+    <string name="pdf_tool_single">Side for side</string>
+    <string name="pdf_tool_continuous">Kontinuerlig</string>
+    <string name="pdf_tool_fullscreen">Fullskjerm</string>
+    <string name="pdf_tool_light">Lys</string>
+    <string name="pdf_tool_sort">Sorter</string>
+    <string name="pdf_tool_icon">Ikon</string>
+    <string name="pdf_tool_colour">Farge</string>
+    <string name="pdf_tool_folder">Mappe</string>
+    <string name="pdf_tool_start">PDF-oversikt</string>
+    <string name="pdf_tool_open_with">Åpne med</string>
+    <string name="pdf_tool_view">Visning</string>
+    <string name="pdf_tool_library">Bibliotek</string>
+    <string name="pdf_tool_night">Natt</string>
+    <string name="pdf_tool_paper">Sidefarge</string>
+    <string name="pdf_tool_turn">Sideblaing</string>
+    <string name="launcher_icon_style_title">Ikonstil</string>
+    <string name="launcher_icon_style_summary">Pulse bruker valgt farge for hver app. Inlay og Fold bruker blått.</string>
+    <string name="launcher_color_style_summary">Fargene gjelder Pulse. Inlay og Fold forblir blå.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Appikonene bruker nå %1$s. Ordos hovedikon er uendret.</string>
+    <string name="settings_open_files_in_own_window_title">Åpne filer i eget vindu</string>
+    <string name="settings_open_files_in_own_window_summary">Mappen forblir åpen mens du viser eller spiller av en fil i Ordo. Filer i hvelvet åpnes i samme vindu.</string>
+    <string name="image_editor_ai_subject_short">Finner hovedmotivet</string>
+    <string name="image_editor_ai_erase_short">Mal over objektet</string>
+    <string name="image_editor_ai_upscale_short">4× større, opptil 32 MP</string>
+    <string name="image_editor_ai_fast">Rask versjon</string>
+    <string name="ai_command_short">Skriv eller dikter en kommando</string>
+    <string name="ai_setup_short">Du godkjenner planen først</string>
+    <string name="ai_ram_short">For lite RAM</string>
+    <string name="ai_device_short">Prosessoren støttes ikke</string>
+    <string name="ai_space_short">For lite lagringsplass</string>
+    <string name="home_customize_short">Vis og flytt seksjoner</string>
+    <string name="home_tiles_short">Huk av for å vise på Hjem</string>
+    <string name="open_with_short">Huk av for å åpne i en annen app</string>
+    <string name="page_storages_short">Enhet, SD-kort og servere</string>
+    <string name="page_bookmarks_short">Mapper i sidemenyen</string>
+    <string name="analysis_mine_short">Bilder, filer</string>
+    <string name="analysis_system_short">Android, apper</string>
+    <string name="analysis_free_short">Til nye filer</string>
+    <string name="analysis_thumbnails_short">Opprettes på nytt</string>
+    <string name="video_audio_sync_detail">Hvis leppebevegelsene og stemmen ikke er synkrone, kan du forskyve lyden i trinn på 50 ms. Ordo husker innstillingen for hver lydutgang, for eksempel Bluetooth-hodetelefonene dine.</string>
+    <string name="video_sound_isolate_detail">En talemodell på enheten skiller stemmer fra musikk og lydeffekter og demper resten med 9 dB. For filmer, ikke musikk.</string>
+    <string name="headphones_virtual_surround_detail">Med 5.1- og 7.1-lyd høres det ut som om høyttalerne er rundt deg i stedet for inne i hodet. Kun med hodetelefoner og når Android ikke allerede bruker romlyd. For musikk gjelder det fra neste spor.</string>
+    <string name="headphones_calibration_detail">Tilpasser «Fyldig lyd ved lavt volum» til hodetelefonene dine. Velg «Høyere» hvis de spiller høyt allerede ved lavt volum.</string>
+    <string name="audio_sound_bit_perfect_detail">Sender hver låt uendret til en USB-DAC som støtter dette. Da er lydeffekter, volumutjevning og nivåbegrenser slått&#160;av.</string>
+    <string name="file_job_vault_damaged_name">Ingen filer ble flyttet til hvelvet. Et filnavn inneholder et skadet tegn. Gi filen nytt navn først.</string>
+    <string name="text_tool_continue">Fortsett å skrive</string>
+    <string name="text_tool_new">Ny</string>
+    <string name="text_tool_note">Notat</string>
+    <string name="text_tool_write">Skriving</string>
+    <string name="text_tool_paper">Papir</string>
+    <string name="text_tool_cream">Kremfarget</string>
+    <string name="text_tool_spacing">Linjeavstand</string>
+    <string name="text_tool_tight">Tett</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Stor</string>
+    <string name="text_tool_start">Tekstoversikt</string>
 </resources>

@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2282,4 +2283,85 @@
     <string name="video_settings_subtitle_sounds_summary">Altyazı dosyalarındaki [MÜZİK] veya (KAPI ÇARPMASI) gibi açıklamalar</string>
     <string name="video_settings_subtitle_speaker_colors">Konuşmacı adlarını renklendir</string>
     <string name="video_settings_subtitle_speaker_colors_summary">ANNA: gibi her konuşmacı adı ayrı bir renkte gösterilir (sarı, camgöbeği, yeşil)</string>
+    <string name="document_offer_icon">Ana ekranınızda %1$s</string>
+    <string name="launcher_pdf_summary">PDF’lerinizi doğrudan uygulama listesinden açın</string>
+    <string name="pdf_all">Tüm PDF’ler</string>
+    <string name="pdf_continue">Okumaya devam et</string>
+    <string name="pdf_pinned">Sabitlenenler</string>
+    <string name="pdf_recent">Son açılanlar</string>
+    <string name="pdf_pin">Sabitle</string>
+    <string name="pdf_unpin">Sabitlemeyi kaldır</string>
+    <string name="pdf_empty">Henüz PDF yok</string>
+    <string name="pdf_no_pins">Bir PDF’yi buraya sabitlemek için basılı tutun.</string>
+    <string name="pdf_no_recent">Açtığınız PDF’ler burada görünür.</string>
+    <string name="pdf_access">Ordo’nun PDF’lerinizi bulabilmesi için depolama erişimine izin verin.</string>
+    <string name="pdf_search">PDF adlarında ara</string>
+    <string name="pdf_previews">İlk sayfayı önizle</string>
+    <string name="pdf_remember">Son açılan PDF’leri hatırla</string>
+    <string name="pdf_remember_summary">Bu ayarı kapatırsanız son açılan PDF’lerin listesi ve okuma konumları silinir.</string>
+    <string name="document_add_icon">Ekle</string>
+    <string name="pdf_empty_message">Bu cihaza kaydettiğiniz PDF’ler burada görünür.</string>
+    <string name="pdf_pages_badge">%1$d syf.</string>
+    <string name="pdf_tool_page">Sayfa</string>
+    <string name="pdf_tool_find">Bul</string>
+    <string name="pdf_tool_reading">Oku</string>
+    <string name="pdf_tool_single">Sayfa sayfa</string>
+    <string name="pdf_tool_continuous">Sürekli</string>
+    <string name="pdf_tool_fullscreen">Tam ekran</string>
+    <string name="pdf_tool_light">Açık</string>
+    <string name="pdf_tool_sort">Sırala</string>
+    <string name="pdf_tool_icon">Simge</string>
+    <string name="pdf_tool_colour">Renk</string>
+    <string name="pdf_tool_folder">Klasör</string>
+    <string name="pdf_tool_start">PDF ana ekranı</string>
+    <string name="pdf_tool_open_with">Birlikte aç</string>
+    <string name="pdf_tool_view">Görünüm</string>
+    <string name="pdf_tool_library">Kitaplık</string>
+    <string name="pdf_tool_night">Gece</string>
+    <string name="pdf_tool_paper">Sayfa rengi</string>
+    <string name="pdf_tool_turn">Sayfa çevirme</string>
+    <string name="launcher_icon_style_title">Simge stili</string>
+    <string name="launcher_icon_style_summary">Pulse, her uygulama için seçilen rengi kullanır. Inlay ve Fold mavidir.</string>
+    <string name="launcher_color_style_summary">Renkler Pulse için geçerlidir. Inlay ve Fold mavi kalır.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Uygulama simgeleri artık %1$s stilinde. Ordo’nun ana simgesi değişmedi.</string>
+    <string name="settings_open_files_in_own_window_title">Dosyaları ayrı pencerede aç</string>
+    <string name="settings_open_files_in_own_window_summary">Ordo’da bir dosyayı görüntülerken veya oynatırken klasör açık kalır. Kasadaki dosyalar aynı pencerede açılır.</string>
+    <string name="image_editor_ai_subject_short">Ana nesneyi bulur</string>
+    <string name="image_editor_ai_erase_short">Nesnenin üzerini boyayın</string>
+    <string name="image_editor_ai_upscale_short">4× büyütme, en fazla 32 MP</string>
+    <string name="image_editor_ai_fast">Hızlı sürüm</string>
+    <string name="ai_command_short">Komutu yazın veya söyleyin</string>
+    <string name="ai_setup_short">Önce planı siz onaylarsınız</string>
+    <string name="ai_ram_short">Yetersiz RAM</string>
+    <string name="ai_device_short">İşlemci desteklenmiyor</string>
+    <string name="ai_space_short">Yetersiz depolama alanı</string>
+    <string name="home_customize_short">Bölümleri gösterin ve sıralayın</string>
+    <string name="home_tiles_short">Ana ekranda göstermek için işaretleyin</string>
+    <string name="open_with_short">Başka uygulamada açmak için işaretleyin</string>
+    <string name="page_storages_short">Cihaz, SD kartlar ve sunucular</string>
+    <string name="page_bookmarks_short">Yan menüdeki klasörler</string>
+    <string name="analysis_mine_short">Fotoğraflar, dosyalar</string>
+    <string name="analysis_system_short">Android, uygulamalar</string>
+    <string name="analysis_free_short">Yeni dosyalar için</string>
+    <string name="analysis_thumbnails_short">Yeniden oluşturulur</string>
+    <string name="video_audio_sync_detail">Dudak hareketleri sesle uyuşmuyorsa sesi 50 ms’lik adımlarla kaydırın. Ordo bu ayarı Bluetooth kulaklığınız gibi her ses çıkışı için ayrı ayrı hatırlar.</string>
+    <string name="video_sound_isolate_detail">Cihazdaki konuşma modeli, konuşma seslerini müzik ve efektlerden ayırır ve diğer sesleri 9 dB azaltır. Yalnızca filmler için, müzik için uygun değildir.</string>
+    <string name="headphones_virtual_surround_detail">5.1 ve 7.1 ses, başınızın içinden gelmek yerine çevrenizdeki hoparlörlerden geliyormuş gibi duyulur. Yalnızca kulaklıkla ve Android’in uzamsal ses özelliği etkin değilken çalışır. Müzikte sonraki parçadan itibaren geçerlidir.</string>
+    <string name="headphones_calibration_detail">“Düşük ses seviyesinde dolgun ses” özelliğini kulaklığınıza göre ayarlar. Kulaklığınız düşük ses seviyesinde bile yüksek ses veriyorsa “Daha yüksek” seçeneğini seçin.</string>
+    <string name="audio_sound_bit_perfect_detail">Her parçayı destekleyen bir USB DAC’ye değiştirmeden gönderir. Bu sırada ses efektleri, ses seviyesi dengeleme ve sınırlayıcı kapalıdır.</string>
+    <string name="file_job_vault_damaged_name">Kasaya hiçbir dosya taşınmadı. Bir dosyanın adında bozuk karakter var. Önce dosyayı yeniden adlandırın.</string>
+    <string name="text_tool_continue">Yazmaya devam et</string>
+    <string name="text_tool_new">Yeni</string>
+    <string name="text_tool_note">Not</string>
+    <string name="text_tool_write">Yazma</string>
+    <string name="text_tool_paper">Kâğıt</string>
+    <string name="text_tool_cream">Krem</string>
+    <string name="text_tool_spacing">Satır aralığı</string>
+    <string name="text_tool_tight">Dar</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Geniş</string>
+    <string name="text_tool_start">Metin ana ekranı</string>
 </resources>

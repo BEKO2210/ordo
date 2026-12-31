@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">הערות כגון [מוזיקה] או (טריקת דלת) בקובצי כתוביות</string>
     <string name="video_settings_subtitle_speaker_colors">צביעת שמות הדוברים</string>
     <string name="video_settings_subtitle_speaker_colors_summary">לכל שם דובר, כגון ‎ANNA:‏, יוקצה צבע משלו – צהוב, ציאן או ירוק</string>
+    <string name="document_offer_icon">%1$s במסך הבית</string>
+    <string name="launcher_pdf_summary">פתיחת קובצי PDF ישירות מרשימת האפליקציות</string>
+    <string name="pdf_all">כל קובצי ה־PDF</string>
+    <string name="pdf_continue">המשך קריאה</string>
+    <string name="pdf_pinned">מוצמדים</string>
+    <string name="pdf_recent">אחרונים</string>
+    <string name="pdf_pin">הצמדה</string>
+    <string name="pdf_unpin">ביטול הצמדה</string>
+    <string name="pdf_empty">אין עדיין קובצי PDF</string>
+    <string name="pdf_no_pins">יש ללחוץ לחיצה ארוכה על קובץ PDF כדי להצמיד אותו לכאן.</string>
+    <string name="pdf_no_recent">קובצי PDF שנפתחו יופיעו כאן.</string>
+    <string name="pdf_access">יש לאפשר גישה לאחסון כדי ש־Ordo תוכל למצוא את קובצי ה־PDF.</string>
+    <string name="pdf_search">חיפוש לפי שם קובץ PDF</string>
+    <string name="pdf_previews">תצוגה מקדימה של העמוד הראשון</string>
+    <string name="pdf_remember">שמירת קובצי PDF שנפתחו לאחרונה</string>
+    <string name="pdf_remember_summary">כיבוי האפשרות מנקה את רשימת הקבצים האחרונים ואת מיקומי הקריאה.</string>
+    <string name="document_add_icon">הוספה</string>
+    <string name="pdf_empty_message">קובצי PDF שיישמרו במכשיר יופיעו כאן.</string>
+    <string name="pdf_pages_badge">%1$d עמ׳</string>
+    <string name="pdf_tool_page">עמוד</string>
+    <string name="pdf_tool_find">חיפוש</string>
+    <string name="pdf_tool_reading">קריאה</string>
+    <string name="pdf_tool_single">עמוד אחר עמוד</string>
+    <string name="pdf_tool_continuous">גלילה רציפה</string>
+    <string name="pdf_tool_fullscreen">מסך מלא</string>
+    <string name="pdf_tool_light">בהיר</string>
+    <string name="pdf_tool_sort">מיון</string>
+    <string name="pdf_tool_icon">סמל</string>
+    <string name="pdf_tool_colour">צבע</string>
+    <string name="pdf_tool_folder">תיקייה</string>
+    <string name="pdf_tool_start">מסך הבית של PDF</string>
+    <string name="pdf_tool_open_with">פתיחה באמצעות</string>
+    <string name="pdf_tool_view">תצוגה</string>
+    <string name="pdf_tool_library">ספרייה</string>
+    <string name="pdf_tool_night">לילה</string>
+    <string name="pdf_tool_paper">צבע העמוד</string>
+    <string name="pdf_tool_turn">דפדוף</string>
+    <string name="launcher_icon_style_title">סגנון סמלים</string>
+    <string name="launcher_icon_style_summary">בסגנון Pulse כל אפליקציה מוצגת בצבע שנבחר עבורה. הסגנונות Inlay ו־Fold מוצגים בכחול.</string>
+    <string name="launcher_color_style_summary">הצבעים חלים על Pulse בלבד. הסגנונות Inlay ו־Fold נשארים כחולים.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">סמלי האפליקציות מוצגים כעת בסגנון %1$s. הסמל הראשי של Ordo נשאר ללא שינוי.</string>
+    <string name="settings_open_files_in_own_window_title">פתיחת קבצים בחלון נפרד</string>
+    <string name="settings_open_files_in_own_window_summary">התיקייה נשארת פתוחה בזמן הצגת קובץ או הפעלתו ב־Ordo. קבצים בכספת נשארים באותו חלון.</string>
+    <string name="image_editor_ai_subject_short">זיהוי הנושא המרכזי</string>
+    <string name="image_editor_ai_erase_short">יש לצבוע מעל האובייקט</string>
+    <string name="image_editor_ai_upscale_short">הגדלה פי 4, עד 32 MP</string>
+    <string name="image_editor_ai_fast">גרסה מהירה</string>
+    <string name="ai_command_short">הקלדה או הכתבה של פקודה</string>
+    <string name="ai_setup_short">נדרש אישור מראש של התוכנית</string>
+    <string name="ai_ram_short">אין מספיק RAM</string>
+    <string name="ai_device_short">המעבד אינו נתמך</string>
+    <string name="ai_space_short">אין מספיק שטח אחסון</string>
+    <string name="home_customize_short">הצגת מקטעים ושינוי סדרם</string>
+    <string name="home_tiles_short">יש לסמן להצגה במסך הבית</string>
+    <string name="open_with_short">יש לסמן לפתיחה באפליקציה אחרת</string>
+    <string name="page_storages_short">מכשיר, כרטיסי SD ושרתים</string>
+    <string name="page_bookmarks_short">תיקיות בתפריט הצד</string>
+    <string name="analysis_mine_short">תמונות, קבצים</string>
+    <string name="analysis_system_short">Android, אפליקציות</string>
+    <string name="analysis_free_short">לקבצים חדשים</string>
+    <string name="analysis_thumbnails_short">נוצרות מחדש</string>
+    <string name="video_audio_sync_detail">אם תנועות השפתיים והקול אינם תואמים, אפשר להזיז את השמע בצעדים של 50 ms. ההתאמה נשמרת ב־Ordo לכל התקן פלט בנפרד, למשל אוזניות Bluetooth.</string>
+    <string name="video_sound_isolate_detail">מודל דיבור הפועל במכשיר מפריד את הקולות מהמוזיקה ומהאפקטים ומנמיך את יתר הצלילים ב־9 dB. מיועד לסרטים בלבד, לא למוזיקה.</string>
+    <string name="headphones_virtual_surround_detail">שמע 5.1 ו־7.1 נשמע כאילו הוא מגיע מרמקולים מסביב במקום מתוך הראש. פועל רק באוזניות ורק כאשר השמע המרחבי של Android אינו פעיל. במוזיקה, החל מהרצועה הבאה.</string>
+    <string name="headphones_calibration_detail">התאמת האפשרות ״צליל מלא בעוצמה נמוכה״ לאוזניות. יש לבחור ב״חזק יותר״ אם האוזניות נשמעות חזק גם בעוצמה נמוכה.</string>
+    <string name="audio_sound_bit_perfect_detail">כל שיר מועבר ללא שינוי ל־USB DAC תומך. בזמן ההפעלה, אפקטים קוליים, איזון עוצמת השמע ומגביל העוצמה מושבתים.</string>
+    <string name="file_job_vault_damaged_name">שום קובץ לא הועבר לכספת. שם אחד הקבצים מכיל תו פגום. יש לשנות את שמו תחילה.</string>
+    <string name="text_tool_continue">המשך כתיבה</string>
+    <string name="text_tool_new">חדש</string>
+    <string name="text_tool_note">הערה</string>
+    <string name="text_tool_write">כתיבה</string>
+    <string name="text_tool_paper">נייר</string>
+    <string name="text_tool_cream">קרם</string>
+    <string name="text_tool_spacing">מרווח בין שורות</string>
+    <string name="text_tool_tight">צפוף</string>
+    <string name="text_tool_normal">רגיל</string>
+    <string name="text_tool_wide">מרווח</string>
+    <string name="text_tool_start">מסך הבית של הטקסט</string>
 </resources>

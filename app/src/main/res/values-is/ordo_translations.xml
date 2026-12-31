@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Merkingar eins og [TÓNLIST] eða (HURÐ SKELLUR) í skjátextaskrám</string>
     <string name="video_settings_subtitle_speaker_colors">Lita nöfn mælenda</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Hvert nafn mælanda, t.d. ANNA:, fær sinn lit: gulan, blágrænan eða grænan</string>
+    <string name="document_offer_icon">%1$s á heimaskjánum</string>
+    <string name="launcher_pdf_summary">Opnaðu PDF-skrár beint úr forritalistanum</string>
+    <string name="pdf_all">Allar PDF-skrár</string>
+    <string name="pdf_continue">Halda áfram að lesa</string>
+    <string name="pdf_pinned">Fest</string>
+    <string name="pdf_recent">Nýlega opnað</string>
+    <string name="pdf_pin">Festa</string>
+    <string name="pdf_unpin">Losa</string>
+    <string name="pdf_empty">Engar PDF-skrár enn</string>
+    <string name="pdf_no_pins">Haltu inni PDF-skrá til að festa hana hér.</string>
+    <string name="pdf_no_recent">PDF-skrár sem þú opnar birtast hér.</string>
+    <string name="pdf_access">Leyfðu aðgang að geymslurými svo Ordo geti fundið PDF-skrárnar þínar.</string>
+    <string name="pdf_search">Leita eftir PDF-skráarheiti</string>
+    <string name="pdf_previews">Forskoða fyrstu síðu</string>
+    <string name="pdf_remember">Muna nýlega opnaðar PDF-skrár</string>
+    <string name="pdf_remember_summary">Ef þú slekkur á þessu hreinsast listinn yfir nýlega opnaðar PDF-skrár og vistaðir lesstaðir.</string>
+    <string name="document_add_icon">Bæta við</string>
+    <string name="pdf_empty_message">PDF-skrár sem þú vistar á þessu tæki birtast hér.</string>
+    <string name="pdf_pages_badge">%1$d bls.</string>
+    <string name="pdf_tool_page">Síða</string>
+    <string name="pdf_tool_find">Finna</string>
+    <string name="pdf_tool_reading">Lesa</string>
+    <string name="pdf_tool_single">Síða fyrir síðu</string>
+    <string name="pdf_tool_continuous">Samfellt</string>
+    <string name="pdf_tool_fullscreen">Allur skjárinn</string>
+    <string name="pdf_tool_light">Ljóst</string>
+    <string name="pdf_tool_sort">Raða</string>
+    <string name="pdf_tool_icon">Tákn</string>
+    <string name="pdf_tool_colour">Litur</string>
+    <string name="pdf_tool_folder">Mappa</string>
+    <string name="pdf_tool_start">PDF-upphafsskjár</string>
+    <string name="pdf_tool_open_with">Opna með</string>
+    <string name="pdf_tool_view">Sýn</string>
+    <string name="pdf_tool_library">Safn</string>
+    <string name="pdf_tool_night">Næturstilling</string>
+    <string name="pdf_tool_paper">Síðulitur</string>
+    <string name="pdf_tool_turn">Fletta síðum</string>
+    <string name="launcher_icon_style_title">Táknastíll</string>
+    <string name="launcher_icon_style_summary">Pulse notar valinn lit hvers forrits. Inlay og Fold nota bláan lit.</string>
+    <string name="launcher_color_style_summary">Litirnir gilda fyrir Pulse. Inlay og Fold eru áfram blá.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Forritatákn nota nú %1$s. Aðaltákn Ordo er óbreytt.</string>
+    <string name="settings_open_files_in_own_window_title">Opna skrár í sérglugga</string>
+    <string name="settings_open_files_in_own_window_summary">Mappan helst opin á meðan þú skoðar eða spilar skrá í Ordo. Skrár í öryggishólfinu opnast áfram í sama glugga.</string>
+    <string name="image_editor_ai_subject_short">Finnur aðalmyndefnið</string>
+    <string name="image_editor_ai_erase_short">Málaðu yfir hlutinn</string>
+    <string name="image_editor_ai_upscale_short">4× stærri, allt að 32 MP</string>
+    <string name="image_editor_ai_fast">Hröð útgáfa</string>
+    <string name="ai_command_short">Sláðu inn eða lestu upp skipun</string>
+    <string name="ai_setup_short">Þú samþykkir áætlunina fyrst</string>
+    <string name="ai_ram_short">Of lítið vinnsluminni</string>
+    <string name="ai_device_short">Örgjörvi ekki studdur</string>
+    <string name="ai_space_short">Of lítið geymslurými</string>
+    <string name="home_customize_short">Sýna og endurraða hlutum</string>
+    <string name="home_tiles_short">Merktu við til að sýna á heimaskjá</string>
+    <string name="open_with_short">Merktu við til að opna í öðru forriti</string>
+    <string name="page_storages_short">Tæki, SD-kort og netþjónar</string>
+    <string name="page_bookmarks_short">Möppur í hliðarvalmynd</string>
+    <string name="analysis_mine_short">Myndir, skrár</string>
+    <string name="analysis_system_short">Android, forrit</string>
+    <string name="analysis_free_short">Fyrir nýjar skrár</string>
+    <string name="analysis_thumbnails_short">Endurgerðar</string>
+    <string name="video_audio_sync_detail">Ef varahreyfingar og tal passa ekki saman skaltu færa hljóðið í 50 ms skrefum. Ordo man stillinguna fyrir hvert hljóðúttak, til dæmis Bluetooth-heyrnartólin þín.</string>
+    <string name="video_sound_isolate_detail">Tallíkan í tækinu aðskilur raddir frá tónlist og hljóðbrellum og lækkar annað hljóð um 9 dB. Fyrir kvikmyndir, ekki tónlist.</string>
+    <string name="headphones_virtual_surround_detail">5.1 og 7.1 hljóð virkar eins og það komi úr hátölurum í kringum þig. Aðeins með heyrnartólum og þegar Android notar ekki þegar rúmhljóð. Fyrir tónlist tekur stillingin gildi frá næsta lagi.</string>
+    <string name="headphones_calibration_detail">Aðlagar „Fyllra hljóð við lágan styrk“ að heyrnartólunum þínum. Veldu „Hærra“ ef þau gefa frá sér hátt hljóð við lágan hljóðstyrk.</string>
+    <string name="audio_sound_bit_perfect_detail">Sendir hvert lag óbreytt til USB DAC-tækis sem styður það. Á meðan er slökkt á hljóðbrellum, jöfnun hljóðstyrks og hljóðstyrkstakmörkun.</string>
+    <string name="file_job_vault_damaged_name">Ekkert var fært í öryggishólfið. Heiti skrár inniheldur skemmdan staf. Endurnefndu hana fyrst.</string>
+    <string name="text_tool_continue">Halda áfram að skrifa</string>
+    <string name="text_tool_new">Nýtt</string>
+    <string name="text_tool_note">Minnispunktur</string>
+    <string name="text_tool_write">Skrifa</string>
+    <string name="text_tool_paper">Pappír</string>
+    <string name="text_tool_cream">Rjómahvítt</string>
+    <string name="text_tool_spacing">Línubil</string>
+    <string name="text_tool_tight">Þétt</string>
+    <string name="text_tool_normal">Venjulegt</string>
+    <string name="text_tool_wide">Breitt</string>
+    <string name="text_tool_start">Textaupphafsskjár</string>
 </resources>

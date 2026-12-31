@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2180,4 +2181,85 @@
     <string name="video_settings_subtitle_sounds_summary">Позначки на кшталт [МУЗИКА] або (ГРЮКАЮТЬ ДВЕРІ) у файлах субтитрів</string>
     <string name="video_settings_subtitle_speaker_colors">Виділяти імена мовців кольором</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Кожне ім’я мовця, наприклад АННА:, має свій колір — жовтий, блакитний або зелений</string>
+    <string name="document_offer_icon">%1$s на головному екрані</string>
+    <string name="launcher_pdf_summary">Відкривайте PDF прямо зі списку застосунків</string>
+    <string name="pdf_all">Усі PDF</string>
+    <string name="pdf_continue">Продовжити читання</string>
+    <string name="pdf_pinned">Закріплені</string>
+    <string name="pdf_recent">Нещодавні</string>
+    <string name="pdf_pin">Закріпити</string>
+    <string name="pdf_unpin">Відкріпити</string>
+    <string name="pdf_empty">Поки немає PDF</string>
+    <string name="pdf_no_pins">Натисніть і утримуйте PDF, щоб закріпити його тут.</string>
+    <string name="pdf_no_recent">Тут з’являться відкриті вами PDF.</string>
+    <string name="pdf_access">Дозвольте доступ до сховища, щоб Ordo міг знайти ваші PDF.</string>
+    <string name="pdf_search">Пошук PDF за назвою</string>
+    <string name="pdf_previews">Попередній перегляд першої сторінки</string>
+    <string name="pdf_remember">Запам’ятовувати нещодавно відкриті PDF</string>
+    <string name="pdf_remember_summary">Вимкнення очищає список нещодавніх PDF і збережені позиції читання.</string>
+    <string name="document_add_icon">Додати</string>
+    <string name="pdf_empty_message">Тут з’являться PDF, які ви збережете на цьому пристрої.</string>
+    <string name="pdf_pages_badge">%1$d стор.</string>
+    <string name="pdf_tool_page">Сторінка</string>
+    <string name="pdf_tool_find">Знайти</string>
+    <string name="pdf_tool_reading">Читати</string>
+    <string name="pdf_tool_single">Посторінково</string>
+    <string name="pdf_tool_continuous">Безперервно</string>
+    <string name="pdf_tool_fullscreen">На весь екран</string>
+    <string name="pdf_tool_light">Світлий</string>
+    <string name="pdf_tool_sort">Сортувати</string>
+    <string name="pdf_tool_icon">Значок</string>
+    <string name="pdf_tool_colour">Колір</string>
+    <string name="pdf_tool_folder">Тека</string>
+    <string name="pdf_tool_start">Головна PDF</string>
+    <string name="pdf_tool_open_with">Відкрити за допомогою</string>
+    <string name="pdf_tool_view">Перегляд</string>
+    <string name="pdf_tool_library">Бібліотека</string>
+    <string name="pdf_tool_night">Нічний</string>
+    <string name="pdf_tool_paper">Колір сторінки</string>
+    <string name="pdf_tool_turn">Гортання сторінок</string>
+    <string name="launcher_icon_style_title">Стиль значків</string>
+    <string name="launcher_icon_style_summary">Pulse використовує вибраний для кожного застосунку колір. Inlay і Fold використовують синій.</string>
+    <string name="launcher_color_style_summary">Кольори застосовуються до Pulse. Inlay і Fold залишаються синіми.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Значки застосунків тепер у стилі %1$s. Головний значок Ordo не змінився.</string>
+    <string name="settings_open_files_in_own_window_title">Відкривати файли в окремому вікні</string>
+    <string name="settings_open_files_in_own_window_summary">Тека залишається відкритою, поки ви переглядаєте або відтворюєте файл в Ordo. Файли в сейфі відкриваються в тому самому вікні.</string>
+    <string name="image_editor_ai_subject_short">Знаходить головний об’єкт</string>
+    <string name="image_editor_ai_erase_short">Зафарбуйте об’єкт</string>
+    <string name="image_editor_ai_upscale_short">Збільшення в 4 рази, до 32 Мп</string>
+    <string name="image_editor_ai_fast">Швидка версія</string>
+    <string name="ai_command_short">Введіть або продиктуйте команду</string>
+    <string name="ai_setup_short">Спочатку ви затверджуєте план</string>
+    <string name="ai_ram_short">Недостатньо оперативної пам’яті</string>
+    <string name="ai_device_short">Процесор не підтримується</string>
+    <string name="ai_space_short">Недостатньо місця у сховищі</string>
+    <string name="home_customize_short">Показ і порядок розділів</string>
+    <string name="home_tiles_short">Позначте для показу на головному екрані</string>
+    <string name="open_with_short">Позначте для відкриття в іншому застосунку</string>
+    <string name="page_storages_short">Пристрій, SD-карти й сервери</string>
+    <string name="page_bookmarks_short">Теки в бічному меню</string>
+    <string name="analysis_mine_short">Фото, файли</string>
+    <string name="analysis_system_short">Android, застосунки</string>
+    <string name="analysis_free_short">Для нових файлів</string>
+    <string name="analysis_thumbnails_short">Створюються повторно</string>
+    <string name="video_audio_sync_detail">Якщо рух губ не збігається з голосом, зміщуйте звук із кроком 50 мс. Ordo запам’ятовує зміщення для кожного аудіовиходу, наприклад Bluetooth-навушників.</string>
+    <string name="video_sound_isolate_detail">Модель обробки мовлення на пристрої відокремлює голоси від музики й ефектів і приглушує решту звуків на 9 дБ. Для фільмів, а не для музики.</string>
+    <string name="headphones_virtual_surround_detail">Звук 5.1 і 7.1 сприймається так, ніби динаміки розташовані навколо вас, а не всередині голови. Лише в навушниках і коли просторовий звук Android не активний. Для музики діє з наступної композиції.</string>
+    <string name="headphones_calibration_detail">Підлаштовує функцію «Повноцінний звук на низькій гучності» під ваші навушники. Виберіть «Гучніше», якщо вони звучать гучно навіть за низького рівня гучності.</string>
+    <string name="audio_sound_bit_perfect_detail">Передає кожну композицію без змін на сумісний USB-ЦАП. У цьому режимі звукові ефекти, вирівнювання гучності й обмежувач&#160;вимкнені.</string>
+    <string name="file_job_vault_damaged_name">До сейфа нічого не переміщено. Назва одного з файлів містить пошкоджений символ. Спочатку перейменуйте файл.</string>
+    <string name="text_tool_continue">Продовжити писати</string>
+    <string name="text_tool_new">Новий</string>
+    <string name="text_tool_note">Нотатка</string>
+    <string name="text_tool_write">Письмо</string>
+    <string name="text_tool_paper">Папір</string>
+    <string name="text_tool_cream">Кремовий</string>
+    <string name="text_tool_spacing">Міжрядковий інтервал</string>
+    <string name="text_tool_tight">Малий</string>
+    <string name="text_tool_normal">Звичайний</string>
+    <string name="text_tool_wide">Великий</string>
+    <string name="text_tool_start">Головна текстів</string>
 </resources>

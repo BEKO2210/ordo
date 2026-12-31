@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2275,4 +2276,85 @@
     <string name="video_settings_subtitle_sounds_summary">توضیحاتی مانند [موسیقی] یا (صدای محکم بسته‌شدن در) در پرونده‌های زیرنویس</string>
     <string name="video_settings_subtitle_speaker_colors">رنگی کردن نام گویندگان</string>
     <string name="video_settings_subtitle_speaker_colors_summary">نام هر گوینده، مانند «آنا:»، با رنگ مخصوص خود (زرد، فیروزه‌ای یا سبز) نمایش داده می‌شود</string>
+    <string name="document_offer_icon">%1$s در صفحهٔ اصلی شما</string>
+    <string name="launcher_pdf_summary">PDFهای خود را مستقیماً از فهرست برنامه‌ها باز کنید</string>
+    <string name="pdf_all">همهٔ PDFها</string>
+    <string name="pdf_continue">ادامهٔ مطالعه</string>
+    <string name="pdf_pinned">سنجاق‌شده</string>
+    <string name="pdf_recent">اخیر</string>
+    <string name="pdf_pin">سنجاق کردن</string>
+    <string name="pdf_unpin">برداشتن سنجاق</string>
+    <string name="pdf_empty">هنوز PDFی وجود ندارد</string>
+    <string name="pdf_no_pins">برای سنجاق کردن PDF در اینجا، آن را لمس کنید و نگه دارید.</string>
+    <string name="pdf_no_recent">PDFهایی که باز می‌کنید، اینجا نمایش داده می‌شوند.</string>
+    <string name="pdf_access">به Ordo اجازهٔ دسترسی به ذخیره‌ساز را بدهید تا PDFهای شما را پیدا کند.</string>
+    <string name="pdf_search">جست‌وجوی نام PDFها</string>
+    <string name="pdf_previews">پیش‌نمایش صفحهٔ اول</string>
+    <string name="pdf_remember">به خاطر سپردن PDFهای اخیر</string>
+    <string name="pdf_remember_summary">با خاموش کردن این گزینه، فهرست PDFهای اخیر و موقعیت‌های مطالعه پاک می‌شوند.</string>
+    <string name="document_add_icon">افزودن</string>
+    <string name="pdf_empty_message">PDFهایی که در این دستگاه ذخیره می‌کنید، اینجا نمایش داده می‌شوند.</string>
+    <string name="pdf_pages_badge">%1$d صفحه</string>
+    <string name="pdf_tool_page">صفحه</string>
+    <string name="pdf_tool_find">جست‌وجو</string>
+    <string name="pdf_tool_reading">مطالعه</string>
+    <string name="pdf_tool_single">صفحه‌به‌صفحه</string>
+    <string name="pdf_tool_continuous">پیوسته</string>
+    <string name="pdf_tool_fullscreen">تمام‌صفحه</string>
+    <string name="pdf_tool_light">روشن</string>
+    <string name="pdf_tool_sort">مرتب‌سازی</string>
+    <string name="pdf_tool_icon">نماد</string>
+    <string name="pdf_tool_colour">رنگ</string>
+    <string name="pdf_tool_folder">شاخه</string>
+    <string name="pdf_tool_start">صفحهٔ اصلی PDF</string>
+    <string name="pdf_tool_open_with">باز کردن با</string>
+    <string name="pdf_tool_view">نمایش</string>
+    <string name="pdf_tool_library">کتابخانه</string>
+    <string name="pdf_tool_night">شب</string>
+    <string name="pdf_tool_paper">رنگ صفحه</string>
+    <string name="pdf_tool_turn">ورق زدن</string>
+    <string name="launcher_icon_style_title">سبک نماد</string>
+    <string name="launcher_icon_style_summary">Pulse از رنگ انتخاب‌شدهٔ هر برنامه استفاده می‌کند. Inlay و Fold آبی هستند.</string>
+    <string name="launcher_color_style_summary">رنگ‌ها بر Pulse اعمال می‌شوند. Inlay و Fold آبی می‌مانند.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">نماد برنامه‌ها اکنون به سبک %1$s هستند. نماد اصلی Ordo تغییری نکرده است.</string>
+    <string name="settings_open_files_in_own_window_title">باز کردن پرونده‌ها در پنجره‌ای جداگانه</string>
+    <string name="settings_open_files_in_own_window_summary">هنگام مشاهده یا پخش پرونده در Ordo، شاخه باز می‌ماند. پرونده‌های گاوصندوق در همان پنجره باز می‌شوند.</string>
+    <string name="image_editor_ai_subject_short">سوژهٔ اصلی را پیدا می‌کند</string>
+    <string name="image_editor_ai_erase_short">روی شیء قلم بکشید</string>
+    <string name="image_editor_ai_upscale_short">۴ برابر بزرگ‌تر، تا 32 MP</string>
+    <string name="image_editor_ai_fast">نسخهٔ سریع</string>
+    <string name="ai_command_short">فرمان را تایپ کنید یا بگویید</string>
+    <string name="ai_setup_short">ابتدا طرح را تأیید می‌کنید</string>
+    <string name="ai_ram_short">حافظهٔ RAM کافی نیست</string>
+    <string name="ai_device_short">پردازنده پشتیبانی نمی‌شود</string>
+    <string name="ai_space_short">فضای ذخیره‌سازی کافی نیست</string>
+    <string name="home_customize_short">نمایش و تغییر ترتیب بخش‌ها</string>
+    <string name="home_tiles_short">برای نمایش در صفحهٔ اصلی تیک بزنید</string>
+    <string name="open_with_short">برای باز کردن در برنامه‌ای دیگر تیک بزنید</string>
+    <string name="page_storages_short">دستگاه، کارت‌های SD و سرورها</string>
+    <string name="page_bookmarks_short">شاخه‌ها در منوی کناری</string>
+    <string name="analysis_mine_short">عکس‌ها، پرونده‌ها</string>
+    <string name="analysis_system_short">Android، برنامه‌ها</string>
+    <string name="analysis_free_short">برای پرونده‌های جدید</string>
+    <string name="analysis_thumbnails_short">بازسازی می‌شوند</string>
+    <string name="video_audio_sync_detail">اگر حرکت لب‌ها با صدا هماهنگ نیست، زمان صدا را در گام‌های 50 ms تنظیم کنید. Ordo این تنظیم را برای هر خروجی، مانند هدفون بلوتوث شما، به خاطر می‌سپارد.</string>
+    <string name="video_sound_isolate_detail">یک مدل تشخیص گفتار روی دستگاه، صدای افراد را از موسیقی و جلوه‌های صوتی جدا می‌کند و صدای سایر بخش‌ها را 9 dB کاهش می‌دهد. مناسب فیلم، نه موسیقی.</string>
+    <string name="headphones_virtual_surround_detail">صدای ۵٫۱ و ۷٫۱ طوری شنیده می‌شود که گویی بلندگوها اطراف شما هستند. فقط با هدفون و زمانی که Android صدای فضایی را فعال نکرده باشد. برای موسیقی، از قطعهٔ بعدی اعمال می‌شود.</string>
+    <string name="headphones_calibration_detail">گزینهٔ «صدای پرحجم در بلندی کم» را متناسب با هدفون شما تنظیم می‌کند. اگر صدای هدفون در بلندی کم هم زیاد است، «بلندتر» را انتخاب کنید.</string>
+    <string name="audio_sound_bit_perfect_detail">هر قطعهٔ موسیقی را بدون تغییر به مبدل USB DAC سازگار می‌فرستد. در این حالت، جلوه‌های صوتی، یکسان‌سازی بلندی صدا و محدودکنندهٔ صدا خاموش هستند.</string>
+    <string name="file_job_vault_damaged_name">چیزی به گاوصندوق منتقل نشد. نام یک پرونده دارای نویسه‌ای خراب است. ابتدا نام آن را تغییر دهید.</string>
+    <string name="text_tool_continue">ادامهٔ نوشتن</string>
+    <string name="text_tool_new">جدید</string>
+    <string name="text_tool_note">یادداشت</string>
+    <string name="text_tool_write">نوشتن</string>
+    <string name="text_tool_paper">کاغذ</string>
+    <string name="text_tool_cream">کرم</string>
+    <string name="text_tool_spacing">فاصلهٔ سطرها</string>
+    <string name="text_tool_tight">کم</string>
+    <string name="text_tool_normal">معمولی</string>
+    <string name="text_tool_wide">زیاد</string>
+    <string name="text_tool_start">صفحهٔ اصلی متن</string>
 </resources>

@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2231,4 +2232,85 @@
     <string name="video_settings_subtitle_sounds_summary">Anotacions com [MÚSICA] o (COP DE PORTA) als fitxers de subtítols</string>
     <string name="video_settings_subtitle_speaker_colors">Acoloreix els noms dels parlants</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Cada nom de parlant, com ara ANNA:, té el seu propi color: groc, cian o verd</string>
+    <string name="document_offer_icon">%1$s a la pantalla d’inici</string>
+    <string name="launcher_pdf_summary">Obre els PDF directament des de la llista d’aplicacions</string>
+    <string name="pdf_all">Tots els PDF</string>
+    <string name="pdf_continue">Continua llegint</string>
+    <string name="pdf_pinned">Fixats</string>
+    <string name="pdf_recent">Recents</string>
+    <string name="pdf_pin">Fixa</string>
+    <string name="pdf_unpin">Desfixa</string>
+    <string name="pdf_empty">Encara no hi ha PDF</string>
+    <string name="pdf_no_pins">Mantén premut un PDF per fixar-lo aquí.</string>
+    <string name="pdf_no_recent">Els PDF que obris apareixeran aquí.</string>
+    <string name="pdf_access">Permet l’accés a l’emmagatzematge perquè Ordo pugui trobar els teus PDF.</string>
+    <string name="pdf_search">Cerca PDF pel nom</string>
+    <string name="pdf_previews">Mostra la primera pàgina</string>
+    <string name="pdf_remember">Recorda els PDF oberts recentment</string>
+    <string name="pdf_remember_summary">Si ho desactives, s’esborraran l’historial de PDF i els punts de lectura.</string>
+    <string name="document_add_icon">Afegeix</string>
+    <string name="pdf_empty_message">Els PDF que desis en aquest dispositiu apareixeran aquí.</string>
+    <string name="pdf_pages_badge">%1$d pàg.</string>
+    <string name="pdf_tool_page">Pàgina</string>
+    <string name="pdf_tool_find">Cerca</string>
+    <string name="pdf_tool_reading">Llegeix</string>
+    <string name="pdf_tool_single">Pàgina a pàgina</string>
+    <string name="pdf_tool_continuous">Continu</string>
+    <string name="pdf_tool_fullscreen">Pantalla completa</string>
+    <string name="pdf_tool_light">Clar</string>
+    <string name="pdf_tool_sort">Ordena</string>
+    <string name="pdf_tool_icon">Icona</string>
+    <string name="pdf_tool_colour">Color</string>
+    <string name="pdf_tool_folder">Carpeta</string>
+    <string name="pdf_tool_start">Inici de PDF</string>
+    <string name="pdf_tool_open_with">Obre amb</string>
+    <string name="pdf_tool_view">Visualització</string>
+    <string name="pdf_tool_library">Biblioteca</string>
+    <string name="pdf_tool_night">Nit</string>
+    <string name="pdf_tool_paper">Color de pàgina</string>
+    <string name="pdf_tool_turn">Pas de pàgina</string>
+    <string name="launcher_icon_style_title">Estil de les icones</string>
+    <string name="launcher_icon_style_summary">Pulse fa servir el color triat per a cada aplicació. Inlay i Fold fan servir el blau.</string>
+    <string name="launcher_color_style_summary">Els colors s’apliquen a Pulse. Inlay i Fold es mantenen en blau.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Les icones de les aplicacions ara tenen l’estil %1$s. La icona principal d’Ordo no canvia.</string>
+    <string name="settings_open_files_in_own_window_title">Obre els fitxers en una finestra separada</string>
+    <string name="settings_open_files_in_own_window_summary">La carpeta es manté oberta mentre visualitzes o reprodueixes un fitxer a Ordo. Els fitxers de la caixa forta es mantenen a la mateixa finestra.</string>
+    <string name="image_editor_ai_subject_short">Detecta el subjecte principal</string>
+    <string name="image_editor_ai_erase_short">Pinta sobre l’objecte</string>
+    <string name="image_editor_ai_upscale_short">4× més gran, fins a 32 MP</string>
+    <string name="image_editor_ai_fast">Versió ràpida</string>
+    <string name="ai_command_short">Escriu o dicta una ordre</string>
+    <string name="ai_setup_short">Primer aproves el pla</string>
+    <string name="ai_ram_short">Memòria RAM insuficient</string>
+    <string name="ai_device_short">Processador incompatible</string>
+    <string name="ai_space_short">Emmagatzematge insuficient</string>
+    <string name="home_customize_short">Mostra i reordena seccions</string>
+    <string name="home_tiles_short">Marca per mostrar a Inici</string>
+    <string name="open_with_short">Marca per obrir en una altra aplicació</string>
+    <string name="page_storages_short">Dispositiu, targetes SD i servidors</string>
+    <string name="page_bookmarks_short">Carpetes al menú lateral</string>
+    <string name="analysis_mine_short">Fotos i fitxers</string>
+    <string name="analysis_system_short">Android i aplicacions</string>
+    <string name="analysis_free_short">Per a fitxers nous</string>
+    <string name="analysis_thumbnails_short">Es tornen a generar</string>
+    <string name="video_audio_sync_detail">Si els llavis i la veu no coincideixen, ajusta el so en intervals de 50 ms. Ordo recorda l’ajust per a cada sortida d’àudio, com ara els auriculars Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Un model de veu del dispositiu separa les veus de la música i els efectes, i redueix la resta en 9 dB. Per a pel·lícules, no per a música.</string>
+    <string name="headphones_virtual_surround_detail">El so 5.1 i 7.1 sembla venir d’altaveus al teu voltant en lloc de dins del cap. Només amb auriculars i quan Android no aplica àudio espacial. Música: a partir de la pista següent.</string>
+    <string name="headphones_calibration_detail">Adapta «So ple a volum baix» als teus auriculars. Tria «Més fort» si sonen fort a poc volum.</string>
+    <string name="audio_sound_bit_perfect_detail">Envia cada cançó sense canvis a un DAC USB compatible. Mentre està actiu, els efectes de so, l’anivellament del volum i el limitador estan&#160;desactivats.</string>
+    <string name="file_job_vault_damaged_name">No s’ha mogut res a la caixa forta. Un fitxer té un caràcter malmès al nom. Canvia-li el nom primer.</string>
+    <string name="text_tool_continue">Continua escrivint</string>
+    <string name="text_tool_new">Nou</string>
+    <string name="text_tool_note">Nota</string>
+    <string name="text_tool_write">Escriptura</string>
+    <string name="text_tool_paper">Paper</string>
+    <string name="text_tool_cream">Crema</string>
+    <string name="text_tool_spacing">Interlineat</string>
+    <string name="text_tool_tight">Estret</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Ample</string>
+    <string name="text_tool_start">Inici de text</string>
 </resources>

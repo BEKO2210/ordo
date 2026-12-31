@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2186,4 +2187,85 @@
     <string name="video_settings_subtitle_sounds_summary">Poznámky v souborech s titulky, např. [HUDBA] nebo (BOUCHNUTÍ DVEŘÍ)</string>
     <string name="video_settings_subtitle_speaker_colors">Barevně odlišit jména mluvčích</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Každé jméno mluvčího, např. ANNA:, má vlastní barvu (žlutou, azurovou nebo zelenou)</string>
+    <string name="document_offer_icon">%1$s na ploše</string>
+    <string name="launcher_pdf_summary">Otevírejte své PDF přímo ze seznamu aplikací</string>
+    <string name="pdf_all">Všechny PDF</string>
+    <string name="pdf_continue">Pokračovat ve čtení</string>
+    <string name="pdf_pinned">Připnuté</string>
+    <string name="pdf_recent">Nedávné</string>
+    <string name="pdf_pin">Připnout</string>
+    <string name="pdf_unpin">Odepnout</string>
+    <string name="pdf_empty">Zatím žádné PDF</string>
+    <string name="pdf_no_pins">Podržením souboru PDF ho sem připnete.</string>
+    <string name="pdf_no_recent">Zde se zobrazí PDF, které otevřete.</string>
+    <string name="pdf_access">Povolte přístup k úložišti, aby Ordo našlo vaše PDF.</string>
+    <string name="pdf_search">Hledat PDF podle názvu</string>
+    <string name="pdf_previews">Náhled první stránky</string>
+    <string name="pdf_remember">Pamatovat si nedávno otevřené PDF</string>
+    <string name="pdf_remember_summary">Vypnutím se vymaže seznam nedávných PDF a pozice čtení.</string>
+    <string name="document_add_icon">Přidat</string>
+    <string name="pdf_empty_message">Zde se zobrazí PDF uložené v tomto zařízení.</string>
+    <string name="pdf_pages_badge">%1$d str.</string>
+    <string name="pdf_tool_page">Stránka</string>
+    <string name="pdf_tool_find">Hledat</string>
+    <string name="pdf_tool_reading">Čtení</string>
+    <string name="pdf_tool_single">Po stránkách</string>
+    <string name="pdf_tool_continuous">Plynulé</string>
+    <string name="pdf_tool_fullscreen">Celá obrazovka</string>
+    <string name="pdf_tool_light">Světlý</string>
+    <string name="pdf_tool_sort">Seřadit</string>
+    <string name="pdf_tool_icon">Ikona</string>
+    <string name="pdf_tool_colour">Barva</string>
+    <string name="pdf_tool_folder">Složka</string>
+    <string name="pdf_tool_start">Úvod PDF</string>
+    <string name="pdf_tool_open_with">Otevřít v aplikaci</string>
+    <string name="pdf_tool_view">Zobrazení</string>
+    <string name="pdf_tool_library">Knihovna</string>
+    <string name="pdf_tool_night">Noční</string>
+    <string name="pdf_tool_paper">Barva stránky</string>
+    <string name="pdf_tool_turn">Listování</string>
+    <string name="launcher_icon_style_title">Styl ikon</string>
+    <string name="launcher_icon_style_summary">Pulse používá zvolenou barvu každé aplikace. Inlay a Fold používají modrou.</string>
+    <string name="launcher_color_style_summary">Barvy platí pro Pulse. Inlay a Fold zůstávají modré.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Ikony aplikací nyní používají styl %1$s. Hlavní ikona Ordo se nemění.</string>
+    <string name="settings_open_files_in_own_window_title">Otevírat soubory v samostatném okně</string>
+    <string name="settings_open_files_in_own_window_summary">Složka zůstane otevřená, i když si v Ordo prohlížíte nebo přehráváte soubor. Soubory v trezoru se otevírají ve stejném okně.</string>
+    <string name="image_editor_ai_subject_short">Rozpozná hlavní objekt</string>
+    <string name="image_editor_ai_erase_short">Přetřete objekt</string>
+    <string name="image_editor_ai_upscale_short">4× větší, až 32 MP</string>
+    <string name="image_editor_ai_fast">Rychlá verze</string>
+    <string name="ai_command_short">Napište nebo nadiktujte příkaz</string>
+    <string name="ai_setup_short">Nejprve schválíte plán</string>
+    <string name="ai_ram_short">Nedostatek paměti RAM</string>
+    <string name="ai_device_short">Nepodporovaný procesor</string>
+    <string name="ai_space_short">Nedostatek místa v úložišti</string>
+    <string name="home_customize_short">Zobrazení a pořadí sekcí</string>
+    <string name="home_tiles_short">Zaškrtnutím zobrazíte na úvodní obrazovce</string>
+    <string name="open_with_short">Zaškrtnutím otevřete v jiné aplikaci</string>
+    <string name="page_storages_short">Zařízení, karty SD a servery</string>
+    <string name="page_bookmarks_short">Složky v boční nabídce</string>
+    <string name="analysis_mine_short">Fotky, soubory</string>
+    <string name="analysis_system_short">Android, aplikace</string>
+    <string name="analysis_free_short">Pro nové soubory</string>
+    <string name="analysis_thumbnails_short">Znovu vytvořené</string>
+    <string name="video_audio_sync_detail">Pokud pohyby úst neodpovídají hlasu, posuňte zvuk po 50 ms. Ordo si nastavení pamatuje pro každý zvukový výstup, například pro sluchátka Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Řečový model v zařízení oddělí hlasy od hudby a efektů a ostatní zvuky ztlumí o 9 dB. Určeno pro filmy, nikoli pro hudbu.</string>
+    <string name="headphones_virtual_surround_detail">Zvuk 5.1 a 7.1 působí, jako by vycházel z reproduktorů kolem vás, nikoli z vaší hlavy. Funguje pouze se sluchátky a pokud Android již nepoužívá prostorový zvuk. U hudby od další skladby.</string>
+    <string name="headphones_calibration_detail">Přizpůsobí funkci „Plný zvuk při nízké hlasitosti“ vašim sluchátkům. Pokud hrají hlasitě i při nízké hlasitosti, zvolte „Hlasitější“.</string>
+    <string name="audio_sound_bit_perfect_detail">Odesílá každou skladbu beze změny do kompatibilního USB DAC. Při použití jsou zvukové efekty, vyrovnávání hlasitosti a omezovač vypnuté.</string>
+    <string name="file_job_vault_damaged_name">Do trezoru se nic nepřesunulo. Název jednoho souboru obsahuje poškozený znak. Nejprve soubor přejmenujte.</string>
+    <string name="text_tool_continue">Pokračovat v psaní</string>
+    <string name="text_tool_new">Nový</string>
+    <string name="text_tool_note">Poznámka</string>
+    <string name="text_tool_write">Psaní</string>
+    <string name="text_tool_paper">Papír</string>
+    <string name="text_tool_cream">Krémový</string>
+    <string name="text_tool_spacing">Řádkování</string>
+    <string name="text_tool_tight">Úzké</string>
+    <string name="text_tool_normal">Normální</string>
+    <string name="text_tool_wide">Široké</string>
+    <string name="text_tool_start">Úvod textového editoru</string>
 </resources>

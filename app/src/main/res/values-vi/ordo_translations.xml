@@ -21,6 +21,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string-array name="settings_terminal_app_entries">
         <item>@string/terminal_app_ask</item>
@@ -2269,4 +2270,85 @@
     <string name="video_settings_subtitle_sounds_summary">Các chú thích như [NHẠC] hoặc (TIẾNG SẬP CỬA) trong tệp phụ đề</string>
     <string name="video_settings_subtitle_speaker_colors">Tô màu tên người nói</string>
     <string name="video_settings_subtitle_speaker_colors_summary">Tên mỗi người nói, ví dụ ANNA:, có màu riêng: vàng, lục lam, xanh lá</string>
+    <string name="document_offer_icon">%1$s trên màn hình chính của bạn</string>
+    <string name="launcher_pdf_summary">Mở PDF trực tiếp từ danh sách ứng dụng</string>
+    <string name="pdf_all">Tất cả PDF</string>
+    <string name="pdf_continue">Đọc tiếp</string>
+    <string name="pdf_pinned">Đã ghim</string>
+    <string name="pdf_recent">Gần đây</string>
+    <string name="pdf_pin">Ghim</string>
+    <string name="pdf_unpin">Bỏ ghim</string>
+    <string name="pdf_empty">Chưa có PDF</string>
+    <string name="pdf_no_pins">Nhấn giữ tệp PDF để ghim vào đây.</string>
+    <string name="pdf_no_recent">Các tệp PDF bạn mở sẽ xuất hiện ở đây.</string>
+    <string name="pdf_access">Cho phép truy cập kho lưu trữ để Ordo tìm tệp PDF của bạn.</string>
+    <string name="pdf_search">Tìm theo tên PDF</string>
+    <string name="pdf_previews">Xem trước trang đầu</string>
+    <string name="pdf_remember">Ghi nhớ PDF đã mở gần đây</string>
+    <string name="pdf_remember_summary">Khi tắt, danh sách PDF gần đây và vị trí đọc sẽ bị xoá.</string>
+    <string name="document_add_icon">Thêm</string>
+    <string name="pdf_empty_message">Các tệp PDF bạn lưu trên thiết bị này sẽ xuất hiện ở đây.</string>
+    <string name="pdf_pages_badge">%1$d tr.</string>
+    <string name="pdf_tool_page">Trang</string>
+    <string name="pdf_tool_find">Tìm</string>
+    <string name="pdf_tool_reading">Đọc</string>
+    <string name="pdf_tool_single">Từng trang</string>
+    <string name="pdf_tool_continuous">Liên tục</string>
+    <string name="pdf_tool_fullscreen">Toàn màn hình</string>
+    <string name="pdf_tool_light">Sáng</string>
+    <string name="pdf_tool_sort">Sắp xếp</string>
+    <string name="pdf_tool_icon">Biểu tượng</string>
+    <string name="pdf_tool_colour">Màu sắc</string>
+    <string name="pdf_tool_folder">Thư mục</string>
+    <string name="pdf_tool_start">Trang chủ PDF</string>
+    <string name="pdf_tool_open_with">Mở bằng</string>
+    <string name="pdf_tool_view">Chế độ xem</string>
+    <string name="pdf_tool_library">Thư viện</string>
+    <string name="pdf_tool_night">Ban đêm</string>
+    <string name="pdf_tool_paper">Màu trang</string>
+    <string name="pdf_tool_turn">Lật trang</string>
+    <string name="launcher_icon_style_title">Kiểu biểu tượng</string>
+    <string name="launcher_icon_style_summary">Pulse dùng màu đã chọn của từng ứng dụng. Inlay và Fold dùng màu xanh dương.</string>
+    <string name="launcher_color_style_summary">Màu đã chọn áp dụng cho Pulse. Inlay và Fold vẫn dùng màu xanh dương.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Biểu tượng ứng dụng đã chuyển sang %1$s. Biểu tượng chính của Ordo không đổi.</string>
+    <string name="settings_open_files_in_own_window_title">Mở tệp trong cửa sổ riêng</string>
+    <string name="settings_open_files_in_own_window_summary">Thư mục vẫn mở khi bạn xem hoặc phát tệp trong Ordo. Tệp trong két bảo mật vẫn mở trong cùng cửa sổ.</string>
+    <string name="image_editor_ai_subject_short">Tìm chủ thể chính</string>
+    <string name="image_editor_ai_erase_short">Tô lên đối tượng</string>
+    <string name="image_editor_ai_upscale_short">Phóng to 4×, tối đa 32 MP</string>
+    <string name="image_editor_ai_fast">Phiên bản nhanh</string>
+    <string name="ai_command_short">Nhập hoặc đọc lệnh</string>
+    <string name="ai_setup_short">Bạn duyệt kế hoạch trước</string>
+    <string name="ai_ram_short">Không đủ RAM</string>
+    <string name="ai_device_short">Bộ xử lý không được hỗ trợ</string>
+    <string name="ai_space_short">Không đủ dung lượng lưu trữ</string>
+    <string name="home_customize_short">Hiển thị và sắp xếp các mục</string>
+    <string name="home_tiles_short">Đánh dấu để hiện trên trang chủ</string>
+    <string name="open_with_short">Đánh dấu để mở bằng ứng dụng khác</string>
+    <string name="page_storages_short">Thiết bị, thẻ SD và máy chủ</string>
+    <string name="page_bookmarks_short">Thư mục trong menu bên</string>
+    <string name="analysis_mine_short">Ảnh, tệp</string>
+    <string name="analysis_system_short">Android, ứng dụng</string>
+    <string name="analysis_free_short">Dành cho tệp mới</string>
+    <string name="analysis_thumbnails_short">Được tạo lại</string>
+    <string name="video_audio_sync_detail">Nếu khẩu hình và lời thoại không khớp, hãy điều chỉnh thời điểm phát âm thanh theo từng bước 50 ms. Ordo ghi nhớ thiết lập cho từng đầu ra, chẳng hạn như tai nghe Bluetooth của bạn.</string>
+    <string name="video_sound_isolate_detail">Mô hình xử lý giọng nói trên thiết bị tách giọng nói khỏi nhạc và hiệu ứng, đồng thời giảm âm lượng phần còn lại đi 9 dB. Dành cho phim, không dành cho nhạc.</string>
+    <string name="headphones_virtual_surround_detail">Âm thanh 5.1 và 7.1 tạo cảm giác như có loa xung quanh bạn thay vì phát ngay trong đầu. Chỉ hoạt động với tai nghe khi Android chưa bật âm thanh không gian. Khi nghe nhạc, áp dụng từ bài tiếp theo.</string>
+    <string name="headphones_calibration_detail">Điều chỉnh chế độ “Âm thanh đầy đặn ở âm lượng thấp” cho phù hợp với tai nghe của bạn. Chọn “To hơn” nếu tai nghe đã phát to ở mức âm lượng thấp.</string>
+    <string name="audio_sound_bit_perfect_detail">Truyền nguyên vẹn từng bài hát đến USB DAC tương thích. Khi bật, hiệu ứng âm thanh, cân bằng âm lượng và bộ giới hạn âm lượng sẽ&#160;tắt.</string>
+    <string name="file_job_vault_damaged_name">Chưa có tệp nào được chuyển vào két bảo mật. Tên một tệp có ký tự bị lỗi. Hãy đổi tên tệp trước.</string>
+    <string name="text_tool_continue">Viết tiếp</string>
+    <string name="text_tool_new">Tạo mới</string>
+    <string name="text_tool_note">Ghi chú</string>
+    <string name="text_tool_write">Viết</string>
+    <string name="text_tool_paper">Giấy</string>
+    <string name="text_tool_cream">Màu kem</string>
+    <string name="text_tool_spacing">Giãn dòng</string>
+    <string name="text_tool_tight">Hẹp</string>
+    <string name="text_tool_normal">Bình thường</string>
+    <string name="text_tool_wide">Rộng</string>
+    <string name="text_tool_start">Trang chủ văn bản</string>
 </resources>
