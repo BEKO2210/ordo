@@ -25,8 +25,8 @@ class TextEditorSaveTest {
     fun saveOnlyAfterTheTextWasRead() {
         val ready = ActionState.Ready<Unit, Unit>()
         assertTrue(canSave(false, DataState.Success("a"), ready))
-        // A file over 1 MB or a failed read shows an error: saving the empty field would empty the file.
-        assertFalse(canSave(false, DataState.Error(null, IOException("File size 2000000 is too large")), ready))
+        // A file over 16 MB or a failed read shows an error: saving the empty field would empty the file.
+        assertFalse(canSave(false, DataState.Error(null, IOException("File size 20000000 is too large")), ready))
         assertFalse(canSave(false, DataState.Loading(), ready))
         assertFalse(canSave(false, DataState.Loading("old"), ready))
         assertFalse(canSave(true, DataState.Success("a"), ready))

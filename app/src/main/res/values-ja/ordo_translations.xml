@@ -1128,6 +1128,7 @@
     <string name="home_recent_view_hidden">オフ</string>
     <string name="home_customize_title">ホーム画面をカスタマイズ</string>
     <string name="home_customize_hint">スイッチでセクションの表示・非表示を切り替え、矢印で順序を変更できます。変更はすぐに反映されます。</string>
+    <string name="home_quick_access_apps">クイックアクセスにアプリを追加</string>
     <string name="home_customize_tiles_button">カテゴリタイルを選択</string>
     <string name="home_customize_reset_done">ホーム画面をリセットしました</string>
     <string name="home_customize_tiles">カテゴリタイル</string>

@@ -78,7 +78,7 @@ Recent files, categories and storage stay close. Search by name or by text insid
 
 On supported local storage, [rename several files](docs/en/BATCH-RENAME.md) in the order shown, change extensions, add text or replace it. Select files from internal storage or from a single card. If you include folders or links, choose all items from the same folder. The preview updates as you type and wraps long names. Only swaps and longer cycles need a visible temporary name. If the card is missing, Ordo waits until it can read the card again to check that name. Undo the group in one step.
 
-Open [Ordo PDF](docs/en/PDF.md) from the side menu, its tile or its own icon. Resume reading, pin documents, search by name and preview the first page in a grid or list. Previews stay in memory. Moving a PDF to the vault removes its preview and reading progress. Text search finds Arabic, Hebrew and Persian words even when the PDF supplies their letters from left to right. During a PDF search, the bottom bar hides while the keyboard is open. Press Search to close the keyboard and keep the matches in view.
+Open [Ordo PDF](docs/en/PDF.md) from the side menu, its tile or its own icon. Resume reading, pin documents, search by name and preview the first page in a grid or list. Previews stay in memory. Moving a PDF to the vault removes its preview and reading progress. Text search finds Arabic, Hebrew and Persian words even when the PDF supplies their letters from left to right. During a PDF search, the bottom bar hides while the keyboard is open. Press Search to close the keyboard and keep the matches in view. An outline identifies the current match on both light and dark pages.
 
 In [Ordo Text](docs/en/ORDO-TEXT.md), All, Notes, Code and Folders stay in one row as you scroll. Code includes data files and logs. Drafts without a file name show their opening words. Unsaved and recently edited texts appear above the sortable file list. The draft preview remains available even if the original file is missing. New hides when you scroll down and reappears when you scroll up. It stays visible with TalkBack. The editor shows the save status under the file name in both designs. In the new design, the status can wrap to a second line on narrow screens. It follows Ordo’s design and colour. You can also choose a separate colour in Ordo Text. The file list opens code, data files and logs in Ordo Text by default. For HTML pages, Android opens the browser or asks you to pick an app. Use “Open with” to view the source in Ordo Text. This also works for calendar and contact files.
 
@@ -175,7 +175,7 @@ Ordo has two styles: **New**, colourful and clear, with a million colour worlds,
 
 In the new design, short home tile titles keep their single-line height. On narrow screens, longer labels on home tiles, toolbars and **More** sheets can wrap onto a second line. When a word still needs more room, labels in the same row can shrink together.
 
-On Ordo’s home screen, **More** opens a sheet in both designs. You can [customise the home screen](docs/en/HOME-QUICK-ACCESS.md), show Quick access and choose **Grid**, **Row** or **Off** for **Recent files**.
+On Ordo’s home screen, **More** opens a sheet in both designs. You can [customise the home screen](docs/en/HOME-QUICK-ACCESS.md), show Quick access and choose **Grid**, **Row** or **Off** for **Recent files**. Tap **+ Apps** beside Quick access to place Ordo Music, Video, Images, PDF or Text among your bookmarks. All five are off by default.
 
 On the home screens of Ordo Images, Music, Video, PDF and Text, **More** opens the same sheet. Library actions come first, followed by colour and icon under **Appearance**. The last group contains the app’s settings and **Open Ordo**. In Ordo Images, picture cards show how the gallery starts and how large timeline pictures are. In the viewer, **More** puts the available editing tools first. For vault images it offers only **Details**. In the music player, **More** offers the queue and, when available, lyrics. File actions follow, with Delete last. On the main Settings page, **More** next to Search also offers **Open Ordo**.
 
@@ -223,6 +223,7 @@ From the Play listing, `fastlane/metadata/android/en-US/full_description.txt`.
 
 - Write notes, lists and code. The home screen shows the first few lines of your drafts. Tap to return to the line you were editing.
 - Choose the paper color, font size and line spacing.
+- Read and search files up to 16 MB. You can edit and save files up to 1 MB.
 
 **Ordo Images**
 

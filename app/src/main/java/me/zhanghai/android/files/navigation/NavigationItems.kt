@@ -100,16 +100,22 @@ class HomeItem : NavigationItem() {
 private val builtInAppItems: List<NavigationItem>
     get() {
         val shown = Settings.NAVIGATION_APPS.valueCompat
-        return listOf(
-            BuiltInAppItem(BuiltInApp.MUSIC, MusicLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.VIDEO, VideoLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.IMAGES, ImagesLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.TEXT, TextLauncherActivity::class.createIntent()),
-            BuiltInAppItem(BuiltInApp.PDF, PdfLauncherActivity::class.createIntent())
-        ).filter { it.app.name in shown }
+        return BuiltInApp.available.filter { it.name in shown }.map(::BuiltInAppItem)
     }
 
-private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : NavigationItem() {
+internal fun BuiltInApp.homeIntent(): Intent = when (this) {
+    BuiltInApp.MUSIC -> MusicLauncherActivity::class.createIntent()
+    BuiltInApp.VIDEO -> VideoLauncherActivity::class.createIntent()
+    BuiltInApp.IMAGES -> ImagesLauncherActivity::class.createIntent()
+    BuiltInApp.TEXT -> TextLauncherActivity::class.createIntent()
+    BuiltInApp.PDF -> PdfLauncherActivity::class.createIntent()
+}
+
+internal fun BuiltInApp.homeIcon(context: Context): Drawable? = aliasPrefix?.let {
+    LauncherIcons.icon(context, it, LauncherIcons.chosenColor(context, it), LauncherIcons.chosenStyle(context))
+}
+
+private class BuiltInAppItem(val app: BuiltInApp) : NavigationItem() {
     override val groupTitleRes: Int
         get() = R.string.navigation_apps
 
@@ -122,10 +128,7 @@ private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : 
 
     // The launcher icon in the colour the user chose for it, so the menu entry looks like the app on the home screen.
     override fun getIcon(context: Context): Drawable? =
-        app.aliasPrefix?.let {
-            LauncherIcons.icon(context, it, LauncherIcons.chosenColor(context, it), LauncherIcons.chosenStyle(context))
-        }
-            ?: super.getIcon(context)
+        app.homeIcon(context) ?: super.getIcon(context)
 
     override val tintsIcon: Boolean
         get() = false
@@ -143,7 +146,7 @@ private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : 
     )
 
     override fun onClick(listener: Listener) {
-        listener.launchIntent(intent)
+        listener.launchIntent(app.homeIntent())
         listener.closeNavigationDrawer()
     }
 }

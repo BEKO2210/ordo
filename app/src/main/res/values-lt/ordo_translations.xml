@@ -1340,6 +1340,7 @@
     <string name="home_recent_view_hidden">Slėpti</string>
     <string name="home_customize_title">Tinkinti pagrindinį ekraną</string>
     <string name="home_customize_hint">Jungikliais rodykite arba slėpkite skiltis, rodyklėmis keiskite jų tvarką. Pakeitimai taikomi iškart.</string>
+    <string name="home_quick_access_apps">Pridėti programų prie sparčiosios prieigos</string>
     <string name="home_customize_tiles_button">Pasirinkti kategorijų plyteles</string>
     <string name="home_customize_reset_done">Pagrindinis ekranas atkurtas</string>
     <string name="home_customize_tiles">Kategorijų plytelės</string>
@@ -1640,6 +1641,8 @@
     <string name="text_editor_draft_more">Yra daugiau neišsaugoto šio failo teksto. Jį rasite „Ordo Text“ skiltyje „Neišsaugota“.</string>
     <string name="text_editor_draft_failed">Nepavyko saugiai išsaugoti teksto juodraščio. Prieš išeidami išsaugokite failą.</string>
     <string name="text_editor_draft_older">Nepavyko išsaugoti paskutinių pakeitimų. Tai ankstesnė neišsaugoto teksto versija.</string>
+    <string name="text_large_read_only">Tik skaityti: failas didesnis nei 1 MB.</string>
+    <string name="text_large_limit">„Ordo Text“ atveria failus iki 16 MB.</string>
     <string name="text_editor_size_limit">„Ordo Text“ išsaugo iki 1 MB dydžio tekstus. Šis tekstas beveik pasiekė arba viršijo šią ribą. Nieko nepraradote: sutrumpinkite tekstą arba perkelkite jo dalį į kitą failą.</string>
     <string name="text_editor_draft_not_its">Priklauso kitam failui</string>
     <string name="text_editor_drafts_left">Kiti tekstai, dėl kurių dar reikės pasirinkti: %1$d</string>

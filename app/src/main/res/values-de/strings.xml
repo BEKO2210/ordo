@@ -1157,6 +1157,7 @@
     <string name="home_recent_view_hidden">Aus</string>
     <string name="home_customize_title">Startseite anpassen</string>
     <string name="home_customize_hint">Schalter blenden einen Abschnitt ein oder aus, die Pfeile ändern die Reihenfolge. Änderungen gelten sofort.</string>
+    <string name="home_quick_access_apps">Apps zum Schnellzugriff hinzufügen</string>
     <string name="home_customize_tiles_button">Kacheln der Kategorien wählen</string>
     <string name="home_customize_reset_done">Startseite zurückgesetzt</string>
     <string name="home_customize_tiles">Kacheln der Kategorien</string>

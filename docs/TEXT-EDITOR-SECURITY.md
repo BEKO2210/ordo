@@ -33,7 +33,7 @@ reserves the name again and checks the version that prompted the question. A pro
 app can still change the file between the last check and the write.
 
 For an accepted filesystem path, reads open the file once and validate the `/proc/self/fd` target of
-that descriptor, then read at most 1 MiB + 1 byte from it. A save opens the parent directory with
+that descriptor, then read at most 16 MiB + 1 byte from it. A save opens the parent directory with
 `O_RDONLY|O_DIRECTORY|O_NOFOLLOW` and validates its `/proc/self/fd` target. It then creates a
 randomly named temporary file in that directory with `O_CREAT|O_EXCL|O_WRONLY|O_NOFOLLOW` through
 `/proc/self/fd/<directory>/`, validates that descriptor, writes and syncs through the same
@@ -111,7 +111,8 @@ and the check for a file changed elsewhere work on it as they do without a page.
   - What is typed on into an open window while its file lies in the trash is kept under the file's old name. If the file comes back under another one, the draft stays under "Not saved" with the old name.
   - A hidden file right at the root of a foreign storage ("primary:.name") is listed.
   - A draft that cannot be read just while the page is built anew may leave the page locked until the text is opened again; that has not been seen.
-- Texts of up to 1 MB (1,048,576 bytes in the chosen encoding) are opened, and only such are saved. From nine tenths on that is said; a larger one is not cut off but stays as a draft.
+- Editing and saving stop at 1 MiB (1,048,576 bytes in the chosen encoding). Ordo warns at nine tenths of that size and keeps an oversized edit as a draft.
+- Above 1 MiB and up to 16 MiB the reader decodes the stream in bounded blocks on a worker. It keeps those blocks in memory and lays out visible rows. Literal search crosses block boundaries and stores match positions in a bit set. Only an offset goes into saved state. Local reading positions follow the view history rules. The reader sends no content to a WebView, draft or write job.
 - Messages carry the number of the opening: what was typed into a text that has been replaced since does not count.
 - The plain field is used instead when there is no WebView, when it is older than Chromium 80, when the page does not open within 10 seconds,
   or when its process ends. Text from the vault always uses it, so that it goes into no other process.

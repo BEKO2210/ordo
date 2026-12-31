@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Verbergen</string>
     <string name="home_customize_title">Startscherm aanpassen</string>
     <string name="home_customize_hint">Met de schakelaars toon of verberg je onderdelen. Met de pijlen wijzig je de volgorde. Wijzigingen gelden direct.</string>
+    <string name="home_quick_access_apps">Apps toevoegen aan Snelle toegang</string>
     <string name="home_customize_tiles_button">Categorietegels kiezen</string>
     <string name="home_customize_reset_done">Startscherm gereset</string>
     <string name="home_customize_tiles">Categorietegels</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Er is meer niet-opgeslagen tekst voor dit bestand. Je vindt die in Ordo Text onder ‘Niet opgeslagen’.</string>
     <string name="text_editor_draft_failed">Je niet-opgeslagen tekst kon niet veilig worden bewaard. Sla het bestand op voordat je weggaat.</string>
     <string name="text_editor_draft_older">Wat je als laatste hebt getypt, kon niet worden bewaard. Dit is een oudere versie van je niet-opgeslagen tekst.</string>
+    <string name="text_large_read_only">Alleen-lezen: het bestand is groter dan 1 MB.</string>
+    <string name="text_large_limit">Ordo Text opent bestanden tot 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text slaat teksten tot 1 MB op. Deze tekst is bijna zo groot of groter. Er gaat niets verloren. Kort de tekst in of verplaats een deel naar een ander bestand.</string>
     <string name="text_editor_draft_not_its">Hoort ergens anders bij</string>
     <string name="text_editor_drafts_left">Nog te beoordelen teksten: %1$d</string>

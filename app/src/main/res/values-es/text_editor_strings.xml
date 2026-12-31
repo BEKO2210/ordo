@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">Hay más texto sin guardar de este archivo. Lo encontrarás en Ordo Text, en «Sin guardar».</string>
     <string name="text_editor_draft_failed">No se pudo conservar tu texto sin guardar. Guarda el archivo antes de salir.</string>
     <string name="text_editor_draft_older">Lo último que escribiste no se pudo conservar: esta es una versión anterior de tu texto sin guardar.</string>
+    <string name="text_large_read_only">Solo lectura: el archivo supera 1 MB.</string>
+    <string name="text_large_limit">Ordo Text abre archivos de hasta 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text guarda textos de hasta 1 MB, y este es casi igual de grande o mayor. No se pierde nada: acórtalo o pasa una parte a otro archivo.</string>
     <string name="text_editor_draft_not_its">No es de este archivo</string>
     <string name="text_editor_drafts_left">Otros textos por revisar: %1$d</string>

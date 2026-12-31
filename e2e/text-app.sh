@@ -12,7 +12,7 @@ DIR=/storage/emulated/0/Documents/ordo-e2e-textapp
 WORD=5318008
 EDITOR=viewer.text.TextEditorActivity
 tmp=$(mktemp -d)
-FILES="e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt e2e-neu.txt"
+FILES="e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt e2e-neu.txt e2e-long.txt"
 scan() { a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$1" >/dev/null 2>&1; }
 cleanup() {
     [ "${hidden0:-off}" = on ] && hidden_files on
@@ -152,4 +152,30 @@ if ! ui has "Ordo öffnen|Open Ordo"; then swipe_up; fi
 check "the first page has no ambiguous Home item" not_listed "Startseite|Home"
 check_or_abort "the menu leads to Ordo" ui tap "Ordo öffnen|Open Ordo"
 check "and Ordo opens" eventually 8 on home.HomeActivity
+
+# One 16 MiB line. The final marker must be reachable without exposing an editable field.
+python3 - "$tmp/e2e-long.txt" <<'PYTEXT'
+import sys
+with open(sys.argv[1], "wb") as stream:
+    for _ in range(2047):
+        stream.write(b"a" * 8192)
+    stream.write(b"a" * 8184 + b"END24186")
+PYTEXT
+push_checked "$tmp/e2e-long.txt" "$DIR/e2e-long.txt" || exit 3
+scan "$DIR/e2e-long.txt"
+before=$(a shell md5sum "$DIR/e2e-long.txt")
+a shell am force-stop "$PKG"; start
+check_or_abort "large text appears in Ordo Text" eventually 15 ui has e2e-long.txt
+ui tap e2e-long.txt nameText >/dev/null
+check_or_abort "16 MiB opens read-only" ui wait readOnlyHint 20
+check "no save action or editor" eval '! ui has action_save && ! ui has textEdit'
+ui tap action_find >/dev/null
+check_or_abort "find opens in reader" ui wait findEdit 5
+type_text 24186
+ime_off
+check "one hit in the last block" eventually 20 ui has "1/1"
+at_end() { ui texts | grep -q END24186; }
+check "search scrolls to the end of the line" eventually 8 at_end
+ui tap findCloseButton >/dev/null; back; sleep 1
+check "large text unchanged" test "$before" = "$(a shell md5sum "$DIR/e2e-long.txt")"
 finish

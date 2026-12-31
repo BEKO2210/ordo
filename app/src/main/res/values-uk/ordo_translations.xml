@@ -1253,6 +1253,7 @@
     <string name="home_recent_view_hidden">Приховати</string>
     <string name="home_customize_title">Налаштувати головний екран</string>
     <string name="home_customize_hint">Перемикачі показують або приховують розділи, а стрілки змінюють їхній порядок. Зміни застосовуються одразу.</string>
+    <string name="home_quick_access_apps">Додати програми до швидкого доступу</string>
     <string name="home_customize_tiles_button">Вибрати плитки категорій</string>
     <string name="home_customize_reset_done">Налаштування головного екрана скинуто</string>
     <string name="home_customize_tiles">Плитки категорій</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Для цього файла є ще незбережені тексти. Вони доступні в Ordo Text у розділі «Не збережено».</string>
     <string name="text_editor_draft_failed">Не вдалося надійно зберегти чернетку. Збережіть файл перед виходом.</string>
     <string name="text_editor_draft_older">Не вдалося зберегти останні зміни. Це попередня версія вашого незбереженого тексту.</string>
+    <string name="text_large_read_only">Лише читання: файл більший за 1 МБ.</string>
+    <string name="text_large_limit">Ordo Text відкриває файли розміром до 16 МБ.</string>
     <string name="text_editor_size_limit">Ordo Text зберігає тексти розміром до 1 МБ. Цей текст наближається до межі або перевищує її. Нічого не втрачено. Скоротіть текст або перенесіть його частину в інший файл.</string>
     <string name="text_editor_draft_not_its">Належить іншому файлу</string>
     <string name="text_editor_drafts_left">Інші тексти, щодо яких потрібне рішення: %1$d</string>

@@ -1362,6 +1362,7 @@
     <string name="home_recent_view_hidden">Piilota</string>
     <string name="home_customize_title">Muokkaa aloitusnäyttöä</string>
     <string name="home_customize_hint">Näytä tai piilota osioita kytkimillä. Muuta järjestystä nuolilla. Muutokset tulevat heti voimaan.</string>
+    <string name="home_quick_access_apps">Lisää sovelluksia pikakäyttöön</string>
     <string name="home_customize_tiles_button">Valitse luokkaruudut</string>
     <string name="home_customize_reset_done">Aloitusnäyttö palautettu</string>
     <string name="home_customize_tiles">Luokkaruudut</string>
@@ -1663,6 +1664,8 @@
     <string name="text_editor_draft_more">Tiedostoon liittyy lisää tallentamatonta tekstiä. Se löytyy Ordo Textin kohdasta ”Tallentamatta”.</string>
     <string name="text_editor_draft_failed">Tallentamatonta tekstiä ei voitu säilyttää turvallisesti. Tallenna tiedosto ennen poistumista.</string>
     <string name="text_editor_draft_older">Viimeisimpiä muutoksia ei voitu säilyttää. Tämä on tallentamattoman tekstin vanhempi versio.</string>
+    <string name="text_large_read_only">Vain luku: tiedosto on yli 1 Mt.</string>
+    <string name="text_large_limit">Ordo Text avaa enintään 16 Mt:n tiedostoja.</string>
     <string name="text_editor_size_limit">Ordo Text tallentaa enintään 1 MB:n tekstejä. Tämän tekstin koko on lähellä rajaa tai ylittää sen. Mitään ei ole kadonnut. Lyhennä tekstiä tai siirrä osa siitä toiseen tiedostoon.</string>
     <string name="text_editor_draft_not_its">Kuuluu muualle</string>
     <string name="text_editor_drafts_left">Muita valintaa odottavia tekstejä: %1$d</string>

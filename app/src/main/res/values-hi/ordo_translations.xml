@@ -1694,6 +1694,7 @@
     <string name="home_recent_view_hidden">बंद</string>
     <string name="home_customize_title">होम स्क्रीन कस्टमाइज़ करें</string>
     <string name="home_customize_hint">स्विच से कोई सेक्शन दिखाया या छिपाया जाता है और तीरों से क्रम बदलता है। बदलाव तुरंत लागू होते हैं।</string>
+    <string name="home_quick_access_apps">झटपट ऐक्सेस में ऐप्लिकेशन जोड़ें</string>
     <string name="home_customize_tiles_button">कैटेगरी टाइल चुनें</string>
     <string name="home_customize_reset_done">होम स्क्रीन रीसेट हो गई</string>
     <string name="home_customize_tiles">कैटेगरी टाइलें</string>

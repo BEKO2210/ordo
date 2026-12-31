@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Fela</string>
     <string name="home_customize_title">Sérsníða heimaskjá</string>
     <string name="home_customize_hint">Rofarnir sýna eða fela hluta og örvarnar breyta röðinni. Breytingar taka strax gildi.</string>
+    <string name="home_quick_access_apps">Bæta forritum við flýtiaðgang</string>
     <string name="home_customize_tiles_button">Velja flokkareiti</string>
     <string name="home_customize_reset_done">Heimaskjár endurstilltur</string>
     <string name="home_customize_tiles">Flokkareitir</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Til er meiri óvistaður texti fyrir þessa skrá. Þú finnur hann í Ordo Text undir „Óvistað“.</string>
     <string name="text_editor_draft_failed">Ekki tókst að varðveita óvistaða textann þinn á öruggan hátt. Vistaðu skrána áður en þú ferð.</string>
     <string name="text_editor_draft_older">Ekki tókst að varðveita það síðasta sem þú skrifaðir. Þetta er eldri útgáfa af óvistaða textanum þínum.</string>
+    <string name="text_large_read_only">Skrifvarið: skráin er stærri en 1 MB.</string>
+    <string name="text_large_limit">Ordo Text opnar skrár allt að 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text vistar texta allt að 1 MB að stærð og þessi texti er nálægt þeim mörkum eða stærri. Ekkert glatast. Styttu textann eða færðu hluta hans í aðra skrá.</string>
     <string name="text_editor_draft_not_its">Á heima annars staðar</string>
     <string name="text_editor_drafts_left">Aðrir textar sem þú átt eftir að taka afstöðu til: %1$d</string>

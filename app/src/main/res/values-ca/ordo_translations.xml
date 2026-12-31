@@ -1305,6 +1305,7 @@
     <string name="home_recent_view_hidden">Amaga</string>
     <string name="home_customize_title">Personalitza la pantalla d’inici</string>
     <string name="home_customize_hint">Els interruptors mostren o amaguen seccions i les fletxes en canvien l’ordre. Els canvis s’apliquen a l’instant.</string>
+    <string name="home_quick_access_apps">Afegeix aplicacions a l’accés ràpid</string>
     <string name="home_customize_tiles_button">Tria els mosaics de categories</string>
     <string name="home_customize_reset_done">Pantalla d’inici restablerta</string>
     <string name="home_customize_tiles">Mosaics de categories</string>
@@ -1605,6 +1606,8 @@
     <string name="text_editor_draft_more">Hi ha més text sense desar d’aquest fitxer. El trobaràs a «Sense desar» d’Ordo Text.</string>
     <string name="text_editor_draft_failed">No s’ha pogut conservar el text sense desar de manera segura. Desa el fitxer abans de sortir.</string>
     <string name="text_editor_draft_older">No s’ha pogut conservar el que acabaves d’escriure. Aquesta és una versió anterior del text sense desar.</string>
+    <string name="text_large_read_only">Només lectura: el fitxer supera 1 MB.</string>
+    <string name="text_large_limit">Ordo Text obre fitxers de fins a 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text desa textos de fins a 1 MB i aquest s’acosta al límit o el supera. No s’ha perdut res. Escurça’l o mou-ne una part a un altre fitxer.</string>
     <string name="text_editor_draft_not_its">Correspon a un altre fitxer</string>
     <string name="text_editor_drafts_left">Altres textos pendents de revisar: %1$d</string>

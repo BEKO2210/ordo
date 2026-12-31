@@ -8,6 +8,11 @@ and, in the new design, shows a preview of the current **Colour world**. **Ordo*
 The **Quick access** section shows enabled **standard folders** (Settings → Storage → **Standard folders**) and
 **bookmarks** (the same list as in the side menu).
 
+Tap **+ Apps** beside **Quick access** or choose **Add apps to Quick access** under **Customise home screen**.
+Switch on Ordo Music, Video, Images, PDF or Text and use the arrows to move them among your bookmarks.
+All five start off. Tap an app to open its home screen as in the side menu. Long press to remove it and tap **Undo**
+to put it back in place. Like bookmarks, the selection and order stay on this device. File backups exclude these settings.
+
 - **Tap** opens the folder in the file list.
 - **Long press** or use the corresponding TalkBack action to choose **Open** or **Open in new window**.
   You can also rename bookmarks. Both kinds of folder offer **Remove from quick access**.

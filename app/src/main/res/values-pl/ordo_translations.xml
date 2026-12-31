@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Ukryj</string>
     <string name="home_customize_title">Dostosuj ekran główny</string>
     <string name="home_customize_hint">Przełączniki pokazują lub ukrywają sekcje, a strzałki zmieniają ich kolejność. Zmiany są stosowane od razu.</string>
+    <string name="home_quick_access_apps">Dodaj aplikacje do szybkiego dostępu</string>
     <string name="home_customize_tiles_button">Wybierz kafelki kategorii</string>
     <string name="home_customize_reset_done">Przywrócono domyślny ekran główny</string>
     <string name="home_customize_tiles">Kafelki kategorii</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Masz też inne niezapisane wersje tekstu tego pliku. Znajdziesz je w Ordo Text w sekcji „Niezapisane”.</string>
     <string name="text_editor_draft_failed">Nie udało się zabezpieczyć niezapisanego tekstu. Zapisz plik przed wyjściem.</string>
     <string name="text_editor_draft_older">Nie udało się zachować ostatnich zmian. To starsza wersja niezapisanego tekstu.</string>
+    <string name="text_large_read_only">Tylko do odczytu: plik jest większy niż 1 MB.</string>
+    <string name="text_large_limit">Ordo Text otwiera pliki do 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text zapisuje teksty do 1 MB, a ten zbliża się do limitu lub go przekracza. Nic nie przepadło. Skróć tekst lub przenieś jego część do innego pliku.</string>
     <string name="text_editor_draft_not_its">Dotyczy innego pliku</string>
     <string name="text_editor_drafts_left">Pozostałe teksty, o które Ordo zapyta: %1$d</string>

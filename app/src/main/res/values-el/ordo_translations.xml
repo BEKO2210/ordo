@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Απόκρυψη</string>
     <string name="home_customize_title">Προσαρμογή αρχικής οθόνης</string>
     <string name="home_customize_hint">Οι διακόπτες εμφανίζουν ή αποκρύπτουν ενότητες και τα βέλη αλλάζουν τη σειρά. Οι αλλαγές εφαρμόζονται αμέσως.</string>
+    <string name="home_quick_access_apps">Προσθήκη εφαρμογών στη γρήγορη πρόσβαση</string>
     <string name="home_customize_tiles_button">Επιλογή πλακιδίων κατηγοριών</string>
     <string name="home_customize_reset_done">Η αρχική οθόνη επανήλθε</string>
     <string name="home_customize_tiles">Πλακίδια κατηγοριών</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Υπάρχει επιπλέον μη αποθηκευμένο κείμενο για αυτό το αρχείο. Θα το βρείτε στο Ordo Text, στην ενότητα «Μη αποθηκευμένο».</string>
     <string name="text_editor_draft_failed">Δεν ήταν δυνατό να διατηρηθεί με ασφάλεια το μη αποθηκευμένο κείμενό σας. Αποθηκεύστε το αρχείο πριν φύγετε.</string>
     <string name="text_editor_draft_older">Οι τελευταίες αλλαγές σας δεν διατηρήθηκαν. Αυτή είναι μια παλαιότερη έκδοση του μη αποθηκευμένου κειμένου σας.</string>
+    <string name="text_large_read_only">Μόνο για ανάγνωση: Το αρχείο ξεπερνά το 1 MB.</string>
+    <string name="text_large_limit">Το Ordo Text ανοίγει αρχεία έως 16 MB.</string>
     <string name="text_editor_size_limit">Το Ordo Text αποθηκεύει κείμενα έως 1 MB και αυτό το κείμενο πλησιάζει ή υπερβαίνει το όριο. Τίποτα δεν χάνεται. Μειώστε το μέγεθός του ή μεταφέρετε ένα μέρος του σε άλλο αρχείο.</string>
     <string name="text_editor_draft_not_its">Ανήκει αλλού</string>
     <string name="text_editor_drafts_left">Άλλα κείμενα που απαιτούν επιλογή: %1$d</string>

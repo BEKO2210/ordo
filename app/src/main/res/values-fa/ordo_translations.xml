@@ -1349,6 +1349,7 @@
     <string name="home_recent_view_hidden">پنهان کردن</string>
     <string name="home_customize_title">شخصی‌سازی صفحهٔ اصلی</string>
     <string name="home_customize_hint">با کلیدها بخش‌ها را نمایش دهید یا پنهان کنید و با پیکان‌ها ترتیب آن‌ها را تغییر دهید. تغییرات بلافاصله اعمال می‌شوند.</string>
+    <string name="home_quick_access_apps">افزودن برنامه‌ها به دسترسی سریع</string>
     <string name="home_customize_tiles_button">انتخاب کاشی‌های دسته‌بندی</string>
     <string name="home_customize_reset_done">صفحهٔ اصلی بازنشانی شد</string>
     <string name="home_customize_tiles">کاشی‌های دسته‌بندی</string>
@@ -1649,6 +1650,8 @@
     <string name="text_editor_draft_more">متن ذخیره‌نشدهٔ دیگری برای این پرونده وجود دارد. آن را در بخش «ذخیره‌نشده» در Ordo Text پیدا می‌کنید.</string>
     <string name="text_editor_draft_failed">نگهداری مطمئن متن ذخیره‌نشدهٔ شما ممکن نبود. پیش از خروج، پرونده را ذخیره کنید.</string>
     <string name="text_editor_draft_older">آخرین چیزی که تایپ کردید، حفظ نشد. این نسخهٔ قدیمی‌تر متن ذخیره‌نشدهٔ شماست.</string>
+    <string name="text_large_read_only">فقط خواندنی: حجم فایل بیشتر از ۱ مگابایت است.</string>
+    <string name="text_large_limit">Ordo Text فایل‌های تا ۱۶ مگابایت را باز می‌کند.</string>
     <string name="text_editor_size_limit">Ordo Text متن‌هایی تا حجم 1 MB را ذخیره می‌کند و حجم این متن نزدیک به این حد یا بیشتر است. چیزی از دست نرفته است. متن را کوتاه کنید یا بخشی از آن را به پروندهٔ دیگری انتقال دهید.</string>
     <string name="text_editor_draft_not_its">متعلق به جای دیگری است</string>
     <string name="text_editor_drafts_left">متن‌های دیگری که نیاز به تصمیم شما دارند: %1$d</string>

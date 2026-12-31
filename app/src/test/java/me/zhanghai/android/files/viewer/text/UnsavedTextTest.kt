@@ -38,6 +38,8 @@ import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
 import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
+import org.junit.Assert.assertNull
 import me.zhanghai.android.files.testing.DiskSteps
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -1270,9 +1272,36 @@ class UnsavedTextTest : KillTestBase() {
         assertTrue(kept, kept.removePrefix("Zeile ").toInt() >= 5)
     }
 
+    @Test
+    fun readingPositionSurvivesProcessDeathWithoutMakingADraftOrALastEdit() {
+        val file = text("length.log", "x".repeat(1 shl 20) + "last")
+        fun ActivityController<TextEditorActivity>.rows(): androidx.recyclerview.widget.RecyclerView {
+            val frame = get().findViewById<android.widget.FrameLayout>(R.id.pageFrame)
+            idleMainUntil { frame.getChildAt(0) is androidx.recyclerview.widget.RecyclerView }
+            return frame.getChildAt(0) as androidx.recyclerview.widget.RecyclerView
+        }
+        val remember = Settings.TEXT_REMEMBER_EDITED.valueCompat
+        try {
+            Settings.TEXT_REMEMBER_EDITED.putValue(true)
+            val first = launch(file)
+            val list = first.rows()
+            list.scrollToPosition(400)
+            idleMainUntil { list.layoutManager!!.findViewByPosition(400) != null }
+            first.end()
+            val name = nameOf(file.linux)
+            assertTrue(TextViewStore.readingOffset(name) > 0)
+            assertNull(TextPlaceStore(application).read(name))
+            val restored = launch(file).rows()
+            idleMainUntil { restored.layoutManager!!.findViewByPosition(400) != null }
+            assertTrue(listed().isEmpty())
+        } finally {
+            Settings.TEXT_REMEMBER_EDITED.putValue(remember)
+        }
+    }
+
     /** What can be saved can be opened again, and nothing is cut off. */
     @Test
-    fun savingAndOpeningHaveTheSameLimit() {
+    fun savingAndEditingHaveTheSameLimit() {
         for ((unit, fits) in listOf("a" to true, "ä" to true, "a" to false, "ä" to false)) {
             val bytes = unit.toByteArray().size
             val file = text("$unit$fits.txt", "eins")

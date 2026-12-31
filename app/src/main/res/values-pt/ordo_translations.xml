@@ -1130,6 +1130,7 @@
     <string name="home_recent_view_hidden">Oculto</string>
     <string name="home_customize_title">Personalizar tela inicial</string>
     <string name="home_customize_hint">Use os controles para mostrar ou ocultar seções e as setas para mudar a ordem. As alterações são aplicadas imediatamente.</string>
+    <string name="home_quick_access_apps">Adicionar apps ao acesso rápido</string>
     <string name="home_customize_tiles_button">Escolher blocos de categorias</string>
     <string name="home_customize_reset_done">Tela inicial redefinida</string>
     <string name="home_customize_tiles">Blocos de categorias</string>

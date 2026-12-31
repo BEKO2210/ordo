@@ -1334,6 +1334,7 @@
     <string name="home_recent_view_hidden">Ascunde</string>
     <string name="home_customize_title">Personalizează ecranul de pornire</string>
     <string name="home_customize_hint">Comutatoarele afișează sau ascund secțiunile, iar săgețile schimbă ordinea. Modificările se aplică imediat.</string>
+    <string name="home_quick_access_apps">Adaugă aplicații la acces rapid</string>
     <string name="home_customize_tiles_button">Alege dalele pentru categorii</string>
     <string name="home_customize_reset_done">Ecran de pornire resetat</string>
     <string name="home_customize_tiles">Dale pentru categorii</string>
@@ -1634,6 +1635,8 @@
     <string name="text_editor_draft_more">Mai există text nesalvat pentru acest fișier. Îl găsești în Ordo Text, la „Nesalvat”.</string>
     <string name="text_editor_draft_failed">Textul nesalvat nu a putut fi păstrat în siguranță. Salvează fișierul înainte de a ieși.</string>
     <string name="text_editor_draft_older">Ultimele modificări nu au putut fi păstrate. Aceasta este o versiune mai veche a textului nesalvat.</string>
+    <string name="text_large_read_only">Doar citire: fișierul depășește 1 MB.</string>
+    <string name="text_large_limit">Ordo Text deschide fișiere de până la 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text salvează texte de până la 1 MB, iar acesta se apropie de limită sau o depășește. Nu se pierde nimic. Scurtează-l sau mută o parte într-un alt fișier.</string>
     <string name="text_editor_draft_not_its">Aparține altui fișier</string>
     <string name="text_editor_drafts_left">Alte texte pentru care trebuie să alegi: %1$d</string>

@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">Elrejtés</string>
     <string name="home_customize_title">Kezdőképernyő testreszabása</string>
     <string name="home_customize_hint">A kapcsolókkal megjelenítheted vagy elrejtheted a részeket, a nyilakkal módosíthatod a sorrendet. A módosítások azonnal érvénybe lépnek.</string>
+    <string name="home_quick_access_apps">Alkalmazások hozzáadása a gyorseléréshez</string>
     <string name="home_customize_tiles_button">Kategóriacsempék kiválasztása</string>
     <string name="home_customize_reset_done">Kezdőképernyő visszaállítva</string>
     <string name="home_customize_tiles">Kategóriacsempék</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">Ehhez a fájlhoz további mentetlen szöveg tartozik. Az Ordo Text „Mentetlen” részében találod.</string>
     <string name="text_editor_draft_failed">Nem sikerült biztonságosan megőrizni a mentetlen szövegedet. Mielőtt kilépsz, mentsd a fájlt.</string>
     <string name="text_editor_draft_older">A legutóbb beírt szöveget nem sikerült megőrizni. Ez a mentetlen szöveged korábbi változata.</string>
+    <string name="text_large_read_only">Csak olvasható: a fájl nagyobb 1 MB-nál.</string>
+    <string name="text_large_limit">Az Ordo Text legfeljebb 16 MB-os fájlokat nyit meg.</string>
     <string name="text_editor_size_limit">Az Ordo Text legfeljebb 1 MB-os szövegeket tud menteni. Ez a szöveg megközelíti vagy meghaladja ezt a méretet. Semmi sem veszett el. Rövidítsd le, vagy helyezd át egy részét másik fájlba.</string>
     <string name="text_editor_draft_not_its">Máshová tartozik</string>
     <string name="text_editor_drafts_left">Még %1$d szövegről kell döntened</string>

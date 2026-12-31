@@ -8,6 +8,8 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PointF
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
@@ -109,8 +111,25 @@ internal class PdfPageView(
         color = ColorUtils.setAlphaComponent(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary), 0x60)
     }
     private val partPaint = Paint(Paint.FILTER_BITMAP_FLAG)
-    private val foundPaint = Paint().apply { color = 0x70FFD500 }
-    private val currentPaint = Paint().apply { color = 0xA0FF7A00.toInt() }
+    // Tint the paper while keeping black ink black (or white ink white on inverted pages).
+    private class SearchMarks(dark: Boolean, density: Float) {
+        private val blend = PorterDuffXfermode(if (dark) PorterDuff.Mode.SCREEN else PorterDuff.Mode.MULTIPLY)
+        val found = Paint().apply {
+            color = if (dark) 0xff322b04.toInt() else 0xfffff3a8.toInt()
+            xfermode = blend
+        }
+        val current = Paint(found).apply {
+            color = if (dark) 0xff281200.toInt() else 0xffffeabe.toInt()
+        }
+        val frame = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.5f * density
+            color = if (dark) 0xffffba60.toInt() else 0xff994000.toInt()
+        }
+    }
+
+    private val lightMarks by lazy { SearchMarks(false, resources.displayMetrics.density) }
+    private val darkMarks by lazy { SearchMarks(true, resources.displayMetrics.density) }
     private val startHandle by lazy { context.getDrawableByAttr(android.R.attr.textSelectHandleLeft) }
     private val endHandle by lazy { context.getDrawableByAttr(android.R.attr.textSelectHandleRight) }
 
@@ -542,8 +561,18 @@ internal class PdfPageView(
         if (found == null && selection == null) return
         val clip = canvas.clipBounds
         val seen = RectF(shown.x(clip.left.toFloat()), shown.y(clip.top.toFloat()), shown.x(clip.right.toFloat()), shown.y(clip.bottom.toFloat()))
-        found?.draw(canvas, foundPaint, shown, seen)
-        current?.rows?.forEach { canvas.drawRect(shown.at(it), currentPaint) }
+        found?.let { hits ->
+            val marks = if (colorFilter == null) lightMarks else darkMarks
+            hits.draw(canvas, marks.found, shown, seen)
+            current?.rows?.forEach { row ->
+                val area = shown.at(row)
+                canvas.drawRect(area, marks.current)
+                // The glyphs can touch the edges of the PDF's bounding box.
+                val width = marks.frame.strokeWidth
+                area.inset(-width / 2, -width / 2)
+                canvas.drawRoundRect(area, width, width, marks.frame)
+            }
+        }
         val selected = selection ?: return
         selected.part.draw(canvas, selectionPaint, shown, seen)
         for (isStart in listOf(true, false)) handle(isStart)?.let { handle ->

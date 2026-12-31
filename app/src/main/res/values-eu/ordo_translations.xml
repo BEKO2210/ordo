@@ -1518,6 +1518,7 @@
     <string name="home_recent_view_hidden">Ezkutatu</string>
     <string name="home_customize_title">Pertsonalizatu hasierako pantaila</string>
     <string name="home_customize_hint">Etengailuek atalak erakutsi edo ezkutatzen dituzte. Geziek ordena aldatzen dute. Aldaketak berehala aplikatzen dira.</string>
+    <string name="home_quick_access_apps">Gehitu aplikazioak sarbide azkarrera</string>
     <string name="home_customize_tiles_button">Aukeratu kategorien lauzak</string>
     <string name="home_customize_reset_done">Hasierako pantaila leheneratu da</string>
     <string name="home_customize_tiles">Kategorien lauzak</string>
@@ -1818,6 +1819,8 @@
     <string name="text_editor_draft_more">Fitxategi honen testu gehiago dago gorde gabe. Ordo Text-en aurkituko duzu, «Gorde gabe» atalean.</string>
     <string name="text_editor_draft_failed">Ezin izan da gorde gabeko testua behar bezala babestu. Gorde fitxategia irten aurretik.</string>
     <string name="text_editor_draft_older">Idatzi duzun azken zatia ezin izan da gorde: hau gorde gabeko testuaren bertsio zaharragoa da.</string>
+    <string name="text_large_read_only">Irakurtzeko soilik: fitxategia 1 MB baino handiagoa da.</string>
+    <string name="text_large_limit">Ordo Text aplikazioak 16 MB arteko fitxategiak irekitzen ditu.</string>
     <string name="text_editor_size_limit">Ordo Text-ek 1 MB arteko testuak gordetzen ditu, eta testu hau muga horretatik gertu dago edo gainditu egin du. Ez da ezer galdu: laburtu edo eraman zati bat beste fitxategi batera.</string>
     <string name="text_editor_draft_not_its">Beste fitxategi bati dagokio</string>
     <string name="text_editor_drafts_left">Berrikusteko dauden gainerako testuak: %1$d</string>

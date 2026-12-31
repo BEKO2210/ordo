@@ -178,6 +178,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     private var gestureRight = 0
     private lateinit var palette: TextPalette
     private lateinit var findBar: TextEditorFindBar
+    private var reader: LargeTextReader? = null
+    private val readOnly get() = args.readOnly || viewModel.largeText != null
     private lateinit var toolBar: TextEditorToolBar
     private var hasComments = false
 
@@ -313,15 +315,9 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (textEditSavedState != null) {
             binding.textEdit.onRestoreInstanceState(textEditSavedState)
         }
-        // The vault's text goes into no other process.
-        if (!VaultProvider.isVault(file)) {
-            savedInstanceState?.getString(STATE_VIEW)?.let { viewModel.view = it }
-            page = TextEditorPage.create(activity, { binding.textEdit.text!! }, pageListener, ::openPicture)?.also {
-                binding.scrollView.isVisible = false
-                binding.pageFrame.addView(it.webView)
-                ThemedFastScroller.create(it.webView)
-            }
-        }
+        savedInstanceState?.getString(STATE_VIEW)?.let { viewModel.view = it }
+        // Wait for the size check before creating a WebView. The large reader never needs one.
+        binding.scrollView.isVisible = false
         findBar = TextEditorFindBar(
             binding.findBar, args.readOnly, wide = resources.configuration.screenWidthDp >= 600, { page }, ::onFindClosed
         )
@@ -368,6 +364,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
         if (!viewModel.hasLooked || viewModel.needsOldState) oldState?.let(outState::putAll)
         outState.putState(FileState(file, viewModel.externalFileStorageRoots))
+        outState.putInt(STATE_READING_OFFSET, reader?.offset() ?: viewModel.readingOffset)
         viewModel.setEditTextSavedState(binding.textEdit.onSaveInstanceState())
         outState.putString(STATE_ENCODING, viewModel.encoding.value.name())
         outState.putString(STATE_VIEW, viewModel.view)
@@ -532,6 +529,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 }
             }
         }
+        binding.readOnlyHint.setTextColor(palette.accent)
+        reader?.notifyDataSetChanged()
         if (page != null) onLookChanged()
     }
 
@@ -573,11 +572,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                         checked { startActivitySafe(FileListActivity.createShowInFolderIntent(path)) }
                     })
                 }
+                if (reader != null && !documentBar.isVisible) {
+                    add(Action(R.string.pdf_tool_find, R.drawable.search_icon_control_normal_24dp, ::openFind))
+                }
                 if (hasPage && !documentBar.isVisible) {
                     add(Action(R.string.pdf_tool_find, R.drawable.search_icon_control_normal_24dp) { writingAction(::openFind) })
                     add(Action(R.string.text_editor_go_to_line, R.drawable.settings_text_numbers_icon_white_24dp) { writingAction(::openGoToLine) })
                 }
-            }, shortcut = tools)
+            }, shortcut = if (reader == null) tools else null)
             sheet.group(R.string.apps_open, R.drawable.open_with_line_icon_24dp, buildList {
                 if (local) add(Action(R.string.pdf_tool_open_with, R.drawable.open_with_line_icon_24dp) {
                     checked { startActivitySafe(OpenWith.chooser(path, MimeType.guessFromPath(path.toString())).withoutExportedTextEditor(activity)) }
@@ -632,8 +634,10 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val hasTools = isWriting && hasToolBar && shownView != "read" && !viewModel.isFinding
         if (!hasTools) toolBar.closePanel()
         binding.toolBar.isVisible = hasTools
-        documentBar.isVisible = Settings.isNewDesign && !hasTools && !isKeyboardShown && !viewModel.isFinding &&
-            page?.isOpen == true && resources.configuration.screenHeightDp >= TOOL_BAR_MIN_HEIGHT_DP
+        documentBar.findViewById<View>(R.id.action_go_to_line).isVisible = reader == null
+        documentBar.isVisible = !hasTools && !isKeyboardShown && !viewModel.isFinding &&
+            (reader != null || Settings.isNewDesign && page?.isOpen == true) && resources.configuration.screenHeightDp >= TOOL_BAR_MIN_HEIGHT_DP
+        binding.readOnlyHint.isVisible = reader != null && !viewModel.isFinding
         if (::menuBinding.isInitialized) menuBinding.menu.findItem(R.id.pdf_more).isVisible = !documentBar.isVisible
     }
 
@@ -668,6 +672,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         val size = next(currentSize()) ?: return
         kind.textSize = size
         binding.textEdit.textSize = size.toFloat()
+        reader?.notifyDataSetChanged()
         onLookChanged()
     }
 
@@ -680,12 +685,22 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private val hasToolBar: Boolean
-        get() = !args.readOnly && resources.configuration.screenHeightDp >= TOOL_BAR_MIN_HEIGHT_DP
+        get() = !readOnly && resources.configuration.screenHeightDp >= TOOL_BAR_MIN_HEIGHT_DP
 
     override fun onStop() {
         super.onStop()
 
         keepDraft()
+        val wasReading = reader != null
+        if (!requireActivity().isChangingConfigurations) viewModel.readerStopped(true)
+        if (wasReading) {
+            reader?.offset()?.let { offset ->
+                viewModel.readingOffset = offset
+                if (!args.readOnly && mayRemember(file, viewModel.externalFileStorageRoots)) TextViewStore.leaveReading(nameOf(file), offset)
+            }
+            if (!requireActivity().isChangingConfigurations) closeReader()
+            return
+        }
         if (requireActivity().isChangingConfigurations || args.readOnly || !mayRemember(file, viewModel.externalFileStorageRoots)) return
         // Before the text was read there is no place in it.
         if (viewModel.textState.value is DataState.Success) leavePlace(edited = viewModel.isTextChanged.value)
@@ -721,6 +736,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onStart() {
         super.onStart()
+        viewModel.readerStopped(false)
         applyPaper()
 
         // It was said at once, too, but then one was just leaving.
@@ -732,6 +748,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     override fun onDestroyView() {
         binding.root.removeCallbacks(keepSoon)
+        closeReader()
         linkDialog?.dismiss()
         draftDialog?.dismiss()
         val page = page
@@ -761,7 +778,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             if (!guardHome(Home.TEXT)) openTextHome()
             true
         }
-        menuBinding.saveItem.isVisible = !args.readOnly
+        menuBinding.saveItem.isVisible = !readOnly
         if (Settings.isNewDesign) {
             val button = menuBinding.saveItem.setActionView(R.layout.text_editor_save).actionView as MaterialButton
             button.icon = null
@@ -931,6 +948,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         for (id in intArrayOf(R.id.action_find, R.id.action_go_to_line, R.id.action_line_numbers, R.id.action_wrap)) {
             menu.findItem(id).isVisible = hasPage && !isReading
         }
+        if (reader != null) menu.findItem(R.id.action_find).isVisible = true
         for (id in intArrayOf(R.id.action_undo, R.id.action_redo)) menu.findItem(id).isVisible = hasPage && !args.readOnly && !isReading
         menu.findItem(R.id.action_line_numbers).isChecked = kind.lineNumbers.valueCompat
         menu.findItem(R.id.action_wrap).isChecked = kind.wrap.valueCompat
@@ -941,6 +959,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
     }
 
     private fun openFind() {
+        if (reader != null) {
+            findBar.open("")
+            onFindOpened()
+            return
+        }
         if (page?.isOpen != true || shownView == "read") return
         // A selection made backwards starts behind its end.
         val (start, end) = binding.textEdit.run { listOf(selectionStart, selectionEnd) }.map { it.coerceAtLeast(0) }.sorted()
@@ -1002,7 +1025,17 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         charsetItem.isChecked = true
     }
 
+    private fun closeReader() {
+        val current = reader ?: return
+        current.offset()?.let { viewModel.readingOffset = it }
+        current.close()
+        reader = null
+        findBar.reader = null
+        binding.pagePane.isVisible = false
+    }
+
     private fun onTextStateChanged(state: DataState<String>) {
+        closeReader()
         updateSaveMenuItem()
         updateTitle()
         when (state) {
@@ -1014,6 +1047,26 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             is DataState.Success -> {
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeOutUnsafe()
+                val large = viewModel.largeText
+                if (large != null) {
+                    triedPage = false
+                    page?.close()
+                    page = null
+                    binding.scrollView.isVisible = false
+                    binding.pagePane.animate().cancel()
+                    binding.pagePane.alpha = 1f
+                    binding.pagePane.isVisible = true
+                    val offset = oldState?.getInt(STATE_READING_OFFSET, viewModel.readingOffset) ?: viewModel.readingOffset
+                    oldState?.remove(STATE_READING_OFFSET)
+                    reader = LargeTextReader(large, binding, viewLifecycleOwner.lifecycleScope, findBar::show).also { it.jump(offset) }
+                    findBar.reader = reader
+                    findBar.resume()
+                    if (findBar.isOpen) onFindOpened()
+                    showView()
+                    updatePageMenuItems()
+                    return
+                }
+                ensureEditor()
                 if (!viewModel.isTextChanged.value && viewModel.takenDraft.value == null) setText(state.data)
                 takeDraft()
                 showText(true)
@@ -1023,7 +1076,11 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 state.throwable.printStackTrace()
                 binding.progress.fadeOutUnsafe()
                 binding.errorText.fadeInUnsafe()
-                binding.errorText.text = state.throwable.toUserMessage(requireContext())
+                binding.errorText.text = when (state.throwable) {
+                    is ReadLimitExceeded -> getString(R.string.text_large_limit)
+                    is TextTooLargeException -> getString(R.string.text_large_read_only)
+                    else -> state.throwable.toUserMessage(requireContext())
+                }
                 takeDraft()
                 showText(viewModel.isTextChanged.value)
                 trySaveAsTarget()
@@ -1031,10 +1088,24 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         }
     }
 
+    private var triedPage = false
+
+    private fun ensureEditor() {
+        if (page == null && !triedPage && !VaultProvider.isVault(file)) {
+            triedPage = true
+            page = TextEditorPage.create(requireActivity(), { binding.textEdit.text!! }, pageListener, ::openPicture)?.also {
+                binding.pageFrame.addView(it.webView)
+                ThemedFastScroller.create(it.webView)
+            }
+        }
+        binding.scrollView.isVisible = page == null
+    }
+
     /** Shows what was typed before and left without saving. It is said, for the text is not what the file holds. */
     private fun takeDraft() {
         if (viewModel.textState.value is DataState.Loading) return
         val draft = viewModel.takenDraft.value ?: return
+        ensureEditor()
         // One goes on writing.
         if (viewModel.view == null) viewModel.view = "write"
         // First: the page is opened with the text as it may be written on from now.
@@ -1286,7 +1357,7 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
                 contentDescription = fileName
             }
-            subtitle = if (args.readOnly || viewModel.textState.value !is DataState.Success) null
+            subtitle = if (readOnly || viewModel.textState.value !is DataState.Success) null
             else getString(if (changed) R.string.text_editor_unsaved else R.string.text_editor_save_success)
             // Keep the state smaller than the name, even beside Save with a large system font.
             children.filterIsInstance<TextView>().lastOrNull { it.text == subtitle }?.let { label ->
@@ -1353,8 +1424,8 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
 
     private fun saveSettled() {
         val text = binding.textEdit.text.toString()
-        fun mayWrite() = canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
-        fun mayChoose() = canSaveAs(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value, viewModel.isTextChanged.value)
+        fun mayWrite() = canSave(readOnly, viewModel.textState.value, viewModel.writeFileState.value)
+        fun mayChoose() = canSaveAs(readOnly, viewModel.textState.value, viewModel.writeFileState.value, viewModel.isTextChanged.value)
         if (!mayWrite() && !mayChoose()) return
         unlessLossy(text) {
             // Once more: "Save" may have been tapped twice.
@@ -1457,13 +1528,14 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
         if (!this::menuBinding.isInitialized) {
             return
         }
+        menuBinding.saveItem.isVisible = !readOnly && (!Settings.isNewDesign || viewModel.isTextChanged.value)
         val saveAs = canSaveAs(
-            args.readOnly, viewModel.textState.value, viewModel.writeFileState.value,
+            readOnly, viewModel.textState.value, viewModel.writeFileState.value,
             viewModel.isTextChanged.value
         )
         menuBinding.saveItem.setTitle(if (saveAs) R.string.save_as_title else R.string.save)
         menuBinding.saveItem.isEnabled =
-            saveAs || canSave(args.readOnly, viewModel.textState.value, viewModel.writeFileState.value)
+            saveAs || canSave(readOnly, viewModel.textState.value, viewModel.writeFileState.value)
         (menuBinding.saveItem.actionView as? MaterialButton)?.apply {
             text = menuBinding.saveItem.title
             if (Settings.isNewDesign) {
@@ -1536,6 +1608,7 @@ private val PAGE_WORDS = mapOf(
     "tagOpen" to R.string.text_editor_tag_open, "tagClose" to R.string.text_editor_tag_close, "more" to R.string.text_editor_rows_more
 )
 
+private const val STATE_READING_OFFSET = "readingOffset"
 private const val STATE_ENCODING = "encoding"
 private const val STATE_VIEW = "view"
 /** The draft that was asked for (TextDrafts). */

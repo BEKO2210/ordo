@@ -67,6 +67,25 @@ back
 check "back from the test folder shows Pictures" ui see ordo-e2e-back nameText
 back 2
 check "back on Pictures, where the tile opened, returns home" on home.HomeActivity
+# #645. Leave a tile that was already there alone. A newly added tile survives a restart.
+MUSIC="Ordo Musik|Ordo Music"
+choose_apps() {
+    scroll_to quickAccessTitle 8 scrollView && ui tap quickAccessTitle >/dev/null &&
+        ui wait rows 5 && scroll_to "$MUSIC"
+}
+check_or_abort "the quick access heading opens app choices" choose_apps
+music_was=off
+if ui checked "$MUSIC"; then music_was=on; else ui tap "$MUSIC" >/dev/null; fi
+back
+launch
+check_or_abort "the full music label is on home after a restart" scroll_to "$MUSIC" 8 scrollView
+check "the music tile opens Ordo Music" eval 'tap_in quickAccessList "$MUSIC" && wait_on viewer.audio.MusicLauncherActivity 6'
+launch
+if [ "$music_was" = off ]; then
+    check_or_abort "remove only the test tile" eval 'choose_apps && ui checked "$MUSIC" && ui tap "$MUSIC"'
+    back
+    check "music tile gone" eval '! ui has "$MUSIC" nameText'
+fi
 if [ "$quick_was" = hidden ]; then more; ui tap action_show_quick_access >/dev/null; back 1; fi # deliberate: as above
 if [ "$pics_was" = off ] && std_list; then ui tap "$PICS" >/dev/null; sleep 1; fi
 finish

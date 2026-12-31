@@ -54,6 +54,8 @@ import me.zhanghai.android.files.databinding.HomeCategoryStripItemBinding
 import me.zhanghai.android.files.databinding.HomeRecentItemBinding
 import me.zhanghai.android.files.databinding.HomeStorageItemBinding
 import me.zhanghai.android.files.databinding.HomeQuickAccessItemBinding
+import me.zhanghai.android.files.launcher.BuiltInApp
+import me.zhanghai.android.files.navigation.homeIcon
 import me.zhanghai.android.files.file.asFileSize
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.ui.WordBreaks
@@ -382,6 +384,13 @@ class StorageAdapter(
     }
 }
 
+internal fun ImageView.setAppIcon(app: BuiltInApp) {
+    background = null
+    imageTintList = null
+    setPadding(0, 0, 0, 0)
+    setImageDrawable(app.homeIcon(context))
+}
+
 class QuickAccessAdapter(
     private val onClick: (QuickAccessItem) -> Unit,
     private val onLongClick: (View, QuickAccessItem) -> Unit
@@ -409,16 +418,42 @@ class QuickAccessAdapter(
     }
 
     override fun getItemCount() = items.size
+    /** Allow a wrap between words. The longest localised word decides how many columns fit. */
+    fun columns(list: RecyclerView, maximum: Int, widthDp: Int): Int {
+        if (items.none { it.kind is QuickAccessKind.App }) return maximum
+        val context = list.context
+        val paint = android.text.TextPaint().apply {
+            textSize = android.util.TypedValue.applyDimension(
+                android.util.TypedValue.COMPLEX_UNIT_SP, 15f, context.resources.displayMetrics
+            )
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        }
+        val longest = items.filter { it.kind is QuickAccessKind.App }
+            .flatMap { it.name.split(' ') }.maxOf { paint.measureText(it) }
+        val space = context.dpToDimensionPixelSize(widthDp) - list.paddingLeft - list.paddingRight
+        val margin = context.dpToDimensionPixelSize(if (Settings.isNewDesign) 18 else 32)
+        return (space / (longest + margin + 2)).toInt().coerceIn(1, maximum)
+    }
+
+    // Folder colour observers and app icons never share a holder.
+    override fun getItemViewType(position: Int) = if (items[position].kind is QuickAccessKind.App) 1 else 0
     override fun onBindViewHolder(holder: ViewHolder, position: Int) = holder.bind(items[position])
 
     inner class ViewHolder(root: View, private val iconImage: ImageView, private val nameText: TextView) :
         RecyclerView.ViewHolder(root) {
         fun bind(item: QuickAccessItem) {
-            iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
-            // The new design shows them as what they are: folders, the known ones with their sign.
-            iconImage.bindFolderIcon(
-                item.path, Settings.isNewDesign || item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
-            )
+            if (item.kind is QuickAccessKind.App) {
+                iconImage.setAppIcon(item.kind.app)
+                (iconImage.layoutParams as android.widget.LinearLayout.LayoutParams).gravity = android.view.Gravity.CENTER_HORIZONTAL
+                nameText.gravity = android.view.Gravity.CENTER
+                nameText.maxLines = 2
+                nameText.ellipsize = null
+            } else {
+                iconImage.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+                iconImage.bindFolderIcon(
+                    item.path, Settings.isNewDesign || item.iconRes == R.drawable.directory_icon_white_24dp, iconImage.imageTintList
+                )
+            }
             nameText.text = item.name
             itemView.setOnClickListener { onClick(item) }
             itemView.setOnLongClickListener {

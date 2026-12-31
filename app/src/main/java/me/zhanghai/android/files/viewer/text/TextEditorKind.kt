@@ -67,6 +67,14 @@ internal class TextViewStore(context: Context) : FilePlaceStore(context, PREFERE
 
         fun viewOf(name: String): String? = TextViewStore(application).read(name)?.let(VIEWS::getOrNull)
 
+        // A long single line needs a character offset. Keep it out of Last edited, with the same privacy and move rules as views.
+        fun readingOffset(name: String): Int =
+            TextViewStore(application).read(name)?.let { (it - VIEWS.size).coerceAtLeast(0) } ?: 0
+
+        fun leaveReading(name: String, offset: Int) {
+            if (Settings.TEXT_REMEMBER_EDITED.valueCompat) TextViewStore(application).scheduleSave(name, VIEWS.size + offset)
+        }
+
         /** Only of a file that may be remembered, like its place ([TextPlaceStore]). */
         fun leave(name: String, view: String) =
             TextViewStore(application).scheduleSave(name, isNew = Settings.TEXT_REMEMBER_EDITED.valueCompat) { VIEWS.indexOf(view) }

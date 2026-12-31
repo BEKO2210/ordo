@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">Zu dieser Datei gibt es weiteren nicht gespeicherten Text. Du findest ihn in Ordo Text unter „Nicht gespeichert“.</string>
     <string name="text_editor_draft_failed">Dein nicht gespeicherter Text ließ sich nicht sichern. Speichere die Datei, bevor du sie verlässt.</string>
     <string name="text_editor_draft_older">Was du zuletzt geschrieben hast, ließ sich nicht sichern: Das hier ist ein älterer Stand deines nicht gespeicherten Textes.</string>
+    <string name="text_large_read_only">Nur lesen: Datei ist größer als 1 MB.</string>
+    <string name="text_large_limit">Ordo Text öffnet Dateien bis 16 MB.</string>
     <string name="text_editor_size_limit">Ordo Text speichert Texte bis 1 MB. Dieser hier ist fast so groß oder schon größer. Es geht nichts verloren: Kürze ihn oder verschiebe einen Teil in eine andere Datei.</string>
     <string name="text_editor_draft_not_its">Gehört nicht dazu</string>
     <string name="text_editor_drafts_left">Weitere Texte, nach denen Ordo fragt: %1$d</string>

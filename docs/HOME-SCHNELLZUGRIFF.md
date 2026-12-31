@@ -9,6 +9,12 @@ Vorschau. Unter **Ordo** findest du **Einstellungen** und **Rechtliches**.
 Der Abschnitt **Schnellzugriff** zeigt eingeschaltete **Standardordner** (Einstellungen → Speicher →
 **Standardordner**) und **Lesezeichen** (dieselbe Liste wie im Seitenmenü).
 
+Tippe bei **Schnellzugriff** auf **+ Apps** oder unter **Startseite anpassen** auf **Apps zum Schnellzugriff hinzufügen**.
+Schalte Ordo Musik, Video, Bilder, PDF oder Text ein und ordne sie mit den Pfeilen zwischen deinen Lesezeichen ein.
+Anfangs ist keine App ausgewählt. Ein Tipp auf das App-Symbol öffnet dieselbe Startseite wie im Seitenmenü.
+Halte es gedrückt, um es zu entfernen. **Rückgängig** bringt es an seinen Platz zurück. Auswahl und Reihenfolge
+bleiben wie Lesezeichen lokal gespeichert. Die Dateisicherung enthält diese Einstellungen nicht.
+
 - **Tippen** öffnet den Ordner in der Dateiliste.
 - **Gedrückt halten** oder die entsprechende TalkBack-Aktion zeigt **Öffnen** und **In neuem Fenster öffnen**.
   Lesezeichen kannst du hier auch umbenennen. Bei beiden Ordnerarten gibt es **Aus Schnellzugriff entfernen**.

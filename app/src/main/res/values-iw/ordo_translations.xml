@@ -1254,6 +1254,7 @@
     <string name="home_recent_view_hidden">הסתרה</string>
     <string name="home_customize_title">התאמה אישית של מסך הבית</string>
     <string name="home_customize_hint">המתגים מציגים או מסתירים חלקים, והחיצים משנים את סדרם. השינויים חלים מיד.</string>
+    <string name="home_quick_access_apps">הוספת אפליקציות לגישה מהירה</string>
     <string name="home_customize_tiles_button">בחירת אריחי קטגוריות</string>
     <string name="home_customize_reset_done">מסך הבית אופס</string>
     <string name="home_customize_tiles">אריחי קטגוריות</string>
@@ -1554,6 +1555,8 @@
     <string name="text_editor_draft_more">יש עוד טקסט שלא נשמר עבור קובץ זה. הוא זמין ב־Ordo Text תחת ״לא נשמר״.</string>
     <string name="text_editor_draft_failed">לא ניתן היה לשמור בבטחה את הטקסט כטיוטה. יש לשמור את הקובץ לפני היציאה.</string>
     <string name="text_editor_draft_older">לא ניתן היה לשמור את מה שהוקלד לאחרונה. זוהי גרסה קודמת של הטקסט שלא נשמר.</string>
+    <string name="text_large_read_only">לקריאה בלבד: גודל הקובץ עולה על 1 MB.</string>
+    <string name="text_large_limit">אפשר לפתוח ב־Ordo Text קבצים עד 16 MB.</string>
     <string name="text_editor_size_limit">‏Ordo Text שומר טקסטים בגודל של עד 1 MB. הטקסט הזה מתקרב למגבלה או חורג ממנה. שום דבר לא אבד. אפשר לקצר את הטקסט או להעביר חלק ממנו לקובץ אחר.</string>
     <string name="text_editor_draft_not_its">שייך למקום אחר</string>
     <string name="text_editor_drafts_left">טקסטים נוספים שממתינים להחלטה: %1$d</string>
