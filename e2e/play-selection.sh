@@ -117,16 +117,21 @@ if [ "$music" = 1 ]; then
     check_or_abort "Play is offered and opens the player" eval 'ui tap actionSelectionPlay && wait_on $PLAYER 8'
     check "the selection plays" playing
     open_queue() { ui tap queueChip && ui wait queueClear 6; }
+    # A Galaxy A15 cannot read the screen while the seek wave moves, so every look at it happens in a pause.
+    media_key PAUSE
     check_or_abort "the queue opens" open_queue
     check_or_abort "it offers Clear queue" ui see "Warteschlange leeren|Clear queue" queueClear
     check "both songs are in it" eval 'ui has ordoesel-one title && ui has ordoesel-three title'
     check "the third is not" eval '! ui has ordoesel-two'
-    ui tap queueClear >/dev/null
+    read -r left top right bottom < <(ui bounds queueClear | head -1)
+    media_key PLAY; check "it plays before the queue is cleared" playing
+    a shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
     check "Undo is offered" ui wait "Rückgängig|Undo" 6
     check "it says that the queue is empty" ui has "Warteschlange geleert|Queue cleared"
     check "the playing song stopped" silent
     ui tap "Rückgängig|Undo" >/dev/null
     check "Undo plays on" playing
+    media_key PAUSE
     check "with both songs" eval 'ui has ordoesel-one title && ui has ordoesel-three title'
     ui tap queueClear >/dev/null; ui wait "Rückgängig|Undo" 6 >/dev/null
     back 2
