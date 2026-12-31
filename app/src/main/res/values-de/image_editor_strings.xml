@@ -206,9 +206,9 @@
     <string name="image_editor_hint_erase">Male über das, was weg soll</string>
     <string name="image_editor_hint_tap">Tippe an, was bleiben soll</string>
     <string name="image_editor_hint_heal">Tippe auf einen Fleck</string>
-    <string name="image_editor_hint_curves">Linie ziehen: oben heller, unten dunkler</string>
-    <string name="image_editor_hint_area">Ziehen zum Verschieben, Punkt zum Vergrößern</string>
-    <string name="image_editor_hint_area_brush">Male über den Teil, den du ändern willst</string>
+    <string name="image_editor_hint_curves">Oben heller, unten dunkler</string>
+    <string name="image_editor_hint_area">Ziehen zum Bewegen, Punkt für Größe</string>
+    <string name="image_editor_hint_area_brush">Bereich zum Bearbeiten übermalen</string>
     <string name="image_editor_ai_quality_slow">Beste Qualität (dauert länger)</string>
     <string name="image_editor_ai_finding">Motiv wird gesucht …</string>
     <string name="image_editor_area_title">Welchen Teil willst du ändern?</string>

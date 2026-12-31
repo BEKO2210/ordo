@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="document_offer_icon">把%1$s添加到主屏幕</string>
+    <string name="launcher_pdf_summary">从应用列表直接打开你的 PDF</string>
+    <string name="pdf_all">所有 PDF</string>
+    <string name="pdf_continue">继续阅读</string>
+    <string name="pdf_pinned">已固定</string>
+    <string name="pdf_recent">最近</string>
+    <string name="pdf_pin">固定</string>
+    <string name="pdf_unpin">取消固定</string>
+    <string name="pdf_empty">暂无 PDF</string>
+    <string name="pdf_no_pins">长按 PDF 即可将其固定在这里。</string>
+    <string name="pdf_no_recent">最近打开的 PDF 会显示在这里。</string>
+    <string name="pdf_access">允许访问存储空间，以便 Ordo 查找你的 PDF。</string>
+    <string name="pdf_search">按名称搜索 PDF</string>
+    <string name="pdf_previews">预览第一页</string>
+    <string name="pdf_remember">记住最近打开的 PDF</string>
+    <string name="pdf_remember_summary">关闭后会清除历史记录和阅读位置。</string>
+    <string name="document_add_icon">添加</string>
+    <string name="pdf_empty_message">在此设备上保存的 PDF 会显示在这里。</string>
+    <string name="pdf_pages_badge">%1$d 页</string>
+</resources>

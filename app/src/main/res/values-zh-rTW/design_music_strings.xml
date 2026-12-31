@@ -5,6 +5,6 @@
     <string name="music_playing_from">來自《%1$s》</string>
     <string name="music_play_on">播放到</string>
     <string name="music_output_system">耳機、藍牙、喇叭</string>
-    <string name="music_curve_hint">按住圓點片刻，然後拖曳</string>
+    <string name="music_curve_hint">長按拖曳</string>
     <string name="music_tone_voices">人聲</string>
 </resources>

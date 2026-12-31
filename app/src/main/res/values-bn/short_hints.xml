@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">মূল বিষয় খোঁজে</string>
+    <string name="image_editor_ai_erase_short">বস্তুর ওপর আঁকুন</string>
+    <string name="image_editor_ai_upscale_short">৪ গুণ বড়, সর্বোচ্চ ৩২ MP</string>
+    <string name="image_editor_ai_fast">দ্রুত সংস্করণ</string>
+    <string name="ai_command_short">কমান্ড লিখুন বা বলুন</string>
+    <string name="ai_setup_short">আগে পরিকল্পনা নিশ্চিত করুন</string>
+    <string name="ai_ram_short">RAM কম</string>
+    <string name="ai_device_short">প্রসেসর সমর্থিত নয়</string>
+    <string name="ai_space_short">স্টোরেজ কম</string>
+    <string name="home_customize_short">বিভাগ দেখান ও সাজান</string>
+    <string name="home_tiles_short">হোমে দেখাতে টিক দিন</string>
+    <string name="open_with_short">অন্য অ্যাপে খুলতে টিক দিন</string>
+    <string name="page_storages_short">ডিভাইস, এসডি কার্ড ও সার্ভার</string>
+    <string name="page_bookmarks_short">পাশের মেনুতে থাকা ফোল্ডার</string>
+    <string name="analysis_mine_short">ছবি, ফাইল</string>
+    <string name="analysis_system_short">Android, অ্যাপ</string>
+    <string name="analysis_free_short">নতুন ফাইলের জন্য</string>
+    <string name="analysis_thumbnails_short">ফের তৈরি হয়</string>
+    <string name="video_audio_sync_detail">ঠোঁট নড়া ও কণ্ঠস্বর না মিললে 50 ms ধাপে অডিও আগে-পিছে নিন। প্রতিটি আউটপুটের জন্য Ordo এটি মনে রাখে, যেমন আপনার Bluetooth হেডফোন।</string>
+    <string name="video_sound_isolate_detail">এই ডিভাইসের একটি স্পিচ মডেল মিউজিক ও সাউন্ড এফেক্ট থেকে কণ্ঠস্বর আলাদা করে এবং বাকি শব্দ 9 dB কমিয়ে দেয়। সিনেমার জন্য, গানের জন্য নয়।</string>
+    <string name="headphones_virtual_surround_detail">5.1 ও 7.1 সাউন্ড মাথার ভেতরের বদলে আপনার চারপাশে থাকা স্পিকারের মতো শোনায়। শুধু হেডফোনে, এবং Android আগে থেকেই স্প্যাশিয়াল অডিও চালু না রাখলে কাজ করে। মিউজিক: পরের ট্র্যাক থেকে।</string>
+    <string name="headphones_calibration_detail">আপনার হেডফোন অনুযায়ী “কম ভলিউমে পূর্ণ সাউন্ড” টিউন করে। কম ভলিউমেই সাউন্ড জোরে হলে “আরও জোরে” বেছে নিন।</string>
+    <string name="audio_sound_bit_perfect_detail">এটি সমর্থন করে এমন USB DAC-এ প্রতিটি গান অপরিবর্তিতভাবে পাঠায়। এটি চালু থাকলে সাউন্ড ইফেক্ট, ভলিউম সমতা ও লিমিটার বন্ধ থাকে।</string>
+</resources>

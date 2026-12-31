@@ -25,12 +25,9 @@ class BuiltInAppTest {
     private fun Element.attr(name: String): String = getAttribute("android:$name")
 
     @Test
-    fun musicAndVideoAreReadyAndTheOthersAreAnnounced() {
-        assertEquals(listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO, BuiltInApp.IMAGES, BuiltInApp.TEXT), BuiltInApp.available)
-        assertEquals(
-            listOf(BuiltInApp.PDF),
-            BuiltInApp.entries.filter { !it.isAvailable }
-        )
+    fun allFiveAppsHaveTheirOwnIcons() {
+        assertEquals(BuiltInApp.entries, BuiltInApp.available)
+        assertEquals("me.zhanghai.android.files.launcher.Pdf", BuiltInApp.PDF.aliasPrefix)
     }
 
     @Test
@@ -81,9 +78,9 @@ class BuiltInAppTest {
     }
 
     @Test
-    fun theGalleryAndTextAppsAreOnlyReachableThroughTheirLauncherAliases() {
+    fun theGalleryTextAndPdfAppsAreOnlyReachableThroughTheirLauncherAliases() {
         // Exported, any app could open Ordo Bilder even with it switched off (#411); its aliases are exported.
-        for (name in listOf("gallery.ImagesLauncherActivity", "viewer.text.home.TextLauncherActivity")) {
+        for (name in listOf("gallery.ImagesLauncherActivity", "viewer.text.home.TextLauncherActivity", "viewer.pdf.home.PdfLauncherActivity")) {
             val activity = manifest.children("activity").single { it.attr("name") == "me.zhanghai.android.files.$name" }
             assertEquals(name, "false", activity.attr("exported"))
         }

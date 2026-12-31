@@ -74,14 +74,14 @@
     <string name="video_settings_g_hold_summary">Schneller, solange ein Finger auf dem Bild liegt</string>
     <string name="video_settings_hold_speed">Tempo beim Halten</string>
     <string name="video_settings_remember_brightness">Helligkeit merken</string>
-    <string name="video_settings_remember_brightness_summary">Das nächste Video startet mit der zuletzt gewischten Helligkeit</string>
+    <string name="video_settings_remember_brightness_summary">Letzte Helligkeit fürs nächste Video</string>
     <string name="video_settings_audio_language">Bevorzugte Tonspur-Sprache</string>
     <string name="video_settings_sort">Sortierung</string>
     <string name="video_settings_view">Ansicht</string>
     <string name="video_settings_show_continue">„Weiterschauen“ anzeigen</string>
     <string name="video_settings_show_continue_summary">Oben in der Bibliothek</string>
     <string name="video_settings_camera_names">Kameranamen lesbar anzeigen</string>
-    <string name="video_settings_camera_names_summary">„VID_20261118_141941“ erscheint als Datum und Uhrzeit</string>
+    <string name="video_settings_camera_names_summary">Datum und Uhrzeit statt Dateiname</string>
     <string name="video_settings_hidden_folders">Ordner ausblenden</string>
     <string name="video_settings_hidden_folders_none">Keine</string>
     <string name="video_settings_clear_history">„Weiterschauen“ löschen</string>

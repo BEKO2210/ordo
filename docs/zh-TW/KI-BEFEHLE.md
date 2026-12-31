@@ -98,7 +98,7 @@ Tab S9 Ultra（Snapdragon 8 Gen 2、12 GB），含 KleidiAI 的應用程式組�
 - 依裝置選擇模型（`ai/ModelChoice.kt`，測試 `ModelChoiceTest`）：由記憶體（`totalMem`）、64 位元程式庫（arm64-v8a、x86_64）與晶片決定，使用者看不到模型名稱。只有 4B，而且只在 12 GB 的裝置上測過（Tab S9 Ultra：Q4_K_M 的 PSS 為 4.3 GB）。因此 `totalMem` 低於 10 GB 就不提供 AI（12 GB 裝置在此之上，8 GB 手機在此之下），直到測過較小的手機。晶片需要點積（`/proc/cpuinfo` 中的 `asimddp`，Armv8.2）：只有這樣 KleidiAI 的 Q4_0 kernel 才會跑；沒有的話速度未經測量。x86_64（模擬器）沒有 `asimddp`，只在手動測試時取得模型。較小的一檔（例如 Qwen3.5-2B Q4_0，35/54）事先需要固定檔案、雜湊，以及在手機上的測量。
 - **適用於 8 GB 起手機的較小一檔（30.12.2026）：** Qwen3.5-2B Q4_0（1.21 GB）加上 Ordo 自己訓練的附加檔案 `ordo-commands-2b-1.gguf`（LoRA，21.8 MB）與訓練時使用的短提示詞（`CommandDesign.Small`）。規則網、文法和檢查與 `Guarded` 相同，數據見 [AI-BENCHMARK.md](../en/AI-BENCHMARK.md)。適用於「8 GB 手機」（`MIN_RAM_SMALL` = `totalMem` 7.0 GB）：在 Tab S9 Ultra 上測得（30.12.2026）整個應用程式的記憶體峰值為 2.9 GB（4B 為 5.8 GB），每個指令約 2.4 秒（4B 為 4.6 秒）；7.5 GB 中剩 4 GB 以上給 Android 和其他應用程式。「6 GB 手機」（5.5 GB）約剩 2.5 GB，因此保持關閉。由 `SMALL_RELEASED` 控制，用 `e2e/ai-memory.sh` 在手機上測量。已有 4B 的使用者不必重新下載，繼續使用。
 - **載入前檢查可用記憶體（30.12.2026）：** `CommandEngine` 檢查真正可用的記憶體（`MemoryInfo.availMem` 高於 Android 開始關閉應用程式的界線，以及 `lowMemory`）。若不夠模型長期佔用的部分（`WORK_BYTES`：4B 3.2 GB，2B 1.5 GB；Tab 上測得 2.9 和 1.1 GB，另加 0.3 至 0.4 GB 餘裕），就不載入，並在面板中顯示兩個數字。記憶體吃緊（`TRIM_MEMORY_RUNNING_CRITICAL`）或 Ordo 在背景時，應用程式會釋放模型。
-- **下載前的說明：** AI 指令和圖片 AI 透過同一處程式碼（`DeviceMemory`）說明需要多少記憶體、裝置有多少記憶體（按包裝上的數值：4、6、8、12 GB）、下載大小和可用儲存空間。如果不夠，會用一句話給出兩個數字，並說明不用 AI 能做什麼。
+- **下載前的說明：** AI 指令和圖片 AI 透過同一處程式碼（`DeviceMemory`）說明需要多少記憶體、裝置有多少記憶體（按包裝上的數值：4、6、8、12 GB）、下載大小和可用儲存空間。點按簡短提示旁的資訊按鈕可查看指令或設定說明。記憶體不足時，這裡會顯示兩個數值，並說明不用 AI 能做什麼。
 
 ## 顯示／搜尋：基礎設施（16.11.2026，對使用者關閉）
 

@@ -106,6 +106,7 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
         }
         bindRow(binding.isolateRow, R.drawable.audio_hearing_icon_24dp, R.string.video_sound_isolate,
             R.string.video_sound_isolate_summary) { copy(isolateDialog = it) }
+        binding.isolateRow.summary.contentDescription = getString(R.string.video_sound_isolate_detail)
         // Switching on without the model asks first: only a confirmed dialog downloads it, nothing else does.
         binding.isolateRow.toggle.setOnCheckedChangeListener { toggle, checked ->
             if (rendering) return@setOnCheckedChangeListener

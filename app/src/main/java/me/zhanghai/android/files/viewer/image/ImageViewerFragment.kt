@@ -33,7 +33,6 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.lifecycleScope
@@ -74,7 +73,6 @@ import me.zhanghai.android.files.util.putState
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.vault.VaultProvider
-import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.viewer.ownPath
 import me.zhanghai.android.files.viewer.trashFailedDialog
 import me.zhanghai.android.files.trash.bind
@@ -110,10 +108,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
     }
     private val args by args<Args>()
     private val argsPaths by lazy { args.intent.extraPathList }
-    private val pathsModel by viewModels<ImageViewerPathsViewModel>()
-    private val mediaWindow by activityViewModels<MediaWindow>()
-
-    internal val openPictures get() = pathsModel.paths.value.orEmpty().asSequence().map { it.toUri().toString() }
+    internal val pathsModel by viewModels<ImageViewerPathsViewModel>()
 
     private lateinit var paths: MutableList<Path>
 
@@ -145,6 +140,7 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         // The model outlives a rotation. Its list wins over the state saved before the delete finished.
         // State is saved only after a delete, so a restore after process death often has none.
         pathsModel.ensure(restoredImageViewerPaths(savedInstanceState?.getStateOrNull<State>()?.paths, argsPaths))
+        pathsModel.watch()
         paths = pathsModel.paths.value.orEmpty().toMutableList()
 
         setHasOptionsMenu(true)
@@ -285,8 +281,6 @@ class ImageViewerFragment : Fragment(), ConfirmDeleteDialogFragment.Listener {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             pathsModel.paths.filterNotNull().collect { updated ->
-                // A rename in Details replaces the page's path. Other windows may still have the old one.
-                mediaWindow.names.retain(openPictures)
                 if (updated == paths) return@collect
                 onPathsChanged(updated)
             }

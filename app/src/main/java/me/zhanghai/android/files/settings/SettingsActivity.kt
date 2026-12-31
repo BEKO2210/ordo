@@ -39,6 +39,7 @@ class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, On
             SECTION_MUSIC -> Settings.MUSIC_ACCENT
             SECTION_VIDEO -> Settings.VIDEO_ACCENT
             SECTION_TEXT -> Settings.TEXT_ACCENT
+            SECTION_PDF -> Settings.PDF_ACCENT
             else -> null
         }
 
@@ -145,10 +146,11 @@ class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, On
         const val SECTION_PICTURES = "pictures"
         /** Ordo Text's own settings page (its menu); not listed in Ordo's overview. */
         const val SECTION_TEXT = "text"
+        const val SECTION_PDF = "pdf"
         val SECTIONS = listOf(
             SECTION_APPEARANCE, SECTION_AI, SECTION_LAUNCHER_ICONS, SECTION_FILES, SECTION_STORAGE, SECTION_TRASH
         )
-        val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO + SECTION_PICTURES + SECTION_TEXT
+        val ALL_SECTIONS = SECTIONS + SECTION_MUSIC + SECTION_VIDEO + SECTION_PICTURES + SECTION_TEXT + SECTION_PDF
         /** The FTP server's page is an activity of its own ([FtpServerActivity]); the search covers it as well. */
         const val PAGE_FTP_SERVER = "ftp_server"
         /** The standard folders' page, likewise an activity of its own ([StandardDirectoryListActivity]). */
@@ -184,6 +186,7 @@ class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, On
                 SECTION_VIDEO -> R.xml.settings_video
                 SECTION_PICTURES -> R.xml.settings_pictures
                 SECTION_TEXT -> R.xml.settings_text
+                SECTION_PDF -> R.xml.settings_pdf
                 PAGE_FTP_SERVER -> R.xml.ftp_server
                 else -> R.xml.settings
             }
@@ -201,6 +204,7 @@ class SettingsActivity : AppActivity(), PageActivity, OnThemeChangedListener, On
                 SECTION_VIDEO -> R.string.settings_video_title
                 SECTION_PICTURES -> R.string.launcher_images_label
                 SECTION_TEXT -> R.string.ordo_text_title
+                SECTION_PDF -> R.string.launcher_pdf_label
                 PAGE_FTP_SERVER -> R.string.ftp_server_title
                 PAGE_STANDARD_DIRECTORIES -> R.string.settings_standard_directories_title
                 else -> R.string.settings_title

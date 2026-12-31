@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">এই বন্ধনীটি এখানে মেলে না</string>
     <string name="text_editor_tag_open">শেষ ট্যাগ &lt;/%1$s&gt; নেই</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; এর শুরুর ট্যাগ নেই</string>
-    <string name="text_editor_rows_more">এখানে শুধু প্রথম ২,০০০ সারি দেখানো হয়েছে। সব সারি “টেক্সট”-এ আছে।</string>
+    <string name="text_editor_rows_more">প্রথম ২,০০০ সারি · সব “টেক্সট”-এ</string>
     <string name="text_editor_bold">বোল্ড</string>
     <string name="text_editor_heading">শিরোনাম</string>
     <string name="text_editor_list">তালিকা</string>
@@ -79,7 +79,7 @@
     <string name="text_home_new_name">নতুন নোট</string>
     <string name="text_home_discard_message">যা লিখেছেন কিন্তু সংরক্ষণ করেননি তা হারিয়ে যাবে। ফাইলটি যেমন আছে তেমনই থাকবে।</string>
     <string name="navigation_text_subtitle">নোট ও কোড</string>
-    <string name="launcher_text_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, যা সরাসরি আপনার টেক্সটে নিয়ে যাবে</string>
+    <string name="launcher_text_summary">অ্যাপ তালিকায় টেক্সট খোলার আলাদা আইকন</string>
     <string name="settings_text_wrap_summary">বন্ধ: লম্বা লাইন পাশের দিকে চলতে থাকে</string>
     <string name="settings_text_remember">সম্পাদিত টেক্সট মনে রাখুন</string>
     <string name="settings_text_remember_summary">“সর্বশেষ সম্পাদিত” আপনাকে সেই লাইনে ফিরিয়ে নেয় যেখানে আপনি ছেড়ে গিয়েছিলেন। লুকানো ফাইল ও ভল্টের ফাইল সেখানে কখনো দেখা যায় না।</string>

@@ -67,7 +67,6 @@ class StorageListFragment : Fragment(), StorageListAdapter.Listener {
         wrappedAdapter = dragDropManager.createWrappedAdapter(adapter)
         binding.recyclerView.adapter = wrappedAdapter
         if (Settings.isNewDesign) {
-            binding.emptyView.asPageHint(R.string.page_storages_hint)
             binding.recyclerView.asOneCard(isColumn = true)
             binding.fab.asMainAction()
         }
@@ -101,6 +100,9 @@ class StorageListFragment : Fragment(), StorageListAdapter.Listener {
     }
 
     private fun onStorageListChanged(storages: List<Storage>) {
+        if (Settings.isNewDesign) binding.emptyView.asPageHint(
+            R.string.page_storages_hint, R.string.page_storages_short, storages.isEmpty()
+        )
         binding.emptyView.fadeToVisibilityUnsafe(storages.isEmpty() || hasRoomForHint(storages.size))
         adapter.replace(storages)
     }

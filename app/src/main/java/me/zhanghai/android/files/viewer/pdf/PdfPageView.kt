@@ -67,7 +67,7 @@ internal class PdfPageView(
     val canRetry get() = retry != null
     private val retryLabel by lazy {
         android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE // The empty page has the same gray background in both themes.
+            color = android.graphics.Color.WHITE
             textSize = 16 * resources.displayMetrics.scaledDensity
             isUnderlineText = true
         }
@@ -525,6 +525,11 @@ internal class PdfPageView(
                 .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).build()
             canvas.save()
             canvas.translate(area.left.toFloat(), area.exactCenterY() - layout.height / 2f)
+            val pad = retryLabel.textSize * .55f
+            val half = layout.width / 2f
+            val side = minOf(half, (0 until layout.lineCount).maxOf { layout.getLineWidth(it) } / 2 + pad * 2)
+            canvas.drawRoundRect(half - side, -pad, half + side, layout.height + pad, pad, pad,
+                Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xff303338.toInt() })
             layout.draw(canvas)
             canvas.restore()
             return

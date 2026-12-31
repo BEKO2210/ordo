@@ -11,7 +11,9 @@ lädt, bleibt die Kachel eine ruhige Oberfläche; schlägt das Laden fehl (fehle
 zeigt dieselbe abgerundete Kachel ein zentriertes `broken_image`-Symbol in `onSurfaceVariant`, mit TalkBack-Hinweis
 **Vorschau nicht verfügbar**, ohne Dateinamen-Text in der Kachel.
 
-Verschiebst du ein Bild in den Tresor, schließt Ordo alle Bildansichten, die es enthalten. Das gilt auch, wenn du das Bild in den Details oder in der Dateiliste umbenannt und ihm anschließend wieder seinen ursprünglichen Namen gegeben hast.
+Verschiebst du ein Bild in den Tresor, schließt Ordo alle Bildansichten, die es enthalten, auch wenn du dabei das Gerät drehst. Das gilt auch, wenn du das Bild in den Details oder in der Dateiliste umbenannt und ihm anschließend wieder seinen ursprünglichen Namen gegeben hast.
+
+Öffnest du direkt nach dem Umbenennen ein anderes Bild unter dem alten Namen, bleibt dessen neues Fenster beim Verschieben des Originals offen. Benennst du das zweite Bild um und verschiebst es in den Tresor, schließt sich sein Fenster. Kann ein älteres Fenster noch das Original anzeigen oder das zweite Bild unter dem alten Namen nachladen, schließt Ordo es in beiden Fällen.
 
 ## Zeitachse
 

@@ -15,14 +15,14 @@ import me.zhanghai.android.files.viewer.MediaWindow
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.trash.Trash
-import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.file.isAppPrivatePath
 import me.zhanghai.android.files.provider.common.inPlaceWrites
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.storage.VolumeAccess
-import me.zhanghai.android.files.viewer.pdf.PdfPageStore
+import me.zhanghai.android.files.viewer.pdf.PdfShelf
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.Renamed
@@ -50,17 +50,18 @@ internal object TextMemory {
         val to = target?.let(::nameOf)
         // Windows first: what they keep from now on is kept under the new name.
         if (to != null) {
+            val mediaMove = "/${Trash.DIRECTORY_NAME}/" !in to
+            if (mediaMove) ImageViewerPathsViewModel.follow(from, to)
             TextEditorViewModel.windows.forEach { it.follow(from, to) }
             TextEditorActivity.followPdfs(from, to)
             // Trash is reversible. Never replace a saved song by the trash payload.
-            if ("/${Trash.DIRECTORY_NAME}/" !in to) MediaWindow.dispatch {
+            if (mediaMove) MediaWindow.dispatch {
                 AudioQueueRequests.follow(from, to)
-                ImageViewerActivity.follow(from, to)
                 VideoPlayerActivity.follow(from, to)
                 AudioPlaybackService.follow(application, from, to)
             }
             TextDrafts.rename { Renamed.of(it, from, to) }
-            PdfPageStore(application).scheduleRename { Renamed.of(it, from, to) }
+            PdfShelf(application).moved(from, to)
         }
         // On Android 7–10, even a local card may have been renamed through its document tree.
         val local = to?.takeIf { VolumeAccess.directPath(target).isLinuxPath }

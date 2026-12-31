@@ -60,6 +60,7 @@ class HeadphonesSheet : BottomSheetDialogFragment() {
         if (host == null) return dismiss()
         bindRow(binding.surroundRow, R.drawable.audio_spatial_icon_24dp, R.string.headphones_virtual_surround,
             R.string.headphones_virtual_surround_summary) { copy(binauralEnabled = it) }
+        binding.surroundRow.summary.contentDescription = getString(R.string.headphones_virtual_surround_detail)
         bindRow(binding.quietRow, R.drawable.audio_volume_icon_24dp, R.string.audio_sound_quiet,
             R.string.audio_sound_quiet_summary) { copy(quietFullEnabled = it) }
         binding.calibrationGroup.addOnButtonCheckedListener { _, id, checked ->

@@ -93,6 +93,8 @@ Es gibt keinen Zufall und keine parallele Reduktion. Reihenfolge, Float-Rechnung
 
 ## KI-Werkzeuge
 
+Im klassischen Editor bleibt das Foto beim Wechsel zwischen „Antippen“, „Motiv finden“ und „Objekt entfernen“ gleich groß. Der Malhinweis verschwindet nach dem ersten Strich. Mit − und + änderst du die Pinselgröße. Gedrückt halten beschleunigt die Änderung. Bei Platzmangel steht „Leeren“ im Mehr-Menü. Über die Info-Taste erfährst du, warum die schnelle Version läuft, oder wählst auf geeigneten Geräten beim Entfernen „Beste Qualität“. Dort kannst du auch heruntergeladene Modelle nach Bestätigung löschen.
+
 Das Werkzeug „KI“ (#339) hat vier Teile: „Antippen“ stellt frei, was angetippt wird (MobileSAM; jedes Antippen erweitert die Auswahl), „Motiv finden“ stellt das Hauptmotiv automatisch frei (BiRefNet_lite auf Geräten mit mindestens 6 GB Arbeitsspeicher, sonst u2netp; das Bedienfeld sagt das), „Objekt entfernen“ füllt eine übermalte Fläche (MI-GAN; „Beste Qualität“ mit LaMa nur auf Geräten mit 8 GB) und „Vergrößern ×4“ (Real-ESRGAN `realesr-general-x4v3`). Die Modelle laufen mit ONNX Runtime nur auf 64-Bit-Geräten, die kleinen mit XNNPACK, BiRefNet_lite, LaMa und u2netp ohne (u2netp lädt XNNPACKs Layout-Umbau nicht, ORT_FAIL auf dem Galaxy A15): XNNPACKs Speicher-Arena gehört dem ganzen Prozess und gibt nur frei, was ein Lauf ausdrücklich zurückgibt (nach BiRefNet blieben auf dem Tab S9 Ultra 4,6 GB belegt); auf 32-Bit-Geräten sagt das Werkzeug, dass es fehlt.
 
 Im neuen Design bleibt das Bild beim Malen, Auswählen und Leeren an seinem Platz. „Entfernen“ ist von Anfang an sichtbar und wird nach dem ersten Strich aktiv. TalkBack sagt, ob ein Bereich markiert ist.

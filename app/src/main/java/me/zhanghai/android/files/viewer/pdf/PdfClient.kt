@@ -30,7 +30,7 @@ internal interface PdfLink : Closeable {
     var died: () -> Unit
 }
 
-private class Binding(private val context: Context) : PdfLink, ServiceConnection, IBinder.DeathRecipient {
+private class Binding(private val context: Context, private val type: Class<out PdfService>, private val waitMs: Long = 5_000) : PdfLink, ServiceConnection, IBinder.DeathRecipient {
     private val connected = CountDownLatch(1)
     @Volatile private var binder: IBinder? = null
     @Volatile override var died: () -> Unit = {}
@@ -47,7 +47,7 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
         }
         try {
             if (!bind()) throw PdfUnavailable()
-            if (!connected.await(5_000, MILLISECONDS)) throw PdfUnavailable()
+            if (!connected.await(waitMs, MILLISECONDS)) throw PdfUnavailable()
             val service = binder ?: throw PdfUnavailable()
             service.linkToDeath(this, 0)
             remote = IPdfService.Stub.asInterface(service)
@@ -60,7 +60,7 @@ private class Binding(private val context: Context) : PdfLink, ServiceConnection
     // A name of its own each time: Android delays the restart of a service that was just stopped, and the next, healthy
     // document would wait for that.
     private fun bind(): Boolean {
-        val intent = Intent(context, PdfService::class.java)
+        val intent = Intent(context, type)
         return if (Build.VERSION.SDK_INT >= 29) {
             context.bindIsolatedService(
                 intent, Context.BIND_AUTO_CREATE, "r${readers.incrementAndGet()}", context.mainExecutor, this
@@ -247,11 +247,25 @@ internal class PdfClient(
     companion object {
         private val timer = Executors.newSingleThreadScheduledExecutor()
         private var instance: PdfClient? = null
+        private var vault: PdfClient? = null
+        private var previews: PdfClient? = null
+
+        @Synchronized
+        fun vault(context: Context): PdfClient {
+            val app = context.applicationContext
+            return vault ?: PdfClient { Binding(app, VaultPdfService::class.java) }.also { vault = it }
+        }
+
+        @Synchronized
+        fun previews(context: Context): PdfClient {
+            val app = context.applicationContext
+            return previews ?: PdfClient(1_000) { Binding(app, PdfPreviewService::class.java, 1_500) }.also { previews = it }
+        }
 
         @Synchronized
         fun get(context: Context): PdfClient {
             val app = context.applicationContext
-            return instance ?: PdfClient { Binding(app) }.also { instance = it }
+            return instance ?: PdfClient { Binding(app, PdfService::class.java) }.also { instance = it }
         }
     }
 }

@@ -5,6 +5,6 @@
     <string name="music_playing_from">De « %1$s »</string>
     <string name="music_play_on">Lire sur</string>
     <string name="music_output_system">Casque, Bluetooth, haut-parleur</string>
-    <string name="music_curve_hint">Maintenez un point, puis faites-le glisser</string>
+    <string name="music_curve_hint">Maintenez et glissez</string>
     <string name="music_tone_voices">Voix</string>
 </resources>

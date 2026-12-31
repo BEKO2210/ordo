@@ -1004,6 +1004,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             if (status.songNotBitPerfect) R.string.audio_sound_bit_perfect_song_not
             else R.string.audio_sound_bit_perfect_summary
         )
+        binding.bitPerfectRow.summary.contentDescription =
+            if (status.songNotBitPerfect) null else getString(R.string.audio_sound_bit_perfect_detail)
         // What the highs detector found arrives with the status.
         highsRenderer?.invoke()
         // The bass lift at this volume arrives with the status too.

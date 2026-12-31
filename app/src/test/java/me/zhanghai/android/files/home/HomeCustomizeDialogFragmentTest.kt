@@ -218,7 +218,7 @@ class HomeCustomizeDialogFragmentTest {
         show(HomeCustomizeDialogFragment())
         val dialog = dialog<HomeCustomizeDialogFragment>()
 
-        assertEquals(string(R.string.home_customize_hint), dialog.findViewById<TextView>(R.id.hint)!!.text.toString())
+        assertEquals(string(R.string.home_customize_hint), dialog.findViewById<TextView>(R.id.subtitleText)!!.contentDescription.toString())
         val button = dialog.findViewById<MaterialButton>(R.id.tilesButton)!!
         assertEquals(string(R.string.home_customize_tiles_button), button.text.toString())
         assertTrue(button.isVisible && button.icon != null)
@@ -316,14 +316,15 @@ class HomeCustomizeDialogFragmentTest {
             string(R.string.home_customize_tiles),
             dialog.findViewById<TextView>(androidx.appcompat.R.id.alertTitle)!!.text.toString()
         )
-        assertEquals(string(R.string.home_tiles_hint), dialog.findViewById<TextView>(R.id.hint)!!.text.toString())
+        assertEquals(string(R.string.home_tiles_hint), dialog.findViewById<TextView>(R.id.subtitleText)!!.contentDescription.toString())
+        assertFalse(dialog.findViewById<View>(R.id.hintInfo)!!.isVisible)
         assertFalse(dialog.findViewById<View>(R.id.tilesButton)!!.isVisible)
         // The order of the home screen: categories, screenshots, apps, trash, the tools to add, vault and cloud.
         assertEquals(
             (HomeCategory.entries.map { it.titleRes } + listOf(
                 R.string.home_screenshots, R.string.navigation_apps, R.string.navigation_trash,
                 R.string.navigation_ftp_server, R.string.home_tile_analysis, R.string.navigation_vault,
-                R.string.home_cloud, R.string.ordo_text_title
+                R.string.home_cloud, R.string.ordo_text_title, R.string.launcher_pdf_label
             )).map { string(it) },
             tileRows().map { it.title.text.toString() }
         )
@@ -339,7 +340,7 @@ class HomeCustomizeDialogFragmentTest {
             val info = AccessibilityNodeInfoCompat.wrap(row.root.createAccessibilityNodeInfo())
             assertTrue(name, info.isCheckable && info.isChecked == row.check.isChecked)
         }
-        assertEquals(HomeTiles.KEYS - "VIDEOS" - "TRASH" - "FTP" - "CLOUD" - "TEXT", ticked())
+        assertEquals(HomeTiles.KEYS - "VIDEOS" - "TRASH" - "FTP" - "CLOUD" - "TEXT" - "PDF", ticked())
     }
 
     @Test
@@ -361,7 +362,7 @@ class HomeCustomizeDialogFragmentTest {
         for (key in listOf("IMAGES", "SCREENSHOTS", "APPS", "VAULT", "CLOUD")) tap(key)
         assertEquals(setOf("IMAGES", "SCREENSHOTS", "APPS", "VAULT", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
         assertEquals(setOf("FTP"), Settings.HOME_EXTRA_TILES.valueCompat)
-        assertEquals(HomeTiles.KEYS - "IMAGES" - "SCREENSHOTS" - "APPS" - "ANALYSIS" - "VAULT" - "CLOUD" - "TEXT", ticked())
+        assertEquals(HomeTiles.KEYS - "IMAGES" - "SCREENSHOTS" - "APPS" - "ANALYSIS" - "VAULT" - "CLOUD" - "TEXT" - "PDF", ticked())
 
         for (key in listOf("FTP", "IMAGES", "SCREENSHOTS", "VAULT", "CLOUD")) tap(key)
         assertEquals(emptySet<String>(), Settings.HOME_EXTRA_TILES.valueCompat)
@@ -393,7 +394,7 @@ class HomeCustomizeDialogFragmentTest {
         controller.recreate()
         idle()
 
-        assertEquals(HomeTiles.KEYS - "IMAGES" - "FTP" - "ANALYSIS" - "CLOUD" - "TEXT", ticked())
+        assertEquals(HomeTiles.KEYS - "IMAGES" - "FTP" - "ANALYSIS" - "CLOUD" - "TEXT" - "PDF", ticked())
         assertEquals(setOf("IMAGES", "CLOUD"), Settings.HOME_HIDDEN_TILES.valueCompat)
     }
 
