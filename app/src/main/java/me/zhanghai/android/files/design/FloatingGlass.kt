@@ -12,7 +12,6 @@ import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.os.Build
@@ -149,65 +148,85 @@ fun BlurView.floatAsGlass(target: BlurTarget, activity: Activity, radius: Float)
     )
 }
 
-/** Every button of this toolbar, icon or word, on a round neutral ground, also those that come later (a search, a selection). */
+/** Navigation and overflow keep their separate signs. Labelled menu items share one solid surface. */
 fun Toolbar.roundButtons() {
-    // The menu uses a view again for another item: an icon may become a word.
-    fun isNew(view: View, kind: String): Boolean {
-        if (view.getTag(R.id.glassButton) == kind) return false
-        view.setTag(R.id.glassButton, kind)
-        return true
-    }
     fun dress(view: View) {
-        if (isNew(view, "icon")) view.background = roundGround(context, isWord = false)
+        if (view.getTag(R.id.glassButton) == "icon") return
+        view.setTag(R.id.glassButton, "icon")
+        val size = context.dpToDimensionPixelSize(40)
+        fun ground(@ColorInt color: Int) = LayerDrawable(arrayOf(GradientDrawable().apply {
+            cornerRadius = size / 2f
+            setColor(color)
+        })).apply {
+            setLayerSize(0, size, size)
+            setLayerGravity(0, Gravity.CENTER)
+        }
+        view.background = RippleDrawable(
+            ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)),
+            ground(neutralRaised(context)), ground(Color.WHITE)
+        )
     }
-    fun dressWord(view: TextView) {
-        if (!isNew(view, "word")) return
-        view.background = roundGround(context, isWord = true)
-        val padding = context.dpToDimensionPixelSize(16)
-        view.setPaddingRelative(padding - context.dpToDimensionPixelSize(4), 0, padding, 0)
-        view.setTextColor(context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
-        view.setTextSize(TypedValue.COMPLEX_UNIT_PX, wordTextSize(context))
-    }
+
     fun dressAll() = children.forEach { child ->
-        // The logo is an ImageView too, but no ImageButton.
         if (child is android.widget.ImageButton) dress(child)
-        if (child is ActionMenuView) child.children.forEach {
-            // A menu item is a text view: a word or an icon.
-            if (it is ActionMenuItemView && it.text.isNotEmpty()) {
-                dressWord(it)
-                it.centreBarLabel()
-            } else if (it is ActionMenuItemView || it is ImageView) {
-                if (it is ActionMenuItemView && (it.paddingTop != 0 || it.paddingBottom != 0)) {
-                    it.setPaddingRelative(it.paddingStart, 0, it.paddingEnd, 0)
+        if (child is ActionMenuView) {
+            var width = 0
+            child.children.forEach { view ->
+                if (view is ActionMenuItemView && view.labelAction()) {
+                    if (view.visibility == View.VISIBLE) width += view.width
+                } else if (view is ActionMenuItemView || view is ImageView) {
+                    dress(view)
                 }
-                dress(it)
+            }
+            if (child.getTag(R.id.glassButton) != width) {
+                child.setTag(R.id.glassButton, width)
+                child.background = if (width == 0) null else LayerDrawable(arrayOf(GradientDrawable().apply {
+                    cornerRadius = context.dpToDimension(16)
+                    setColor(neutralRaised(context))
+                })).apply {
+                    setLayerSize(0, width, context.dpToDimensionPixelSize(48))
+                    setLayerGravity(0, Gravity.START or Gravity.CENTER_VERTICAL)
+                }
             }
         }
     }
     dressAll()
-    // Not inside the layout pass: the new background asks for another one.
     addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> post { dressAll() } }
 }
 
-/** 40 dp high in a target of 48, so that neighbours stand 8 dp apart; around a word as wide as that. */
-private fun roundGround(context: Context, isWord: Boolean): Drawable {
-    val size = context.dpToDimensionPixelSize(40)
-    val inset = context.dpToDimensionPixelSize(4)
-    fun ground(@ColorInt color: Int): Drawable {
-        val shape = GradientDrawable().apply { cornerRadius = size / 2f; setColor(color) }
-        return if (isWord) {
-            InsetDrawable(shape, 0, inset, inset, inset)
-        } else {
-            LayerDrawable(arrayOf(shape)).apply {
-                setLayerSize(0, size, size)
-                setLayerGravity(0, Gravity.CENTER)
-            }
-        }
+/** AppCompat reuses the same child after expanding Search or entering selection mode. Keep its menu binding. */
+private fun ActionMenuItemView.labelAction(): Boolean {
+    val icon = when (id) {
+        R.id.action_search -> R.drawable.search_icon_control_normal_24dp
+        R.id.pdf_more -> R.drawable.more_line_icon_24dp
+        R.id.action_select, R.id.action_select_pictures, R.id.action_select_all -> R.drawable.select_all_line_icon_24dp
+        R.id.action_save -> R.drawable.save_icon_control_normal_24dp
+        R.id.action_lock -> R.drawable.lock_line_icon_24dp
+        else -> return false
     }
-    return RippleDrawable(
-        ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)), ground(neutralRaised(context)),
-        ground(Color.WHITE)
-    )
+    val word = if (id == R.id.action_search) context.getString(R.string.pdf_tool_find) else itemData.title
+    if (getTag(R.id.glassButton) != id || text != word || compoundDrawablesRelative[0]?.bounds?.width() != context.dpToDimensionPixelSize(18)) {
+        setTag(R.id.glassButton, id)
+        val ink = context.getColorByAttr(com.google.android.material.R.attr.colorOnSurface)
+        setIcon(null)
+        text = word
+        contentDescription = itemData.title
+        setTextColor(ink)
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(wordTextSize(context), context.dpToDimension(15)))
+        letterSpacing = 0f
+        val size = context.dpToDimensionPixelSize(18)
+        val sign = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, icon)!!.mutate()
+        sign.setTint(ink)
+        sign.setBounds(0, 0, size, size)
+        setCompoundDrawablesRelative(sign, null, null, null)
+        compoundDrawablePadding = context.dpToDimensionPixelSize(5)
+        val pad = context.dpToDimensionPixelSize(9)
+        setPadding(pad, 0, pad, 0)
+        background = RippleDrawable(ColorStateList.valueOf(context.getColorByAttr(android.R.attr.colorControlHighlight)),
+            null, GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = context.dpToDimension(16) })
+    }
+    if (id != R.id.action_lock) centreBarLabel()
+    return true
 }
 
 /**

@@ -97,7 +97,7 @@
     <string name="video_signal_waiting">等待播放</string>
     <string name="video_info_signal_path">訊號路徑</string>
     <string name="video_settings_ambient_gamma">根據室內光線調整 Gamma（實驗性）</string>
-    <string name="video_settings_ambient_gamma_summary">在明亮的房間中提亮中間調（ITU-R BT.2390），僅在畫質增強執行時生效</string>
+    <string name="video_settings_ambient_gamma_summary">啟用畫質增強後，在亮處提亮中間調</string>
     <string name="video_signal_pacing">畫格節奏</string>
     <plurals name="video_signal_pacing_even_format">
         <item quantity="other">%1$s，%2$s Hz：%3$s 均勻（每畫格 %4$d 個垂直同步，共 %5$d 畫格）</item>
@@ -128,7 +128,7 @@
     </string-array>
     <string name="video_picture_deinterlace_detected_interlaced">此影片為交錯掃描：自動模式會去除交錯。</string>
     <string name="video_picture_deinterlace_detected_progressive">此影片為完整畫格：自動模式不作處理。</string>
-    <string name="video_picture_deinterlace_detected_unknown">檔案未說明是否為交錯掃描。如果畫面移動時出現梳狀條紋，請將其開啟。</string>
+    <string name="video_picture_deinterlace_detected_unknown">未知，出現梳狀條紋時請開啟</string>
     <string name="video_settings_upscaler">放大</string>
     <string-array name="video_settings_upscaler_entries">
         <item>標準（Lanczos）</item>

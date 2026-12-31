@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">这个括号放在这里不对</string>
     <string name="text_editor_tag_open">缺少结束标签 &lt;/%1$s&gt;</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; 没有开始标签</string>
-    <string name="text_editor_rows_more">这里只显示前 2,000 行。全部内容请在“文本”中查看。</string>
+    <string name="text_editor_rows_more">前 2000 行，全部内容见“文本”</string>
     <string name="text_editor_bold">粗体</string>
     <string name="text_editor_heading">标题</string>
     <string name="text_editor_list">列表</string>

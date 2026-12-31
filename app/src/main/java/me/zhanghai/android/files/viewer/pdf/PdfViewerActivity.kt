@@ -5,11 +5,18 @@
 
 package me.zhanghai.android.files.viewer.pdf
 
+import android.view.MotionEvent
+import androidx.core.view.forEach
+import me.zhanghai.android.files.design.LibrarySheet
+import me.zhanghai.android.files.design.LibrarySheet.Action
+import me.zhanghai.android.files.file.MimeType
+import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.util.createOpenIntent
+import me.zhanghai.android.files.util.withChooser
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ContentResolver
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.ColorFilter
 import android.graphics.ColorMatrix
 import android.graphics.ColorMatrixColorFilter
@@ -69,10 +76,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.design.PageActivity
 import me.zhanghai.android.files.design.drawToTheEdge
-import me.zhanghai.android.files.design.roundButtons
-import me.zhanghai.android.files.design.keepHeadline
-import me.zhanghai.android.files.design.neutralRaised
-import me.zhanghai.android.files.design.pageMargin
 import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
@@ -86,6 +89,10 @@ import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.common.readAttributes
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.settings.SettingsActivity
+import me.zhanghai.android.files.home.goHome
+import me.zhanghai.android.files.theme.custom.AppAccentActivity
+import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
 import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.IconLabelButton
 import me.zhanghai.android.files.ui.gestureEdges
@@ -108,9 +115,11 @@ import me.zhanghai.android.files.viewer.Renamed
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 
 // Built-in PDF viewer; PDFium draws in a process of its own (PdfService): swipe between pages, pinch to zoom.
-class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Listener, PdfPasswordDialogFragment.Listener {
+class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPageDialogFragment.Listener, PdfPasswordDialogFragment.Listener {
+    override val appAccent get() = Settings.PDF_ACCENT
     private lateinit var binding: PdfViewerActivityBinding
 
+    private var tools: PdfTools? = null
     private var pages: PdfPages? = null
 
     /** The pages currently bound, so the dark switch reaches them without keeping recycled views. */
@@ -168,7 +177,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private val firstPage = CompletableDeferred<Unit>()
 
     /** With the largest fonts the page line on a phone needs the room of the button. */
-    private val isSearchInMenu get() = resources.configuration.run { fontScale > 1.3f && screenWidthDp < 600 }
+    private val isSearchInMenu get() = tools == null && resources.configuration.run { fontScale > 1.3f && screenWidthDp < 600 }
 
     /** Where the pages go once they are there. */
     private var pendingPlace: PdfPlace? = null
@@ -235,15 +244,20 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             )
             toolbarPadding.apply(bars)
             binding.toolbar.minimumHeight = toolbarHeight + bars.top
+            if (tools != null && binding.toolbar.layoutParams.height != binding.toolbar.minimumHeight) {
+                binding.toolbar.layoutParams = binding.toolbar.layoutParams.apply { height = binding.toolbar.minimumHeight }
+            }
             // Its buttons keep clear of the back gesture.
             windowInsets.gestureEdges().let { binding.findBar.root.updatePadding(left = maxOf(it.left, findPadding), right = maxOf(it.right, findPadding)) }
             // Pages and the error line end above the navigation bar and the keyboard; the pager's gray still runs behind it.
             val navigation = windowInsets.getInsets(
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime()
             )
+            val edges = windowInsets.gestureEdges()
+            tools?.insets(maxOf(navigation.left, edges.left), maxOf(navigation.right, edges.right), navigation.bottom)
             for (frame in listOf(binding.viewPager, binding.flowFrame)) frame.updatePadding(
                 left = navigation.left, top = if (binding.bars.isVisible) 0 else bars.top, right = navigation.right,
-                bottom = navigation.bottom
+                bottom = if (tools?.visible == true) 0 else navigation.bottom
             )
             binding.errorText.updatePadding(
                 left = errorPadding + navigation.left, right = errorPadding + navigation.right,
@@ -252,8 +266,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             windowInsets
         }
         ViewCompat.requestApplyInsets(binding.root)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.toolbar.setNavigationOnClickListener {
+            if (tools != null) onBackPressedDispatcher.onBackPressed() else finish()
+        }
         setUpDarkPages()
+        Settings.PDF_CONTINUOUS.observe(this) { enabled ->
+            if (pages != null && (isInFlow != enabled || modeJob?.isActive == true)) setContinuous(enabled)
+        }
         binding.searchButton.setOnClickListener { openSearch() }
         // The last one added is asked first.
         for (back in listOf(fullscreenBack, searchBack, selectionBack)) onBackPressedDispatcher.addCallback(this, back)
@@ -284,7 +303,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                     }
                 }
                 // Once: after a rotation the pager itself knows its page.
-                val leftAt = rememberedPath?.takeIf { !pagesShown }
+                val leftAt = rememberedPath?.takeIf { !pagesShown && Settings.PDF_REMEMBER.valueCompat }
                     ?.let { withContext(Dispatchers.IO) { PdfPageStore(this@PdfViewerActivity).read(it) } }
                 // A fast open can finish before onPostCreate reapplies the window label.
                 // AppCompat preserves an explicit action bar title across that callback.
@@ -310,6 +329,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 showPages(isContinuous, pendingPlace)
                 binding.darkButton.isVisible = true
                 binding.searchButton.isVisible = !isSearchInMenu
+                tools?.loaded(result.pages.count)
+                invalidateOptionsMenu()
                 setUpSearch(result.pages)
                 if (result.pages.count > 1) offerGoToPage(result.pages.count)
                 // A document that has become shorter starts at its first page.
@@ -319,6 +340,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 firstPage.await()
                 while (result.pages.isDrawing) delay(20)
                 hasOutline = withContext(Dispatchers.IO) { result.pages.outline }.isNotEmpty()
+                if (hasOutline) tools?.outlineAvailable()
                 outlineDialog?.loaded(result.pages.outline, headingNow(result.pages.outline))
                 invalidateOptionsMenu()
             } catch (e: CancellationException) {
@@ -425,7 +447,6 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private var modeJob: Job? = null
 
     private fun setContinuous(on: Boolean) {
-        Settings.PDF_CONTINUOUS.putValue(on)
         val pages = pages ?: return
         val place = placeNow()
         // The last choice counts, not the one whose pages take longer.
@@ -439,40 +460,54 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         }
     }
 
-    /** The pages on the neutral ground of the new design, the way out as a round button. */
     private fun dressViewer() {
-        val ground = getColorByAttr(android.R.attr.colorBackground)
-        window.setBackgroundDrawable(ColorDrawable(ground))
+        window.setBackgroundDrawable(ColorDrawable(getColorByAttr(android.R.attr.colorBackground)))
         drawToTheEdge()
-        val margin = pageMargin(this)
-        binding.toolbar.minimumHeight = dpToDimensionPixelSize(64)
-        binding.toolbar.roundButtons()
-        binding.toolbar.keepHeadline(margin, 17f, oneLine = true)
-        // On a ground like the way out; switched on it is filled with the colour of the app.
-        fun colors(on: Int, off: Int) =
-            ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(on, off))
-        for (button in listOf(binding.searchButton, binding.darkButton)) button.run {
-            backgroundTintList = colors(getColorByAttr(androidx.appcompat.R.attr.colorPrimary), neutralRaised(context))
-            val sign = colors(
-                getColorByAttr(com.google.android.material.R.attr.colorOnPrimary), getColorByAttr(android.R.attr.textColorPrimary)
-            )
-            setTextColor(sign)
-            iconTint = sign
-        }
+        binding.toolbar.layoutParams.height = dpToDimensionPixelSize(48)
+        tools = PdfTools(binding, ::choosePage, ::more)
+    }
+
+    private fun choosePage() {
+        val count = pages?.count ?: return
+        if (count == 1 && hasOutline) return PdfOutlineDialogFragment.show(this)
+        if (!hasOutline) return GoToPageDialogFragment.show(pageNow + 1, count, this)
+        val sheet = LibrarySheet(this, R.string.pdf_viewer_page_label, R.drawable.video_chapters_line_icon_24dp)
+        sheet.group(R.string.pdf_tool_reading, R.drawable.document_icon_white_24dp, listOf(
+            Action(R.string.pdf_viewer_go_to_page, R.drawable.document_icon_white_24dp) {
+                GoToPageDialogFragment.show(pageNow + 1, count, this)
+            },
+            Action(R.string.pdf_viewer_outline, R.drawable.video_chapters_line_icon_24dp) { PdfOutlineDialogFragment.show(this) }
+        ))
+        sheet.show()
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) tools?.touch()
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode != KeyEvent.KEYCODE_BACK) tools?.key()
+        return super.dispatchKeyEvent(event)
     }
 
     /** Before the document is there, so that the screen does not start light. */
     private fun setUpDarkPages() {
         val button = binding.darkButton
         // With a large font the page line needs the room of the labels, on a phone sooner.
-        if (resources.configuration.run { fontScale > if (screenWidthDp < 600) 1.15f else 1.3f }) for (bare in listOf(binding.searchButton, button)) {
+        if (tools == null) for (bare in listOf(binding.searchButton, button)) {
+            bare.cornerRadius = dpToDimensionPixelSize(13)
+            bare.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                getColorByAttr(com.google.android.material.R.attr.colorSurfaceContainerHigh)
+            )
+            if (resources.configuration.fontScale <= 1.3f) continue
             bare.iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
             IconLabelButton(bare).showLabel(false)
         }
         button.contentDescription = getString(R.string.pdf_viewer_dark_pages)
         button.setOnClickListener { Settings.PDF_DARK_PAGES.putValue(!Settings.PDF_DARK_PAGES.valueCompat) }
         Settings.PDF_DARK_PAGES.observe(this) { dark ->
-            button.isChecked = dark
+            button.markPaper(dark)
             ViewCompat.setStateDescription(
                 button, getString(if (dark) R.string.audio_sound_on else R.string.audio_sound_off)
             )
@@ -492,10 +527,22 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private fun showPageLine(position: Int, count: Int) {
         val full = getString(R.string.pdf_viewer_page_format, position + 1, count)
         if (binding.toolbar.subtitle == full) return
-        binding.toolbar.subtitle = full
+        if (tools != null) {
+            val numbers = String.format(resources.configuration.locales[0], "%d/%d", position + 1, count)
+            (binding.toolbar as PdfToolbar).page(numbers, full)
+            return
+        }
+        val compact = resources.configuration.run { fontScale > 1.15f && screenWidthDp < 600 }
+        val numbers = String.format(resources.configuration.locales[0], "%d/%d", position + 1, count)
+        binding.toolbar.subtitle = if (compact) numbers else full
         val line = binding.toolbar.children.last { it is TextView } as TextView
         line.contentDescription = full
-        if (count > 1 && line.compoundDrawablesRelative[2] == null) {
+        // At the page limit leave the digits all the space of the subtitle.
+        if (compact && count >= 10_000) {
+            line.textSize = 12f
+            line.letterSpacing = 0f
+            line.setCompoundDrawablesRelative(null, null, null, null)
+        } else if (count > 1 && line.compoundDrawablesRelative[2] == null) {
             val arrow = AppCompatResources.getDrawable(this, R.drawable.expand_more_icon_24dp)!!.mutate().apply {
                 setBounds(0, 0, line.lineHeight, line.lineHeight)
                 setTintList(line.textColors)
@@ -505,8 +552,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         // Keep the spoken line. Only the visible text needs a shorter notation when both numbers
         // do not fit with the words, the arrow and the actions in the available width.
         line.doOnNextLayout {
-            if (line.text.toString() == full && (line.layout?.getEllipsisCount(0) ?: 0) > 0) {
-                val numbers = String.format(resources.configuration.locales[0], "%d/%d", position + 1, count)
+            if (line.contentDescription == full && (line.layout?.getEllipsisCount(0) ?: 0) > 0) {
                 // With two five-digit numbers at large type even the arrow may have to give way.
                 if (line.paint.measureText(numbers) > line.width - line.compoundPaddingLeft - line.compoundPaddingRight) {
                     line.setCompoundDrawablesRelative(null, null, null, null)
@@ -536,6 +582,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private fun setFullscreen(on: Boolean) {
         binding.bars.isVisible = !on
         fullscreenBack.isEnabled = on
+        tools?.reveal()
         WindowCompat.getInsetsController(window, binding.root).run {
             if (on) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
         }
@@ -579,7 +626,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val count = pages?.count ?: return super.onKeyDown(keyCode, event)
         // The bars keep their own keys: a field its cursor, a row of buttons its arrows.
-        if (binding.bars.hasFocus() && !(event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_F)) return super.onKeyDown(keyCode, event)
+        if ((binding.bars.hasFocus() || tools?.focused == true) && !(event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_F)) return super.onKeyDown(keyCode, event)
         val page = pageNow
         val isMirrored = binding.root.layoutDirection == View.LAYOUT_DIRECTION_RTL
         if (isInFlow) when (keyCode) {
@@ -612,7 +659,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     private val partJobs = mutableMapOf<PdfPageView, Job>()
 
     private val pageHost = object : PdfPageView.Host {
-        override fun onPageTap() = setFullscreen(binding.bars.isVisible)
+        override fun onPageTap() {
+            if (tools?.restoreOnTap() != true) setFullscreen(binding.bars.isVisible)
+        }
 
         override fun followLink(view: PdfPageView, x: Float, y: Float): Boolean {
             val page = view.tag as? Int ?: return false
@@ -652,6 +701,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
 
         override fun onSelectionChange(isSelected: Boolean) {
             selectionBack.isEnabled = isSelected
+            tools?.selecting = isSelected
+            if (isSelected) tools?.reveal()
         }
 
         override fun copy(text: String) {
@@ -670,7 +721,10 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         if (page == from) return
         goToPage(page + 1)
         resumeNotice = Snackbar.make(binding.root, getString(R.string.pdf_viewer_page_format, page + 1, pages?.count ?: 0), RESUME_NOTICE_MS)
-            .setAction(getString(R.string.pdf_viewer_back_to_page_format, from + 1)) { goToPage(from + 1) }.also { it.show() }
+            .setAction(getString(R.string.pdf_viewer_back_to_page_format, from + 1)) { goToPage(from + 1) }.also { notice ->
+                tools?.let { notice.setAnchorView(it.anchor) }
+                notice.show()
+            }
     }
 
     /** Null until it was read, for which the main thread does not wait. */
@@ -686,13 +740,16 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
         goToPage(position + 1)
         resumeNotice = Snackbar.make(
             binding.root, getString(R.string.pdf_viewer_resume_notice_format, position + 1), RESUME_NOTICE_MS
-        ).setAction(R.string.music_resume_from_start) { goToPage(1) }.also { it.show() }
+        ).setAction(R.string.music_resume_from_start) { goToPage(1) }.also { notice ->
+            tools?.let { notice.setAnchorView(it.anchor) }
+            notice.show()
+        }
     }
 
     // Queued on the store thread so several stops keep order and a later read waits; the main thread stays free.
     private fun savePage(position: Int) {
         val path = rememberedPath ?: return
-        PdfPageStore(applicationContext).scheduleSave(path, position)
+        PdfShelf(applicationContext).leave(path, position, pages?.count ?: return)
     }
 
     /** For TalkBack: which page it is, what it says, and what a tap does. */
@@ -740,7 +797,8 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             file.close()
             throw PdfChanged()
         }
-        return OpenedPdf(title, PdfClient.get(this).open(file, memory.password, ::version, current ?: before))
+        val client = if (isVaultDocument()) PdfClient.vault(this) else PdfClient.get(this)
+        return OpenedPdf(title, client.open(file, memory.password, ::version, current ?: before))
     }
 
     private class PdfChanged : Exception()
@@ -857,7 +915,13 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        super.onCreateOptionsMenu(menu)
         menuInflater.inflate(R.menu.pdf_viewer, menu)
+        if (tools == null) menu.add(0, R.id.pdf_more, 0, R.string.file_list_selection_more)
+            .setIcon(AppCompatResources.getDrawable(this, R.drawable.more_vertical_icon_white_24dp)!!.mutate().apply {
+                setTint(getColorByAttr(com.google.android.material.R.attr.colorOnSurface))
+            })
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         return true
     }
 
@@ -870,11 +934,28 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
             isVisible = (pages?.count ?: 0) > 1
             isChecked = Settings.PDF_CONTINUOUS.valueCompat
         }
+        if (pages != null) menu.forEach { it.isVisible = it.itemId == R.id.pdf_more }
+        else menu.findItem(R.id.pdf_more)?.isVisible = false
         return super.onPrepareOptionsMenu(menu)
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean =
         when (item.itemId) {
+            R.id.pdf_more -> { more(); true }
+            R.id.action_home -> {
+                startActivitySafe(android.content.Intent(this, PdfLauncherActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
+                true
+            }
+            R.id.action_open_ordo -> {
+                goHome(this)
+                true
+            }
+            R.id.action_settings -> {
+                startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF))
+                true
+            }
             R.id.action_show_in_folder -> {
                 pdfFolderPath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
                 true
@@ -888,11 +969,77 @@ class PdfViewerActivity : AppActivity(), PageActivity, GoToPageDialogFragment.Li
                 true
             }
             R.id.action_continuous -> {
-                setContinuous(!item.isChecked)
+                Settings.PDF_CONTINUOUS.putValue(!item.isChecked)
                 true
             }
             else -> super.onOptionsItemSelected(item)
         }
+
+    /** Only a trusted local document can be pinned or leave the viewer. Recheck after the menu was opened. */
+    private fun withPublicFile(block: (Path) -> Unit) {
+        val uri = documentUri?.takeIf { it.scheme == "file" && !isConfidential } ?: return
+        lifecycleScope.launch {
+            if (withContext(Dispatchers.IO) { File(uri).isPublicPdfFile() } && documentUri == uri && !isConfidential) {
+                block(Paths.get(uri))
+            } else showToast(R.string.file_open_unavailable)
+        }
+    }
+
+    private fun more() {
+        val count = pages?.count ?: return
+        val uri = documentUri?.takeIf { it.scheme == "file" && !isConfidential }
+        lifecycleScope.launch {
+            val shelf = PdfShelf(this@PdfViewerActivity)
+            val pinned = withContext(Dispatchers.IO) {
+                uri?.takeIf { File(it).isPublicPdfFile() }?.let { shelf.pins.read(it.toString()) != null }
+            }
+            if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@launch
+            val local = pinned != null && uri == documentUri && !isConfidential
+            val sheet = LibrarySheet(this@PdfViewerActivity)
+            val reading = buildList {
+                if (isSearchInMenu) add(Action(R.string.pdf_tool_find, R.drawable.search_icon_control_normal_24dp, ::openSearch))
+                if (hasOutline && tools == null) add(Action(R.string.pdf_viewer_outline, R.drawable.video_chapters_line_icon_24dp) {
+                    PdfOutlineDialogFragment.show(this@PdfViewerActivity)
+                })
+            }
+            val full = Action(R.string.pdf_tool_fullscreen, R.drawable.video_aspect_ratio_line_icon_24dp) { setFullscreen(true) }
+            sheet.group(R.string.pdf_tool_reading, R.drawable.document_icon_white_24dp, reading, full) {
+                if (count > 1) pdfChoice(this@PdfViewerActivity, PdfChoice.READING, isInFlow) {
+                    Settings.PDF_CONTINUOUS.putValue(it)
+                }
+                pdfChoice(this@PdfViewerActivity, PdfChoice.PAPER, Settings.PDF_DARK_PAGES.valueCompat) {
+                    Settings.PDF_DARK_PAGES.putValue(it)
+                }
+            }
+            sheet.group(R.string.video_more_file, R.drawable.document_icon_white_24dp, buildList {
+                if (local) {
+                    add(Action(if (pinned == true) R.string.pdf_unpin else R.string.pdf_pin, R.drawable.pdf_pin_24dp) {
+                        withPublicFile { shelf.pin(listOf(it.toUri().toString()), pinned != true) }
+                    })
+                    add(Action(R.string.share, R.drawable.share_line_icon_24dp) {
+                        withPublicFile { FileJobService.share(listOf(it), listOf(MimeType.PDF), this@PdfViewerActivity) }
+                    })
+                }
+                if (!isConfidential && pdfFolderPath() != null) add(Action(R.string.pdf_tool_folder, R.drawable.video_folder_line_icon_24dp) {
+                    pdfFolderPath()?.let { startActivitySafe(FileListActivity.createShowInFolderIntent(it)) }
+                })
+            })
+            sheet.group(R.string.apps_open, R.drawable.open_with_line_icon_24dp, buildList {
+                if (local) add(Action(R.string.pdf_tool_open_with, R.drawable.open_with_line_icon_24dp) {
+                    withPublicFile { startActivitySafe(it.createOpenIntent(MimeType.PDF).withChooser()) }
+                })
+                add(Action(R.string.pdf_tool_start, R.drawable.settings_home_icon_white_24dp) {
+                    startActivitySafe(Intent(this@PdfViewerActivity, PdfLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    finish()
+                })
+                add(Action(R.string.settings_title, R.drawable.settings_line_icon_24dp) {
+                    startActivitySafe(SettingsActivity.createIntent(SettingsActivity.SECTION_PDF))
+                })
+                add(Action(R.string.text_open_ordo, R.mipmap.launcher_icon) { goHome(this@PdfViewerActivity) })
+            })
+            sheet.show()
+        }
+    }
 
     private fun pdfFolderPath(): Path? =
         rememberedPath?.let { runCatching { Paths.get(URI.create(it)) }.getOrNull() }

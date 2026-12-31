@@ -195,7 +195,7 @@
     <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
     <string name="analysis_preview">প্রিভিউ</string>
     <string name="analysis_treemap_title">স্টোরেজ কোথায় ব্যবহৃত হচ্ছে</string>
-    <string name="analysis_treemap_subtitle">সবচেয়ে বড় ফোল্ডার – খুলতে যেকোনোটিতে ট্যাপ করুন</string>
+    <string name="analysis_treemap_subtitle">খুলতে বড় ফোল্ডারে ট্যাপ করুন</string>
     <string name="analysis_growth_title">প্রতি মাসে নতুন</string>
     <string name="analysis_growth_subtitle">মাসে গড়ে %1$s · এই মাসে %2$s</string>
     <string name="analysis_kind_mine">আপনার ফাইল</string>
@@ -209,7 +209,7 @@
     <string name="analysis_open_folder">ফাইল তালিকায় খুলুন</string>
     <string name="analysis_share_of_files">আপনার ফাইলের %s</string>
     <string name="analysis_share_of_folder">%2$s-এর %1$s</string>
-    <string name="analysis_files_subtitle">বিস্তারিত দেখতে রিংয়ে ট্যাপ করুন, ফাইল দেখতে সারিতে</string>
+    <string name="analysis_files_subtitle">বিবরণে রিং, ফাইলে সারি চাপুন</string>
     <string name="analysis_scan_walking">স্টোরেজ স্ক্যান করা হচ্ছে</string>
     <string name="analysis_scan_comparing">ডুপ্লিকেট খোঁজা হচ্ছে</string>
     <string name="analysis_chart_show_each">আলাদা করে দেখান</string>
@@ -237,13 +237,13 @@
     <string name="cast_unfamiliar">আগের চেয়ে ভিন্ন ডিভাইস</string>
     <string name="cast_error_lost">%1$s-এর সাথে সংযোগ বিচ্ছিন্ন হয়ে গেছে। আপনার মিউজিক এখানে পজ করা হয়েছে।</string>
     <string name="headphones_title">হেডফোন</string>
-    <string name="headphones_entry_summary">বন্ধ · ভার্চুয়াল সারাউন্ড, কম ভলিউমে পূর্ণ সাউন্ড ও হেডফোন কারেকশন দেয়</string>
+    <string name="headphones_entry_summary">বন্ধ · সারাউন্ড, কম ভলিউম ও সংশোধন</string>
     <string name="headphones_open">হেডফোন সেটিংস খুলুন</string>
     <string name="headphones_virtual_surround">ভার্চুয়াল সারাউন্ড</string>
-    <string name="headphones_virtual_surround_summary">5.1 ও 7.1 সাউন্ড মাথার ভেতরের বদলে আপনার চারপাশে থাকা স্পিকারের মতো শোনায়। শুধু হেডফোনে, এবং Android আগে থেকেই স্প্যাশিয়াল অডিও চালু না রাখলে কাজ করে। মিউজিক: পরের ট্র্যাক থেকে।</string>
+    <string name="headphones_virtual_surround_summary">হেডফোনে চারপাশে ৫.১ ও ৭.১ শুনুন</string>
     <string name="headphones_virtual_surround_format">ভার্চুয়াল সারাউন্ড: %1$s সাউন্ড আপনার চারপাশে থাকা স্পিকারের মতো শোনাবে</string>
     <string name="headphones_calibration_title">আপনার হেডফোনের সাউন্ড কতটা জোরে হয়?</string>
-    <string name="headphones_calibration_summary">আপনার হেডফোন অনুযায়ী “কম ভলিউমে পূর্ণ সাউন্ড” টিউন করে। কম ভলিউমেই সাউন্ড জোরে হলে “আরও জোরে” বেছে নিন।</string>
+    <string name="headphones_calibration_summary">কম ভলিউমেও জোরে শোনালে বেশি জোরে বাছুন</string>
     <string name="headphones_calibration_quieter">আরও আস্তে</string>
     <string name="headphones_calibration_normal">স্বাভাবিক</string>
     <string name="headphones_calibration_louder">আরও জোরে</string>
@@ -255,7 +255,7 @@
     <string name="headphones_correction_source">%1$s দ্বারা পরিমাপ করা</string>
     <string name="headphones_correction_selected">%1$s, নির্বাচিত</string>
     <string name="headphones_correction_none">কোনো মডেল পাওয়া যায়নি</string>
-    <string name="headphones_correction_more">%2$dটির মধ্যে %1$dটি দেখানো হচ্ছে। নির্দিষ্ট করতে আরও টাইপ করুন।</string>
+    <string name="headphones_correction_more">%2$dটির মধ্যে %1$d · আরও লিখুন</string>
     <string name="headphones_correction_count">%1$dটি মডেল</string>
     <string name="home_storage_open">খুলুন</string>
     <string name="home_storage_analyze">বিশ্লেষণ করুন</string>
@@ -568,7 +568,7 @@
     </string-array>
     <string name="settings_accent_custom_title">কাস্টম রঙ</string>
     <string name="settings_accent_custom_summary">অ্যাকসেন্ট হিসেবে যেকোনো রঙ বেছে নিন</string>
-    <string name="settings_accent_custom_note">লেখা স্পষ্ট রাখার জন্য Ordo নিজেই উজ্জ্বলতা সামঞ্জস্য করে।</string>
+    <string name="settings_accent_custom_note">লেখা পড়তে উজ্জ্বলতা বদলায়</string>
     <string name="settings_accent_custom_hex">হেক্স কোড</string>
     <string name="settings_accent_custom_hex_helper">৬টি ক্যারেক্টার, যেমন #1D4ED8</string>
     <string name="settings_accent_custom_hex_error">৬টি ক্যারেক্টার লিখুন (0–9, A–F)</string>
@@ -624,15 +624,15 @@
     <string name="settings_ai_privacy_summary">Ordo এই ডিভাইসেই আপনার কমান্ড বোঝে। এগুলো কখনোই কোথাও পাঠানো হয় না।</string>
     <string name="settings_section_launcher_icons">বিল্ট-ইন অ্যাপ</string>
     <string name="settings_section_launcher_icons_summary">বিল্ট-ইন অ্যাপের নিজস্ব আইকন এবং আইকনের রঙ</string>
-    <string name="launcher_icons_info">Ordo কখনো নিজে থেকে কোনো আইকন চালু করে না।</string>
+    <string name="launcher_icons_info">শুধু আপনিই আইকন চালু করেন</string>
     <string name="launcher_music_label">Ordo মিউজিক</string>
     <string name="launcher_video_label">Ordo ভিডিও</string>
     <string name="navigation_app_subtitle">প্লেয়ার ও লাইব্রেরি</string>
     <string name="launcher_images_label">Ordo ছবি</string>
-    <string name="launcher_pdf_label">PDF</string>
-    <string name="launcher_music_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার মিউজিক লাইব্রেরিতে</string>
-    <string name="launcher_video_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার সব ভিডিওতে</string>
-    <string name="launcher_images_summary">আপনার অ্যাপ তালিকায় নিজস্ব আইকন, সরাসরি আপনার ছবি ও এডিটরে</string>
+    <string name="launcher_pdf_label">Ordo PDF</string>
+    <string name="launcher_music_summary">গান খোলার আইকন</string>
+    <string name="launcher_video_summary">ভিডিও খোলার আইকন</string>
+    <string name="launcher_images_summary">ছবি ও এডিটর খোলার আইকন</string>
     <string name="launcher_coming_soon">অ্যাপটি তৈরি হলেই আসছে</string>
     <string name="launcher_soon_title">শীঘ্রই আসছে</string>
     <string name="launcher_icon_enabled_message">“%1$s” চালু হয়েছে। আইকনটি দেখাতে আপনার লঞ্চারের কিছুক্ষণ সময় লাগতে পারে।</string>
@@ -778,6 +778,7 @@
         <item>@string/launcher_video_label</item>
         <item>@string/launcher_images_label</item>
         <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
     </string-array>
     <string name="settings_offer_crash_reports_title">ক্র্যাশ রিপোর্টের অপশন</string>
     <string name="settings_offer_crash_reports_summary">Ordo অপ্রত্যাশিতভাবে বন্ধ হয়ে গেলে, ইমেইলে রিপোর্ট পাঠাবেন কি না তা একবার জিজ্ঞাসা করবে। আপনার ট্যাপ ছাড়া কিছুই পাঠানো হয় না।</string>
@@ -1006,12 +1007,12 @@
     <string name="colour_world_title">রঙের জগৎ</string>
     <string name="colour_world_ordo">Ordo-এর রং</string>
     <string name="colour_world_number">নং %1$s</string>
-    <string name="colour_world_text">১,০০০,০০০-এর মধ্যে একটি। প্রতিটিতে সাদা লেখা সহজেই পড়া যায়।</string>
+    <string name="colour_world_text">১০ লক্ষ সহজপাঠ্য রঙের থিম</string>
     <string name="colour_world_shuffle">শাফল</string>
     <string name="colour_world_back">আগেরটিতে ফিরে যান</string>
     <string name="colour_world_apply">এটি ব্যবহার করুন</string>
     <string name="colour_world_enter">একটি নম্বর লিখুন</string>
-    <string name="colour_world_enter_hint">১ থেকে ১,০০০,০০০, Combo Studio-এর মতোই</string>
+    <string name="colour_world_enter_hint">১–১০,০০,০০০ (Combo Studio)</string>
     <string name="colour_world_number_description">রঙের জগৎ %1$s, নম্বর লিখতে ট্যাপ করুন</string>
     <string name="file_list_view_title">ভিউ</string>
     <string name="file_list_sort_title">সাজানোর ধরন</string>
@@ -1738,7 +1739,7 @@
     <string name="audio_sound_title">সাউন্ড</string>
     <string name="audio_sound_checking">সাউন্ড ইফেক্ট পরীক্ষা করা হচ্ছে…</string>
     <string name="audio_sound_equalizer">ইকুয়ালাইজার</string>
-    <string name="audio_sound_curve_hint">একটি হ্যান্ডেল 150\u00A0ms চেপে ধরে রাখুন, তারপর টেনে নিন।</string>
+    <string name="audio_sound_curve_hint">১৫০ ms ধরে টানুন</string>
     <string name="audio_sound_fine_tune">ফাইন-টিউন</string>
     <string name="audio_sound_collapsed">সংকুচিত</string>
     <string name="audio_sound_expanded">প্রসারিত</string>
@@ -1752,7 +1753,7 @@
     <string name="audio_sound_strength">তীব্রতা</string>
     <string name="audio_sound_normalization_heading">ভলিউম</string>
     <string name="audio_sound_normalization">ভলিউম সমান করুন</string>
-    <string name="audio_sound_normalization_summary">ReplayGain / R128 ট্যাগ ব্যবহার করে, অথবা ট্যাগ না থাকা ফাইলের জন্য একবার পরিমাপ করে</string>
+    <string name="audio_sound_normalization_summary">ReplayGain/R128 বা একবার মাপা</string>
     <string name="audio_sound_normalization_preamp">প্রি-অ্যাম্প</string>
     <string name="audio_sound_playback_heading">প্লেব্যাক</string>
     <string name="audio_output_title">এতে প্লে করুন…</string>
@@ -1774,9 +1775,9 @@
     <string name="audio_sound_resume_headphones">হেডফোন কানেক্ট হলে আবার শুরু করুন</string>
     <string name="audio_sound_headphones_summary">কানেক্ট করার পর পজ থাকা প্লেব্যাক আবার শুরু করে</string>
     <string name="audio_sound_bit_perfect">USB DAC-এ বিট-পারফেক্ট</string>
-    <string name="audio_sound_bit_perfect_summary">এটি সমর্থন করে এমন USB DAC-এ প্রতিটি গান অপরিবর্তিতভাবে পাঠায়। এটি চালু থাকলে সাউন্ড ইফেক্ট, ভলিউম সমতা ও লিমিটার বন্ধ থাকে।</string>
-    <string name="audio_sound_bypassed">USB DAC-এ বিট-পারফেক্ট – এই গানের জন্য সাউন্ড বাইপাস করা হয়েছে</string>
-    <string name="audio_sound_bit_perfect_song_not">DAC এই গানটি অপরিবর্তিতভাবে প্লে করতে পারবে না, তাই এটি সব সাউন্ড সেটিংসসহ সাধারণভাবে প্লে হচ্ছে।</string>
+    <string name="audio_sound_bit_perfect_summary">USB DAC সরাসরি, ইফেক্ট, সমতা ও লিমিটার ছাড়া</string>
+    <string name="audio_sound_bypassed">USB DAC-তে ইফেক্ট বন্ধ</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC সমর্থন করে না · সাউন্ড চালু</string>
     <string name="audio_output_bit_perfect_format">বিট-পারফেক্ট · %1$s</string>
     <string name="audio_output_offload">অফলোড</string>
     <string name="audio_sound_sleep_heading">স্লিপ টাইমার</string>
@@ -1843,8 +1844,8 @@
     <string name="audio_sleep_end_track_short">ট্র্যাক শেষে</string>
     <string name="audio_sound_highs">বাদ পড়া হাই ফ্রিকোয়েন্সি পূরণ করুন</string>
     <string name="audio_sound_highs_summary">বেশি কমপ্রেস করা ফাইলে বাদ পড়া হাই ফ্রিকোয়েন্সি যোগ করে, আলতোভাবে এবং শুধু কাট-অফ সীমার উপরে</string>
-    <string name="audio_sound_highs_found">%1$.1f kHz-এ কাট-অফ পাওয়া গেছে, এর উপরে পূরণ করা হয়েছে</string>
-    <string name="audio_sound_highs_none">কোনো বাদ পড়া হাই ফ্রিকোয়েন্সি পাওয়া যায়নি, কিছু যোগ করা হয়নি</string>
+    <string name="audio_sound_highs_found">%1$.1f kHz-এর ওপরে যোগ হয়</string>
+    <string name="audio_sound_highs_none">উচ্চ স্বর সম্পূর্ণ</string>
     <string name="audio_sound_quiet">কম ভলিউমে পূর্ণাঙ্গ সাউন্ড</string>
     <string name="audio_sound_quiet_summary">কম ভলিউমে বেস ও ট্রেবল আলতোভাবে বাড়ায়</string>
     <string name="audio_sound_quiet_value">এই ভলিউমে সর্বোচ্চ +%1$d dB বেস</string>
@@ -1873,7 +1874,7 @@
     <string name="image_editor_invert">উল্টে দিন</string>
     <string name="image_editor_delete_local">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট মুছুন</string>
     <string name="image_editor_add_local">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট যোগ করুন</string>
-    <string name="image_editor_add_local_hint">ছবির নির্দিষ্ট অংশ আলাদাভাবে এডিট করতে নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট যোগ করুন</string>
+    <string name="image_editor_add_local_hint">যে অংশ বদলাবেন তা বাছুন</string>
     <string name="image_editor_local_deleted">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্ট মুছে ফেলা হয়েছে</string>
     <string name="image_editor_more_local_options">নির্দিষ্ট অংশের অ্যাডজাস্টমেন্টের আরও অপশন</string>
     <string name="image_editor_paint">আঁকুন</string>
@@ -1940,11 +1941,11 @@
         <item>শুধু সাউন্ড</item>
     </string-array>
     <string name="video_settings_pip">পিকচার-ইন-পিকচার</string>
-    <string name="video_settings_pip_summary">ভিডিও চলার সময় হোম স্ক্রীনে গেলে এটি একটি ছোট উইন্ডোতে চলতে থাকে</string>
+    <string name="video_settings_pip_summary">হোমে ছোট উইন্ডোতে চালিয়ে যান</string>
     <string name="video_settings_back_pip">ব্যাক করলে ছোট উইন্ডোতে চালিয়ে যান</string>
-    <string name="video_settings_back_pip_summary">ভিডিও চলার সময় ব্যাক করলে এটি একটি ছোট উইন্ডোতে চলতে থাকে</string>
-    <string name="video_settings_back_pip_unsupported">উপলব্ধ নয়: এই ডিভাইসটি পিকচার-ইন-পিকচার সমর্থন করে না</string>
-    <string name="video_settings_back_pip_denied">উপলব্ধ নয়: সিস্টেম সেটিংসে Ordo-র জন্য পিকচার-ইন-পিকচার বন্ধ করা আছে</string>
+    <string name="video_settings_back_pip_summary">ফিরলে ছোট উইন্ডোতে ভিডিও চলে</string>
+    <string name="video_settings_back_pip_unsupported">ডিভাইসে পিকচার-ইন-পিকচার নেই</string>
+    <string name="video_settings_back_pip_denied">Android-এ Ordo-র পিকচার-ইন-পিকচার বন্ধ</string>
     <string name="video_background_channel">ভিডিও প্লেব্যাক</string>
     <string name="video_player_pip">পিকচার-ইন-পিকচার</string>
     <string name="video_player_sleep_timer">স্লিপ টাইমার</string>
@@ -2098,7 +2099,7 @@
     <string name="video_signal_waiting">প্লেব্যাকের জন্য অপেক্ষা করা হচ্ছে</string>
     <string name="video_info_signal_path">সিগন্যাল পাথ</string>
     <string name="video_settings_ambient_gamma">ঘরের আলো অনুযায়ী গামা সামঞ্জস্য করুন (পরীক্ষামূলক)</string>
-    <string name="video_settings_ambient_gamma_summary">উজ্জ্বল ঘরে মিড-টোন উজ্জ্বল করে (ITU-R BT.2390), কেবল ছবির মান উন্নয়ন চালু থাকলেই</string>
+    <string name="video_settings_ambient_gamma_summary">আলোতে ছবি উন্নয়ন মাঝারি টোন উজ্জ্বল করে</string>
     <string name="video_signal_pacing">ফ্রেম পেসিং</string>
     <string name="video_signal_pacing_pulldown_format">%2$s Hz-এ %1$s: %5$s ফ্রেমে %3$d:%4$d পুলডাউন, %6$s দীর্ঘ (প্রত্যাশিত %7$s, %8$dটি ফ্রেম)</string>
     <string name="video_signal_pacing_measuring">মাপা হচ্ছে …</string>
@@ -2117,16 +2118,16 @@
     <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
     <string name="video_picture_adjust_reset">রিসেট</string>
     <string name="video_picture_adjust_unavailable">HDR বা সুরক্ষিত ভিডিওর ক্ষেত্রে এটি সম্ভব নয়।</string>
-    <string name="video_picture_adjust_not_remembered">পরিবর্তনগুলো এখন প্রয়োগ হবে, তবে এই ভিডিওর জন্য মনে রাখা হবে না।</string>
+    <string name="video_picture_adjust_not_remembered">শুধু এবার পরিবর্তন কার্যকর</string>
     <string name="video_picture_deinterlace">ইন্টারলেসিং সরান</string>
     <string-array name="video_picture_deinterlace_names">
         <item>স্বয়ংক্রিয়</item>
         <item>চালু</item>
         <item>বন্ধ</item>
     </string-array>
-    <string name="video_picture_deinterlace_detected_interlaced">এই ভিডিওটি ইন্টারলেসড। স্বয়ংক্রিয় মোডে ইন্টারলেসিং দূর করা হয়।</string>
-    <string name="video_picture_deinterlace_detected_progressive">এই ভিডিওতে ফুল ফ্রেম আছে: স্বয়ংক্রিয় মোড এটি অপরিবর্তিত রাখে।</string>
-    <string name="video_picture_deinterlace_detected_unknown">ফাইলটিতে এটি ইন্টারলেসড কি না তা উল্লেখ নেই। নড়াচড়ার সময় চিরুনির মতো দাগ দেখলে এটি চালু করুন।</string>
+    <string name="video_picture_deinterlace_detected_interlaced">স্বয়ংক্রিয় মোডে ইন্টারলেসিং দূর হয়</string>
+    <string name="video_picture_deinterlace_detected_progressive">স্বয়ংক্রিয় মোডে ফুল ফ্রেম অপরিবর্তিত থাকে</string>
+    <string name="video_picture_deinterlace_detected_unknown">অজানা · চিরুনির মতো দাগ দেখলে চালু করুন</string>
     <string name="video_settings_upscaler">আপস্কেলিং</string>
     <string-array name="video_settings_upscaler_entries">
         <item>স্ট্যান্ডার্ড (Lanczos)</item>
@@ -2387,9 +2388,9 @@
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">জুম %1$s। রিসেট করতে ট্যাপ করুন।</string>
     <string name="video_sound_menu">সাউন্ড</string>
-    <string name="video_sound_own_settings">শুধু ভিডিওর জন্য – আপনার মিউজিকের সাউন্ড যেমন আছে তেমনই থাকবে</string>
+    <string name="video_sound_own_settings">শুধু ভিডিওতে প্রযোজ্য</string>
     <string name="video_sound_dialog">স্পষ্ট সংলাপ</string>
-    <string name="video_sound_dialog_summary">কণ্ঠস্বরকে মিউজিক ও শব্দের চেয়ে 10 LU (হালকা) বা 15 LU (জোরালো) ওপরে তুলে ধরে</string>
+    <string name="video_sound_dialog_summary">কণ্ঠ অন্য শব্দের চেয়ে ১০ বা ১৫ LU বেশি</string>
     <string name="video_sound_dialog_light">হালকা · 10 LU</string>
     <string name="video_sound_dialog_strong">জোরালো · 15 LU</string>
     <string name="video_sound_dialog_state">কণ্ঠস্বর এখন বাকি শব্দের চেয়ে %1$s LU ওপরে (আগে: %2$s LU)</string>
@@ -2405,7 +2406,7 @@
     <string name="video_sound_spatial_held_back_format">Ordo মিক্স: স্পষ্ট সংলাপ, নাইট মোড বা মনো চালু থাকলে সিস্টেমের স্প্যাশিয়াল অডিওর বদলে Ordo নিজেই %1$s সাউন্ড মিক্স করে</string>
     <string name="video_sound_spatial_format">সিস্টেম স্প্যাশিয়াল অডিও: %1$s সাউন্ড অপরিবর্তিত অবস্থায় Android-এ যায়</string>
     <string name="video_sound_level">ভলিউম সমান করুন</string>
-    <string name="video_sound_level_summary">প্রতিটি সিনেমা ব্যাকগ্রাউন্ডে একবার পরিমাপ করে, যাতে কম ও বেশি শব্দের সিনেমা একই মাত্রায় বাজে</string>
+    <string name="video_sound_level_summary">সমান ভলিউমের জন্য প্রতি সিনেমা একবার মাপে</string>
     <string name="video_audio_track_menu">অডিও ট্র্যাক</string>
     <string name="video_audio_track_title">অডিও ট্র্যাক</string>
     <string name="video_audio_track_unknown_language">ট্র্যাক %1$d</string>
@@ -2413,7 +2414,7 @@
     <string name="video_audio_track_unplayable">এই ডিভাইসে চালানো যাবে না</string>
     <string name="video_audio_track_none">এই ভিডিওতে কোনো অডিও ট্র্যাক নেই।</string>
     <string name="video_audio_sync">অডিও সিঙ্ক</string>
-    <string name="video_audio_sync_summary">ঠোঁট নড়া ও কণ্ঠস্বর না মিললে 50 ms ধাপে অডিও আগে-পিছে নিন। প্রতিটি আউটপুটের জন্য Ordo এটি মনে রাখে, যেমন আপনার Bluetooth হেডফোন।</string>
+    <string name="video_audio_sync_summary">৫০ ms ধাপ, আউটপুট অনুযায়ী সেভ</string>
     <string name="video_audio_sync_zero">সিঙ্ক করা (0 ms)</string>
     <string name="video_audio_sync_later">শব্দ %1$d ms পরে</string>
     <string name="video_audio_sync_earlier">শব্দ %1$d ms আগে</string>
@@ -2427,10 +2428,10 @@
     <string name="video_sound_balance_right_button">আরও ডানে</string>
     <string name="video_signal_stage_downmix">স্টেরিওতে Ordo মিক্স</string>
     <string name="video_sound_isolate">ডায়ালগ আইসোলেশন প্লাস</string>
-    <string name="video_sound_isolate_summary">এই ডিভাইসের একটি স্পিচ মডেল মিউজিক ও সাউন্ড এফেক্ট থেকে কণ্ঠস্বর আলাদা করে এবং বাকি শব্দ 9 dB কমিয়ে দেয়। সিনেমার জন্য, গানের জন্য নয়।</string>
+    <string name="video_sound_isolate_summary">সিনেমায় কথা ছাড়া বাকি শব্দ ৯ dB কমায়</string>
     <string name="video_sound_isolate_downloading">মডেল লোড হচ্ছে … %1$d %%</string>
     <string name="video_sound_isolate_failed">মডেলটি লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
-    <string name="video_sound_isolate_idle">শুধুমাত্র 48 kHz সাউন্ডেই কাজ করে। এই সিনেমাটি অপরিবর্তিতভাবে চলবে।</string>
+    <string name="video_sound_isolate_idle">এখানে বন্ধ · ৪৮ kHz চাই</string>
     <string name="video_sound_isolate_note">ডিফল্টভাবে বন্ধ থাকে। প্রথমবার চালু করার সময় GitHub থেকে একবার মডেলটি লোড করার আগে Ordo আপনার অনুমতি নেবে (8 MB, DeepFilterNet3, MIT বা Apache 2.0)। এরপর এটি অফলাইনেই চলবে।</string>
     <string name="video_sound_isolate_confirm_title">স্পিচ মডেল লোড করবেন?</string>
     <string name="video_sound_isolate_confirm_message">“ডায়ালগ আইসোলেশন প্লাস”-এর জন্য DeepFilterNet3 মডেল প্রয়োজন (8 MB, MIT বা Apache 2.0)। Ordo এটি GitHub থেকে একবার লোড করে; এরপর এটি এই ডিভাইসে অফলাইনে কাজ করে। “স্পষ্ট সংলাপ”-এর সাথেও কাজ করে।</string>
@@ -2443,7 +2444,7 @@
     <string name="video_subtitles_delay">বিলম্ব</string>
     <string name="video_subtitles_earlier_format">%1$s আগে দেখান</string>
     <string name="video_subtitles_later_format">%1$s পরে দেখান</string>
-    <string name="video_subtitles_delay_text_only">সময় পরিবর্তন শুধু টেক্সট সাবটাইটেলের জন্য কাজ করে।</string>
+    <string name="video_subtitles_delay_text_only">শুধু টেক্সট সাবটাইটেল সরানো যায়</string>
     <string name="video_subtitles_charset">ক্যারেক্টার এনকোডিং</string>
     <string name="video_subtitles_charset_auto_format">স্বয়ংক্রিয় (%1$s)</string>
     <string-array name="video_subtitles_charset_names">
@@ -2462,7 +2463,7 @@
     <string name="video_subtitles_style_system">সিস্টেমের মতো</string>
     <string name="video_subtitles_style_system_summary">Android-এর ক্যাপশন সেটিংস (অ্যাক্সেসিবিলিটি › ক্যাপশন)</string>
     <string name="video_subtitles_style_file">ফাইলের স্টাইল</string>
-    <string name="video_subtitles_style_file_summary">ASS ও SSA ফাইলগুলো তাদের নিজস্ব রঙ, ফন্ট এবং আকার বজায় রাখে</string>
+    <string name="video_subtitles_style_file_summary">ASS ও SSA-এর রং, ফন্ট ও মাপ রাখে</string>
     <string name="video_subtitles_style_reset">স্টাইল রিসেট করুন</string>
     <string name="video_subtitles_preview_text">কোলন থেকে শুভেচ্ছা –\nসাবটাইটেল ঠিক এমন দেখাবে।</string>
     <string name="video_subtitles_preview_description">হালকা ও গাঢ় ছবির ওপর সাবটাইটেলের প্রিভিউ</string>
@@ -2490,7 +2491,7 @@
         <item>সায়ান</item>
         <item>সবুজ</item>
     </string-array>
-    <string name="video_subtitles_bitmap_note">এই ট্র্যাকটি ছবির সমন্বয়ে তৈরি, তাই আকার ও রঙ বদলালে এটি পরিবর্তিত হয় না।</string>
+    <string name="video_subtitles_bitmap_note">ছবির সাবটাইটেলের মাপ ও রং স্থির</string>
     <string name="video_subtitles_not_subtitle">এই ফাইলটি কোনো সাবটাইটেল ফাইল নয় (SRT, VTT, ASS, SSA বা TTML)।</string>
     <string name="video_subtitles_read_error">সাবটাইটেল পড়া যায়নি।</string>
     <string name="video_subtitles_too_large">সাবটাইটেল ফাইলটি অনেক বড়।</string>
@@ -2502,7 +2503,7 @@
         <item>ইংরেজি</item>
     </string-array>
     <string name="video_settings_subtitles_auto">স্বয়ংক্রিয় সাবটাইটেল</string>
-    <string name="video_settings_subtitles_auto_summary">অডিও অন্য ভাষায় হলে আপনার ভাষার সাবটাইটেল স্বয়ংক্রিয়ভাবে চালু হয়: প্রথমে ভিডিওর পাশের ফাইল, তারপর ভিডিওর ভেতরের ট্র্যাক।</string>
+    <string name="video_settings_subtitles_auto_summary">অন্য ভাষায় আগে ফাইল, পরে ট্র্যাক</string>
     <string name="video_settings_subtitle_reading">পড়ার সহায়তা</string>
     <string-array name="video_settings_subtitle_reading_entries">
         <item>বন্ধ</item>
@@ -2511,11 +2512,11 @@
         <item>দ্রুত (প্রতি সেকেন্ডে ২০টি অক্ষর)</item>
     </string-array>
     <string name="video_settings_subtitle_slow_down">সাবটাইটেল দ্রুত বদলালে কিছুক্ষণের জন্য গতি কমান</string>
-    <string name="video_settings_subtitle_slow_down_summary">কোনো সাবটাইটেল লাইন পড়ার সহায়তার সীমার চেয়ে দ্রুত হলে ভিডিওটি 0.9× গতিতে চলে। কণ্ঠের স্বর একই থাকে।</string>
+    <string name="video_settings_subtitle_slow_down_summary">দ্রুত লেখায় ০.৯×, সুর একই থাকে</string>
     <string name="video_settings_subtitle_sounds">শব্দের বিবরণ দেখান</string>
-    <string name="video_settings_subtitle_sounds_summary">সাবটাইটেল ফাইলে থাকা [সঙ্গীত] বা (দরজা বন্ধ হওয়ার শব্দ)-এর মতো নির্দেশনা</string>
+    <string name="video_settings_subtitle_sounds_summary">[সঙ্গীত]-এর মতো বর্ণনা দেখান</string>
     <string name="video_settings_subtitle_speaker_colors">বক্তার নাম রঙিন করুন</string>
-    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম, যেমন ANNA:, আলাদা রঙে দেখায়: হলুদ, সায়ান, সবুজ</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">প্রতিটি বক্তার নাম আলাদা রঙে দেখা যায়</string>
     <string name="image_editor_ai_studio">AI টুল</string>
     <string name="image_editor_ai_studio_text">সবকিছু আপনার ডিভাইসেই হয়</string>
     <string name="image_editor_ai_card_cutout">ব্যাকগ্রাউন্ড সরান</string>
@@ -2616,4 +2617,23 @@
     <string name="server_credentials_not_saved">সার্ভারের সেটিংস নিরাপদে সেভ করা যায়নি। অ্যাপ আবার চালু করলে পরিবর্তনগুলো হারিয়ে যেতে পারে।</string>
     <string name="file_job_reason_pending_replacement">Ordo নিরাপদে এই ফাইলটি প্রতিস্থাপন করতে পারছে না। ফাইলটি ভল্টে সরানোর আগে দুটো সংস্করণই দেখে নিন।</string>
     <string name="vault_open_other_app">অন্য একটি অ্যাপকে ভল্ট থেকে এই ফাইলটি পড়ার অনুমতি দেবেন?</string>
+    <string name="document_offer_icon">হোম স্ক্রিনে %1$s</string>
+    <string name="launcher_pdf_summary">অ্যাপ তালিকা থেকে সরাসরি PDF খুলুন</string>
+    <string name="pdf_all">সব PDF</string>
+    <string name="pdf_continue">পড়া চালিয়ে যান</string>
+    <string name="pdf_pinned">পিন করা</string>
+    <string name="pdf_recent">সাম্প্রতিক</string>
+    <string name="pdf_pin">পিন করুন</string>
+    <string name="pdf_unpin">পিন সরান</string>
+    <string name="pdf_empty">এখনও কোনো PDF নেই</string>
+    <string name="pdf_no_pins">এখানে পিন করতে একটি PDF চেপে ধরে রাখুন।</string>
+    <string name="pdf_no_recent">সম্প্রতি খোলা PDF এখানে দেখা যাবে।</string>
+    <string name="pdf_access">Ordo যাতে আপনার PDF খুঁজে পায় তার জন্য স্টোরেজ ব্যবহারের অনুমতি দিন।</string>
+    <string name="pdf_search">নাম দিয়ে PDF খুঁজুন</string>
+    <string name="pdf_previews">প্রথম পৃষ্ঠার প্রিভিউ</string>
+    <string name="pdf_remember">সম্প্রতি খোলা PDF মনে রাখুন</string>
+    <string name="pdf_remember_summary">বন্ধ করলে ইতিহাস ও পড়ার অবস্থান মুছে যাবে।</string>
+    <string name="document_add_icon">যোগ করুন</string>
+    <string name="pdf_empty_message">এই ডিভাইসে সেভ করা PDF এখানে দেখা যাবে।</string>
+    <string name="pdf_pages_badge">%1$d পৃষ্ঠা</string>
 </resources>

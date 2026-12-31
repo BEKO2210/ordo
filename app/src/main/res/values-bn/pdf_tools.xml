@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="pdf_tool_page">পৃষ্ঠা</string>
+    <string name="pdf_tool_find">খুঁজুন</string>
+    <string name="pdf_tool_reading">পড়া</string>
+    <string name="pdf_tool_single">এক পৃষ্ঠা করে</string>
+    <string name="pdf_tool_continuous">একটানা</string>
+    <string name="pdf_tool_fullscreen">পূর্ণ স্ক্রিন</string>
+    <string name="pdf_tool_light">হালকা</string>
+    <string name="pdf_tool_sort">সাজান</string>
+    <string name="pdf_tool_icon">আইকন</string>
+    <string name="pdf_tool_colour">রং</string>
+    <string name="pdf_tool_folder">ফোল্ডার</string>
+    <string name="pdf_tool_start">PDF হোম</string>
+    <string name="pdf_tool_open_with">অন্য অ্যাপ</string>
+    <string name="pdf_tool_view">দৃশ্য</string>
+    <string name="pdf_tool_library">লাইব্রেরি</string>
+    <string name="pdf_tool_night">রাত</string>
+    <string name="pdf_tool_paper">পাতার রং</string>
+    <string name="pdf_tool_turn">পাতা ওল্টানো</string>
+</resources>

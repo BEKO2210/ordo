@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Takt PDF monochrome, cropped to the glyph for Ordo’s tiles. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M255 165Q255 75 345 75H465V540L630 450L795 540V75Q900 75 900 180V615Q900 705 810 705H345Q255 705 255 615ZM60 330A60 60 0 0 1 180 330V675Q180 780 285 780H660A60 60 0 0 1 660 900H285Q60 900 60 675Z" />
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M525 75H735V420L630 360L525 420Z" />
+</vector>

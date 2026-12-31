@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- The first page of Ordo Text (viewer/text/home). -->
+<!-- Shared by Ordo Text and Ordo PDF. -->
 
 <androidx.coordinatorlayout.widget.CoordinatorLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -24,7 +24,7 @@
             android:layout_height="?actionBarSize"
             app:popupTheme="?actionBarPopupTheme" />
 
-        <!-- The video folder chips in the gallery's fixed app bar. Keep all four within reach. -->
+        <!-- Keep all four filters within reach, even while scrolling. -->
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/kinds"
             android:layout_width="match_parent"
@@ -37,6 +37,74 @@
             app:chipSpacingHorizontal="6dp"
             app:selectionRequired="true"
             app:singleSelection="true" />
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/iconOffer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/page_margin"
+            android:layout_marginEnd="@dimen/page_margin"
+            android:layout_marginBottom="6dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="?colorSurfaceContainer"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="12dp"
+                android:paddingEnd="0dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:id="@+id/offerIcon"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:id="@+id/offerBody"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="0dp"
+                    android:paddingTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/offerText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:textAppearance="?textAppearanceTitleSmall"
+                        android:textColor="?colorOnSurface"
+                        app:autoSizeMinTextSize="9sp"
+                        app:autoSizeMaxTextSize="15sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/offerButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="0dp"
+                        android:paddingEnd="6dp"
+                        android:minHeight="48dp"
+                        android:text="@string/document_add_icon" />
+                </LinearLayout>
+                <ImageButton
+                    android:id="@+id/dismissOffer"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/close"
+                    app:srcCompat="@drawable/close_icon_white_24dp"
+                    app:tint="?colorOnSurfaceVariant" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </me.zhanghai.android.files.ui.CoordinatorAppBarLayout>
 
     <me.zhanghai.android.files.ui.CoordinatorScrollingFrameLayout
@@ -60,33 +128,60 @@
             android:layout_gravity="center"
             android:visibility="gone" />
 
-        <LinearLayout
+        <ScrollView
             android:id="@+id/emptyGroup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/phi_34"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
             android:visibility="gone">
 
-            <TextView
-                android:id="@+id/emptyText"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:hyphenationFrequency="none"
-                android:maxWidth="@dimen/phi_377"
-                android:textAppearance="?textAppearanceListItem" />
+                android:orientation="vertical"
+                android:padding="@dimen/phi_34">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/accessButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/phi_21"
-                android:minHeight="48dp"
-                android:text="@string/home_permission_action" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/emptyIcon"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:layout_marginBottom="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/pdf_app_icon_24dp"
+                    android:visibility="gone"
+                    app:tint="?colorPrimary" />
+
+                <TextView
+                    android:id="@+id/emptyText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:hyphenationFrequency="none"
+                    android:maxWidth="@dimen/phi_377"
+                    android:textAppearance="?textAppearanceListItem" />
+
+                <TextView
+                    android:id="@+id/emptyMessage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:maxWidth="300dp"
+                    android:text="@string/pdf_empty_message"
+                    android:textAppearance="?textAppearanceBodyMedium"
+                    android:textColor="?colorOnSurfaceVariant"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/accessButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/phi_21"
+                    android:minHeight="48dp"
+                    android:text="@string/home_permission_action" />
+            </LinearLayout>
+        </ScrollView>
 
         <!-- Additional layout to receive window insets as margin. -->
         <FrameLayout

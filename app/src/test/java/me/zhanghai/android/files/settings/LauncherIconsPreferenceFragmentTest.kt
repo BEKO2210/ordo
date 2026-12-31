@@ -45,13 +45,8 @@ class LauncherIconsPreferenceFragmentTest {
     }
 
     @Test
-    fun appsWithoutIconsAppearAsAComingSoonRowWithoutSwitchableColorEntries() {
+    fun noUnavailableAppIsAnnounced() {
         val context = RuntimeEnvironment.getApplication()
-        val soon = LauncherIconsPreferenceFragment.searchNodes(context).single { it.key == "launcher_soon" }
-
-        assertFalse(soon.isGroup)
-        assertEquals(context.getString(R.string.launcher_soon_title), soon.title)
-        assertEquals(listOf(context.getString(R.string.launcher_coming_soon)), soon.summaries)
-        assertEquals(0, soon.children.size)
+        assertFalse(LauncherIconsPreferenceFragment.searchNodes(context).any { it.key == "launcher_soon" })
     }
 }

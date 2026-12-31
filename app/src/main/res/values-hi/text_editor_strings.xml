@@ -38,7 +38,7 @@
     <string name="text_editor_bracket_close">यह कोष्ठक यहाँ ठीक नहीं है</string>
     <string name="text_editor_tag_open">अंतिम टैग &lt;/%1$s&gt; नहीं है</string>
     <string name="text_editor_tag_close">&lt;/%1$s&gt; का आरंभिक टैग नहीं है</string>
-    <string name="text_editor_rows_more">यहाँ सिर्फ़ पहली 2,000 पंक्तियाँ दिखती हैं। सभी पंक्तियाँ “टेक्स्ट” में हैं।</string>
+    <string name="text_editor_rows_more">पहली 2,000 पंक्तियाँ · सभी “टेक्स्ट” में</string>
     <string name="text_editor_bold">बोल्ड</string>
     <string name="text_editor_heading">शीर्षक</string>
     <string name="text_editor_list">सूची</string>

@@ -232,11 +232,16 @@ object Settings {
         R.string.pref_key_text_accent_custom_color, R.string.pref_default_value_accent_custom_color
     )
 
+    val PDF_ACCENT_CUSTOM_COLOR: SettingLiveData<String> = StringSettingLiveData(
+        R.string.pref_key_pdf_accent_custom_color, R.string.pref_default_value_accent_custom_color
+    )
+
     /** The colour setting that belongs to Ordo or a built-in app. */
     fun customColorOf(accent: SettingLiveData<String>): SettingLiveData<String> = when (accent) {
         MUSIC_ACCENT -> MUSIC_ACCENT_CUSTOM_COLOR
         VIDEO_ACCENT -> VIDEO_ACCENT_CUSTOM_COLOR
         TEXT_ACCENT -> TEXT_ACCENT_CUSTOM_COLOR
+        PDF_ACCENT -> PDF_ACCENT_CUSTOM_COLOR
         else -> ACCENT_CUSTOM_COLOR
     }
 
@@ -252,6 +257,9 @@ object Settings {
 
     val TEXT_ACCENT: SettingLiveData<String> =
         StringSettingLiveData(R.string.pref_key_text_accent, R.string.pref_default_value_app_accent)
+
+    val PDF_ACCENT: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_pdf_accent, R.string.pref_default_value_app_accent)
 
     /** Ordo Video's settings page (settings_video.xml); what the values mean: viewer/video/VideoPrefs.kt. */
     val VIDEO_END: SettingLiveData<String> =
@@ -482,6 +490,9 @@ object Settings {
 
     val TEXT_EDITOR_CODE_TEXT_SIZE: SettingLiveData<Int> =
         IntegerSettingLiveData(R.string.pref_key_text_editor_code_text_size, R.integer.pref_default_value_text_editor_text_size)
+
+    val PDF_REMEMBER: SettingLiveData<Boolean> =
+        BooleanSettingLiveData(R.string.pref_key_pdf_remember, R.bool.pref_default_value_true)
 
     val PDF_DARK_PAGES: SettingLiveData<Boolean> =
         BooleanSettingLiveData(R.string.pref_key_pdf_dark_pages, R.bool.pref_default_value_false)

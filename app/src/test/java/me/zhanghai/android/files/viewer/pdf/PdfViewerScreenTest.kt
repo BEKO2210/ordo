@@ -22,6 +22,8 @@ import me.zhanghai.android.files.filelist.FileListOrigin
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
+import me.zhanghai.android.files.vault.VaultSession
+import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,6 +60,8 @@ class PdfViewerScreenTest {
         val client = PdfClient { link }
         io.mockk.mockkObject(PdfClient.Companion)
         io.mockk.every { PdfClient.get(any()) } returns client
+        io.mockk.every { PdfClient.vault(any()) } returns client
+        io.mockk.every { PdfClient.previews(any()) } returns client
     }
 
     @After
@@ -86,6 +90,39 @@ class PdfViewerScreenTest {
 
     private fun PdfViewerActivity.showsError(): Boolean =
         findViewById<View>(R.id.errorText).isShown && !findViewById<View>(R.id.viewPager).isShown
+
+    @Test
+    fun onlyVaultDocumentsGoToTheVaultReader() {
+        val authority = RuntimeEnvironment.getApplication().packageName + ".vault"
+        Robolectric.setupContentProvider(DocumentProvider::class.java, authority)
+        val isolated = FakePdfLink().apply { onOpen = { it.done(PDF_INVALID, 0) } }
+        val privateReader = PdfClient { isolated }
+        io.mockk.every { PdfClient.vault(any()) } returns privateReader
+        val session = VaultSession.unlock {}
+        try {
+            val vault = launch(Uri.parse("content://$authority/${document.name}"), own = true)
+            waitFor("vault service") { vault.showsError() }
+            assertEquals(1, isolated.opens)
+            assertEquals(0, link.opens)
+            val outside = launch(Uri.parse("content://$AUTHORITY/${document.name}"))
+            waitFor("ordinary service") { outside.showsError() }
+            assertEquals(1, isolated.opens)
+            assertEquals(1, link.opens)
+        } finally {
+            VaultSession.lockIfCurrent(session)
+        }
+    }
+
+    @Test
+    fun homeInTheReaderOpensOrdoPdfAndOrdoHasItsOwnMenuEntry() {
+        val activity = launch(Uri.parse("content://$AUTHORITY/${document.name}"))
+        waitFor("the menu") { activity.showsError() }
+        val menu = activity.findViewById<Toolbar>(R.id.toolbar).menu
+        assertEquals(activity.getString(R.string.text_open_ordo), menu.findItem(R.id.action_open_ordo).title)
+        assertTrue(menu.performIdentifierAction(R.id.action_home, 0))
+        assertEquals(PdfLauncherActivity::class.java.name, shadowOf(activity).nextStartedActivity.component!!.className)
+        assertTrue(activity.isFinishing)
+    }
 
     @Test
     fun passwordGuardFailureAndServiceDeathHaveDifferentMessages() {

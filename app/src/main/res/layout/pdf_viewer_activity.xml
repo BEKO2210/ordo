@@ -21,7 +21,7 @@
         android:orientation="vertical">
 
         <!-- The toolbar already pads Close. Reserve its full width without taking extra room from the page line. -->
-        <com.google.android.material.appbar.MaterialToolbar
+        <me.zhanghai.android.files.viewer.pdf.PdfToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -93,7 +93,7 @@
                     app:iconPadding="0dp"
                     app:iconTint="?android:textColorPrimary" />
             </LinearLayout>
-        </com.google.android.material.appbar.MaterialToolbar>
+        </me.zhanghai.android.files.viewer.pdf.PdfToolbar>
 
         <include
             android:id="@+id/findBar"

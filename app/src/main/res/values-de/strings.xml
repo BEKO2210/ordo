@@ -351,12 +351,12 @@
     <string name="colour_world_title">Farbwelt</string>
     <string name="colour_world_ordo">Ordo-Farben</string>
     <string name="colour_world_number">Nr. %1$s</string>
-    <string name="colour_world_text">Eine von 1.000.000. Auf jeder bleibt die Schrift gut lesbar.</string>
+    <string name="colour_world_text">Eine Million gut lesbare Farbwelten</string>
     <string name="colour_world_shuffle">Mischen</string>
     <string name="colour_world_back">Zurück zur vorigen</string>
     <string name="colour_world_apply">Übernehmen</string>
     <string name="colour_world_enter">Nummer eingeben</string>
-    <string name="colour_world_enter_hint">1 bis 1.000.000, dieselben wie bei Combo Studio</string>
+    <string name="colour_world_enter_hint">1–1.000.000 wie in Combo Studio</string>
     <string name="colour_world_number_description">Farbwelt %1$s, tippen zum Eingeben einer Nummer</string>
     <string name="file_list_view_title">Ansicht</string>
     <string name="file_list_sort_title">Sortieren nach</string>
@@ -1211,7 +1211,7 @@
     <string name="audio_sound_title">Klang</string>
     <string name="audio_sound_checking">Klangeffekte werden geprüft…</string>
     <string name="audio_sound_equalizer">Equalizer</string>
-    <string name="audio_sound_curve_hint">Einen Griff 150 ms halten, dann ziehen.</string>
+    <string name="audio_sound_curve_hint">150 ms halten, ziehen</string>
     <string name="audio_sound_fine_tune">Genau einstellen</string>
     <string name="audio_sound_collapsed">Eingeklappt</string>
     <string name="audio_sound_expanded">Ausgeklappt</string>
@@ -1247,9 +1247,9 @@
     <string name="audio_sound_resume_headphones">Beim Verbinden von Kopfhörern fortsetzen</string>
     <string name="audio_sound_headphones_summary">Setzt pausierte Wiedergabe nach dem Verbinden fort</string>
     <string name="audio_sound_bit_perfect">Unverfälscht an USB-DAC</string>
-    <string name="audio_sound_bit_perfect_summary">Gibt jeden Titel unverändert an einen USB-DAC, der das kann. Solange das läuft, sind Klangeffekte, Lautstärkeangleich und Begrenzer&#160;aus.</string>
-    <string name="audio_sound_bypassed">Unverfälscht an USB-DAC – Klang ist für dieses Lied umgangen</string>
-    <string name="audio_sound_bit_perfect_song_not">Dieses Lied kann der DAC nicht unverfälscht. Es läuft wie gewohnt mit allen Klangeinstellungen.</string>
+    <string name="audio_sound_bit_perfect_summary">USB-DAC ohne Effekte, Pegelausgleich und Begrenzer</string>
+    <string name="audio_sound_bypassed">USB-DAC spielt ohne Effekte</string>
+    <string name="audio_sound_bit_perfect_song_not">Titel nicht direkt abspielbar · Klang aktiv</string>
     <string name="audio_output_bit_perfect_format">Bit-perfekt · %1$s</string>
     <string name="audio_output_offload">Offload</string>
     <string name="audio_sound_sleep_heading">Einschlaf-Timer</string>
@@ -1316,8 +1316,8 @@
     <string name="audio_sleep_end_track_short">Titelende</string>
     <string name="audio_sound_highs">Höhen ergänzen</string>
     <string name="audio_sound_highs_summary">Ergänzt fehlende Höhen bei stark komprimierten Dateien, leise und nur oberhalb ihrer Grenze</string>
-    <string name="audio_sound_highs_found">Grenze bei %1$.1f kHz erkannt, darüber wird ergänzt</string>
-    <string name="audio_sound_highs_none">Keine fehlenden Höhen erkannt, nichts wird ergänzt</string>
+    <string name="audio_sound_highs_found">Ergänzt Höhen ab %1$.1f kHz</string>
+    <string name="audio_sound_highs_none">Höhen vollständig</string>
     <string name="audio_sound_quiet">Leise hören mit vollem Klang</string>
     <string name="audio_sound_quiet_summary">Hebt bei leiser Wiedergabe sanft Bass und Höhen an</string>
     <string name="audio_sound_quiet_value">bis +%1$d dB Bass bei dieser Lautstärke</string>
@@ -1346,7 +1346,7 @@
     <string name="image_editor_invert">Umkehren</string>
     <string name="image_editor_delete_local">Bereich löschen</string>
     <string name="image_editor_add_local">Bereich hinzufügen</string>
-    <string name="image_editor_add_local_hint">Bereich hinzufügen, um Teile des Bildes gezielt anzupassen</string>
+    <string name="image_editor_add_local_hint">Bereich zum Bearbeiten wählen</string>
     <string name="image_editor_local_deleted">Bereich gelöscht</string>
     <string name="image_editor_more_local_options">Weitere Bereichsoptionen</string>
     <string name="image_editor_paint">Malen</string>

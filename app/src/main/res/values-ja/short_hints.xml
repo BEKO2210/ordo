@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">主な被写体を検出</string>
+    <string name="image_editor_ai_erase_short">消すものをなぞる</string>
+    <string name="image_editor_ai_upscale_short">4倍に拡大（最大3200万画素）</string>
+    <string name="image_editor_ai_fast">高速版</string>
+    <string name="ai_command_short">コマンドを入力または音声で指示</string>
+    <string name="ai_setup_short">まずプランを確認します</string>
+    <string name="ai_ram_short">メモリ不足</string>
+    <string name="ai_device_short">非対応のプロセッサ</string>
+    <string name="ai_space_short">空き容量不足</string>
+    <string name="home_customize_short">表示と並び順を変更</string>
+    <string name="home_tiles_short">チェックするとホームに表示</string>
+    <string name="open_with_short">チェックすると他のアプリで開く</string>
+    <string name="page_storages_short">端末、SDカード、サーバー</string>
+    <string name="page_bookmarks_short">サイドメニューのフォルダー</string>
+    <string name="analysis_mine_short">写真やファイル</string>
+    <string name="analysis_system_short">Android とアプリ</string>
+    <string name="analysis_free_short">新規ファイル用</string>
+    <string name="analysis_thumbnails_short">再生成可能</string>
+    <string name="video_audio_sync_detail">映像と音声がずれる場合、音声を 50 ms 単位で調整できます。Ordo は Bluetooth ヘッドホンなどの出力先ごとに設定を記憶します。</string>
+    <string name="video_sound_isolate_detail">このデバイス上の音声モデルが声と音楽・効果音を分離し、声以外を 9 dB 下げます。映画や動画向けで、音楽には向きません。</string>
+    <string name="headphones_virtual_surround_detail">5.1や7.1の音声が、頭の中ではなく周囲のスピーカーから鳴っているように聞こえます。ヘッドホン使用時かつAndroidの空間オーディオが無効な場合にのみ機能します。音楽：次の曲から適用されます。</string>
+    <string name="headphones_calibration_detail">「小音量でも豊かな音」をお使いのヘッドホンに合わせて調整します。低い音量でも大きく聞こえる場合は「大きめ」を選んでください。</string>
+    <string name="audio_sound_bit_perfect_detail">対応するUSB DACに各曲を無加工で送信します。この機能の動作中は、サウンド効果、音量均一化、リミッターがオフになります。</string>
+</resources>

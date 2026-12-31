@@ -6,6 +6,8 @@ Editor selbst arbeitet, steht in [TEXT-EDITOR-SECURITY.md](TEXT-EDITOR-SECURITY.
 **Wege hinein:** das eigene Symbol (Einstellungen › „Eingebaute Apps“, acht Farben, ab Werk aus), das Seitenmenü und die Kachel „Ordo Text“ auf der Startseite
 (ab Werk ausgeblendet). Bauweise wie bei Ordo Bilder: `launcher.TextAlias` und sieben Farben, Ziel `viewer.text.home.TextLauncherActivity`, nicht exportiert.
 
+Beim ersten Start kannst du das eigene Symbol direkt einschalten oder den Hinweis ausblenden. Später findest du den Schalter unter Einstellungen › Eingebaute Apps.
+
 Die Dateiliste erkennt dieselben Textendungen wie Ordo Text, etwa `.kt`, `.csv` und `.log.3`. Deine Wahl unter „Mit anderen Apps öffnen“ hat Vorrang. Bei lokalen `.ts`-Dateien unterscheidet Ordo weiterhin Videos von TypeScript.
 
 Bei einem Tipp auf eine Webseite (`.html`, `.htm`, `.xhtml`) in der Dateiliste öffnet Android den Browser oder fragt nach einer App. Wenn keine andere App die Datei öffnen kann, zeigt Ordo Text den Quelltext. Den siehst du auch, wenn du über „Öffnen mit“ Ordo Text wählst oder die Datei direkt in Ordo Text öffnest.
@@ -14,7 +16,7 @@ Unter „Code“ findest du auch E-Mails (`.eml`), Untertitel, Konfigurationsdat
 
 Ordo übernimmt beim Update ausdrücklich eingeschaltete Zeilennummern und Zeilenumbrüche, wenn sie sich vom früheren Standard unterscheiden lassen. Auch beim Umbenennen auf SD-Karten bleiben Ansicht und Zeile erhalten. Im Tresor erkennt Ordo Textdateien wie in der Dateiliste am Namen und am Dateityp. Für andere Apps fragt Ordo vor der App-Auswahl nach. Bei einem offenen Ersetzungsauftrag nimmt Ordo eindeutig zugeordnete Sicherungen als eigene Dateien in den Tresor mit. Bei unklarer Zuordnung stoppt der Vorgang.
 
-Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
+Im klassischen Design steht „Speichern“ unter der Diskette, bei großer Schrift allein. Beides ist auf die Mitte der anderen Knöpfe ausgerichtet. Beide Designs zeigen bei bearbeitbaren Dateien unter dem Namen „Gespeichert“ oder „Nicht gespeichert“. Ist neben „Speichern“ wenig Platz, kann der Hinweis im neuen Design auf zwei Zeilen stehen. Der Umschalter „Text | Formatiert“ hat zwei gleich breite Hälften. Auf dem Handy steht er unter dem Titel, auf dem Tablet daneben. Beim Lesen bleibt er sichtbar. Bei reduzierter oder ausgeschalteter Bewegung wechselt die Markierung sofort.
 
 **Startseite, von oben nach unten:**
 

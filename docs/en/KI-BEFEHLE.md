@@ -159,8 +159,7 @@ Tab S9 Ultra (Snapdragon 8 Gen 2, 12 GB), app build with KleidiAI, 4 threads:
   (`TRIM_MEMORY_RUNNING_CRITICAL`) or Ordo is in the background, the app frees the model, the smaller one as soon as nothing
   of Ordo shows.
 - **Said before the download:** AI commands and picture AI use the same place (`DeviceMemory`) to say how much memory is
-  needed and how much the device has, in the sizes on the box (4, 6, 8, 12 GB), with the download and the free storage. If
-  it is not enough, one sentence gives both numbers and what works without AI.
+  needed and how much the device has, in the sizes on the box (4, 6, 8, 12 GB), with the download and the free storage. The info button next to the short hint explains the command or setup. If memory is low, it shows both figures and explains what works without AI.
 
 ## Show/Search: infrastructure (16.11.2026, off for users)
 

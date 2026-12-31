@@ -9,6 +9,6 @@
     <string name="video_look_voices_state">अब आवाज़ें बेहतर सुनाई देती हैं</string>
     <string name="video_look_understand_summary">आवाज़ों को उभारता है और तेज़ साउंड वाले सीन का वॉल्यूम कम करता है। सबटाइटल भी मदद करते हैं।</string>
     <string name="video_look_level_measured">इस फ़िल्म को माप लिया गया है और इसका वॉल्यूम बराबर किया जाता है</string>
-    <string name="video_look_curve_hint">किसी बिंदु को दबाए रखें, फिर ऊपर या नीचे खींचें</string>
-    <string name="video_look_isolate_summary">फ़ोन पर ही आवाज़ों को संगीत और शोर से अलग करता है और बाकी को धीमा करता है। फ़िल्मों के लिए, संगीत के लिए नहीं।</string>
+    <string name="video_look_curve_hint">दबाकर ऊपर या नीचे खींचें</string>
+    <string name="video_look_isolate_summary">फ़िल्म में आवाज़ के पीछे का शोर घटाता है</string>
 </resources>

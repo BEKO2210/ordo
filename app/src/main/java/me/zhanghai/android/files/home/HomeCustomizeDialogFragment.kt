@@ -26,6 +26,7 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.HomeCustomizeDialogBinding
 import me.zhanghai.android.files.databinding.HomeCustomizeRowBinding
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.ui.showHint
 import me.zhanghai.android.files.util.getColorByAttr
 import me.zhanghai.android.files.util.isMaterial3Theme
 import me.zhanghai.android.files.util.showOnce
@@ -42,6 +43,7 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val builder = MaterialAlertDialogBuilder(requireContext(), theme)
         val binding = HomeCustomizeDialogBinding.inflate(LayoutInflater.from(builder.context))
+        binding.hint.showHint(R.string.home_customize_short, getString(R.string.home_customize_hint))
         rows = binding.rows
         addRows()
         binding.tilesButton.setOnClickListener { HomeTilesDialogFragment().showOnce(this) }

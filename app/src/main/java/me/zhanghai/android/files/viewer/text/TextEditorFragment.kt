@@ -242,7 +242,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             binding.toolbar.setSubtitleTextColor(activity.getColorByAttr(com.google.android.material.R.attr.colorOnSurfaceVariant))
             if (Settings.isNewDesign) {
                 activity.findViewById<View>(R.id.pageBottomFade).isVisible = false
-                binding.toolbar.addOnLayoutChangeListener { toolbar, _, _, _, _, _, _, _, _ -> toolbar.post { showSaveButton() } }
             } else {
                 binding.toolbar.keepHeadline(pageMargin(activity), 20f, oneLine = true)
             }
@@ -1103,7 +1102,13 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
                 val min = context.dpToDimensionPixelSize(11)
                 if (max > min && TextViewCompat.getAutoSizeTextType(label) == TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
                     label.setTextSize(TypedValue.COMPLEX_UNIT_PX, max.toFloat())
-                    label.setHorizontallyScrolling(false)
+                    // The labelled Save action can leave too little room even at the minimum size.
+                    if (Settings.isNewDesign) {
+                        label.isSingleLine = false
+                        label.maxLines = 2
+                    } else {
+                        label.setHorizontallyScrolling(false)
+                    }
                     TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(label, min, max, 1, TypedValue.COMPLEX_UNIT_PX)
                 }
             }
@@ -1119,17 +1124,6 @@ class TextEditorFragment : Fragment(), ConfirmReloadDialogFragment.Listener,
             savesFromBar = unsaved
             menuBinding.saveItem.setShowAsAction(if (unsaved) MenuItem.SHOW_AS_ACTION_ALWAYS else MenuItem.SHOW_AS_ACTION_NEVER)
         }
-        val button = binding.toolbar.findViewById<TextView>(R.id.action_save) ?: return
-        button.centreBarLabel()
-        val context = button.context
-        val changed = viewModel.isTextChanged.value && button.isEnabled
-        button.backgroundTintList =
-            if (changed) ColorStateList.valueOf(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)) else null
-        button.setTextColor(
-            context.getColorByAttr(
-                if (changed) com.google.android.material.R.attr.colorOnPrimary else com.google.android.material.R.attr.colorOnSurface
-            )
-        )
     }
 
     private fun onReload() = settled {

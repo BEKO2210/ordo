@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="image_editor_ai_subject_short">Detecta o assunto</string>
+    <string name="image_editor_ai_erase_short">Pinte sobre o objeto</string>
+    <string name="image_editor_ai_upscale_short">4× maior, até 32 MP</string>
+    <string name="image_editor_ai_fast">Versão rápida</string>
+    <string name="ai_command_short">Digite ou dite um comando</string>
+    <string name="ai_setup_short">Você confirma o plano primeiro</string>
+    <string name="ai_ram_short">Memória RAM insuficiente</string>
+    <string name="ai_device_short">Processador incompatível</string>
+    <string name="ai_space_short">Falta espaço</string>
+    <string name="home_customize_short">Mostre e ordene as seções</string>
+    <string name="home_tiles_short">Marque para exibir no início</string>
+    <string name="open_with_short">Marque para abrir em outro app</string>
+    <string name="page_storages_short">Dispositivo, cartões SD e servidores</string>
+    <string name="page_bookmarks_short">Pastas no menu lateral</string>
+    <string name="analysis_mine_short">Fotos, arquivos</string>
+    <string name="analysis_system_short">Android e apps</string>
+    <string name="analysis_free_short">Novos arquivos</string>
+    <string name="analysis_thumbnails_short">Recriadas</string>
+    <string name="video_audio_sync_detail">Se os lábios e a voz não coincidirem, ajuste o som em intervalos de 50 ms. O Ordo memoriza o ajuste para cada saída, como seus fones de ouvido Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Um modelo de fala neste dispositivo separa as vozes da música e dos efeitos e reduz o restante em 9 dB. Para filmes, não para música.</string>
+    <string name="headphones_virtual_surround_detail">O áudio 5.1 e 7.1 soa como alto-falantes ao seu redor, em vez de dentro da sua cabeça. Somente com fones de ouvido e quando o Android ainda não estiver usando áudio espacial. Música: a partir da próxima faixa.</string>
+    <string name="headphones_calibration_detail">Ajusta “Som encorpado em volume baixo” aos seus fones de ouvido. Escolha “Mais alto” se eles já ficarem altos em volume baixo.</string>
+    <string name="audio_sound_bit_perfect_detail">Envia cada música sem alterações a um USB DAC compatível. Enquanto isso estiver ativo, efeitos sonoros, nivelamento de volume e limitador ficam desativados.</string>
+</resources>

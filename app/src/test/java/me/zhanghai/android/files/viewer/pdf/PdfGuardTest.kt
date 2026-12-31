@@ -278,6 +278,7 @@ internal fun useFakePdfService(
         private var page: Bitmap? = null
         override fun open(file: ParcelFileDescriptor, password: ByteArray?, reply: IPdfReply) {
             more.beforeOpen()
+            more.selectDocument(file)
             reply.done(if (more.password == password?.decodeToString()) count() else PDF_PASSWORD, 0)
         }
         private var index = 0
@@ -314,7 +315,6 @@ internal fun useFakePdfService(
         override fun text(index: Int, memory: Bundle, reply: IPdfReply) {
             more.textFailure(index)?.let { return reply.done(it, 0) }
             val chars = text(index) ?: return reply.done(PDF_INVALID, 0)
-            if (chars == STOPS_THE_PROCESS) return reply.done(PDF_STOPPED, 0)
             // In-process the memory is the client's own: only the view of it goes.
             val data = checkNotNull(memory.getParcelable<SharedMemory>("memory")).mapReadWrite()
             fakeText(chars, data)
@@ -325,14 +325,14 @@ internal fun useFakePdfService(
     val client = PdfClient { link }
     io.mockk.mockkObject(PdfClient.Companion)
     io.mockk.every { PdfClient.get(any()) } returns client
+    io.mockk.every { PdfClient.vault(any()) } returns client
+    io.mockk.every { PdfClient.previews(any()) } returns client
 }
-
-/** As the text of a page: reading it ends the isolated process. */
-internal const val STOPS_THE_PROCESS = "\u0000stop"
 
 /** What else a document of the tests has; the lists as ordopdf.c writes them. */
 internal class FakePdf {
     var beforeOpen: () -> Unit = {}
+    var selectDocument: (ParcelFileDescriptor) -> Unit = {}
     var textFailure: (Int) -> Int? = { null }
     var password: String? = null
     var links = emptyMap<Int, List<List<Any>>>()
