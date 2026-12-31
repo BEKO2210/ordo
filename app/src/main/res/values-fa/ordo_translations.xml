@@ -2379,4 +2379,7 @@
     <string name="batch_unsupported">اینجا تغییر نام هم‌زمان چند فایل ایمن نیست.</string>
     <string name="batch_ambiguous">چند مورد منطبق است</string>
     <string name="batch_recovered">«%1$s» را بررسی کنید. بازیابی امن نام قبلی ممکن نبود.</string>
+    <string name="batch_same_folder">اگر پوشه یا پیوندی انتخاب کرده‌اید، موارد را فقط از یک پوشه انتخاب کنید.</string>
+    <string name="batch_uncertain">«%1$s» و «%2$s» را بررسی کنید. Ordo نتوانست نام‌ها را با اطمینان تطبیق دهد.</string>
+    <string name="batch_cleanup">پاک کردن گزارش تغییر نام ممکن نبود. Ordo را دوباره باز کنید.</string>
 </resources>

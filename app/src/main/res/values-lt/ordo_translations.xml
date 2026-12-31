@@ -2370,4 +2370,7 @@
     <string name="batch_unsupported">Čia negalima saugiai pervadinti kelių failų vienu metu.</string>
     <string name="batch_ambiguous">Keli atitikmenys</string>
     <string name="batch_recovered">Patikrinkite „%1$s“. Nepavyko saugiai atkurti ankstesnio pavadinimo.</string>
+    <string name="batch_same_folder">Jei renkatės aplankus ar nuorodas, rinkitės elementus tik iš vieno aplanko.</string>
+    <string name="batch_uncertain">Patikrinkite „%1$s“ ir „%2$s“. „Ordo“ negalėjo patikimai susieti pavadinimų.</string>
+    <string name="batch_cleanup">„Ordo“ nepavyko išvalyti pervadinimo žurnalo. Vėl atverkite „Ordo“.</string>
 </resources>

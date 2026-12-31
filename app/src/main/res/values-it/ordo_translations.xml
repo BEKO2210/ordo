@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Qui non è sicuro rinominare più file insieme.</string>
     <string name="batch_ambiguous">Più corrispondenze</string>
     <string name="batch_recovered">Controlla «%1$s». Impossibile ripristinare il nome originale in sicurezza.</string>
+    <string name="batch_same_folder">Se includi cartelle o collegamenti, scegli elementi di una sola cartella.</string>
+    <string name="batch_uncertain">Controlla «%1$s» e «%2$s». Ordo non ha potuto associare i nomi con certezza.</string>
+    <string name="batch_cleanup">Ordo non ha potuto cancellare il registro delle modifiche ai nomi. Riapri Ordo.</string>
 </resources>

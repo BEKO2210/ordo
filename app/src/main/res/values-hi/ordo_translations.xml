@@ -2668,4 +2668,7 @@
     <string name="batch_unsupported">यहाँ कई फ़ाइलों के नाम एक साथ बदलना सुरक्षित नहीं है।</string>
     <string name="batch_ambiguous">कई मिलान मिले</string>
     <string name="batch_recovered">“%1$s” जाँचें। पुराना नाम सुरक्षित रूप से वापस नहीं लाया जा सका।</string>
+    <string name="batch_same_folder">फ़ोल्डर या लिंक चुनते समय एक ही फ़ोल्डर की चीज़ें चुनें।</string>
+    <string name="batch_uncertain">“%1$s” और “%2$s” जाँचें। Ordo नामों का मिलान पक्के तौर पर नहीं कर सका।</string>
+    <string name="batch_cleanup">Ordo नाम बदलने का रिकॉर्ड नहीं हटा सका। Ordo फिर से खोलें।</string>
 </resources>

@@ -14,6 +14,7 @@ import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filelist.BatchRename.Mode
 import me.zhanghai.android.files.filelist.BatchRename.Rule
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.putBackReplacedFiles
 import me.zhanghai.android.files.provider.common.replaceJournal
 import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
@@ -357,14 +358,18 @@ class RenameRecoveryTest {
         assertFalse("rename-batch:" in record)
     }
 
-    @Test fun changedFileAtTheOnlyNewNameIsRescuedRatherThanSilentlyRolledBack() {
+    @Test fun changedFileAtTheOnlyNewNameStaysThereAndBothNamesAreReported() {
         write("one.txt")
         write("two.txt")
         stopAtRename(2, plan("one.txt", "two.txt"))
         write("x01.txt", "late save")
         remount()
         putBackReplacedFiles()
-        assertEquals(mapOf("one (2).txt" to "late save", "two.txt" to "two.txt"), snapshot())
+        assertEquals(mapOf("x01.txt" to "late save", "two.txt" to "two.txt"), snapshot())
+        assertFalse(File(dir, "one.txt").exists())
+        assertReported()
+        val message = ShadowToast.getTextOfLatestToast().toString()
+        assertTrue(message, "one.txt" in message && "x01.txt" in message)
         assertFalse("rename-batch:" in record)
     }
 
@@ -397,6 +402,443 @@ class RenameRecoveryTest {
         remount()
         putBackReplacedFiles()
         assertEquals(original, snapshot())
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun liveRescueNeverTakesAnotherPicturesNameOrItsRecipe() {
+        for (name in listOf("Photo (2).jpg", "Photo (2).jpg.ordo-edit.json", "Photo.jpg", "c.jpg")) write(name)
+        val original = snapshot()
+        SyscallLog.before = { call ->
+            if (call.endsWith(" -> $dir/x03.jpg")) {
+                write("Photo.jpg", "new owner")
+                throw InterruptedIOException()
+            }
+        }
+        assertThrows(InterruptedIOException::class.java) {
+            RenameBatch.apply(plan("Photo (2).jpg", "Photo.jpg", "c.jpg"))
+        }
+        assertEquals(original + mapOf("Photo.jpg" to "new owner", "Photo (3).jpg" to "Photo.jpg"), snapshot())
+    }
+
+    @Test fun recoveryReservesOtherNamesEvenWithDifferentCaseAndSubtitles() {
+        for (name in listOf("Film.mkv", "film (2).mkv", "film (2).de.srt", "end.mkv")) write(name)
+        val original = snapshot()
+        stopAtRename(4, plan("Film.mkv", "film (2).mkv", "end.mkv"))
+        write("Film.mkv", "new owner")
+        remount()
+        putBackReplacedFiles()
+        assertEquals(original + mapOf("Film.mkv" to "new owner", "Film (3).mkv" to "Film.mkv"), snapshot())
+    }
+
+    @Test fun rescueAlsoExcludesAnAlreadyVacatedDestination() {
+        val names = listOf("PhotoZa.jpg", "PhotoZZa (2).jpg", "cZa.jpg")
+        names.forEach { write(it) }
+        val original = snapshot()
+        val p = RenameBatch.read(names.map(::path)).preview(Rule(Mode.REPLACE, "Za", "a"))
+        SyscallLog.before = { call ->
+            if (call.endsWith(" -> $dir/ca.jpg")) {
+                write("PhotoZa.jpg", "new owner")
+                throw InterruptedIOException()
+            }
+        }
+        assertThrows(InterruptedIOException::class.java) { RenameBatch.apply(p) }
+        assertEquals(original + mapOf("PhotoZa.jpg" to "new owner", "PhotoZa (3).jpg" to "PhotoZa.jpg"), snapshot())
+    }
+
+    @Test fun mixedParentsWithAFolderOrAnIntermediateLinkAreRejectedBeforeTheFirstMove() {
+        val real = File(dir, "real").apply { mkdir() }
+        File(dir, "unrelated").mkdir()
+        write("real/a.txt")
+        Files.createSymbolicLink(File(dir, "link1").toPath(), real.toPath())
+        Files.createSymbolicLink(File(dir, "link2").toPath(), File(dir, "link1").toPath())
+        for (special in listOf("link1", "unrelated")) {
+            for (names in listOf(arrayOf(special, "link2/a.txt"), arrayOf("link2/a.txt", special))) {
+                val p = plan(*names)
+                assertFalse(p.ready)
+                assertTrue(p.rows.any { it.problem?.name == "MIXED_FOLDERS" })
+                assertThrows(IOException::class.java) { RenameBatch.apply(p) }
+            }
+        }
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertTrue(record.isEmpty())
+        assertTrue(plan("link1", "unrelated").ready)
+    }
+
+    @Test fun offlineFolderDoesNotPreventLiveRollbackElsewhere() {
+        val card = File(dir, "card").apply { mkdir() }
+        val offline = File(dir, "offline")
+        write("a.txt")
+        write("card/b.txt")
+        val p = plan("a.txt", "card/b.txt")
+        SyscallLog.before = {
+            if (it.endsWith(" -> $card/x02.txt")) {
+                assertTrue(card.renameTo(offline))
+                throw InterruptedIOException()
+            }
+        }
+        assertThrows(InterruptedIOException::class.java) { RenameBatch.apply(p) }
+        assertEquals("a.txt", File(dir, "a.txt").readText())
+        assertTrue(offline.renameTo(card))
+        remount()
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun offlineFolderDoesNotPreventRecoveryElsewhereOrReplayItLater() {
+        val card = File(dir, "card").apply { mkdir() }
+        val offline = File(dir, "offline")
+        write("a.txt")
+        write("card/b.txt")
+        write("c.txt")
+        stopAtRename(3, plan("card/b.txt", "a.txt", "c.txt"))
+        assertTrue(card.renameTo(offline))
+        remount()
+        putBackReplacedFiles()
+        assertEquals("a.txt", File(dir, "a.txt").readText())
+        assertTrue("rename-batch:" in record)
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x02.txt")))
+        assertTrue(offline.renameTo(card))
+        remount()
+        putBackReplacedFiles()
+        assertEquals("a.txt", File(dir, "x02.txt").readText())
+        assertEquals("card/b.txt", File(card, "b.txt").readText())
+        assertFalse("rename-batch:" in record)
+    }
+
+    private fun assertReported() {
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertNotNull("The user needs to know", ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test fun missingFirstTargetDoesNotHideTheRestOfAnActiveChain() {
+        for (name in listOf("x02", "x03", "last")) write(name)
+        stopAtRename(3, plan("x02", "x03", "last"))
+        assertTrue(File(dir, "x01").renameTo(File(dir, "taken")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("taken" to "x02", "x03" to "x03", "last" to "last"), snapshot())
+        assertReported()
+    }
+
+    @Test fun aHoleInTheMiddleOfACycleDoesNotHideItsLastMove() {
+        for (name in listOf("x02", "x03", "x01")) write(name)
+        stopAtRename(4, plan("x02", "x03", "x01"))
+        assertTrue(File(dir, "x02").renameTo(File(dir, "taken")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("taken" to "x03", "x02" to "x02", "x01" to "x01"), snapshot())
+        assertReported()
+    }
+
+    @Test fun changedFirstTargetAndReclaimedLastSourceDoNotHideAKnownMove() {
+        for (name in listOf("x02", "x03", "last")) write(name)
+        stopAtRename(3, plan("x02", "x03", "last"))
+        write("x01", "edited")
+        write("x03", "late")
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01" to "edited", "x03" to "late", "x03 (2)" to "x03", "last" to "last"), snapshot())
+        assertReported()
+    }
+
+    private fun leaveComplete(vararg names: String) {
+        SyscallLog.before = { call ->
+            if (call.startsWith("fsync ") && "rename-batch:complete:" in record) throw Killed()
+        }
+        assertThrows(Killed::class.java) { RenameBatch.apply(plan(*names)) }
+        remount()
+    }
+
+    @Test fun completeWithoutSpareNeverReplaysAChainWithIdenticalHeaders() {
+        val common = "a".repeat(70_000)
+        write("x02", common + "2")
+        write("x03", common + "3")
+        leaveComplete("x02", "x03")
+        assertTrue(File(dir, "x01").delete())
+        putBackReplacedFiles()
+        assertEquals(listOf("x02"), dir.list()!!.toList())
+        assertEquals(common + "3", File(dir, "x02").readText())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun completeNeverReplaysASwapReversedByItsOwner() {
+        write("x01")
+        write("x02")
+        leaveComplete("x02", "x01")
+        val other = File(dir, "other")
+        assertTrue(File(dir, "x01").renameTo(other))
+        assertTrue(File(dir, "x02").renameTo(File(dir, "x01")))
+        assertTrue(other.renameTo(File(dir, "x02")))
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01" to "x01", "x02" to "x02"), snapshot())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun failedRemovalOfCompleteIsReportedAndCannotRepeatTheRename() {
+        write("a.txt")
+        var failed = false
+        DiskSteps.watch({ call ->
+            if (call.renameTarget == journal && "rename-batch:complete:" in record) {
+                failed = true
+                call.fail(IOException("full"))
+            }
+        }) { RenameBatch.apply(plan("a.txt")) }
+        assertTrue(failed)
+        assertTrue(File(dir, "x01.txt").renameTo(File(dir, "a.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("a.txt" to "a.txt"), snapshot())
+        assertReported()
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun failedRemovalAfterRollbackCannotUndoALaterManualRename() {
+        write("a.txt")
+        write("b.txt")
+        var rejectWrites = false
+        SyscallLog.before = { call ->
+            if (call.endsWith(" -> $dir/x02.txt")) {
+                rejectWrites = true
+                throw InterruptedIOException()
+            }
+        }
+        DiskSteps.watch({ call ->
+            if (rejectWrites && call.renameTarget == journal) call.fail(IOException("full"))
+        }) {
+            assertThrows(InterruptedIOException::class.java) { RenameBatch.apply(plan("a.txt", "b.txt")) }
+        }
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x01.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01.txt" to "a.txt", "b.txt" to "b.txt"), snapshot())
+        assertReported()
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun failureToSyncIntentLeavesNoInstructionForALaterManualRename() {
+        write("a.txt")
+        SyscallLog.before = { call ->
+            if (call == "fsync ${application.noBackupFilesDir}" && "rename-batch:" in record) {
+                throw SyscallException("fsync", OsConstants.EIO)
+            }
+        }
+        assertThrows(IOException::class.java) { RenameBatch.apply(plan("a.txt")) }
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x01.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01.txt" to "a.txt"), snapshot())
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun leftoverActiveAfterFailedRecoveryCleanupCannotRenameAgain() {
+        write("a.txt")
+        write("b.txt")
+        stopAtRename(2, plan("a.txt", "b.txt"))
+        remount()
+        DiskSteps.watch({ call ->
+            if (call.renameTarget == journal) call.fail(IOException("full"))
+        }) { putBackReplacedFiles() }
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x01.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01.txt" to "a.txt", "b.txt" to "b.txt"), snapshot())
+        assertReported()
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun retainedChildBackupBlocksItsFolderButNotASiblingWithTheSamePrefix() {
+        File(dir, "Album").mkdir()
+        File(dir, "Albums").mkdir()
+        val backup = write("Album/.photo.jpg.ordo-bak-12345678-2222-3333-4444-123456789012")
+        val key = PartFileJournal.replaceRecord(File(dir, "Album/photo.jpg").path, backup.path)
+        val j = replaceJournal!!
+        j.recordRequired(key)
+        j.keepBackup(key)
+        val reverse = RenameBatch.apply(plan("Albums"))
+        RenameBatch.apply(reverse)
+        assertThrows(IOException::class.java) { RenameBatch.apply(plan("Album")) }
+        assertTrue(backup.isFile)
+    }
+
+    @Test fun claimedVaultChildBlocksFolderButNotAPrefixSibling() {
+        File(dir, "Album").mkdir()
+        File(dir, "Albums").mkdir()
+        write("Album/secret.jpg")
+        val child = path("Album/secret.jpg")
+        replaceJournal!!.withVaultTarget(child, child, {}) {
+            RenameBatch.apply(plan("Albums")).let(RenameBatch::apply)
+            assertThrows(IOException::class.java) { RenameBatch.apply(plan("Album")) }
+        }
+        assertTrue(File(dir, "Album/secret.jpg").exists())
+    }
+
+    @Test fun pendingFolderSwapProtectsChildrenOfBothNamesAndTheSpare() {
+        for (name in listOf("x01", "x02", "x010")) {
+            File(dir, name).mkdir()
+            write("$name/secret.jpg")
+        }
+        stopAtRename(3, plan("x02", "x01"))
+        remount()
+        val spare = dir.list()!!.single { "Ordo-" in it }
+        val j = replaceJournal!!
+        val sibling = path("x010/secret.jpg")
+        j.withVaultTarget(sibling, sibling, {}) {}
+        for (name in listOf("x02", "x01", spare)) {
+            val child = path("$name/secret.jpg")
+            assertThrows(IOException::class.java) {
+                j.withVaultTarget(child, child, {}) { fail("vault claimed $child") }
+            }
+        }
+        putBackReplacedFiles()
+        assertEquals("x02/secret.jpg", File(dir, "x02/secret.jpg").readText())
+    }
+
+    @Test fun liveRollbackAcceptsAnUnchangedFileAfterInodeEviction() {
+        write("a.txt")
+        write("b.txt")
+        val original = snapshot()
+        SyscallLog.before = {
+            if (it.endsWith(" -> $dir/x02.txt")) {
+                SyscallLog.inode = { inode -> inode + 8_000_000L }
+                throw InterruptedIOException()
+            }
+        }
+        assertThrows(InterruptedIOException::class.java) { RenameBatch.apply(plan("a.txt", "b.txt")) }
+        assertEquals(original, snapshot())
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun matchingFilesAtBothPublicNamesStayPutWithAWarning() {
+        write("a.txt")
+        write("b.txt")
+        stopAtRename(2, plan("a.txt", "b.txt"))
+        write("a.txt")
+        val before = snapshot()
+        remount()
+        putBackReplacedFiles()
+        assertEquals(before, snapshot())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertReported()
+        val message = ShadowToast.getTextOfLatestToast().toString()
+        assertTrue(message, "a.txt" in message && "x01.txt" in message)
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun completeDirectRenameOnlyNeedsJournalCleanupEvenWhenTheFolderIsOffline() {
+        write("a.txt")
+        leaveComplete("a.txt")
+        val offline = File(folder.root, "offline")
+        assertTrue(dir.renameTo(offline))
+        putBackReplacedFiles()
+        assertFalse("rename-batch:" in record)
+        assertTrue(File(offline, "x01.txt").exists())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+    }
+
+    @Test fun anUnclearStepDoesNotLetAnIdenticalPrefixClaimItsNeighbour() {
+        val header = "z".repeat(70_000)
+        write("x02", header + "a")
+        write("x03", header + "b")
+        write("other")
+        stopAtRename(3, plan("x02", "x03", "other"))
+        assertTrue(File(dir, "x01").delete())
+        write("x03", "new owner")
+        remount()
+        putBackReplacedFiles()
+        assertTrue(File(dir, "x03 (2)").isFile)
+        assertEquals(header + "b", File(dir, "x03 (2)").readText())
+        assertEquals("new owner", File(dir, "x03").readText())
+        assertFalse(File(dir, "x02").exists())
+        assertReported()
+    }
+
+    @Test fun unreadableVisibleTargetStaysAndDoesNotStopOtherSteps() {
+        for (name in listOf("a.txt", "b.txt", "c.txt")) write(name)
+        stopAtRename(3, plan("a.txt", "b.txt", "c.txt"))
+        remount()
+        SyscallLog.before = {
+            if (it == "open $dir/x02.txt") throw SyscallException("open", OsConstants.EACCES)
+        }
+        putBackReplacedFiles()
+        assertEquals(mapOf("a.txt" to "a.txt", "x02.txt" to "b.txt", "c.txt" to "c.txt"), snapshot())
+        assertReported()
+        val message = ShadowToast.getTextOfLatestToast().toString()
+        assertTrue(message, "b.txt" in message && "x02.txt" in message)
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun failedTicketDeletionAfterRollbackCannotAuthorizeASecondRollback() {
+        write("a.txt")
+        write("b.txt")
+        stopAtRename(2, plan("a.txt", "b.txt"))
+        remount()
+        var failed = false
+        DiskSteps.watch({ call ->
+            if (call.method == "io.File.delete") {
+                failed = true
+                call.fail(IOException("cannot remove"))
+            }
+        }) { putBackReplacedFiles() }
+        assertTrue(failed)
+        assertReported()
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x01.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01.txt" to "a.txt", "b.txt" to "b.txt"), snapshot())
+        assertFalse("rename-batch:" in record)
+        assertFalse(application.noBackupFilesDir.list()!!.any { it.startsWith("rename-") })
+    }
+
+    @Test fun oldActiveWithoutARollbackTicketCannotUndoALaterManualRename() {
+        write("a.txt")
+        val route = RenameRoute.order(plan("a.txt").moves, emptyMap()).single().encode()
+        route.getJSONArray(0).remove(2) // Previous header had only the spare and the parent.
+        journal.writeText("rename-batch:active:" + JSONArray().put(route) + "\n")
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x01.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01.txt" to "a.txt"), snapshot())
+        assertReported()
+        val message = ShadowToast.getTextOfLatestToast().toString()
+        assertTrue(message, "a.txt" in message && "x01.txt" in message)
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun completeSwapWithNoRemainingSpareOnlyCleansTheJournal() {
+        write("x01")
+        write("x02")
+        leaveComplete("x02", "x01")
+        SyscallLog.before = {
+            if (it == "fsync $dir") throw SyscallException("fsync", OsConstants.ENOTSUP)
+        }
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01" to "x02", "x02" to "x01"), snapshot())
+        assertFalse(SyscallLog.calls.any { it.startsWith("rename ") })
+        assertFalse("rename-batch:" in record)
+    }
+
+    @Test fun failedRemovalOfAnUnsyncedIntentIsReportedAndCannotUndoAManualRename() {
+        write("a.txt")
+        var rejectWrites = false
+        SyscallLog.before = {
+            if (it == "fsync ${application.noBackupFilesDir}" && "rename-batch:" in record) {
+                rejectWrites = true
+                throw SyscallException("fsync", OsConstants.EIO)
+            }
+        }
+        DiskSteps.watch({ call ->
+            if (rejectWrites && call.renameTarget == journal) call.fail(IOException("full"))
+        }) {
+            assertThrows(IOException::class.java) { RenameBatch.apply(plan("a.txt")) }
+        }
+        assertTrue("rename-batch:active:" in record)
+        assertReported()
+        assertTrue(File(dir, "a.txt").renameTo(File(dir, "x01.txt")))
+        remount()
+        putBackReplacedFiles()
+        assertEquals(mapOf("x01.txt" to "a.txt"), snapshot())
         assertFalse("rename-batch:" in record)
     }
 }

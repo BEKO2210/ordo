@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Тут неможливо безпечно перейменувати кілька файлів одразу.</string>
     <string name="batch_ambiguous">Кілька збігів</string>
     <string name="batch_recovered">Перевірте «%1$s». Не вдалося безпечно повернути попередню назву.</string>
+    <string name="batch_same_folder">Якщо вибрано папки або посилання, вибирайте елементи лише з однієї папки.</string>
+    <string name="batch_uncertain">Перевірте «%1$s» і «%2$s». Ordo не вдалося однозначно зіставити назви.</string>
+    <string name="batch_cleanup">Не вдалося очистити журнал перейменування. Знову відкрийте Ordo.</string>
 </resources>

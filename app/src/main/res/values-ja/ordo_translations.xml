@@ -2114,4 +2114,7 @@
     <string name="batch_unsupported">ここでは複数のファイル名を安全に変更できません。</string>
     <string name="batch_ambiguous">候補が複数あります</string>
     <string name="batch_recovered">「%1$s」を確認してください。元の名前に安全に戻せませんでした。</string>
+    <string name="batch_same_folder">フォルダやリンクを含む場合は、同じフォルダ内の項目だけを選択してください。</string>
+    <string name="batch_uncertain">「%1$s」と「%2$s」を確認してください。名前の対応を特定できませんでした。</string>
+    <string name="batch_cleanup">名前変更の記録を消去できませんでした。Ordo を開き直してください。</string>
 </resources>

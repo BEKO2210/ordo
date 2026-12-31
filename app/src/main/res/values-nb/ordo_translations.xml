@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Her er det ikke trygt å endre flere filnavn samtidig.</string>
     <string name="batch_ambiguous">Flere treff</string>
     <string name="batch_recovered">Sjekk «%1$s». Det opprinnelige navnet kunne ikke gjenopprettes trygt.</string>
+    <string name="batch_same_folder">Velg bare elementer fra én mappe når du velger mapper eller lenker.</string>
+    <string name="batch_uncertain">Sjekk «%1$s» og «%2$s». Ordo kunne ikke koble navnene med sikkerhet.</string>
+    <string name="batch_cleanup">Ordo kunne ikke tømme loggen for navneendringer. Åpne Ordo på nytt.</string>
 </resources>

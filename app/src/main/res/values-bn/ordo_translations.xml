@@ -2668,4 +2668,7 @@
     <string name="batch_unsupported">এখানে একসঙ্গে একাধিক ফাইলের নাম নিরাপদে বদলানো যায় না।</string>
     <string name="batch_ambiguous">একাধিক মিল</string>
     <string name="batch_recovered">“%1$s” পরীক্ষা করুন। আগের নাম নিরাপদে ফিরিয়ে আনা যায়নি।</string>
+    <string name="batch_same_folder">ফোল্ডার বা লিঙ্ক থাকলে শুধু একই ফোল্ডারের আইটেম বাছুন।</string>
+    <string name="batch_uncertain">“%1$s” ও “%2$s” পরীক্ষা করুন। Ordo নিশ্চিতভাবে নাম মেলাতে পারেনি।</string>
+    <string name="batch_cleanup">Ordo নাম পরিবর্তনের লগ মুছতে পারেনি। আবার Ordo খুলুন।</string>
 </resources>

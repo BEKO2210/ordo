@@ -13,11 +13,13 @@ Scroll through the preview. Long names wrap. If a name takes more than three lin
 
 ## Safety and availability
 
-On directly writable local storage from Android 11, Ordo rechecks the group before starting. The storage must support renaming without overwriting and saving directory changes durably. Ordo blocks a selection containing both a folder and a file inside it, even if you reached the file through a link.
+On directly writable local storage from Android 11, Ordo rechecks the group before starting. The storage must support renaming without overwriting and saving directory changes durably. If you include folders or links, select all items from the same folder.
 
 Ordo uses free names directly and starts a chain at the free end. Only a swap or a longer cycle needs an extra name in the same folder. It is visible and contains as much of the original name as fits and an Ordo identifier.
 
-On cancellation Ordo restores the original names. After a restart it checks the recorded steps and the actual files. Reconnect any removed card first. If an original name is taken or the match is uncertain, Ordo saves a remaining temporary file under an available name like `Film (2).mkv` and alerts you. Check the files named in the alert.
+On cancellation Ordo restores the original names. After a restart it checks each pending step. If a memory card is missing, Ordo can still restore names in other folders. Reinsert the card and reopen Ordo.
+
+If Ordo cannot identify a visible file with confidence, it leaves the name unchanged and shows you both names to check. If the original name is taken or a temporary file remains, Ordo can save the file under a free name such as `Film (2).mkv`. All names in the operation stay reserved. Ordo alerts you if it cannot clear the rename log.
 
 Open documents and players follow the new names. Ordo updates entries in its music and video playlists. It leaves symbolic links and playlists included in the rename unchanged.
 

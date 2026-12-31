@@ -3,6 +3,7 @@ package me.zhanghai.android.files.filejob
 
 import android.os.Build
 import android.system.OsConstants
+import java.io.File
 import java.io.IOException
 import java.io.InterruptedIOException
 import java8.nio.file.FileAlreadyExistsException
@@ -16,7 +17,6 @@ import me.zhanghai.android.files.editor.image.ImageFileUnits
 import me.zhanghai.android.files.filejob.RenameBatch.Move
 import me.zhanghai.android.files.filejob.RenameBatch.Plan
 import me.zhanghai.android.files.filejob.RenameBatch.Row
-import me.zhanghai.android.files.filejob.RenameRoute.Step
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.InPlaceWriteJournal
@@ -45,19 +45,50 @@ internal object RenameTransaction {
     private const val ACTIVE = "${PREFIX}active:"
     private const val COMPLETE = "${PREFIX}complete:"
 
-    fun targets(record: String): Set<String> = buildSet {
-        for (route in RenameRoute.decode(record)) {
-            fun reserve(path: Path) {
-                add(path.toJournalString().lowercase())
-                val real = route.realFolder
-                if (real != null && real != route.folder) add(real.resolve(path.fileName).toJournalString().lowercase())
-            }
-            route.spare?.let(::reserve)
-            for (entry in route.entries) {
-                reserve(entry.from)
-                reserve(entry.to)
+    /** The same reservation protects rollback, later replacement jobs and vault moves. */
+    class Targets(routes: List<RenameRoute>) {
+        private val names = hashSetOf<String>()
+        private val folders = hashSetOf<String>()
+
+        init {
+            for (route in routes) {
+                fun reserve(path: Path, folder: Boolean) {
+                    fun add(name: Path) {
+                        val key = name.toJournalString().uppercase()
+                        names += key
+                        if (folder) {
+                            folders += key
+                            // Children with undecodable bytes are recorded as file URIs.
+                            folders += name.toUri().toString().trimEnd('/').uppercase()
+                        }
+                    }
+                    add(path)
+                    val real = route.realFolder
+                    if (real != null && real != route.folder) add(real.resolve(path.fileName))
+                }
+                route.spare?.let { reserve(it, route.entries.first().directory) }
+                for (entry in route.entries) {
+                    reserve(entry.from, entry.directory)
+                    reserve(entry.to, entry.directory)
+                }
             }
         }
+
+        fun reserved(path: Path) = path.toJournalString().uppercase() in names
+
+        operator fun contains(path: String): Boolean {
+            val name = path.uppercase()
+            if (name in names || name in folders) return true
+            if (folders.isEmpty()) return false
+            var end = name.lastIndexOf('/')
+            while (end > 0) {
+                if (name.substring(0, end) in folders) return true
+                end = name.lastIndexOf('/', end - 1)
+            }
+            return false
+        }
+
+        fun overlaps(other: Targets) = names.any { it in other } || other.names.any { it in this }
     }
 
     private fun rename(from: Path, to: Path) {
@@ -152,15 +183,38 @@ internal object RenameTransaction {
             }
             val body = JSONArray(routes.map { it.encode() }).toString()
             var record = ACTIVE + body
-            val completed = mutableListOf<Step>()
-            journal.recordRequired(record)
+            val targets = Targets(routes)
+            val completed = mutableMapOf<RenameRoute, Int>()
+            val folders = routes.distinctBy { it.folder }
             try {
-                for (route in routes) for (step in route.steps) {
+                // Reserve one file per parent under the same directory sync as the intent.
+                // An empty ticket cannot authorize recovery if this sync fails.
+                journal.recordRequired(record) {
+                    for (route in folders) {
+                        if (!route.ticketFile()!!.createNewFile()) throw IOException("Cannot reserve rename")
+                    }
+                }
+            } catch (failure: Exception) {
+                try {
+                    for (route in folders) route.removeTicket()
+                } catch (e: IOException) {
+                    failure.addSuppressed(e)
+                }
+                // recordRequired also attaches a failed removal of the unsynced intent.
+                if (failure.suppressed.isNotEmpty()) warnCleanup(routes)
+                throw failure
+            }
+            try {
+                for (route in folders) route.ticketFile()!!.outputStream().use {
+                    it.write(1)
+                    it.fd.sync()
+                }
+                for (route in routes) for ((index, step) in route.steps.withIndex()) {
                     checkCancelled()
                     val before = step.entry.before!!
                     before.check(step.from)
                     rename(step.from, step.to)
-                    completed += step
+                    completed[route] = index + 1
                     before.check(step.to)
                 }
                 sync(routes)
@@ -172,8 +226,8 @@ internal object RenameTransaction {
                 checkCancelled()
                 checkSpares(routes)
                 journal.updateRequired(record, COMPLETE + body) { record = COMPLETE + body }
-                checkSpares(routes)
-                journal.forget(record)
+                // The data is committed. A failed cleanup must never start another rollback.
+                retire(journal, record, routes)
                 val rows = reverse.filterNot { it.privateEdit }.map { Row(it.from, it.to.fileName.toString()) }
                 Plan(rows, reverse, rows.map { it.source }) to routes
             } catch (e: Exception) {
@@ -182,10 +236,9 @@ internal object RenameTransaction {
                         if (record.startsWith(COMPLETE)) {
                             journal.updateRequired(record, ACTIVE + body) { record = ACTIVE + body }
                         }
-                        checkFolders(routes)
-                        undoSteps(completed)
-                        finish(journal, record, routes)
+                        restore(journal, record, routes, targets, completed)
                     } catch (failure: Exception) {
+                        warnCleanup(routes)
                         e.addSuppressed(failure)
                     }
                 }
@@ -199,23 +252,30 @@ internal object RenameTransaction {
         undo
     }
 
-    private fun warn(path: Path) {
-        val text = application.getString(R.string.batch_recovered, path.fileName.toString().undisguised(255))
+    private fun notify(path: Path, text: String) {
         mainExecutor.execute {
             application.showToast(text)
             FileJobService.notifyRenameRecovery(application, path, text)
         }
     }
 
-    // A name can be taken between the check and the syscall. Never replace, even on retry.
-    private fun rescue(file: Path, original: Path) {
+    private fun warnCleanup(routes: List<RenameRoute>) =
+        notify(routes.first().entries.first().from, application.getString(R.string.batch_cleanup))
+
+    private fun uncertain(entry: RenameRoute.Entry) {
+        notify(entry.to, application.getString(R.string.batch_uncertain,
+            entry.from.fileName.toString().undisguised(255), entry.to.fileName.toString().undisguised(255)))
+    }
+
+    private fun rescue(file: Path, original: Path, targets: Targets) {
         val name = RenameRoute.visibleName(original)
         var number = 2
         while (true) {
             val target = original.resolveSibling(name.withNameSuffix(" (${number++})"))
+            if (targets.reserved(target)) continue
             try {
                 rename(file, target)
-                warn(target)
+                notify(target, application.getString(R.string.batch_recovered, target.fileName.toString().undisguised(255)))
                 return
             } catch (_: FileAlreadyExistsException) {
                 continue
@@ -223,100 +283,122 @@ internal object RenameTransaction {
         }
     }
 
-    private fun undoSteps(steps: List<Step>) {
+    private fun undoSteps(route: RenameRoute, completed: Int?, names: Set<Path>, targets: Targets) {
+        // On restart there can be several holes or none. Test each step independently.
+        // On a live abort we know exactly which syscalls succeeded.
+        val steps = if (completed == null) route.steps else route.steps.take(completed)
         for ((entry, from, to) in steps.asReversed()) {
-            val current = FileSnapshot.existing(to) ?: continue
-            // While alive we also know the exact successful syscalls and can return an
-            // in-place edit to its writer. After a restart only durable evidence counts.
-            val known = entry.before?.sameIdentity(to, current) ?: entry.owns(to)
+            val known = try {
+                if (completed == null) {
+                    if (from == route.spare && FileSnapshot.existing(from) != null) continue
+                    if (to == route.spare && FileSnapshot.existing(to) == null) continue
+                    if (to != route.spare && entry.from in names && entry.owns(entry.from)) {
+                        // Both names can contain the same bytes and time. Neither is ours to move.
+                        if (to in names && entry.owns(to)) uncertain(entry)
+                        continue
+                    }
+                }
+                val current = FileSnapshot.existing(to)
+                current != null && (entry.before?.sameIdentity(to, current) == true || entry.owns(to))
+            } catch (e: IOException) {
+                if (e is InterruptedIOException) throw e
+                false
+            }
             if (!known) {
-                rescue(to, entry.from)
+                // Leave public names alone. Any surviving spare is rescued after the loop.
+                if (to != route.spare) uncertain(entry)
                 continue
             }
             try {
                 rename(to, from)
             } catch (_: FileAlreadyExistsException) {
-                rescue(to, entry.from)
+                rescue(to, entry.from, targets)
             }
         }
     }
 
-    private fun finish(journal: PartFileJournal, record: String, routes: List<RenameRoute>) {
-        sync(routes)
-        checkSpares(routes)
-        journal.forget(record)
+    private fun RenameRoute.ticketFile() = ticket?.let { File(application.noBackupFilesDir, "rename-$it") }
+
+    private fun RenameRoute.removeTicket() {
+        val file = ticketFile() ?: return
+        if (!file.delete() && file.parentFile?.list()?.contains(file.name) != false) {
+            throw IOException("Cannot retire rename")
+        }
     }
 
-    /** At most one hole moves through a chain or a cycle. When a cycle is closed both
-     * layouts have the same slots. Compare the actual spellings and contents then. */
-    private fun progress(route: RenameRoute, names: Set<Path>, complete: Boolean): Int {
-        val steps = route.steps
-        val spare = route.spare
-        if (spare != null && FileSnapshot.existing(spare) == null) {
-            fun matches(original: Boolean) = route.entries.all { entry ->
-                val path = if (original) entry.from else entry.to
-                path in names && entry.owns(path)
-            }
-            if (!complete && matches(true)) return 0
-            if (matches(false)) return steps.size
-            if (complete && matches(true)) return 0
-            // No spare and neither complete layout is ours. Leave other people's files alone.
-            warn(route.entries.first().from)
-            return -1
+    private fun retire(journal: PartFileJournal, record: String, routes: List<RenameRoute>) {
+        try {
+            checkSpares(routes.filter { it.spare != null })
+            for (route in routes.distinctBy { it.folder }) route.removeTicket()
+            journal.forget(record)
+        } catch (_: IOException) {
+            warnCleanup(routes)
         }
-        val hole = steps.indexOfFirst { FileSnapshot.existing(it.to) == null }
-        if (hole >= 0) return hole
-        if (spare == null && FileSnapshot.existing(steps.last().from) == null) return steps.size
-        // A writer filled the hole. Only a verifiable prefix can be ours.
-        if (spare == null && route.entries.all { it.owns(it.from) }) return 0
-        var count = if (spare != null) 1 else 0
-        while (count < route.entries.size && steps[count].entry.owns(steps[count].to)) ++count
-        return count
+    }
+
+    private fun restore(
+        journal: PartFileJournal, record: String, routes: List<RenameRoute>, targets: Targets,
+        completed: Map<RenameRoute, Int>? = null
+    ) {
+        val complete = record.startsWith(COMPLETE)
+        var pending = false
+        for ((folder, group) in routes.groupBy { it.folder }) {
+            if (complete && group.none { it.spare != null }) continue
+            try {
+                checkFolders(group)
+                val ticket = group.first().ticketFile()
+                val active = !complete && ticket != null && ticket.length() > 0
+                var needsSync = !complete
+                val names = if (active && completed == null) {
+                    Files.newDirectoryStream(folder).use { it.toSet() }
+                } else emptySet()
+                for (route in group.asReversed()) {
+                    val spare = route.spare
+                    val first = route.entries.first()
+                    if (!complete && ticket == null) {
+                        // Old records cannot distinguish a failed cleanup from an active job.
+                        route.entries.forEach(::uncertain)
+                    } else if (active) {
+                        undoSteps(route, completed?.getOrDefault(route, 0), names, targets)
+                    }
+                    // COMPLETE never authorizes a new move from a public name.
+                    if (spare != null && FileSnapshot.existing(spare) != null) {
+                        needsSync = true
+                        if (complete && first.owns(spare) && FileSnapshot.existing(first.to) == null) {
+                            rename(spare, first.to)
+                        } else rescue(spare, first.from, targets)
+                    }
+                }
+                if (!needsSync) continue
+                checkSpares(group)
+                try {
+                    sync(group)
+                } finally {
+                    // Revoke permission before cleanup. Truncating the existing file needs
+                    // no new journal space and survives a failed unlink or journal rewrite.
+                    if (ticket != null && active) {
+                        ticket.outputStream().use { it.fd.sync() }
+                    }
+                }
+            } catch (_: Exception) {
+                pending = true
+            }
+        }
+        if (pending) warnCleanup(routes) else retire(journal, record, routes)
     }
 
     fun recover() {
         val journal = replaceJournal ?: return
         journal.recoverRecords(PREFIX) { record ->
             val routes = RenameRoute.decode(record)
-            val complete = record.startsWith(COMPLETE)
-            val publish = ImageFileUnits.withCheckedNames {
+            ImageFileUnits.withCheckedNames {
                 EditRecipeStore.invalidateLookup()
                 try {
-                    // A missing mount (or dangling parent link) must never look like an empty folder.
-                    checkFolders(routes)
-                    val disks = routes.map { it.folder }.distinct().associateWith { parent ->
-                        Files.newDirectoryStream(parent).use { it.toSet() }
-                    }
-                    val confirmed = mutableListOf<RenameRoute>()
-                    for (route in routes) {
-                        val first = route.entries.first()
-                        val spare = route.spare
-                        if (first.stamp.isEmpty()) {
-                            if (spare != null && FileSnapshot.existing(spare) != null) rescue(spare, first.from)
-                            continue
-                        }
-                        val count = progress(route, disks.getValue(route.folder), complete)
-                        if (count < 0) continue
-                        if (complete) {
-                            // Even COMPLETE can be ahead of the card. Only fill a verified hole.
-                            for (step in route.steps.drop(count)) {
-                                if (!step.entry.owns(step.from) || FileSnapshot.existing(step.to) != null) break
-                                rename(step.from, step.to)
-                            }
-                            if (route.entries.all { it.owns(it.to) }) confirmed.add(route)
-                            else warn(if (FileSnapshot.existing(first.to) != null) first.to else first.from)
-                        } else {
-                            undoSteps(route.steps.take(count))
-                        }
-                        if (spare != null && FileSnapshot.existing(spare) != null) rescue(spare, first.from)
-                    }
-                    finish(journal, record, routes)
-                    confirmed
+                    restore(journal, record, routes, Targets(routes))
                 } finally {
                     EditRecipeStore.invalidateLookup()
                 }
             }
-            if (publish.isNotEmpty()) follow(publish)
         }
     }
 

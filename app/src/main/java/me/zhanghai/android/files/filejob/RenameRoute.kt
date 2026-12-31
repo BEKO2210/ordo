@@ -25,13 +25,17 @@ import org.json.JSONArray
 
 /** A chain runs from its free end. Only a closed cycle has to make a free slot first.
  * After each syscall, the free slot is the source of the last successful step. */
-internal class RenameRoute(val entries: List<Entry>, val spare: Path?, val realFolder: Path?) {
+internal class RenameRoute(
+    val entries: List<Entry>, val spare: Path?, val realFolder: Path?, val ticket: UUID? = null
+) {
     val folder: Path get() = entries.first().from.parent!!
 
     data class Entry(
         val from: Path, val to: Path, val stamp: String, val privateEdit: Boolean,
         val before: FileSnapshot? = null // live checks only, never persisted
     ) {
+        val directory get() = stamp.startsWith("dir:") || stamp.isEmpty()
+
         fun owns(path: Path) = FileSnapshot.existing(path) != null &&
             stamp.isNotEmpty() && stamp == fingerprint(path, stamp.startsWith("full:"), stamp)
     }
@@ -48,7 +52,8 @@ internal class RenameRoute(val entries: List<Entry>, val spare: Path?, val realF
     }
 
     fun encode() = JSONArray().apply {
-        put(JSONArray(listOf(spare?.toJournalString().orEmpty(), realFolder?.toJournalString().orEmpty())))
+        put(JSONArray(listOf(spare?.toJournalString().orEmpty(), realFolder?.toJournalString().orEmpty(),
+            ticket?.toString().orEmpty())))
         for (e in entries) {
             put(JSONArray(listOf(e.from.toJournalString(), e.to.toJournalString(), e.stamp, e.privateEdit)))
         }
@@ -59,7 +64,7 @@ internal class RenameRoute(val entries: List<Entry>, val spare: Path?, val realF
             val movesByTarget = moves.associateBy { it.to }
             val predecessor = occupied.entries.associate { (target, move) -> move.from to movesByTarget.getValue(target) }
             val used = hashSetOf<Path>()
-            val folders = mutableMapOf<Path, LinuxPath>()
+            val folders = mutableMapOf<Path, Pair<LinuxPath, UUID>>()
             fun visit(start: Move, cycle: Boolean) {
                 val group = mutableListOf<Entry>()
                 var next = start
@@ -67,9 +72,9 @@ internal class RenameRoute(val entries: List<Entry>, val spare: Path?, val realF
                     group += Entry(next.from, next.to, fingerprint(next.from), next.privateEdit, next.before)
                     next = predecessor[next.from] ?: break
                 }
-                // Files in one cycle may have the same coarse FAT time, size and identical headers.
-                // Only then read beyond the prefix to distinguish a finished cycle from an untouched one.
-                val collisions = if (cycle) group.groupingBy { it.stamp }.eachCount() else emptyMap()
+                // When a chain loses one name, the position of a hole no longer identifies
+                // the other files. Resolve identical prefixes in chains as well as cycles.
+                val collisions = group.groupingBy { it.stamp }.eachCount()
                 val entries = group.map {
                     if ((collisions[it.stamp] ?: 0) > 1 && it.stamp.startsWith("part:")) {
                         it.copy(stamp = fingerprint(it.from, true))
@@ -80,7 +85,8 @@ internal class RenameRoute(val entries: List<Entry>, val spare: Path?, val realF
                     start.from.resolveSibling(visibleName(start.from).utf8Prefix(255 - suffix.length) + suffix)
                 } else null
                 val folder = start.from.parent!!
-                add(RenameRoute(entries, spare, folders.getOrPut(folder) { RenameBatch.realFolder(folder) }))
+                val (real, ticket) = folders.getOrPut(folder) { RenameBatch.realFolder(folder) to UUID.randomUUID() }
+                add(RenameRoute(entries, spare, real, ticket))
             }
             for (move in moves) if (move.to !in occupied) visit(move, false)
             for (move in moves) if (move.from !in used) visit(move, true)
@@ -109,7 +115,7 @@ internal class RenameRoute(val entries: List<Entry>, val spare: Path?, val realF
                     }
                     val header = group.getJSONArray(0)
                     RenameRoute(entries, header.getString(0).takeIf { it.isNotEmpty() }?.toJournalPath(),
-                        header.getString(1).toJournalPath())
+                        header.getString(1).toJournalPath(), header.optString(2).takeIf { it.isNotEmpty() }?.let(UUID::fromString))
                 }
             }
         }

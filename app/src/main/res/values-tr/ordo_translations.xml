@@ -2386,4 +2386,7 @@
     <string name="batch_unsupported">Burada birden çok dosya güvenle yeniden adlandırılamaz.</string>
     <string name="batch_ambiguous">Birden çok eşleşme</string>
     <string name="batch_recovered">“%1$s” adlı öğeyi kontrol edin. Eski ad güvenle geri yüklenemedi.</string>
+    <string name="batch_same_folder">Klasör veya bağlantı varsa yalnızca aynı klasördeki öğeleri seçin.</string>
+    <string name="batch_uncertain">“%1$s” ve “%2$s” adlarını kontrol edin. Ordo adları kesin olarak eşleştiremedi.</string>
+    <string name="batch_cleanup">Ordo yeniden adlandırma kaydını temizleyemedi. Ordo’yu yeniden açın.</string>
 </resources>

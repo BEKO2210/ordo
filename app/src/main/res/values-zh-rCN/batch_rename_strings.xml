@@ -22,4 +22,7 @@
     <string name="batch_unsupported">此存储位置不支持安全批量重命名。</string>
     <string name="batch_ambiguous">匹配到多个文件</string>
     <string name="batch_recovered">请检查“%1$s”。无法安全恢复原名称。</string>
+    <string name="batch_same_folder">选择文件夹或链接时，请仅选择同一文件夹内的项目。</string>
+    <string name="batch_uncertain">请检查“%1$s”和“%2$s”。Ordo 无法确定名称的对应关系。</string>
+    <string name="batch_cleanup">Ordo 无法清理重命名记录。请重新打开 Ordo。</string>
 </resources>

@@ -2548,4 +2548,7 @@
     <string name="batch_unsupported">Hemen ezin zaie hainbat fitxategiri izena batera segurtasunez aldatu.</string>
     <string name="batch_ambiguous">Bat-etortze bat baino gehiago</string>
     <string name="batch_recovered">Egiaztatu «%1$s». Ezin izan da jatorrizko izena modu seguruan berreskuratu.</string>
+    <string name="batch_same_folder">Karpetak edo estekak hautatuz gero, hautatu karpeta bakarreko elementuak.</string>
+    <string name="batch_uncertain">Egiaztatu «%1$s» eta «%2$s». Ordo-k ezin izan ditu izenak ziurtasunez lotu.</string>
+    <string name="batch_cleanup">Ordo-k ezin izan du izen-aldaketen erregistroa garbitu. Ireki Ordo berriro.</string>
 </resources>

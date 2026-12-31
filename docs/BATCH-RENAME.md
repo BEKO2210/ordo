@@ -13,11 +13,13 @@ Scrolle durch die Vorschau. Lange Namen brechen um. Bei mehr als drei Zeilen kü
 
 ## Sicherheit und Grenzen
 
-Auf direkt beschreibbarem lokalem Speicher ab Android 11 prüft Ordo die Gruppe vor dem Start erneut. Der Speicher muss Dateien ohne Überschreiben umbenennen und Ordneränderungen dauerhaft sichern können. Wenn du einen Ordner und zugleich eine Datei darin markierst, stoppt Ordo auch dann, wenn du über eine Verknüpfung zur Datei gelangt bist.
+Auf direkt beschreibbarem lokalem Speicher ab Android 11 prüft Ordo die Gruppe vor dem Start erneut. Der Speicher muss Dateien ohne Überschreiben umbenennen und Ordneränderungen dauerhaft sichern können. Sind Ordner oder Verknüpfungen dabei, müssen alle ausgewählten Einträge aus demselben Ordner stammen.
 
 Ein freier Name wird direkt vergeben. Bei einer Kette beginnt Ordo am freien Ende. Nur bei einem Tausch oder einem längeren Kreis braucht Ordo vorübergehend einen zusätzlichen Namen im selben Ordner. Er ist sichtbar und enthält den alten Namen, soweit er hineinpasst, sowie eine Ordo-Kennung.
 
-Bei einem Abbruch holt Ordo die alten Namen zurück. Nach einem Neustart prüft Ordo die gespeicherten Schritte und die Dateien im Ordner. Eine abgezogene Karte muss dazu wieder verfügbar sein. Ist der alte Name besetzt oder die Zuordnung unsicher, sichert Ordo eine verbliebene Zwischendatei unter einem freien Namen wie `Film (2).mkv` und zeigt einen Hinweis. Prüfe dann die genannten Dateien.
+Bei einem Abbruch holt Ordo die alten Namen zurück. Nach einem Neustart prüft Ordo jeden offenen Schritt. Fehlt eine Speicherkarte, kann Ordo die Namen in anderen Ordnern trotzdem wiederherstellen. Setze die Karte wieder ein und öffne Ordo erneut.
+
+Kann Ordo eine sichtbare Datei nicht sicher zuordnen, behält sie ihren Namen. Der Hinweis nennt beide Namen zum Prüfen. Ist der alte Name besetzt oder bleibt eine Zwischendatei übrig, kann Ordo die Datei unter einem freien Namen wie `Film (2).mkv` sichern. Alle Namen des Auftrags bleiben dabei reserviert. Wenn Ordo das Protokoll nicht bereinigen kann, erhältst du einen Hinweis.
 
 Offene Dokumente und Player folgen den neuen Namen. Ordo passt die Einträge in seinen Musik- und Video-Wiedergabelisten an. Verknüpfungen und Listen, die du selbst mit umbenennst, bleiben inhaltlich unverändert.
 

@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Aquí non é seguro renomear varios ficheiros á vez.</string>
     <string name="batch_ambiguous">Varias coincidencias</string>
     <string name="batch_recovered">Revisa «%1$s». Non se puido recuperar o nome orixinal con seguridade.</string>
+    <string name="batch_same_folder">Se inclúes cartafoles ou ligazóns, escolle elementos dun só cartafol.</string>
+    <string name="batch_uncertain">Revisa «%1$s» e «%2$s». Ordo non puido relacionar os nomes con certeza.</string>
+    <string name="batch_cleanup">Ordo non puido limpar o rexistro de cambios de nome. Abre Ordo de novo.</string>
 </resources>

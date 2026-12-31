@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Tutaj nie można bezpiecznie zmieniać nazw wielu plików naraz.</string>
     <string name="batch_ambiguous">Wiele dopasowań</string>
     <string name="batch_recovered">Sprawdź „%1$s”. Nie udało się bezpiecznie przywrócić poprzedniej nazwy.</string>
+    <string name="batch_same_folder">Jeśli zaznaczasz foldery lub linki, wybierz elementy z jednego folderu.</string>
+    <string name="batch_uncertain">Sprawdź „%1$s” i „%2$s”. Ordo nie udało się jednoznacznie dopasować nazw.</string>
+    <string name="batch_cleanup">Nie udało się wyczyścić dziennika zmian nazw. Otwórz Ordo ponownie.</string>
 </resources>

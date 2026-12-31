@@ -2291,4 +2291,7 @@
     <string name="batch_unsupported">Aqui não é seguro mudar o nome de vários ficheiros em simultâneo.</string>
     <string name="batch_ambiguous">Várias correspondências</string>
     <string name="batch_recovered">Verifique «%1$s». Não foi possível repor o nome original em segurança.</string>
+    <string name="batch_same_folder">Ao incluir pastas ou ligações, selecione itens de uma só pasta.</string>
+    <string name="batch_uncertain">Verifique «%1$s» e «%2$s». O Ordo não conseguiu associar os nomes com segurança.</string>
+    <string name="batch_cleanup">O Ordo não conseguiu limpar o registo de alterações de nome. Volte a abrir o Ordo.</string>
 </resources>

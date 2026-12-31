@@ -2119,4 +2119,7 @@
     <string name="batch_unsupported">Aquí no es seguro cambiar varios nombres a la vez.</string>
     <string name="batch_ambiguous">Varias coincidencias</string>
     <string name="batch_recovered">Revisa «%1$s». No se pudo recuperar el nombre original de forma segura.</string>
+    <string name="batch_same_folder">Si incluyes carpetas o enlaces, selecciona elementos de una sola carpeta.</string>
+    <string name="batch_uncertain">Revisa «%1$s» y «%2$s». Ordo no pudo identificar los nombres con certeza.</string>
+    <string name="batch_cleanup">Ordo no pudo limpiar el registro de cambios de nombre. Vuelve a abrir Ordo.</string>
 </resources>

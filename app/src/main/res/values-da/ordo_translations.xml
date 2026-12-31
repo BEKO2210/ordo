@@ -2300,4 +2300,7 @@
     <string name="batch_unsupported">Her kan du ikke omdøbe flere filer på én gang på en sikker måde.</string>
     <string name="batch_ambiguous">Flere match</string>
     <string name="batch_recovered">Tjek »%1$s«. Det oprindelige navn kunne ikke gendannes sikkert.</string>
+    <string name="batch_same_folder">Vælg kun elementer fra én mappe, hvis du vælger mapper eller links.</string>
+    <string name="batch_uncertain">Tjek »%1$s« og »%2$s«. Ordo kunne ikke knytte navnene sammen med sikkerhed.</string>
+    <string name="batch_cleanup">Ordo kunne ikke rydde loggen over omdøbninger. Åbn Ordo igen.</string>
 </resources>

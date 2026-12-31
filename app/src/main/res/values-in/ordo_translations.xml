@@ -2116,4 +2116,7 @@
     <string name="batch_unsupported">Di sini tidak aman mengganti nama beberapa berkas sekaligus.</string>
     <string name="batch_ambiguous">Ada beberapa kecocokan</string>
     <string name="batch_recovered">Periksa “%1$s”. Nama asli tidak dapat dipulihkan dengan aman.</string>
+    <string name="batch_same_folder">Jika ada folder atau tautan, pilih item dari satu folder saja.</string>
+    <string name="batch_uncertain">Periksa “%1$s” dan “%2$s”. Ordo tidak bisa memastikan kecocokan nama.</string>
+    <string name="batch_cleanup">Ordo tidak dapat menghapus log perubahan nama. Buka kembali Ordo.</string>
 </resources>

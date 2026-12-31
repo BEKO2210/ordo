@@ -2364,4 +2364,7 @@
     <string name="batch_unsupported">Aici nu poți redenumi în siguranță mai multe fișiere deodată.</string>
     <string name="batch_ambiguous">Mai multe potriviri</string>
     <string name="batch_recovered">Verifică „%1$s”. Numele inițial nu a putut fi restabilit în siguranță.</string>
+    <string name="batch_same_folder">Dacă alegi dosare sau legături, selectează elemente dintr-un singur dosar.</string>
+    <string name="batch_uncertain">Verifică „%1$s” și „%2$s”. Ordo nu a putut asocia numele cu certitudine.</string>
+    <string name="batch_cleanup">Ordo nu a putut șterge jurnalul redenumirii. Redeschide Ordo.</string>
 </resources>

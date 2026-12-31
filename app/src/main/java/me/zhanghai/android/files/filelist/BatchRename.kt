@@ -8,7 +8,7 @@ object BatchRename {
     const val NUMBER_PLACEHOLDER = "{n}"
 
     enum class Mode { NUMBER, EXTENSION, ADD, REPLACE }
-    enum class Problem { EMPTY, INVALID, LONG, EXISTS, DUPLICATE, AMBIGUOUS }
+    enum class Problem { EMPTY, INVALID, LONG, EXISTS, DUPLICATE, AMBIGUOUS, MIXED_FOLDERS }
     data class Suggestion(val name: String, val problem: Problem? = null)
 
     data class Rule(

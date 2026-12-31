@@ -380,6 +380,7 @@ private class Preview(private val header: View) : RecyclerView.Adapter<RecyclerV
                 Problem.EXISTS -> R.string.file_name_error_already_exists
                 Problem.DUPLICATE -> R.string.batch_duplicate
                 Problem.AMBIGUOUS -> R.string.batch_ambiguous
+                Problem.MIXED_FOLDERS -> R.string.batch_same_folder
                 null -> R.string.batch_unchanged
             })
         }

@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">لا يمكن إعادة تسمية عدة ملفات بأمان هنا.</string>
     <string name="batch_ambiguous">تطابقات متعددة</string>
     <string name="batch_recovered">تحقق من «%1$s». تعذرت استعادة الاسم الأصلي بأمان.</string>
+    <string name="batch_same_folder">عند اختيار مجلدات أو روابط، اختر عناصر من مجلد واحد فقط.</string>
+    <string name="batch_uncertain">تحقق من «%1$s» و«%2$s». تعذرت مطابقة الاسمين بدقة.</string>
+    <string name="batch_cleanup">تعذر مسح سجل إعادة التسمية. افتح Ordo من جديد.</string>
 </resources>

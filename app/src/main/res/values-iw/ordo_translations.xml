@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">כאן אי אפשר לשנות שמות של כמה קבצים יחד בבטחה.</string>
     <string name="batch_ambiguous">כמה התאמות</string>
     <string name="batch_recovered">יש לבדוק את ״%1$s״. לא ניתן היה לשחזר את השם המקורי בבטחה.</string>
+    <string name="batch_same_folder">בעת בחירת תיקיות או קישורים יש לבחור פריטים מתיקייה אחת בלבד.</string>
+    <string name="batch_uncertain">יש לבדוק את ״%1$s״ ואת ״%2$s״. לא ניתן היה להתאים את השמות בוודאות.</string>
+    <string name="batch_cleanup">לא ניתן היה לנקות את יומן שינוי השמות. יש לפתוח מחדש את Ordo.</string>
 </resources>

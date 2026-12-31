@@ -22,4 +22,7 @@
     <string name="batch_unsupported">This storage cannot rename several files safely.</string>
     <string name="batch_ambiguous">More than one match</string>
     <string name="batch_recovered">Please check “%1$s”. Ordo could not safely restore the original name.</string>
+    <string name="batch_same_folder">With folders or links, select items from one folder only.</string>
+    <string name="batch_uncertain">Please check “%1$s” and “%2$s”. Ordo could not match the names safely.</string>
+    <string name="batch_cleanup">Ordo could not clear the rename log. Please reopen Ordo.</string>
 </resources>

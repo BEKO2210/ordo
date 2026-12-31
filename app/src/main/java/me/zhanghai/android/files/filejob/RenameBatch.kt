@@ -52,7 +52,7 @@ internal object RenameBatch {
         private val paths: List<Path>, private val disks: Map<Path, Disk>,
         private val attributes: Map<Path, FileSnapshot>,
         private val companions: Map<Path, List<CompanionFile>>,
-        private val ambiguous: Set<Path>
+        private val ambiguous: Set<Path>, private val mixedFolders: Boolean
     ) {
         // Called on a worker. No directory listing in the text watcher or while binding a row.
         fun preview(rule: Rule): Plan {
@@ -79,7 +79,11 @@ internal object RenameBatch {
                 val old = path.fileName.toString()
                 val suggestion = rule.suggest(old, attributes.getValue(path).directory, index)
                 val name = suggestion.name
-                val problem = if (path in ambiguous) Problem.AMBIGUOUS else suggestion.problem
+                val problem = when {
+                    mixedFolders -> Problem.MIXED_FOLDERS
+                    path in ambiguous -> Problem.AMBIGUOUS
+                    else -> suggestion.problem
+                }
                 row(path, name, problem, false)
                 for ((sidecar, suffix, subtitle) in companions[path].orEmpty()) {
                     val stem = name.substringBeforeLast('.', name)
@@ -124,7 +128,7 @@ internal object RenameBatch {
         fun checkUndo(plan: Plan) {
             val public = plan.moves.filterNot { it.privateEdit }
             val moving = public.mapTo(hashSetOf()) { it.from }
-            if (ambiguous.isNotEmpty() || companionConflicts(public).isNotEmpty()) throw FileAlreadyExistsException(null)
+            if (mixedFolders || ambiguous.isNotEmpty() || companionConflicts(public).isNotEmpty()) throw FileAlreadyExistsException(null)
             val edits = mutableListOf<Move>()
             EditRecipeStore.cachingFiles {
                 for (move in public) {
@@ -221,26 +225,13 @@ internal object RenameBatch {
         val companions = mutableMapOf<Path, MutableList<CompanionFile>>()
         val ambiguous = hashSetOf<Path>()
         val selected = paths.toHashSet()
-        // A selected folder may also be the parent of a result reached through a link.
-        // Resolve parents only. The leaf itself may be a symlink that must stay a symlink.
-        val real = disks.keys.associateWith(::realFolder)
-        val aliases = real.values.groupingBy { it }.eachCount()
-        val byRealName = paths.associateBy { path ->
-            real.getValue(path.parent).resolve((path as LinuxPath).fileNameByteString!!)
-        }
-        for (folder in disks.keys) {
-            val physical = real.getValue(folder)
-            if (aliases.getValue(physical) > 1) ambiguous.addAll(paths.filter { it.parent == folder })
-            var parent: Path? = folder
-            while (parent != null) {
-                if (parent in selected) ambiguous.add(parent)
-                parent = parent.parent
-            }
-            parent = physical
-            while (parent != null) {
-                byRealName[parent]?.let(ambiguous::add)
-                parent = parent.parent
-            }
+        // A selected link can be an intermediate hop in another parent path. Neither
+        // the spelling nor realpath reveals those hops. Keep links and folders in one parent.
+        val mixedFolders = disks.size > 1 && attributes.values.any { it.directory || it.link }
+        if (!mixedFolders && disks.size > 1) {
+            val real = disks.keys.associateWith(::realFolder)
+            val aliases = real.values.groupingBy { it }.eachCount()
+            ambiguous.addAll(paths.filter { aliases.getValue(real.getValue(it.parent)) > 1 })
         }
         fun attach(owner: Path, file: Path, suffix: String, subtitle: Boolean) {
             if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) return
@@ -288,7 +279,7 @@ internal object RenameBatch {
                 }
             }
         }
-        return Selection(paths, disks, attributes, companions, ambiguous)
+        return Selection(paths, disks, attributes, companions, ambiguous, mixedFolders)
     }
 
     // Private edits use a key derived from the final path, size and time. Their own renames

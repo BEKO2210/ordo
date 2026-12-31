@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Hier kun je niet veilig meerdere bestanden tegelijk hernoemen.</string>
     <string name="batch_ambiguous">Meerdere matches</string>
     <string name="batch_recovered">Controleer ‘%1$s’. De oude naam kon niet veilig worden hersteld.</string>
+    <string name="batch_same_folder">Kies bij mappen of koppelingen alleen items uit dezelfde map.</string>
+    <string name="batch_uncertain">Controleer ‘%1$s’ en ‘%2$s’. Ordo kon de namen niet met zekerheid koppelen.</string>
+    <string name="batch_cleanup">Ordo kon het logboek voor naamswijzigingen niet wissen. Open Ordo opnieuw.</string>
 </resources>

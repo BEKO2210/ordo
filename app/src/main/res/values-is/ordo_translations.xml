@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Hér er ekki hægt að endurnefna margar skrár í einu á öruggan hátt.</string>
     <string name="batch_ambiguous">Margar samsvaranir</string>
     <string name="batch_recovered">Athugaðu „%1$s“. Ekki tókst að endurheimta upprunalega heitið á öruggan hátt.</string>
+    <string name="batch_same_folder">Ef möppur eða tenglar eru valdir skaltu aðeins velja atriði úr einni möppu.</string>
+    <string name="batch_uncertain">Athugaðu „%1$s“ og „%2$s“. Ordo gat ekki tengt heitin saman með vissu.</string>
+    <string name="batch_cleanup">Ordo gat ekki hreinsað skrána yfir nafnbreytingar. Opnaðu Ordo aftur.</string>
 </resources>

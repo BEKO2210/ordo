@@ -20,6 +20,7 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.RenameRoute
 import me.zhanghai.android.files.filejob.RenameTransaction
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
@@ -64,12 +65,31 @@ internal class PartFileJournal(
     }
 
     // A rename has multiple names, none of which is a disposable replacement backup.
-    private fun matchesTarget(record: String, keys: Set<String>): Boolean {
-        if (!record.startsWith(RenameTransaction.PREFIX)) return targetOf(record)?.lowercase() in keys
+    private fun batch(record: String): RenameTransaction.Targets? {
+        if (!record.startsWith(RenameTransaction.PREFIX)) return null
         return try {
-            RenameTransaction.targets(record).any { it in keys }
+            RenameTransaction.Targets(RenameRoute.decode(record))
         } catch (e: Exception) {
             throw PendingReplacementException(e)
+        }
+    }
+
+    private fun matchesTarget(record: String, keys: Set<String>): Boolean {
+        val batch = batch(record) ?: return targetOf(record)?.lowercase() in keys
+        return keys.any { it in batch }
+    }
+
+    private fun checkRenames(record: String, previous: Set<String>) {
+        val next = batch(record)
+        val target = targetOf(record)
+        for (old in previous) {
+            val pending = batch(old)
+            val conflict = when {
+                next != null && pending != null -> next.overlaps(pending)
+                next != null -> targetOf(old)?.let { it in next } == true
+                else -> pending != null && target != null && target in pending
+            }
+            if (conflict) throw PendingReplacementException()
         }
     }
 
@@ -222,31 +242,29 @@ internal class PartFileJournal(
         if ('\n' in path || '\r' in path || '\uFFFD' in path) {
             return
         }
+        val previous = if (isSynced) read().also { checkRenames(path, it) } else null
         live += path
         try {
-            write(read() + path)
+            write((previous ?: read()) + path)
         } catch (e: IOException) {
             e.printStackTrace()
         }
     }
 
     @Synchronized
-    internal fun recordRequired(record: String) {
+    internal fun recordRequired(record: String, installed: () -> Unit = {}) {
         checkVault(record)
         require(record.none { it == '\n' || it == '\r' })
         val previous = read()
-        if (record.startsWith(RenameTransaction.PREFIX)) {
-            val names = RenameTransaction.targets(record)
-            if (previous.any { matchesTarget(it, names) }) throw PendingReplacementException()
-        }
+        if (isSynced) checkRenames(record, previous)
         try {
-            write(previous + record)
+            write(previous + record, installed = installed)
         } catch (e: IOException) {
             // Directory sync may fail after rename. No part will be created, so don't leave a
             // cleanup instruction for a name that somebody else could use later.
-            if (record.startsWith(VAULT_PART) && record !in previous) {
+            if ((record.startsWith(VAULT_PART) || record.startsWith(RenameTransaction.PREFIX)) && record !in previous) {
                 try {
-                    if (record in read()) write(previous)
+                    if (record in read()) write(previous, retiringRename = record.startsWith(RenameTransaction.PREFIX))
                 } catch (rollback: IOException) {
                     e.addSuppressed(rollback)
                 }
@@ -258,7 +276,7 @@ internal class PartFileJournal(
 
     /** Returns the key to forget or release. A failed sync must stop the restore before creation. */
     internal fun recordVaultPart(part: Path): String =
-        (VAULT_PART + part.toJournalString()).also(::recordRequired)
+        (VAULT_PART + part.toJournalString()).also { recordRequired(it) }
 
     /** Change the phase of a claimed operation before making any change in the next phase. */
     @Synchronized
@@ -310,6 +328,7 @@ internal class PartFileJournal(
                 write(if (keep) remaining + (KEPT + path) else remaining,
                     retiringRename = path.startsWith(RenameTransaction.PREFIX))
             } catch (e: IOException) {
+                if (path.startsWith(RenameTransaction.PREFIX)) throw e
                 e.printStackTrace()
             }
         }

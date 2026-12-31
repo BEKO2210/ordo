@@ -2290,4 +2290,7 @@
     <string name="batch_unsupported">Zde nelze bezpečně přejmenovat více souborů najednou.</string>
     <string name="batch_ambiguous">Více shod</string>
     <string name="batch_recovered">Zkontrolujte „%1$s“. Původní název se nepodařilo bezpečně obnovit.</string>
+    <string name="batch_same_folder">Při výběru složek nebo odkazů vybírejte položky z jedné složky.</string>
+    <string name="batch_uncertain">Zkontrolujte „%1$s“ a „%2$s“. Ordo nemohlo názvy jednoznačně přiřadit.</string>
+    <string name="batch_cleanup">Protokol přejmenování se nepodařilo vymazat. Otevřete Ordo znovu.</string>
 </resources>

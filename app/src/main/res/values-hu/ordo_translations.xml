@@ -2284,4 +2284,7 @@
     <string name="batch_unsupported">Itt nem biztonságos egyszerre több fájlt átnevezni.</string>
     <string name="batch_ambiguous">Több egyezés</string>
     <string name="batch_recovered">Ellenőrizze ezt: „%1$s”. Az eredeti név nem állítható vissza biztonságosan.</string>
+    <string name="batch_same_folder">Mappák vagy hivatkozások esetén csak egy mappából válasszon elemeket.</string>
+    <string name="batch_uncertain">Ellenőrizze a „%1$s” és a „%2$s” nevet. Az Ordo nem tudta biztosan párosítani őket.</string>
+    <string name="batch_cleanup">Az átnevezési napló nem törölhető. Nyissa meg újra az Ordót.</string>
 </resources>
