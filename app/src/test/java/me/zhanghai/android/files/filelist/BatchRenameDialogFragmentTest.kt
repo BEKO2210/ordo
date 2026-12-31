@@ -261,6 +261,11 @@ class BatchRenameDialogFragmentTest : NewDesignScreens() {
                 }
             }
             settle(activity)
+            for (key in listOf(KeyEvent.KEYCODE_MOVE_END, KeyEvent.KEYCODE_MOVE_HOME)) {
+                dialog.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+                dialog.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+                settle(activity)
+            }
             checkEditor()
             typeAgain()
             list.viewTreeObserver.removeOnGlobalFocusChangeListener(focusListener)

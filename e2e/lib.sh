@@ -102,6 +102,8 @@ check_or_abort() {
 # A permission question in front names what is missing and the command the owner can run himself.
 guard() {
     local t; t=$(top)
+    # Between two screens no activity is resumed for a moment: ask again before giving up.
+    [ -n "$t" ] || { sleep 1.5; t=$(top); }
     case "$t" in
         "$PKG"/*) return ;;
         *permissioncontroller*) echo "ABORT: $t is in front (Ordo asks for notifications). If you agree, run:" \

@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -315,7 +316,13 @@ class BatchRenameDialogFragment : AppCompatDialogFragment() {
         }
         counter(R.string.batch_start, f.startValue, f.startMinus, f.startPlus, 0, Int.MAX_VALUE)
         counter(R.string.batch_digits, f.digitsValue, f.digitsMinus, f.digitsPlus, 1, 255)
-        for (edit in listOf(f.patternEdit, f.otherEdit, f.startValue, f.digitsValue)) edit.doAfterTextChanged { update() }
+        for (edit in listOf(f.patternEdit, f.otherEdit, f.startValue, f.digitsValue)) {
+            edit.doAfterTextChanged { update() }
+            // An empty field passes Home and End on. The list would jump and take the field you type in with it.
+            edit.setOnKeyListener { _, key, _ ->
+                edit.text.isNullOrEmpty() && (key == KeyEvent.KEYCODE_MOVE_HOME || key == KeyEvent.KEYCODE_MOVE_END)
+            }
+        }
         f.matchCase.setOnCheckedChangeListener { _, _ -> update() }
         sheet.renameAccept.setOnClickListener {
             val plan = preview?.takeIf { it.ready } ?: return@setOnClickListener
