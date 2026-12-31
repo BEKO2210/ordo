@@ -1,4 +1,9 @@
-Ordo 1.6.1:
-• Beim Verschieben in den Tresor schließt Ordo offene Bilder und entfernt Videos und Musik aus den Warteschlangen, auch nach einer Umbenennung.
-• Ordo Video sortiert Ordner wie die Dateiliste nach Namen. „Folge 2“ kommt vor „Folge 10“.
-• Unter „Ordnerfarbe“ zeigt der Kreis „Designfarbe“ die Farbe der Ordnervorschau.
+Ordo 1.7.0
+• 24 neue Sprachen, jetzt 36.
+• Ordo Text zeigt Vorschauen auf der Startseite. Wähle Papierfarbe und Zeilenabstand.
+• Ordo PDF als eigene App mit neuem Menü.
+• Ein Menü für alle Apps. Neue Symbole und zwei weitere Stile.
+• Beim Spulen im Video siehst du, wo du landest.
+• Öffne Dateien auf Wunsch im eigenen Fenster.
+• Ordo schließt Dateien beim Verschieben in den Tresor und entfernt nach Abbrüchen Teildateien.
+• Dateien mit beschädigten Namen kannst du umbenennen und löschen.

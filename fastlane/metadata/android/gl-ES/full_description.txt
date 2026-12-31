@@ -1,0 +1,46 @@
+Busca unha factura, copia o enderezo do PDF e pégao nunha nota. Con Ordo podes xestionar ficheiros, editar fotos, escoitar música e ver vídeos mesmo sen conexión. É de balde, sen anuncios nin compras na aplicación.
+
+Ficheiros
+• Busca polo nome ou por palabras dentro dos ficheiros. Renomea varios ficheiros á vez e escolle unha cor para cada cartafol.
+• Crea e extrae arquivos ZIP, TAR.XZ e 7z. Garda o APK dunha aplicación instalada desde o xestor de aplicacións.
+• A análise do almacenamento amosa ficheiros grandes, duplicados, APK e ficheiros sen cambios desde hai meses. Recupera da papeleira o que eliminaches por erro.
+• Explora tarxetas SD e unidades USB. Conéctate a servidores por SMB, SFTP, FTP ou WebDAV.
+
+Ordo PDF
+• Recoñece os documentos pola primeira páxina, fíxaos e segue lendo onde o deixaches.
+• Busca no texto, copia un anaco ou escolle un fondo escuro para as páxinas.
+
+Ordo Text
+• Escribe notas, listas e código. A pantalla de inicio amosa as primeiras liñas dos borradores. Toca un para volver á liña que estabas a editar.
+• Escolle a cor do papel, o tamaño da letra e o espazado entre liñas.
+
+Ordo Images
+• Busca fotos por data ou álbum. Recórtaas, axusta a luz e a cor con curvas e HSL ou proba estilos e efectos.
+• Usa un pincel ou unha gradación para retocar unha zona da foto. Pinta por riba dun obxecto para eliminalo. Para iso precisas un dispositivo de 64 bits e descargar un modelo.
+• Aplica os axustes a varias fotos e exporta copias. Os orixinais quedan intactos.
+
+Ordo Music
+• Crea listas de reprodución, segue as letras das cancións e edita os datos das pistas e as portadas. Programa o temporizador de apagado. Ordo lembra onde quedaches nos audiolibros.
+• Axusta o son co ecualizador de 10 bandas. ReplayGain iguala o volume das cancións. Hai perfís de corrección para 500 modelos de auriculares.
+• A partir de Android 14 podes escoitar son de alta resolución cun DAC USB compatible.
+
+Ordo Video
+• Mira vídeos con subtítulos ou en modo de imaxe en imaxe. Un círculo indica onde vas parar ao avanzar ou recuar.
+• Ordo ten descodificadores propios para DivX, MPEG-2, VC-1 e HEVC de 10 bits se o dispositivo non os inclúe. Pode adaptar o vídeo HDR a pantallas SDR.
+• Illa os diálogos para oír mellor as voces (descarga opcional de 8 MB). Reproduce vídeos de cartafoles compartidos na rede ou envíaos ao televisor.
+
+Caixa forte e copias de seguranza
+• Abre a caixa forte cifrada co bloqueo da pantalla. A copia de seguranza da caixa forte en ZIP require un contrasinal.
+
+Ordes de IA opcionais
+• Escribe en inglés ou alemán que ficheiros queres mover, copiar, clasificar en subcartafoles ou enviar á papeleira. Revisa o plan antes de confirmar. Desfai a acción cun toque. A orde de eliminación sempre envía os ficheiros á papeleira.
+• A IA funciona no dispositivo. Precisa un procesador Arm64 (Armv8.2 Dot Product) e polo menos 8 GB de RAM. Segundo o modelo, a configuración require unha descarga de 1,2 a 2,6 GB e uns 3 a 5,7 GB de espazo libre.
+
+Ferramentas avanzadas
+• Usa o servidor FTP integrado, o acceso root ou Shizuku. Cambia os permisos de Linux e crea ligazóns simbólicas.
+
+Ordo precisa acceso a todos os ficheiros para buscalos, lelos e modificalos. Os ficheiros non se envían a quen desenvolve a aplicación. Ti decides que compartes ou envías a un servidor.
+
+36 linguas · Android 7.0 ou posterior · Máis de 5.600 probas automáticas
+Código aberto baseado en Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

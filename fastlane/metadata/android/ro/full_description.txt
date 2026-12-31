@@ -1,0 +1,46 @@
+Găsește o factură, copiază adresa din PDF și lipește-o într-o notiță. Cu Ordo poți să gestionezi fișiere, să editezi fotografii, să asculți muzică și să urmărești filme chiar și offline. Aplicația este gratuită, fără reclame sau achiziții în aplicație.
+
+Fișiere
+• Caută după nume sau după cuvinte din fișiere. Redenumește mai multe fișiere odată și alege o culoare pentru fiecare dosar.
+• Creează și extrage arhive ZIP, TAR.XZ și 7z. Salvează fișierul APK al unei aplicații instalate din managerul de aplicații.
+• Analiza stocării îți arată fișierele mari, duplicatele, fișierele APK și pe cele nemodificate de luni întregi. Recuperează din coșul de gunoi ce ai șters din greșeală.
+• Explorează carduri SD și unități USB. Conectează-te la servere prin SMB, SFTP, FTP sau WebDAV.
+
+Ordo PDF
+• Recunoaște documentele după prima pagină, fixează-le și reia lectura de unde ai rămas.
+• Caută în text, copiază un pasaj sau alege un fundal închis pentru pagini.
+
+Ordo Text
+• Scrie notițe, liste și cod. Pe ecranul de pornire vezi primele rânduri din ciorne. Atinge o ciornă pentru a reveni la rândul la care lucrai.
+• Alege culoarea hârtiei, dimensiunea literelor și spațierea dintre rânduri.
+
+Ordo Images
+• Găsește fotografii după dată sau album. Decupează, reglează lumina și culorile cu ajutorul curbelor și al comenzilor HSL sau încearcă stiluri și efecte.
+• Folosește pensula sau un degrade pentru a ajusta o zonă. Acoperă cu pensula un obiect nedorit pentru a-l elimina. Pentru asta ai nevoie de un dispozitiv pe 64 de biți și trebuie să descarci un model.
+• Aplică ajustările mai multor fotografii și exportă copii. Originalele rămân intacte.
+
+Ordo Music
+• Creează liste de redare, urmărește versurile și editează informațiile despre piese și coperțile. Setează temporizatorul de oprire. Ordo reține unde ai rămas în cărțile audio.
+• Reglează sunetul cu egalizatorul cu 10 benzi. ReplayGain uniformizează volumul pieselor. Ai profiluri de corecție pentru 500 de modele de căști.
+• De la Android 14 poți asculta sunet de înaltă rezoluție printr-un DAC USB compatibil.
+
+Ordo Video
+• Urmărește filme cu subtitrări sau în modul imagine în imagine. Un cerc indică unde ajungi când derulezi.
+• Ordo are decodoare proprii pentru DivX, MPEG-2, VC-1 și HEVC pe 10 biți dacă dispozitivul nu le are. Poate adapta imaginea HDR la ecrane SDR.
+• Izolează dialogul pentru a auzi mai clar vocile (descărcare opțională de 8 MB). Redă clipuri din dosare partajate în rețea sau pe televizor.
+
+Seif și copii de rezervă
+• Deschide seiful criptat folosind metoda de deblocare a ecranului. Copia de rezervă ZIP a seifului necesită o parolă.
+
+Comenzi IA opționale
+• Scrie în engleză sau germană ce fișiere să muți, să copiezi, să sortezi în subdosare sau să trimiți la coș. Verifică planul înainte să confirmi. Anulează cu o atingere. Comanda de ștergere trimite întotdeauna fișierele la coș.
+• IA rulează pe dispozitiv. Necesită procesor Arm64 (Armv8.2 Dot Product) și cel puțin 8 GB RAM. În funcție de model, configurarea necesită o descărcare de 1,2–2,6 GB și circa 3–5,7 GB liberi.
+
+Instrumente avansate
+• Folosește serverul FTP integrat, accesul root sau Shizuku. Schimbă permisiunile Linux și creează legături simbolice.
+
+Ordo are nevoie de acces la toate fișierele pentru a le căuta, citi și modifica. Fișierele nu sunt trimise dezvoltatorului. Tu alegi ce partajezi sau trimiți unui server.
+
+36 de limbi · Android 7.0 sau ulterior · Peste 5.600 de teste automate
+Cod sursă deschis, bazat pe Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

@@ -1,67 +1,46 @@
-Ordo : gestionnaire de fichiers, galerie photo avec retouche, lecteur musique et vidéo en une appli privée. Tout tourne sur votre mobile, même hors ligne. Totalement gratuit, sans pub, pistage, statistiques ni achats intégrés. Open source (GNU GPL 3.0, basé sur Material Files) : https://github.com/BEKO2210/ordo
+Retrouvez une facture, copiez l’adresse dans le PDF et collez-la dans une note. Avec Ordo, gérez vos fichiers, retouchez vos photos, écoutez de la musique et regardez des vidéos, même hors connexion. L’application est gratuite, sans publicité ni achats intégrés.
 
 Fichiers
-• Accueil : récents, catégories et stockage d’un coup d’œil
-• Recherche par nom ou texte du fichier
-• Copier, déplacer, renommer et partager ; renommer par lot
-• Créer et extraire ZIP, TAR et 7z ; lecteurs PDF et texte inclus
-• Analyse du stockage : gros fichiers, doublons, vieux APK, fichiers longtemps inutilisés
-• Corbeille : restauration pendant 30 jours
-• Applis : enregistrer un APK, désinstaller
+• Recherchez un nom de fichier ou un mot dans le texte. Renommez plusieurs fichiers à la fois et attribuez une couleur à chaque dossier.
+• Créez et décompressez des archives ZIP, TAR.XZ et 7z. Sauvegardez les APK depuis le gestionnaire d’applications.
+• L’analyse du stockage repère les fichiers volumineux, les doublons, les APK et les fichiers inchangés depuis des mois. Récupérez dans la corbeille les fichiers supprimés par erreur.
+• Parcourez vos cartes SD et clés USB. Connectez-vous à des serveurs via SMB, SFTP, FTP ou WebDAV.
+
+Ordo PDF
+• Reconnaissez vos documents à leur première page, épinglez-les et reprenez votre lecture là où vous en étiez.
+• Recherchez un mot, copiez un passage ou affichez les pages sur fond sombre.
+
+Ordo Text
+• Rédigez des notes, des listes et du code. L’écran d’accueil affiche les premières lignes de vos brouillons. Touchez-en un pour revenir à la ligne en cours.
+• Choisissez la couleur du papier, la taille du texte et l’interligne.
 
 Ordo Images
-• Galerie : chronologie et albums, recherche par nom ou date
-• Retouche : lumière, couleur, courbes, HSL, styles, effets, recadrage, retrait des taches, dégradé et pinceau par zones
-• Original intact ; réglages à coller sur plusieurs images, copie à exporter
+• Retrouvez vos photos par date ou par album. Recadrez-les, réglez la lumière et les couleurs avec les courbes et les commandes HSL, ou essayez des styles et des effets.
+• Retouchez une zone avec un pinceau ou un dégradé. Passez le pinceau sur un objet gênant pour le retirer. Il faut un appareil 64 bits et télécharger un modèle.
+• Appliquez vos réglages à plusieurs photos et exportez des copies. Les originaux restent intacts.
 
-Ordo Music
-• Bibliothèque : titres, albums, artistes, dossiers, playlists, favoris
-• Lecteur aux couleurs de la pochette, file d’attente, commandes sur écran verrouillé
-• Paroles synchronisées (fichier .lrc ou morceau)
-• Livres audio : reprise là où vous étiez
-• Son : égaliseur 10 bandes sur la courbe, préréglages, ReplayGain, son spatial au casque, réverb et minuteur de veille
-• Correction pour 500 modèles de casques
-• Sortie Hi-Res vers DAC USB (Android 14+)
-• Modifier infos et pochette ; écouter en Bluetooth, Cast ou sur TV
+Ordo Musique
+• Créez des playlists, suivez les paroles et modifiez les informations des morceaux et les pochettes. Réglez la minuterie de veille. Ordo retient votre position dans les livres audio.
+• Ajustez le son avec l’égaliseur à 10 bandes. ReplayGain harmonise le volume des morceaux. Profils de correction pour 500 modèles de casques et d’écouteurs.
+• Dès Android 14, écoutez de la musique en haute résolution avec un DAC USB compatible.
 
-Ordo Video
-• Reprise, séries par épisode, gestes pour luminosité, volume et avance
-• Décodage logiciel des formats illisibles sur votre mobile, comme DivX, MPEG-2, VC-1 et HEVC 10 bits
-• Films HDR convertis pour écrans normaux
-• Detail plus : petites vidéos agrandies plus nettes si l’appareil est assez rapide
-• Dialogues isolés : voix plus claires par IA sur l’appareil (option, 8 Mo)
-• Sous-titres de fichier ou de la vidéo : décalage, aide à la lecture, style lisible
-• Image dans l’image, minuteur de veille, répétition A-B, vitesse
-• Lire depuis un partage réseau, diffuser sur TV
+Ordo Vidéo
+• Regardez vos vidéos avec des sous-titres ou en mode image dans l’image. Un cercle indique le point d’arrivée quand vous avancez ou reculez.
+• Ordo fournit les décodeurs DivX, MPEG-2, VC-1 et HEVC 10 bits qui manquent à votre appareil. Il peut adapter les vidéos HDR aux écrans SDR.
+• Isolez les dialogues pour mieux entendre les voix (téléchargement facultatif de 8 Mo). Lisez les vidéos depuis un dossier partagé sur le réseau ou diffusez-les sur votre téléviseur.
 
-Demandez avec vos mots
-Tapez ou dictez « Move all MP3s from Download to Music ». Ordo montre le plan et n’agit qu’avec votre accord. Un appui annule.
-• Déplacer, copier, trier en sous-dossiers ou jeter à la corbeille ; en anglais ou allemand
-• L’IA ne tourne que sur votre mobile ; commandes et noms de fichiers y restent.
-• Supprimer, c’est toujours la corbeille. Dossiers système protégés.
-• Commandes IA : mobile arm64 (Armv8.2 dot product), 8 Go de RAM minimum, téléchargement unique de 1,2 à 2,6 Go en Wi-Fi et environ 3 à 5,7 Go libres requis ; ensuite hors ligne. Le reste fonctionne dès Android 7.
+Coffre-fort et sauvegardes
+• Ouvrez le coffre-fort chiffré avec le verrouillage de l’écran. Sa sauvegarde au format ZIP nécessite un mot de passe.
 
-Protégez vos fichiers
-• Coffre-fort : chiffré AES-256-GCM, ouvert par le verrouillage d’écran
-• Sauvegarde : dossiers et coffre-fort en ZIP sur USB ou autre support ; mot de passe obligatoire pour le coffre-fort, facultatif sinon
-• Restauration sans remplacer l’existant
+Commandes IA facultatives
+• Indiquez en anglais ou en allemand les fichiers à déplacer, copier, classer dans des sous-dossiers ou mettre à la corbeille. Vérifiez le plan avant de confirmer. Un appui suffit pour annuler. La commande de suppression passe toujours par la corbeille.
+• L’IA fonctionne sur l’appareil. Elle nécessite un processeur Arm64 (Armv8.2 Dot Product) et au moins 8 Go de RAM. Selon le modèle, l’installation demande un téléchargement de 1,2 à 2,6 Go et environ 3 à 5,7 Go d’espace libre.
 
-Pour les experts
-• FTP, SFTP, SMB, WebDAV et serveur FTP intégré
-• Accès root et Shizuku, permissions Linux, liens symboliques, contexte SELinux
+Outils avancés
+• Utilisez le serveur FTP intégré, l’accès root ou Shizuku. Modifiez les permissions Linux et créez des liens symboliques.
 
-À votre goût
-• 12 couleurs d’accent, la vôtre ou celle du fond d’écran ; clair, sombre, noir pur
-• Couleurs de dossiers : par défaut ou par dossier
-• En option : icônes « Ordo Music », « Ordo Video » et « Ordo Images » sur l’écran d’accueil
+Ordo a besoin d’accéder à tous les fichiers pour les rechercher, les lire et les modifier. Vos fichiers ne sont pas envoyés au développeur. Vous choisissez ce que vous partagez ou envoyez à un serveur.
 
-Testé sur appareils réels
-Chaque version : 3 000+ tests automatisés et 100+ scripts de test sur mobiles et tablettes.
-
-Vie privée
-Les fichiers restent sur l’appareil, sauf TV, votre serveur ou serveur FTP. En ligne seulement sur demande : aussi recherche d’ordinateurs, modèles d’IA et de voix, Afficher l’adresse.
-
-Pourquoi l’accès à tous les fichiers ?
-Un gestionnaire de fichiers doit lire et modifier ce que vous y ouvrez. Rien ne va au développeur. Cela part vers un serveur, en FTP, au partage ou sur TV.
-
-En français (traduction automatique), anglais, allemand, chinois. Android 7.0+.
+36 langues · Android 7.0 ou version ultérieure · Plus de 5 600 tests automatisés
+Logiciel libre basé sur Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

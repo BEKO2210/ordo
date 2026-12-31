@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 naujos kalbos, iš viso 36.
+• „Ordo Text“ pradžios ekrane – peržiūros. Pasirinkite popieriaus spalvą ir tarpą tarp eilučių.
+• „Ordo PDF“ – atskira programa su nauju meniu.
+• Bendras meniu, naujos piktogramos ir dar du stiliai.
+• Sukdami vaizdo įrašą matysite, kur pateksite.
+• Failus galite atverti atskiruose languose.
+• „Ordo“ užveria į seifą perkeliamus failus ir po pertrūkio pašalina nebaigtas kopijas.
+• Failus su sugadintais pavadinimais galite pervadinti ir ištrinti.

@@ -1,0 +1,46 @@
+Etsi lasku, kopioi osoite PDF-tiedostosta ja liitä se muistiinpanoon. Ordolla voit hallita tiedostoja, muokata kuvia, kuunnella musiikkia ja katsella videoita myös ilman verkkoyhteyttä. Sovellus on maksuton, eikä siinä ole mainoksia tai sovelluksen sisäisiä ostoja.
+
+Tiedostot
+• Hae tiedoston nimellä tai sen tekstistä. Nimeä useita tiedostoja kerralla ja valitse kansioille omat värit.
+• Luo ja pura ZIP-, TAR.XZ- ja 7z-arkistoja. Tallenna asennetun sovelluksen APK-tiedosto sovellusten hallinnassa.
+• Tallennustilan analyysi näyttää suuret tiedostot, kaksoiskappaleet, APK-tiedostot ja kuukausia muuttumattomina pysyneet tiedostot. Palauta vahingossa poistamasi tiedostot roskakorista.
+• Selaa SD-kortteja ja USB-asemia. Yhdistä palvelimiin SMB-, SFTP-, FTP- tai WebDAV-yhteydellä.
+
+Ordo PDF
+• Tunnista asiakirjat ensimmäisestä sivusta, kiinnitä ne ja jatka lukemista siitä, mihin jäit.
+• Hae tekstistä, kopioi katkelma tai vaihda sivujen tausta tummaksi.
+
+Ordo Text
+• Kirjoita muistiinpanoja, luetteloita ja koodia. Aloitusnäytössä näet luonnosten ensimmäiset rivit. Palaa napauttamalla riville, jota muokkasit.
+• Valitse paperin väri, kirjasinkoko ja riviväli.
+
+Ordo Images
+• Etsi kuvia päivämäärän tai albumin mukaan. Rajaa kuvaa, säädä valoa ja värejä käyrillä ja HSL-säädöillä tai kokeile tyylejä ja tehosteita.
+• Muokkaa osaa kuvasta siveltimellä tai liukuvärillä. Poista häiritsevä kohde maalaamalla sen päälle. Tähän tarvitaan 64-bittinen laite ja ladattava malli.
+• Käytä samoja säätöjä useisiin kuviin ja vie niistä kopiot. Alkuperäiset säilyvät ennallaan.
+
+Ordo Music
+• Luo soittolistoja, seuraa sanoituksia ja muokkaa kappaleiden tietoja ja kansikuvia. Aseta uniajastin. Ordo muistaa, mihin jäit äänikirjassa.
+• Säädä ääntä 10-kaistaisella taajuuskorjaimella. ReplayGain tasaa kappaleiden äänenvoimakkuutta. Korjausprofiileja on 500 kuulokemallille.
+• Android 14:stä alkaen voit kuunnella Hi-Res-ääntä yhteensopivalla USB-DAC-muuntimella.
+
+Ordo Video
+• Katso tekstitysten kanssa tai kuva kuvassa -tilassa. Rengas näyttää, mihin kohtaan kelaat.
+• Ordossa on omat dekooderit DivX-, MPEG-2-, VC-1- ja 10-bittiselle HEVC-videolle, jos ne puuttuvat laitteesta. HDR-videon voi sovittaa SDR-näytölle.
+• Eristä puhe, jotta kuulet vuorosanat paremmin (valinnainen 8 Mt:n lataus). Suoratoista videoita verkkojaoista tai katso televisiosta.
+
+Holvi ja varmuuskopiot
+• Avaa salattu holvi näytön lukituksella. Holvin ZIP-varmuuskopio vaatii salasanan.
+
+Valinnaiset tekoälykomennot
+• Kirjoita englanniksi tai saksaksi, mitkä tiedostot haluat siirtää, kopioida, järjestää alikansioihin tai siirtää roskakoriin. Tarkista suunnitelma ennen vahvistamista. Kumoa toiminto napauttamalla. Poistokomento siirtää tiedostot aina roskakoriin.
+• Tekoäly toimii laitteessa. Se vaatii Arm64 (Armv8.2 Dot Product) -suorittimen ja vähintään 8 Gt RAM-muistia. Mallista riippuen käyttöönotto vaatii 1,2–2,6 Gt:n latauksen ja noin 3–5,7 Gt vapaata tilaa.
+
+Lisätyökalut
+• Käytä sisäistä FTP-palvelinta, root-oikeuksia tai Shizukua. Muuta Linux-käyttöoikeuksia ja luo symbolisia linkkejä.
+
+Ordo tarvitsee pääsyn kaikkiin tiedostoihin, jotta se voi etsiä, lukea ja muuttaa niitä. Tiedostojasi ei lähetetä kehittäjälle. Päätät itse, mitä jaat tai lähetät palvelimelle.
+
+36 kieltä · Android 7.0 tai uudempi · Yli 5 600 automaattista testiä
+Avoimen lähdekoodin sovellus, jonka pohjana on Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

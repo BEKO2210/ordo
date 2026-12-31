@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 hizkuntza berri, 36 guztira.
+• Ordo Text-en hasierako aurrebistak, paperaren kolorea eta lerroartea.
+• Ordo PDF aplikazio bereizia da, menu berriarekin.
+• Menu komuna, ikono berriak eta beste bi estilo.
+• Bideoa aurreratzean, ikusi nora zoazen.
+• Ireki fitxategiak leiho banatan, nahi baduzu.
+• Ordok kutxa gotorrera eramandako fitxategiak itxi eta eten ondoko kopia osatugabeak ezabatzen ditu.
+• Izen hondatua duten fitxategiak berrizendatu eta ezaba ditzakezu.

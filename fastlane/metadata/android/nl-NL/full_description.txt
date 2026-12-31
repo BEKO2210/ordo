@@ -1,0 +1,46 @@
+Zoek een factuur, kopieer het adres uit de pdf en plak het in een notitie. Met Ordo beheer je bestanden, bewerk je foto’s en speel je muziek en video’s af, ook offline. Ordo is gratis en heeft geen advertenties of in-app aankopen.
+
+Bestanden
+• Zoek op bestandsnaam of op woorden in bestanden. Geef meerdere bestanden tegelijk een nieuwe naam en kies per map een kleur.
+• Maak ZIP, TAR.XZ- en 7z-archieven en pak ze uit. Bewaar via appbeheer de APK van een geïnstalleerde app.
+• De opslaganalyse toont grote bestanden, dubbele bestanden, APK’s en bestanden die al maanden niet zijn gewijzigd. Haal per ongeluk verwijderde bestanden terug uit de prullenbak.
+• Bekijk SD-kaarten en USB-stations. Maak verbinding met servers via SMB, SFTP, FTP of WebDAV.
+
+Ordo PDF
+• Herken documenten aan de eerste pagina, zet ze vast en lees verder waar je was gebleven.
+• Zoek in de tekst, kopieer een passage of schakel over op donkere pagina’s.
+
+Ordo Text
+• Schrijf notities, lijsten en code. Op het startscherm zie je de eerste regels van je concepten. Tik om terug te keren naar de regel waar je was.
+• Kies de papierkleur, lettergrootte en regelafstand.
+
+Ordo Images
+• Zoek foto’s op datum of album. Snijd ze bij, pas licht en kleur aan met curven en HSL of probeer stijlen en effecten uit.
+• Bewerk een deel van de foto met een penseel of kleurverloop. Schilder over een storend voorwerp om het te verwijderen. Hiervoor heb je een 64-bits apparaat nodig en moet je een model downloaden.
+• Pas je instellingen toe op meerdere foto’s en exporteer kopieën. De originelen blijven intact.
+
+Ordo Music
+• Maak afspeellijsten, lees songteksten mee en bewerk nummerinformatie en albumhoezen. Stel een slaaptimer in. Ordo onthoudt waar je in een luisterboek bent gebleven.
+• Regel het geluid met de 10-bands equalizer. ReplayGain trekt het volume van nummers gelijk. Er zijn correctieprofielen voor 500 modellen hoofdtelefoons.
+• Vanaf Android 14 luister je met een geschikte USB-DAC naar audio in hoge resolutie.
+
+Ordo Video
+• Kijk met ondertiteling of in de beeld-in-beeldmodus. Een ring laat bij het spoelen zien waar je uitkomt.
+• Ordo heeft eigen decoders voor DivX, MPEG-2, VC-1 en 10-bits HEVC als je apparaat die mist. HDR-video kan worden aangepast voor SDR-schermen.
+• Isoleer dialogen om stemmen beter te horen (optionele download van 8 MB). Stream video’s uit gedeelde netwerkmappen of speel ze af op je tv.
+
+Kluis en back-ups
+• Open de versleutelde kluis met je schermvergrendeling. Voor een ZIP-back-up van de kluis is een wachtwoord nodig.
+
+Optionele AI-opdrachten
+• Schrijf in het Engels of Duits welke bestanden je wilt verplaatsen, kopiëren, verdelen over submappen of weggooien. Bekijk het plan voordat je bevestigt. Eén tik maakt de stap ongedaan. Verwijderen gaat altijd via de prullenbak.
+• De AI draait op je apparaat en vereist een Arm64 (Armv8.2 Dot Product)-processor en minimaal 8 GB RAM. Afhankelijk van het model vraagt de installatie om een download van 1,2–2,6 GB en ongeveer 3–5,7 GB vrije ruimte.
+
+Voor gevorderden
+• Gebruik de ingebouwde FTP-server, roottoegang of Shizuku. Wijzig Linux-rechten en maak symbolische koppelingen.
+
+Ordo heeft toegang tot alle bestanden nodig om ze te zoeken, te lezen en te wijzigen. Je bestanden gaan niet naar de ontwikkelaar. Je bepaalt zelf wat je deelt of naar een server stuurt.
+
+36 talen · Android 7.0 of hoger · Meer dan 5.600 automatische tests
+Open source, gebaseerd op Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

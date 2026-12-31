@@ -1,0 +1,46 @@
+Znajdź fakturę, skopiuj adres z pliku PDF i wklej go do notatki. Ordo pozwala zarządzać plikami, edytować zdjęcia, słuchać muzyki i oglądać filmy także offline. Aplikacja jest bezpłatna, bez reklam i zakupów w aplikacji.
+
+Pliki
+• Szukaj po nazwie lub treści. Zmieniaj nazwy wielu plików naraz i nadawaj katalogom własne kolory.
+• Twórz i rozpakowuj archiwa ZIP, TAR.XZ i 7z. W menedżerze aplikacji zapisz plik APK zainstalowanej aplikacji.
+• Analiza pamięci pokazuje duże pliki, duplikaty, pliki APK i te, których nie zmieniano od miesięcy. Przywracaj z kosza pliki usunięte przez pomyłkę.
+• Przeglądaj karty SD i pamięci USB. Łącz się z serwerami przez SMB, SFTP, FTP lub WebDAV.
+
+Ordo PDF
+• Rozpoznawaj dokumenty po pierwszej stronie, przypinaj je i wracaj do miejsca, w którym przerwano czytanie.
+• Wyszukaj słowo, skopiuj fragment tekstu lub włącz ciemne tło stron.
+
+Ordo Text
+• Pisz notatki, listy i kod. Na ekranie głównym widać początek każdej wersji roboczej. Dotknij jej, aby wrócić do ostatnio edytowanego wiersza.
+• Wybierz kolor papieru, rozmiar czcionki i odstępy między wierszami.
+
+Ordo Images
+• Znajdź zdjęcia według daty lub albumu. Kadruj, dopasuj światło i kolory za pomocą krzywych i HSL, wypróbuj style i efekty.
+• Użyj pędzla lub gradientu na wybranym obszarze. Zamaluj niechciany obiekt, aby go usunąć. Wymaga to urządzenia 64-bitowego i pobrania modelu.
+• Zastosuj ustawienia do wielu zdjęć i wyeksportuj kopie. Oryginały pozostaną bez zmian.
+
+Ordo Music
+• Twórz playlisty, czytaj teksty piosenek i edytuj informacje o utworach oraz okładki. Ustaw wyłącznik czasowy. Ordo zapamięta miejsce w audiobooku.
+• Dostosuj brzmienie 10-pasmowym korektorem. ReplayGain wyrównuje głośność utworów. Do wyboru są profile korekcji dla 500 modeli słuchawek.
+• Od Androida 14 możesz słuchać dźwięku wysokiej rozdzielczości przez zgodny przetwornik USB DAC.
+
+Ordo Video
+• Oglądaj z napisami lub w trybie obrazu w obrazie. Podczas przewijania kółko wskazuje miejsce docelowe.
+• Ordo ma własne dekodery DivX, MPEG-2, VC-1 i 10-bitowego HEVC, gdy brakuje ich w urządzeniu. Może dostosować obraz HDR do ekranów SDR.
+• Wyodrębnij dialogi, aby lepiej słyszeć głosy (opcjonalne pobranie 8 MB). Odtwarzaj filmy z zasobów sieciowych lub na telewizorze.
+
+Sejf i kopie zapasowe
+• Otwórz zaszyfrowany sejf za pomocą blokady ekranu. Kopia sejfu w formacie ZIP wymaga hasła.
+
+Opcjonalne polecenia AI
+• Napisz po angielsku lub niemiecku, które pliki przenieść, skopiować, uporządkować w podkatalogach lub przenieść do kosza. Sprawdź plan przed zatwierdzeniem. Cofnij operację jednym dotknięciem. Polecenie usunięcia zawsze przenosi pliki do kosza.
+• AI działa na urządzeniu. Wymaga procesora Arm64 (Armv8.2 Dot Product) i co najmniej 8 GB RAM. Zależnie od modelu konfiguracja wymaga pobrania 1,2–2,6 GB i około 3–5,7 GB wolnego miejsca.
+
+Dla zaawansowanych
+• Korzystaj z wbudowanego serwera FTP, uprawnień root lub Shizuku. Zmieniaj uprawnienia w systemie Linux i twórz dowiązania symboliczne.
+
+Ordo potrzebuje dostępu do wszystkich plików, aby je wyszukiwać, czytać i zmieniać. Pliki nie trafiają do twórcy aplikacji. Ty decydujesz, co udostępniasz lub wysyłasz na serwer.
+
+36 języków · Android 7.0 lub nowszy · Ponad 5600 testów automatycznych
+Oprogramowanie open source oparte na Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

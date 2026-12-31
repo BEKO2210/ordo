@@ -9,6 +9,7 @@ import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.ai.CommandCheck
 import me.zhanghai.android.files.ai.CommandModel
 import me.zhanghai.android.files.ai.DeviceMemory
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,12 +43,37 @@ class DocsConsistencyTest {
             aiDoc.contains("**Qwen3.5-4B $quant** (gewählt"))
     }
 
-    // Google Play refuses a longer one, and with it the whole upload.
+    // Play uses region codes even for some languages with a single Android translation.
     @Test
-    fun releaseNotesFitGooglePlay() {
-        val notes = File(repo, "fastlane/metadata/android").walk().filter { it.name == "default.txt" }.toList()
-        assertTrue(notes.isNotEmpty())
-        notes.forEach { assertTrue("$it has more than 500 characters", it.readText().length <= 500) }
+    fun storeListingsFitGooglePlay() {
+        val metadata = File(repo, "fastlane/metadata/android")
+        val regional = mapOf(
+            "bn" to "bn-BD", "es" to "es-ES", "fr" to "fr-FR", "hi" to "hi-IN", "ja" to "ja-JP",
+            "pt" to "pt-BR", "ru" to "ru-RU", "tr" to "tr-TR", "it" to "it-IT", "pl" to "pl-PL",
+            "ko" to "ko-KR", "nl" to "nl-NL", "pt-rPT" to "pt-PT", "cs" to "cs-CZ", "el" to "el-GR",
+            "hu" to "hu-HU", "da" to "da-DK", "nb" to "no-NO", "fi" to "fi-FI", "iw" to "iw-IL",
+            "is" to "is-IS", "gl" to "gl-ES", "eu" to "eu-ES"
+        )
+        val translations = File(repo, "utils/translations/complete.txt").readText().trim().split(Regex("\\s+"))
+        val locales = setOf("de-DE", "en-US", "zh-CN", "zh-TW") + translations.map { regional[it] ?: it }
+        assertEquals(locales, metadata.listFiles()!!.filter { it.isDirectory }.map { it.name }.toSet())
+        val limits = mapOf(
+            "title.txt" to 30, "short_description.txt" to 80,
+            "full_description.txt" to 4000, "changelogs/default.txt" to 500
+        )
+        for (locale in locales) for ((name, limit) in limits) {
+            val file = metadata.resolve("$locale/$name")
+            assertTrue("Missing $file", file.isFile)
+            val text = file.readText()
+            val singleLine = name == "title.txt" || name == "short_description.txt"
+            val value = if (singleLine) text.removeSuffix("\n") else text
+            assertTrue("Empty $file", value.isNotBlank())
+            assertTrue("$file exceeds $limit characters", value.length <= limit)
+            if (singleLine) assertFalse("Multiple lines in $file", '\n' in value)
+            if (name == "changelogs/default.txt") {
+                assertEquals(file.toString(), "Ordo " + BuildConfig.VERSION_NAME, value.substringBefore('\n').removeSuffix(":"))
+            }
+        }
     }
 
     @Test

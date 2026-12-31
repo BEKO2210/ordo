@@ -1,0 +1,47 @@
+Trova una fattura, copia l’indirizzo dal PDF e incollalo in una nota. Con Ordo puoi gestire i file, modificare le foto, ascoltare musica e guardare video anche offline. È gratis, senza pubblicità né acquisti in-app.
+
+File
+• Cerca per nome o per parole nel testo. Rinomina più file alla volta e scegli un colore per ogni cartella.
+• Crea ed estrai archivi ZIP, TAR.XZ e 7z. Dalla gestione delle app puoi salvare l’APK di un’app installata.
+• L’analisi dello spazio mostra file grandi, duplicati, APK e file che non modifichi da mesi. Recupera dal cestino i file eliminati per sbaglio.
+• Esplora schede SD e unità USB. Collegati ai server tramite SMB, SFTP, FTP o WebDAV.
+
+Ordo PDF
+• Riconosci i documenti dalla prima pagina, fissali in alto e riprendi la lettura da dove l’avevi interrotta.
+• Cerca nel testo, copia un brano o passa alle pagine scure.
+
+Ordo Text
+• Scrivi note, elenchi e codice. La schermata iniziale mostra le prime righe delle bozze. Tocca una bozza per tornare alla riga in cui eri.
+• Scegli il colore della carta, la dimensione dei caratteri e l’interlinea.
+
+Ordo Images
+• Trova le foto per data o album. Ritagliale, regola luce e colore con le curve e i controlli HSL o prova stili ed effetti.
+• Usa il pennello o una sfumatura per ritoccare una zona. Passa il pennello su un oggetto per rimuoverlo. Per farlo servono un dispositivo a 64 bit e il download di un modello.
+• Applica le regolazioni a più foto ed esporta le copie. Gli originali rimangono intatti.
+
+Ordo Music
+• Crea playlist, segui i testi e modifica le informazioni e le copertine dei brani. Imposta il timer di spegnimento e riprendi gli audiolibri da dove eri.
+• Regola il suono con l’equalizzatore a 10 bande. ReplayGain uniforma il volume dei brani. Sono disponibili profili di correzione per 500 modelli di cuffie.
+• Da Android 14 puoi ascoltare audio ad alta risoluzione con un DAC USB compatibile.
+
+Ordo Video
+• Guarda i video con i sottotitoli o in modalità picture-in-picture. Un cerchio indica il punto di arrivo mentre scorri.
+• Ordo include decoder per DivX, MPEG-2, VC-1 e HEVC a 10 bit se il dispositivo ne è sprovvisto. Può adattare i video HDR agli schermi SDR.
+• Isola i dialoghi per distinguere meglio le voci (download facoltativo di 8 MB).
+• Riproduci video da cartelle condivise in rete o inviali alla TV.
+
+Cassaforte e backup
+• Apri la cassaforte cifrata con il blocco schermo. Per il backup ZIP della cassaforte serve una password.
+
+Comandi IA facoltativi
+• Scrivi in inglese o tedesco quali file spostare, copiare, ordinare in sottocartelle o mettere nel cestino. Controlla il piano prima di confermare. Un tocco annulla l’operazione. Il comando di eliminazione usa sempre il cestino.
+• L’IA funziona sul dispositivo. Richiede un processore Arm64 (Armv8.2 Dot Product) e almeno 8 GB di RAM. In base al modello, l’installazione richiede un download di 1,2–2,6 GB e circa 3–5,7 GB di spazio libero.
+
+Strumenti avanzati
+• Usa il server FTP integrato, l’accesso root o Shizuku. Modifica i permessi Linux e crea collegamenti simbolici.
+
+Ordo richiede l’accesso a tutti i file per cercarli, leggerli e modificarli. I file non vengono inviati allo sviluppatore. Decidi tu cosa condividere o inviare a un server.
+
+36 lingue · Da Android 7.0 · Oltre 5.600 test automatici
+Software open source basato su Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

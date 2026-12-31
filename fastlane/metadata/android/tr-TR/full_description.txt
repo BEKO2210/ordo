@@ -1,0 +1,46 @@
+Bir fatura bulun, PDF’teki adresi kopyalayıp bir nota yapıştırın. Ordo ile dosyalarınızı yönetebilir, fotoğrafları düzenleyebilir, müzik dinleyip video izleyebilirsiniz. Çevrimdışı da çalışır. Ücretsizdir, reklam ve uygulama içi satın alma yoktur.
+
+Dosyalar
+• Dosya adına veya içeriğine göre arayın. Birden çok dosyayı aynı anda yeniden adlandırın, klasörlere renk verin.
+• ZIP, TAR.XZ ve 7z arşivleri oluşturun ve çıkarın. Uygulama yöneticisinden yüklü bir uygulamanın APK dosyasını kaydedin.
+• Depolama analizi büyük dosyaları, kopyaları, APK’ları ve aylardır değişmeyen dosyaları gösterir. Yanlışlıkla sildiklerinizi çöp kutusundan geri alın.
+• SD kartlara ve USB belleklere göz atın. Sunuculara SMB, SFTP, FTP veya WebDAV ile bağlanın.
+
+Ordo PDF
+• Belgeleri ilk sayfalarından tanıyın, sabitleyin ve kaldığınız yerden okumaya devam edin.
+• Metinde arama yapın, bir bölümü kopyalayın veya koyu sayfalara geçin.
+
+Ordo Text
+• Not, liste ve kod yazın. Ana ekranda taslakların ilk satırlarını görün. Dokunarak kaldığınız satıra dönün.
+• Kâğıt rengini, yazı boyutunu ve satır aralığını ayarlayın.
+
+Ordo Images
+• Fotoğrafları tarihe veya albüme göre bulun. Kırpın, eğriler ve HSL ile ışığı ve renkleri ayarlayın. Farklı görünümler ve efektler deneyin.
+• Fırça veya renk geçişiyle bir bölgeyi düzenleyin. Kaldırmak istediğiniz nesnenin üzerini boyayın. Bunun için 64 bit bir cihaz gerekir ve bir model indirmeniz istenir.
+• Ayarları birden çok fotoğrafa uygulayın ve kopyalarını dışa aktarın. Asıllar korunur.
+
+Ordo Music
+• Çalma listeleri oluşturun, şarkı sözlerini takip edin, parça bilgilerini ve kapakları düzenleyin. Uyku zamanlayıcısını ayarlayın. Ordo sesli kitaplarda yerinizi hatırlar.
+• 10 bantlı ekolayzır, ses seviyesini dengeleyen ReplayGain ve 500 kulaklık modeli için düzeltme profilleri bulunur.
+• Android 14 ve üzeri sürümlerde uyumlu bir USB DAC ile yüksek çözünürlüklü ses dinleyin.
+
+Ordo Video
+• Altyazıları veya resim içinde resim modunu açın. Sararken bir halka hedef noktayı gösterir.
+• Ordo, cihazınızın desteklemediği DivX, MPEG-2, VC-1 ve 10 bit HEVC videoları kendi kod çözücüleriyle oynatabilir. HDR görüntüyü SDR ekranlara uyarlar.
+• Konuşmaları öne çıkarın (isteğe bağlı 8 MB indirme). Ağ paylaşımlarından video izleyin veya TV’de oynatın.
+
+Kasa ve yedekleme
+• Şifreli kasayı ekran kilidinizle açın. Kasanın ZIP yedeği için parola gerekir.
+
+İsteğe bağlı yapay zekâ komutları
+• İngilizce veya Almanca yazarak dosyaları taşıyın, kopyalayın, alt klasörlere ayırın ya da çöp kutusuna gönderin. Onaylamadan önce planı inceleyin. Tek dokunuşla geri alın. Silme komutu her zaman çöp kutusuna taşır.
+• Yapay zekâ cihazda çalışır. Arm64 (Armv8.2 Dot Product) işlemci ve en az 8 GB RAM gerekir. Modele göre kurulum için 1,2–2,6 GB indirme ve yaklaşık 3–5,7 GB boş alan gerekir.
+
+Gelişmiş araçlar
+• Yerleşik FTP sunucusunu, root veya Shizuku erişimini kullanın. Linux izinlerini değiştirin ve sembolik bağlantılar oluşturun.
+
+Ordo’nun dosyaları bulmak, okumak ve değiştirmek için tüm dosyalara erişmesi gerekir. Dosyalarınız geliştiriciye gönderilmez. Neleri paylaşacağınıza veya sunucuya göndereceğinize siz karar verirsiniz.
+
+36 dil · Android 7.0 ve üzeri · 5.600’den fazla otomatik test
+Material Files tabanlı açık kaynaklı yazılım (GPLv3+)
+https://github.com/BEKO2210/ordo

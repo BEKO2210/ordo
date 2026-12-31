@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• Thêm 24 ngôn ngữ, tổng cộng 36.
+• Ordo Text có bản xem trước trên màn hình chính. Chọn màu giấy và giãn dòng.
+• Ordo PDF là ứng dụng riêng với trình đơn mới.
+• Trình đơn chung cho các ứng dụng, biểu tượng mới và thêm hai kiểu.
+• Khi tua video, bạn thấy điểm sẽ đến.
+• Bạn có thể mở tệp trong cửa sổ riêng.
+• Ordo đóng tệp khi chuyển vào két bảo mật và xoá bản sao dở dang sau khi bị gián đoạn.
+• Bạn có thể đổi tên và xoá tệp có tên bị lỗi.

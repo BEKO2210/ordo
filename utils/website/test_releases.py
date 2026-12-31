@@ -54,6 +54,21 @@ class ReleaseTest(unittest.TestCase):
     def test_checked_in_pages_follow_publication(self):
         self.assert_site_version(site.DOCS, releases.publication()["version"])
 
+    def test_languages_and_launcher_icons_follow_the_public_version(self):
+        for version, count in (("1.6.1", 12), ("1.7.0", 36)):
+            with self.subTest(version=version):
+                publication = {"version": version, "lastmod": "2026-12-31"}
+                llms = site.llms([], version)
+                self.assertIn(f"{count} interface options", llms)
+                for phrase in ("Images, Text and PDF", "Pulse", "Inlay and Fold"):
+                    self.assertEqual(count == 36, phrase in llms)
+                for lang, number in (("de", "zwölf" if count == 12 else "36"),
+                                     ("en", "twelve" if count == 12 else "36")):
+                    home = site.Page("home", lang, [], publication=publication)
+                    ai = site.Page("ai", lang, [], publication=publication)
+                    self.assertIn(number, home.faq[-1][1])
+                    self.assertIn(number if lang == "de" else str(count), ai.faq[0][1])
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

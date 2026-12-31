@@ -1,0 +1,46 @@
+Busca una factura, copia l’adreça del PDF i enganxa-la en una nota. Amb Ordo pots gestionar fitxers, editar fotos, escoltar música i veure vídeos fins i tot sense connexió. És gratuït, sense anuncis ni compres dins de l’aplicació.
+
+Fitxers
+• Cerca per nom o per paraules dins dels fitxers. Canvia el nom de diversos fitxers alhora i tria un color per a cada carpeta.
+• Crea i extreu arxius ZIP, TAR.XZ i 7z. Desa l’APK d’una aplicació instal·lada des del gestor d’aplicacions.
+• L’anàlisi de l’emmagatzematge mostra fitxers grans, duplicats, APK i fitxers que fa mesos que no canvien. Recupera de la paperera el que hagis suprimit per error.
+• Explora targetes SD i unitats USB. Connecta’t a servidors per SMB, SFTP, FTP o WebDAV.
+
+Ordo PDF
+• Reconeix els documents per la primera pàgina, fixa’ls i continua llegint on ho vas deixar.
+• Cerca dins del text, copia’n un fragment o tria un fons fosc per a les pàgines.
+
+Ordo Text
+• Escriu notes, llistes i codi. La pantalla d’inici mostra les primeres línies dels esborranys. Toca’n un per tornar a la línia que editaves.
+• Tria el color del paper, la mida de la lletra i l’interlineat.
+
+Ordo Images
+• Busca fotos per data o àlbum. Retalla-les, ajusta la llum i el color amb corbes i HSL o prova estils i efectes.
+• Aplica un pinzell o un degradat a una zona de la foto. Pinta damunt d’un objecte per eliminar-lo. Cal un dispositiu de 64 bits i baixar el model.
+• Aplica els ajustos a diverses fotos i exporta’n còpies. Els originals es conserven intactes.
+
+Ordo Music
+• Crea llistes de reproducció, segueix la lletra de les cançons i edita les dades de les pistes i les portades. Programa el temporitzador de repòs. Ordo recorda on vas deixar l’audiollibre.
+• Ajusta el so amb l’equalitzador de 10 bandes. ReplayGain iguala el volum de les cançons. Hi ha perfils de correcció per a 500 models d’auriculars.
+• A partir d’Android 14 pots escoltar àudio d’alta resolució amb un DAC USB compatible.
+
+Ordo Video
+• Mira vídeos amb subtítols o en mode d’imatge sobre imatge. Un cercle indica on arribaràs quan avances o recules.
+• Ordo inclou descodificadors per a DivX, MPEG-2, VC-1 i HEVC de 10 bits si al dispositiu li falten. Pot adaptar vídeos HDR a pantalles SDR.
+• Aïlla els diàlegs per sentir millor les veus (baixada opcional de 8 MB). Reprodueix vídeos de carpetes compartides a la xarxa o envia’ls al televisor.
+
+Caixa forta i còpies de seguretat
+• Obre la caixa forta xifrada amb el bloqueig de pantalla. La còpia de seguretat en ZIP de la caixa forta requereix una contrasenya.
+
+Ordres d’IA opcionals
+• Escriu en anglès o alemany quins fitxers vols moure, copiar, ordenar en subcarpetes o enviar a la paperera. Revisa el pla abans de confirmar-lo. Desfés l’acció amb un toc. L’ordre de supressió sempre envia els fitxers a la paperera.
+• La IA s’executa al dispositiu. Cal un processador Arm64 (Armv8.2 Dot Product) i almenys 8 GB de RAM. Segons el model, la configuració requereix una baixada d’1,2 a 2,6 GB i uns 3 a 5,7 GB d’espai lliure.
+
+Eines avançades
+• Utilitza el servidor FTP integrat, l’accés root o Shizuku. Canvia els permisos de Linux i crea enllaços simbòlics.
+
+Ordo necessita accés a tots els fitxers per cercar-los, llegir-los i modificar-los. Els fitxers no s’envien al desenvolupador. Tu tries què comparteixes o envies a un servidor.
+
+36 llengües · Android 7.0 o posterior · Més de 5.600 proves automàtiques
+Codi obert basat en Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

@@ -1,0 +1,46 @@
+Finn en faktura, kopier adressen fra PDF-filen og lim den inn i et notat. Med Ordo kan du håndtere filer, redigere bilder, høre på musikk og se videoer, også uten nett. Appen er gratis og har verken reklame eller kjøp i appen.
+
+Filer
+• Søk etter filnavn eller ord i filer. Gi flere filer nye navn samtidig, og velg egen farge for hver mappe.
+• Opprett og pakk ut ZIP-, TAR.XZ- og 7z-arkiver. Lagre APK-filen til en installert app fra appoversikten.
+• Lagringsanalysen viser store filer, duplikater, APK-filer og filer som ikke er endret på flere måneder. Gjenopprett filer du har slettet ved en feil, fra papirkurven.
+• Bla gjennom SD-kort og USB-stasjoner. Koble til servere via SMB, SFTP, FTP eller WebDAV.
+
+Ordo PDF
+• Kjenn igjen dokumenter på første side, fest dem og les videre der du slapp.
+• Søk i teksten, kopier et avsnitt eller bytt til mørke sider.
+
+Ordo Text
+• Skriv notater, lister og kode. Startskjermen viser de første linjene i utkastene dine. Trykk for å gå tilbake til linjen du holdt på med.
+• Velg papirfarge, skriftstørrelse og linjeavstand.
+
+Ordo Images
+• Finn bilder etter dato eller album. Beskjær dem, juster lys og farger med kurver og HSL, eller prøv ulike stiler og effekter.
+• Bruk en pensel eller en fargeovergang til å justere deler av bildet. Mal over en uønsket gjenstand for å fjerne den. Du trenger en 64-bits enhet og må laste ned en modell.
+• Bruk innstillingene på flere bilder og eksporter kopier. Originalene forblir uendret.
+
+Ordo Music
+• Lag spillelister, følg sangtekstene og rediger låtinfo og omslag. Still inn en innsovningstimer. Ordo husker hvor du slapp i en lydbok.
+• Juster lyden med en 10-bånds equalizer. ReplayGain jevner ut volumet mellom låter. Du får korreksjonsprofiler for 500 hodetelefonmodeller.
+• Fra Android 14 kan du spille av høyoppløst lyd gjennom en kompatibel USB-DAC.
+
+Ordo Video
+• Se med undertekster eller i bilde-i-bilde-modus. En ring viser hvor du havner når du spoler.
+• Ordo har egne dekodere for DivX, MPEG-2, VC-1 og 10-biters HEVC hvis enheten mangler dem. HDR-video kan tilpasses SDR-skjermer.
+• Isoler dialogen for å høre stemmer tydeligere (valgfri nedlasting på 8 MB). Strøm fra delte nettverksmapper eller spill av på TV-en.
+
+Hvelv og sikkerhetskopier
+• Åpne det krypterte hvelvet med skjermlåsen. En ZIP-sikkerhetskopi av hvelvet krever passord.
+
+Valgfrie KI-kommandoer
+• Skriv på engelsk eller tysk hvilke filer Ordo skal flytte, kopiere, sortere i undermapper eller legge i papirkurven. Se gjennom planen før du bekrefter. Angre med ett trykk. Slettekommandoen sender alltid filene til papirkurven.
+• KI kjører på enheten og krever en Arm64 (Armv8.2 Dot Product)-prosessor og minst 8 GB RAM. Avhengig av modellen krever oppsettet en nedlasting på 1,2–2,6 GB og omtrent 3–5,7 GB ledig plass.
+
+Avanserte verktøy
+• Bruk den innebygde FTP-serveren, root-tilgang eller Shizuku. Endre Linux-rettigheter og opprett symbolske lenker.
+
+Ordo trenger tilgang til alle filer for å finne, lese og endre dem. Filene sendes ikke til utvikleren. Du bestemmer hva du deler eller sender til en server.
+
+36 språk · Android 7.0 eller nyere · Over 5 600 automatiske tester
+Åpen kildekode basert på Material Files (GPLv3+)
+https://github.com/BEKO2210/ordo

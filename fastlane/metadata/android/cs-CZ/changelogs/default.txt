@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 nových jazyků, celkem 36.
+• Ordo Text zobrazuje náhledy na úvodní obrazovce. Zvolte barvu papíru a řádkování.
+• Ordo PDF je samostatná aplikace s novou nabídkou.
+• Společná nabídka pro všechny aplikace, nové ikony a dva další styly.
+• Při posunu ve videu vidíte, kam přeskočíte.
+• Soubory lze otevírat v samostatných oknech.
+• Ordo zavře soubory přesunuté do trezoru a po přerušení odstraní neúplné kopie.
+• Soubory s poškozenými názvy můžete přejmenovat i smazat.

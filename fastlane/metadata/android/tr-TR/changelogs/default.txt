@@ -1,0 +1,9 @@
+Ordo 1.7.0
+• 24 yeni dil, toplam 36 dil.
+• Ordo Text ana ekranında önizlemeler var. Kâğıt rengini ve satır aralığını seçin.
+• Ordo PDF artık yeni menüsüyle ayrı bir uygulama.
+• Tüm uygulamalarda ortak menü, yeni simgeler ve iki ek stil.
+• Videoyu sararken nereye gideceğinizi görün.
+• İsterseniz dosyaları ayrı pencerelerde açın.
+• Ordo kasaya taşınan dosyaları kapatır, kesintiden sonra yarım kalan kopyaları siler.
+• Adı bozuk dosyaları yeniden adlandırabilir veya silebilirsiniz.
