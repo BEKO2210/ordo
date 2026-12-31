@@ -47,7 +47,18 @@ import org.robolectric.shadows.ShadowSystemClock
 
 /** Clears what earlier tests left in the vault, so every test starts with an empty one. */
 internal fun clearVault() {
+    awaitVaultSession()
     Vault.store.entries().forEach { Vault.store.delete(it) }
+}
+
+/**
+ * Locking takes its screen-off receiver back on the session's own thread. Robolectric must not take the app away before
+ * that: the thread died and every later vault test with it (CI, 31.12.2026).
+ */
+internal fun awaitVaultSession() {
+    val done = CountDownLatch(1)
+    VaultSession.closeLater { done.countDown() }
+    check(done.await(10, TimeUnit.SECONDS)) { "The vault session is still busy" }
 }
 
 /** Where the store keeps its files: it is made once, so not in the data folder of the test that runs now. */
