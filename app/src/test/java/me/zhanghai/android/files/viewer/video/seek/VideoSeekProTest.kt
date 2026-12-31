@@ -281,7 +281,7 @@ class VideoSeekProTest {
         seekPro.showFrame(bitmap)
         val image = seekPro.previewImage
         assertTrue(image.isShown)
-        assertEquals(image.layoutParams.width, image.layoutParams.height)
+        assertEquals(image.layoutParams.width * 2f, image.layoutParams.height.toFloat(), 1f)
 
         seekPro.place(-1f)
         val preview = seekPro.preview

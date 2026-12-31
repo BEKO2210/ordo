@@ -9,7 +9,9 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.slider.Slider
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.useRobolectricApplication
+import me.zhanghai.android.files.util.valueCompat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -62,6 +64,42 @@ class SeekBarMarksTest {
 
     private fun x(share: Float, rtl: Boolean = false): Int =
         (slider.trackSidePadding + slider.trackWidth * (if (rtl) 1 - share else share)).toInt()
+
+    @Test
+    fun ghostIsAnOpaqueRingAndTheBandStopsAtTheThumbInEitherDirection() {
+        slider.value = 0.5f
+        marks.durationMs = 1L
+        for (rtl in listOf(false, true)) {
+            slider.layoutDirection = if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            for (target in listOf(0f, 0.75f, 1f)) {
+                marks.showGhost(target)
+                val picture = drawn()
+                val center = x(target, rtl)
+                assertTrue((18..24).any { picture.getPixel(center, it) == Color.RED })
+                assertEquals(0, Color.alpha(picture.getPixel(center, 30)))
+                val middle = (center + x(0.5f)) / 2
+                assertTrue(Color.alpha(picture.getPixel(middle, 30)) in 1..200)
+                assertEquals(0, Color.alpha(picture.getPixel(400 - middle, 30)))
+                marks.hideGhost()
+                assertEquals(0, Color.alpha(drawn().getPixel(middle, 30)))
+            }
+        }
+    }
+
+    @Test
+    fun landingWithMotionOffClearsTheGhostImmediately() {
+        val previous = Settings.MOTION.valueCompat
+        try {
+            Settings.MOTION.putValue("off")
+            marks.durationMs = 100_000_000L
+            slider.value = 0.9f
+            marks.showGhost(0.1f)
+            marks.hideGhost(landed = true)
+            assertEquals(0, Color.alpha(drawn().getPixel(x(0.5f), 30)))
+        } finally {
+            Settings.MOTION.putValue(previous)
+        }
+    }
 
     @Test
     fun chaptersAndTheLoopAreDrawnWhereTheyAre() {

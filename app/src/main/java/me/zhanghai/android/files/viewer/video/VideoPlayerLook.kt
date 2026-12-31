@@ -41,7 +41,6 @@ import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoCastPanelBinding
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.design.springOnTouch
-import me.zhanghai.android.files.ui.BarActionColumn
 import me.zhanghai.android.files.util.dpToDimension
 import me.zhanghai.android.files.util.dpToDimensionPixelSize
 
@@ -191,7 +190,8 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
             tools.removeView(button)
             // A tablet does not offer to turn itself (VideoPlayerActivity).
             if (button === binding.rotate && largeScreen) continue
-            tools.addView(BarActionColumn(context).apply {
+            // Keep a shared label row, independent of the ink bounds of each icon.
+            tools.addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setOnClickListener { button.performClick() }
@@ -203,7 +203,7 @@ internal class VideoPlayerLook(private val binding: VideoPlayerActivityBinding) 
                     setText(name)
                     setTextColor(0xE6FFFFFF.toInt())
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                    gravity = Gravity.CENTER_HORIZONTAL
+                    gravity = Gravity.CENTER
                     maxLines = 1
                     includeFontPadding = false
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

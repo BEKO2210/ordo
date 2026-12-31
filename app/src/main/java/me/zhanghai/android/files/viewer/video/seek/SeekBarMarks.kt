@@ -5,13 +5,18 @@
 
 package me.zhanghai.android.files.viewer.video.seek
 
+import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import androidx.core.animation.doOnEnd
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.slider.Slider
+import me.zhanghai.android.files.ui.Motion
 
 /**
  * Chapter ticks and the A-B stretch drawn over the seek bar (its ViewOverlay, so the slider's layout and touch stay
@@ -36,6 +41,47 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
     private val abPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
     private val bandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor; alpha = 0x55 }
 
+    // Also stand out on the already played, accent-coloured part of the track.
+    private val seekBand = Paint().apply {
+        color = ColorUtils.blendARGB(accentColor, android.graphics.Color.WHITE, 0.45f)
+        alpha = 0x99
+    }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = accentColor
+        alpha = 255
+        style = Paint.Style.STROKE
+        strokeWidth = 2.5f * density
+    }
+    private var ghost: Float? = null
+    private var glide: ValueAnimator? = null
+
+    fun showGhost(fraction: Float) {
+        glide?.cancel()
+        ghost = fraction
+        invalidateSelf()
+    }
+
+    fun hideGhost(landed: Boolean = false) {
+        glide?.cancel()
+        if (ghost == null) return
+        if (!landed || !Motion.any) {
+            ghost = null
+            invalidateSelf()
+            return
+        }
+        glide = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 200
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { invalidateSelf() }
+            doOnEnd {
+                ghost = null
+                glide = null
+                invalidateSelf()
+            }
+        }
+        glide?.start()
+    }
+
     init {
         slider.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
             setBounds(0, 0, view.width, view.height)
@@ -43,8 +89,10 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
         slider.overlay.add(this)
     }
 
-    private fun x(timeMs: Long): Float {
-        val fraction = (timeMs.toFloat() / durationMs).coerceIn(0f, 1f)
+    private fun x(timeMs: Long) = trackX(timeMs.toFloat() / durationMs)
+
+    fun trackX(share: Float): Float {
+        val fraction = share.coerceIn(0f, 1f)
         val side = slider.trackSidePadding.toFloat()
         val width = slider.trackWidth.toFloat()
         val rtl = slider.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -75,6 +123,17 @@ internal class SeekBarMarks(private val slider: Slider, accentColor: Int) : Draw
             }
             canvas.drawRect(cx - half, cy - tickHalfHeight - density, cx + half, cy + tickHalfHeight + density, edgePaint)
             canvas.drawRect(cx - half / 2, cy - tickHalfHeight, cx + half / 2, cy + tickHalfHeight, tickPaint)
+        }
+        ghost?.let {
+            val thumb = trackX(slider.value / slider.valueTo)
+            val progress = glide?.animatedFraction ?: 0f
+            val cx = thumb + (trackX(it) - thumb) * (1 - progress)
+            val radius = (10 - 4 * progress) * density
+            val gap = slider.thumbWidth / 2f
+            val left = if (cx < thumb) cx + radius else thumb + gap
+            val right = if (cx < thumb) thumb - gap else cx - radius
+            if (right > left) canvas.drawRect(left, cy - 4 * density, right, cy + 4 * density, seekBand)
+            canvas.drawCircle(cx, cy, radius, ring)
         }
     }
 

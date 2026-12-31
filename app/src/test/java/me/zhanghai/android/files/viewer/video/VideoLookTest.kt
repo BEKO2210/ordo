@@ -17,6 +17,7 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
@@ -26,6 +27,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.SilenceMediaSource
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
@@ -41,6 +44,7 @@ import me.zhanghai.android.files.testing.settleLayout
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.audio.PlayerSeekSlider
 import me.zhanghai.android.files.viewer.video.library.ContinueCard
 import me.zhanghai.android.files.viewer.video.library.VideoShelves
 import org.junit.After
@@ -64,6 +68,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowEnvironment
+import org.robolectric.util.ReflectionHelpers
 
 /**
  * Ordo Video in the new design, on real layouts: the library, the player and its sheets in the dark and in the light, upright,
@@ -345,15 +350,17 @@ class VideoLookTest {
     }
 
     /** A picture where the film would be, and its colours for the backdrop and the sheets. */
-    private fun VideoPlayerActivity.film(photo: String = "beach.jpg", fill: Boolean = false) {
+    private fun VideoPlayerActivity.film(photo: String = "beach.jpg", fill: Boolean = false, tall: Boolean = false): Bitmap? {
         // The error of the empty test file is not what this looks at.
         findViewById<View>(R.id.errorPanel).isVisible = false
         findViewById<View>(R.id.centerControls).isVisible = true
-        val picture = photo(photo) ?: return
+        val picture = photo(photo) ?: return null
         val root = findViewById<ViewGroup>(R.id.root)
-        val film = Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888).also { target ->
-            val scale = maxOf(1280f / picture.width, 720f / picture.height)
-            Canvas(target).apply { translate((1280 - picture.width * scale) / 2, (720 - picture.height * scale) / 2); scale(scale, scale) }
+        val w = if (tall) 720 else 1280
+        val h = if (tall) 1280 else 720
+        val film = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { target ->
+            val scale = maxOf(w.toFloat() / picture.width, h.toFloat() / picture.height)
+            Canvas(target).apply { translate((w - picture.width * scale) / 2, (h - picture.height * scale) / 2); scale(scale, scale) }
                 .drawBitmap(picture, 0f, 0f, Paint(Paint.FILTER_BITMAP_FLAG))
         }
         root.addView(ImageView(this).apply {
@@ -364,10 +371,11 @@ class VideoLookTest {
         findViewById<TextView>(R.id.elapsed).text = "25:00"
         findViewById<TextView>(R.id.duration).text = "−23:14"
         findViewById<com.google.android.material.slider.Slider>(R.id.seekBar).value = 520f
-        look?.showShape(16f / 9)
+        look?.showShape(w.toFloat() / h)
         settleLayout(this)
         findViewById<View>(R.id.centerControls).isVisible = true
         findViewById<View>(R.id.errorPanel).isVisible = false
+        return film
     }
 
     private fun showPlayer(name: String, photo: String = "beach.jpg"): VideoPlayerActivity {
@@ -395,6 +403,87 @@ class VideoLookTest {
     }
 
     @Test
+    fun seekUpright() = seekPictures("hoch")
+
+    @Test
+    @Config(qualifiers = "de-w891dp-h411dp-land-night-xxhdpi")
+    fun seekAcross() = seekPictures("quer")
+
+    @Test
+    @Config(qualifiers = "de-sw800dp-w1280dp-h800dp-land-night-hdpi")
+    fun seekOnTabletFromRightToLeft() = seekPictures("tablet-rtl")
+
+    private fun seekPictures(name: String) {
+        val activity = player()
+        val player = activity.findViewById<PlayerView>(R.id.playerView).player as ExoPlayer
+        player.pause()
+        player.setMediaSource(SilenceMediaSource(60_000_000))
+        player.prepare()
+        waitFor("duration") { player.duration == 60_000L }
+        val frame = activity.film(tall = name == "hoch")
+        player.seekTo(30_000)
+        settleLayout(activity)
+        val bar = activity.findViewById<PlayerSeekSlider>(R.id.seekBar)
+        val elapsed = activity.findViewById<TextView>(R.id.elapsed)
+        val remaining = activity.findViewById<TextView>(R.id.duration)
+        val rtl = name == "tablet-rtl"
+        if (rtl) {
+            activity.findViewById<View>(R.id.root).layoutDirection = View.LAYOUT_DIRECTION_RTL
+            settleLayout(activity)
+            assertEquals(View.LAYOUT_DIRECTION_RTL, bar.layoutDirection)
+        }
+        val gestures = ReflectionHelpers.getField<VideoControls.GestureHandler>(activity, "gestureHandler")
+        val controls = ReflectionHelpers.getField<VideoControls>(activity, "controls")
+        controls.setShown(false)
+        settleLayout(activity)
+        val pro = activity.seekPro!!
+        for ((seconds, label) in listOf(45 to "vor", 15 to "zurueck", 0 to "links", 60 to "rechts")) {
+            val physical = if (rtl) 60 - seconds else seconds
+            val dx = activity.findViewById<View>(R.id.root).width * (physical - 30) / 150f
+            gestures.begin(VideoGestures.Mode.SEEK)
+            gestures.update(VideoGestures.Mode.SEEK, dx, 0f)
+            if (frame != null) pro.showFrame(frame)
+            settleLayout(activity)
+            val shot = if (physical == 0) "links" else if (physical == 60) "rechts" else label
+            shoot("spulen-$name-$shot", activity.window)
+            assertTrue(bar.isShown)
+            assertEquals(remaining.text.length, remaining.layout.getLineVisibleEnd(0))
+            assertEquals(View.ACCESSIBILITY_LIVE_REGION_NONE, activity.findViewById<View>(R.id.hint).accessibilityLiveRegion)
+            assertEquals(500f, bar.value, 0.1f)
+            if (frame != null) {
+                val card = pro.preview
+                val edge = IntArray(2).also(bar::getLocationInWindow)[0]
+                val center = edge + bar.trackSidePadding + bar.trackWidth * physical / 60f
+                val x = IntArray(2).also(card::getLocationInWindow)[0]
+                assertTrue(x >= edge && x + card.width <= edge + bar.width)
+                if (seconds in 1..59) assertEquals(center, x + card.width / 2f, 1f)
+            }
+            assertEquals("%02d:%02d".format(seconds / 60, seconds % 60), elapsed.text.toString())
+            assertEquals("−%02d:%02d".format((60 - seconds) / 60, (60 - seconds) % 60), remaining.text.toString())
+            gestures.end(VideoGestures.Mode.SEEK, 0f, 0f)
+            assertEquals("00:30", elapsed.text.toString())
+            assertFalse(pro.preview.isVisible)
+        }
+        fun touch(action: Int) {
+            val x = bar.trackSidePadding + bar.trackWidth * (if (rtl) 0.25f else 0.75f)
+            val event = MotionEvent.obtain(0, 0, action, x, bar.height / 2f, 0)
+            bar.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        touch(MotionEvent.ACTION_DOWN)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerSeekSlider.HOLD_MS + 10))
+        if (frame != null) pro.showFrame(frame)
+        settleLayout(activity)
+        shoot("spulen-$name-leiste", activity.window)
+        assertEquals(bar.thumbHeight, bar.thumbWidth)
+        assertEquals("−00:15", remaining.text.toString())
+        touch(MotionEvent.ACTION_CANCEL)
+        assertFalse(pro.preview.isVisible)
+        assertEquals(30_000L, player.currentPosition)
+        assertEquals(500f, bar.value, 0.1f)
+    }
+
+    @Test
     fun thePlayerUpright() {
         val activity = showPlayer("player")
         val look = activity.look!!
@@ -415,6 +504,12 @@ class VideoLookTest {
         val names = activity.findViewById<View>(R.id.bottomBar).tree().filterIsInstance<TextView>().map { it.text.toString() }.toList()
         for (name in listOf(R.string.video_player_speed, R.string.video_player_resize, R.string.video_player_repeat, R.string.video_look_lock)) {
             assertTrue(activity.getString(name) in names)
+        }
+        val labels = listOf(R.id.speed, R.id.resize, R.id.repeat, R.id.lock, R.id.rotate).map {
+            (activity.findViewById<View>(it).parent as ViewGroup).getChildAt(1) as TextView
+        }
+        for (line in listOf(labels.map { it.y + it.height / 2f }, labels.map { it.y + it.baseline })) {
+            assertTrue(line.toString(), line.max() - line.min() <= density)
         }
         val hint = activity.findViewById<TextView>(R.id.hint)
         activity.findViewById<View>(R.id.controls).isVisible = false
