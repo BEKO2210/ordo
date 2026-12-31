@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d αρχείο · %2$s</item>
+        <item quantity="other">%1$d αρχεία · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Εμφάνιση του %1$d αρχείου</item>
+        <item quantity="other">Εμφάνιση και των %1$d αρχείων</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Επηρεαζόμενο αρχείο (%1$d)</item>
+        <item quantity="other">Επηρεαζόμενα αρχεία (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Παλαιότερα από %d ημέρα</item>
+        <item quantity="other">Παλαιότερα από %d ημέρες</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Παλαιότερα από %d εβδομάδα</item>
+        <item quantity="other">Παλαιότερα από %d εβδομάδες</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Παλαιότερα από %d μήνα</item>
+        <item quantity="other">Παλαιότερα από %d μήνες</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Παλαιότερα από %d έτος</item>
+        <item quantity="other">Παλαιότερα από %d έτη</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Θέλετε σίγουρα να μεταφέρετε %d αρχείο στον κάδο;</item>
+        <item quantity="other">Θέλετε σίγουρα να μεταφέρετε %d αρχεία στον κάδο;</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">Μετακινήθηκε %d αρχείο</item>
+        <item quantity="other">Μετακινήθηκαν %d αρχεία</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">Αντιγράφηκε %d αρχείο</item>
+        <item quantity="other">Αντιγράφηκαν %d αρχεία</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">Μετακινήθηκε %d αρχείο στον κάδο</item>
+        <item quantity="other">Μετακινήθηκαν %d αρχεία στον κάδο</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">Ταξινομήθηκε %d αρχείο</item>
+        <item quantity="other">Ταξινομήθηκαν %d αρχεία</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d λεπ.</item>
+        <item quantity="other">%d λεπ.</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d δευτ.</item>
+        <item quantity="other">%d δευτ.</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d παραλείφθηκε</item>
+        <item quantity="other">%d παραλείφθηκαν</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">Επαναφέρθηκε %d αρχείο</item>
+        <item quantity="other">Επαναφέρθηκαν %d αρχεία</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">από χθες</item>
+        <item quantity="other">των τελευταίων %d ημερών</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">της τελευταίας εβδομάδας</item>
+        <item quantity="other">των τελευταίων %d εβδομάδων</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">του τελευταίου μήνα</item>
+        <item quantity="other">των τελευταίων %d μηνών</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">του τελευταίου έτους</item>
+        <item quantity="other">των τελευταίων %d ετών</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">παλαιότερα από %d ημέρα</item>
+        <item quantity="other">παλαιότερα από %d ημέρες</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">παλαιότερα από %d εβδομάδα</item>
+        <item quantity="other">παλαιότερα από %d εβδομάδες</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">παλαιότερα από %d μήνα</item>
+        <item quantity="other">παλαιότερα από %d μήνες</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">παλαιότερα από %d έτος</item>
+        <item quantity="other">παλαιότερα από %d έτη</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">το πρώτο αρχείο</item>
+        <item quantity="other">τα πρώτα %d αρχεία</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Τροποποίηση την τελευταία ημέρα</item>
+        <item quantity="other">Τροποποίηση τις τελευταίες %d ημέρες</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Τροποποίηση την τελευταία εβδομάδα</item>
+        <item quantity="other">Τροποποίηση τις τελευταίες %d εβδομάδες</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Τροποποίηση τον τελευταίο μήνα</item>
+        <item quantity="other">Τροποποίηση τους τελευταίους %d μήνες</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Τροποποίηση το τελευταίο έτος</item>
+        <item quantity="other">Τροποποίηση τα τελευταία %d έτη</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Μόνο το μεγαλύτερο</item>
+        <item quantity="other">Μόνο τα %d μεγαλύτερα</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Μόνο το παλαιότερο</item>
+        <item quantity="other">Μόνο τα %d παλαιότερα</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Μόνο το μικρότερο</item>
+        <item quantity="other">Μόνο τα %d μικρότερα</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Μόνο το νεότερο</item>
+        <item quantity="other">Μόνο τα %d νεότερα</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d αρχείο άλλαξε μετά την προεπισκόπηση και παραλείφθηκε</item>
+        <item quantity="other">%d αρχεία άλλαξαν μετά την προεπισκόπηση και παραλείφθηκαν</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d αρχείο · %2$s</item>
+        <item quantity="other">%1$,d αρχεία · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d ακόμη φάκελος</item>
+        <item quantity="other">%d ακόμη φάκελοι</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d φάκελος</item>
+        <item quantity="other">%,d φάκελοι</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d αρχείο</item>
+        <item quantity="other">%,d αρχεία</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">αρχείο</item>
+        <item quantity="other">αρχεία</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d τύπος με μικρότερο μέγεθος</item>
+        <item quantity="other">%d τύποι με μικρότερο μέγεθος</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Να μεταφερθεί %1$d κενός φάκελος στον κάδο;</item>
+        <item quantity="other">Να μεταφερθούν %1$d κενοί φάκελοι στον κάδο;</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Να διαγραφεί οριστικά %1$d κενός φάκελος; Δεν είναι δυνατή η αναίρεση.</item>
+        <item quantity="other">Να διαγραφούν οριστικά %1$d κενοί φάκελοι; Δεν είναι δυνατή η αναίρεση.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d τραγούδι</item>
+        <item quantity="other">%d τραγούδια</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d επιλεγμένο</item>
+        <item quantity="other">%d επιλεγμένα</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">Βρέθηκε %d ρύθμιση</item>
+        <item quantity="other">Βρέθηκαν %d ρυθμίσεις</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d κρυφό στοιχείο</item>
+        <item quantity="other">%1$,d κρυφά στοιχεία</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">Αποκρύφθηκε %1$,d στοιχείο από τη λίστα</item>
+        <item quantity="other">Αποκρύφθηκαν %1$,d στοιχεία από τη λίστα</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d στοιχείο</item>
+        <item quantity="other">%1$,d στοιχεία</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d εικόνα</item>
+        <item quantity="other">%1$d εικόνες</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Πριν από %1$d χρόνο</item>
+        <item quantity="other">Πριν από %1$d χρόνια</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d αρχείο θα κρυπτογραφηθεί και θα αφαιρεθεί από τον φάκελό του. Στη συνέχεια θα υπάρχει μόνο στο θησαυροφυλάκιο αυτής της συσκευής. Επαναφέρετέ το πριν απεγκαταστήσετε το Ordo.</item>
+        <item quantity="other">%1$d αρχεία θα κρυπτογραφηθούν και θα αφαιρεθούν από τους φακέλους τους. Στη συνέχεια θα υπάρχουν μόνο στο θησαυροφυλάκιο αυτής της συσκευής. Επαναφέρετέ τα πριν απεγκαταστήσετε το Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d αρχείο, μόνο με κωδικό πρόσβασης</item>
+        <item quantity="other">%1$d αρχεία, μόνο με κωδικό πρόσβασης</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">Αποθηκεύτηκε %1$d αρχείο στο αντίγραφο ασφαλείας (%2$s)</item>
+        <item quantity="other">Αποθηκεύτηκαν %1$d αρχεία στο αντίγραφο ασφαλείας (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">Δεν ήταν δυνατή η συμπερίληψη %1$d αρχείου στο αντίγραφο ασφαλείας:\n%2$s</item>
+        <item quantity="other">Δεν ήταν δυνατή η συμπερίληψη %1$d αρχείων στο αντίγραφο ασφαλείας:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d αρχείο · %2$s</item>
+        <item quantity="other">%1$d αρχεία · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Το αντίγραφο ασφαλείας περιέχει επίσης %1$d αρχείο του θησαυροφυλακίου. Παραλείφθηκε επειδή το θησαυροφυλάκιο δεν ξεκλειδώθηκε. Επαναφέρετε ξανά το αντίγραφο ασφαλείας και ξεκλειδώστε το θησαυροφυλάκιο για να ανακτήσετε το αρχείο.</item>
+        <item quantity="other">Το αντίγραφο ασφαλείας περιέχει επίσης %1$d αρχεία του θησαυροφυλακίου. Παραλείφθηκαν επειδή το θησαυροφυλάκιο δεν ξεκλειδώθηκε. Επαναφέρετε ξανά το αντίγραφο ασφαλείας και ξεκλειδώστε το θησαυροφυλάκιο για να ανακτήσετε τα αρχεία.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Το αντίγραφο ασφαλείας περιέχει επίσης %1$d αρχείο του θησαυροφυλακίου. Θα επανέλθει στο θησαυροφυλάκιο, κρυπτογραφημένο για αυτή τη συσκευή. Το Ordo θα σας ζητήσει πρώτα να ξεκλειδώσετε το θησαυροφυλάκιο. Μπορείτε επίσης να επαναφέρετε μόνο τα υπόλοιπα αρχεία.</item>
+        <item quantity="other">Το αντίγραφο ασφαλείας περιέχει επίσης %1$d αρχεία του θησαυροφυλακίου. Θα επανέλθουν στο θησαυροφυλάκιο, κρυπτογραφημένα για αυτή τη συσκευή. Το Ordo θα σας ζητήσει πρώτα να ξεκλειδώσετε το θησαυροφυλάκιο. Μπορείτε επίσης να επαναφέρετε μόνο τα υπόλοιπα αρχεία.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d αρχείο επανήλθε στο θησαυροφυλάκιο.</item>
+        <item quantity="other">%1$d αρχεία επανήλθαν στο θησαυροφυλάκιο.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Να μεταφερθεί %1$d στοιχείο στον κάδο;</item>
+        <item quantity="other">Να μεταφερθούν %1$d στοιχεία στον κάδο;</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Να διαγραφεί οριστικά %1$d στοιχείο; Η ενέργεια δεν αναιρείται.</item>
+        <item quantity="other">Να διαγραφούν οριστικά %1$d στοιχεία; Η ενέργεια δεν αναιρείται.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Να διαγραφεί οριστικά το %1$d στοιχείο του κάδου; Η ενέργεια δεν αναιρείται.</item>
+        <item quantity="other">Να διαγραφούν οριστικά και τα %1$d στοιχεία του κάδου; Η ενέργεια δεν αναιρείται.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d αρχείο επαναφέρθηκε με νέο όνομα, επειδή το όνομά του χρησιμοποιούνταν ήδη.</item>
+        <item quantity="other">%1$d αρχεία επαναφέρθηκαν με νέα ονόματα, επειδή τα ονόματά τους χρησιμοποιούνταν ήδη.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d αντίγραφο · Μπορείτε να ελευθερώσετε %2$s</item>
+        <item quantity="other">%1$d αντίγραφα · Μπορείτε να ελευθερώσετε %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Να μεταφερθεί %1$d αρχείο (%2$s) στον κάδο;</item>
+        <item quantity="other">Να μεταφερθούν %1$d αρχεία (%2$s) στον κάδο;</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Να διαγραφεί οριστικά %1$d αρχείο (%2$s); Η ενέργεια δεν αναιρείται.</item>
+        <item quantity="other">Να διαγραφούν οριστικά %1$d αρχεία (%2$s); Η ενέργεια δεν αναιρείται.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d εφαρμογή</item>
+        <item quantity="other">%1$d εφαρμογές</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d αποτέλεσμα</item>
+        <item quantity="other">%1$d αποτελέσματα</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">Αντιγράφηκε %1$,d αρχείο.</item>
+        <item quantity="other">Αντιγράφηκαν %1$,d αρχεία.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">Μετακινήθηκε %1$,d αρχείο.</item>
+        <item quantity="other">Μετακινήθηκαν %1$,d αρχεία.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">Εξήχθηκε %1$,d αρχείο.</item>
+        <item quantity="other">Εξήχθηκαν %1$,d αρχεία.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">Συμπιέστηκε %1$,d αρχείο.</item>
+        <item quantity="other">Συμπιέστηκαν %1$,d αρχεία.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">Παραλείφθηκε %1$,d αρχείο.</item>
+        <item quantity="other">Παραλείφθηκαν %1$,d αρχεία.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">Προσαρμόστηκε %1$,d όνομα, επειδή ορισμένοι χαρακτήρες δεν επιτρέπονται εκεί.</item>
+        <item quantity="other">Προσαρμόστηκαν %1$,d ονόματα, επειδή ορισμένοι χαρακτήρες δεν επιτρέπονται εκεί.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Οριστική διαγραφή %1$d αντιγράφου;</item>
+        <item quantity="other">Οριστική διαγραφή %1$d αντιγράφων;</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Μετακίνηση %1$d αντιγράφου στον κάδο;</item>
+        <item quantity="other">Μετακίνηση %1$d αντιγράφων στον κάδο;</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Διαγραφή %1$d αντιγράφου;</item>
+        <item quantity="other">Διαγραφή %1$d αντιγράφων;</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">και %1$d ακόμη</item>
+        <item quantity="other">και %1$d ακόμη</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">Διαγράφηκε %1$d αντίγραφο. Παραμένει ένα σε κάθε ομάδα.</item>
+        <item quantity="other">Διαγράφηκαν %1$d αντίγραφα. Παραμένει ένα σε κάθε ομάδα.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">Διαγράφηκε %1$d αντίγραφο (οριστικές διαγραφές: %2$d). Παραμένει ένα σε κάθε ομάδα.</item>
+        <item quantity="other">Διαγράφηκαν %1$d αντίγραφα, από τα οποία %2$d οριστικά. Παραμένει ένα σε κάθε ομάδα.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d κείμενο</item>
+        <item quantity="other">%d κείμενα</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d στοιχείο μεταφέρθηκε στον κάδο</item>
+        <item quantity="other">%1$d στοιχεία μεταφέρθηκαν στον κάδο</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d σεζόν</item>
+        <item quantity="other">%1$d σεζόν</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d επεισόδιο</item>
+        <item quantity="other">%1$d επεισόδια</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d επιλεγμένο</item>
+        <item quantity="other">%1$d επιλεγμένα</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Μεταφορά %1$d βίντεο στον κάδο;</item>
+        <item quantity="other">Μεταφορά %1$d βίντεο στον κάδο;</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Διαγραφή %1$d βίντεο;</item>
+        <item quantity="other">Διαγραφή %1$d βίντεο;</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → μίξη από το Android σε %2$d κανάλι</item>
+        <item quantity="other">%1$s → μίξη από το Android σε %2$d κανάλια</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s στα %2$s Hz: ομοιόμορφος χρονισμός στο %3$s των καρέ (%4$d vsync ανά καρέ, %5$d καρέ)</item>
+        <item quantity="other">%1$s στα %2$s Hz: ομοιόμορφος χρονισμός στο %3$s των καρέ (%4$d vsync ανά καρέ, %5$d καρέ)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer το τελευταίο δευτερόλεπτο</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buffer το τελευταίο δευτερόλεπτο</item>
+    </plurals>
+</resources>

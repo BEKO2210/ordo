@@ -1,0 +1,2351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Sukūrė %1$s</string>
+    <string name="about_developer_role">Kūrėjas · GitHub</string>
+    <string name="ai_open">Duokite Ordo komandą</string>
+    <string name="ai_title">Ką Ordo turėtų padaryti?</string>
+    <string name="ai_subtitle">Įveskite arba padiktuokite komandą. Prieš ką nors pakeisdama Ordo parodys visus veiksmus.</string>
+    <string name="ai_hint">Pvz., MP3s from Download to Music</string>
+    <string name="ai_send">Siųsti</string>
+    <string-array name="ai_thinking">
+        <item>Skaitoma komanda…</item>
+        <item>Planuojami veiksmai…</item>
+        <item>Beveik baigta…</item>
+    </string-array>
+    <string name="ai_finding_files">Ieškoma failų…</string>
+    <string name="ai_action_move">Perkelti</string>
+    <string name="ai_action_copy">Kopijuoti</string>
+    <string name="ai_action_delete">Perkelti į šiukšliadėžę</string>
+    <string name="ai_action_organize">Sutvarkyti</string>
+    <string name="ai_route_from_to">Iš %1$s į %2$s</string>
+    <string name="ai_route_from">Iš %1$s</string>
+    <string name="ai_route_by_type">Rūšiuoti %1$s į aplankus pagal tipą</string>
+    <string name="ai_route_by_month">Rūšiuoti %1$s į aplankus pagal mėnesį</string>
+    <string name="ai_internal_storage">Vidinė saugykla</string>
+    <string name="ai_note_trash">Failus perkėlus į šiukšliadėžę, juos bus galima atkurti per %d d.</string>
+    <string name="ai_note_trash_never">Failai bus perkelti į šiukšliadėžę ir liks joje, kol ją ištuštinsite.</string>
+    <string name="ai_note_new_folder">Bus sukurtas aplankas „%s“.</string>
+    <string name="ai_edit">Keisti</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Pavadinime yra „%s“</string>
+    <string name="ai_filter_larger">Didesni nei %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Tik perteklinės kopijos (originalas lieka)</string>
+    <string name="ai_large_delete_text">Iš %1$s, iš viso %2$s. Ištrinsite daug duomenų. Įsitikinkite, kad tikrai to norite.</string>
+    <string name="ai_kind_audio">Garso failai</string>
+    <string name="ai_kind_video">Vaizdo įrašai</string>
+    <string name="ai_kind_image">Paveikslėliai</string>
+    <string name="ai_kind_document">Dokumentai</string>
+    <string name="ai_kind_archive">Archyvai</string>
+    <string name="ai_kind_other">Kita</string>
+    <string name="ai_ask_source">Kurį aplanką turite omenyje?</string>
+    <string name="ai_ask_destination">Į kurį aplanką?</string>
+    <string name="ai_ask_text">Pasirinkite aplanką arba nurodykite jį komandoje.</string>
+    <string name="ai_refused_unsupported_title">Ordo dar negali to atlikti</string>
+    <string name="ai_refused_unsupported_text">Ordo gali perkelti, kopijuoti, tvarkyti failus ir perkelti juos į šiukšliadėžę.</string>
+    <string name="ai_refused_delete_title">Pirmiausia reikia patikslinti</string>
+    <string name="ai_refused_delete_text">Norite ištrinti failus? Aiškiai tai nurodykite, pvz., „Delete …“.</string>
+    <string name="ai_refused_protected_title">Šis aplankas apsaugotas</string>
+    <string name="ai_refused_protected_text">Sistemos aplankai, paslėpti aplankai ir fotoaparato nuotraukos neliečiami. Jei turite omenyje fotoaparatą, nurodykite jį komandoje.</string>
+    <string name="ai_refused_trash_off_title">Šiukšliadėžė išjungta</string>
+    <string name="ai_refused_trash_off_text">Ordo failus ištrina tik perkeldama juos į šiukšliadėžę. Pirmiausia įjunkite ją nustatymuose.</string>
+    <string name="ai_no_files_title">Atitinkančių failų nėra</string>
+    <string name="ai_no_files_text">Aplanke %s nėra failų, atitinkančių jūsų komandą.</string>
+    <string name="ai_undo">Anuliuoti</string>
+    <string name="ai_setup_title">Nustatyti Ordo AI</string>
+    <string name="ai_setup_subtitle">Duokite komandas savais žodžiais. Ordo sudarys veiksmų planą, kurį patvirtinsite.</string>
+    <string name="ai_setup_privacy">Veikia tik jūsų telefone. Jūsų failai ir komandos niekada neperduodami už įrenginio ribų.</string>
+    <string name="ai_check_ram">Atmintis: %1$s (reikia %2$s)</string>
+    <string name="ai_check_space">Laisva vieta: %1$s (reikia %2$s)</string>
+    <string name="ai_needs_more_memory">Jūsų įrenginyje yra %1$s operatyviosios atminties (RAM), tačiau reikia bent %2$s.</string>
+    <string name="ai_needs_instead">Net ir be DI programoje „Ordo“ galite ieškoti failų, juos rūšiuoti ir tvarkyti.</string>
+    <string name="ai_needs_free_memory">Šiuo metu laisva tik %1$s atminties, o DI reikia apie %2$s. Uždarykite kitas programas ir bandykite dar kartą.</string>
+    <string name="ai_check_device_ok">64 bitų procesorius</string>
+    <string name="ai_check_device_bad">Reikia 64 bitų procesoriaus</string>
+    <string name="ai_check_device_old">Reikia naujesnio procesoriaus</string>
+    <string name="ai_setup_download">Atsisiųsti DI modelį per „Wi-Fi“ (%s)</string>
+    <string name="ai_setup_not_enough">Šis telefonas nepalaiko Ordo AI</string>
+    <string name="ai_setup_retry">Bandyti atsisiųsti dar kartą</string>
+    <string name="ai_download_progress">%1$s iš %2$s · %3$d %% · atsisiunčiama ir fone</string>
+    <string name="ai_download_paused">Pristabdyta – laukiama ryšio</string>
+    <string name="ai_download_failed">Atsisiuntimas nutrūko. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="ai_verifying">Tikrinamas atsisiųstas failas…</string>
+    <string name="ai_verify_failed">Atsisiųstas failas buvo sugadintas ir ištrintas. Bandykite dar kartą.</string>
+    <string name="ai_ready">Paruošta. Duokite pirmąją komandą.</string>
+    <string name="ai_starting">Paleidžiamas DI modelis…</string>
+    <string name="ai_start_failed_title">Nepavyko paleisti DI modelio</string>
+    <string name="ai_start_failed_text">Uždarykite kitas programas, kad atlaisvintumėte atminties, ir bandykite dar kartą.</string>
+    <string name="ai_retry">Bandyti dar kartą</string>
+    <string name="ai_phase_download">2 žingsnis iš 3 · Atsisiuntimas</string>
+    <string name="ai_phase_verify">3 žingsnis iš 3 · Saugos patikra</string>
+    <string name="ai_phase_ready">Paruošta</string>
+    <string name="ai_download_progress_rate">%1$s iš %2$s · %3$s/s · liko %4$s</string>
+    <string name="ai_download_starting">Jungiamasi…</string>
+    <string name="ai_running">Ordo vykdo planą…</string>
+    <string name="ai_interrupted_title">Paskutinė komanda buvo nutraukta</string>
+    <string name="ai_interrupted_text">Kai kurie failai jau gali būti perkelti arba nukopijuoti. Prieš vėl vykdydami komandą patikrinkite aplankus.</string>
+    <string name="ai_ask_which">Keli aplankai turi tokį pavadinimą. Kurį pasirinkti?</string>
+    <string name="ai_check_passed">įvykdyta</string>
+    <string name="ai_check_failed">neįvykdyta</string>
+    <string name="ai_download_no_space">Nepakanka laisvos vietos. Atlaisvinkite vietos ir bandykite dar kartą.</string>
+    <string name="ai_download_waiting_wifi">Laukiama „Wi-Fi“ ryšio</string>
+    <string name="ai_mobile_data">Atsisiųsti naudojant mobiliuosius duomenis</string>
+    <string name="ai_remove_title">Pašalinti DI modelį</string>
+    <string name="ai_remove_text">Bus atlaisvinta %s vietos. Modelį bet kada galėsite atsisiųsti iš naujo.</string>
+    <string name="ai_remove_confirm">Pašalinti</string>
+    <string name="ai_removed">DI modelis pašalintas</string>
+    <string name="ai_show_files">Failai</string>
+    <string name="ai_show_extension">%s failai</string>
+    <string name="ai_show_larger">didesni nei %1$d %2$s</string>
+    <string name="ai_show_today">šiandienos</string>
+    <string name="ai_show_named">pavadinti „%s“</string>
+    <string name="ai_show_word">su „%s“</string>
+    <string name="ai_show_in">aplanke %s</string>
+    <string name="ai_show_largest_first">didžiausi pirmiausia</string>
+    <string name="ai_show_newest_first">naujausi pirmiausia</string>
+    <string name="ai_show_text_note">Kol kas PDF ir Office failų ieškoma tik pagal pavadinimą.</string>
+    <string name="ai_show_capped">Labai daug failų. Ordo nutraukė paiešką anksčiau ir rodo tik dalį rezultatų.</string>
+    <string name="ai_hint_title">Ordo kol kas negali to nustatyti</string>
+    <string name="ai_hint_opened">Nematau, kada paskutinį kartą atidarėte failą. Galiu parodyti failus, kurie nebuvo pakeisti mėnesį.</string>
+    <string name="ai_hint_opened_action">Rodyti nepakeistus failus</string>
+    <string name="ai_hint_work">Nežinau, kurie failai skirti darbui. Nurodykite žodį iš pavadinimo ar teksto, pavyzdžiui, įmonės pavadinimą.</string>
+    <string name="ai_hint_conversation">Kol kas neprisimenu ankstesnių komandų. Tiksliai nurodykite, kuriuos failus turite omenyje.</string>
+    <string name="ai_hint_searched">Paieškos istorijos nesaugau. Nurodykite žodį iš failo pavadinimo.</string>
+    <string name="ai_hint_habit">Kol kas nesimokau jūsų įpročių. Nurodykite, kaip rūšiuoti, pavyzdžiui, pagal tipą arba mėnesį.</string>
+    <string name="ai_hint_dismiss">Palieskite, jei norite įvesti naują komandą</string>
+    <string name="ai_filter_word">Yra „%s“</string>
+    <string name="ai_filter_today">Pakeisti šiandien</string>
+    <string name="ai_net_ask_title">Trumpas klausimas</string>
+    <string name="ai_net_ask_refine">Pataisykite komandą viršuje ir išsiųskite ją dar kartą.</string>
+    <string name="ai_net_ask_model">Kuriuos failus turite omenyje? Nurodykite, pavyzdžiui, aplanką arba laikotarpį.</string>
+    <string name="ai_net_ask_no_source">Kurį aplanką naudoti? Nurodykite jį, pavyzdžiui, „from Download“.</string>
+    <string name="ai_net_ask_no_dest">Kur dėti failus? Nurodykite aplanką, pavyzdžiui, „to Documents“.</string>
+    <string name="ai_net_ask_ambiguous_folder">Rasti keli tinkami aplankai: %1$s. Kurį turite omenyje?</string>
+    <string name="ai_net_ask_unknown_folder">Nerandu aplanko „%1$s“. Koks tikslus jo pavadinimas?</string>
+    <string name="ai_net_ask_uncovered">Ką turite omenyje sakydami „%1$s“? Jei tai failo pavadinimo dalis, įveskite „with %1$s in the name“.</string>
+    <string name="ai_net_ask_no_reading">Nerandu failų pagal „%1$s“. Ar tai failo pavadinimo dalis? Kitu atveju nurodykite aplanką arba laikotarpį.</string>
+    <string name="ai_net_ask_without">Tęsti be %1$s</string>
+    <string name="ai_net_left_out">Praleidau %1$s. Patikrinkite failus.</string>
+    <string name="ai_net_ask_exception">Ar kai kuriuos failus palikti nepaliestus? Tai suprantu tik su „except“, pavyzdžiui, „Delete all PDFs in Download except Invoice“.</string>
+    <string name="ai_net_ask_vague_time">Ką jums reiškia „%1$s“? Patikslinkite, pavyzdžiui, „older than a year“.</string>
+    <string name="ai_net_ask_vague_size">Kokį dydį turite omenyje sakydami „%1$s“? Pavyzdžiui, „larger than 100 MB“.</string>
+    <string name="ai_net_refuse_memory">Neprisimenu ankstesnių komandų ar paieškų. Tiksliai nurodykite, kuriuos failus turite omenyje.</string>
+    <string name="ai_net_refuse_archive">Kol kas negaliu supakuoti failų į ZIP archyvus ar jų išpakuoti.</string>
+    <string name="ai_net_refuse_convert">Negaliu konvertuoti ar sujungti failų.</string>
+    <string name="ai_net_refuse_rename">Kol kas negaliu pervadinti failų komanda. Palaikykite nuspaudę failą ir pasirinkite „Pervadinti“.</string>
+    <string name="ai_net_refuse_share">Negaliu bendrinti ar siųsti failų komanda. Palaikykite nuspaudę failą ir pasirinkite „Bendrinti“.</string>
+    <string name="ai_net_refuse_open">Negaliu atidaryti, leisti ar spausdinti failų komanda. Galiu parodyti failą, tada tiesiog jį palieskite.</string>
+    <string name="ai_net_refuse_restore">Negaliu atkurti failų komanda. Ištrinti failai yra šiukšliadėžėje, iš kurios galite juos atkurti.</string>
+    <string name="ai_net_refuse_edit">Negaliu redaguoti failų.</string>
+    <string name="ai_show_between">nuo %1$s iki %2$s</string>
+    <string name="ai_show_since">nuo %1$s</string>
+    <string name="ai_show_until">iki %1$s</string>
+    <string name="ai_show_min_size">nuo %1$s</string>
+    <string name="ai_show_max_size">iki %1$s</string>
+    <string name="ai_show_terms">su „%1$s“</string>
+    <string name="ai_show_without">be %1$s</string>
+    <string name="ai_show_oldest_first">seniausi pirmiausia</string>
+    <string name="ai_show_smallest_first">mažiausi pirmiausia</string>
+    <string name="ai_download_not_published">DI komandų papildinio dar nėra. Jis bus pasiekiamas su vėlesniu naujiniu.</string>
+    <string name="ai_net_none">„Ordo“ gali rasti ir rodyti failus, juos perkelti, kopijuoti, tvarkyti ir perkelti į šiukšliadėžę.</string>
+    <string name="ai_net_quoted">„%1$s“</string>
+    <string name="ai_net_dropped">Pagal visus kriterijus (%1$s) nieko neradau, todėl ieškojau tik pagal %2$s.</string>
+    <string name="ai_net_dropped_all">Pagal %1$s nieko neradau, todėl rodau visus kitus atitikmenis.</string>
+    <string name="ai_net_count_warning">Nurodėte %1$d, bet radau %2$d. Atidžiai patikrinkite sąrašą.</string>
+    <string name="ai_net_and">" ir "</string>
+    <string name="analysis_usage_title">Saugykla</string>
+    <string name="analysis_usage_subtitle">%1$s iš %2$s</string>
+    <string name="analysis_usage_center_label">naudojama</string>
+    <string name="analysis_kind_image">Paveikslėliai</string>
+    <string name="analysis_kind_audio">Garso failai</string>
+    <string name="analysis_kind_document">Dokumentai</string>
+    <string name="analysis_kind_video">Vaizdo įrašai</string>
+    <string name="analysis_kind_apps">APK failai</string>
+    <string name="analysis_kind_other">Kiti failai</string>
+    <string name="analysis_kind_system">Sistemos ir programų duomenys</string>
+    <string name="analysis_kind_free">Laisva</string>
+    <string name="analysis_cleanup_title">Galima atlaisvinti</string>
+    <string name="analysis_cleanup_headline">Galima saugiai atlaisvinti %s</string>
+    <string name="analysis_cleanup_none">Nėra ką išvalyti – viskas tvarkinga.</string>
+    <string name="analysis_cleanup_duplicates">Dublikatai</string>
+    <string name="analysis_cleanup_large">Dideli failai</string>
+    <string name="analysis_cleanup_old">6 mėnesius nekeisti failai</string>
+    <string name="analysis_cleanup_apks">APK failai</string>
+    <string name="analysis_cleanup_trash">Šiukšliadėžė</string>
+    <string name="analysis_cleanup_thumbnails">Miniatiūrų talpykla</string>
+    <string name="analysis_cleanup_thumbnails_hint">Prireikus galerija vėl jas sukurs</string>
+    <string name="analysis_cleanup_system_trash">„Android“ šiukšliadėžė</string>
+    <string name="analysis_cleanup_system_trash_hint">Ištrinta kitose programose. „Android“ šiukšliadėžę ištuština po 30 dienų.</string>
+    <string name="analysis_cleanup_empty_folders">Tušti aplankai</string>
+    <string name="analysis_view">Peržiūrėti</string>
+    <string name="analysis_suggestions_title">Pasiūlymai</string>
+    <string name="analysis_suggestion_old_downloads">Senesni nei 6 mėnesių atsisiuntimai</string>
+    <string name="analysis_suggestion_download_apks">APK failai aplanke „Download“</string>
+    <string name="analysis_preview">Peržiūra</string>
+    <string name="analysis_treemap_title">Kas užima vietą</string>
+    <string name="analysis_treemap_subtitle">Didžiausi aplankai – palieskite norėdami atidaryti</string>
+    <string name="analysis_growth_title">Kas mėnesį pridedama</string>
+    <string name="analysis_growth_subtitle">Vidutiniškai %1$s per mėnesį · šį mėnesį %2$s</string>
+    <string name="analysis_kind_mine">Jūsų failai</string>
+    <string name="analysis_cleanup_safe_none">Prieš ištrindami peržiūrėkite šiuos failus.</string>
+    <string name="analysis_cleanup_review">Verta peržiūrėti</string>
+    <string name="analysis_folder_apps">Programų failai (%s)</string>
+    <string name="analysis_folder_hidden">%s (paslėptas)</string>
+    <string name="analysis_usage_mine_hint">Nuotraukos, vaizdo įrašai, muzika, atsisiuntimai – viskas, ką saugote</string>
+    <string name="analysis_usage_system_hint">Pati „Android“ sistema, jūsų programos ir jų duomenys</string>
+    <string name="analysis_usage_free_hint">Vieta naujoms nuotraukoms, programoms ir naujiniams</string>
+    <string name="analysis_open_folder">Atidaryti failų sąraše</string>
+    <string name="analysis_share_of_files">%s jūsų failų</string>
+    <string name="analysis_share_of_folder">%1$s iš %2$s</string>
+    <string name="analysis_files_subtitle">Palieskite žiedą, kad sužinotumėte daugiau, arba eilutę, kad peržiūrėtumėte atitinkamus failus</string>
+    <string name="analysis_scan_walking">Nuskaitoma saugykla</string>
+    <string name="analysis_scan_comparing">Ieškoma dublikatų</string>
+    <string name="analysis_chart_show_each">Rodyti atskirai</string>
+    <string name="analysis_chart_all_types">Visi tipai</string>
+    <string name="analysis_tile_loose">Pavieniai failai</string>
+    <string name="analysis_tile_direct">Failai aplanke %s</string>
+    <string name="analysis_map_hint">Palieskite plytelę, kad matytumėte informaciją</string>
+    <string name="cast_title">Leisti per televizorių</string>
+    <string name="cast_searching">Ieškoma televizorių ir garsiakalbių šiame „Wi-Fi“ tinkle…</string>
+    <string name="cast_none_found">Kol kas nerasta televizorių. Telefonas ir televizorius turi būti prijungti prie to paties „Wi-Fi“ tinklo.</string>
+    <string name="cast_this_phone">Šis telefonas</string>
+    <string name="cast_this_phone_summary">Leidžiama čia</string>
+    <string name="cast_connecting">Jungiamasi…</string>
+    <string name="cast_playing_here">Dabar leidžiama</string>
+    <string name="cast_stop">Stabdyti transliaciją</string>
+    <string name="cast_chip">Leidžiama per %1$s</string>
+    <string name="cast_chip_connecting">Jungiamasi prie %1$s…</string>
+    <string name="cast_privacy">„Ordo“ siunčia šiam televizoriui leidžiamą kūrinį, jo viršelį, jei yra, ir pavadinimą (jei jo nėra – failo pavadinimą), taip pat atlikėjo vardą, albumą ir takelio numerį, jei šie duomenys yra faile. Duomenys siunčiami tik šiam televizoriui ir tik atkūrimo metu.</string>
+    <string name="cast_effects_note">Garso efektai veikia tik šiame telefone.</string>
+    <string name="cast_error_connect">Nepavyko prisijungti prie %1$s.</string>
+    <string name="cast_error_identity">Įrenginys %1$s negalėjo patvirtinti, kad yra autentiškas „Cast“ įrenginys, todėl „Ordo“ neprisijungė.</string>
+    <string name="cast_changed_title">Ar tai tikrai %1$s?</string>
+    <string name="cast_changed_message">%1$s atpažįstamas kaip kitas įrenginys nei anksčiau. Prisijunkite tik jei jį pakeitėte arba atkūrėte gamyklinius nustatymus.</string>
+    <string name="cast_changed_connect">Vis tiek prisijungti</string>
+    <string name="cast_unfamiliar">Kitas įrenginys nei anksčiau</string>
+    <string name="cast_error_lost">Nutrūko ryšys su %1$s. Muzikos atkūrimas šiame įrenginyje pristabdytas.</string>
+    <string name="music_recently_added">Neseniai pridėta</string>
+    <string name="music_playing_from">Iš „%1$s“</string>
+    <string name="music_play_on">Leisti per</string>
+    <string name="music_output_system">Ausinės, „Bluetooth“, garsiakalbis</string>
+    <string name="music_curve_hint">Trumpai palaikykite nuspaudę tašką, tada vilkite</string>
+    <string name="music_tone_voices">Balsai</string>
+    <string name="page_settings_appearance">Spalvos, tamsusis režimas, kalba</string>
+    <string name="page_settings_launcher_icons">Programos piktogramos ir jų spalvos</string>
+    <string name="page_settings_storage">Vietos ir žymės</string>
+    <string name="page_settings_trash">Kiek laiko saugomi ištrinti failai</string>
+    <string name="page_form_address">Adresas</string>
+    <string name="page_form_host">Serverio adresas</string>
+    <string name="page_form_sign_in_with">Prisijungti naudojant</string>
+    <string name="page_form_login">Prisijungimas</string>
+    <string name="page_form_more">Daugiau</string>
+    <string name="page_form_connect">Prisijungti</string>
+    <string name="page_form_save_unchecked">Išsaugoti netikrinant</string>
+    <string name="page_storages_hint">Čia yra visos „Ordo“ pasiekiamos saugyklos – jūsų įrenginys, SD kortelės ir serveriai, pvz., namų NAS.</string>
+    <string name="page_bookmarks_hint">Dažnai naudojami aplankai, pvz., Sąskaitos. Jie rodomi šoniniame meniu.</string>
+    <string name="text_editor_unsaved">Neišsaugota</string>
+    <string name="settings_pictures_start">Pradinis rodinys</string>
+    <string name="settings_pictures_start_last">Paskutinis naudotas rodinys</string>
+    <string name="settings_pictures_size">Nuotraukų dydis</string>
+    <string name="settings_pictures_size_small">Mažos</string>
+    <string name="settings_pictures_size_normal">Vidutinės</string>
+    <string name="settings_pictures_size_large">Didelės</string>
+    <string name="settings_pictures_hidden">Paslėpti albumai</string>
+    <string name="settings_pictures_hide">Slėpti albumus</string>
+    <string name="settings_pictures_hidden_none">Rodomi visi albumai</string>
+    <string name="settings_pictures_hidden_count">Paslėpta: %1$d</string>
+    <string name="settings_pictures_show_again">Palieskite, kad vėl būtų rodomas</string>
+    <string name="settings_pictures_hide_hint">Pažymėti albumai nerodomi laiko juostoje ir albumų sąraše. Niekas neištrinama – nuotraukas vis dar rasite naudodami paiešką, failų tvarkyklę ir kitas programas.</string>
+    <string name="gallery_all_hidden">Visi albumai paslėpti. Nustatymuose galite vėl juos rodyti.</string>
+    <string name="settings_pictures_export">Eksportuotos kopijos</string>
+    <string name="settings_pictures_strip_on">Kopijoje nėra duomenų apie fotografavimo vietą ir naudotą įrenginį</string>
+    <string name="settings_pictures_strip_off">Kopijoje išsaugomi vietos ir kameros duomenys</string>
+    <string name="headphones_title">Ausinės</string>
+    <string name="headphones_entry_summary">Išjungta · virtualus erdvinis garsas, sodrus garsas klausantis tyliai, ausinių korekcija</string>
+    <string name="headphones_open">Atidaryti ausinių nustatymus</string>
+    <string name="headphones_virtual_surround">Virtualus erdvinis garsas</string>
+    <string name="headphones_virtual_surround_summary">5.1 ir 7.1 garsą girdėsite tarsi iš aplink jus esančių garsiakalbių, o ne savo galvoje. Veikia tik su ausinėmis, kai „Android“ tuo metu nenaudoja erdvinio garso. Muzikai taikoma nuo kito kūrinio.</string>
+    <string name="headphones_virtual_surround_format">Virtualus erdvinis garsas: %1$s garsas sklinda tarsi iš aplink jus esančių garsiakalbių</string>
+    <string name="headphones_calibration_title">Kaip garsiai skamba jūsų ausinės?</string>
+    <string name="headphones_calibration_summary">Pritaiko funkciją „Sodrus garsas klausantis tyliai“ jūsų ausinėms. Rinkitės „Garsiau“, jei net nustačius mažą garsumą jos skamba garsiai.</string>
+    <string name="headphones_calibration_quieter">Tyliau</string>
+    <string name="headphones_calibration_normal">Įprastai</string>
+    <string name="headphones_calibration_louder">Garsiau</string>
+    <string name="headphones_correction_title">Ausinių korekcija</string>
+    <string name="headphones_correction_summary">Išlygina jūsų ausinių modelio dažninę charakteristiką pagal „AutoEq“ matavimus. Veikia tik prijungus ausines.</string>
+    <string name="headphones_correction_search">Ieškokite modelio, pvz., HD 650</string>
+    <string name="headphones_correction_off">Išjungti korekciją</string>
+    <string name="headphones_correction_state">Korekcija: %1$s</string>
+    <string name="headphones_correction_source">Matavimų šaltinis: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, pasirinkta</string>
+    <string name="headphones_correction_none">Modelių nerasta</string>
+    <string name="headphones_correction_more">Rodoma %1$d iš %2$d. Įveskite daugiau simbolių, kad susiaurintumėte paiešką.</string>
+    <string name="headphones_correction_count">Modelių: %1$d</string>
+    <string name="home_storage_open">Atidaryti</string>
+    <string name="home_storage_analyze">Analizuoti</string>
+    <string name="image_editor_title">Redaguoti nuotrauką</string>
+    <string name="image_editor_crop">Apkarpyti ir pasukti</string>
+    <string name="image_editor_crop_tool">Apkarpyti</string>
+    <string name="image_editor_light">Šviesa</string>
+    <string name="image_editor_color">Spalvos</string>
+    <string name="image_editor_heal">Retušuoti</string>
+    <string name="image_editor_heal_description">Uždažykite dėmę, kad ją pašalintumėte</string>
+    <string name="image_editor_heal_limit_reached">Galima pašalinti iki 64 dėmių.</string>
+    <string name="image_editor_curves">Kreivės</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Stiliai</string>
+    <string name="image_editor_strength">Intensyvumas</string>
+    <string name="image_editor_import_lut">Importuoti</string>
+    <string name="image_editor_lut_import_error">Nepavyko importuoti šio .cube stiliaus.</string>
+    <string name="image_editor_brush_point_budget_reached">Pasiektas teptuko potėpių limitas.</string>
+    <string name="image_editor_look_warm">Šiltas</string>
+    <string name="image_editor_look_cool">Šaltas</string>
+    <string name="image_editor_look_faded">Išblukęs</string>
+    <string name="image_editor_look_contrast">Kontrastas+</string>
+    <string name="image_editor_look_mono">Nespalvotas</string>
+    <string name="image_editor_look_film">Fotojuosta</string>
+    <string name="image_editor_look_none">Be stiliaus</string>
+    <string name="image_editor_save_look">Išsaugoti stilių</string>
+    <string name="image_editor_look_name">Pavadinimas</string>
+    <string name="image_editor_look_saved">Stilius išsaugotas</string>
+    <string name="image_editor_look_save_error">Nepavyko išsaugoti stiliaus.</string>
+    <string name="image_editor_look_options">Pervadinti arba ištrinti</string>
+    <string name="image_editor_look_delete_confirm">Ištrinti stilių „%1$s“?</string>
+    <string name="image_editor_exposure">Ekspozicija</string>
+    <string name="image_editor_contrast">Kontrastas</string>
+    <string name="image_editor_levels">Lygiai</string>
+    <string name="image_editor_temperature">Spalvų temperatūra</string>
+    <string name="image_editor_tint">Atspalvio korekcija</string>
+    <string name="image_editor_saturation">Sodrumas</string>
+    <string name="image_editor_vibrance">Spalvų gyvumas</string>
+    <string name="image_editor_hue">Atspalvis</string>
+    <string name="image_editor_lightness">Šviesumas</string>
+    <string name="image_editor_straighten">Ištiesinti</string>
+    <string name="image_editor_rotate">Pasukti 90°</string>
+    <string name="image_editor_flip">Apversti</string>
+    <string name="image_editor_free">Laisvas</string>
+    <string name="image_editor_original">Originalas</string>
+    <string name="image_editor_compare">Palyginti vaizdą prieš redagavimą ir po jo</string>
+    <string name="image_editor_edited">Po redagavimo</string>
+    <string name="image_editor_undo">Anuliuoti</string>
+    <string name="image_editor_redo">Grąžinti</string>
+    <string name="image_editor_reset_all">Atkurti viską</string>
+    <string name="image_editor_panel_bottom">Skydelis apačioje</string>
+    <string name="image_editor_tools">Įrankiai</string>
+    <string name="image_editor_export_copy">Eksportuoti kopiją</string>
+    <string name="image_editor_leave_title">Išsaugoti pakeitimus?</string>
+    <string name="image_editor_cancel">Atšaukti</string>
+    <string name="image_editor_open">Atidaryti</string>
+    <string name="image_editor_exporting">Eksportuojamas vaizdas</string>
+    <string name="image_export_format">Formatas</string>
+    <string name="image_export_auto">Automatiškai (PNG – PNG ir permatomiems vaizdams, JPEG – kitiems)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Dydis</string>
+    <string name="image_export_original_size">Pradinis dydis</string>
+    <string name="image_export_long_edge_4096">Ilgoji kraštinė – 4096 px</string>
+    <string name="image_export_long_edge_2048">Ilgoji kraštinė – 2048 px</string>
+    <string name="image_export_long_edge_1080">Ilgoji kraštinė – 1080 px</string>
+    <string name="image_export_strip_metadata">Pašalinti vietos ir kameros duomenis</string>
+    <string name="image_editor_exported">Kopija eksportuota</string>
+    <string name="image_editor_error">Nepavyko redaguoti vaizdo.</string>
+    <string name="image_editor_source_missing">Vaizdo nebėra. Jūsų pakeitimai lieka redaktoriuje, tačiau jų išsaugoti negalima.</string>
+    <string name="image_editor_decrease">Sumažinti: %1$s</string>
+    <string name="image_editor_increase">Padidinti: %1$s</string>
+    <string name="image_editor_hsl_range">Atspalvių diapazonas ties %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Kai kurių išsaugotų pakeitimų negalima parodyti.</string>
+    <string name="image_recipe_copy">Kopijuoti nustatymus</string>
+    <string name="image_recipe_paste">Įklijuoti nustatymus</string>
+    <string name="image_recipe_include_crop_rotation">Taikyti apkirpimą ir pasukimą</string>
+    <string name="image_recipe_export_copies">Taip pat eksportuoti kopijas</string>
+    <string name="image_recipe_paste_dialog_title">Įklijuoti nustatymus</string>
+    <string name="image_recipe_copied">Nustatymai nukopijuoti</string>
+    <string name="image_recipe_copy_error">Nepavyko nukopijuoti nustatymų</string>
+    <string name="image_recipe_batch_progress_title">Taikomi vaizdų nustatymai</string>
+    <string name="image_recipe_batch_progress_format">Vaizdai: %1$d iš %2$d</string>
+    <string name="image_recipe_batch_result_title">Vaizdų nustatymai pritaikyti</string>
+    <string name="image_recipe_batch_result_summary">Atlikta: %1$d, praleista: %2$d, nepavyko: %3$d</string>
+    <string name="image_recipe_read_error">Nepavyko perskaityti vaizdo</string>
+    <string name="image_recipe_decode_error">Nepavyko atidaryti vaizdo</string>
+    <string name="image_recipe_saved_unreadable">Nepavyko perskaityti išsaugotų pakeitimų</string>
+    <string name="image_editor_draft_unreadable">Nepavyko atkurti kai kurių neišsaugotų pakeitimų.</string>
+    <string name="image_recipe_export_failed">Nustatymai pritaikyti, kopija neeksportuota: %1$s</string>
+    <string name="image_editor_highlights">Šviesios sritys</string>
+    <string name="image_editor_shadows">Šešėliai</string>
+    <string name="image_editor_whites">Balti tonai</string>
+    <string name="image_editor_blacks">Juodi tonai</string>
+    <string name="image_editor_effects">Efektai</string>
+    <string name="image_editor_vignette">Vinjetė</string>
+    <string name="image_editor_grain">Grūdėtumas</string>
+    <string name="image_editor_sharpen">Ryškinimas</string>
+    <string name="image_editor_vignette_midpoint">Vidurio taškas</string>
+    <string name="image_editor_vignette_feather">Kraštų švelnumas</string>
+    <string name="image_editor_grain_size">Grūdelių dydis</string>
+    <string name="image_editor_sharpen_radius">Spindulys</string>
+    <string name="image_editor_sharpen_masking">Maskavimas</string>
+    <string name="image_editor_detail">Detalumas</string>
+    <string name="image_editor_noise_luminance">Mažinti triukšmą</string>
+    <string name="image_editor_noise_color">Mažinti spalvinį triukšmą</string>
+    <string name="image_editor_grading">Spalvų korekcija</string>
+    <string name="image_editor_midtones">Vidutiniai tonai</string>
+    <string name="image_editor_grading_balance">Balansas</string>
+    <string name="image_editor_grading_blend">Maišymas</string>
+    <string name="image_editor_clarity">Aiškumas</string>
+    <string name="image_editor_texture">Tekstūra</string>
+    <string name="image_editor_dehaze">Miglos šalinimas</string>
+    <string name="image_editor_whole_picture">Visas vaizdas</string>
+    <string name="image_editor_layer_opacity">Neskaidrumas</string>
+    <string name="image_editor_layer_hide">Slėpti</string>
+    <string name="image_editor_layer_show">Rodyti</string>
+    <string name="image_editor_layer_hidden">Paslėptas</string>
+    <string name="image_editor_layer_up">Perkelti aukštyn</string>
+    <string name="image_editor_layer_down">Perkelti žemyn</string>
+    <string name="image_editor_auto">Automatiškai</string>
+    <string name="image_editor_histogram">Histograma</string>
+    <string name="image_editor_highlights_clipped">Prarastos šviesių sričių detalės: %1$s</string>
+    <string name="image_editor_shadows_clipped">Prarastos šešėlių detalės: %1$s</string>
+    <string name="image_viewer_share_which">Kurią versiją bendrinti?</string>
+    <string name="image_viewer_share_preparing">Ruošiamas redaguotas vaizdas</string>
+    <string name="image_viewer_share_edited_error">Nepavyko bendrinti redaguoto vaizdo.</string>
+    <string name="image_editor_ai">DI</string>
+    <string name="image_editor_ai_tap">Palieskite, kad pažymėtumėte</string>
+    <string name="image_editor_ai_subject">Rasti pagrindinį objektą</string>
+    <string name="image_editor_ai_erase">Pašalinti objektą</string>
+    <string name="image_editor_ai_upscale">Padidinti ×4</string>
+    <string name="image_editor_ai_tap_hint">Palieskite tai, ką norite palikti. Kiekvienu palietimu išplėsite pažymėtą sritį.</string>
+    <string name="image_editor_ai_subject_hint">Aptinka pagrindinį vaizdo objektą.</string>
+    <string name="image_editor_ai_quick_instead">Čia vietoj jos naudojama greitoji versija.</string>
+    <string name="image_editor_ai_erase_hint">Uždažykite tai, ką norite pašalinti.</string>
+    <string name="image_editor_ai_quality">Geriausia kokybė</string>
+    <string name="image_editor_ai_upscale_hint">Padidina vaizdą 4×, iki 32 megapikselių.</string>
+    <string name="image_editor_ai_save_cutout">Iškirpti</string>
+    <string name="image_editor_ai_clear">Išvalyti</string>
+    <string name="image_editor_ai_erase_run">Pašalinti</string>
+    <string name="image_editor_ai_upscale_run">Padidinti</string>
+    <string name="image_editor_ai_saving_cutout">Iškerpama</string>
+    <string name="image_editor_ai_failed">DI įrankiui nepavyko atlikti veiksmo. Jūsų vaizdas nepakeistas.</string>
+    <string name="image_editor_object_removed">Objektas pašalintas</string>
+    <string name="image_editor_background_removed">Fonas pašalintas</string>
+    <string name="image_editor_cut_out">Objektas iškirptas</string>
+    <string name="image_editor_enlarged">Vaizdas padidintas</string>
+    <string name="image_editor_save_new_picture">Išsaugomas naujas vaizdas. Originalas lieka nepakeistas.</string>
+    <string name="image_editor_picture_saved">Išsaugota kaip naujas vaizdas. Originalas nepakeistas.</string>
+    <string name="image_editor_selection_empty">Dar nieko nepažymėta</string>
+    <string name="image_editor_selection_ready">Sritis pažymėta</string>
+    <string name="image_editor_ai_erasing">Šalinamas objektas</string>
+    <string name="image_editor_ai_upscaling">Didinamas vaizdas</string>
+    <string name="image_editor_ai_unsupported">Vaizdų DI įrankiams reikalingas 64 bitų įrenginys.</string>
+    <string name="image_editor_ai_download">Atsisiųsti (%1$s)</string>
+    <string name="image_editor_ai_download_text">Modelis (%1$s) atsisiunčiamas vieną kartą ir veikia šiame įrenginyje. Jūsų vaizdas niekada nesiunčiamas iš įrenginio.</string>
+    <string name="image_editor_ai_download_progress">%1$s iš %2$s</string>
+    <string name="image_editor_ai_download_not_found">Modelis šiuo metu nepasiekiamas. Bandykite vėliau.</string>
+    <string name="image_editor_ai_remove_models">Pašalinti DI modelius (%1$s)</string>
+    <string name="image_viewer_details">Išsami informacija</string>
+    <string name="image_viewer_details_lens">Objektyvas</string>
+    <string name="image_viewer_details_exposure">Ekspozicija</string>
+    <string name="image_viewer_details_show_on_map">Rodyti žemėlapyje</string>
+    <string name="image_export_too_large">Vaizdas per didelis, kad jį būtų galima eksportuoti išlaikant originalų dydį. Pasirinkite mažesnį dydį.</string>
+    <string name="image_editor_ai_studio">DI įrankiai</string>
+    <string name="image_editor_ai_studio_text">Viskas atliekama jūsų įrenginyje</string>
+    <string name="image_editor_ai_card_cutout">Pašalinti foną</string>
+    <string name="image_editor_ai_card_cutout_text">Lieka tik pagrindinis objektas</string>
+    <string name="image_editor_ai_card_erase_text">Uždažykite objektą</string>
+    <string name="image_editor_ai_card_upscale_text">Daugiau pikselių ir detalių</string>
+    <string name="image_editor_ai_card_auto">Pagerinti automatiškai</string>
+    <string name="image_editor_ai_card_auto_text">Apšvietimas ir kontrastas</string>
+    <string name="image_editor_ai_card_heal_text">Pakanka vieno palietimo</string>
+    <string name="image_editor_ai_card_download">Vienkartinis atsisiuntimas (%1$s)</string>
+    <string name="image_editor_reset_value">Atkurti pradinę reikšmę</string>
+    <string name="image_editor_ai_card_tap">Iškirpti</string>
+    <string name="image_editor_ai_mobile_data">Atsisiųsti naudojant mobiliuosius duomenis</string>
+    <string name="image_editor_ai_card_tap_text">Palieskite tai, ką norite palikti</string>
+    <string name="image_editor_show_clipping">Rodyti detalių praradimą</string>
+    <string name="image_editor_crop_corner_top_left">Viršutinis kairysis apkirpimo kampas</string>
+    <string name="image_editor_crop_corner_top_right">Viršutinis dešinysis apkirpimo kampas</string>
+    <string name="image_editor_crop_corner_bottom_right">Apatinis dešinysis apkirpimo kampas</string>
+    <string name="image_editor_crop_corner_bottom_left">Apatinis kairysis apkirpimo kampas</string>
+    <string name="image_editor_crop_edge_top">Viršutinis apkirpimo kraštas</string>
+    <string name="image_editor_crop_edge_right">Dešinysis apkirpimo kraštas</string>
+    <string name="image_editor_crop_edge_bottom">Apatinis apkirpimo kraštas</string>
+    <string name="image_editor_crop_edge_left">Kairysis apkirpimo kraštas</string>
+    <string name="image_editor_crop_move">Perkelti apkirpimo rėmelį</string>
+    <string name="image_editor_before">Prieš</string>
+    <string name="image_editor_after">Po</string>
+    <string name="image_editor_hue_red">Raudona</string>
+    <string name="image_editor_hue_orange">Oranžinė</string>
+    <string name="image_editor_hue_lime">Salotinė</string>
+    <string name="image_editor_hue_green">Žalia</string>
+    <string name="image_editor_hue_cyan">Žydra</string>
+    <string name="image_editor_hue_blue">Mėlyna</string>
+    <string name="image_editor_hue_violet">Violetinė</string>
+    <string name="image_editor_hue_pink">Rožinė</string>
+    <string name="image_editor_tool_filter">Filtrai</string>
+    <string name="image_editor_tool_spots">Pašalinti dėmes</string>
+    <string name="image_editor_tool_part">Tik dalis</string>
+    <string name="image_editor_tool_colors">Spalvos</string>
+    <string name="image_editor_tool_tint">Spalvos tonas</string>
+    <string name="image_editor_hint_erase">Uždažykite tai, ką norite pašalinti</string>
+    <string name="image_editor_hint_tap">Palieskite tai, ką norite palikti</string>
+    <string name="image_editor_hint_heal">Palieskite dėmę</string>
+    <string name="image_editor_hint_curves">Vilkite liniją: aukštyn – šviesiau, žemyn – tamsiau</string>
+    <string name="image_editor_hint_area">Vilkite sritį, kad ją perkeltumėte, arba tašką, kad pakeistumėte jos dydį</string>
+    <string name="image_editor_hint_area_brush">Uždažykite dalį, kurią norite pakeisti</string>
+    <string name="image_editor_ai_quality_slow">Geriausia kokybė (trunka ilgiau)</string>
+    <string name="image_editor_ai_finding">Ieškoma pagrindinio objekto …</string>
+    <string name="image_editor_area_title">Kurią dalį norite pakeisti?</string>
+    <string name="image_editor_area_gradient">Gradientas</string>
+    <string name="image_editor_area_gradient_example">pvz., dangus</string>
+    <string name="image_editor_area_circle">Apskritimas</string>
+    <string name="image_editor_area_circle_example">pvz., veidas</string>
+    <string name="image_editor_area_brush_example">pažymėkite patys</string>
+    <string name="image_editor_area_more">Kita sritis</string>
+    <string name="image_editor_area_show">Rodyti sritį</string>
+    <string name="image_editor_channel_all">Visi</string>
+    <string name="image_editor_turn">Pasukti</string>
+    <string name="image_editor_save_copy">Išsaugoti kopiją</string>
+    <string name="legal_title">Teisinė informacija ir privatumas</string>
+    <string name="legal_imprint_title">Teisinė informacija</string>
+    <string name="legal_privacy_title">Privatumo politika</string>
+    <string-array name="legal_imprint_titles">
+        <item>Paslaugos teikėjas (DDG 5 straipsnis, Vokietija)</item>
+        <item>Kontaktai</item>
+        <item>Už turinį atsakingas asmuo</item>
+        <item>Atvirasis kodas ir atsakomybė</item>
+        <item>Ginčų sprendimas</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nVokietija</item>
+        <item>El. paštas: belkis.aslani@gmail.com\nTelefonas: +49 176 81462526</item>
+        <item>Belkis Aslani, adresas nurodytas pirmiau.</item>
+        <item>Ordo yra nemokama atvirojo kodo programa. Jai taikoma GNU bendroji viešoji licencija (3 arba vėlesnė versija). Programa teikiama be garantijų, kiek tai leidžia įstatymai.\n\nPirminis kodas: https://github.com/BEKO2210/ordo\n\nOrdo sukurta Hai Zhang programos „Material Files“ pagrindu.</item>
+        <item>Nedalyvauju ginčų sprendimo procedūrose vartojimo ginčų sprendimo institucijose ir neprivalau to daryti.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Trumpai</item>
+        <item>Duomenų valdytojas</item>
+        <item>Leidimai</item>
+        <item>Duomenys jūsų įrenginyje</item>
+        <item>Seifas</item>
+        <item>Atsarginė kopija</item>
+        <item>Jūsų serveriai</item>
+        <item>DI komandos</item>
+        <item>Google Play</item>
+        <item>Svetainė</item>
+        <item>Susisiekimas el. paštu</item>
+        <item>Jūsų teisės</item>
+        <item>Paskutinį kartą atnaujinta</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo nerodo reklamų, neseka Jūsų veiklos, nenaudoja analitikos ir nesiunčia man Jūsų failų. Jūsų failai lieka įrenginyje, išskyrus atvejus, kai juos leidžiate per televizorių, siunčiate į savo nustatytą serverį arba paliekate įjungtą integruotą FTP serverį. Ordo savarankiškai neužmezga tinklo ryšio. Programa prisijungia tik Jūsų prašymu: prie Jūsų nustatyto serverio; per integruotą FTP serverį, kol jis įjungtas, kad kitas tinklo įrenginys galėtų gauti failus; kai ieškote kompiuterių savo „Wi-Fi“ tinkle, siųsdama užklausą kiekvienu namų tinklo adresu ir tikrindama, ar tuo adresu yra bendrinamų aplankų; kai atidarote funkciją „Leisti per televizorių“, ieškodama televizoriaus Jūsų „Wi-Fi“ tinkle ir tik Jums jį pasirinkus siųsdama į jį dainą ar vaizdo įrašą, viršelį ar subtitrus ir pavadinimą (dainos atveju – taip pat atlikėją, albumą ir takelio numerį, jei šie duomenys yra faile; jei pavadinimo nėra, naudojamas failo pavadinimas; kiti failai nesiunčiami). Failų perdavimas nešifruojamas ir vyksta tik Jūsų namų tinkle. Jei nustatote DI komandas, vieną kartą atsisiunčiamas kalbos modelis, o vaizdo grotuvo funkcijoje „Išplėstinis dialogų išskyrimas“ palietus „Atsisiųsti“, vieną kartą atsisiunčiamas nedidelis šnekos modelis. Atsisiunčiant šnekos modelį taip pat perduodami Android pridedami ryšio duomenys, įskaitant Android versiją ir telefono modelį, o serveris mato Jūsų IP adresą. Jei pasirenkate įvertinti programą, ją bendrinti ar siųsti atsiliepimą, Ordo atidaro programų parduotuvę, bendrinimo meniu arba GitHub puslapį. Atsiliepime iš anksto nurodoma programos versija, telefono gamintojas ir modelis bei Android versija, bet failų pavadinimai neįtraukiami. Jei nuotraukoje ar vaizdo įraše su vietovės duomenimis paliečiate „Rodyti adresą“, Ordo pateikia užklausą Jūsų įrenginio adresų nustatymo tarnybai.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nVokietija\nEl. paštas: belkis.aslani@gmail.com</item>
+        <item>Ordo prašo tik failų tvarkyklei reikalingų leidimų:\n\n• Prieiga prie visų failų: rodyti, kopijuoti, perkelti, pervadinti ir ištrinti failus.\n• Matyti įdiegtas programas: rodyti programų sąrašą ir atidaryti failus tinkama programa.\n• Įdiegti ir pašalinti programas: tik kai patys tai inicijuojate Ordo programoje.\n• Internetas ir „Wi-Fi“ būsena: Jūsų nustatytiems serveriams, integruotam FTP serveriui, kompiuterių paieškai „Wi-Fi“ tinkle, funkcijai „Leisti per televizorių“, vienkartiniam DI modelio atsisiuntimui ir pasirenkamam šnekos modeliui vaizdo grotuve.\n• Pranešimai ir foninė paslauga: ilgai trunkančios užduotys toliau vykdomos ir rodoma jų eiga. Tokia pati paslauga leidžia toliau klausytis muzikos, girdėti vaizdo įrašo garsą išėjus iš grotuvo ir palaikyti FTP serverio veikimą.\n• Garso nustatymai: kad muzika būtų perduodama į USB garso įrenginį nepakeista.\n• Piršto atspaudas arba ekrano užraktas: patikrą atlieka Android. Ordo sužino tik tai, ar ji sėkminga.\n• Sparčiosios nuorodos: tik kai pridedate jas prie pagrindinio ekrano.</item>
+        <item>Ordo saugo duomenis tik Jūsų įrenginyje: nustatymus, žymes ir prisijungimo prie Jūsų nustatytų serverių duomenis. Ištrinti failai lieka tos pačios saugyklos aplanke „.OrdoTrash“, paprastai 30 dienų.\n\nOrdo šių duomenų nesiunčia nei man, nei kitiems. Ordo neįtraukiama į Android atsargines kopijas: nustatymai, prisijungimo duomenys ir seifas niekada neišsaugomi Jūsų Google paskyroje ir neperkeliami į naują telefoną perkeliant duomenis.\n\nPašalinus Ordo, Android ištrina programos duomenis iš įrenginio.\n\nNuotraukos ar vaizdo įrašo su vietovės duomenimis ypatybėse Ordo iš pradžių rodo tik koordinates. Adreso ieškoma tik palietus „Rodyti adresą“. Tuomet Ordo kreipiasi į Jūsų įrenginio adresų nustatymo tarnybą, kuri paprastai perduoda koordinates bendrovei Google. Pati Ordo jų nesaugo ir nesiunčia.</item>
+        <item>Ordo šifruoja seifo failus naudodama AES-256 ir laiko juos apsaugotoje programos saugykloje. Raktas lieka Jūsų įrenginio raktų saugykloje ir niekada iš jos neperduodamas.\n\nPerkėlus failą į seifą, Ordo saugo užšifruotą informaciją apie ankstesnę jo vietą, kol pašalina už seifo ribų likusius pėdsakus: įrašus atkūrimo istorijoje, grojaraščiuose ir peržiūros vaizdus podėlyje. Jei tuo metu programa uždaroma, pašalinimas tęsiamas kitą kartą ją paleidus.\n\nSvarbu: pašalinus Ordo arba išvalius programos duomenis, seife esantys failai bus prarasti. Pirmiausia iškelkite juos iš seifo arba sukurkite atsarginę kopiją.</item>
+        <item>Atsarginė kopija yra ZIP failas, saugomas Jūsų pasirinktoje vietoje, pavyzdžiui, USB atmintinėje. Jei pageidaujate, Ordo ją užšifruoja Jūsų slaptažodžiu (AES-256). Ordo slaptažodžio nesaugo.\n\nJei pasirenkate debesijos saugyklą, pvz., Google Drive, failą perduoda tos paslaugos teikėjo programa. Taikoma teikėjo privatumo politika.</item>
+        <item>Nustačius serverį (FTP, SFTP, SMB arba WebDAV), Ordo prie jo prisijungia tiesiogiai. Serverio valdytojas mato Jūsų IP adresą ir perduodamus failus. FTP, WebDAV serveris, kurio adresą įvedate kaip paprastą HTTP adresą, ir SMB gali veikti be šifravimo. Jokios kitos šalys nedalyvauja.\n\nIntegruotas FTP serveris veikia tik tol, kol laikote jį įjungtą. Kol jis įjungtas, kitas tinklo įrenginys gali gauti failus, o jų perdavimas nešifruojamas.\n\nJei ieškote kompiuterių savo „Wi-Fi“ tinkle, Ordo siunčia užklausą kiekvienu Jūsų namų tinklo adresu ir tikrina, ar tuo adresu yra bendrinamų aplankų. Atliekant paiešką failai nesiunčiami. Man neperduodami jokie šios paieškos duomenys.\n\nAtidarius funkciją „Leisti per televizorių“, Ordo ieško televizoriaus Jūsų „Wi-Fi“ tinkle, bet dar prie jo neprisijungia. Jums pasirinkus televizorių, į jį siunčiama leidžiama daina ar vaizdo įrašas, viršelis ar subtitrai ir pavadinimas. Leidžiant dainą taip pat siunčiami atlikėjo, albumo ir takelio numerio duomenys, jei jie yra faile. Jei pavadinimo nėra, naudojamas failo pavadinimas. Kiti failai nesiunčiami, perdavimas vyksta tik į pasirinktą televizorių ir tik atkūrimo metu. Pakeitus garsumą, ši informacija taip pat perduodama televizoriui. Failai perduodami tik Jūsų namų tinkle, be šifravimo. Jokie šie duomenys man nesiunčiami.</item>
+        <item>DI komandos išjungtos, kol jų nenustatote. Tuomet Ordo per Android atsisiuntimo tarnybą vieną kartą atsisiunčia kalbos modelį Qwen3.5-4B (apie 2,6 GB) arba, mažiau atminties turinčiuose telefonuose, mažesnį modelį Qwen3.5-2B, papildomai apmokytą Ordo kūrėjo (apie 1,2 GB), iš Hugging Face (Hugging Face, Inc., JAV). Hugging Face mato Jūsų IP adresą, kad galėtų perduoti failą (BDAR 6 straipsnio 1 dalies f punktas): https://huggingface.co/privacy\n\nPati Ordo nurodo konkretų failą, atsisiuntimo pavadinimą „Ordo KI“, ar leidžiama naudoti mobiliuosius duomenis, ir aplanką Jūsų įrenginyje. Jūsų failų pavadinimai, komandos ar paskyros duomenys nepridedami. Android atsisiuntimo tarnyba prideda savo ryšio duomenis, kurių Ordo nenustato. Atsisiuntus modelį, DI veikia tik Jūsų įrenginyje. Jūsų komandos ir failų pavadinimai niekada iš jo neperduodami. Modelį bet kada galite pašalinti DI skydelyje.\n\nDI įrankis vaizdų rengyklėje veikia taip pat ir yra išjungtas, kol juo nepasinaudojate. Kiekvienas jo modelis vieną kartą atsisiunčiamas iš Ordo modelių saugyklos Hugging Face, kai pirmą kartą naudojate atitinkamą įrankio funkciją ir tai patvirtinate. Jūsų vaizdai niekada neišsiunčiami, o modeliai veikia tik Jūsų įrenginyje. Juos bet kada galite pašalinti DI įrankyje.\n\nVaizdo grotuvo funkcija „Išplėstinis dialogų išskyrimas“ išjungta, kol nepaliečiate „Atsisiųsti“ ir nepatvirtinate. Tuomet Ordo vieną kartą atsisiunčia nedidelį šnekos modelį (apie 8 MB) iš GitHub (GitHub, Inc., JAV). GitHub mato Jūsų IP adresą, kad galėtų perduoti failą (BDAR 6 straipsnio 1 dalies f punktas): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo pateikia užklausą dėl konkretaus failo. Jūsų failų pavadinimai, komandos ar paskyros duomenys nepridedami. Android prideda įprastus ryšio duomenis, įskaitant Android versiją ir telefono modelį. GitHub gali peradresuoti užklausą, o Ordo vykdo peradresavimą. Nebuvo tikrinta, kuris serveris tuomet atsako. Atsisiųstas modelis veikia tik Jūsų įrenginyje.</item>
+        <item>Atsisiunčiant Ordo iš Google Play, Google tvarko duomenis pagal savo taisykles: https://policies.google.com/privacy\n\nGoogle man pateikia tik apibendrintus duomenis, pvz., įdiegimų statistiką ir strigčių ataskaitas, jei leidote jas siųsti Android nustatymuose. Pagal juos negaliu nustatyti asmens tapatybės.</item>
+        <item>Ordo svetainė veikia GitHub Pages platformoje (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, JAV). Jums atidarius svetainę, GitHub tvarko techninius duomenis, pvz., Jūsų IP adresą, kad svetainė būtų pasiekiama ir apsaugota. Teisinis pagrindas – BDAR 6 straipsnio 1 dalies f punktas. GitHub taip pat tvarko duomenis JAV ir remiasi ES ir JAV duomenų privatumo sistema bei standartinėmis sutarčių sąlygomis.\n\nSvetainė nenaudoja slapukų ir neįkelia išteklių iš kitų paslaugų teikėjų.\n\nDaugiau: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Kai rašote man el. paštu, tvarkau Jūsų el. pašto adresą ir žinutę, kad galėčiau atsakyti (BDAR 6 straipsnio 1 dalies f punktas). Išsprendus Jūsų užklausą, šiuos duomenis ištrinu. Mano el. pašto paslaugos teikėjas yra Proton AG Šveicarijoje.\n\nJei Ordo netikėtai užsidaro, kitą kartą paleidus programą vieną kartą paklausiama, ar siųsti strigties ataskaitą. Tik palietus „Siųsti“ atidaroma Jūsų el. pašto programa su ataskaita: programos versija, telefono modeliu, Android versija, laiku ir techniniais klaidos duomenimis. Failai nepridedami. Pirmiausia galite perskaityti ataskaitą. Klaidų pranešimai, kuriuose gali būti failų pavadinimų, neįtraukiami. Jums priėmus sprendimą, Ordo ištrina ataskaitą. Jei išjungiate šį klausimą nustatymuose, Ordo ištrina ataskaitas, dėl kurių dar neapsisprendėte, ir nebesaugo naujų.</item>
+        <item>Turite teisę susipažinti su duomenimis (BDAR 15 straipsnis), juos ištaisyti (16 straipsnis), ištrinti (17 straipsnis), apriboti jų tvarkymą (18 straipsnis), perkelti duomenis (20 straipsnis) ir nesutikti su jų tvarkymu (21 straipsnis). Norėdami pasinaudoti šiomis teisėmis, parašykite man el. paštu.\n\nTaip pat galite pateikti skundą priežiūros institucijai (BDAR 77 straipsnis). Mano veiklą prižiūri Badeno-Viurtembergo žemės duomenų apsaugos ir informacijos laisvės įgaliotinis: https://www.baden-wuerttemberg.datenschutz.de\n\nKadangi Ordo man nesiunčia jokių duomenų, neturiu iš programos gautų duomenų apie Jus.</item>
+        <item>2026 m. gruodžio 6 d. Pasikeitus programai, atnaujinu šį tekstą. Teisiškai privaloma versija yra vokiečių kalba.</item>
+    </string-array>
+    <string name="onboarding_skip">Praleisti</string>
+    <string name="onboarding_next">Toliau</string>
+    <string name="onboarding_start">Pradėkime</string>
+    <string name="onboarding_allow">Suteikti prieigą</string>
+    <string name="onboarding_page">Puslapis %1$d iš %2$d</string>
+    <string name="onboarding_welcome_title">Sveiki atvykę į „Ordo“</string>
+    <string name="onboarding_access_title">Prieiga prie jūsų failų</string>
+    <string name="onboarding_access_done">Prieiga suteikta. Viskas paruošta.</string>
+    <string name="tour_welcome_text">Jūsų failai – gražiai sutvarkyti.</string>
+    <string name="tour_look_title">Pasirinkite išvaizdą</string>
+    <string name="tour_look_text">Ją bet kada galite pakeisti nustatymuose.</string>
+    <string name="tour_pictures_title">Nuotraukos, kurios spindi</string>
+    <string name="tour_pictures_text">Šviesa, spalvos ir stiliai vienu palietimu. Originalas lieka nepakeistas.</string>
+    <string name="tour_before">Prieš</string>
+    <string name="tour_after">Po</string>
+    <string name="tour_music_title">Jūsų muzika, jūsų skambesys</string>
+    <string name="tour_music_text">Klausykitės muzikos naudodami ekvalaizerį ir skaitykite dainų tekstus.</string>
+    <string name="tour_command_title">Tiesiog pasakykite, ko norite</string>
+    <string name="tour_command_text">„Ordo“ pirmiausia parodo planą ir pradeda veikti jums patvirtinus.</string>
+    <string name="tour_command_note">Reikia telefono su 12 GB RAM. Vieną kartą reikės atsisiųsti 2,6 GB duomenų.</string>
+    <string name="tour_vault_title">Kas privatu, lieka privatu</string>
+    <string name="tour_vault_text">Seifas užšifruoja jūsų failus ir atidaromas tik naudojant ekrano užraktą.</string>
+    <string name="tour_access_why">„Ordo“ reikia prieigos, kad galėtų rodyti, rūšiuoti ir apsaugoti jūsų failus.</string>
+    <string name="tour_access_private">Viskas lieka jūsų telefone – be paskyros, reklamų ir sekimo.</string>
+    <string name="tour_access_row">Leisti tvarkyti visus failus</string>
+    <string name="tour_access_switch">„Android“ atidarys langą. Įjunkite jungiklį ir grįžkite.</string>
+    <string name="tour_access_dialog">„Android“ leidimo prašo vieną kartą.</string>
+    <string name="tour_access_denied">Be prieigos „Ordo“ negali rodyti failų. Ją galite suteikti bet kada.</string>
+    <string name="tour_ready_title">Viskas paruošta</string>
+    <string name="tour_ready_text">Malonaus naudojimosi „Ordo“!</string>
+    <string name="settings_tour_title">Peržiūrėti pristatymą</string>
+    <string name="settings_tour_summary">Pažintis su „Ordo“ per pusę minutės</string>
+    <string name="settings_group_general">Bendrieji</string>
+    <string name="settings_group_files">Failai</string>
+    <string name="settings_group_more">Daugiau</string>
+    <string name="settings_section_appearance">Išvaizda</string>
+    <string name="settings_section_appearance_summary">Akcento spalva, tamsusis režimas, paieškos juosta, animacijos, kalba</string>
+    <string name="settings_section_ai">DI asistentas</string>
+    <string name="settings_section_ai_summary">Sparta ir įrenginyje veikiantis kalbos modelis</string>
+    <string name="settings_section_files">Failai ir rodinys</string>
+    <string name="settings_section_files_summary">Pradinis ekranas, failų pavadinimai, archyvai, APK</string>
+    <string name="settings_section_storage">Saugykla ir aplankai</string>
+    <string name="settings_section_storage_summary">Saugyklų sąrašas, standartiniai aplankai, žymės</string>
+    <string name="settings_section_trash_summary">Kurį laiką laikyti ištrintus failus</string>
+    <string name="settings_link_ftp_server_summary">Bendrinkite failus savo „Wi-Fi“ tinkle</string>
+    <string name="settings_link_legal_summary">Privatumo politika ir licencijos</string>
+    <string name="settings_about_summary">Versija %1$s</string>
+    <string name="settings_wallpaper_colors_title">Ekrano fono spalvos</string>
+    <string name="settings_wallpaper_colors_summary">Naudoti ekrano fono spalvas vietoj „Ordo“ spalvų</string>
+    <string name="settings_accent_title">Akcento spalva</string>
+    <string-array name="settings_accent_entries">
+        <item>Pašvaistė</item>
+        <item>Žydra</item>
+        <item>Mėlyna</item>
+        <item>Violetinė</item>
+        <item>Fuksijų</item>
+        <item>Rožinė</item>
+        <item>Rubino</item>
+        <item>Oranžinė</item>
+        <item>Gintaro</item>
+        <item>Salotinė</item>
+        <item>Mėtų</item>
+        <item>Turkio</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Pasirinktinė spalva</string>
+    <string name="settings_accent_custom_summary">Akcentui pasirinkite bet kokią\u00A0spalvą</string>
+    <string name="settings_accent_custom_note">„Ordo“ reguliuoja šviesumą, kad tekstas liktų\u00A0įskaitomas.</string>
+    <string name="settings_accent_custom_hex">Šešioliktainis kodas</string>
+    <string name="settings_accent_custom_hex_helper">Šeši simboliai, pvz.,\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Įveskite šešis simbolius (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Naudoti spalvą</string>
+    <string name="settings_accent_custom_swatch">%1$s, pora %2$d iš %3$d</string>
+    <string name="settings_accent_custom_source">Spalvų poros iš „Combo\u00A0Studio“</string>
+    <string name="settings_design_title">Dizainas</string>
+    <string-array name="settings_design_entries">
+        <item>Naujas – spalvingas ir aiškus</item>
+        <item>Klasikinis – ramus ir paprastas</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Pagrindinio ekrano paieškos juosta</string>
+    <string name="settings_home_customize_summary">Rikiuokite, rodykite arba slėpkite skiltis</string>
+    <string name="settings_home_tiles_title">Pagrindinio ekrano plytelės</string>
+    <string name="settings_home_tiles_summary">Rodoma %1$d iš %2$d</string>
+    <string name="settings_home_tiles_keep_one">Pagrindiniame ekrane turi likti bent viena plytelė</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Viršuje</item>
+        <item>Apačioje – pasiekiama nykščiu</item>
+    </string-array>
+    <string name="settings_motion_title">Animacijos</string>
+    <string-array name="settings_motion_entries">
+        <item>Visos – visi efektai</item>
+        <item>Subtilios – tik perėjimai</item>
+        <item>Išjungta</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Sparta</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – sparčiausias, ilgiau išlieka parengtas</item>
+        <item>Subalansuotas</item>
+        <item>Tausojantis – lėtesnis, telefonas mažiau kaista</item>
+    </string-array>
+    <string name="settings_ai_model_title">Įrenginyje veikiantis kalbos modelis</string>
+    <string name="settings_ai_model_ready">Paruošta · %1$s šiame įrenginyje</string>
+    <string name="settings_ai_model_missing">Dar neparuošta. Palieskite, kad paruoštumėte</string>
+    <string name="settings_ai_model_downloading">Atsisiunčiama … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Tikrinami atsisiųsti duomenys …</string>
+    <string name="settings_ai_model_failed">Paruošimas sustabdytas. Palieskite, kad bandytumėte dar kartą</string>
+    <string name="settings_ai_privacy_summary">„Ordo“ supranta jūsų komandas šiame įrenginyje. Jos niekur nesiunčiamos.</string>
+    <string name="settings_section_launcher_icons">Integruotos programos</string>
+    <string name="settings_section_launcher_icons_summary">Atskiros integruotų programų piktogramos ir jų spalvos</string>
+    <string name="launcher_icons_info">„Ordo“ niekada savaime neįjungia piktogramų.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Raudona</item>
+        <item>Oranžinė</item>
+        <item>Geltona</item>
+        <item>Salotinė</item>
+        <item>Žalia</item>
+        <item>Žalsvai mėlyna</item>
+        <item>Žydra</item>
+        <item>Mėlyna</item>
+        <item>Indigo</item>
+        <item>Violetinė</item>
+        <item>Purpurinė</item>
+        <item>Rožinė</item>
+    </string-array>
+    <string name="navigation_app_subtitle">Grotuvas ir biblioteka</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Atskira piktograma programų sąraše, atidaranti muzikos biblioteką</string>
+    <string name="launcher_video_summary">Atskira piktograma programų sąraše, atidaranti visus vaizdo įrašus</string>
+    <string name="launcher_images_summary">Atskira piktograma programų sąraše, atidaranti paveikslėlius ir redaktorių</string>
+    <string name="launcher_coming_soon">Bus pasiekiama, kai tik programa bus parengta</string>
+    <string name="launcher_soon_title">Netrukus</string>
+    <string name="launcher_icon_enabled_message">„%1$s“ įjungta. Gali šiek tiek užtrukti, kol piktograma pasirodys programų sąraše.</string>
+    <string name="launcher_icon_disabled_message">„%1$s“ išjungta. Piktograma dings, kai paleidyklė atsinaujins.</string>
+    <string name="launcher_icon_failed">Nepavyko pakeisti piktogramos.</string>
+    <string name="launcher_colors_title">Piktogramų spalvos</string>
+    <string name="launcher_color_description">Piktogramos spalva: %1$s</string>
+    <string name="launcher_color_off_summary">Bus pritaikyta įjungus piktogramą</string>
+    <string name="launcher_color_pending_summary">Pasikeis išėjus iš „Ordo“</string>
+    <string name="launcher_color_changed_message">„%1$s“ piktogramos spalva: %2$s. Pagrindinis ekranas gali atsinaujinti ne iš karto, o kai kuriose paleidyklėse piktogramą reikės pridėti iš naujo.</string>
+    <string name="launcher_color_saved_message">Išsaugota. Įjungus „%1$s“, piktogramos spalva bus %2$s.</string>
+    <string name="launcher_color_blue">Mėlyna</string>
+    <string name="launcher_color_teal">Melsvai žalia</string>
+    <string name="launcher_color_green">Žalia</string>
+    <string name="launcher_color_amber">Gintarinė</string>
+    <string name="launcher_color_red">Raudona</string>
+    <string name="launcher_color_pink">Rožinė</string>
+    <string name="launcher_color_violet">Violetinė</string>
+    <string name="launcher_color_graphite">Grafito</string>
+    <string name="launcher_music_start_title">Muzika</string>
+    <string name="music_tab_songs">Dainos</string>
+    <string name="music_tab_albums">Albumai</string>
+    <string name="music_tab_artists">Atlikėjai</string>
+    <string name="music_tab_folders">Aplankai</string>
+    <string name="music_shuffle_all">Maišyti visas (%1$d)</string>
+    <string name="music_shuffle">Maišyti</string>
+    <string name="music_unknown_album">Nežinomas albumas</string>
+    <string name="music_search_hint">Ieškoti muzikos</string>
+    <string name="music_empty">Muzikos dar nerasta. Įkelkite dainų į aplanką, pvz., „Music“ arba „Download“, ir jos bus rodomos čia.</string>
+    <string name="music_no_results">Pagal „%1$s“ nieko nerasta</string>
+    <string name="music_access_message">Suteikite prieigą prie saugyklos, kad „Ordo“ galėtų rasti jūsų muziką.</string>
+    <string name="music_play_next">Leisti po dabartinės dainos</string>
+    <string name="music_add_to_queue">Pridėti į eilę</string>
+    <string name="music_show_file">Rodyti aplanke</string>
+    <string name="music_more_options">Daugiau „%1$s“ parinkčių</string>
+    <string name="music_has_lyrics">Yra dainos tekstas</string>
+    <string name="music_added_next">Gros po dabartinės dainos</string>
+    <string name="music_added_to_queue">Pridėta į eilę</string>
+    <string name="music_nav_library">Biblioteka</string>
+    <string name="music_nav_recent">Neseniai klausytos</string>
+    <string name="music_nav_most">Dažniausiai klausytos</string>
+    <string name="music_nav_files">Atidaryti failų tvarkyklę</string>
+    <string name="music_history_empty">Dar nieko neklausėte. Čia bus rodoma tai, ko klausotės.</string>
+    <string name="music_edit_tags">Redaguoti informaciją</string>
+    <string name="music_edit_tags_all">Redaguoti viską</string>
+    <string name="music_tag_change_cover">Keisti viršelį</string>
+    <string name="music_tag_remove_cover">Pašalinti</string>
+    <string name="music_tag_edit_copy">Redaguoti kopiją</string>
+    <string name="music_tag_save">Išsaugoti</string>
+    <string name="music_tag_title">Pavadinimas</string>
+    <string name="music_tag_artist">Atlikėjas</string>
+    <string name="music_tag_album">Albumas</string>
+    <string name="music_tag_album_artist">Albumo atlikėjas</string>
+    <string name="music_tag_track">Takelis</string>
+    <string name="music_tag_track_total">iš</string>
+    <string name="music_tag_disc">Diskas</string>
+    <string name="music_tag_year">Metai</string>
+    <string name="music_tag_genre">Žanras</string>
+    <string name="music_tag_lyrics">Dainos tekstas</string>
+    <string name="music_tag_several">Kelios reikšmės</string>
+    <string name="music_tag_error_year">Keturi skaitmenys, pvz., 2026</string>
+    <string name="music_tag_error_number">Skaičius nuo 1 iki 999</string>
+    <string name="music_tag_error_track">Viršija takelių skaičių</string>
+    <string name="music_tag_readonly_format">„Ordo“ dar negali keisti %1$s failų informacijos, todėl čia ją galite tik peržiūrėti. Redaguoti galima MP3, FLAC, Ogg Vorbis ir M4A failus.</string>
+    <string name="music_tag_readonly_storage">„Ordo“ neturi leidimo keisti šio failo dabartinėje vietoje (pvz., SD kortelėje, prie kurios nesuteikta prieiga, arba apsaugotame aplanke). Galite redaguoti kopiją aplanke „Music“.</string>
+    <string name="music_tag_readonly_android">Muzikos informacijai redaguoti reikia „Android 8“ arba naujesnės versijos.</string>
+    <string name="music_tag_preview_title">Išsaugoti šiuos pakeitimus?</string>
+    <string name="music_tag_preview_files">Failų skaičius: %1$d</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">tuščia</string>
+    <string name="music_tag_preview_cover_new">Viršelis: naujas paveikslėlis</string>
+    <string name="music_tag_preview_cover_removed">Viršelis: pašalintas</string>
+    <string name="music_tag_nothing_changed">Nieko nepakeista.</string>
+    <string name="music_tag_saving">Išsaugoma…</string>
+    <string name="music_tag_saved">Informacija išsaugota</string>
+    <string name="music_tag_undo">Anuliuoti</string>
+    <string name="music_tag_undone">Ankstesnė informacija atkurta</string>
+    <string name="music_tag_failed">Nepavyko išsaugoti, failas nepakeistas: %1$s</string>
+    <string name="music_tag_restore_error">Nepavyko atkurti atsarginės kopijos</string>
+    <string name="music_tag_cover_too_large">Šis paveikslėlis didesnis nei 10 MB. Pasirinkite mažesnį.</string>
+    <string name="music_tag_read_failed">Ordo nepavyko perskaityti šio failo informacijos.</string>
+    <string name="music_nav_favorites">Mėgstamiausi</string>
+    <string name="music_nav_playlists">Grojaraščiai</string>
+    <string name="music_favorite_add">Pridėti prie mėgstamiausių</string>
+    <string name="music_favorite_remove">Pašalinti iš mėgstamiausių</string>
+    <string name="music_favorite_added">Pridėta prie mėgstamiausių</string>
+    <string name="music_favorite_removed">Pašalinta iš mėgstamiausių</string>
+    <string name="music_playlist_add">Pridėti prie grojaraščio…</string>
+    <string name="music_playlist_new">Naujas grojaraštis</string>
+    <string name="music_playlist_name">Pavadinimas</string>
+    <string name="music_playlist_added">Pridėta prie „%1$s“</string>
+    <string name="music_playlist_remove">Pašalinti iš grojaraščio</string>
+    <string name="music_playlist_delete">Ištrinti grojaraštį</string>
+    <string name="music_playlist_delete_confirm">Ištrinti „%1$s“? Pačios dainos liks.</string>
+    <string name="music_playlist_failed">Nepavyko išsaugoti grojaraščio.</string>
+    <string name="music_playlists_empty">Grojaraščių dar nėra. Norėdami sukurti grojaraštį, bakstelėkite ⋮ prie dainos arba palaikykite nuspaudę dainą ir pasirinkite kelias.</string>
+    <string name="music_favorites_empty">Mėgstamiausių dainų dar nėra. Bakstelėkite širdelę grotuve arba ⋮ prie dainos.</string>
+    <string name="music_selection_close">Baigti pasirinkimą</string>
+    <string name="music_now_playing">Dabar groja %1$s, %2$s. Atidaro grotuvą</string>
+    <string name="music_mini_player_close">Sustabdyti atkūrimą</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Biblioteka</string>
+    <string name="settings_music_extra_folders_title">Papildomi muzikos aplankai</string>
+    <string name="settings_music_extra_folders_none">Papildomų aplankų nėra</string>
+    <string name="settings_music_extra_folders_add">Pridėti aplanką</string>
+    <string name="settings_music_extra_folders_remove">Pašalinti</string>
+    <string name="settings_music_extra_folders_remove_named">Pašalinti %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Pasirinkite aplanką šiame įrenginyje arba prijungtoje saugykloje</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Kaip Ordo</string>
+    <string name="settings_app_accent_title">Spalva</string>
+    <string name="settings_music_cover_colors_title">Viršelio spalvos</string>
+    <string name="settings_music_cover_colors_on">Grotuvas ir minigrotuvas naudoja grojamos dainos viršelio spalvas</string>
+    <string name="settings_music_cover_colors_off">Grotuvas naudoja toliau pasirinktą akcento spalvą</string>
+    <string name="settings_music_preview_cover">Minigrotuvas grojamos dainos viršelio spalvomis</string>
+    <string name="settings_music_preview_accent">Pasirinktos akcento spalvos minigrotuvas</string>
+    <string name="settings_music_icon_colors_title">Ordo Music piktogramos spalva</string>
+    <string name="settings_music_icon_colors_summary">Pagrindiniame ekrane rodomos Ordo Music piktogramos spalva</string>
+    <string name="settings_music_effects_title">Vaizdiniai efektai</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maksimalūs (šiek tiek didesnės baterijos sąnaudos)</item>
+        <item>Subalansuoti</item>
+        <item>Taupūs (tausoja bateriją)</item>
+    </string-array>
+    <string name="settings_rate_title">Įvertinti Ordo</string>
+    <string name="settings_rate_summary">Įvertinimas sistemoje Google Play padeda kitiems atrasti Ordo</string>
+    <string name="settings_share_title">Bendrinti Ordo</string>
+    <string name="settings_share_summary">Siųskite nuorodą draugams</string>
+    <string name="settings_share_text">Naudoju Ordo – nemokamą failų tvarkyklę be reklamų ir sekimo: %1$s</string>
+    <string name="settings_feedback_title">Siųsti atsiliepimą arba pranešti apie klaidą</string>
+    <string name="settings_feedback_summary">Viešai skelbiama „GitHub“, nurodant tik programos versiją ir įrenginio tipą</string>
+    <string name="settings_feedback_body">Kas nutiko arba ko pageidautumėte?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Patinka Ordo? Jūsų įvertinimas padės kitiems ją atrasti.</string>
+    <string name="rate_hint_action">Įvertinti</string>
+    <string name="settings_search_hint">Ieškoti nustatymuose</string>
+    <string name="settings_search_empty">Nustatymų nerasta</string>
+    <string name="launcher_navigation_title">Šoniniame meniu</string>
+    <string name="launcher_navigation_summary">Kurias integruotas programas rodyti šoniniame meniu</string>
+    <string name="launcher_navigation_none">Nėra</string>
+    <string name="navigation_images_subtitle">Galerija ir redaktorius</string>
+    <string name="settings_offer_crash_reports_title">Siūlyti siųsti strigčių ataskaitas</string>
+    <string name="settings_offer_crash_reports_summary">Ordo netikėtai užsidarius, vieną kartą paklausti, ar siųsti ataskaitą el. paštu. Nieko nebus išsiųsta be jūsų patvirtinimo.</string>
+    <string name="crash_report_title">Ordo netikėtai užsidarė</string>
+    <string name="crash_report_message">Siųsti ataskaitą? Joje nurodyta programos versija, telefono modelis, Android versija ir klaidos informacija. Jūsų failų joje nėra. Prieš siųsdami el. paštu galite ją perskaityti.</string>
+    <string name="crash_report_show">Rodyti ataskaitą</string>
+    <string name="crash_report_send">Siųsti</string>
+    <string name="crash_report_not_now">Ne dabar</string>
+    <string name="crash_report_never">Daugiau neklausti</string>
+    <string name="crash_report_subject">Ordo strigties ataskaita</string>
+    <string name="settings_open_in_other_apps_title">Atidaryti kitomis programomis</string>
+    <string name="settings_open_in_other_apps_hint">Palietus pažymėto tipo failą, jis atidaromas Android sistemoje pasirinkta programa. Visus kitus failus Ordo atidaro pati. Failo meniu parinktis „Atidaryti naudojant“ visada siūlo abu būdus.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Paveikslėliai</item>
+        <item>Muzika</item>
+        <item>Vaizdo įrašai</item>
+        <item>PDF failai</item>
+        <item>Teksto failai</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo viską atidaro pati</string>
+    <string name="settings_open_in_other_apps_some">Kitomis programomis atidaroma: %1$s</string>
+    <string name="playlist_reorder">Keisti grojaraščio tvarką</string>
+    <string name="playlist_saved">Grojaraštis išsaugotas</string>
+    <string name="playlist_deleted">Grojaraštis ištrintas</string>
+    <string name="playlist_removed">Pašalinta iš grojaraščio</string>
+    <string name="playlist_delete_confirm">Ištrinti „%1$s“? Patys failai liks.</string>
+    <string name="playlist_empty">Grojaraščių dar nėra.</string>
+    <string name="video_play_as_music">Atkurti kaip muziką</string>
+    <string name="video_add_to_music_playlist">Pridėti prie muzikos grojaraščio…</string>
+    <string name="video_no_audio">„%1$s“ neturi garso takelio.</string>
+    <string name="too_many_files">Per daug failų vienu metu. Pasirinkite mažiau.</string>
+    <string name="file_open_unavailable">Šis failas nebepasiekiamas</string>
+    <string name="file_list_pick_private">Privačių „Ordo“ failų negalima bendrinti su kitomis programomis</string>
+    <string name="file_list_folder_gone">Šio aplanko nebėra</string>
+    <string name="notification_permission_rationale_message">Programai reikia leidimo rodyti pranešimus apie failų operacijas. Sistemos dialogo lange palieskite „Leisti“.</string>
+    <string name="notification_permission_permanently_denied_message">Programai reikia leidimo rodyti pranešimus apie failų operacijas. Sistemos nustatymuose suteikite leidimą „Pranešimai“.</string>
+    <string name="file_action_archive_password_title">Reikalingas slaptažodis</string>
+    <string name="file_action_archive_password_message_format">„%1$s“ apsaugotas slaptažodžiu.</string>
+    <string name="file_action_archive_password_error_empty">Įveskite slaptažodį</string>
+    <string name="file_job_write_notification_title">Įrašoma</string>
+    <string name="file_job_cannot_replace_type_message">Failas negali pakeisti aplanko, o aplankas – failo.</string>
+    <string name="file_job_read_error_message_format">Nepavyksta perskaityti „%1$s“.\n%2$s</string>
+    <string name="file_job_write_changed_title">Failas pakeistas</string>
+    <string name="file_job_write_changed_message_format">Atidarius „%1$s“, kita programa jį pakeitė arba pašalino. Pakeisti redaguota versija?</string>
+    <string name="file_share_from_background_title_format">„%1$s“ paruoštas bendrinti</string>
+    <string name="file_share_from_background_text">Palieskite, kad bendrintumėte</string>
+    <string name="file_replace_message_format">Pakeisti „%1$s“?</string>
+    <string name="file_create_archive_password">Slaptažodis (nebūtinas)</string>
+    <string name="file_list_action_create_link">Nuoroda</string>
+    <string name="file_create_link_title">Nauja nuoroda</string>
+    <string name="file_list_title_link_target">Nuorodos paskirties vieta</string>
+    <string name="link_target_not_allowed">Nuoroda negali vesti į šią vietą.</string>
+    <string name="link_missing_title">Nuorodos paskirties vieta nerasta</string>
+    <string name="link_missing_message">Aplanko arba failo, į kurį veda ši nuoroda, nebėra. Jis galėjo būti perkeltas, pervadintas arba ištrintas.</string>
+    <string name="link_unreachable_title">Serveris nepasiekiamas</string>
+    <string name="link_unreachable_message">Serveris, į kurį veda ši nuoroda, šiuo metu neatsako. Bandykite vėliau arba pasirinkite kitą paskirties vietą.</string>
+    <string name="link_broken_title">Nepavyksta atidaryti nuorodos</string>
+    <string name="link_broken_message">Ši nuoroda sugadinta arba veda į vietą, kurios „Ordo“ negali atidaryti per nuorodą.</string>
+    <string name="link_choose_target">Pasirinkti naują paskirties vietą</string>
+    <string name="link_confirm_title">Atidaryti šį failą?</string>
+    <string name="link_confirm_message_format">Ši nuoroda veda į failą, kuris atidaromas kitoje programoje arba diegimo programoje.\n\nFailas: %1$s\nVieta: %2$s</string>
+    <string name="file_list_title_create_file">Išsaugoti failą</string>
+    <string name="file_list_empty_hidden_only">Tik paslėpti elementai</string>
+    <string name="file_list_action_size_small">Mažas</string>
+    <string name="file_list_action_size_medium">Vidutinis</string>
+    <string name="file_list_action_size_large">Didelis</string>
+    <string name="file_list_action_hide_from_view">Slėpti sąraše</string>
+    <string name="file_list_action_unhide_from_view">Vėl rodyti sąraše</string>
+    <string name="file_list_hide_from_view_limit_message">Paslėptų elementų sąrašas pilnas (5 000 įrašų). Nieko nepaslėpta.</string>
+    <string name="file_list_create_file_name_hint">Failo pavadinimas</string>
+    <string name="file_list_open_current_directory_format">Pasirinkti „%1$s“</string>
+    <string name="colour_world_title">Spalvų pasaulis</string>
+    <string name="colour_world_ordo">„Ordo“ spalvos</string>
+    <string name="colour_world_number">Nr. %1$s</string>
+    <string name="colour_world_text">Vienas iš milijono. Baltas tekstas įskaitomas kiekviename.</string>
+    <string name="colour_world_shuffle">Parinkti atsitiktinai</string>
+    <string name="colour_world_back">Grįžti prie ankstesnio</string>
+    <string name="colour_world_apply">Naudoti šį</string>
+    <string name="colour_world_enter">Įveskite numerį</string>
+    <string name="colour_world_enter_hint">Nuo 1 iki 1 000 000, kaip „Combo Studio“</string>
+    <string name="colour_world_number_description">Spalvų pasaulis %1$s, palieskite ir įveskite numerį</string>
+    <string name="file_list_view_title">Rodinys</string>
+    <string name="file_list_sort_title">Rikiuoti pagal</string>
+    <string name="file_list_sort_chip_format">Rikiavimas: %1$s</string>
+    <string name="file_list_view_chip_format">Rodinys: %1$s</string>
+    <string name="file_list_error_title">Nepavyksta parodyti šio aplanko</string>
+    <string name="file_list_empty_title">Vieta kam nors naujam</string>
+    <string name="file_list_empty_text">Sukurkite čia ką nors naujo arba perkelkite failus į šį aplanką.</string>
+    <string name="file_list_empty_create">Sukurti failą arba aplanką</string>
+    <string name="file_properties_permission">Leidimai</string>
+    <string name="file_properties_permission_owner">Savininkas</string>
+    <string name="file_properties_permission_group">Grupė</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">Keisti savininką</string>
+    <string name="file_properties_permission_set_group_title">Keisti grupę</string>
+    <string name="file_properties_permission_set_principal_filter_hint">Įveskite vardą arba ID</string>
+    <string name="file_properties_permission_set_principal_system">Sistema</string>
+    <string name="file_properties_permission_mode">Prieigos režimas</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">Keisti prieigos režimą</string>
+    <string name="file_properties_permission_set_mode_others">Kiti</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>Skaityti</item>
+        <item>Rašyti</item>
+        <item>Vykdyti</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>Skaityti</item>
+        <item>Rašyti</item>
+        <item>Ieškoti</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">Specialieji</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>Nustatyti UID</item>
+        <item>Nustatyti GID</item>
+        <item>Sticky bit</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">Nepridėti leidimo „Vykdyti“ aplanke esantiems failams</string>
+    <string name="file_properties_permission_selinux_context">SELinux kontekstas</string>
+    <string name="file_properties_permission_set_selinux_context_title">Keisti SELinux kontekstą</string>
+    <string name="file_properties_permission_set_selinux_context_restore">Atkurti</string>
+    <string name="file_properties_permission_recursive">Taikyti ir aplanke esantiems failams</string>
+    <string name="file_properties_media_address_show">Rodyti adresą</string>
+    <string name="file_properties_media_address_hint">Naudojama įrenginio adresų nustatymo paslauga, dažniausiai „Google“. Koordinatės siunčiamos tik palietus.</string>
+    <string name="file_properties_media_address_loading">Ieškoma adreso…</string>
+    <string name="file_properties_media_address_failed">Šiuo metu adreso rasti nepavyko. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="file_properties_media_address_unavailable">Šiame įrenginyje nėra adresų paieškos paslaugos.</string>
+    <string name="file_properties_checksum">Kontrolinės sumos</string>
+    <string name="file_properties_checksum_compare">Palyginti</string>
+    <string name="file_properties_checksum_compare_placeholder">Bet kuri kontrolinė suma</string>
+    <string name="file_properties_checksum_compare_match_format">Sutampa su %1$s kontroline suma</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Sutampa su %1$s kontrolinės sumos pradžia</string>
+    <string name="file_properties_checksum_compare_no_match">Atitinkamos kontrolinės sumos nerasta</string>
+    <string name="storage_remove_title_format">Pašalinti „%1$s“?</string>
+    <string name="storage_remove_server_message">Ordo pašalins adresą ir prisijungimo duomenis. Serveryje niekas nebus ištrinta.</string>
+    <string name="storage_remove_folder_message">Ordo pašalins nuorodą į šį aplanką. Aplankas ir jo failai liks savo vietoje.</string>
+    <string name="storage_removed_format">„%1$s“ pašalinta</string>
+    <string name="storage_add_storage_webdav_server">WebDAV serveris</string>
+    <string name="storage_add_external_storage_shortcut_title">Pridėti išorinės saugyklos sparčiąją nuorodą</string>
+    <string name="storage_edit_external_storage_shortcut_title">Redaguoti išorinės saugyklos sparčiąją nuorodą</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Saugyklos tomas</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Įveskite saugyklos tomą</string>
+    <string name="storage_edit_external_storage_shortcut_path">Kelias</string>
+    <string name="storage_add_document_tree_permission_failed">Nepavyko išsaugoti prieigos prie šio aplanko.</string>
+    <string name="storage_edit_webdav_server_title_edit">Redaguoti WebDAV serverį</string>
+    <string name="storage_edit_webdav_server_title_add">Pridėti WebDAV serverį</string>
+    <string name="storage_edit_webdav_server_host">Serverio vardas</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Įveskite serverio vardą</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Netinkamas serverio vardas</string>
+    <string name="storage_edit_webdav_server_port">Prievadas</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">Netinkamas prievadas</string>
+    <string name="storage_edit_webdav_server_path">Kelias</string>
+    <string name="storage_edit_webdav_server_path_placeholder">Galima palikti tuščią</string>
+    <string name="storage_edit_webdav_server_name">Pavadinimas</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Naudoti serverio vardą</string>
+    <string name="storage_edit_webdav_server_protocol">Protokolas</string>
+    <string name="storage_edit_webdav_server_authentication_type">Tapatybės patvirtinimas</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Slaptažodis</item>
+        <item>Prieigos raktas</item>
+        <item>Nėra</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_username">Naudotojo vardas</string>
+    <string name="storage_edit_webdav_server_username_error_empty">Įveskite naudotojo vardą</string>
+    <string name="storage_edit_webdav_server_password">Slaptažodis</string>
+    <string name="storage_edit_webdav_server_access_token">Prieigos raktas</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Įveskite prieigos raktą</string>
+    <string name="storage_edit_webdav_server_connect_and_add">Prisijungti ir pridėti</string>
+    <string name="storage_edit_webdav_server_add">Pridėti</string>
+    <string name="extract_open_with_title">Išskleisti</string>
+    <string name="extract_open_with_error">Nepavyko perskaityti šio archyvo</string>
+    <string name="extract_open_with_copying">Kopijuojamas archyvas</string>
+    <string name="extract_open_with_no_space">Nepakanka laisvos vietos šiam archyvui išskleisti</string>
+    <string name="save_as_title">Išsaugoti kaip</string>
+    <string name="save_as_error">Nepavyko išsaugoti failo</string>
+    <string name="save_as_success_format">Failas „%1$s“ išsaugotas čia: „%2$s“</string>
+    <string name="text_editor_external_refused">Ordo atidaro tik bendrosios saugyklos failus arba kitos programos bendrinamą turinį.</string>
+    <string name="music_tag_discard">Atmesti neišsaugotus dainos informacijos pakeitimus?</string>
+    <string name="music_tag_changed">Daina pasikeitė. Nukopijuokite pakeitimus, iš naujo atidarykite dainą ir bandykite dar kartą.</string>
+    <string name="text_editor_lossy_save_message">Kai kurių šio failo simbolių negalima išsaugoti pasirinkta koduote. Išsaugant jie bus pakeisti ir failas gali būti sugadintas.</string>
+    <string name="text_editor_encode_failed">Šia koduote teksto išsaugoti nepavyksta. Pasirinkite kitą koduotę ir išsaugokite dar kartą.</string>
+    <string name="text_editor_save_anyway">Vis tiek išsaugoti</string>
+    <string name="ftp_server_add_tile_result_added">„FTP serveris“ pridėtas prie sparčiųjų nustatymų</string>
+    <string name="ftp_server_add_tile_result_already_added">„FTP serveris“ jau yra sparčiuosiuose nustatymuose</string>
+    <string name="ftp_server_add_tile_result_error">Nepavyko pridėti „FTP serverio“ prie sparčiųjų nustatymų</string>
+    <string name="settings_show_home_on_start_title">Paleidus rodyti pagrindinį ekraną</string>
+    <string name="home_title">Pagrindinis ekranas</string>
+    <string name="home_recent">Neseniai naudoti failai</string>
+    <string name="documents_root_summary">Jūsų žymės</string>
+    <string name="documents_recent_summary">Neseniai naudoti programoje „Ordo“</string>
+    <string name="home_recent_empty">Nėra neseniai naudotų failų</string>
+    <string name="home_recent_file_actions">Failo „%1$s“ veiksmai</string>
+    <string name="file_action_show_in_folder">Rodyti aplanke</string>
+    <string name="home_recent_move">Perkelti</string>
+    <string name="home_categories">Kategorijos</string>
+    <string name="home_storage">Saugykla</string>
+    <string name="home_quick_access">Sparčioji prieiga</string>
+    <string name="home_quick_access_actions">„%1$s“ sparčiosios prieigos veiksmai</string>
+    <string name="home_quick_access_remove">Pašalinti iš sparčiosios prieigos</string>
+    <string name="home_quick_access_removed">„%1$s“ pašalinta iš sparčiosios prieigos. Aplankas ir jo failai nepakito.</string>
+    <string name="home_permission_message">Suteikite prieigą prie saugyklos, kad būtų rodomi jūsų failai, kategorijos ir saugyklos naudojimas.</string>
+    <string name="home_permission_action">Suteikti prieigą</string>
+    <string name="home_category_images">Vaizdai</string>
+    <string name="home_screenshots">Ekrano kopijos</string>
+    <string name="gallery_today">Šiandien</string>
+    <string name="gallery_yesterday">Vakar</string>
+    <string name="gallery_timeline">Laiko juosta</string>
+    <string name="gallery_albums">Albumai</string>
+    <string name="gallery_memories">Prisiminimai</string>
+    <string name="gallery_search_hint">Pavadinimas arba data</string>
+    <string name="gallery_no_results">Paiešką atitinkančių nuotraukų nerasta</string>
+    <string name="gallery_show_as_list">Rodyti sąrašu</string>
+    <string name="gallery_empty">Nuotraukų dar nėra</string>
+    <string name="gallery_permission_message">Suteikite prieigą prie saugyklos, kad matytumėte savo nuotraukas.</string>
+    <string name="gallery_load_error">Nepavyko įkelti nuotraukų.</string>
+    <string name="gallery_selected">Pasirinkta</string>
+    <string name="gallery_thumbnail_unavailable">Peržiūra nepasiekiama</string>
+    <string name="home_category_videos">Vaizdo įrašai</string>
+    <string name="home_category_audio">Garso įrašai</string>
+    <string name="home_category_documents">Dokumentai</string>
+    <string name="home_category_downloads">Atsisiuntimai</string>
+    <string name="home_category_apks">APK failai</string>
+    <string name="home_category_archives">Archyvai</string>
+    <string name="home_storage_free">%1$s laisva</string>
+    <string name="home_storage_other">Kita</string>
+    <string name="home_storage_used">%1$s užimta</string>
+    <string name="home_storage_of">iš %1$s · %2$s</string>
+    <string name="home_storage_summary">Užimta %1$s iš %2$s</string>
+    <string name="navigation_vault">Seifas</string>
+    <string name="vault_title">Seifas</string>
+    <string name="vault_locked_title">Seifas užrakintas</string>
+    <string name="vault_locked_message">Atrakinkite seifą piršto atspaudu arba ekrano užraktu, kad matytumėte savo failus.</string>
+    <string name="vault_unlock_action">Atrakinti seifą</string>
+    <string name="vault_lock_action">Užrakinti seifą</string>
+    <string name="vault_prompt_title">Atrakinti seifą</string>
+    <string name="vault_no_screen_lock_title">Pirmiausia nustatykite ekrano užraktą</string>
+    <string name="vault_no_screen_lock_message">Seifas apsaugo jūsų failus ekrano užraktu. Norėdami juo naudotis, nustatykite PIN kodą, atrakinimo šabloną arba piršto atspaudą.</string>
+    <string name="vault_open_settings_action">Atidaryti saugumo nustatymus</string>
+    <string name="vault_empty">Seife dar nėra failų.\nPasirinkite failus ir palieskite „Perkelti į seifą“, kad juos apsaugotumėte.</string>
+    <string name="vault_notice">Seife esantys failai saugomi tik šiame įrenginyje. Atkurkite juos prieš pašalindami „Ordo“ ar išvalydami jos duomenis, kitaip juos prarasite.</string>
+    <string name="vault_item_description_format">Pridėta %1$s · %2$s\nIš %3$s</string>
+    <string name="vault_recovered_file_name">Atkurtas failas</string>
+    <string name="vault_item_recovered_description_format">Pridėta %1$s · %2$s\nTrūksta failo pavadinimo ir aplanko duomenų. Atkurtas failas bus įrašytas į „Download“ aplanką.</string>
+    <string name="vault_damaged_file_name">Sugadintas failas</string>
+    <string name="vault_item_damaged_description_format">Pridėta %1$s · %2$s\nFailo atkurti nepavyks. Galite jį tik ištrinti.</string>
+    <string name="vault_restore_damaged_skipped">Kiti failai atkuriami. Sugadinti failai lieka seife.</string>
+    <string name="vault_pdf_android7_unsupported">Šioje „Android“ versijoje seife esančių PDF failų atidaryti negalima.</string>
+    <string name="vault_move_action">Perkelti į seifą</string>
+    <string name="vault_move_title">Perkelti į seifą?</string>
+    <string name="vault_move_confirm_action">Perkelti</string>
+    <string name="vault_error_message">Nepavyko atidaryti seifo. Paleiskite įrenginį iš naujo ir bandykite dar kartą.</string>
+    <string name="vault_key_lost_message">Šio seifo raktas prarastas, pavyzdžiui, iš naujo įdiegus programą arba iš naujo nustačius įrenginio saugiąją saugyklą. Seifo failų atidaryti nebegalima. Atsarginėje kopijoje išsaugotus failus galima atkurti iš jos.</string>
+    <string name="file_job_vault_move_notification_title">Perkeliama į seifą</string>
+    <string name="file_job_vault_restore_notification_title">Atkuriama iš seifo</string>
+    <string name="file_job_vault_error_title">Klaida perkeliant į seifą</string>
+    <string name="file_job_vault_error_message_format">Įvyko klaida tvarkant „%1$s“.\n%2$s</string>
+    <string name="home_vault_summary_short">Užšifruotas</string>
+    <string name="home_cloud">Debesija</string>
+    <string name="home_cloud_summary_short">Atidaryti programas</string>
+    <string name="home_cloud_title">Debesijos programos</string>
+    <string name="home_cloud_note">„Ordo“ tik atidaro programą. Ji nemato jūsų failų debesijoje.</string>
+    <string name="home_cloud_empty">„Ordo“ šiame įrenginyje nerado debesijos programų. Ji atpažįsta Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive ir Box. Įdiegus kurią nors iš jų, ji atsiras\u00A0čia.</string>
+    <string name="home_vault_summary">Apsaugotas ekrano užraktu</string>
+    <string name="navigation_backup">Atsarginė kopija</string>
+    <string name="backup_title">Atsarginė kopija</string>
+    <string name="home_backup_summary">Kurti atsarginę kopiją USB laikmenoje arba debesijoje</string>
+    <string name="backup_target_title">Kur išsaugoti?</string>
+    <string name="backup_target_usb">USB laikmena</string>
+    <string name="backup_target_usb_waiting">Prijunkite USB laikmeną. Ji čia atsiras automatiškai.</string>
+    <string name="backup_target_usb_connected_format">Prijungta · %1$s laisva</string>
+    <string name="backup_target_usb_connected">Prijungta. Ją pasirinksite kitame žingsnyje.</string>
+    <string name="backup_target_sd">SD kortelė</string>
+    <string name="backup_target_sd_summary_format">Šiame įrenginyje · %1$s laisva. USB laikmena saugesnė, nes laikoma atskirai nuo telefono.</string>
+    <string name="backup_target_other">Google Drive ar kita vieta</string>
+    <string name="backup_target_other_summary">Vietą pasirinksite kitame žingsnyje</string>
+    <string name="backup_target_usb_missing_error">USB laikmena dar nerasta. Prijunkite ją arba pasirinkite kitą vietą.</string>
+    <string name="backup_content_title">Ką įtraukti į atsarginę kopiją?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Pridėti aplanką</string>
+    <string name="backup_remove_folder_format">Pašalinti %1$s iš sąrašo</string>
+    <string name="backup_folder_removed">Aplankas pašalintas iš sąrašo. Jo failai liko nepakeisti.</string>
+    <string name="backup_folder_unavailable">Nepasiekiamas</string>
+    <string name="backup_folder_unavailable_error">Pasirinktas aplankas nepasiekiamas. Vėl prijunkite jo saugyklą arba panaikinkite aplanko žymėjimą.</string>
+    <string name="backup_folder_removed_undo">Anuliuoti</string>
+    <string name="backup_add_folder_error">Šio aplanko atsarginės kopijos sukurti negalima. Pasirinkite aplanką savo įrenginyje.</string>
+    <string name="backup_content_empty_error">Pasirinkite bent vieną aplanką.</string>
+    <string name="backup_protection_title">Apsauga</string>
+    <string name="backup_encrypt">Užšifruoti slaptažodžiu</string>
+    <string name="backup_encrypt_summary">Tik jūs galėsite atidaryti atsarginę kopiją</string>
+    <string name="backup_encrypt_vault_summary">Būtina įtraukiant seifą, nes jo šifravimas susietas su šiuo įrenginiu. Atsarginėje kopijoje seifo failus saugos tik šis slaptažodis.</string>
+    <string name="backup_password_hint">Slaptažodis</string>
+    <string name="backup_password_repeat_hint">Pakartokite slaptažodį</string>
+    <string name="backup_password_short_error">Slaptažodį turi sudaryti bent 8 simboliai.</string>
+    <string name="backup_password_short_vault_error">Įtraukiant seifą, slaptažodį turi sudaryti bent 12 simbolių. Tada jį daug sunkiau atspėti.</string>
+    <string name="backup_password_mismatch_error">Slaptažodžiai nesutampa.</string>
+    <string name="backup_password_notice">Gerai įsiminkite slaptažodį. Be jo niekas negalės atidaryti atsarginės kopijos, net ir jūs. Failų pavadinimai nebus užšifruoti.</string>
+    <string name="backup_start_action">Kurti kopiją dabar</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Atrakinkite seifą, kad sukurtumėte kopiją</string>
+    <string name="backup_notification_title">Kuriama atsarginė kopija</string>
+    <string name="backup_running_title">Kuriama atsarginė kopija…</string>
+    <string name="backup_counting">Skaičiuojami failai…</string>
+    <string name="backup_running_notice">Atsarginė kopija bus kuriama ir užvėrus „Ordo“. USB laikmeną atjunkite tik baigus kurti kopiją.</string>
+    <string name="backup_cancel_action">Atšaukti kopijos kūrimą</string>
+    <string name="backup_done_toast">Atsarginė kopija sukurta</string>
+    <string name="backup_done_restore_hint">Prireikus šiame ekrane galėsite atkurti duomenis iš šios atsarginės kopijos.</string>
+    <string name="backup_done_action">Atlikta</string>
+    <string name="backup_failed_title">Atsarginė kopija nebaigta kurti</string>
+    <string name="backup_failed_empty">Pasirinktuose aplankuose nėra failų.</string>
+    <string name="backup_failed_large">Atsarginė kopija didesnė nei 4 GB. Daugelis USB laikmenų nepalaiko tokio dydžio failų. Pasirinkite mažiau aplankų arba kitą vietą.</string>
+    <string name="backup_failed_name_taken">Atsarginė kopija arba kitas failas tokiu pavadinimu jau yra. Pasirinkite naują failo pavadinimą.</string>
+    <string name="backup_failed_message">Patikrinkite, ar USB laikmena vis dar prijungta ir ar joje pakanka vietos. Tada bandykite dar kartą.</string>
+    <string name="backup_failed_space_format">Nepakanka vietos. Atsarginei kopijai reikia %1$s, o laisvos vietos yra tik %2$s. Pasirinkite mažiau aplankų arba kitą vietą.</string>
+    <string name="backup_failed_read_format">Nepavyko perskaityti viso failo „%1$s“, todėl kopijos kūrimas sustabdytas. Patikrinkite failą arba neįtraukite jo aplanko ir bandykite dar kartą.</string>
+    <string name="backup_failed_target_gone">Atsarginės kopijos failo nėra, jis tuščias arba pakeistas. Patikrinkite išsaugojimo vietą ir bandykite dar kartą.</string>
+    <string name="backup_retry_action">Bandyti dar kartą</string>
+    <string name="file_job_timeout_title">Užduotis sustabdyta</string>
+    <string name="file_job_timeout_message">„Android“ sustabdė užduotį po 6 valandų veikimo fone. Paleiskite ją iš naujo ir palikite „Ordo“ atidarytą, kol užduotis bus baigta.</string>
+    <string name="restore_section_title">Atkurti iš atsarginės kopijos</string>
+    <string name="restore_choose_title">Pasirinkti atsarginės kopijos ZIP failą</string>
+    <string name="restore_choose_summary">Prieš įrašydama failus „Ordo“ patikrins kopiją ir parodys, kas bus daroma</string>
+    <string name="restore_checking_title">Tikrinama atsarginė kopija…</string>
+    <string name="restore_checking_message">Prieš įrašant duomenis tikrinamas kiekvienas failas.</string>
+    <string name="restore_password_title">Reikia slaptažodžio</string>
+    <string name="restore_password_message">Ši atsarginė kopija užšifruota. Įveskite jos slaptažodį, kad „Ordo“ galėtų ją patikrinti.</string>
+    <string name="restore_password_action">Tikrinti kopiją</string>
+    <string name="restore_password_empty_error">Įveskite atsarginės kopijos slaptažodį.</string>
+    <string name="restore_preview_title">Paruošta atkurti</string>
+    <string name="restore_preview_destination_format">Failai bus grąžinti į pradinius aplankus šioje vietoje: %1$s.</string>
+    <string name="restore_conflict_rule">Esami failai niekada neperrašomi. Jei toje pačioje vietoje jau yra failas tokiu pačiu pavadinimu ir tokiu pačiu turiniu, failas praleidžiamas. Jei turinys skiriasi, prieš atkurto failo plėtinį pridedama „(restored)“.</string>
+    <string name="restore_without_vault_message">Atkurti visus failus, išskyrus seifo failus?</string>
+    <string name="restore_without_vault_action">Atkurti be seifo failų</string>
+    <string name="restore_vault_prompt_title">Atrakinkite seifą, kad atkurtumėte failus</string>
+    <string name="restore_confirm_action">Atkurti dabar</string>
+    <string name="restore_choose_another_action">Pasirinkti kitą</string>
+    <string name="restore_cancel_action">Atšaukti atkūrimą</string>
+    <string name="restore_running_title">Atkuriama…</string>
+    <string name="restore_running_notice">Atkūrimas bus tęsiamas ir užvėrus „Ordo“. Esami failai nebus perrašyti.</string>
+    <string name="restore_notification_title">Vykdomas atkūrimas</string>
+    <string name="restore_done_title">Atkūrimas baigtas</string>
+    <string name="restore_done_with_problems_title">Atkūrimas baigtas su klaidomis</string>
+    <string name="restore_counts_format">Atkurta: %1$d · Praleista: %2$d · Nepavyko: %3$d</string>
+    <string name="restore_done_detail">Praleisti failai jau buvo tuose pačiuose aplankuose, jų pavadinimai ir turinys sutapo.</string>
+    <string name="restore_done_failed_detail">Kai kurių failų nepavyko įrašyti. Patikrinkite, ar pakanka vietos, ir bandykite atkurti dar kartą.</string>
+    <string name="restore_failed_title">Atkūrimas sustabdytas</string>
+    <string name="restore_retry_password_action">Įvesti slaptažodį dar kartą</string>
+    <string name="restore_error_wrong_password">Šiuo slaptažodžiu nepavyko atidaryti atsarginės kopijos. Atkūrimas sustabdytas, daugiau failų neįrašyta.</string>
+    <string name="restore_error_corrupt_archive">Atsarginė kopija sugadinta arba nepilna. Atkūrimas sustabdytas, daugiau failų neįrašyta.</string>
+    <string name="restore_error_unsafe_archive">Šioje atsarginėje kopijoje yra galimai nesaugus failas, todėl „Ordo“ kopijos neatkūrė.</string>
+    <string name="restore_error_read_archive">„Ordo“ nepavyko perskaityti šios atsarginės kopijos. Įsitikinkite, kad ji vis dar pasiekiama, ir bandykite dar kartą.</string>
+    <string name="restore_error_write">Nepavyko atkurti failo. Atkūrimas sustabdytas. Jau atkurti failai liko savo vietose, o esami failai neperrašyti. Patikrinkite, ar pakanka vietos, ir bandykite dar kartą.</string>
+    <string name="restore_error_changed_archive">Atsarginė kopija pasikeitė po „Ordo“ patikros. Atkūrimas sustabdytas, daugiau failų neįrašyta.</string>
+    <string name="restore_error_empty">Šioje atsarginėje kopijoje nėra failų, kuriuos būtų galima atkurti.</string>
+    <string name="restore_error_vault_only">Šioje atsarginėje kopijoje yra tik seifo failai. Jų negalima saugiai atkurti, nes kopijoje nepakanka informacijos seifui atkurti.</string>
+    <string name="restore_error_cancelled">Atkūrimas atšauktas. Jau įrašyti failai liko savo vietose.</string>
+    <string name="navigation_trash">Šiukšliadėžė</string>
+    <string name="trash_title">Šiukšliadėžė</string>
+    <string name="trash_empty">Šiukšliadėžė tuščia</string>
+    <string name="trash_empty_retention_days">Ištrinti failai čia laikomi %1$d d., o tada ištrinami visam laikui.</string>
+    <string name="trash_empty_retention_never">Ištrinti failai čia liks, kol ištuštinsite šiukšliadėžę.</string>
+    <string name="trash_selected_format">Pasirinkta: %1$d</string>
+    <string name="trash_item_description_format">Ištrinta %1$s · %2$s\nIš %3$s</string>
+    <string name="trash_restore_action">Atkurti</string>
+    <string name="trash_move_action">Perkelti į šiukšliadėžę</string>
+    <string name="trash_delete_permanently_action">Ištrinti visam laikui</string>
+    <string name="trash_empty_action">Ištuštinti šiukšliadėžę</string>
+    <string name="trash_move_message_one_format">Perkelti „%1$s“ į šiukšliadėžę?</string>
+    <string name="trash_move_message_directory_format">Perkelti aplanką „%1$s“ su visu jo turiniu į šiukšliadėžę?</string>
+    <string name="trash_move_message_directory_hidden_format">Perkelti aplanką „%1$s“ į šiukšliadėžę kartu su visais paslėptais failais?</string>
+    <string name="trash_move_hidden_contents">Aplankuose esantys paslėpti failai taip pat bus perkelti į šiukšliadėžę.</string>
+    <string name="trash_not_supported_message">Šių failų negalima perkelti į šiukšliadėžę. Jie bus ištrinti visam laikui.</string>
+    <string name="file_job_trash_error_title">Klaida perkeliant į šiukšliadėžę</string>
+    <string name="file_job_restore_trash_error_title">Klaida atkuriant</string>
+    <string name="file_job_restore_error_message_format">Nepavyko atkurti „%1$s“.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">„%1$s“ čia jau yra. Atkurta kaip „%2$s“.</string>
+    <string name="settings_trash_title">Šiukšliadėžė</string>
+    <string name="settings_trash_enabled_title">Perkelti ištrintus failus į šiukšliadėžę</string>
+    <string name="settings_trash_enabled_summary">Failus iš vidinės saugyklos ir SD kortelių galima atkurti</string>
+    <string name="settings_trash_offer_permanent_title">Siūlyti „Ištrinti visam laikui“</string>
+    <string name="settings_trash_offer_permanent_summary">Rodyti mygtuką, skirtą ištrinti failus neperkeliant į šiukšliadėžę</string>
+    <string name="settings_trash_retention_title">Automatiškai ištuštinti šiukšliadėžę</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Po 7 dienų</item>
+        <item>Po 30 dienų</item>
+        <item>Po 90 dienų</item>
+        <item>Niekada</item>
+    </string-array>
+    <string name="navigation_analysis">Analizuoti saugyklą</string>
+    <string name="analysis_title">Saugyklos analizė</string>
+    <string name="analysis_tab_folders">Aplankai</string>
+    <string name="analysis_empty">Nieko nerasta</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">Pasirinkta: %1$d · %2$s</string>
+    <string name="analysis_delete">Ištrinti</string>
+    <string name="analysis_select_all_but_newest">Pasirinkti perteklines kopijas</string>
+    <string name="duplicate_rule">Viena kopija visada paliekama.</string>
+    <string name="analysis_interrupted_deletion">Ordo užsidarė nespėjusi parodyti valymo rezultatų. Kai kurie failai galėjo būti ištrinti visam laikui. Patikrinkite aplankus ir šiukšliadėžę. Anuliuoti nebegalima.</string>
+    <string name="duplicate_only">Vienintelė kopija, paliekama</string>
+    <string name="duplicate_kept">Palikti</string>
+    <string name="analysis_installed_apks">APK failai, kurių ta pati ar naujesnė versija jau įdiegta</string>
+    <string name="analysis_permanent">visam laikui</string>
+    <string name="analysis_removed">Ištrinta visam laikui: %1$d</string>
+    <string name="analysis_skipped">Praleista. Elementas pasikeitė arba jo nepavyko patikrinti. Skenuokite dar kartą.</string>
+    <string name="analysis_trash_space">Vieta atlaisvinama tik ištuštinus šiukšliadėžę. Atidarykite „Galima atlaisvinti“ › „Šiukšliadėžė“.</string>
+    <string name="duplicate_in">%1$s (%2$s)</string>
+    <string name="duplicate_away">Pašalinti: %1$s</string>
+    <string name="duplicate_stays">Palikti: %1$s</string>
+    <string name="duplicate_unsafe">Grupė praleista. Failo nėra, jis pasikeitė arba nepavyko patvirtinti, kad jis yra atskira identiška kopija. Skenuokite dar kartą.</string>
+    <string name="duplicate_failed">Kai kurių failų nepavyko pašalinti.</string>
+    <string name="duplicate_which">Žyma „Palikti“ rodo, kuri kopija paliekama.</string>
+    <string name="duplicate_remove">Pašalinti</string>
+    <string name="duplicate_permanent">Ištrinti šią kopiją visam laikui?</string>
+    <string name="duplicate_trash">Perkelti šią kopiją į šiukšliadėžę?</string>
+    <string name="duplicate_undo_brief">Anuliuoti galima tik trumpą laiką.</string>
+    <string name="duplicate_space">Vieta atlaisvinama tik ištuštinus šiukšliadėžę.</string>
+    <string name="duplicate_deleted">Kopija ištrinta. %1$s lieka (%2$s).</string>
+    <string name="analysis_trash_undo">Trumpą laiką galite atkurti failus iš šiukšliadėžės palietę „Anuliuoti“.</string>
+    <string name="duplicate_last_warning">Pasirinkote visas žinomas kopijas, įskaitant paskutinę. %1$s</string>
+    <string name="duplicate_checking">Tikrinami dublikatai…</string>
+    <string name="analysis_cancelled">Veiksmas atšauktas.</string>
+    <string name="analysis_deleting">Šalinami failai…</string>
+    <string name="duplicate_undo_failed">Kai kurių kopijų nepavyko atkurti. Patikrinkite aplankus.</string>
+    <string name="analysis_scan_failed">Analizė sustabdyta: saugyklos nebegalima nuskaityti.</string>
+    <string name="analysis_choose_storage">Pasirinkti saugyklą</string>
+    <string name="analysis_rescan">Skenuoti dar kartą</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · liko %3$s</string>
+    <string name="file_list_action_search_content">Ieškoti failų turinyje</string>
+    <string name="file_list_action_search_regex">Reguliarioji išraiška</string>
+    <string name="navigation_apps">Programos</string>
+    <string name="apps_title">Programos</string>
+    <string name="apps_empty">Programų nerasta</string>
+    <string name="apps_search_hint">Ieškoti programų</string>
+    <string name="apps_show_system">Rodyti sistemos programas</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Atidaryti</string>
+    <string name="apps_info">Programos informacija</string>
+    <string name="apps_backup">Išsaugoti APK</string>
+    <string name="apps_uninstall">Pašalinti</string>
+    <string name="apps_backup_done">APK išsaugotas</string>
+    <string name="apps_backup_failed">Nepavyko išsaugoti APK</string>
+    <string name="file_list_paste_action_move_here">Perkelti čia</string>
+    <string name="file_list_paste_action_copy_here">Kopijuoti čia</string>
+    <string name="home_storage_internal">Vidinė saugykla</string>
+    <string name="storage_volume_usb">USB laikmena</string>
+    <string name="storage_volume_sd">SD kortelė</string>
+    <string name="storage_access_title">Leisti pasiekti šią saugyklą</string>
+    <string name="storage_access_message_format">Android saugo „%1$s“, todėl leidimą Ordo reikia suteikti vieną kartą. Kitame ekrane pasirinkite „%1$s“ ir palieskite „Pasirinkti“ arba „Leisti“.</string>
+    <string name="storage_access_continue">Tęsti</string>
+    <string name="storage_access_wrong_format">Tai ne „%1$s“. Meniu pasirinkite pačią saugyklą „%1$s“, o ne jos aplanką.</string>
+    <string name="file_action_copy_to">Kopijuoti į…</string>
+    <string name="file_action_move_to">Perkelti į…</string>
+    <string name="file_list_selection_more">Daugiau</string>
+    <string name="batch_rename_title_format">Pervadinti elementus (%1$d)</string>
+    <string name="batch_rename_pattern_hint">Naujas pavadinimas ({n} = numeris)</string>
+    <string name="batch_rename_default_pattern">Failas_{n}</string>
+    <string name="pdf_viewer_title">PDF peržiūra</string>
+    <string name="pdf_viewer_page_format">%1$d psl. iš %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo negali saugiai atidaryti PDF failų šiame įrenginyje. Failas neatidarytas.</string>
+    <string name="pdf_viewer_stopped">Ordo nutraukė šio PDF atidarymą. Jam atidaryti gali reikėti per daug atminties arba laiko.</string>
+    <string name="pdf_viewer_error">Nepavyksta atidaryti PDF. Jis gali būti sugadintas arba apsaugotas slaptažodžiu.</string>
+    <string name="pdf_viewer_page_error_format">Nepavyksta parodyti %1$d psl. Jis gali būti sugadintas arba per didelis.</string>
+    <string name="pdf_viewer_go_to_page">Eiti į puslapį</string>
+    <string name="pdf_viewer_page_label">Puslapis</string>
+    <string name="pdf_viewer_page_count_format">iš %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Įveskite puslapio numerį nuo 1 iki %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Tęsiama nuo %1$d psl.</string>
+    <string name="pdf_viewer_dark">Tamsus</string>
+    <string name="pdf_viewer_dark_pages">Tamsūs puslapiai</string>
+    <string name="pdf_viewer_no_text">Šiame puslapyje nėra teksto, kurį būtų galima pažymėti. Tai gali būti nuskaitytas puslapis.</string>
+    <string name="pdf_viewer_text_error">Nepavyksta perskaityti šio puslapio teksto.</string>
+    <string name="pdf_viewer_find_no_text">Šiame PDF nėra teksto. Tai gali būti nuskaitytas dokumentas.</string>
+    <string name="pdf_viewer_find_gaps">Nerasta. Kai kuriuose puslapiuose ieškoti nepavyksta.</string>
+    <string name="pdf_viewer_match_format">Atitiktis %1$d iš %2$d</string>
+    <string name="pdf_viewer_toggle_bars">rodyti arba slėpti juostą</string>
+    <string name="pdf_viewer_continuous">Slinkti nepertraukiamai</string>
+    <string name="pdf_viewer_outline">Turinys</string>
+    <string name="pdf_viewer_back_to_page_format">Grįžti į %1$d psl.</string>
+    <string name="pdf_viewer_link_title">Atidaryti šią nuorodą?</string>
+    <string name="pdf_viewer_link_message_format">Nuoroda veda į %1$s.\n\nVisas adresas: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Bus atidaryta el. pašto programa su laišku adresatui %1$s.</string>
+    <string name="pdf_viewer_password_message">Šis PDF apsaugotas slaptažodžiu. Ordo slaptažodžio neišsaugo.</string>
+    <string name="pdf_viewer_password_wrong">Neteisingas slaptažodis. Bandykite dar kartą.</string>
+    <string name="pdf_viewer_find_gave_up">Paieška nutraukta. Ordo nepavyko perskaityti kelių puslapių.</string>
+    <string name="pdf_viewer_replaced">PDF pasikeitė. Įkeliamas iš naujo.</string>
+    <string name="pdf_viewer_limit">Prieinami tik pirmieji %1$,d psl.</string>
+    <string name="pdf_viewer_no_access">„Ordo“ nebeturi leidimo skaityti šio failo. Atidarykite jį dar kartą iš programos, iš kurios jis gautas.</string>
+    <string name="home_recent_view_grid">Tinklelis</string>
+    <string name="home_recent_view_row">Horizontaliai</string>
+    <string name="home_recent_view_hidden">Slėpti</string>
+    <string name="home_customize_title">Tinkinti pagrindinį ekraną</string>
+    <string name="home_customize_hint">Jungikliais rodykite arba slėpkite skiltis, rodyklėmis keiskite jų tvarką. Pakeitimai taikomi iškart.</string>
+    <string name="home_customize_tiles_button">Pasirinkti kategorijų plyteles</string>
+    <string name="home_customize_reset_done">Pagrindinis ekranas atkurtas</string>
+    <string name="home_customize_tiles">Kategorijų plytelės</string>
+    <string name="home_customize_move_up">Perkelti „%1$s“ aukštyn</string>
+    <string name="home_customize_move_down">Perkelti „%1$s“ žemyn</string>
+    <string name="home_customize_move">Perkelti „%1$s“</string>
+    <string name="home_customize_moved">„%1$s“ dabar yra %2$d vietoje iš %3$d</string>
+    <string name="home_customize_shown">rodoma</string>
+    <string name="home_customize_hidden">paslėpta</string>
+    <string name="home_tiles_hint">Pažymėtos plytelės rodomos pagrindiniame ekrane.</string>
+    <string name="home_tile_analysis">Saugyklos analizė</string>
+    <string name="home_tile_analysis_short">Analizė</string>
+    <string name="home_search_hint">Ieškoti failų</string>
+    <string name="drag_handle_description">Vilkite norėdami pakeisti tvarką</string>
+    <string name="audio_player_title">Muzikos grotuvas</string>
+    <string name="audio_player_unknown_title">Nežinomas pavadinimas</string>
+    <string name="audio_player_unknown_artist">Nežinomas atlikėjas</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Leisti</string>
+    <string name="audio_player_pause">Pristabdyti</string>
+    <string name="audio_player_previous">Ankstesnis</string>
+    <string name="audio_player_next">Kitas</string>
+    <string name="audio_player_shuffle">Atsitiktinė tvarka</string>
+    <string name="audio_player_shuffle_on">Atsitiktinė tvarka įjungta</string>
+    <string name="audio_player_shuffle_off">Atsitiktinė tvarka išjungta</string>
+    <string name="audio_player_repeat">Kartoti</string>
+    <string name="audio_player_repeat_off">Kartojimas išjungtas</string>
+    <string name="audio_player_repeat_all">Kartoti visas dainas</string>
+    <string name="audio_player_repeat_one">Kartoti šią dainą</string>
+    <string name="audio_player_position">Atkūrimo vieta</string>
+    <string name="music_queue">Grojimo eilė</string>
+    <string name="music_queue_next">Toliau · %1$d</string>
+    <string name="music_queue_move_up">Perkelti aukštyn</string>
+    <string name="music_queue_move_down">Perkelti žemyn</string>
+    <string name="music_queue_remove">Pašalinti iš eilės</string>
+    <string name="music_queue_limit">Bus leidžiama tik %1$d pirmųjų pasirinktų dainų.</string>
+    <string name="music_queue_clear">Išvalyti eilę</string>
+    <string name="music_queue_cleared">Eilė išvalyta</string>
+    <string name="music_lyrics">Dainos žodžiai</string>
+    <string name="music_lyrics_close">Užverti dainos žodžius</string>
+    <string name="music_lyrics_jump">Pereiti čia</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s iš %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Bitų tikslumo režimu greičio keisti negalima</string>
+    <string name="audio_player_external_refused">Ordo leidžia tik kitų programų bendrinamus garso failus.</string>
+    <string name="audio_player_error">Nepavyko paleisti šio kūrinio.</string>
+    <string name="audio_player_connection_error">Nepavyko atidaryti grotuvo.</string>
+    <string name="music_resume_notice">Tęsiama nuo %1$s</string>
+    <string name="music_resume_from_start">Nuo pradžių</string>
+    <string name="audio_sound_title">Garsas</string>
+    <string name="audio_sound_checking">Tikrinami garso efektai…</string>
+    <string name="audio_sound_equalizer">Ekvalaizeris</string>
+    <string name="audio_sound_curve_hint">Paspauskite ir palaikykite valdiklį 150 ms, tada vilkite.</string>
+    <string name="audio_sound_fine_tune">Tikslus reguliavimas</string>
+    <string name="audio_sound_collapsed">Suskleista</string>
+    <string name="audio_sound_expanded">Išskleista</string>
+    <string name="audio_sound_fine_tune_collapsed">Tikslus reguliavimas suskleistas</string>
+    <string name="audio_sound_fine_tune_expanded">Tikslus reguliavimas išskleistas</string>
+    <string name="audio_sound_off">Išjungta</string>
+    <string name="audio_sound_pre_gain">Įvesties stiprinimas</string>
+    <string name="audio_sound_bass_boost">Žemųjų dažnių stiprinimas</string>
+    <string name="audio_sound_effects_heading">Efektai</string>
+    <string name="audio_sound_bass_summary">Sustiprina žemuosius dažnius</string>
+    <string name="audio_sound_strength">Stiprumas</string>
+    <string name="audio_sound_normalization_heading">Garsumas</string>
+    <string name="audio_sound_normalization">Suvienodinti garsumą</string>
+    <string name="audio_sound_normalization_summary">ReplayGain / R128 žymos arba vienkartinis failų be šių žymų matavimas</string>
+    <string name="audio_sound_normalization_preamp">Išankstinis stiprinimas</string>
+    <string name="audio_sound_playback_heading">Atkūrimas</string>
+    <string name="audio_output_title">Atkurti per…</string>
+    <string name="audio_sound_speed">Tempas</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Praleisti tylą</string>
+    <string name="audio_sound_skip_silence_summary">Praleidžia tylias kūrinio vietas</string>
+    <string name="audio_sound_mono">Monofoninis garsas</string>
+    <string name="audio_sound_mono_summary">Sujungia abu kanalus</string>
+    <string name="audio_sound_balance">Balansas</string>
+    <string name="audio_sound_balance_recenter">Grąžinti į centrą</string>
+    <string name="audio_sound_balance_center">Centras</string>
+    <string name="audio_sound_balance_left">K %1$d %%</string>
+    <string name="audio_sound_balance_right">D %1$d %%</string>
+    <string name="audio_sound_focus_title">Kai kitos programos atkuria garsą</string>
+    <string name="audio_sound_focus_summary">Pasirinkite veiksmą, kai kita programa atkuria garsą</string>
+    <string name="audio_sound_focus_duck">Sumažinti Ordo garsumą</string>
+    <string name="audio_sound_focus_pause">Pristabdyti Ordo</string>
+    <string name="audio_sound_resume_headphones">Tęsti prijungus ausines</string>
+    <string name="audio_sound_headphones_summary">Prijungus ausines tęsiamas pristabdytas atkūrimas</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect per USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Kiekvienas kūrinys perduodamas į šį režimą palaikantį USB DAC nepakeistas. Veikiant šiam režimui, garso efektai, garsumo suvienodinimas ir ribotuvas yra&#160;išjungti.</string>
+    <string name="audio_sound_bypassed">Bit-perfect per USB DAC – šiam kūriniui garso apdorojimas netaikomas</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC negali atkurti šio kūrinio nepakeisto, todėl jis atkuriamas įprastai su visais garso nustatymais.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Aparatinis dekodavimas</string>
+    <string name="audio_sound_sleep_heading">Miego laikmatis</string>
+    <string name="audio_sound_sleep_summary">Pristabdyti praėjus nustatytam laikui arba pasibaigus kūriniui</string>
+    <string name="audio_sleep_off">Išjungta</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Kūrinio pabaiga</string>
+    <string name="audio_sound_decrease">Sumažinti %1$s</string>
+    <string name="audio_sound_increase">Padidinti %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Šiame įrenginyje ekvalaizeris nepasiekiamas</string>
+    <string name="audio_preset_flat">Neutralus</string>
+    <string name="audio_preset_bass">Žemieji dažniai</string>
+    <string name="audio_preset_treble">Aukštieji dažniai</string>
+    <string name="audio_preset_vocal">Vokalas</string>
+    <string name="audio_preset_rock">Rokas</string>
+    <string name="audio_preset_pop">Popmuzika</string>
+    <string name="audio_preset_jazz">Džiazas</string>
+    <string name="audio_preset_classical">Klasika</string>
+    <string name="audio_preset_night">Naktis</string>
+    <string name="audio_preset_custom">Pasirinktinis</string>
+    <string name="audio_sound_presets">Išankstinės nuostatos</string>
+    <string name="audio_sound_status_custom">Pasirinktinis nustatymas</string>
+    <string name="audio_sound_curve_off">Ekvalaizeris išjungtas</string>
+    <string name="audio_sound_reset">Atkurti</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f decibelų</string>
+    <string name="audio_frequency_hz_spoken">Dažnis hercais: %1$d</string>
+    <string name="audio_frequency_khz_spoken">Dažnis kilohercais: %1$d</string>
+    <string name="audio_sound_unavailable_row">%1$s: šiame įrenginyje nepasiekiama</string>
+    <string name="audio_sound_speed_hint">Tono aukštis nesikeičia</string>
+    <string name="audio_sound_speed_fine">Tikslus reguliavimas (0,05×)</string>
+    <string name="audio_sleep_remaining">Liko %1$d min</string>
+    <string name="audio_sleep_until_end">Iki kūrinio pabaigos</string>
+    <string name="audio_sleep_cancel">Atšaukti miego laikmatį</string>
+    <string name="audio_sound_focus_pause_short">Pristabdyti</string>
+    <string name="audio_sound_focus_duck_short">Tyliau</string>
+    <string name="audio_sound_balance_picture">Balansas nuo kairiojo iki dešiniojo garsiakalbio</string>
+    <string name="audio_sound_crossfeed">Patalpos akustikos imitavimas ausinėse</string>
+    <string name="audio_sound_crossfeed_summary">Sukuria įspūdį, kad muzika skamba priešais Jus, o ne galvoje. Tik ausinėms.</string>
+    <string name="audio_sound_width">Stereo plotis</string>
+    <string name="audio_sound_width_summary">0 % – mono, 100 % – pradinis stereo plotis, 150 % – padidintas stereo plotis</string>
+    <string name="audio_sound_reverb">Reverberacija</string>
+    <string name="audio_sound_reverb_summary">Sukuria muzikos skambėjimo patalpoje įspūdį</string>
+    <string name="audio_sound_reverb_mix">Reverberacijos dalis</string>
+    <string name="audio_reverb_room">Kambarys</string>
+    <string name="audio_reverb_studio">Studija</string>
+    <string name="audio_reverb_club">Klubas</string>
+    <string name="audio_reverb_hall">Koncertų salė</string>
+    <string name="audio_sound_warmth">Analoginio garso šiluma</string>
+    <string name="audio_sound_warmth_summary">Švelniai suapvalina garso pikus kaip magnetinė juosta ar elektroninės lempos</string>
+    <string name="audio_sound_clarity">Aiškumas</string>
+    <string name="audio_sound_clarity_summary">Išryškina tylias detales neperkraudamas garso</string>
+    <string name="audio_sound_level">Lygis</string>
+    <string name="audio_sound_level_light">Silpnas</string>
+    <string name="audio_sound_level_medium">Vidutinis</string>
+    <string name="audio_sound_level_strong">Stiprus</string>
+    <string name="audio_sound_on">Įjungta</string>
+    <string name="audio_sound_mono_greyed">Išjungta, kol įjungtas mono garsas</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Kūrinio pabaiga</string>
+    <string name="audio_sound_highs">Atkurti trūkstamus aukštuosius dažnius</string>
+    <string name="audio_sound_highs_summary">Atkuriant stipriai suglaudintus failus, nedideliu garsumu pridedami trūkstami aukštieji dažniai tik virš ribinio dažnio</string>
+    <string name="audio_sound_highs_found">Nustatytas %1$.1f kHz ribinis dažnis, virš jo atkurti trūkstami dažniai</string>
+    <string name="audio_sound_highs_none">Trūkstamų aukštųjų dažnių nenustatyta, nieko nepridėta</string>
+    <string name="audio_sound_quiet">Sodrus garsas klausantis tyliai</string>
+    <string name="audio_sound_quiet_summary">Esant mažam garsumui švelniai sustiprina žemuosius ir aukštuosius dažnius</string>
+    <string name="audio_sound_quiet_value">esant šiam garsumui, žemieji dažniai sustiprinami iki +%1$d dB</string>
+    <string name="settings_folder_color_title">Aplanko spalva</string>
+    <string name="folder_color_theme">Temos spalva</string>
+    <string name="folder_color_yellow">Geltona</string>
+    <string name="folder_color_orange">Oranžinė</string>
+    <string name="folder_color_red">Raudona</string>
+    <string name="folder_color_pink">Rožinė</string>
+    <string name="folder_color_purple">Violetinė</string>
+    <string name="folder_color_blue">Mėlyna</string>
+    <string name="folder_color_teal">Žalsvai mėlyna</string>
+    <string name="folder_color_green">Žalia</string>
+    <string name="folder_color_lime">Salotinė</string>
+    <string name="folder_color_description">Aplanko spalva: %1$s</string>
+    <string name="folder_color_default">Numatytoji</string>
+    <string name="image_editor_local">Vietinė korekcija</string>
+    <string name="image_editor_local_number">Vietinė korekcija %1$d</string>
+    <string name="image_editor_linear_gradient">Tiesinis gradientas</string>
+    <string name="image_editor_radial_gradient">Radialinis gradientas</string>
+    <string name="image_editor_brush">Teptukas</string>
+    <string name="image_editor_brush_size">Teptuko dydis</string>
+    <string name="image_editor_softness">Kraštų švelnumas</string>
+    <string name="image_editor_eraser">Trintukas</string>
+    <string name="image_editor_show_mask">Rodyti kaukę</string>
+    <string name="image_editor_invert">Invertuoti</string>
+    <string name="image_editor_delete_local">Ištrinti vietinę korekciją</string>
+    <string name="image_editor_add_local">Pridėti vietinę korekciją</string>
+    <string name="image_editor_add_local_hint">Pridėkite vietinę korekciją atskiroms vaizdo sritims</string>
+    <string name="image_editor_local_deleted">Vietinė korekcija ištrinta</string>
+    <string name="image_editor_more_local_options">Daugiau vietinės korekcijos parinkčių</string>
+    <string name="image_editor_paint">Piešti</string>
+    <string name="image_editor_erase">Trinti</string>
+    <string name="image_editor_state_on">Įjungta</string>
+    <string name="image_editor_state_off">Išjungta</string>
+    <string name="image_editor_local_pin">Vietinė korekcija %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Vietinė korekcija %1$d, %2$s, pasirinkta</string>
+    <string name="settings_terminal_app_title">Terminalo programa</string>
+    <string name="terminal_app_ask">Klausti kaskart</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Visada naudoti šią programą</string>
+    <string name="terminal_chooser_open">Atidaryti</string>
+    <string name="termux_permission_title">Leisti vykdyti Termux komandas</string>
+    <string name="termux_permission_message">Ordo reikia leidimo pradėti Termux seansą šiame aplanke.</string>
+    <string name="termux_permission_settings_message">Programos nustatymuose leiskite Ordo vykdyti Termux komandas ir grįžkite čia.</string>
+    <string name="termux_permission_required">Be leidimo vykdyti komandas Termux atidaryti nepavyks.</string>
+    <string name="termux_error_external_apps_title">Termux blokuoja Ordo</string>
+    <string name="termux_error_external_apps_message">Termux dar nepriima komandų iš kitų programų. Vieną kartą įklijuokite šią eilutę į Termux ir bandykite dar kartą.</string>
+    <string name="termux_error_storage_title">Termux negali atidaryti šio aplanko</string>
+    <string name="termux_error_storage_message">Termux dar neturi prieigos prie jūsų failų. Įklijuokite šią komandą į Termux, suteikite prieigą ir bandykite dar kartą.</string>
+    <string name="termux_error_not_installed_title">Termux nerasta</string>
+    <string name="termux_error_not_installed_message">Įdiekite Termux iš F-Droid arba GitHub. Play Store versija per sena, kad veiktų su Ordo.</string>
+    <string name="termux_error_other_title">Termux nepavyko atidaryti šio aplanko</string>
+    <string name="termux_error_copy_and_open">Kopijuoti ir atidaryti Termux</string>
+    <string name="termux_error_get_termux">Atsisiųsti Termux</string>
+    <string name="termux_error_copied">Komanda nukopijuota</string>
+    <string name="file_job_space_title">Nepakanka vietos</string>
+    <string name="file_job_space_message_format">Reikia %1$s, bet laisva tik %2$s. Pirmiausia ką nors ištrinkite arba pasirinkite kitą vietą.</string>
+    <string name="file_job_space_try">Vis tiek bandyti</string>
+    <string name="file_job_interrupted_title_format">Kopijavimas į „%1$s“ nutrūko</string>
+    <string name="file_job_interrupted_message">Ten trūksta kai kurių failų. Palikite originalus ir pradėkite iš naujo.</string>
+    <string name="file_job_older_version_title_format">Yra senesnė „%1$s“ versija</string>
+    <string name="file_job_older_version_message_format">Nutrūkus operacijai, senesnė versija liko tame pačiame aplanke pavadinimu „%1$s“. Failai, kurių pavadinimai prasideda tašku, matomi tik įjungus paslėptų failų rodymą. Palyginkite abi versijas ir nereikalingą ištrinkite.</string>
+    <string name="file_job_reason_root">Šis aplankas priklauso pačiai „Android“ sistemai. Jį galima atidaryti tik įrenginyje su „root“ teisėmis.</string>
+    <string name="file_job_reason_pending_replacement">Ordo negali saugiai užbaigti šio failo pakeitimo. Prieš perkeldami į seifą patikrinkite abi versijas.</string>
+    <string name="vault_open_other_app">Leisti kitai programai skaityti šį failą iš seifo?</string>
+    <string name="file_job_reason_in_use">Kita programa vis dar rašo į šį failą. Palaukite, kol baigs, ir bandykite dar kartą.</string>
+    <string name="file_job_reason_name">Šioje vietoje toks pavadinimas neleidžiamas. Pervadinkite failą ir bandykite dar kartą.</string>
+    <string name="file_job_reason_full">Saugykla pilna. Atlaisvinkite vietos ir bandykite dar kartą.</string>
+    <string name="file_job_reason_too_big">Failas didesnis nei 4 GB. Šioje FAT32 formato laikmenoje tokių didelių failų saugoti negalima.</string>
+    <string name="file_job_reason_drive">Laikmena nereaguoja. Patikrinkite, ar ji vis dar prijungta, ir bandykite dar kartą.</string>
+    <string name="file_job_reason_read_only">Šioje vietoje nieko išsaugoti negalima, nes ji skirta tik skaityti. Pasirinkite kitą vietą.</string>
+    <string name="file_job_reason_access">Prieiga prie šios vietos neleidžiama. Pasirinkite kitą vietą arba patikrinkite programos ar serverio leidimus.</string>
+    <string name="file_job_reason_gone">Šioje vietoje failo ar aplanko nebėra. Jis buvo perkeltas arba ištrintas.</string>
+    <string name="file_job_reason_server_removed">Šio serverio programoje „Ordo“ nebėra. Norėdami jį atidaryti, pridėkite iš naujo.</string>
+    <string name="file_job_reason_connection">Ryšys nutrūko. Patikrinkite „Wi-Fi“ ryšį ir serverį, tada bandykite dar kartą.</string>
+    <string name="file_job_reason_unknown">Nepavyko. Bandykite dar kartą.</string>
+    <string name="archive_open_text">Peržiūrėti archyvo turinį jo neišskleidžiant</string>
+    <string name="archive_extract">Išskleisti</string>
+    <string name="archive_extract_text">Išskleisti failus į aplanką</string>
+    <string name="file_job_write_recovery_kept_format">Originalus failas išsaugotas čia: %1$s. Ordo nepavyko užbaigti jo atkūrimo. Atidarykite šį aplanką, kad atgautumėte kopiją.</string>
+    <string name="image_unit_incomplete">Kai kurių nuotraukų pakeitimų nepavyko perkelti arba pašalinti. Pradiniai failai galėjo likti. Prieš ką nors ištrindami patikrinkite pradinę ir paskirties vietas.</string>
+    <string name="image_unit_replace_failed">Nepavyko saugiai išsaugoti esamos nuotraukos ir jos pakeitimų. Pakeitimo operacija sustabdyta.</string>
+    <string name="navigation_home">Pagrindinis ekranas</string>
+    <string name="file_list_show_in_folder_hidden">Šis failas paslėptas. Norėdami jį matyti, įjunkite „Rodyti paslėptus failus“.</string>
+    <string name="ftp_password_copied">Slaptažodis nukopijuotas</string>
+    <string name="ftp_password_unavailable">Nepavyksta nuskaityti FTP slaptažodžio. Bandykite vėliau arba nustatykite naują slaptažodį.</string>
+    <string name="server_credentials_not_saved">Nepavyko saugiai išsaugoti serverio nustatymų. Paleidus programą iš naujo, pakeitimai gali dingti.</string>
+    <string name="text_editor_page_lost">Redaktorius nustojo reaguoti. Patikrinkite toliau pateiktą tekstą ir išsaugokite dar kartą.</string>
+    <string name="text_editor_find">Rasti ir pakeisti</string>
+    <string name="text_editor_find_hint">Rasti</string>
+    <string name="text_editor_replace_hint">Pakeisti į</string>
+    <string name="text_editor_replace_all">Pakeisti visus</string>
+    <string name="text_editor_match_case">Skirti didžiąsias ir mažąsias raides</string>
+    <string name="text_editor_whole_word">Visas žodis</string>
+    <string name="text_editor_next_match">Kita atitiktis</string>
+    <string name="text_editor_previous_match">Ankstesnė atitiktis</string>
+    <string name="text_editor_no_match">Atitikmenų nėra</string>
+    <string name="text_editor_bad_expression">Netinkama išraiška</string>
+    <string name="text_editor_go_to_line">Pereiti į eilutę</string>
+    <string name="text_editor_line">Eilutė</string>
+    <string name="text_editor_line_numbers">Eilučių numeriai</string>
+    <string name="text_editor_wrap">Laužyti eilutes</string>
+    <string name="text_editor_text_size">Teksto dydis</string>
+    <string name="text_editor_indent">Didinti įtrauką</string>
+    <string name="text_editor_outdent">Mažinti įtrauką</string>
+    <string name="text_editor_draft_lost">Neišsaugotas šio lango tekstas dingo. Jis buvo išsaugotas arba atmestas kitame lange arba nepavyko išsaugoti juodraščio. Prieš tęsdami patikrinkite failą.</string>
+    <string name="text_editor_plain">Tekstas</string>
+    <string name="text_editor_formatted">Formatuotas tekstas</string>
+    <string name="text_editor_beside">Tekstas ir formatuotas vaizdas greta</string>
+    <string name="text_editor_italic">Kursyvas</string>
+    <string name="text_editor_quote">Citata</string>
+    <string name="text_editor_rule">Skiriamoji linija</string>
+    <string name="text_editor_code_block">Kodo blokas</string>
+    <string name="text_editor_brackets">Skliaustai</string>
+    <string name="text_editor_comment">Komentaras</string>
+    <string name="text_editor_signs">Simboliai</string>
+    <string name="text_editor_bigger">Didesnis</string>
+    <string name="text_editor_smaller">Mažesnis</string>
+    <string name="text_editor_wrong">Čia kažkas negerai</string>
+    <string name="text_editor_bracket_open">Trūksta atitinkamo uždaromojo skliausto</string>
+    <string name="text_editor_bracket_close">Šis skliaustas čia netinka</string>
+    <string name="text_editor_tag_open">Trūksta uždaromosios žymos &lt;/%1$s&gt;</string>
+    <string name="text_editor_tag_close">Žyma &lt;/%1$s&gt; neturi atidaromosios žymos</string>
+    <string name="text_editor_rows_more">Čia rodomos tik pirmosios 2 000 eilučių. Visas eilutes rasite skiltyje „Tekstas“.</string>
+    <string name="text_editor_bold">Paryškintas</string>
+    <string name="text_editor_heading">Antraštė</string>
+    <string name="text_editor_list">Sąrašas</string>
+    <string name="text_editor_task">Užduotis</string>
+    <string name="text_editor_link">Nuoroda</string>
+    <string name="text_editor_table">Lentelė</string>
+    <string name="text_editor_open_link">Atidaryti šią nuorodą?</string>
+    <string name="text_editor_draft_back">Neišsaugoti pakeitimai atkurti</string>
+    <string name="text_editor_draft_ask">Yra neišsaugoto šio failo teksto, o pats failas nuo to laiko galėjo pasikeisti. Kad ir ką pasirinktumėte, niekas nebus ištrinta. Tekstą rasite „Ordo Text“ skiltyje „Neišsaugota“.</string>
+    <string name="text_editor_draft_show">Rodyti neišsaugotą tekstą</string>
+    <string name="text_editor_draft_file">Dabartinis failas</string>
+    <string name="text_editor_draft_more">Yra daugiau neišsaugoto šio failo teksto. Jį rasite „Ordo Text“ skiltyje „Neišsaugota“.</string>
+    <string name="text_editor_draft_failed">Nepavyko saugiai išsaugoti teksto juodraščio. Prieš išeidami išsaugokite failą.</string>
+    <string name="text_editor_draft_older">Nepavyko išsaugoti paskutinių pakeitimų. Tai ankstesnė neišsaugoto teksto versija.</string>
+    <string name="text_editor_size_limit">„Ordo Text“ išsaugo iki 1 MB dydžio tekstus. Šis tekstas beveik pasiekė arba viršijo šią ribą. Nieko nepraradote: sutrumpinkite tekstą arba perkelkite jo dalį į kitą failą.</string>
+    <string name="text_editor_draft_not_its">Priklauso kitam failui</string>
+    <string name="text_editor_drafts_left">Kiti tekstai, dėl kurių dar reikės pasirinkti: %1$d</string>
+    <string name="text_editor_draft_undeleted">Nepavyko ištrinti neišsaugoto teksto. Jis lieka skiltyje „Neišsaugota“.</string>
+    <string name="text_home_notes">Užrašai</string>
+    <string name="text_home_code">Kodas</string>
+    <string name="text_home_code_contents">Kodas, duomenys ir žurnalai</string>
+    <string name="text_open_ordo">Atidaryti „Ordo“</string>
+    <string name="text_home_no_notes">Užrašų dar nėra</string>
+    <string name="text_home_no_code">Nėra kodo, duomenų failų ar žurnalų</string>
+    <string name="text_home_no_folders">Nėra aplankų su tekstais</string>
+    <string name="text_home_all">Visi</string>
+    <string name="text_home_all_texts">Visi tekstai</string>
+    <string name="text_home_show_all">Rodyti visus</string>
+    <string name="text_home_less">Rodyti mažiau</string>
+    <string name="text_home_descending">Mažėjančia tvarka</string>
+    <string name="text_home_folders">Aplankai</string>
+    <string name="text_home_edited">Paskutinį kartą redaguoti</string>
+    <string name="text_home_line">Eilutė %1$s</string>
+    <string name="text_home_access">Suteikite prieigą prie saugyklos, kad „Ordo“ rastų jūsų tekstus.</string>
+    <string name="text_home_empty">Šiame įrenginyje tekstų dar nėra. Palieskite pliusą ir pradėkite rašyti.</string>
+    <string name="text_home_search_hint">Ieškoti pavadinimuose ir tekstuose</string>
+    <string name="text_home_new">Naujas tekstas</string>
+    <string name="text_home_new_name">Naujas užrašas</string>
+    <string name="text_home_discard_message">Prarasite viską, ką parašėte ir neišsaugojote. Pats failas nepasikeis.</string>
+    <string name="navigation_text_subtitle">Užrašai ir kodas</string>
+    <string name="launcher_text_summary">Atskira piktograma programų sąraše, kad galėtumėte iškart atidaryti tekstus</string>
+    <string name="settings_text_wrap_summary">Išjungta: ilgos eilutės tęsiasi už ekrano krašto</string>
+    <string name="settings_text_remember">Įsiminti redaguotus tekstus</string>
+    <string name="settings_text_remember_summary">Skiltyje „Paskutinį kartą redaguoti“ grįšite į eilutę, ties kuria sustojote. Paslėpti failai ir failai seife niekada nerodomi.</string>
+    <string name="file_job_reason_unsaved_text">Programoje „Ordo Text“ yra neišsaugoto teksto, kuris priklauso arba gali priklausyti šiam failui. Išsaugokite arba atmeskite jį ir bandykite dar kartą.</string>
+    <string name="text_editor_link_unseen">Nuoroda neatidaroma, nes jos adresas slepia, kur ji veda.</string>
+    <string name="text_editor_link_host">Veda į %1$s</string>
+    <string name="trash_undo_action">Anuliuoti</string>
+    <string name="video_settings_background">Tęsti atkūrimą fone</string>
+    <string-array name="video_settings_background_entries">
+        <item>Išjungta</item>
+        <item>Tik garsas</item>
+    </string-array>
+    <string name="video_settings_pip">Vaizdas vaizde</string>
+    <string name="video_settings_pip_summary">Grįžus į pagrindinį ekraną, vaizdo įrašas toliau rodomas mažame lange</string>
+    <string name="video_settings_back_pip">Grįžtant atgal tęsti atkūrimą mažame lange</string>
+    <string name="video_settings_back_pip_summary">Grįžus atgal, leidžiamas vaizdo įrašas toliau rodomas mažame lange</string>
+    <string name="video_settings_back_pip_unsupported">Nepasiekiama: įrenginys nepalaiko vaizdo vaizde funkcijos</string>
+    <string name="video_settings_back_pip_denied">Nepasiekiama: „Ordo“ vaizdo vaizde funkcija išjungta sistemos nustatymuose</string>
+    <string name="video_background_channel">Vaizdo įrašų atkūrimas</string>
+    <string name="video_player_pip">Vaizdas vaizde</string>
+    <string name="video_player_sleep_timer">Miego laikmatis</string>
+    <string name="video_sleep_off">Išjungta</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Vaizdo įrašo pabaiga</string>
+    <string name="video_sleep_remaining_format">Sustos po %1$d min</string>
+    <string name="video_sleep_remaining_end">Sustos šio vaizdo įrašo pabaigoje</string>
+    <string name="video_sleep_set_format">Atkūrimas sustos po %1$d min.</string>
+    <string name="video_sleep_set_end">Atkūrimas sustos vaizdo įrašo pabaigoje.</string>
+    <string name="video_sleep_cancelled">Miego laikmatis išjungtas.</string>
+    <string name="video_library_series">Serialai</string>
+    <string name="video_library_films">Filmai</string>
+    <string name="video_library_recent">Neseniai pridėti</string>
+    <string name="video_library_season_format">%1$d sezonas</string>
+    <string name="video_library_episode_format">%1$d serija</string>
+    <string name="video_library_next_episode_format">Toliau · %1$d sez., %2$d ser.</string>
+    <string name="video_library_next_episode_description_format">Kita serija: %1$d sezonas, %2$d serija</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Peržiūrėti</string>
+    <string name="video_library_unwatched">Neperžiūrėti</string>
+    <string name="video_library_unwatched_only">Tik neperžiūrėti</string>
+    <string name="video_library_search">Paieška</string>
+    <string name="video_library_search_hint">Vaizdo įrašai, aplankai, serialai</string>
+    <string name="video_library_results">Rezultatai</string>
+    <string name="video_library_no_results">Pagal jūsų paiešką vaizdo įrašų nerasta.</string>
+    <string name="video_library_no_unwatched">Čia jau viską peržiūrėjote.</string>
+    <string name="video_library_select">Pasirinkti</string>
+    <string name="video_library_vault_title">Seifo vaizdo įrašas</string>
+    <string name="video_library_deselect">Atšaukti pasirinkimą</string>
+    <string name="video_library_selected">Pasirinkta</string>
+    <string name="video_library_close_selection">Baigti pasirinkimą</string>
+    <string name="video_library_play_selection">Leisti</string>
+    <string name="video_library_mark_watched">Pažymėti kaip peržiūrėtus</string>
+    <string name="video_library_mark_unwatched">Pažymėti kaip neperžiūrėtus</string>
+    <string name="video_library_share">Bendrinti</string>
+    <string name="video_library_trash">Perkelti į šiukšliadėžę</string>
+    <string name="video_library_delete">Ištrinti</string>
+    <string name="video_library_trash_message">Juos galėsite atkurti iš „Ordo“ šiukšliadėžės.</string>
+    <string name="video_library_delete_message">Šiukšliadėžė išjungta, todėl šio veiksmo anuliuoti negalėsite.</string>
+    <string name="video_look_also_started">Taip pat pradėti žiūrėti</string>
+    <string name="video_look_lock">Užrakinti</string>
+    <string name="video_look_rotate">Pasukti</string>
+    <string name="video_look_voices_summary">Balsai skamba garsiau už muziką ir triukšmą</string>
+    <string name="video_look_voices_state">Dabar balsai girdimi aiškiau</string>
+    <string name="video_look_understand_summary">Sustiprina balsus ir pritildo garsias scenas. Padeda ir subtitrai.</string>
+    <string name="video_look_level_measured">Filmo garsumas išmatuotas ir išlygintas</string>
+    <string name="video_look_curve_hint">Palaikykite nuspaudę tašką ir vilkite jį aukštyn arba žemyn</string>
+    <string name="video_look_isolate_summary">Telefone atskiria balsus nuo muzikos ir triukšmo, o kitus garsus pritildo. Skirta filmams, ne muzikai.</string>
+    <string name="video_network_buffering_format">Įkeliama … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Ryšys nutrūko. Jungiamasi iš naujo …</string>
+    <string name="video_network_error_unreachable">Serveris nepasiekiamas. „Ordo“ bandys dar kartą, kai tik atsikurs tinklo ryšys.</string>
+    <string name="video_network_error_missing">Šio vaizdo įrašo serveryje nebėra.</string>
+    <string name="video_library_network">Tinklas</string>
+    <string name="video_library_network_empty">Į žymes įtrauktuose serverio aplankuose nėra vaizdo įrašų.</string>
+    <string name="video_cast_privacy">„Ordo“ siunčia šiam televizoriui vaizdo įrašą, jo subtitrus, jei jų yra, ir pavadinimą. Tik šiam televizoriui ir tik atkūrimo metu.</string>
+    <string name="video_cast_no_screen">%1$s neturi ekrano. Pasirinkite televizorių.</string>
+    <string name="video_cast_format_unsupported">Televizoriai nepalaiko %1$s formato vaizdo įrašų. Palaikomi MP4, WebM ir MKV formatai.</string>
+    <string name="video_cast_error_format">Televizorius negali atkurti šio vaizdo įrašo. Išbandykite kitą formatą arba žiūrėkite čia.</string>
+    <string name="video_cast_error_lost">Nutrūko ryšys su %1$s. Vaizdo įrašas čia pristabdytas.</string>
+    <string name="video_cast_watch_here">Žiūrėti šiame telefone</string>
+    <string name="video_cast_loading">Įkeliama televizoriuje …</string>
+    <string name="video_cast_paused">Pristabdyta</string>
+    <string name="video_cast_subtitles">Subtitrai</string>
+    <string name="video_cast_volume_format">Garsumas %1$d %%</string>
+    <string name="video_cast_volume_down">Tyliau</string>
+    <string name="video_cast_volume_up">Garsiau</string>
+    <string name="video_cast_continues_here">%1$s Vaizdo įrašas toliau leidžiamas čia.</string>
+    <string name="video_settings_cat_picture">Vaizdas</string>
+    <string name="video_settings_frame_rate">Derinti ekrano dažnį prie kadrų dažnio</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Išjungta</item>
+        <item>Tik be pertrūkių</item>
+        <item>Visada (ekranas gali trumpam užtemti)</item>
+    </string-array>
+    <string name="video_settings_picture">Vaizdo gerinimas</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Išjungta</item>
+        <item>Subalansuotas</item>
+        <item>Didžiausias</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR rodymas</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automatiškai</item>
+        <item>Išjungta (konvertuoja „Android“)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR (šiam ekranui konvertuoja „Ordo“): išmatuotas didžiausias skaistis %2$s nitų, tikslinis %3$s nitų</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR (šiam ekranui konvertuoja „Ordo“): matuojamas didžiausias skaistis, tikslinis %2$s nitų</string>
+    <string name="video_signal_stages_hdr">Tik HDR konvertavimas į SDR (BT.2408 5 priedo kreivė, didžiausias skaistis matuojamas kiekvienoje scenoje)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, į SDR konvertuoja „Android“: „Ordo“ konvertavimas buvo per lėtas (%2$s ms vienam kadrui, riba %3$s ms)</string>
+    <string name="video_hdr_slow_notice">Šiame įrenginyje HDR konvertavimas per lėtas, todėl vaizdo įrašą konvertuoja „Android“.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Vaizdo gerinimas</string>
+    <string name="video_picture_on">Vaizdo gerinimas įjungtas</string>
+    <string name="video_picture_off">Vaizdo gerinimas išjungtas</string>
+    <string name="video_picture_on_idle_format">Vaizdo gerinimas įjungtas, bet čia netaikomas: %1$s</string>
+    <string name="video_picture_too_slow_notice">Vaizdo gerinimas pristabdytas: įrenginiui nepakanka spartos šiam vaizdo įrašui gerinti.</string>
+    <string name="video_software_slow_notice">Šis vaizdo įrašas dekoduojamas programiškai, todėl šiame įrenginyje gali trūkčioti.</string>
+    <string name="video_picture_off_no_video">dar nėra vaizdo</string>
+    <string name="video_picture_off_hdr">HDR vaizdo įrašas</string>
+    <string name="video_picture_off_drm">apsaugotas vaizdo įrašas</string>
+    <string name="video_picture_off_software">programiniam dekodavimui reikia visos skaičiavimo galios</string>
+    <string name="video_picture_off_setting">išjungta nustatymuose</string>
+    <string name="video_picture_off_switched">išjungta</string>
+    <string name="video_picture_off_too_slow">įrenginiui nepakako spartos</string>
+    <string name="video_picture_off_not_smaller">vaizdo įrašo raiška nėra mažesnė už ekrano raišką</string>
+    <string name="video_picture_off_failed">grafikos procesorius negalėjo atlikti vaizdo gerinimo</string>
+    <string name="video_signal_title">Signalo kelias</string>
+    <string name="video_signal_picture">Vaizdas</string>
+    <string name="video_signal_sound">Garsas</string>
+    <string name="video_signal_decoder">Dekoderis</string>
+    <string name="video_signal_codec">Formatas</string>
+    <string name="video_signal_resolution">Raiška</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Kadrų dažnis</string>
+    <string name="video_signal_enhancement">Gerinimas</string>
+    <string name="video_signal_dropped">Praleisti kadrai</string>
+    <string name="video_signal_result">Rezultatas</string>
+    <string name="video_signal_sound_stages">Garso apdorojimo etapai</string>
+    <string name="video_signal_output">Išvestis</string>
+    <string name="video_signal_sample_rate">Diskretizavimo dažnis</string>
+    <string name="video_signal_channels">Kanalai</string>
+    <string name="video_signal_hardware_format">Aparatinis dekodavimas · %1$s</string>
+    <string name="video_signal_software_format">Programinis dekodavimas, naudoja daugiau energijos · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Programinis dekodavimas (FFmpeg), nes lustas nepalaiko šio formato · %1$s</string>
+    <string name="video_signal_passthrough">Nėra: srautas perduodamas įrenginiui nepakeistas</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, mastelį keičia ekranas</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s naudojant Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, pikselių santykis 1:1</string>
+    <string name="video_signal_sdr">Ne (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, tiesiogiai rodomas ekrane</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android konvertuoja į SDR šiam ekranui (tonų atvaizdavimas)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · ekranas %2$s Hz · suderinimas: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">nežinomas · ekranas %1$s Hz · suderinimas: %2$s</string>
+    <string name="video_signal_stages_balanced">Raiškos didinimas (Lanczos 3), ryškinimas (CAS), spalvų juostų šalinimas, triukšmo įterpimas · subalansuota</string>
+    <string name="video_signal_stages_max">Raiškos didinimas (Lanczos 3), ryškinimas (CAS), spalvų juostų šalinimas, triukšmo įterpimas · maksimalu</string>
+    <string name="video_signal_off_format">Išjungta: %1$s</string>
+    <string name="video_signal_untouched">Nepakeista</string>
+    <string name="video_signal_changed_format">Pakeista: %1$s</string>
+    <string name="video_signal_change_enhanced">vaizdo gerinimas</string>
+    <string name="video_signal_change_tone_mapped">HDR konvertuotas į SDR</string>
+    <string name="video_signal_change_stages">garso apdorojimas</string>
+    <string name="video_signal_change_speed">greitis</string>
+    <string name="video_signal_change_resampled">pakeistas diskretizavimo dažnis</string>
+    <string name="video_signal_change_downmixed">sumažintas kanalų skaičius</string>
+    <string name="video_signal_change_spatialized">erdvinis garsas</string>
+    <string name="video_signal_none">Nėra</string>
+    <string name="video_signal_speed_format">Greitis %1$s, garso aukštis išlaikomas</string>
+    <string name="video_signal_rate_same_format">%1$s, nepakeista</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (konvertuota)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → sistemos erdvinis garsas</string>
+    <string name="video_signal_device_speaker">Telefono garsiakalbis</string>
+    <string name="video_signal_device_wired">Laidinės ausinės</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB garsas</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Kitas įrenginys</string>
+    <string name="video_signal_bit_perfect">bitų tikslumu</string>
+    <string name="video_signal_offload">dekodavimas garso lustu</string>
+    <string name="video_signal_waiting">Laukiama atkūrimo</string>
+    <string name="video_info_signal_path">Signalo kelias</string>
+    <string name="video_settings_ambient_gamma">Pritaikyti gamą prie aplinkos apšvietimo (eksperimentinė funkcija)</string>
+    <string name="video_settings_ambient_gamma_summary">Pašviesina vidutinius tonus šviesiose patalpose (ITU-R BT.2390), tik veikiant vaizdo gerinimui</string>
+    <string name="video_signal_pacing">Kadrų rodymo tolygumas</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s %2$s Hz ekrane: %3$d:%4$d kadrų kartojimas (%5$s kadrų), ilgų kadrų dalis %6$s (numatyta %7$s, kadrų: %8$d)</string>
+    <string name="video_signal_pacing_measuring">Matuojama …</string>
+    <string name="video_signal_ambient">Aplinkos apšvietimas</string>
+    <string name="video_signal_ambient_format">%1$s lx → gama %2$s (pamatinė vertė %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, veikia tik taikant vaizdo gerinimą</string>
+    <string name="video_picture_adjust_menu">Reguliuoti vaizdą</string>
+    <string name="video_picture_adjust_title">Vaizdas</string>
+    <string name="video_picture_adjust_brightness">Ryškumas</string>
+    <string name="video_picture_adjust_contrast">Kontrastas</string>
+    <string name="video_picture_adjust_saturation">Sodrumas</string>
+    <string name="video_picture_adjust_temperature">Spalvų temperatūra</string>
+    <string name="video_picture_adjust_sharpness">Aštrumas</string>
+    <string name="video_picture_adjust_less_format">%1$s −</string>
+    <string name="video_picture_adjust_more_format">%1$s +</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Atkurti</string>
+    <string name="video_picture_adjust_unavailable">Negalima reguliuoti HDR ar apsaugotų vaizdo įrašų.</string>
+    <string name="video_picture_adjust_not_remembered">Pakeitimai taikomi dabar, bet šiam vaizdo įrašui neišsaugomi.</string>
+    <string name="video_picture_deinterlace">Pašalinti pakaitinį eilučių skleidimą</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automatiškai</item>
+        <item>Įjungta</item>
+        <item>Išjungta</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Šiame įraše naudojamas pakaitinis eilučių skleidimas. Automatiniu režimu jis pašalinamas.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Šį įrašą sudaro pilni kadrai. Automatiniu režimu jie nekeičiami.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Faile nenurodyta, ar naudojamas pakaitinis eilučių skleidimas. Įjunkite, jei judantys objektai turi dantytus kraštus.</string>
+    <string name="video_settings_upscaler">Raiškos didinimas</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standartinis (Lanczos)</item>
+        <item>Daugiau detalių: filmams</item>
+        <item>Daugiau detalių: animacijai</item>
+        <item>Automatiškai</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Funkcija „Daugiau detalių“ veikia tik įrenginyje, didinant 1,5× ar daugiau. Jei veikia per lėtai, perjungiama į Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 išlaiko aštrumą ir greitai didina vaizdą bet kuriame įrenginyje.</item>
+        <item>Nedidelis neuroninis tinklas atkuria smulkias filmų ir serialų detales. Naudoja daugiau energijos.</item>
+        <item>Neuroninis tinklas aiškioms linijoms ir vientisoms spalvoms. Naudoja daugiau energijos.</item>
+        <item>Parenkama kiekvienam įrašui: jei įrenginys pakankamai spartus, naudojama funkcija „Daugiau detalių“, anime įrašams parenkamas animacijos režimas. Kitu atveju naudojamas Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">„Daugiau detalių“ pristabdyta: įrenginys per lėtai apdoroja šį vaizdo įrašą. Raišką dabar didina Lanczos.</string>
+    <string name="video_signal_upscaler">Raiškos didinimas</string>
+    <string name="video_signal_upscaler_detail_format">„Daugiau detalių“ %1$s, tada Lanczos 3</string>
+    <string name="video_signal_upscaler_film">filmams (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">animacijai (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 („Daugiau detalių“ nuo 1,5× didinimo)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 („Daugiau detalių“ šiame įrenginyje veikė per lėtai)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (funkcijai „Daugiau detalių“ reikia OpenGL ES 3 su slankiojo kablelio tekstūromis)</string>
+    <string name="video_signal_upscaler_auto_free_format">laisva %1$s ms</string>
+    <string name="video_signal_upscaler_auto_measuring">matuojamas laikas</string>
+    <string name="video_signal_upscaler_auto_film_format">Automatiškai: „Daugiau detalių“ filmams, nes %1$s → %2$s ir %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automatiškai: „Daugiau detalių“ animacijai, nes atpažintas anime įrašas, %1$s → %2$s ir %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automatiškai: „Daugiau detalių“ filmams, nes atpažintas anime įrašas, tačiau animacijai skirtas neuroninis tinklas čia per lėtas, %1$s → %2$s ir %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automatiškai: Lanczos 3, kol fone matuojamas funkcijos „Daugiau detalių“ našumas</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automatiškai: Lanczos 3, nes funkcijai „Daugiau detalių“ čia reikėtų %1$s ms (tikslas – %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automatiškai: Lanczos 3, nes funkcija „Daugiau detalių“ čia veikė per lėtai</string>
+    <string name="video_signal_upscaler_auto_small_format">Automatiškai: Lanczos 3, nes vaizdas didinamas tik %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automatiškai: Lanczos 3, nes įrašas yra HDR, apsaugotas nuo kopijavimo arba išjungtas vaizdo gerinimas</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automatiškai: Lanczos 3, nes įrenginys nepalaiko „OpenGL ES 3“ su slankiojo kablelio tekstūromis</string>
+    <string name="video_meter_title">Matavimai</string>
+    <string name="video_meter_off">Išjungta. Palieskite, kad pradėtumėte matuoti.</string>
+    <string name="video_meter_on">Matuojama. Palieskite, kad sustabdytumėte.</string>
+    <string name="video_meter_expanded">išskleista</string>
+    <string name="video_meter_collapsed">suskleista</string>
+    <string name="video_meter_timer">Laiko matavimas</string>
+    <string name="video_meter_timer_gpu">GPU laikmatis (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU laikrodis su „glFinish“ (įrenginyje nėra GPU laikmačio)</string>
+    <string name="video_meter_timer_none">Nevykdomas joks vaizdo apdorojimo etapas</string>
+    <string name="video_meter_gpu">GPU laikas vienam kadrui (vidurkis · maksimumas)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Daugiau detalių</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Vaizdo gerinimas</string>
+    <string name="video_meter_no_gpu">Dar nėra duomenų</string>
+    <string name="video_meter_dropped">Nuo pradžios praleisti kadrai</string>
+    <string name="video_meter_headroom">Temperatūros rezervas</string>
+    <string name="video_meter_headroom_format">%1$s (pasiekus 1,00 ribojamas įrenginio našumas)</string>
+    <string name="video_meter_headroom_unknown">Reikia „Android 11“</string>
+    <string name="video_meter_audio">Garso apdorojimo laikas vienam buferiui (vidurkis · maksimumas)</string>
+    <string name="video_meter_audio_idle">Per paskutinę sekundę buferių nebuvo</string>
+    <string name="video_meter_underruns">Garso buferio ištuštėjimai</string>
+    <string name="video_meter_duration">Matavimo trukmė</string>
+    <string name="video_meter_share">Bendrinti CSV formatu</string>
+    <string name="video_player_title">Vaizdo grotuvas</string>
+    <string name="video_player_back">Atgal</string>
+    <string name="video_player_play">Leisti</string>
+    <string name="video_player_pause">Pristabdyti</string>
+    <string name="video_player_rewind">10 sekundžių atgal</string>
+    <string name="video_player_forward">10 sekundžių pirmyn</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Atkūrimo vieta</string>
+    <string name="video_player_progress_format">%1$s iš %2$s</string>
+    <string name="video_player_show_remaining">Rodyti likusį laiką</string>
+    <string name="video_player_show_elapsed">Rodyti praėjusį laiką</string>
+    <string name="video_player_show_controls">Rodyti valdiklius</string>
+    <string name="video_player_previous">Ankstesnis vaizdo įrašas</string>
+    <string name="video_player_next">Kitas vaizdo įrašas</string>
+    <string name="video_player_speed">Greitis</string>
+    <string name="video_player_speed_title">Atkūrimo greitis</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Vaizdo formatas</string>
+    <string name="video_player_resize_fit">Sutalpinti</string>
+    <string name="video_player_resize_fill">Užpildyti</string>
+    <string name="video_player_resize_stretch">Ištempti</string>
+    <string name="video_player_rotate">Pasukti ekraną</string>
+    <string name="video_player_lock">Užrakinti valdiklius</string>
+    <string name="video_player_locked">Užrakinta</string>
+    <string name="video_player_unlock">Atrakinti</string>
+    <string name="video_player_unlock_hint">Norėdami atrakinti, palaikykite nuspaudę</string>
+    <string name="video_player_resume_format">Tęsti nuo %1$s</string>
+    <string name="video_player_open_with">Atidaryti kita programa</string>
+    <string name="video_player_file_info">Vaizdo įrašo informacija</string>
+    <string name="video_player_external_refused">Iš kitų programų „Ordo“ atkuria tik bendrintus vaizdo įrašus.</string>
+    <string name="video_player_error_format">„Ordo“ negali atkurti šio formato vaizdo įrašų.</string>
+    <string name="video_player_error_damaged">Panašu, kad failas sugadintas arba nebaigtas.</string>
+    <string name="video_player_error_read">„Ordo“ negali perskaityti šio failo.</string>
+    <string name="video_player_error">Nepavyko atkurti šio vaizdo įrašo.</string>
+    <string name="video_player_brightness_format">Ryškumas %1$d %%</string>
+    <string name="video_player_volume_format">Garsumas %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Kartoti</string>
+    <string name="video_player_repeat_stop">Sustabdyti pasibaigus įrašui</string>
+    <string name="video_player_repeat_one">Kartoti šį vaizdo įrašą</string>
+    <string name="video_player_repeat_next">Automatiškai leisti kitą įrašą</string>
+    <string name="video_player_watch_again">Žiūrėti dar kartą</string>
+    <string name="video_player_error_device_format">Šis įrenginys negali atkurti šio formato vaizdo įrašų (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s, 10 bitų</string>
+    <string name="video_player_audio_unsupported_format">Šis įrenginys nepalaiko %1$s garso takelio.</string>
+    <string name="video_player_audio_switched_format">Šis įrenginys nepalaiko %1$s garso takelio. Atkuriamas kitas garso takelis.</string>
+    <string name="video_settings_cat_playback">Atkūrimas</string>
+    <string name="video_settings_cat_gestures">Gestai</string>
+    <string name="video_settings_cat_sound">Garsas</string>
+    <string name="video_settings_cat_library">Biblioteka</string>
+    <string name="video_settings_cat_privacy">Privatumas</string>
+    <string name="video_settings_end">Pasibaigus vaizdo įrašui</string>
+    <string name="video_settings_resume">Tęsti atkūrimą</string>
+    <string name="video_settings_speed">Numatytasis greitis</string>
+    <string name="video_settings_jump">Persukimo intervalas dukart palietus</string>
+    <string name="video_settings_resize">Vaizdo formatas paleidžiant</string>
+    <string name="video_settings_orientation">Ekrano orientacija</string>
+    <string name="video_settings_keep_screen_on">Neišjungti ekrano</string>
+    <string name="video_settings_keep_screen_on_summary">Atkuriant vaizdo įrašą</string>
+    <string name="video_settings_g_brightness">Keisti ryškumą braukiant</string>
+    <string name="video_settings_g_brightness_summary">Aukštyn ir žemyn kairėje ekrano pusėje</string>
+    <string name="video_settings_g_volume">Keisti garsumą braukiant</string>
+    <string name="video_settings_g_volume_summary">Aukštyn ir žemyn dešinėje ekrano pusėje</string>
+    <string name="video_settings_g_seek">Persukti braukiant</string>
+    <string name="video_settings_g_seek_summary">Į šonus, vaizdas persukamas atleidus pirštą</string>
+    <string name="video_settings_g_double_tap">Persukti dukart palietus</string>
+    <string name="video_settings_g_double_tap_summary">Kairėje – atgal, dešinėje – pirmyn</string>
+    <string name="video_settings_g_hold">Spartinti atkūrimą laikant pirštą</string>
+    <string name="video_settings_g_hold_summary">Atkūrimas spartesnis, kol liečiate vaizdą</string>
+    <string name="video_settings_hold_speed">Atkūrimo greitis laikant pirštą</string>
+    <string name="video_settings_remember_brightness">Įsiminti ryškumą</string>
+    <string name="video_settings_remember_brightness_summary">Kitam vaizdo įrašui taikomas paskutinis braukiant nustatytas ryškumas</string>
+    <string name="video_settings_audio_language">Pageidaujama garso kalba</string>
+    <string name="video_settings_sort">Rikiuoti pagal</string>
+    <string name="video_settings_view">Rodinys</string>
+    <string name="video_settings_show_continue">Rodyti „Tęsti žiūrėjimą“</string>
+    <string name="video_settings_show_continue_summary">Bibliotekos viršuje</string>
+    <string name="video_settings_camera_names">Aiškūs kameros įrašų pavadinimai</string>
+    <string name="video_settings_camera_names_summary">Vietoj „VID_20261118_141941“ rodoma data ir laikas</string>
+    <string name="video_settings_hidden_folders">Paslėpti aplankai</string>
+    <string name="video_settings_hidden_folders_none">Nėra</string>
+    <string name="video_settings_clear_history">Išvalyti „Tęsti žiūrėjimą“</string>
+    <string name="video_settings_clear_history_summary">Pamiršti visų vaizdo įrašų atkūrimo vietas</string>
+    <string name="video_settings_clear_history_confirm">Pamiršti visų vaizdo įrašų atkūrimo vietas?</string>
+    <string name="video_settings_clear_history_action">Išvalyti</string>
+    <string name="video_settings_clear_history_done">Sąrašas „Tęsti žiūrėjimą“ tuščias.</string>
+    <string name="video_settings_no_history">Neįsiminti atkūrimo vietų</string>
+    <string name="video_settings_no_history_summary">Vaizdo įrašai visada paleidžiami nuo pradžių</string>
+    <string-array name="video_settings_end_entries">
+        <item>Sustabdyti pabaigoje</item>
+        <item>Kartoti šį vaizdo įrašą</item>
+        <item>Automatiškai leisti kitą įrašą</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Klausti</item>
+        <item>Visada automatiškai</item>
+        <item>Niekada</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (įprastas)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Sutalpinti</item>
+        <item>Užpildyti</item>
+        <item>Ištempti</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Pagal vaizdo įrašą</item>
+        <item>Pagal sistemos nustatymus</item>
+        <item>Visada horizontaliai</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Įrenginio kalba</item>
+        <item>Originalo kalba</item>
+        <item>Vokiečių</item>
+        <item>Anglų</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Datą (naujausi pirmiausia)</item>
+        <item>Pavadinimą</item>
+        <item>Dydį</item>
+        <item>Trukmę</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Tinklelis</item>
+        <item>Sąrašas</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d s atgal</string>
+    <string name="video_player_seek_ahead_n">%1$d s pirmyn</string>
+    <string name="video_info_title">Vaizdo įrašo informacija</string>
+    <string name="video_info_name">Pavadinimas</string>
+    <string name="video_info_file_name">Failo pavadinimas</string>
+    <string name="video_info_duration">Trukmė</string>
+    <string name="video_info_resolution">Raiška</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Vaizdo kodekas</string>
+    <string name="video_info_bitrate">Bitų sparta</string>
+    <string name="video_info_audio">Garso takeliai</string>
+    <string name="video_info_subtitles">Subtitrai</string>
+    <string name="video_info_size">Dydis</string>
+    <string name="video_info_folder">Aplankas</string>
+    <string name="video_info_recorded">Įrašymo data</string>
+    <string name="video_info_yes">Taip</string>
+    <string name="video_info_no">Ne</string>
+    <string name="video_info_none">Nėra</string>
+    <string name="video_info_copied">Nukopijuota</string>
+    <string name="video_info_not_playable">šiame įrenginyje atkurti nepavyks</string>
+    <string name="video_info_all_details">Visa failo informacija</string>
+    <string name="video_library_continue">Tęsti žiūrėjimą</string>
+    <string name="video_library_all">Visi</string>
+    <string name="video_library_all_videos">Visi vaizdo įrašai</string>
+    <string name="video_library_folders">Aplankai</string>
+    <string name="video_library_left_format">Liko %1$s</string>
+    <string name="video_library_empty">Vaizdo įrašų dar nerasta. Įdėkite juos į aplanką, pvz., Movies, DCIM arba Download, ir jie bus rodomi čia.</string>
+    <string name="video_library_access_message">Suteikite prieigą prie saugyklos, kad „Ordo“ galėtų rasti jūsų vaizdo įrašus.</string>
+    <string name="video_more_button">Daugiau parinkčių</string>
+    <string name="video_more_title">Daugiau</string>
+    <string name="video_more_picture_sound">Vaizdas ir garsas</string>
+    <string name="video_more_playback">Atkūrimas</string>
+    <string name="video_more_file">Failas</string>
+    <string name="video_seek_chapters">Skyriai</string>
+    <string name="video_seek_chapter_untitled">Skyrius %1$d</string>
+    <string name="video_seek_chapter_current">Dabar atkuriama</string>
+    <string name="video_seek_frame_mode">Kadras po kadro</string>
+    <string name="video_seek_frame_back">Ankstesnis kadras</string>
+    <string name="video_seek_frame_ahead">Kitas kadras</string>
+    <string name="video_seek_frame_close">Baigti peržiūrą po kadrą</string>
+    <string name="video_seek_frame_format">Kadras %1$d</string>
+    <string name="video_seek_ab_set_a">Nustatyti ciklo pradžią (A)</string>
+    <string name="video_seek_ab_set_b">Nustatyti ciklo pabaigą (B)</string>
+    <string name="video_seek_ab_clear">Baigti A–B ciklą</string>
+    <string name="video_seek_ab_a_format">A ties %1$s. Dabar nustatykite B.</string>
+    <string name="video_seek_ab_looping_format">Kartojama %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">A–B ciklas baigtas</string>
+    <string name="video_seek_ab_too_short">Nustatykite B kiek toliau nuo A</string>
+    <string name="video_seek_snapshot">Išsaugoti kadrą</string>
+    <string name="video_seek_snapshot_saved">Kadras išsaugotas aplanke Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Atidaryti</string>
+    <string name="video_seek_snapshot_failed">Nepavyko išsaugoti kadro</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Mastelis %1$s. Palieskite norėdami grąžinti pradinį mastelį.</string>
+    <string name="video_sound_menu">Garsas</string>
+    <string name="video_sound_own_settings">Tik vaizdo įrašams – muzikos garsas nesikeičia</string>
+    <string name="video_sound_dialog">Aiškūs dialogai</string>
+    <string name="video_sound_dialog_summary">Sustiprina balsus, kad jie būtų 10 LU (silpnas) arba 15 LU (stiprus) garsesni už muziką ir triukšmą</string>
+    <string name="video_sound_dialog_light">Silpnas · 10 LU</string>
+    <string name="video_sound_dialog_strong">Stiprus · 15 LU</string>
+    <string name="video_sound_dialog_state">Balsai dabar %1$s LU garsesni už kitus garsus (anksčiau: %2$s LU)</string>
+    <string name="video_sound_understand">Geriau girdėti dialogus</string>
+    <string name="video_sound_understand_summary">Vienu palietimu įjunkite naktinį režimą ir sustiprinkite balsus, kad jie būtų 15 LU garsesni už kitus garsus. Padeda ir subtitrai.</string>
+    <string name="loudness_target_original">Originalus · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Keliaujant · −16 LUFS</string>
+    <string name="video_sound_level_measured">Tikslas %1$s LUFS · šis filmas %2$s LUFS</string>
+    <string name="video_sound_night">Naktinis režimas</string>
+    <string name="video_sound_night_summary">Pritildo garsias scenas ir sustiprina tylią kalbą</string>
+    <string name="video_sound_bass_summary">Daugiau žemųjų dažnių mažiems garsiakalbiams</string>
+    <string name="video_sound_surround_format">Ordo garso maišymas: %1$s garsas pritaikomas dviem garsiakalbiams išlaikant aiškius balsus</string>
+    <string name="video_sound_spatial_held_back_format">Ordo garso maišymas: kai veikia funkcija „Aiškūs dialogai“, naktinis arba monofoninis režimas, %1$s garsą maišo Ordo, o sistemos erdvinis garsas nenaudojamas</string>
+    <string name="video_sound_spatial_format">Sistemos erdvinis garsas: %1$s garsas perduodamas į Android nepakeistas</string>
+    <string name="video_sound_level">Suvienodinti garsumą</string>
+    <string name="video_sound_level_summary">Kiekvieno filmo garsumas vieną kartą išmatuojamas fone, kad tylūs ir garsūs filmai skambėtų vienodai garsiai</string>
+    <string name="video_audio_track_menu">Garso takelis</string>
+    <string name="video_audio_track_title">Garso takelis</string>
+    <string name="video_audio_track_unknown_language">%1$d takelis</string>
+    <string name="video_audio_track_channels">Kanalų skaičius: %1$d</string>
+    <string name="video_audio_track_unplayable">šiame įrenginyje neatkuriamas</string>
+    <string name="video_audio_track_none">Šis vaizdo įrašas neturi garso takelio.</string>
+    <string name="video_audio_sync">Garso sinchronizavimas</string>
+    <string name="video_audio_sync_summary">Jei lūpų judesiai nesutampa su balsu, keiskite garso atkūrimo laiką 50 ms žingsniais. Ordo įsimena nustatymą kiekvienai garso išvesčiai, pavyzdžiui, Bluetooth ausinėms.</string>
+    <string name="video_audio_sync_zero">Sinchronizuota (0 ms)</string>
+    <string name="video_audio_sync_later">Garsas %1$d ms vėliau</string>
+    <string name="video_audio_sync_earlier">Garsas %1$d ms anksčiau</string>
+    <string name="video_audio_sync_earlier_button">Garsas anksčiau</string>
+    <string name="video_audio_sync_later_button">Garsas vėliau</string>
+    <string name="video_audio_sync_device">Taikoma: %1$s</string>
+    <string name="video_audio_sync_speaker">įrenginio garsiakalbis</string>
+    <string name="video_audio_sync_unknown_device">ši garso išvestis</string>
+    <string name="video_audio_sync_reset">Atkurti</string>
+    <string name="video_sound_balance_left_button">Labiau į kairę</string>
+    <string name="video_sound_balance_right_button">Labiau į dešinę</string>
+    <string name="video_signal_stage_downmix">Ordo maišo garsą į stereofoninį signalą</string>
+    <string name="video_sound_isolate">Išplėstinis dialogų išskyrimas</string>
+    <string name="video_sound_isolate_summary">Šiame įrenginyje veikiantis šnekos modelis atskiria balsus nuo muzikos bei efektų ir kitus garsus pritildo 9\u00A0dB. Skirta filmams, ne muzikai.</string>
+    <string name="video_sound_isolate_downloading">Įkeliamas modelis… %1$d %%</string>
+    <string name="video_sound_isolate_failed">Nepavyko įkelti modelio. Patikrinkite ryšį ir bandykite dar kartą.</string>
+    <string name="video_sound_isolate_idle">Veikia tik su 48 kHz garsu. Šio filmo garsas nekeičiamas.</string>
+    <string name="video_sound_isolate_note">Pagal numatytuosius nustatymus išjungta. Pirmą kartą įjungus Ordo paprašys leidimo vieną kartą atsisiųsti modelį iš GitHub (8\u00A0MB, DeepFilterNet3, MIT arba Apache 2.0). Vėliau jis veiks be interneto.</string>
+    <string name="video_sound_isolate_confirm_title">Atsisiųsti šnekos modelį?</string>
+    <string name="video_sound_isolate_confirm_message">Išplėstiniam dialogų išskyrimui reikia DeepFilterNet3 modelio (8\u00A0MB, MIT arba Apache 2.0). Ordo vieną kartą atsisiunčia jį iš GitHub. Vėliau jis veikia šiame įrenginyje be interneto. Galima naudoti kartu su funkcija „Aiškūs dialogai“.</string>
+    <string name="video_sound_isolate_confirm_load">Atsisiųsti</string>
+    <string name="video_subtitles_title">Subtitrai</string>
+    <string name="video_subtitles_off">Išjungta</string>
+    <string name="video_subtitles_load">Įkelti subtitrus…</string>
+    <string name="video_subtitles_forced">priverstiniai</string>
+    <string name="video_subtitles_track_format">%1$d takelis</string>
+    <string name="video_subtitles_delay">Delsa</string>
+    <string name="video_subtitles_earlier_format">Rodyti %1$s anksčiau</string>
+    <string name="video_subtitles_later_format">Rodyti %1$s vėliau</string>
+    <string name="video_subtitles_delay_text_only">Rodymo laiką galima keisti tik tekstiniams subtitrams.</string>
+    <string name="video_subtitles_charset">Simbolių koduotė</string>
+    <string name="video_subtitles_charset_auto_format">Automatinė (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Vakarų Europos (Windows-1252)</item>
+        <item>Vakarų Europos (ISO-8859-15)</item>
+        <item>Vidurio Europos (Windows-1250)</item>
+        <item>Kirilica (Windows-1251)</item>
+        <item>Graikų (Windows-1253)</item>
+        <item>Turkų (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Dydis</string>
+    <string name="video_subtitles_size_smaller">Mažesni</string>
+    <string name="video_subtitles_size_larger">Didesni</string>
+    <string name="video_subtitles_style">Subtitrų stilius</string>
+    <string name="video_subtitles_style_system">Kaip sistemoje</string>
+    <string name="video_subtitles_style_system_summary">Android subtitrų nustatymai (Pritaikymas neįgaliesiems › Subtitrai)</string>
+    <string name="video_subtitles_style_file">Failo stiliai</string>
+    <string name="video_subtitles_style_file_summary">ASS ir SSA failai išlaiko savo spalvas, šriftus ir dydžius</string>
+    <string name="video_subtitles_style_reset">Atkurti stilių</string>
+    <string name="video_subtitles_preview_text">Linkėjimai iš Kelno –\nštai kaip atrodo subtitrai.</string>
+    <string name="video_subtitles_preview_description">Subtitrų peržiūra šviesiame ir tamsiame fone</string>
+    <string name="video_subtitles_font">Šriftas</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Standartinis</item>
+        <item>Vidutinio storio</item>
+        <item>Siauras</item>
+        <item>Su užraitais</item>
+    </string-array>
+    <string name="video_subtitles_position">Aukštis</string>
+    <string name="video_subtitles_position_summary">Atstumas nuo vaizdo apatinio krašto</string>
+    <string name="video_subtitles_position_lower">Žemiau</string>
+    <string name="video_subtitles_position_higher">Aukščiau</string>
+    <string name="video_subtitles_background">Apvadas</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Kontūras</item>
+        <item>Šešėlis</item>
+        <item>Stačiakampis fonas</item>
+    </string-array>
+    <string name="video_subtitles_color">Spalva</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Balta</item>
+        <item>Geltona</item>
+        <item>Žydra</item>
+        <item>Žalia</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Šį subtitrų takelį sudaro paveikslėliai, todėl dydžio ir spalvos nustatymai jam netaikomi.</string>
+    <string name="video_subtitles_not_subtitle">Tai ne subtitrų failas (SRT, VTT, ASS, SSA arba TTML).</string>
+    <string name="video_subtitles_read_error">Nepavyko nuskaityti subtitrų.</string>
+    <string name="video_subtitles_too_large">Subtitrų failas per didelis.</string>
+    <string name="video_settings_cat_subtitles">Subtitrai</string>
+    <string name="video_settings_subtitle_language">Pageidaujama subtitrų kalba</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Įrenginio kalba</item>
+        <item>Vokiečių</item>
+        <item>Anglų</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Automatiniai subtitrai</string>
+    <string name="video_settings_subtitles_auto_summary">Kai garso takelis kita kalba, įjungiami subtitrai jūsų kalba. Pirmiausia ieškoma subtitrų failo šalia vaizdo įrašo, tada – įterpto subtitrų takelio.</string>
+    <string name="video_settings_subtitle_reading">Skaitymo pagalba</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Išjungta</item>
+        <item>Įprastas (17 ženklų per sekundę)</item>
+        <item>Lėtas (13 ženklų per sekundę)</item>
+        <item>Greitas (20 ženklų per sekundę)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Trumpam sulėtinti atkūrimą, kai subtitrus sunku spėti perskaityti</string>
+    <string name="video_settings_subtitle_slow_down_summary">Kol subtitrų eilutę reikia skaityti greičiau, nei leidžia skaitymo pagalbos nustatymas, vaizdo įrašas leidžiamas 0,9× greičiu. Garso aukštis nekinta.</string>
+    <string name="video_settings_subtitle_sounds">Rodyti garsų aprašymus</string>
+    <string name="video_settings_subtitle_sounds_summary">Pastabos subtitrų failuose, pvz., [MUZIKA] arba (TRENKIA DURYS)</string>
+    <string name="video_settings_subtitle_speaker_colors">Spalvinti kalbėtojų vardus</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Kiekvieno kalbėtojo vardas, pvz., ANNA:, rodomas sava spalva – geltona, žydra arba žalia</string>
+    <string name="document_offer_icon">%1$s pagrindiniame ekrane</string>
+    <string name="launcher_pdf_summary">Atidarykite PDF failus tiesiai iš programų sąrašo</string>
+    <string name="pdf_all">Visi PDF failai</string>
+    <string name="pdf_continue">Tęsti skaitymą</string>
+    <string name="pdf_pinned">Prisegti</string>
+    <string name="pdf_recent">Neseniai atidaryti</string>
+    <string name="pdf_pin">Prisegti</string>
+    <string name="pdf_unpin">Atsegti</string>
+    <string name="pdf_empty">PDF failų dar nėra</string>
+    <string name="pdf_no_pins">Paspauskite ir palaikykite PDF failą, kad prisegtumėte jį čia.</string>
+    <string name="pdf_no_recent">Čia bus rodomi jūsų atidaryti PDF failai.</string>
+    <string name="pdf_access">Suteikite prieigą prie saugyklos, kad „Ordo“ rastų jūsų PDF failus.</string>
+    <string name="pdf_search">Ieškoti pagal PDF pavadinimą</string>
+    <string name="pdf_previews">Pirmojo puslapio peržiūra</string>
+    <string name="pdf_remember">Įsiminti neseniai atidarytus PDF failus</string>
+    <string name="pdf_remember_summary">Išjungus šią parinktį, išvalomas neseniai atidarytų PDF failų sąrašas ir pašalinamos išsaugotos skaitymo vietos.</string>
+    <string name="document_add_icon">Pridėti</string>
+    <string name="pdf_empty_message">Čia bus rodomi šiame įrenginyje išsaugoti PDF failai.</string>
+    <string name="pdf_pages_badge">%1$d psl.</string>
+    <string name="pdf_tool_page">Puslapis</string>
+    <string name="pdf_tool_find">Rasti</string>
+    <string name="pdf_tool_reading">Skaityti</string>
+    <string name="pdf_tool_single">Po puslapį</string>
+    <string name="pdf_tool_continuous">Nepertraukiamai</string>
+    <string name="pdf_tool_fullscreen">Visas ekranas</string>
+    <string name="pdf_tool_light">Šviesus</string>
+    <string name="pdf_tool_sort">Rikiuoti</string>
+    <string name="pdf_tool_icon">Piktograma</string>
+    <string name="pdf_tool_colour">Spalva</string>
+    <string name="pdf_tool_folder">Aplankas</string>
+    <string name="pdf_tool_start">PDF pradžia</string>
+    <string name="pdf_tool_open_with">Atidaryti naudojant</string>
+    <string name="pdf_tool_view">Rodinys</string>
+    <string name="pdf_tool_library">Biblioteka</string>
+    <string name="pdf_tool_night">Naktinis</string>
+    <string name="pdf_tool_paper">Puslapio spalva</string>
+    <string name="pdf_tool_turn">Puslapių vartymas</string>
+    <string name="launcher_icon_style_title">Piktogramų stilius</string>
+    <string name="launcher_icon_style_summary">„Pulse“ naudoja kiekvienai programai parinktą spalvą. „Inlay“ ir „Fold“ naudoja mėlyną.</string>
+    <string name="launcher_color_style_summary">Spalvos taikomos „Pulse“, o „Inlay“ ir „Fold“ lieka mėlynos.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Programų piktogramoms dabar taikomas stilius „%1$s“. Pagrindinė „Ordo“ piktograma nepasikeitė.</string>
+    <string name="settings_open_files_in_own_window_title">Atidaryti failus atskirame lange</string>
+    <string name="settings_open_files_in_own_window_summary">Aplankas lieka atidarytas. Seifui tai netaikoma.</string>
+    <string name="image_editor_ai_subject_short">Randa pagrindinį objektą</string>
+    <string name="image_editor_ai_erase_short">Uždažykite objektą</string>
+    <string name="image_editor_ai_upscale_short">Didinimas 4×, iki 32 MP</string>
+    <string name="image_editor_ai_fast">Greita versija</string>
+    <string name="ai_command_short">Įveskite arba padiktuokite komandą</string>
+    <string name="ai_setup_short">Pirmiausia patvirtinkite planą</string>
+    <string name="ai_ram_short">Nepakanka RAM</string>
+    <string name="ai_device_short">Nepalaikomas procesorius</string>
+    <string name="ai_space_short">Nepakanka vietos saugykloje</string>
+    <string name="home_customize_short">Rodyti skyrius ir keisti jų tvarką</string>
+    <string name="home_tiles_short">Pažymėkite, kad būtų rodoma pagrindiniame ekrane</string>
+    <string name="open_with_short">Pažymėkite, kad atidarytumėte kitoje programoje</string>
+    <string name="page_storages_short">Įrenginys, SD kortelės ir serveriai</string>
+    <string name="page_bookmarks_short">Aplankai šoniniame meniu</string>
+    <string name="analysis_mine_short">Nuotraukos, failai</string>
+    <string name="analysis_system_short">Android, programos</string>
+    <string name="analysis_free_short">Naujiems failams</string>
+    <string name="analysis_thumbnails_short">Sukuriamos iš naujo</string>
+    <string name="video_audio_sync_detail">Jei lūpų judesiai nesutampa su balsu, pastumkite garsą 50 ms intervalais. „Ordo“ įsimena nustatymą kiekvienai garso išvesčiai, pavyzdžiui, jūsų „Bluetooth“ ausinėms.</string>
+    <string name="video_sound_isolate_detail">Šiame įrenginyje veikiantis kalbos modelis atskiria balsus nuo muzikos bei efektų ir likusį garsą pritildo 9 dB. Skirta filmams, ne muzikai.</string>
+    <string name="headphones_virtual_surround_detail">5.1 ir 7.1 garsas sklinda tarsi iš aplink jus esančių garsiakalbių, o ne iš galvos vidaus. Veikia tik su ausinėmis ir tik kai „Android“ nenaudoja erdvinio garso. Muzikai taikoma nuo kito kūrinio.</string>
+    <string name="headphones_calibration_detail">Pritaiko funkciją „Sodrus garsas klausantis tyliai“ jūsų ausinėms. Rinkitės „Garsiau“, jei jos garsiai skamba net nustačius mažą garsumą.</string>
+    <string name="audio_sound_bit_perfect_detail">Perduoda kiekvieną kūrinį be pakeitimų į tai palaikantį USB DAC. Tuo metu garso efektai, garsumo suvienodinimas ir ribotuvas yra&#160;išjungti.</string>
+    <string name="file_job_vault_damaged_name">Į seifą nieko neperkelta. Vieno failo pavadinime yra sugadintas simbolis. Pirmiausia pervadinkite tą failą.</string>
+    <string name="text_tool_continue">Tęsti rašymą</string>
+    <string name="text_tool_new">Naujas</string>
+    <string name="text_tool_note">Užrašas</string>
+    <string name="text_tool_write">Rašymas</string>
+    <string name="text_tool_paper">Popierius</string>
+    <string name="text_tool_cream">Kreminis</string>
+    <string name="text_tool_spacing">Tarpai tarp eilučių</string>
+    <string name="text_tool_tight">Maži</string>
+    <string name="text_tool_normal">Įprasti</string>
+    <string name="text_tool_wide">Dideli</string>
+    <string name="text_tool_start">Tekstų pradžia</string>
+    <string name="home_action_customize">Tinkinti</string>
+    <string name="home_action_legal">Teisinė informacija</string>
+</resources>

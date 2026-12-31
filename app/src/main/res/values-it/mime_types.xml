@@ -25,7 +25,7 @@
     <string name="file_type_name_presentation">Presentazione %1$s</string>
     <string name="file_type_name_spreadsheet">Foglio elettronico %1$s</string>
     <string name="file_type_name_text">Documento %1$s</string>
-    <string name="file_type_name_text_plain">Documento di testo</string>
+    <string name="file_type_name_text_plain">Documento di testo semplice</string>
     <string name="file_type_name_video">Video %1$s</string>
     <string name="file_type_name_word">Documento Word</string>
     <string name="file_type_name_powerpoint">Presentazione PowerPoint</string>
@@ -35,5 +35,5 @@
     <string name="file_type_name_posix_fifo">Pipe</string>
     <string name="file_type_name_posix_symbolic_link">Collegamento</string>
     <string name="file_type_name_posix_socket">Socket</string>
-    <string name="file_type_name_posix_symbolic_link_broken">Collegamento (rotto)</string>
+    <string name="file_type_name_posix_symbolic_link_broken">Collegamento (non valido)</string>
 </resources>

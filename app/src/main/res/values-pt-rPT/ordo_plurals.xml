@@ -1,0 +1,455 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d ficheiro · %2$s</item>
+        <item quantity="many">%1$d ficheiros · %2$s</item>
+        <item quantity="other">%1$d ficheiros · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Mostrar %1$d ficheiro</item>
+        <item quantity="many">Mostrar todos os %1$d ficheiros</item>
+        <item quantity="other">Mostrar todos os %1$d ficheiros</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Ficheiro afetado (%1$d)</item>
+        <item quantity="many">Ficheiros afetados (%1$d)</item>
+        <item quantity="other">Ficheiros afetados (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Com mais de %d dia</item>
+        <item quantity="many">Com mais de %d dias</item>
+        <item quantity="other">Com mais de %d dias</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Com mais de %d semana</item>
+        <item quantity="many">Com mais de %d semanas</item>
+        <item quantity="other">Com mais de %d semanas</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Com mais de %d mês</item>
+        <item quantity="many">Com mais de %d meses</item>
+        <item quantity="other">Com mais de %d meses</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Com mais de %d ano</item>
+        <item quantity="many">Com mais de %d anos</item>
+        <item quantity="other">Com mais de %d anos</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Quer mesmo mover %d ficheiro para o lixo?</item>
+        <item quantity="many">Quer mesmo mover %d ficheiros para o lixo?</item>
+        <item quantity="other">Quer mesmo mover %d ficheiros para o lixo?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d ficheiro movido</item>
+        <item quantity="many">%d ficheiros movidos</item>
+        <item quantity="other">%d ficheiros movidos</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d ficheiro copiado</item>
+        <item quantity="many">%d ficheiros copiados</item>
+        <item quantity="other">%d ficheiros copiados</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d ficheiro movido para o lixo</item>
+        <item quantity="many">%d ficheiros movidos para o lixo</item>
+        <item quantity="other">%d ficheiros movidos para o lixo</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d ficheiro organizado</item>
+        <item quantity="many">%d ficheiros organizados</item>
+        <item quantity="other">%d ficheiros organizados</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="many">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d ignorado</item>
+        <item quantity="many">%d ignorados</item>
+        <item quantity="other">%d ignorados</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d ficheiro reposto</item>
+        <item quantity="many">%d ficheiros repostos</item>
+        <item quantity="other">%d ficheiros repostos</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">desde ontem</item>
+        <item quantity="many">dos últimos %d dias</item>
+        <item quantity="other">dos últimos %d dias</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">da última semana</item>
+        <item quantity="many">das últimas %d semanas</item>
+        <item quantity="other">das últimas %d semanas</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">do último mês</item>
+        <item quantity="many">dos últimos %d meses</item>
+        <item quantity="other">dos últimos %d meses</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">do último ano</item>
+        <item quantity="many">dos últimos %d anos</item>
+        <item quantity="other">dos últimos %d anos</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">com mais de %d dia</item>
+        <item quantity="many">com mais de %d dias</item>
+        <item quantity="other">com mais de %d dias</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">com mais de %d semana</item>
+        <item quantity="many">com mais de %d semanas</item>
+        <item quantity="other">com mais de %d semanas</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">com mais de %d mês</item>
+        <item quantity="many">com mais de %d meses</item>
+        <item quantity="other">com mais de %d meses</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">com mais de %d ano</item>
+        <item quantity="many">com mais de %d anos</item>
+        <item quantity="other">com mais de %d anos</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">o primeiro ficheiro</item>
+        <item quantity="many">os %d primeiros</item>
+        <item quantity="other">os %d primeiros</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Alterados no último dia</item>
+        <item quantity="many">Alterados nos últimos %d dias</item>
+        <item quantity="other">Alterados nos últimos %d dias</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Alterados na última semana</item>
+        <item quantity="many">Alterados nas últimas %d semanas</item>
+        <item quantity="other">Alterados nas últimas %d semanas</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Alterados no último mês</item>
+        <item quantity="many">Alterados nos últimos %d meses</item>
+        <item quantity="other">Alterados nos últimos %d meses</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Alterados no último ano</item>
+        <item quantity="many">Alterados nos últimos %d anos</item>
+        <item quantity="other">Alterados nos últimos %d anos</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Apenas o maior</item>
+        <item quantity="many">Apenas os %d maiores</item>
+        <item quantity="other">Apenas os %d maiores</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Apenas o mais antigo</item>
+        <item quantity="many">Apenas os %d mais antigos</item>
+        <item quantity="other">Apenas os %d mais antigos</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Apenas o menor</item>
+        <item quantity="many">Apenas os %d menores</item>
+        <item quantity="other">Apenas os %d menores</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Apenas o mais recente</item>
+        <item quantity="many">Apenas os %d mais recentes</item>
+        <item quantity="other">Apenas os %d mais recentes</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d alterado desde a pré-visualização e deixado intacto</item>
+        <item quantity="many">%d alterados desde a pré-visualização e deixados intactos</item>
+        <item quantity="other">%d alterados desde a pré-visualização e deixados intactos</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d ficheiro · %2$s</item>
+        <item quantity="many">%1$,d ficheiros · %2$s</item>
+        <item quantity="other">%1$,d ficheiros · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">Mais %d pasta</item>
+        <item quantity="many">Mais %d pastas</item>
+        <item quantity="other">Mais %d pastas</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d pasta</item>
+        <item quantity="many">%,d pastas</item>
+        <item quantity="other">%,d pastas</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d ficheiro</item>
+        <item quantity="many">%,d ficheiros</item>
+        <item quantity="other">%,d ficheiros</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">ficheiro</item>
+        <item quantity="many">ficheiros</item>
+        <item quantity="other">ficheiros</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d tipo que ocupa menos espaço</item>
+        <item quantity="many">%d tipos que ocupam menos espaço</item>
+        <item quantity="other">%d tipos que ocupam menos espaço</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Mover %1$d pasta vazia para o lixo?</item>
+        <item quantity="many">Mover %1$d pastas vazias para o lixo?</item>
+        <item quantity="other">Mover %1$d pastas vazias para o lixo?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Eliminar definitivamente %1$d pasta vazia? Esta ação não pode ser desfeita.</item>
+        <item quantity="many">Eliminar definitivamente %1$d pastas vazias? Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Eliminar definitivamente %1$d pastas vazias? Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d faixa</item>
+        <item quantity="many">%d faixas</item>
+        <item quantity="other">%d faixas</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d selecionada</item>
+        <item quantity="many">%d selecionadas</item>
+        <item quantity="other">%d selecionadas</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d definição encontrada</item>
+        <item quantity="many">%d definições encontradas</item>
+        <item quantity="other">%d definições encontradas</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d item oculto</item>
+        <item quantity="many">%1$,d itens ocultos</item>
+        <item quantity="other">%1$,d itens ocultos</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d item ocultado da lista</item>
+        <item quantity="many">%1$,d itens ocultados da lista</item>
+        <item quantity="other">%1$,d itens ocultados da lista</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="many">%1$,d itens</item>
+        <item quantity="other">%1$,d itens</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d imagem</item>
+        <item quantity="many">%1$d imagens</item>
+        <item quantity="other">%1$d imagens</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Há %1$d ano</item>
+        <item quantity="many">Há %1$d anos</item>
+        <item quantity="other">Há %1$d anos</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="many">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d ficheiro será cifrado e removido da respetiva pasta. Passará a existir apenas no cofre deste dispositivo. Restaure-o antes de desinstalar o Ordo.</item>
+        <item quantity="many">%1$d ficheiros serão cifrados e removidos das respetivas pastas. Passarão a existir apenas no cofre deste dispositivo. Restaure-os antes de desinstalar o Ordo.</item>
+        <item quantity="other">%1$d ficheiros serão cifrados e removidos das respetivas pastas. Passarão a existir apenas no cofre deste dispositivo. Restaure-os antes de desinstalar o Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d ficheiro, apenas com palavra-passe</item>
+        <item quantity="many">%1$d ficheiros, apenas com palavra-passe</item>
+        <item quantity="other">%1$d ficheiros, apenas com palavra-passe</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d ficheiro incluído na cópia de segurança (%2$s)</item>
+        <item quantity="many">%1$d ficheiros incluídos na cópia de segurança (%2$s)</item>
+        <item quantity="other">%1$d ficheiros incluídos na cópia de segurança (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">Não foi possível incluir %1$d ficheiro na cópia de segurança:\n%2$s</item>
+        <item quantity="many">Não foi possível incluir %1$d ficheiros na cópia de segurança:\n%2$s</item>
+        <item quantity="other">Não foi possível incluir %1$d ficheiros na cópia de segurança:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d ficheiro · %2$s</item>
+        <item quantity="many">%1$d ficheiros · %2$s</item>
+        <item quantity="other">%1$d ficheiros · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">A cópia de segurança contém também %1$d ficheiro do cofre. Ficou por restaurar porque o cofre não foi desbloqueado. Restaure novamente a cópia de segurança e desbloqueie o cofre para o recuperar.</item>
+        <item quantity="many">A cópia de segurança contém também %1$d ficheiros do cofre. Ficaram por restaurar porque o cofre não foi desbloqueado. Restaure novamente a cópia de segurança e desbloqueie o cofre para os recuperar.</item>
+        <item quantity="other">A cópia de segurança contém também %1$d ficheiros do cofre. Ficaram por restaurar porque o cofre não foi desbloqueado. Restaure novamente a cópia de segurança e desbloqueie o cofre para os recuperar.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">A cópia de segurança contém também %1$d ficheiro do cofre. Regressa ao cofre, cifrado para este dispositivo. O Ordo pede primeiro que desbloqueie o cofre. Também pode restaurar apenas os restantes ficheiros.</item>
+        <item quantity="many">A cópia de segurança contém também %1$d ficheiros do cofre. Regressam ao cofre, cifrados para este dispositivo. O Ordo pede primeiro que desbloqueie o cofre. Também pode restaurar apenas os restantes ficheiros.</item>
+        <item quantity="other">A cópia de segurança contém também %1$d ficheiros do cofre. Regressam ao cofre, cifrados para este dispositivo. O Ordo pede primeiro que desbloqueie o cofre. Também pode restaurar apenas os restantes ficheiros.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d ficheiro regressou ao cofre.</item>
+        <item quantity="many">%1$d ficheiros regressaram ao cofre.</item>
+        <item quantity="other">%1$d ficheiros regressaram ao cofre.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Mover %1$d item para o lixo?</item>
+        <item quantity="many">Mover %1$d itens para o lixo?</item>
+        <item quantity="other">Mover %1$d itens para o lixo?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Eliminar definitivamente %1$d item? Esta ação não pode ser desfeita.</item>
+        <item quantity="many">Eliminar definitivamente %1$d itens? Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Eliminar definitivamente %1$d itens? Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Eliminar definitivamente %1$d item do lixo? Esta ação não pode ser desfeita.</item>
+        <item quantity="many">Eliminar definitivamente todos os %1$d itens do lixo? Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Eliminar definitivamente todos os %1$d itens do lixo? Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d ficheiro foi restaurado com um novo nome porque o nome original já estava em uso.</item>
+        <item quantity="many">%1$d ficheiros foram restaurados com novos nomes porque os nomes originais já estavam em uso.</item>
+        <item quantity="other">%1$d ficheiros foram restaurados com novos nomes porque os nomes originais já estavam em uso.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d cópia · %2$s de espaço recuperável</item>
+        <item quantity="many">%1$d cópias · %2$s de espaço recuperável</item>
+        <item quantity="other">%1$d cópias · %2$s de espaço recuperável</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Mover %1$d ficheiro (%2$s) para o lixo?</item>
+        <item quantity="many">Mover %1$d ficheiros (%2$s) para o lixo?</item>
+        <item quantity="other">Mover %1$d ficheiros (%2$s) para o lixo?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Eliminar definitivamente %1$d ficheiro (%2$s)? Esta ação não pode ser desfeita.</item>
+        <item quantity="many">Eliminar definitivamente %1$d ficheiros (%2$s)? Esta ação não pode ser desfeita.</item>
+        <item quantity="other">Eliminar definitivamente %1$d ficheiros (%2$s)? Esta ação não pode ser desfeita.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d aplicação</item>
+        <item quantity="many">%1$d aplicações</item>
+        <item quantity="other">%1$d aplicações</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d resultado</item>
+        <item quantity="many">%1$d resultados</item>
+        <item quantity="other">%1$d resultados</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d ficheiro copiado.</item>
+        <item quantity="many">%1$,d ficheiros copiados.</item>
+        <item quantity="other">%1$,d ficheiros copiados.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d ficheiro movido.</item>
+        <item quantity="many">%1$,d ficheiros movidos.</item>
+        <item quantity="other">%1$,d ficheiros movidos.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d ficheiro extraído.</item>
+        <item quantity="many">%1$,d ficheiros extraídos.</item>
+        <item quantity="other">%1$,d ficheiros extraídos.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d ficheiro comprimido.</item>
+        <item quantity="many">%1$,d ficheiros comprimidos.</item>
+        <item quantity="other">%1$,d ficheiros comprimidos.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d ignorado.</item>
+        <item quantity="many">%1$,d ignorados.</item>
+        <item quantity="other">%1$,d ignorados.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d nome adaptado devido a caracteres não permitidos nesse local.</item>
+        <item quantity="many">%1$,d nomes adaptados devido a caracteres não permitidos nesse local.</item>
+        <item quantity="other">%1$,d nomes adaptados devido a caracteres não permitidos nesse local.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Eliminar definitivamente %1$d cópia?</item>
+        <item quantity="many">Eliminar definitivamente %1$d cópias?</item>
+        <item quantity="other">Eliminar definitivamente %1$d cópias?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Mover %1$d cópia para o lixo?</item>
+        <item quantity="many">Mover %1$d cópias para o lixo?</item>
+        <item quantity="other">Mover %1$d cópias para o lixo?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Eliminar %1$d cópia?</item>
+        <item quantity="many">Eliminar %1$d cópias?</item>
+        <item quantity="other">Eliminar %1$d cópias?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">e mais %1$d</item>
+        <item quantity="many">e mais %1$d</item>
+        <item quantity="other">e mais %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d cópia eliminada. Fica uma em cada grupo.</item>
+        <item quantity="many">%1$d cópias eliminadas. Fica uma em cada grupo.</item>
+        <item quantity="other">%1$d cópias eliminadas. Fica uma em cada grupo.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d cópia eliminada, %2$d definitivamente. Fica uma em cada grupo.</item>
+        <item quantity="many">%1$d cópias eliminadas, %2$d definitivamente. Fica uma em cada grupo.</item>
+        <item quantity="other">%1$d cópias eliminadas, %2$d definitivamente. Fica uma em cada grupo.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d texto</item>
+        <item quantity="many">%d textos</item>
+        <item quantity="other">%d textos</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d item movido para o lixo</item>
+        <item quantity="many">%1$d itens movidos para o lixo</item>
+        <item quantity="other">%1$d itens movidos para o lixo</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="many">%1$d temporadas</item>
+        <item quantity="other">%1$d temporadas</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d episódio</item>
+        <item quantity="many">%1$d episódios</item>
+        <item quantity="other">%1$d episódios</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Mover %1$d vídeo para o lixo?</item>
+        <item quantity="many">Mover %1$d vídeos para o lixo?</item>
+        <item quantity="other">Mover %1$d vídeos para o lixo?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Eliminar %1$d vídeo?</item>
+        <item quantity="many">Eliminar %1$d vídeos?</item>
+        <item quantity="other">Eliminar %1$d vídeos?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → o Android reduz para %2$d canal</item>
+        <item quantity="many">%1$s → o Android reduz para %2$d canais</item>
+        <item quantity="other">%1$s → o Android reduz para %2$d canais</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s a %2$s Hz: ritmo uniforme em %3$s dos fotogramas (%4$d vsync por fotograma, total: %5$d)</item>
+        <item quantity="many">%1$s a %2$s Hz: ritmo uniforme em %3$s dos fotogramas (%4$d vsync por fotograma, total: %5$d)</item>
+        <item quantity="other">%1$s a %2$s Hz: ritmo uniforme em %3$s dos fotogramas (%4$d vsync por fotograma, total: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer no último segundo</item>
+        <item quantity="many">%1$s ms · %2$s ms, %3$d buffers no último segundo</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buffers no último segundo</item>
+    </plurals>
+</resources>

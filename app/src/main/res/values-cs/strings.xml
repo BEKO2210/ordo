@@ -11,12 +11,12 @@
 
     <string name="close">Zavřít</string>
     <string name="copy">Kopírovat</string>
-    <string name="cut">Vyjmout</string>
+    <string name="cut">Přesunout</string>
     <string name="default_">Výchozí</string>
     <string name="delete">Smazat</string>
-    <string name="discard">Zrušit</string>
+    <string name="discard">Zahodit</string>
     <string name="edit">Upravit</string>
-    <string name="empty">Prázdný</string>
+    <string name="empty">Prázdné</string>
     <string name="empty_placeholder">(Prázdný)</string>
     <string name="error">Chyba</string>
     <string name="hide">Skrýt</string>
@@ -40,266 +40,266 @@
     <string name="select">Vybrat</string>
     <string name="select_all">Vybrat vše</string>
     <string name="share">Sdílet</string>
-    <string name="show">Ukázat</string>
+    <string name="show">Zobrazit</string>
     <string name="skip">Přeskočit</string>
     <string name="stop">Zastavit</string>
-    <string name="system_default">Výchozí systému</string>
+    <string name="system_default">Podle systému</string>
     <string name="unknown">Neznámý</string>
-    <string name="view">Zobrazení</string>
+    <string name="view">Zobrazit</string>
 
     <!-- android.R.string.app_not_found -->
     <string name="activity_not_found">Nebyla nalezena vhodná aplikace pro tuto akci</string>
     <string name="open_settings">Otevřít nastavení</string>
-    <string name="shortcut_created">Zkratka byla vytvořena</string>
+    <string name="shortcut_created">Zástupce vytvořen</string>
 
     <plurals name="size_in_bytes_format">
-        <item quantity="one">%1$,d byte</item>
-        <item quantity="few">%1$,d byty</item>
-        <item quantity="many">%1$,d bytů</item>
-        <item quantity="other">%1$,d bytů</item>
+        <item quantity="one">%1$,d bajt</item>
+        <item quantity="few">%1$,d bajty</item>
+        <item quantity="many">%1$,d bajtu</item>
+        <item quantity="other">%1$,d bajtů</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Aplikace potřebuje přístup k práci se soubory. Povolte přístup v dalším systémovém dialogu, prosím.</string>
+    <string name="all_files_access_rationale_message">Aplikace potřebuje přístup ke všem souborům, aby je mohla spravovat. Povolte přístup na následující obrazovce systémových nastavení.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Aplikace vyžaduje povolení přístupu k souborům. V dalším dialogu klikněte na \"POVOLIT\", prosím.</string>
-    <string name="storage_permission_permanently_denied_message">Aplikace potřebuje povolení přístupu k souborům. Prosím udělte povolení \"Úložiště\" v nastavení.</string>
+    <string name="storage_permission_rationale_message">Aplikace potřebuje oprávnění k přístupu k souborům. V následujícím systémovém dialogu klepněte na „POVOLIT“.</string>
+    <string name="storage_permission_permanently_denied_message">Aplikace potřebuje oprávnění k přístupu k souborům. V nastavení systému udělte oprávnění „Úložiště“.</string>
     <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Aplikace potřebuje oprávnění pro posílání oznámení o operacích se soubory. Prosíme vyberte \"Povolit\" v následující výzvě systému.</string>
-    <string name="notification_permission_permanently_denied_message">Aplikace potřebuje oprávnění pro posílání oznámení o operacích se soubory. Prosíme udělte oprávnění \"Oznámení\" v nastavení systému.</string>
+    <string name="notification_permission_rationale_message">Aplikace potřebuje oprávnění k zobrazování oznámení o operacích se soubory. V následujícím systémovém dialogu klepněte na „Povolit“.</string>
+    <string name="notification_permission_permanently_denied_message">Aplikace potřebuje oprávnění k zobrazování oznámení o operacích se soubory. V nastavení systému udělte oprávnění „Oznámení“.</string>
 
-    <string name="notification_channel_background_activity_start_name">Akce probíhají v pozadí</string>
-    <string name="notification_channel_background_activity_start_description">Podnikněte kroky, když aplikace běžela na pozadí</string>
-    <string name="notification_channel_file_job_name">Operace se souborem</string>
-    <string name="notification_channel_file_job_description">Zobrazit a ovládat operace se souborem</string>
+    <string name="notification_channel_background_activity_start_name">Akce na pozadí</string>
+    <string name="notification_channel_background_activity_start_description">Provádění akcí, když aplikace běží na pozadí</string>
+    <string name="notification_channel_file_job_name">Operace se soubory</string>
+    <string name="notification_channel_file_job_description">Zobrazovat a ovládat operace se soubory</string>
     <string name="notification_channel_ftp_server_name">Server FTP</string>
-    <string name="notification_channel_ftp_server_description">Zobrazit a kontrolovat FTP server</string>
+    <string name="notification_channel_ftp_server_description">Zobrazovat a ovládat server FTP</string>
 
-    <string name="file_action_archive_password_title">Heslo vyžadováno</string>
-    <string name="file_action_archive_password_message_format">\"%1$s\" je chráněno heslem.</string>
+    <string name="file_action_archive_password_title">Je vyžadováno heslo</string>
+    <string name="file_action_archive_password_message_format">„%1$s“ je chráněno heslem.</string>
     <string name="file_action_archive_password_error_empty">Heslo nemůže být prázdné</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
         <item quantity="one">Příprava ke kompresi %1$,d souboru (%2$s)</item>
         <item quantity="few">Příprava ke kompresi %1$,d souborů (%2$s)</item>
-        <item quantity="many">Příprava ke kompresi %1$,d souborů (%2$s)</item>
+        <item quantity="many">Příprava ke kompresi %1$,d souboru (%2$s)</item>
         <item quantity="other">Příprava ke kompresi %1$,d souborů (%2$s)</item>
     </plurals>
-    <string name="file_job_archive_notification_title_one_format">Komprese \"%1$s\" do \"%2$s\"</string>
+    <string name="file_job_archive_notification_title_one_format">Komprese „%1$s“ do „%2$s“</string>
     <plurals name="file_job_archive_notification_title_multiple_format">
-        <item quantity="one">Komprese %1$,d souboru do \"%2$s\"</item>
-        <item quantity="few">Komprese %1$,d souborů do \"%2$s\"</item>
-        <item quantity="many">Komprese %1$,d souborů do \"%2$s\"</item>
-        <item quantity="other">Komprese %1$,d souborů do \"%2$s\"</item>
+        <item quantity="one">Komprese %1$,d souboru do „%2$s“</item>
+        <item quantity="few">Komprese %1$,d souborů do „%2$s“</item>
+        <item quantity="many">Komprese %1$,d souboru do „%2$s“</item>
+        <item quantity="other">Komprese %1$,d souborů do „%2$s“</item>
     </plurals>
     <plurals name="file_job_copy_scan_notification_title_format">
-        <item quantity="one">Příprava pro kopírování %1$,d souboru (%2$s)</item>
-        <item quantity="few">Příprava pro kopírování %1$,d souborů (%2$s)</item>
-        <item quantity="many">Příprava pro kopírování %1$,d souborů (%2$s)</item>
-        <item quantity="other">Příprava pro kopírování %1$,d souborů (%2$s)</item>
+        <item quantity="one">Příprava ke kopírování %1$,d souboru (%2$s)</item>
+        <item quantity="few">Příprava ke kopírování %1$,d souborů (%2$s)</item>
+        <item quantity="many">Příprava ke kopírování %1$,d souboru (%2$s)</item>
+        <item quantity="other">Příprava ke kopírování %1$,d souborů (%2$s)</item>
     </plurals>
-    <string name="file_job_copy_notification_title_one_format">Kopírování \"%1$s\" do \"%2$s\"</string>
+    <string name="file_job_copy_notification_title_one_format">Kopírování „%1$s“ do „%2$s“</string>
     <plurals name="file_job_copy_notification_title_multiple_format">
-        <item quantity="one">Kopírování %1$,d souboru do \"%2$s\"</item>
-        <item quantity="few">Kopírování %1$,d souborů do \"%2$s\"</item>
-        <item quantity="many">Kopírování %1$,d souborů do \"%2$s\"</item>
-        <item quantity="other">Kopírování %1$,d souborů do \"%2$s\"</item>
+        <item quantity="one">Kopírování %1$,d souboru do „%2$s“</item>
+        <item quantity="few">Kopírování %1$,d souborů do „%2$s“</item>
+        <item quantity="many">Kopírování %1$,d souboru do „%2$s“</item>
+        <item quantity="other">Kopírování %1$,d souborů do „%2$s“</item>
     </plurals>
     <plurals name="file_job_extract_scan_notification_title_format">
         <item quantity="one">Příprava k rozbalení %1$,d souboru (%2$s)</item>
         <item quantity="few">Příprava k rozbalení %1$,d souborů (%2$s)</item>
-        <item quantity="many">Příprava k rozbalení %1$,d souborů (%2$s)</item>
+        <item quantity="many">Příprava k rozbalení %1$,d souboru (%2$s)</item>
         <item quantity="other">Příprava k rozbalení %1$,d souborů (%2$s)</item>
     </plurals>
-    <string name="file_job_extract_notification_title_one_format">Rozbalování \"%1$s\" do \"%2$s\"</string>
+    <string name="file_job_extract_notification_title_one_format">Rozbalování „%1$s“ do „%2$s“</string>
     <plurals name="file_job_extract_notification_title_multiple_format">
-        <item quantity="one">Rozbalování %1$,d souboru do \"%2$s\"</item>
-        <item quantity="few">Rozbalování %1$,d souborů do \"%2$s\"</item>
-        <item quantity="many">Rozbalování %1$,d souborů do \"%2$s\"</item>
-        <item quantity="other">Rozbalování %1$,d souborů do \"%2$s\"</item>
+        <item quantity="one">Rozbalování %1$,d souboru do „%2$s“</item>
+        <item quantity="few">Rozbalování %1$,d souborů do „%2$s“</item>
+        <item quantity="many">Rozbalování %1$,d souboru do „%2$s“</item>
+        <item quantity="other">Rozbalování %1$,d souborů do „%2$s“</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
         <item quantity="one">Příprava k přesunu %1$,d souboru (%2$s)</item>
         <item quantity="few">Příprava k přesunu %1$,d souborů (%2$s)</item>
-        <item quantity="many">Příprava k přesunu %1$,d souborů (%2$s)</item>
+        <item quantity="many">Příprava k přesunu %1$,d souboru (%2$s)</item>
         <item quantity="other">Příprava k přesunu %1$,d souborů (%2$s)</item>
     </plurals>
-    <string name="file_job_move_notification_title_one_format">Přesouvání \"%1$s\" do \"%2$s\"</string>
+    <string name="file_job_move_notification_title_one_format">Přesouvání „%1$s“ do „%2$s“</string>
     <plurals name="file_job_move_notification_title_multiple_format">
-        <item quantity="one">Přesouvání %1$,d souboru do \"%2$s\"</item>
-        <item quantity="few">Přesouvání %1$,d souborů do \"%2$s\"</item>
-        <item quantity="many">Přesouvání %1$,d souborů do \"%2$s\"</item>
-        <item quantity="other">Přesouvání %1$,d souborů do \"%2$s\"</item>
+        <item quantity="one">Přesouvání %1$,d souboru do „%2$s“</item>
+        <item quantity="few">Přesouvání %1$,d souborů do „%2$s“</item>
+        <item quantity="many">Přesouvání %1$,d souboru do „%2$s“</item>
+        <item quantity="other">Přesouvání %1$,d souborů do „%2$s“</item>
     </plurals>
-    <string name="file_job_transfer_size_notification_text_one_format">%1$s/%2$s</string>
+    <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
     <plurals name="file_job_delete_scan_notification_title_format">
-        <item quantity="one">Připrava ke smazání %1$,d souboru</item>
+        <item quantity="one">Příprava ke smazání %1$,d souboru</item>
         <item quantity="few">Příprava ke smazání %1$,d souborů</item>
-        <item quantity="many">Příprava ke smazání %1$,d souborů</item>
+        <item quantity="many">Příprava ke smazání %1$,d souboru</item>
         <item quantity="other">Příprava ke smazání %1$,d souborů</item>
     </plurals>
-    <string name="file_job_delete_notification_title_one_format">Mazání \"%1$s\"</string>
+    <string name="file_job_delete_notification_title_one_format">Mazání „%1$s“</string>
     <plurals name="file_job_delete_notification_title_multiple_format">
         <item quantity="one">Mazání %1$,d souboru</item>
         <item quantity="few">Mazání %1$,d souborů</item>
-        <item quantity="many">Mazání %1$,d souborů</item>
+        <item quantity="many">Mazání %1$,d souboru</item>
         <item quantity="other">Mazání %1$,d souborů</item>
     </plurals>
     <plurals name="file_job_set_owner_scan_notification_title_format">
-        <item quantity="one">Příprava pro změnu majitele %1$,d souboru</item>
-        <item quantity="few">Příprava pro změnu majitele %1$,d soubory</item>
-        <item quantity="many">Příprava pro změnu majitele %1$,d souborů</item>
-        <item quantity="other">Příprava pro změnu majitele %1$,d souborů</item>
+        <item quantity="one">Příprava ke změně vlastníka %1$,d souboru</item>
+        <item quantity="few">Příprava ke změně vlastníka %1$,d souborů</item>
+        <item quantity="many">Příprava ke změně vlastníka %1$,d souboru</item>
+        <item quantity="other">Příprava ke změně vlastníka %1$,d souborů</item>
     </plurals>
-    <string name="file_job_set_owner_notification_title_one_format">Měním majitele pro \"%1$s\"</string>
+    <string name="file_job_set_owner_notification_title_one_format">Změna vlastníka souboru „%1$s“</string>
     <plurals name="file_job_set_owner_notification_title_multiple_format">
-        <item quantity="one">Změna majitele pro %1$,d soubor</item>
-        <item quantity="few">Změna majitele pro %1$,d soubory</item>
-        <item quantity="many">Změna majitele pro %1$,d souborů</item>
-        <item quantity="other">Změna majitele pro %1$,d souborů</item>
+        <item quantity="one">Změna vlastníka %1$,d souboru</item>
+        <item quantity="few">Změna vlastníka %1$,d souborů</item>
+        <item quantity="many">Změna vlastníka %1$,d souboru</item>
+        <item quantity="other">Změna vlastníka %1$,d souborů</item>
     </plurals>
     <plurals name="file_job_set_group_scan_notification_title_format">
-        <item quantity="one">Příprava pro změnu skupiny pro %1$,d soubor</item>
-        <item quantity="few">Příprava pro změnu skupiny pro %1$,d soubory</item>
-        <item quantity="many">Příprava pro změnu skupiny pro %1$,d souborů</item>
-        <item quantity="other">Příprava pro změnu skupiny pro %1$,d souborů</item>
+        <item quantity="one">Příprava ke změně skupiny %1$,d souboru</item>
+        <item quantity="few">Příprava ke změně skupiny %1$,d souborů</item>
+        <item quantity="many">Příprava ke změně skupiny %1$,d souboru</item>
+        <item quantity="other">Příprava ke změně skupiny %1$,d souborů</item>
     </plurals>
-    <string name="file_job_set_group_notification_title_one_format">Změna skupiny pro \"%1$s\"</string>
+    <string name="file_job_set_group_notification_title_one_format">Změna skupiny souboru „%1$s“</string>
     <plurals name="file_job_set_group_notification_title_multiple_format">
-        <item quantity="one">Změna skupiny pro %1$,d souborů</item>
-        <item quantity="few">Změna skupiny pro %1$,d soubory</item>
-        <item quantity="many">Změna skupiny pro %1$,d souborů</item>
-        <item quantity="other">Změna skupiny pro %1$,d souborů</item>
+        <item quantity="one">Změna skupiny %1$,d souboru</item>
+        <item quantity="few">Změna skupiny %1$,d souborů</item>
+        <item quantity="many">Změna skupiny %1$,d souboru</item>
+        <item quantity="other">Změna skupiny %1$,d souborů</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
-        <item quantity="one">Příprava ke změně režimu pro %1$,d soubor</item>
-        <item quantity="few">Příprava ke změně režimu pro %1$,d soubory</item>
-        <item quantity="many">Příprava ke změně režimu pro %1$,d souborů</item>
-        <item quantity="other">Příprava ke změně režimu pro %1$,d souborů</item>
+        <item quantity="one">Příprava ke změně přístupových práv %1$,d souboru</item>
+        <item quantity="few">Příprava ke změně přístupových práv %1$,d souborů</item>
+        <item quantity="many">Příprava ke změně přístupových práv %1$,d souboru</item>
+        <item quantity="other">Příprava ke změně přístupových práv %1$,d souborů</item>
     </plurals>
-    <string name="file_job_set_mode_notification_title_one_format">Změna režimu pro \"%1$s\"</string>
+    <string name="file_job_set_mode_notification_title_one_format">Změna přístupových práv souboru „%1$s“</string>
     <plurals name="file_job_set_mode_notification_title_multiple_format">
-        <item quantity="one">Změna režimu pro %1$,d soubor</item>
-        <item quantity="few">Změna režimu pro %1$,d soubory</item>
-        <item quantity="many">Změna režimu pro %1$,d souborů</item>
-        <item quantity="other">Změna režimu pro %1$,d souborů</item>
+        <item quantity="one">Změna přístupových práv %1$,d souboru</item>
+        <item quantity="few">Změna přístupových práv %1$,d souborů</item>
+        <item quantity="many">Změna přístupových práv %1$,d souboru</item>
+        <item quantity="other">Změna přístupových práv %1$,d souborů</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
         <item quantity="one">Příprava ke změně kontextu SELinuxu pro %1$,d soubor</item>
         <item quantity="few">Příprava ke změně kontextu SELinuxu pro %1$,d soubory</item>
-        <item quantity="many">Příprava ke změně kontextu SELinuxu pro %1$,d souborů</item>
+        <item quantity="many">Příprava ke změně kontextu SELinuxu pro %1$,d souboru</item>
         <item quantity="other">Příprava ke změně kontextu SELinuxu pro %1$,d souborů</item>
     </plurals>
-    <string name="file_job_set_selinux_context_notification_title_one_format">Změna kontextu SELinuxu pro \"%1$s\"</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">Změna kontextu SELinuxu pro „%1$s“</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
         <item quantity="one">Změna kontextu SELinuxu pro %1$,d soubor</item>
-        <item quantity="few">Změna kontextu SELinuxu pro %1$,d soubry</item>
-        <item quantity="many">Změna kontextu SELinuxu pro %1$,d souborů</item>
+        <item quantity="few">Změna kontextu SELinuxu pro %1$,d soubory</item>
+        <item quantity="many">Změna kontextu SELinuxu pro %1$,d souboru</item>
         <item quantity="other">Změna kontextu SELinuxu pro %1$,d souborů</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
         <item quantity="one">Příprava k obnově kontextu SELinuxu pro %1$,d soubor</item>
         <item quantity="few">Příprava k obnově kontextu SELinuxu pro %1$,d soubory</item>
-        <item quantity="many">Příprava k obnově kontextu SELinuxu pro %1$,d souborů</item>
+        <item quantity="many">Příprava k obnově kontextu SELinuxu pro %1$,d souboru</item>
         <item quantity="other">Příprava k obnově kontextu SELinuxu pro %1$,d souborů</item>
     </plurals>
-    <string name="file_job_restore_selinux_context_notification_title_one_format">Obnovování kontextu SELinuxu pro \"%1$s\"</string>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">Obnovování kontextu SELinuxu pro „%1$s“</string>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
         <item quantity="one">Obnovování kontextu SELinuxu pro %1$,d soubor</item>
         <item quantity="few">Obnovování kontextu SELinuxu pro %1$,d soubory</item>
-        <item quantity="many">Obnovování kontextu SELinuxu pro %1$,d souborů</item>
+        <item quantity="many">Obnovování kontextu SELinuxu pro %1$,d souboru</item>
         <item quantity="other">Obnovování kontextu SELinuxu pro %1$,d souborů</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
-    <string name="file_job_write_notification_title_format">Zapisování do \"%1$s\"</string>
+    <string name="file_job_write_notification_title_format">Zapisování do „%1$s“</string>
     <string name="file_job_create_error_title">Chyba při vytváření</string>
-    <string name="file_job_create_error_message_format">Nastala chyba při vytváření \"%1$s\".\n%2$s</string>
+    <string name="file_job_create_error_message_format">Nastala chyba při vytváření „%1$s“.\n%2$s</string>
     <string name="file_job_cannot_copy_into_itself_title">Nelze kopírovat složku do sebe</string>
     <string name="file_job_cannot_extract_into_itself_title">Nelze rozbalit složku do sebe</string>
-    <string name="file_job_cannot_move_into_itself_title">Nelze přesunout složku do stejné složky</string>
+    <string name="file_job_cannot_move_into_itself_title">Složku nelze přesunout do sebe samé</string>
     <string name="file_job_cannot_copy_move_into_itself_message">Cílová složka se nachází uvnitř zdrojové složky.</string>
-    <string name="file_job_cannot_copy_over_itself_title">Nelze zkopírovat soubor přes sebe</string>
-    <string name="file_job_cannot_extract_over_itself_title">Nelze rozbalit soubor přes sebe</string>
-    <string name="file_job_cannot_move_over_itself_title">Nelze přesunout soubor přes sebe</string>
+    <string name="file_job_cannot_copy_over_itself_title">Soubor nelze přepsat jeho vlastní kopií</string>
+    <string name="file_job_cannot_extract_over_itself_title">Soubor nelze při rozbalování přepsat jím samotným</string>
+    <string name="file_job_cannot_move_over_itself_title">Soubor nelze při přesunu přepsat jím samotným</string>
     <string name="file_job_cannot_copy_move_over_itself_message">Zdrojový soubor by byl přepsán cílovým souborem.</string>
-    <string name="file_job_replace_title_format">Nahradit soubor \"%1$s\"?</string>
-    <string name="file_job_replace_message_format">V \"%1$s\" již existuje soubor se stejným jménem.\nNahrazením se přepíše jeho obsah.</string>
+    <string name="file_job_replace_title_format">Nahradit soubor „%1$s“?</string>
+    <string name="file_job_replace_message_format">V „%1$s“ již existuje soubor se stejným názvem.\nNahrazením se přepíše jeho obsah.</string>
     <string name="file_job_replace_target_name">Původní soubor</string>
     <string name="file_job_replace_source_name">Nahradit</string>
-    <string name="file_job_merge_title_format">Sloučit složku \"%1$s\"?</string>
-    <string name="file_job_merge_copy_message_format">Před nahrazením souborů ve složce, které jsou v rozporu s kopírovanými soubory, bude požádáno o potvrzení o sloučení.</string>
-    <string name="file_job_merge_extract_message_format">Před nahrazením souborů ve složce, které jsou v rozporu s extrahovanými soubory, bude požádáno o potvrzení o sloučení.</string>
-    <string name="file_job_merge_move_message_format">Před nahrazením souborů ve složce, které jsou v rozporu s přesouvanými soubory, bude požádáno o potvrzení o sloučení.</string>
+    <string name="file_job_merge_title_format">Sloučit složku „%1$s“?</string>
+    <string name="file_job_merge_copy_message_format">Při sloučení budete vyzváni k potvrzení nahrazení souboru ve složce, který má stejný název jako kopírovaný soubor.</string>
+    <string name="file_job_merge_extract_message_format">Při sloučení budete vyzváni k potvrzení nahrazení souboru ve složce, který má stejný název jako rozbalovaný soubor.</string>
+    <string name="file_job_merge_move_message_format">Při sloučení budete vyzváni k potvrzení nahrazení souboru ve složce, který má stejný název jako přesouvaný soubor.</string>
     <string name="file_job_merge_target_name">Původní složka</string>
     <string name="file_job_merge_source_name">Sloučit s</string>
-    <string name="file_job_conflict_show_name">Zvolte nové jméno destinace</string>
+    <string name="file_job_conflict_show_name">Zvolte nový název cílové položky</string>
     <string name="file_job_conflict_name_hint">Nový název</string>
-    <string name="file_job_archive_error_title_format">Chyba při kompresi \"%1$s\"</string>
-    <string name="file_job_archive_error_message_format">Nastala chyba při kompresi souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_copy_error_title_format">Chyba při kopírování \"%1$s\"</string>
-    <string name="file_job_copy_error_message_format">Nastala chyba při kopírování souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_extract_error_title_format">Chyba při rozbalování \"%1$s\"</string>
-    <string name="file_job_extract_error_message_format">Nastala chyba při rozbalování souboru do \"%1$s\".\n%2$s</string>
-    <string name="file_job_move_error_title_format">Chyba při přesouvání \"%1$s\"</string>
-    <string name="file_job_move_error_message_format">Nastala chyba při přesouvání souboru do \"%1$s\".\n%2$s</string>
+    <string name="file_job_archive_error_title_format">Chyba při kompresi „%1$s“</string>
+    <string name="file_job_archive_error_message_format">Nastala chyba při kompresi souboru do „%1$s“.\n%2$s</string>
+    <string name="file_job_copy_error_title_format">Chyba při kopírování „%1$s“</string>
+    <string name="file_job_copy_error_message_format">Nastala chyba při kopírování souboru do „%1$s“.\n%2$s</string>
+    <string name="file_job_extract_error_title_format">Chyba při rozbalování „%1$s“</string>
+    <string name="file_job_extract_error_message_format">Nastala chyba při rozbalování souboru do „%1$s“.\n%2$s</string>
+    <string name="file_job_move_error_title_format">Chyba při přesouvání „%1$s“</string>
+    <string name="file_job_move_error_message_format">Nastala chyba při přesouvání souboru do „%1$s“.\n%2$s</string>
     <string name="file_job_delete_error_title">Chyba při mazání</string>
-    <string name="file_job_delete_error_message_format">Nastala chyba při mazání \"%1$s\".\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Chyba při přejmenovávání \"%1$s\"</string>
-    <string name="file_job_rename_error_message_format">Nastala chyba při přejmenovávání souboru na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_owner_error_title_format">Chyba při změně majitele \"%1$s\"</string>
-    <string name="file_job_set_owner_error_message_format">Nastala chyba při změně majitele na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_group_error_title_format">Chyba při změně skupiny pro \"%1$s\"</string>
-    <string name="file_job_set_group_error_message_format">Nastala chyba při změně skupiny na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Chyba při změně režimu pro \"%1$s\"</string>
-    <string name="file_job_set_mode_error_message_format">Nastala chyba při změně režimu na \"%1$s\".\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Chyba při změně kontextu SELinuxu pro \"%1$s\"</string>
-    <string name="file_job_set_selinux_context_error_message_format">Nastala chyba při změně kontextu SELinuxu na \"%1$s\".\n%2$s</string>
+    <string name="file_job_delete_error_message_format">Nastala chyba při mazání „%1$s“.\n%2$s</string>
+    <string name="file_job_rename_error_title_format">Chyba při přejmenovávání „%1$s“</string>
+    <string name="file_job_rename_error_message_format">Nastala chyba při přejmenovávání souboru na „%1$s“.\n%2$s</string>
+    <string name="file_job_set_owner_error_title_format">Chyba při změně vlastníka „%1$s“</string>
+    <string name="file_job_set_owner_error_message_format">Nastala chyba při změně vlastníka na „%1$s“.\n%2$s</string>
+    <string name="file_job_set_group_error_title_format">Chyba při změně skupiny pro „%1$s“</string>
+    <string name="file_job_set_group_error_message_format">Nastala chyba při změně skupiny na „%1$s“.\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">Chyba při změně přístupových práv pro „%1$s“</string>
+    <string name="file_job_set_mode_error_message_format">Nastala chyba při změně přístupových práv na „%1$s“.\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">Chyba při změně kontextu SELinuxu pro „%1$s“</string>
+    <string name="file_job_set_selinux_context_error_message_format">Nastala chyba při změně kontextu SELinuxu na „%1$s“.\n%2$s</string>
     <string name="file_job_restore_selinux_context_error_title">Chyba při obnově kontextu SELinuxu</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Nastala chyba při obnově kontextu SELinuxu pro \"%1$s\".\n%2$s</string>
+    <string name="file_job_restore_selinux_context_error_message_format">Nastala chyba při obnově kontextu SELinuxu pro „%1$s“.\n%2$s</string>
     <string name="file_job_write_error_title">Chyba při zapisování</string>
-    <string name="file_job_write_error_message_format">Nastala chyba při zapisování \"%1$s\".\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Nastala chyba při získávání informací o \"%1$s\".</string>
-    <string name="file_job_remount_format">Nastavit \"%1$s\" jako čtení-zápis</string>
-    <string name="file_job_remount_loading_format">Nastavování \"%1$s\" jako čtení-zápis</string>
-    <string name="file_job_remount_success_format">\"%1$s\" bylo nastaveno jako čtení-zápis</string>
+    <string name="file_job_write_error_message_format">Nastala chyba při zapisování „%1$s“.\n%2$s</string>
+    <string name="file_job_get_information_error_message_format">Nastala chyba při získávání informací o „%1$s“.</string>
+    <string name="file_job_remount_format">Znovu připojit „%1$s“ pro čtení i zápis</string>
+    <string name="file_job_remount_loading_format">Opětovné připojování „%1$s“ pro čtení i zápis…</string>
+    <string name="file_job_remount_success_format">„%1$s“ bylo znovu připojeno pro čtení i zápis</string>
     <string name="file_job_action_all">Použít tuto akci na všechny soubory</string>
 
     <string name="file_open_apk_message">Tento soubor je balíčkem pro systém Android. Chcete jej nainstalovat nebo zobrazit jeho obsah?</string>
     <string name="file_open_as_title">Otevřít jako…</string>
-    <string name="file_open_as_title_format">Otevřít \"%1$s\" jako</string>
+    <string name="file_open_as_title_format">Otevřít „%1$s“ jako</string>
     <string name="file_open_as_type_text">Text</string>
     <string name="file_open_as_type_image">Obrázek</string>
     <string name="file_open_as_type_audio">Zvuk</string>
     <string name="file_open_as_type_video">Video</string>
     <string name="file_open_as_type_directory">Složka</string>
     <string name="file_open_as_type_any">Jiné</string>
-    <string name="file_install_apk_from_background_title_format">\"%1$s\" je připraveno na instalaci</string>
+    <string name="file_install_apk_from_background_title_format">Soubor „%1$s“ je připraven k instalaci</string>
     <string name="file_install_apk_from_background_text">Klepněte pro instalaci</string>
-    <string name="file_open_from_background_title_format">\"%1$s\" je připraveno na otevření</string>
+    <string name="file_open_from_background_title_format">Soubor „%1$s“ je připraven k otevření</string>
     <string name="file_open_from_background_text">Klepněte pro otevření</string>
     <string name="file_name_error_empty">Název souboru nemůže být prázdný</string>
     <string name="file_name_error_invalid">Neplatný název souboru</string>
     <string name="file_name_error_already_exists">Soubor s tímto názvem již existuje</string>
     <string name="file_replace_message_format">Nahradit „%1$s“?</string>
-    <string name="file_delete_message_file_format">Smazat \"%1$s\"?</string>
-    <string name="file_delete_message_directory_format">Smazat složku \"%1$s\" a její obsah?</string>
+    <string name="file_delete_message_file_format">Smazat „%1$s“?</string>
+    <string name="file_delete_message_directory_format">Smazat složku „%1$s“ a její obsah? Smažou se i skryté soubory v této složce.</string>
     <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Odstranit %1$,d soubor?</item>
-        <item quantity="few">Odstranit %1$,d soubory?</item>
-        <item quantity="many">Odstranit %1$,d souborů?</item>
-        <item quantity="other">Odstranit %1$,d souborů?</item>
+        <item quantity="one">Smazat %1$,d soubor?</item>
+        <item quantity="few">Smazat %1$,d soubory?</item>
+        <item quantity="many">Smazat %1$,d souboru?</item>
+        <item quantity="other">Smazat %1$,d souborů?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Odstranit %1$,d složku a její obsah?</item>
-        <item quantity="few">Odstranit %1$,d složky a jejich obsahy?</item>
-        <item quantity="many">Odstranit %1$,d složek a jejich obsahy?</item>
-        <item quantity="other">Odstranit %1$,d složek a jejich obsahy?</item>
+        <item quantity="one">Smazat %1$,d složku a její obsah? Smažou se i skryté soubory v této složce.</item>
+        <item quantity="few">Smazat %1$,d složky a jejich obsah? Smažou se i skryté soubory v těchto složkách.</item>
+        <item quantity="many">Smazat %1$,d složky a jejich obsah? Smažou se i skryté soubory v těchto složkách.</item>
+        <item quantity="other">Smazat %1$,d složek a jejich obsah? Smažou se i skryté soubory v těchto složkách.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Odstranit %1$,d položku?</item>
-        <item quantity="few">Odstranit %1$,d položky?</item>
-        <item quantity="many">Odstranit %1$,d položek?</item>
-        <item quantity="other">Odstranit %1$,d položek?</item>
+        <item quantity="one">Smazat %1$,d položku? Smažou se i skryté soubory v těchto složkách.</item>
+        <item quantity="few">Smazat %1$,d položky? Smažou se i skryté soubory v těchto složkách.</item>
+        <item quantity="many">Smazat %1$,d položky? Smažou se i skryté soubory v těchto složkách.</item>
+        <item quantity="other">Smazat %1$,d položek? Smažou se i skryté soubory v těchto složkách.</item>
     </plurals>
     <string name="file_create_archive_title">Vytvořit archiv</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -327,19 +327,19 @@
     <plurals name="file_list_subtitle_directory_count_format">
         <item quantity="one">%1$,d složka</item>
         <item quantity="few">%1$,d složky</item>
-        <item quantity="many">%1$,d složek</item>
+        <item quantity="many">%1$,d složky</item>
         <item quantity="other">%1$,d složek</item>
     </plurals>
     <plurals name="file_list_subtitle_file_count_format">
         <item quantity="one">%1$,d soubor</item>
         <item quantity="few">%1$,d soubory</item>
-        <item quantity="many">%1$,d souborů</item>
+        <item quantity="many">%1$,d souboru</item>
         <item quantity="other">%1$,d souborů</item>
     </plurals>
     <string name="file_list_subtitle_separator">,\u0020</string>
-    <string name="file_list_path_error_empty">Cesta nemůže být prázná</string>
+    <string name="file_list_path_error_empty">Cesta nemůže být prázdná</string>
     <string name="file_list_path_error_invalid">Neplatná cesta</string>
-    <string name="file_list_action_view_sort">Zobrazení a seřazení</string>
+    <string name="file_list_action_view_sort">Zobrazení a řazení</string>
     <string name="file_list_action_view_list">Seznam</string>
     <string name="file_list_action_view_grid">Mřížka</string>
     <string name="file_list_action_sort_by_name">Název</string>
@@ -354,15 +354,15 @@
     <string name="file_list_action_navigate_to">Jít na</string>
     <string name="file_list_action_show_hidden_files">Zobrazit skryté soubory</string>
     <string name="file_list_action_copy_path">Zkopírovat cestu</string>
-    <string name="file_list_action_open_in_terminal">Otevřít v příkazovém řádku</string>
+    <string name="file_list_action_open_in_terminal">Otevřít v terminálu</string>
     <string name="file_list_action_add_bookmark">Přidat záložku</string>
     <string name="file_list_action_create_shortcut">Vytvořit zástupce</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Otevřít v novém okně</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">Vybráno %1$,d</string>
     <string name="file_list_create_file_name_hint">Název souboru</string>
-    <string name="file_list_open_current_directory_format">Vybrat “%1$s”</string>
-    <string name="file_list_paste_move_title_format">Přesouvání %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Kopírování %1$,d</string>
+    <string name="file_list_open_current_directory_format">Vybrat „%1$s“</string>
+    <string name="file_list_paste_move_title_format">Vybráno %1$,d</string>
+    <string name="file_list_paste_copy_title_format">Vybráno %1$,d</string>
     <string name="file_list_paste_extract_title_format">Rozbalování %1$,d</string>
     <string name="file_list_paste_action_extract_here">Rozbalit zde</string>
     <string name="file_list_empty">Žádné soubory</string>
@@ -375,26 +375,26 @@
     <string name="file_item_action_archive">Zkomprimovat</string>
     <string name="file_item_action_properties">Vlastnosti</string>
 
-    <string name="file_properties_title_format">Vlastnosti \"%1$s\"</string>
+    <string name="file_properties_title_format">Vlastnosti „%1$s“</string>
     <string name="file_properties_basic">Základní</string>
     <string name="file_properties_basic_name">Název</string>
     <string name="file_properties_basic_type">Typ</string>
-    <string name="file_properties_basic_type_format">%1$s(%2$s)</string>
-    <string name="file_properties_basic_type_symbolic_link_format">Odkaz k %1$s(%2$s)</string>
+    <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
+    <string name="file_properties_basic_type_symbolic_link_format">Odkaz na %1$s (%2$s)</string>
     <string name="file_properties_basic_symbolic_link_target">Cíl odkazu</string>
     <string name="file_properties_basic_size">Velikost</string>
-    <string name="file_properties_basic_size_with_human_readable_format">%1$s(%2$s)</string>
+    <string name="file_properties_basic_size_with_human_readable_format">%1$s (%2$s)</string>
     <string name="file_properties_basic_contents">Obsah</string>
     <plurals name="file_properties_basic_contents_format">
-        <item quantity="one">%1$,d položka, s velikostí %2$s</item>
+        <item quantity="one">%1$,d položka, celkem %2$s</item>
         <item quantity="few">%1$,d položky, celkem %2$s</item>
-        <item quantity="many">%1$,d položek, celkem %2$s</item>
+        <item quantity="many">%1$,d položky, celkem %2$s</item>
         <item quantity="other">%1$,d položek, celkem %2$s</item>
     </plurals>
     <string name="file_properties_basic_last_modification_time">Změněno</string>
-    <string name="file_properties_basic_parent_directory">Mateřská složka</string>
-    <string name="file_properties_basic_archive_file">Archivovaný soubor</string>
-    <string name="file_properties_basic_archive_entry">Archivovaná položka</string>
+    <string name="file_properties_basic_parent_directory">Nadřazená složka</string>
+    <string name="file_properties_basic_archive_file">Soubor archivu</string>
+    <string name="file_properties_basic_archive_entry">Položka archivu</string>
     <string name="file_properties_basic_free_space">Volné místo</string>
     <string name="file_properties_permission">Oprávnění</string>
     <string name="file_properties_permission_owner">Vlastník</string>
@@ -404,9 +404,9 @@
     <string name="file_properties_permission_set_group_title">Změnit skupinu</string>
     <string name="file_properties_permission_set_principal_filter_hint">Zadejte název nebo ID</string>
     <string name="file_properties_permission_set_principal_system">Systém</string>
-    <string name="file_properties_permission_mode">Režim</string>
+    <string name="file_properties_permission_mode">Přístupová práva</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
-    <string name="file_properties_permission_set_mode_title">Změnit režim</string>
+    <string name="file_properties_permission_set_mode_title">Změnit přístupová práva</string>
     <string name="file_properties_permission_set_mode_others">Ostatní</string>
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
         <item>Čtení</item>
@@ -416,7 +416,7 @@
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
         <item>Čtení</item>
         <item>Zápis</item>
-        <item>Vyhledání</item>
+        <item>Prohledávání</item>
     </string-array>
     <string name="file_properties_permission_set_mode_special">Speciální</string>
     <string-array name="file_properties_permission_set_mode_special_mode_bits">
@@ -430,13 +430,13 @@
     <string name="file_properties_image">Obrázek</string>
     <string name="file_properties_media_dimensions">Rozměry</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
-    <string name="file_properties_media_date_time">Pořízeno na</string>
+    <string name="file_properties_media_date_time">Pořízeno</string>
     <string name="file_properties_media_coordinates">Souřadnice</string>
     <string name="file_properties_media_coordinates_format">%1$.3f, %2$.3f</string>
-    <string name="file_properties_media_address">Lokace</string>
+    <string name="file_properties_media_address">Poloha</string>
     <string name="file_properties_image_gps_altitude">Nadmořská výška</string>
     <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
-    <string name="file_properties_image_equipment">Kamera</string>
+    <string name="file_properties_image_equipment">Fotoaparát</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
     <string name="file_properties_image_f_number">Clona</string>
     <string name="file_properties_image_shutter_speed">Rychlost závěrky</string>
@@ -450,7 +450,7 @@
     <string name="file_properties_image_copyright">Copyright</string>
     <string name="file_properties_audio">Zvuk</string>
     <string name="file_properties_media_title">Název</string>
-    <string name="file_properties_audio_artist">Umělec</string>
+    <string name="file_properties_audio_artist">Interpret</string>
     <string name="file_properties_audio_album">Album</string>
     <string name="file_properties_audio_album_artist">Interpret alba</string>
     <string name="file_properties_audio_composer">Skladatel</string>
@@ -458,7 +458,7 @@
     <string name="file_properties_audio_track_number">Skladba</string>
     <string name="file_properties_audio_year">Rok</string>
     <string name="file_properties_audio_genre">Žánr</string>
-    <string name="file_properties_media_duration">Doba</string>
+    <string name="file_properties_media_duration">Délka</string>
     <string name="file_properties_media_bit_rate">Přenosová rychlost</string>
     <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
     <string name="file_properties_audio_sample_rate">Frekvence vzorkování</string>
@@ -468,17 +468,17 @@
     <string name="file_properties_apk_label">Název</string>
     <string name="file_properties_apk_package_name">Název balíčku</string>
     <string name="file_properties_apk_version">Verze</string>
-    <string name="file_properties_apk_version_format">%1$s(%2$d)</string>
+    <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
     <string name="file_properties_apk_min_sdk_version">Minimální verze systému</string>
-    <string name="file_properties_apk_target_sdk_version">Doporučená verze systému</string>
+    <string name="file_properties_apk_target_sdk_version">Cílová verze systému</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
     <string name="file_properties_apk_requested_permissions">Oprávnění</string>
     <string name="file_properties_apk_requested_permissions_zero">Nebyla vyžádána žádná oprávnění</string>
     <plurals name="file_properties_apk_requested_permissions_positive_format">
-        <item quantity="one">%1$,d požádané oprávnění</item>
-        <item quantity="few">%1$,d požádané oprávnění</item>
-        <item quantity="many">%1$,d požádaných oprávnění</item>
-        <item quantity="other">%1$,d požádaných oprávnění</item>
+        <item quantity="one">%1$,d vyžádané oprávnění</item>
+        <item quantity="few">%1$,d vyžádaná oprávnění</item>
+        <item quantity="many">%1$,d vyžádaného oprávnění</item>
+        <item quantity="other">%1$,d vyžádaných oprávnění</item>
     </plurals>
     <string name="file_properties_apk_signature_digests">Podpisy</string>
     <string name="file_properties_apk_signature_digests_empty">Žádné platné podpisy</string>
@@ -487,7 +487,7 @@
     <string name="file_properties_checksum_compare">Porovnat</string>
     <string name="file_properties_checksum_compare_placeholder">Jakýkoli kontrolní součet</string>
     <string name="file_properties_checksum_compare_no_match">Žádný odpovídající kontrolní součet</string>
-    <string name="storage_file_system_root_title">Root</string>
+    <string name="storage_file_system_root_title">Kořen</string>
     <string name="storage_list_title">Úložiště</string>
     <string name="storage_list_empty">Žádné úložiště</string>
     <string name="storage_add_storage_title">Přidat úložiště</string>
@@ -499,8 +499,8 @@
     <string name="storage_edit_device_storage_title">Upravit úložiště zařízení</string>
     <string name="storage_edit_device_storage_name">Název</string>
     <string name="storage_edit_device_storage_path">Cesta</string>
-    <string name="storage_add_external_storage_shortcut_title">Přidat zkratku na externí úložiště</string>
-    <string name="storage_edit_external_storage_shortcut_title">Upravit zkratku na externí úložiště</string>
+    <string name="storage_add_external_storage_shortcut_title">Přidat zástupce externího úložiště</string>
+    <string name="storage_edit_external_storage_shortcut_title">Upravit zástupce externího úložiště</string>
     <string name="storage_edit_external_storage_shortcut_path">Cesta</string>
     <string name="storage_add_document_tree_title">Přidat externí úložiště</string>
     <string name="storage_edit_document_tree_title">Upravit externí úložiště</string>
@@ -519,7 +519,7 @@
     <string name="storage_edit_ftp_server_name">Název</string>
     <string name="storage_edit_ftp_server_name_placeholder">Použít název hostitele</string>
     <string name="storage_edit_ftp_server_protocol">Protokol</string>
-    <string name="storage_edit_ftp_server_authentication_type">Oveření</string>
+    <string name="storage_edit_ftp_server_authentication_type">Ověření</string>
     <string-array name="storage_edit_ftp_server_authentication_type_entries">
         <item>Heslo</item>
         <item>Anonymní</item>
@@ -538,12 +538,12 @@
     <string name="storage_edit_sftp_server_title_edit">Upravit server SFTP</string>
     <string name="storage_edit_sftp_server_title_add">Přidat server SFTP</string>
     <string name="storage_edit_sftp_server_host">Název hostitele</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Vložit název hostitele</string>
+    <string name="storage_edit_sftp_server_host_error_empty">Zadejte název hostitele</string>
     <string name="storage_edit_sftp_server_host_error_invalid">Neplatný název hostitele</string>
     <string name="storage_edit_sftp_server_port">Port</string>
     <string name="storage_edit_sftp_server_port_error_invalid">Neplatný port</string>
     <string name="storage_edit_sftp_server_path">Cesta</string>
-    <string name="storage_edit_sftp_server_path_placeholder">Může být prázdné</string>
+    <string name="storage_edit_sftp_server_path_placeholder">Může zůstat prázdná</string>
     <string name="storage_edit_sftp_server_name">Název</string>
     <string name="storage_edit_sftp_server_name_placeholder">Použít název hostitele</string>
     <string name="storage_edit_sftp_server_authentication_type">Ověření</string>
@@ -552,28 +552,28 @@
         <item>Veřejný klíč</item>
     </string-array>
     <string name="storage_edit_sftp_server_username">Uživatelské jméno</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Vložit uživatelské jméno</string>
+    <string name="storage_edit_sftp_server_username_error_empty">Zadejte uživatelské jméno</string>
     <string name="storage_edit_sftp_server_password">Heslo</string>
     <string name="storage_edit_sftp_server_private_key">Soukromý klíč</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Otevřít soubor</string>
-    <string name="storage_edit_sftp_server_private_key_error_empty">Vložit soukromý klíč</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">Zadejte soukromý klíč</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Neplatný soukromý klíč</string>
-    <string name="storage_edit_sftp_server_private_key_password">Heslo soukromého kliče</string>
-    <string name="storage_edit_sftp_server_private_key_password_placeholder">Může zůstat prázné</string>
+    <string name="storage_edit_sftp_server_private_key_password">Heslo soukromého klíče</string>
+    <string name="storage_edit_sftp_server_private_key_password_placeholder">Může zůstat prázdné</string>
     <string name="storage_edit_sftp_server_private_key_password_error_invalid">Neplatné heslo soukromého klíče</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Připojit se a přidat</string>
+    <string name="storage_edit_sftp_server_connect_and_add">Připojit a přidat</string>
     <string name="storage_edit_sftp_server_add">Přidat</string>
-    <string name="storage_add_lan_smb_server_loading">Hledání SMB serverů…</string>
+    <string name="storage_add_lan_smb_server_loading">Hledání serverů SMB…</string>
     <string name="storage_add_lan_smb_server_add">Přidat manuálně</string>
     <string name="storage_edit_smb_server_title_edit">Upravit server SMB</string>
     <string name="storage_edit_smb_server_title_add">Přidat server SMB</string>
     <string name="storage_edit_smb_server_host">Název hostitele</string>
-    <string name="storage_edit_smb_server_host_error_empty">Vložit název hostitele</string>
+    <string name="storage_edit_smb_server_host_error_empty">Zadejte název hostitele</string>
     <string name="storage_edit_smb_server_host_error_invalid">Neplatný název hostitele</string>
     <string name="storage_edit_smb_server_port">Port</string>
     <string name="storage_edit_smb_server_port_error_invalid">Neplatný port</string>
     <string name="storage_edit_smb_server_path">Cesta</string>
-    <string name="storage_edit_smb_server_path_placeholder">Může být prázdné</string>
+    <string name="storage_edit_smb_server_path_placeholder">Může zůstat prázdná</string>
     <string name="storage_edit_smb_server_name">Název</string>
     <string name="storage_edit_smb_server_name_placeholder">Použít název hostitele</string>
     <string name="storage_edit_smb_server_authentication_type">Ověření</string>
@@ -583,10 +583,10 @@
         <item>Anonymní</item>
     </string-array>
     <string name="storage_edit_smb_server_username">Uživatelské jméno</string>
-    <string name="storage_edit_smb_server_username_error_empty">Vložit uživatelské jméno</string>
+    <string name="storage_edit_smb_server_username_error_empty">Zadejte uživatelské jméno</string>
     <string name="storage_edit_smb_server_password">Heslo</string>
     <string name="storage_edit_smb_server_domain">Doména</string>
-    <string name="storage_edit_smb_server_connect_and_add">Připojit se a přidat</string>
+    <string name="storage_edit_smb_server_connect_and_add">Připojit a přidat</string>
     <string name="storage_edit_smb_server_add">Přidat</string>
     <string name="storage_edit_webdav_server_title_edit">Upravit server WebDAV</string>
     <string name="storage_edit_webdav_server_title_add">Přidat server WebDAV</string>
@@ -596,7 +596,7 @@
     <string name="storage_edit_webdav_server_port">Port</string>
     <string name="storage_edit_webdav_server_port_error_invalid">Neplatný port</string>
     <string name="storage_edit_webdav_server_path">Cesta</string>
-    <string name="storage_edit_webdav_server_path_placeholder">Může být vynechána</string>
+    <string name="storage_edit_webdav_server_path_placeholder">Může zůstat prázdná</string>
     <string name="storage_edit_webdav_server_name">Název</string>
     <string name="storage_edit_webdav_server_name_placeholder">Použít název hostitele</string>
     <string name="storage_edit_webdav_server_protocol">Protokol</string>
@@ -614,12 +614,12 @@
     <string name="storage_edit_webdav_server_connect_and_add">Připojit a přidat</string>
     <string name="storage_edit_webdav_server_add">Přidat</string>
 
-    <string name="navigation_storage_subtitle_format">%1$svolných z %2$s</string>
+    <string name="navigation_storage_subtitle_format">%1$s volných z %2$s</string>
     <string name="navigation_add_storage">Přidat úložiště…</string>
     <string name="navigation_standard_directory_alarms">Budíky</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">Dokumenty</string>
-    <string name="navigation_standard_directory_downloads">Stahování</string>
+    <string name="navigation_standard_directory_downloads">Stažené soubory</string>
     <string name="navigation_standard_directory_movies">Filmy</string>
     <string name="navigation_standard_directory_music">Hudba</string>
     <string name="navigation_standard_directory_notifications">Oznámení</string>
@@ -629,7 +629,7 @@
     <string name="navigation_standard_directory_qq">QQ</string>
     <string name="navigation_standard_directory_tim">TIM</string>
     <string name="navigation_standard_directory_wechat">WeChat</string>
-    <string name="navigation_edit_bookmark_directory_title">Založená složka</string>
+    <string name="navigation_edit_bookmark_directory_title">Záložka složky</string>
     <string name="navigation_edit_bookmark_directory_name">Název</string>
     <string name="navigation_edit_bookmark_directory_path">Cesta</string>
     <string name="archive_viewer_title">Prohlížeč archivů</string>
@@ -650,27 +650,27 @@
     <string name="ftp_server_state_summary_starting">Spouštění…</string>
     <string name="ftp_server_state_summary_running">Běží</string>
     <string name="ftp_server_state_summary_stopping">Zastavování…</string>
-    <string name="ftp_server_state_summary_stopped">Není spuštěno</string>
+    <string name="ftp_server_state_summary_stopped">Není spuštěn</string>
     <string name="ftp_server_url_title">URL</string>
-    <string name="ftp_server_url_summary_no_local_inet_address">Místní IP adresa je neznámá</string>
+    <string name="ftp_server_url_summary_no_local_inet_address">Místní IP adresa není známa</string>
     <string name="ftp_server_url_menu_copy_url">Kopírovat URL</string>
     <string name="ftp_server_url_menu_copy_password">Kopírovat heslo</string>
     <string name="ftp_server_add_tile_title">Přidat do rychlých nastavení</string>
-    <string name="ftp_server_add_tile_result_added">\"Server FTP\" byl přidán do rychlých nastavení</string>
-    <string name="ftp_server_add_tile_result_already_added">\"Server FTP\" již byl přidán do rychlých nastavení</string>
-    <string name="ftp_server_add_tile_result_error">Chyba při přidávání \"Server FTP\" do rychlých nastavení</string>
+    <string name="ftp_server_add_tile_result_added">„Server FTP“ byl přidán do rychlých nastavení</string>
+    <string name="ftp_server_add_tile_result_already_added">„Server FTP“ již byl přidán do rychlých nastavení</string>
+    <string name="ftp_server_add_tile_result_error">Chyba při přidávání „Server FTP“ do rychlých nastavení</string>
     <string name="ftp_server_configuration_title">Konfigurace</string>
     <string name="ftp_server_anonymous_login_title">Anonymní přihlášení</string>
     <string name="ftp_server_username_title">Uživatelské jméno</string>
     <string name="ftp_server_password_title">Heslo</string>
     <string name="ftp_server_port_title">Port</string>
-    <string name="ftp_server_home_directory_title">Složka Root</string>
+    <string name="ftp_server_home_directory_title">Kořenová složka</string>
     <string name="ftp_server_writable_title">Povolit zapisování</string>
     <string name="settings_title">Nastavení</string>
     <string name="settings_interface_title">Rozhraní</string>
     <string name="settings_locale_title">Jazyk</string>
     <string name="settings_theme_color_title">Barva motivu</string>
-    <string name="settings_theme_color_summary">Barva, která se v aplikaci vyskytuje nejvíce</string>
+    <string name="settings_theme_color_summary">Barva, která se v aplikaci používá nejčastěji</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">Noční režim</string>
     <string-array name="settings_night_mode_entries">
@@ -680,49 +680,49 @@
         <item>Podle času</item>
         <item>Podle spořiče baterie</item>
     </string-array>
-    <string name="settings_black_night_mode">Režim černá noc</string>
-    <string name="settings_file_list_animation_title">Animace při zobrazení souborů</string>
+    <string name="settings_black_night_mode">Černý noční režim</string>
+    <string name="settings_file_list_animation_title">Animace seznamu souborů</string>
     <string name="settings_file_name_ellipsize_title">Způsob zobrazení dlouhého názvu souboru</string>
     <string-array name="settings_file_name_ellipsize_entries">
-        <item>Zobrazit od konce</item>
-        <item>Zobrazit začátek a konec</item>
-        <item>Zobrazit od začátku</item>
+        <item>Zkrátit na začátku</item>
+        <item>Zkrátit uprostřed</item>
+        <item>Zkrátit na konci</item>
         <item>Posouvání názvu</item>
     </string-array>
     <string name="settings_behavior_title">Chování</string>
     <string name="settings_default_directory_title">Výchozí složka</string>
     <string name="settings_standard_directories_title">Standardní složky</string>
-    <string name="settings_standard_directories_summary_empty">Nejsou povoleny žádné standartní složky</string>
+    <string name="settings_standard_directories_summary_empty">Nejsou povoleny žádné standardní složky</string>
     <string name="settings_bookmark_directory_screenshots">Snímky obrazovky</string>
-    <string name="settings_bookmark_directories_title">Založené složky</string>
-    <string name="settings_bookmark_directories_summary_empty">Žádné založené složky</string>
+    <string name="settings_bookmark_directories_title">Složky v záložkách</string>
+    <string name="settings_bookmark_directories_summary_empty">Žádné složky v záložkách</string>
     <string name="settings_root_strategy_title">Režim přístupu root</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">Právě probíhá %1$,d souborová operace a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisit, že ho chcete změnit nyní?</item>
-        <item quantity="few">Právě probíhá %1$,d souborové operace a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisti, že ho chcete změnit nyní?</item>
-        <item quantity="many">Právě probíhá %1$,d souborových operací a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisti, že ho chcete změnit nyní?</item>
-        <item quantity="other">Právě probíhá %1$,d souborových operací a změna režimu přístupu root by mohla mít za následek nečekanou chybu. Jste si jisti, že ho chcete změnit nyní?</item>
+        <item quantity="one">Právě probíhá %1$,d souborová operace a změna režimu přístupu root může způsobit neočekávanou chybu. Opravdu ho chcete změnit nyní?</item>
+        <item quantity="few">Právě probíhají %1$,d souborové operace a změna režimu přístupu root může způsobit neočekávanou chybu. Opravdu ho chcete změnit nyní?</item>
+        <item quantity="many">Právě probíhá %1$,d souborové operace a změna režimu přístupu root může způsobit neočekávanou chybu. Opravdu ho chcete změnit nyní?</item>
+        <item quantity="other">Právě probíhá %1$,d souborových operací a změna režimu přístupu root může způsobit neočekávanou chybu. Opravdu ho chcete změnit nyní?</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
         <item>Pouze normální přístup</item>
         <item>Automatický</item>
         <item>Pouze přístup root</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Kódování názvu archivovaného souboru</string>
+    <string name="settings_archive_file_name_encoding_title">Kódování názvů souborů v archivu</string>
     <string name="settings_open_apk_default_action_title">Otevírání balíčku Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Nainstalovat</item>
         <item>Zobrazit obsah</item>
-        <item>Zeptat se, co udělat</item>
+        <item>Vždy se zeptat</item>
     </string-array>
-    <string name="settings_read_remote_files_for_thumbnail_title">Přečíst vzdálené soubory pro náhled</string>
+    <string name="settings_read_remote_files_for_thumbnail_title">Načítat vzdálené soubory pro náhledy</string>
 
     <string name="about_title">O aplikaci</string>
     <string name="about_version_title">Verze</string>
     <string name="about_github_title">Podívat se na GitHubu</string>
     <string name="about_licenses_title">Licence</string>
-    <string name="about_privacy_policy_title">Zásady ochrany soukromí</string>
-    <string name="about_author_title">Autor</string>
+    <string name="about_privacy_policy_title">Zásady ochrany osobních údajů</string>
+    <string name="about_author_title">Vychází z aplikace Material Files od</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Sledovat na GitHubu</string>
     <string name="about_author_twitter_title">Sledovat na Twitteru</string>

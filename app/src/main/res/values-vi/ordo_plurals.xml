@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d tệp · %2$s</item>
+        <item quantity="other">%1$d tệp · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Hiện tất cả %1$d tệp</item>
+        <item quantity="other">Hiện tất cả %1$d tệp</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Tệp bị ảnh hưởng (%1$d)</item>
+        <item quantity="other">Tệp bị ảnh hưởng (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Cũ hơn %d ngày</item>
+        <item quantity="other">Cũ hơn %d ngày</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Cũ hơn %d tuần</item>
+        <item quantity="other">Cũ hơn %d tuần</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Cũ hơn %d tháng</item>
+        <item quantity="other">Cũ hơn %d tháng</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Cũ hơn %d năm</item>
+        <item quantity="other">Cũ hơn %d năm</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Bạn có chắc muốn chuyển %d tệp vào thùng rác?</item>
+        <item quantity="other">Bạn có chắc muốn chuyển %d tệp vào thùng rác?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">Đã di chuyển %d tệp</item>
+        <item quantity="other">Đã di chuyển %d tệp</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">Đã sao chép %d tệp</item>
+        <item quantity="other">Đã sao chép %d tệp</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">Đã chuyển %d tệp vào thùng rác</item>
+        <item quantity="other">Đã chuyển %d tệp vào thùng rác</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">Đã sắp xếp %d tệp</item>
+        <item quantity="other">Đã sắp xếp %d tệp</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d phút</item>
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">Đã bỏ qua %d tệp</item>
+        <item quantity="other">Đã bỏ qua %d tệp</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">Đã đưa %d tệp về vị trí cũ</item>
+        <item quantity="other">Đã đưa %d tệp về vị trí cũ</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">trong %d ngày qua</item>
+        <item quantity="other">trong %d ngày qua</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">trong %d tuần qua</item>
+        <item quantity="other">trong %d tuần qua</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">trong %d tháng qua</item>
+        <item quantity="other">trong %d tháng qua</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">trong %d năm qua</item>
+        <item quantity="other">trong %d năm qua</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">cũ hơn %d ngày</item>
+        <item quantity="other">cũ hơn %d ngày</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">cũ hơn %d tuần</item>
+        <item quantity="other">cũ hơn %d tuần</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">cũ hơn %d tháng</item>
+        <item quantity="other">cũ hơn %d tháng</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">cũ hơn %d năm</item>
+        <item quantity="other">cũ hơn %d năm</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">%d tệp đầu tiên</item>
+        <item quantity="other">%d tệp đầu tiên</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Thay đổi trong %d ngày qua</item>
+        <item quantity="other">Thay đổi trong %d ngày qua</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Thay đổi trong %d tuần qua</item>
+        <item quantity="other">Thay đổi trong %d tuần qua</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Thay đổi trong %d tháng qua</item>
+        <item quantity="other">Thay đổi trong %d tháng qua</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Thay đổi trong %d năm qua</item>
+        <item quantity="other">Thay đổi trong %d năm qua</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Chỉ %d tệp lớn nhất</item>
+        <item quantity="other">Chỉ %d tệp lớn nhất</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Chỉ %d tệp cũ nhất</item>
+        <item quantity="other">Chỉ %d tệp cũ nhất</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Chỉ %d tệp nhỏ nhất</item>
+        <item quantity="other">Chỉ %d tệp nhỏ nhất</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Chỉ %d tệp mới nhất</item>
+        <item quantity="other">Chỉ %d tệp mới nhất</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d tệp đã thay đổi sau khi xem trước nên được giữ nguyên</item>
+        <item quantity="other">%d tệp đã thay đổi sau khi xem trước nên được giữ nguyên</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d tệp · %2$s</item>
+        <item quantity="other">%1$,d tệp · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d thư mục khác</item>
+        <item quantity="other">%d thư mục khác</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d thư mục</item>
+        <item quantity="other">%,d thư mục</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d tệp</item>
+        <item quantity="other">%,d tệp</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">tệp</item>
+        <item quantity="other">tệp</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d loại chiếm ít dung lượng hơn</item>
+        <item quantity="other">%d loại chiếm ít dung lượng hơn</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Chuyển %1$d thư mục trống vào thùng rác?</item>
+        <item quantity="other">Chuyển %1$d thư mục trống vào thùng rác?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Xoá vĩnh viễn %1$d thư mục trống? Không thể hoàn tác.</item>
+        <item quantity="other">Xoá vĩnh viễn %1$d thư mục trống? Không thể hoàn tác.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d bài hát</item>
+        <item quantity="other">%d bài hát</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">Đã chọn %d</item>
+        <item quantity="other">Đã chọn %d</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">Tìm thấy %d cài đặt</item>
+        <item quantity="other">Tìm thấy %d cài đặt</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Chọn tệp</item>
+        <item quantity="other">Chọn tệp</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Chọn thư mục</item>
+        <item quantity="other">Chọn thư mục</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d mục ẩn</item>
+        <item quantity="other">%1$,d mục ẩn</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">Đã ẩn %1$,d mục khỏi danh sách</item>
+        <item quantity="other">Đã ẩn %1$,d mục khỏi danh sách</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d mục</item>
+        <item quantity="other">%1$,d mục</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d ảnh</item>
+        <item quantity="other">%1$d ảnh</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d năm trước</item>
+        <item quantity="other">%1$d năm trước</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d tệp sẽ được mã hoá và xoá khỏi thư mục ban đầu. Sau đó, tệp chỉ có trong két bảo mật trên thiết bị này. Hãy khôi phục tệp trước khi gỡ cài đặt Ordo.</item>
+        <item quantity="other">%1$d tệp sẽ được mã hoá và xoá khỏi thư mục ban đầu. Sau đó, các tệp chỉ có trong két bảo mật trên thiết bị này. Hãy khôi phục tệp trước khi gỡ cài đặt Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d tệp, bắt buộc có mật khẩu</item>
+        <item quantity="other">%1$d tệp, bắt buộc có mật khẩu</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">Đã sao lưu %1$d tệp (%2$s)</item>
+        <item quantity="other">Đã sao lưu %1$d tệp (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d tệp không thể sao lưu và không có trong bản sao lưu:\n%2$s</item>
+        <item quantity="other">%1$d tệp không thể sao lưu và không có trong bản sao lưu:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d tệp · %2$s</item>
+        <item quantity="other">%1$d tệp · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Bản sao lưu còn chứa %1$d tệp trong két bảo mật. Các tệp này đã bị bỏ qua vì két chưa được mở khoá. Hãy khôi phục lại bản sao lưu và mở khoá két để lấy lại các tệp này.</item>
+        <item quantity="other">Bản sao lưu còn chứa %1$d tệp trong két bảo mật. Các tệp này đã bị bỏ qua vì két chưa được mở khoá. Hãy khôi phục lại bản sao lưu và mở khoá két để lấy lại các tệp này.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Bản sao lưu còn chứa %1$d tệp trong két bảo mật. Các tệp này sẽ được đưa về két và mã hoá cho thiết bị này. Ordo sẽ yêu cầu bạn mở khoá két trước. Bạn cũng có thể chỉ khôi phục các tệp khác.</item>
+        <item quantity="other">Bản sao lưu còn chứa %1$d tệp trong két bảo mật. Các tệp này sẽ được đưa về két và mã hoá cho thiết bị này. Ordo sẽ yêu cầu bạn mở khoá két trước. Bạn cũng có thể chỉ khôi phục các tệp khác.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">Đã khôi phục %1$d tệp vào két bảo mật.</item>
+        <item quantity="other">Đã khôi phục %1$d tệp vào két bảo mật.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Chuyển %1$d mục vào thùng rác?</item>
+        <item quantity="other">Chuyển %1$d mục vào thùng rác?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Xoá vĩnh viễn %1$d mục? Thao tác này không thể hoàn tác.</item>
+        <item quantity="other">Xoá vĩnh viễn %1$d mục? Thao tác này không thể hoàn tác.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Xoá vĩnh viễn tất cả %1$d mục trong thùng rác? Thao tác này không thể hoàn tác.</item>
+        <item quantity="other">Xoá vĩnh viễn tất cả %1$d mục trong thùng rác? Thao tác này không thể hoàn tác.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">Đã khôi phục %1$d tệp với tên mới vì trùng tên.</item>
+        <item quantity="other">Đã khôi phục %1$d tệp với tên mới vì trùng tên.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d bản sao · Có thể giải phóng %2$s</item>
+        <item quantity="other">%1$d bản sao · Có thể giải phóng %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Chuyển %1$d tệp (%2$s) vào thùng rác?</item>
+        <item quantity="other">Chuyển %1$d tệp (%2$s) vào thùng rác?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Xoá vĩnh viễn %1$d tệp (%2$s)? Không thể hoàn tác.</item>
+        <item quantity="other">Xoá vĩnh viễn %1$d tệp (%2$s)? Không thể hoàn tác.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d ứng dụng</item>
+        <item quantity="other">%1$d ứng dụng</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d kết quả</item>
+        <item quantity="other">%1$d kết quả</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">Đã sao chép %1$,d tệp.</item>
+        <item quantity="other">Đã sao chép %1$,d tệp.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">Đã di chuyển %1$,d tệp.</item>
+        <item quantity="other">Đã di chuyển %1$,d tệp.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">Đã giải nén %1$,d tệp.</item>
+        <item quantity="other">Đã giải nén %1$,d tệp.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">Đã nén %1$,d tệp.</item>
+        <item quantity="other">Đã nén %1$,d tệp.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">Đã bỏ qua %1$,d mục.</item>
+        <item quantity="other">Đã bỏ qua %1$,d mục.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">Đã điều chỉnh %1$,d tên vì một số ký tự không được phép dùng ở vị trí đích.</item>
+        <item quantity="other">Đã điều chỉnh %1$,d tên vì một số ký tự không được phép dùng ở vị trí đích.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Xoá vĩnh viễn %1$d bản sao?</item>
+        <item quantity="other">Xoá vĩnh viễn %1$d bản sao?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Chuyển %1$d bản sao vào thùng rác?</item>
+        <item quantity="other">Chuyển %1$d bản sao vào thùng rác?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Xoá %1$d bản sao?</item>
+        <item quantity="other">Xoá %1$d bản sao?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">và %1$d nhóm khác</item>
+        <item quantity="other">và %1$d nhóm khác</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">Đã xoá %1$d bản sao. Mỗi nhóm vẫn còn một tệp.</item>
+        <item quantity="other">Đã xoá %1$d bản sao. Mỗi nhóm vẫn còn một tệp.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">Đã xoá %1$d bản sao, trong đó %2$d bản bị xoá vĩnh viễn. Mỗi nhóm vẫn còn một tệp.</item>
+        <item quantity="other">Đã xoá %1$d bản sao, trong đó %2$d bản bị xoá vĩnh viễn. Mỗi nhóm vẫn còn một tệp.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d văn bản</item>
+        <item quantity="other">%d văn bản</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">Đã chuyển %1$d mục vào Thùng rác</item>
+        <item quantity="other">Đã chuyển %1$d mục vào Thùng rác</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d mùa</item>
+        <item quantity="other">%1$d mùa</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d tập</item>
+        <item quantity="other">%1$d tập</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">Đã chọn %1$d mục</item>
+        <item quantity="other">Đã chọn %1$d mục</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Chuyển %1$d video vào thùng rác?</item>
+        <item quantity="other">Chuyển %1$d video vào thùng rác?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Xoá %1$d video?</item>
+        <item quantity="other">Xoá %1$d video?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android trộn âm thanh xuống còn %2$d kênh</item>
+        <item quantity="other">%1$s → Android trộn âm thanh xuống còn %2$d kênh</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s trên màn hình %2$s Hz: %3$s đều (%4$d nhịp vsync mỗi khung hình, %5$d khung hình)</item>
+        <item quantity="other">%1$s trên màn hình %2$s Hz: %3$s đều (%4$d nhịp vsync mỗi khung hình, %5$d khung hình)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d bộ đệm trong giây vừa qua</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d bộ đệm trong giây vừa qua</item>
+    </plurals>
+</resources>

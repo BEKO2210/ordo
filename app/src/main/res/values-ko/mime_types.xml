@@ -25,7 +25,7 @@
     <string name="file_type_name_presentation">%1$s 프레젠테이션</string>
     <string name="file_type_name_spreadsheet">%1$s 스프레드시트</string>
     <string name="file_type_name_text">%1$s 문서</string>
-    <string name="file_type_name_text_plain">텍스트 문서</string>
+    <string name="file_type_name_text_plain">일반 텍스트 문서</string>
     <string name="file_type_name_video">%1$s 영상</string>
     <string name="file_type_name_word">Word 문서</string>
     <string name="file_type_name_powerpoint">PowerPoint 프레젠테이션</string>

@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d fájl · %2$s</item>
+        <item quantity="other">%1$d fájl · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Összes fájl megjelenítése (%1$d)</item>
+        <item quantity="other">Összes fájl megjelenítése (%1$d)</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Érintett fájl (%1$d)</item>
+        <item quantity="other">Érintett fájlok (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">%d napnál régebbi</item>
+        <item quantity="other">%d napnál régebbi</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">%d hétnél régebbi</item>
+        <item quantity="other">%d hétnél régebbi</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">%d hónapnál régebbi</item>
+        <item quantity="other">%d hónapnál régebbi</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">%d évnél régebbi</item>
+        <item quantity="other">%d évnél régebbi</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Biztosan kukába helyezel %d fájlt?</item>
+        <item quantity="other">Biztosan kukába helyezel %d fájlt?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d fájl áthelyezve</item>
+        <item quantity="other">%d fájl áthelyezve</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d fájl másolva</item>
+        <item quantity="other">%d fájl másolva</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d fájl a kukába helyezve</item>
+        <item quantity="other">%d fájl a kukába helyezve</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d fájl rendszerezve</item>
+        <item quantity="other">%d fájl rendszerezve</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d perc</item>
+        <item quantity="other">%d perc</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d mp</item>
+        <item quantity="other">%d mp</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d kihagyva</item>
+        <item quantity="other">%d kihagyva</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d fájl visszaállítva</item>
+        <item quantity="other">%d fájl visszaállítva</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">tegnap óta</item>
+        <item quantity="other">az elmúlt %d napból</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">az elmúlt hétből</item>
+        <item quantity="other">az elmúlt %d hétből</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">az elmúlt hónapból</item>
+        <item quantity="other">az elmúlt %d hónapból</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">az elmúlt évből</item>
+        <item quantity="other">az elmúlt %d évből</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">%d napnál régebbi</item>
+        <item quantity="other">%d napnál régebbi</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">%d hétnél régebbi</item>
+        <item quantity="other">%d hétnél régebbi</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">%d hónapnál régebbi</item>
+        <item quantity="other">%d hónapnál régebbi</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">%d évnél régebbi</item>
+        <item quantity="other">%d évnél régebbi</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">az első fájl</item>
+        <item quantity="other">az első %d</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Az elmúlt napban módosítva</item>
+        <item quantity="other">Az elmúlt %d napban módosítva</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Az elmúlt hétben módosítva</item>
+        <item quantity="other">Az elmúlt %d hétben módosítva</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Az elmúlt hónapban módosítva</item>
+        <item quantity="other">Az elmúlt %d hónapban módosítva</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Az elmúlt évben módosítva</item>
+        <item quantity="other">Az elmúlt %d évben módosítva</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Csak a legnagyobb</item>
+        <item quantity="other">Csak a(z) %d legnagyobb</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Csak a legrégebbi</item>
+        <item quantity="other">Csak a(z) %d legrégebbi</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Csak a legkisebb</item>
+        <item quantity="other">Csak a(z) %d legkisebb</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Csak a legújabb</item>
+        <item quantity="other">Csak a(z) %d legújabb</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d fájl módosult az előnézet óta, ezért kimaradt</item>
+        <item quantity="other">%d fájl módosult az előnézet óta, ezért kimaradt</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d fájl · %2$s</item>
+        <item quantity="other">%1$,d fájl · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">További %d mappa</item>
+        <item quantity="other">További %d mappa</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d mappa</item>
+        <item quantity="other">%,d mappa</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d fájl</item>
+        <item quantity="other">%,d fájl</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">fájl</item>
+        <item quantity="other">fájl</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d kisebb típus</item>
+        <item quantity="other">%d kisebb típus</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Kukába helyezel %1$d üres mappát?</item>
+        <item quantity="other">Kukába helyezel %1$d üres mappát?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Végleg törölsz %1$d üres mappát? Ez nem vonható vissza.</item>
+        <item quantity="other">Végleg törölsz %1$d üres mappát? Ez nem vonható vissza.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d dal</item>
+        <item quantity="other">%d dal</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d kijelölve</item>
+        <item quantity="other">%d kijelölve</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d beállítás található</item>
+        <item quantity="other">%d beállítás található</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d rejtett elem</item>
+        <item quantity="other">%1$,d rejtett elem</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d elem elrejtve a listában</item>
+        <item quantity="other">%1$,d elem elrejtve a listában</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d elem</item>
+        <item quantity="other">%1$,d elem</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d kép</item>
+        <item quantity="other">%1$d kép</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d éve</item>
+        <item quantity="other">%1$d éve</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d fájl titkosítva lesz, és kikerül az eredeti mappájából. Ezután csak ezen az eszközön, a széfben lesz megtalálható. Állítsd vissza az Ordo eltávolítása előtt.</item>
+        <item quantity="other">%1$d fájl titkosítva lesz, és kikerül az eredeti mappájából. Ezután csak ezen az eszközön, a széfben lesz megtalálható. Állítsd vissza a fájlokat az Ordo eltávolítása előtt.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d fájl, csak jelszóval</item>
+        <item quantity="other">%1$d fájl, csak jelszóval</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d fájl mentve (%2$s)</item>
+        <item quantity="other">%1$d fájl mentve (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d fájlt nem sikerült menteni, ezért kimaradt a biztonsági mentésből:\n%2$s</item>
+        <item quantity="other">%1$d fájlt nem sikerült menteni, ezért kimaradt a biztonsági mentésből:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d fájl · %2$s</item>
+        <item quantity="other">%1$d fájl · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">A biztonsági mentés %1$d széfben tárolt fájlt is tartalmaz. Ez kimaradt a visszaállításból, mert a széf nem volt feloldva. Indítsd újra a visszaállítást, és oldd fel a széfet.</item>
+        <item quantity="other">A biztonsági mentés %1$d széfben tárolt fájlt is tartalmaz. Ezek kimaradtak a visszaállításból, mert a széf nem volt feloldva. Indítsd újra a visszaállítást, és oldd fel a széfet.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">A biztonsági mentés %1$d széfben tárolt fájlt is tartalmaz. Ez az eszközhöz kötött titkosítással kerül vissza a széfbe. Az Ordo előbb a széf feloldását kéri. Visszaállíthatod csak a többi fájlt is.</item>
+        <item quantity="other">A biztonsági mentés %1$d széfben tárolt fájlt is tartalmaz. Ezek az eszközhöz kötött titkosítással kerülnek vissza a széfbe. Az Ordo előbb a széf feloldását kéri. Visszaállíthatod csak a többi fájlt is.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d fájl visszakerült a széfbe.</item>
+        <item quantity="other">%1$d fájl visszakerült a széfbe.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Kukába helyezed a kijelölt %1$d elemet?</item>
+        <item quantity="other">Kukába helyezed a kijelölt %1$d elemet?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Végleg törölsz %1$d elemet? Ez nem vonható vissza.</item>
+        <item quantity="other">Végleg törölsz %1$d elemet? Ez nem vonható vissza.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Végleg törlöd a kuka összes elemét (%1$d)? Ez nem vonható vissza.</item>
+        <item quantity="other">Végleg törlöd a kuka összes elemét (%1$d)? Ez nem vonható vissza.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">Az Ordo %1$d fájlt új néven állított vissza, mert az eredeti neve már foglalt volt.</item>
+        <item quantity="other">Az Ordo %1$d fájlt új néven állított vissza, mert az eredeti nevük már foglalt volt.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d példány · %2$s felszabadítható</item>
+        <item quantity="other">%1$d példány · %2$s felszabadítható</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Kukába helyezel %1$d fájlt (%2$s)?</item>
+        <item quantity="other">Kukába helyezel %1$d fájlt (%2$s)?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Végleg törölsz %1$d fájlt (%2$s)? Ez nem vonható vissza.</item>
+        <item quantity="other">Végleg törölsz %1$d fájlt (%2$s)? Ez nem vonható vissza.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d alkalmazás</item>
+        <item quantity="other">%1$d alkalmazás</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d találat</item>
+        <item quantity="other">%1$d találat</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d fájl másolva.</item>
+        <item quantity="other">%1$,d fájl másolva.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d fájl áthelyezve.</item>
+        <item quantity="other">%1$,d fájl áthelyezve.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d fájl kibontva.</item>
+        <item quantity="other">%1$,d fájl kibontva.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d fájl becsomagolva.</item>
+        <item quantity="other">%1$,d fájl becsomagolva.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d kihagyva.</item>
+        <item quantity="other">%1$,d kihagyva.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d név módosítva az ott nem megengedett karakterek miatt.</item>
+        <item quantity="other">%1$,d név módosítva az ott nem megengedett karakterek miatt.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Végleg törölsz %1$d példányot?</item>
+        <item quantity="other">Végleg törölsz %1$d példányot?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">A kukába helyezel %1$d példányot?</item>
+        <item quantity="other">A kukába helyezel %1$d példányot?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Törölsz %1$d példányot?</item>
+        <item quantity="other">Törölsz %1$d példányot?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">és még %1$d</item>
+        <item quantity="other">és még %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d példány törölve. Minden csoportban egy példány marad.</item>
+        <item quantity="other">%1$d példány törölve. Minden csoportban egy példány marad.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d példány törölve, ebből %2$d véglegesen. Minden csoportban egy példány marad.</item>
+        <item quantity="other">%1$d példány törölve, ebből %2$d véglegesen. Minden csoportban egy példány marad.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d szöveg</item>
+        <item quantity="other">%d szöveg</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d elem a kukába került</item>
+        <item quantity="other">%1$d elem a kukába került</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d évad</item>
+        <item quantity="other">%1$d évad</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d epizód</item>
+        <item quantity="other">%1$d epizód</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d kijelölve</item>
+        <item quantity="other">%1$d kijelölve</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Kukába helyezel %1$d videót?</item>
+        <item quantity="other">Kukába helyezel %1$d videót?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Törölsz %1$d videót?</item>
+        <item quantity="other">Törölsz %1$d videót?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → az Android %2$d csatornára keveri le</item>
+        <item quantity="other">%1$s → az Android %2$d csatornára keveri le</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s, %2$s Hz-en: %3$s egyenletes (%4$d vsync képkockánként, %5$d képkocka)</item>
+        <item quantity="other">%1$s, %2$s Hz-en: %3$s egyenletes (%4$d vsync képkockánként, %5$d képkocka)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d puffer az elmúlt másodpercben</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d puffer az elmúlt másodpercben</item>
+    </plurals>
+</resources>

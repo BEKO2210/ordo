@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d dosya · %2$s</item>
+        <item quantity="other">%1$d dosya · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">%1$d dosyayı göster</item>
+        <item quantity="other">%1$d dosyanın tümünü göster</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Etkilenen dosya (%1$d)</item>
+        <item quantity="other">Etkilenen dosyalar (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">%d günden eski</item>
+        <item quantity="other">%d günden eski</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">%d haftadan eski</item>
+        <item quantity="other">%d haftadan eski</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">%d aydan eski</item>
+        <item quantity="other">%d aydan eski</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">%d yıldan eski</item>
+        <item quantity="other">%d yıldan eski</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">%d dosya Çöp Kutusuna taşınsın mı?</item>
+        <item quantity="other">%d dosya Çöp Kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d dosya taşındı</item>
+        <item quantity="other">%d dosya taşındı</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d dosya kopyalandı</item>
+        <item quantity="other">%d dosya kopyalandı</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d dosya Çöp Kutusuna taşındı</item>
+        <item quantity="other">%d dosya Çöp Kutusuna taşındı</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d dosya düzenlendi</item>
+        <item quantity="other">%d dosya düzenlendi</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d dk</item>
+        <item quantity="other">%d dk</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d sn</item>
+        <item quantity="other">%d sn</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d atlandı</item>
+        <item quantity="other">%d atlandı</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d dosya eski yerine döndü</item>
+        <item quantity="other">%d dosya eski yerine döndü</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">dünden beri</item>
+        <item quantity="other">son %d güne ait</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">son %d haftaya ait</item>
+        <item quantity="other">son %d haftaya ait</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">son %d aya ait</item>
+        <item quantity="other">son %d aya ait</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">son %d yıla ait</item>
+        <item quantity="other">son %d yıla ait</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">%d günden eski</item>
+        <item quantity="other">%d günden eski</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">%d haftadan eski</item>
+        <item quantity="other">%d haftadan eski</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">%d aydan eski</item>
+        <item quantity="other">%d aydan eski</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">%d yıldan eski</item>
+        <item quantity="other">%d yıldan eski</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">ilk %d</item>
+        <item quantity="other">ilk %d</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Son %d günde değiştirildi</item>
+        <item quantity="other">Son %d günde değiştirildi</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Son %d haftada değiştirildi</item>
+        <item quantity="other">Son %d haftada değiştirildi</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Son %d ayda değiştirildi</item>
+        <item quantity="other">Son %d ayda değiştirildi</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Son %d yılda değiştirildi</item>
+        <item quantity="other">Son %d yılda değiştirildi</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Yalnızca en büyük %d dosya</item>
+        <item quantity="other">Yalnızca en büyük %d dosya</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Yalnızca en eski %d dosya</item>
+        <item quantity="other">Yalnızca en eski %d dosya</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Yalnızca en küçük %d dosya</item>
+        <item quantity="other">Yalnızca en küçük %d dosya</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Yalnızca en yeni %d dosya</item>
+        <item quantity="other">Yalnızca en yeni %d dosya</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">Önizlemeden sonra değişen %d dosyaya dokunulmadı</item>
+        <item quantity="other">Önizlemeden sonra değişen %d dosyaya dokunulmadı</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d dosya · %2$s</item>
+        <item quantity="other">%1$,d dosya · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d klasör daha</item>
+        <item quantity="other">%d klasör daha</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d klasör</item>
+        <item quantity="other">%,d klasör</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d dosya</item>
+        <item quantity="other">%,d dosya</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">dosya</item>
+        <item quantity="other">dosya</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">Daha az yer kaplayan %d tür</item>
+        <item quantity="other">Daha az yer kaplayan %d tür</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">%1$d boş klasör Çöp Kutusuna taşınsın mı?</item>
+        <item quantity="other">%1$d boş klasör Çöp Kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">%1$d boş klasör kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+        <item quantity="other">%1$d boş klasör kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d şarkı</item>
+        <item quantity="other">%d şarkı</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d seçildi</item>
+        <item quantity="other">%d seçildi</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d ayar bulundu</item>
+        <item quantity="other">%d ayar bulundu</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_files_format">
+        <item quantity="one">%1$,d dosya silinsin mi?</item>
+        <item quantity="other">%1$,d dosya silinsin mi?</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_directories_format">
+        <item quantity="one">%1$,d klasör içeriğiyle birlikte silinsin mi? Bu klasördeki gizli dosyalar da silinecek.</item>
+        <item quantity="other">%1$,d klasör içerikleriyle birlikte silinsin mi? Bu klasörlerdeki gizli dosyalar da silinecek.</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_mixed_format">
+        <item quantity="one">%1$,d öğe silinsin mi? Bu klasörlerdeki gizli dosyalar da silinecek.</item>
+        <item quantity="other">%1$,d öğe silinsin mi? Bu klasörlerdeki gizli dosyalar da silinecek.</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Dosya seçin</item>
+        <item quantity="other">Dosyaları seçin</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Klasör seçin</item>
+        <item quantity="other">Klasörleri seçin</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d gizli öğe</item>
+        <item quantity="other">%1$,d gizli öğe</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d öğe listede gizlendi</item>
+        <item quantity="other">%1$,d öğe listede gizlendi</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d öğe</item>
+        <item quantity="other">%1$,d öğe</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d görsel</item>
+        <item quantity="other">%1$d görsel</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d yıl önce</item>
+        <item quantity="other">%1$d yıl önce</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d dosya şifrelenip bulunduğu klasörden kaldırılacak. Ardından yalnızca bu cihazdaki kasada saklanacak. Ordo\'yu kaldırmadan önce geri yükleyin.</item>
+        <item quantity="other">%1$d dosya şifrelenip bulundukları klasörlerden kaldırılacak. Ardından yalnızca bu cihazdaki kasada saklanacak. Ordo\'yu kaldırmadan önce dosyaları geri yükleyin.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d dosya, yalnızca parolayla</item>
+        <item quantity="other">%1$d dosya, yalnızca parolayla</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d dosya yedeklendi (%2$s)</item>
+        <item quantity="other">%1$d dosya yedeklendi (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d dosya yedeklenemedi ve yedekte yer almıyor:\n%2$s</item>
+        <item quantity="other">%1$d dosya yedeklenemedi ve yedekte yer almıyor:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d dosya · %2$s</item>
+        <item quantity="other">%1$d dosya · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Yedekte ayrıca %1$d kasa dosyası var. Kasanın kilidi açılmadığı için geri yüklenmedi. Bu dosyayı geri almak için yedeği yeniden geri yükleyin ve kasanın kilidini açın.</item>
+        <item quantity="other">Yedekte ayrıca %1$d kasa dosyası var. Kasanın kilidi açılmadığı için geri yüklenmedi. Bu dosyaları geri almak için yedeği yeniden geri yükleyin ve kasanın kilidini açın.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Yedekte ayrıca %1$d kasa dosyası var. Bu dosya bu cihaz için şifrelenerek kasaya geri yüklenir. Ordo önce kasanın kilidini açmanızı ister. Yalnızca diğer dosyaları da geri yükleyebilirsiniz.</item>
+        <item quantity="other">Yedekte ayrıca %1$d kasa dosyası var. Bu dosyalar bu cihaz için şifrelenerek kasaya geri yüklenir. Ordo önce kasanın kilidini açmanızı ister. Yalnızca diğer dosyaları da geri yükleyebilirsiniz.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d dosya kasaya geri yüklendi.</item>
+        <item quantity="other">%1$d dosya kasaya geri yüklendi.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">%1$d öğe Çöp Kutusuna taşınsın mı?</item>
+        <item quantity="other">%1$d öğe Çöp Kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">%1$d öğe kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+        <item quantity="other">%1$d öğe kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Çöp Kutusundaki %1$d öğenin tamamı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+        <item quantity="other">Çöp Kutusundaki %1$d öğenin tamamı kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d dosya, adı zaten kullanıldığından yeni bir adla geri yüklendi.</item>
+        <item quantity="other">%1$d dosya, adları zaten kullanıldığından yeni adlarla geri yüklendi.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopya · %2$s yer açılabilir</item>
+        <item quantity="other">%1$d kopya · %2$s yer açılabilir</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">%1$d dosya (%2$s) Çöp Kutusuna taşınsın mı?</item>
+        <item quantity="other">%1$d dosya (%2$s) Çöp Kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">%1$d dosya (%2$s) kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+        <item quantity="other">%1$d dosya (%2$s) kalıcı olarak silinsin mi? Bu işlem geri alınamaz.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d uygulama</item>
+        <item quantity="other">%1$d uygulama</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d eşleşme</item>
+        <item quantity="other">%1$d eşleşme</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d dosya kopyalandı.</item>
+        <item quantity="other">%1$,d dosya kopyalandı.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d dosya taşındı.</item>
+        <item quantity="other">%1$,d dosya taşındı.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d dosya çıkarıldı.</item>
+        <item quantity="other">%1$,d dosya çıkarıldı.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d dosya arşivlendi.</item>
+        <item quantity="other">%1$,d dosya arşivlendi.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d öğe atlandı.</item>
+        <item quantity="other">%1$,d öğe atlandı.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">Hedefte bazı karakterlere izin verilmediği için %1$,d ad uyarlandı.</item>
+        <item quantity="other">Hedefte bazı karakterlere izin verilmediği için %1$,d ad uyarlandı.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$d kopya kalıcı olarak silinsin mi?</item>
+        <item quantity="other">%1$d kopya kalıcı olarak silinsin mi?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$d kopya Çöp Kutusuna taşınsın mı?</item>
+        <item quantity="other">%1$d kopya Çöp Kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$d kopya silinsin mi?</item>
+        <item quantity="other">%1$d kopya silinsin mi?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">ve %1$d tane daha</item>
+        <item quantity="other">ve %1$d tane daha</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d kopya silindi. Her grupta bir kopya kaldı.</item>
+        <item quantity="other">%1$d kopya silindi. Her grupta bir kopya kaldı.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d kopya silindi (%2$d tanesi kalıcı olarak). Her grupta bir kopya kaldı.</item>
+        <item quantity="other">%1$d kopya silindi (%2$d tanesi kalıcı olarak). Her grupta bir kopya kaldı.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d metin</item>
+        <item quantity="other">%d metin</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d öğe Çöp Kutusuna taşındı</item>
+        <item quantity="other">%1$d öğe Çöp Kutusuna taşındı</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d sezon</item>
+        <item quantity="other">%1$d sezon</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d bölüm</item>
+        <item quantity="other">%1$d bölüm</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d seçili</item>
+        <item quantity="other">%1$d seçili</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">%1$d video Çöp Kutusuna taşınsın mı?</item>
+        <item quantity="other">%1$d video Çöp Kutusuna taşınsın mı?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">%1$d video silinsin mi?</item>
+        <item quantity="other">%1$d video silinsin mi?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android sesi %2$d kanala indirgiyor</item>
+        <item quantity="other">%1$s → Android sesi %2$d kanala indirgiyor</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%2$s Hz ekranda %1$s: %3$s düzenli (kare başına %4$d vsync, %5$d kare)</item>
+        <item quantity="other">%2$s Hz ekranda %1$s: %3$s düzenli (kare başına %4$d vsync, %5$d kare)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, son saniyede %3$d arabellek</item>
+        <item quantity="other">%1$s ms · %2$s ms, son saniyede %3$d arabellek</item>
+    </plurals>
+</resources>

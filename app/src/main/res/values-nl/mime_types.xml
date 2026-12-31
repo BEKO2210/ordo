@@ -8,15 +8,15 @@
 <resources>
     <string name="file_type_name_unknown">Bestand</string>
     <string name="file_type_name_apk">Android-pakket</string>
-    <string name="file_type_name_archive">%1$s archief</string>
+    <string name="file_type_name_archive">%1$s-archief</string>
     <string name="file_type_name_audio">%1$s-audio</string>
     <string name="file_type_name_calendar">%1$s-agenda</string>
     <string name="file_type_name_certificate">%1$s-certificaat</string>
     <string name="file_type_name_code">%1$s-document</string>
-    <string name="file_type_name_contact">Electronisch visitekaartje</string>
+    <string name="file_type_name_contact">Elektronisch visitekaartje</string>
     <string name="file_type_name_directory">Map</string>
     <string name="file_type_name_document">%1$s-document</string>
-    <string name="file_type_name_ebook">%1$se-boek</string>
+    <string name="file_type_name_ebook">%1$s-e-boek</string>
     <string name="file_type_name_email">%1$s-e-mailbericht</string>
     <string name="file_type_name_font">%1$s-lettertype</string>
     <string name="file_type_name_generic">%1$s-bestand</string>
@@ -32,8 +32,8 @@
     <string name="file_type_name_excel">Excel-werkblad</string>
     <string name="file_type_name_posix_character_device">Tekenapparaat</string>
     <string name="file_type_name_posix_block_device">Blokapparaat</string>
-    <string name="file_type_name_posix_fifo">Pijp</string>
-    <string name="file_type_name_posix_symbolic_link">Verwijzing</string>
+    <string name="file_type_name_posix_fifo">Pipe</string>
+    <string name="file_type_name_posix_symbolic_link">Symbolische koppeling</string>
     <string name="file_type_name_posix_socket">Socket</string>
-    <string name="file_type_name_posix_symbolic_link_broken">Verwijzing (kapot)</string>
+    <string name="file_type_name_posix_symbolic_link_broken">Symbolische koppeling (verbroken)</string>
 </resources>

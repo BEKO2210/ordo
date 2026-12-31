@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d bestand · %2$s</item>
+        <item quantity="other">%1$d bestanden · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">%1$d bestand tonen</item>
+        <item quantity="other">Alle %1$d bestanden tonen</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Betrokken bestand (%1$d)</item>
+        <item quantity="other">Betrokken bestanden (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Ouder dan %d dag</item>
+        <item quantity="other">Ouder dan %d dagen</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Ouder dan %d week</item>
+        <item quantity="other">Ouder dan %d weken</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Ouder dan %d maand</item>
+        <item quantity="other">Ouder dan %d maanden</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Ouder dan %d jaar</item>
+        <item quantity="other">Ouder dan %d jaar</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">%d bestand echt naar de prullenbak verplaatsen?</item>
+        <item quantity="other">%d bestanden echt naar de prullenbak verplaatsen?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d bestand verplaatst</item>
+        <item quantity="other">%d bestanden verplaatst</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d bestand gekopieerd</item>
+        <item quantity="other">%d bestanden gekopieerd</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d bestand naar de prullenbak verplaatst</item>
+        <item quantity="other">%d bestanden naar de prullenbak verplaatst</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d bestand gesorteerd</item>
+        <item quantity="other">%d bestanden gesorteerd</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d overgeslagen</item>
+        <item quantity="other">%d overgeslagen</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d bestand teruggezet</item>
+        <item quantity="other">%d bestanden teruggezet</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">sinds gisteren</item>
+        <item quantity="other">van de afgelopen %d dagen</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">van de afgelopen week</item>
+        <item quantity="other">van de afgelopen %d weken</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">van de afgelopen maand</item>
+        <item quantity="other">van de afgelopen %d maanden</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">van het afgelopen jaar</item>
+        <item quantity="other">van de afgelopen %d jaar</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">ouder dan %d dag</item>
+        <item quantity="other">ouder dan %d dagen</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">ouder dan %d week</item>
+        <item quantity="other">ouder dan %d weken</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">ouder dan %d maand</item>
+        <item quantity="other">ouder dan %d maanden</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">ouder dan %d jaar</item>
+        <item quantity="other">ouder dan %d jaar</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">het eerste bestand</item>
+        <item quantity="other">top %d</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Gewijzigd in de afgelopen dag</item>
+        <item quantity="other">Gewijzigd in de afgelopen %d dagen</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Gewijzigd in de afgelopen week</item>
+        <item quantity="other">Gewijzigd in de afgelopen %d weken</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Gewijzigd in de afgelopen maand</item>
+        <item quantity="other">Gewijzigd in de afgelopen %d maanden</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Gewijzigd in het afgelopen jaar</item>
+        <item quantity="other">Gewijzigd in de afgelopen %d jaar</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Alleen het grootste bestand</item>
+        <item quantity="other">Alleen de %d grootste</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Alleen het oudste bestand</item>
+        <item quantity="other">Alleen de %d oudste</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Alleen het kleinste bestand</item>
+        <item quantity="other">Alleen de %d kleinste</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Alleen het nieuwste bestand</item>
+        <item quantity="other">Alleen de %d nieuwste</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d bestand gewijzigd sinds het voorbeeld en daarom overgeslagen</item>
+        <item quantity="other">%d bestanden gewijzigd sinds het voorbeeld en daarom overgeslagen</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d bestand · %2$s</item>
+        <item quantity="other">%1$,d bestanden · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">Nog %d map</item>
+        <item quantity="other">Nog %d mappen</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d map</item>
+        <item quantity="other">%,d mappen</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d bestand</item>
+        <item quantity="other">%,d bestanden</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">bestand</item>
+        <item quantity="other">bestanden</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d kleinere categorie</item>
+        <item quantity="other">%d kleinere categorieën</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">%1$d lege map naar de prullenbak verplaatsen?</item>
+        <item quantity="other">%1$d lege mappen naar de prullenbak verplaatsen?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">%1$d lege map definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+        <item quantity="other">%1$d lege mappen definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d nummer</item>
+        <item quantity="other">%d nummers</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d geselecteerd</item>
+        <item quantity="other">%d geselecteerd</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d instelling gevonden</item>
+        <item quantity="other">%d instellingen gevonden</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d verborgen item</item>
+        <item quantity="other">%1$,d verborgen items</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d item verborgen in de lijst</item>
+        <item quantity="other">%1$,d items verborgen in de lijst</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d item</item>
+        <item quantity="other">%1$,d items</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d afbeelding</item>
+        <item quantity="other">%1$d afbeeldingen</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d jaar geleden</item>
+        <item quantity="other">%1$d jaar geleden</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d bestand wordt versleuteld en uit de map verwijderd. Daarna staat het alleen in de kluis op dit apparaat. Zet het terug voordat je Ordo verwijdert.</item>
+        <item quantity="other">%1$d bestanden worden versleuteld en uit hun mappen verwijderd. Daarna staan ze alleen in de kluis op dit apparaat. Zet ze terug voordat je Ordo verwijdert.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d bestand, alleen met een wachtwoord</item>
+        <item quantity="other">%1$d bestanden, alleen met een wachtwoord</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d bestand opgeslagen in de back-up (%2$s)</item>
+        <item quantity="other">%1$d bestanden opgeslagen in de back-up (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d bestand kon niet worden opgeslagen en ontbreekt in de back-up:\n%2$s</item>
+        <item quantity="other">%1$d bestanden konden niet worden opgeslagen en ontbreken in de back-up:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d bestand · %2$s</item>
+        <item quantity="other">%1$d bestanden · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">De back-up bevat ook %1$d kluisbestand. Dit is overgeslagen omdat de kluis niet was ontgrendeld. Herstel de back-up opnieuw en ontgrendel de kluis om het bestand terug te zetten.</item>
+        <item quantity="other">De back-up bevat ook %1$d kluisbestanden. Deze zijn overgeslagen omdat de kluis niet was ontgrendeld. Herstel de back-up opnieuw en ontgrendel de kluis om de bestanden terug te zetten.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">De back-up bevat ook %1$d kluisbestand. Dit wordt teruggezet in de kluis en versleuteld voor dit apparaat. Ordo vraagt je eerst de kluis te ontgrendelen. Je kunt ook alleen de overige bestanden herstellen.</item>
+        <item quantity="other">De back-up bevat ook %1$d kluisbestanden. Deze worden teruggezet in de kluis en versleuteld voor dit apparaat. Ordo vraagt je eerst de kluis te ontgrendelen. Je kunt ook alleen de overige bestanden herstellen.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d bestand staat weer in de kluis.</item>
+        <item quantity="other">%1$d bestanden staan weer in de kluis.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">%1$d item naar de prullenbak verplaatsen?</item>
+        <item quantity="other">%1$d items naar de prullenbak verplaatsen?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">%1$d item definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+        <item quantity="other">%1$d items definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Het enige item (%1$d) in de prullenbak definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+        <item quantity="other">Alle %1$d items in de prullenbak definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d bestand is onder een nieuwe naam hersteld omdat de naam al in gebruik was.</item>
+        <item quantity="other">%1$d bestanden zijn onder nieuwe namen hersteld omdat de namen al in gebruik waren.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopie · %2$s vrij te maken</item>
+        <item quantity="other">%1$d kopieën · %2$s vrij te maken</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">%1$d bestand (%2$s) naar de prullenbak verplaatsen?</item>
+        <item quantity="other">%1$d bestanden (%2$s) naar de prullenbak verplaatsen?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">%1$d bestand (%2$s) definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+        <item quantity="other">%1$d bestanden (%2$s) definitief verwijderen? Dit kun je niet ongedaan maken.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d resultaat</item>
+        <item quantity="other">%1$d resultaten</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d bestand gekopieerd.</item>
+        <item quantity="other">%1$,d bestanden gekopieerd.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d bestand verplaatst.</item>
+        <item quantity="other">%1$,d bestanden verplaatst.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d bestand uitgepakt.</item>
+        <item quantity="other">%1$,d bestanden uitgepakt.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d bestand ingepakt.</item>
+        <item quantity="other">%1$,d bestanden ingepakt.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d overgeslagen.</item>
+        <item quantity="other">%1$,d overgeslagen.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d naam aangepast omdat sommige tekens daar niet zijn toegestaan.</item>
+        <item quantity="other">%1$,d namen aangepast omdat sommige tekens daar niet zijn toegestaan.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$d kopie definitief verwijderen?</item>
+        <item quantity="other">%1$d kopieën definitief verwijderen?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$d kopie naar de prullenbak verplaatsen?</item>
+        <item quantity="other">%1$d kopieën naar de prullenbak verplaatsen?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$d kopie verwijderen?</item>
+        <item quantity="other">%1$d kopieën verwijderen?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">en nog %1$d</item>
+        <item quantity="other">en nog %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d kopie verwijderd. Per groep blijft er één over.</item>
+        <item quantity="other">%1$d kopieën verwijderd. Per groep blijft er één over.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d kopie verwijderd, waarvan %2$d definitief. Per groep blijft er één over.</item>
+        <item quantity="other">%1$d kopieën verwijderd, waarvan %2$d definitief. Per groep blijft er één over.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d tekst</item>
+        <item quantity="other">%d teksten</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d item naar de prullenbak verplaatst</item>
+        <item quantity="other">%1$d items naar de prullenbak verplaatst</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d seizoen</item>
+        <item quantity="other">%1$d seizoenen</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d aflevering</item>
+        <item quantity="other">%1$d afleveringen</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">%1$d video naar de prullenbak verplaatsen?</item>
+        <item quantity="other">%1$d video’s naar de prullenbak verplaatsen?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">%1$d video verwijderen?</item>
+        <item quantity="other">%1$d video’s verwijderen?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android mixt het geluid terug naar %2$d kanaal</item>
+        <item quantity="other">%1$s → Android mixt het geluid terug naar %2$d kanalen</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s op %2$s Hz: %3$s gelijkmatig (%4$d vsync per frame, %5$d frames)</item>
+        <item quantity="other">%1$s op %2$s Hz: %3$s gelijkmatig (%4$d vsyncs per frame, %5$d frames)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer in de afgelopen seconde</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buffers in de afgelopen seconde</item>
+    </plurals>
+</resources>

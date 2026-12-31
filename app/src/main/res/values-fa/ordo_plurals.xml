@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d پرونده · %2$s</item>
+        <item quantity="other">%1$d پرونده · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">نمایش همهٔ %1$d پرونده</item>
+        <item quantity="other">نمایش همهٔ %1$d پرونده</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">پرونده‌های مشمول فرمان (%1$d)</item>
+        <item quantity="other">پرونده‌های مشمول فرمان (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">قدیمی‌تر از %d روز</item>
+        <item quantity="other">قدیمی‌تر از %d روز</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">قدیمی‌تر از %d هفته</item>
+        <item quantity="other">قدیمی‌تر از %d هفته</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">قدیمی‌تر از %d ماه</item>
+        <item quantity="other">قدیمی‌تر از %d ماه</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">قدیمی‌تر از %d سال</item>
+        <item quantity="other">قدیمی‌تر از %d سال</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">مطمئنید که می‌خواهید %d پرونده را به سطل زباله منتقل کنید؟</item>
+        <item quantity="other">مطمئنید که می‌خواهید %d پرونده را به سطل زباله منتقل کنید؟</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d پرونده منتقل شد</item>
+        <item quantity="other">%d پرونده منتقل شد</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d پرونده کپی شد</item>
+        <item quantity="other">%d پرونده کپی شد</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d پرونده به سطل زباله منتقل شد</item>
+        <item quantity="other">%d پرونده به سطل زباله منتقل شد</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d پرونده مرتب شد</item>
+        <item quantity="other">%d پرونده مرتب شد</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d دقیقه</item>
+        <item quantity="other">%d دقیقه</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d ثانیه</item>
+        <item quantity="other">%d ثانیه</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d مورد نادیده گرفته شد</item>
+        <item quantity="other">%d مورد نادیده گرفته شد</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d پرونده به جای قبلی خود بازگردانده شد</item>
+        <item quantity="other">%d پرونده به جای قبلی خود بازگردانده شد</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">از %d روز گذشته</item>
+        <item quantity="other">از %d روز گذشته</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">از %d هفتهٔ گذشته</item>
+        <item quantity="other">از %d هفتهٔ گذشته</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">از %d ماه گذشته</item>
+        <item quantity="other">از %d ماه گذشته</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">از %d سال گذشته</item>
+        <item quantity="other">از %d سال گذشته</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">قدیمی‌تر از %d روز</item>
+        <item quantity="other">قدیمی‌تر از %d روز</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">قدیمی‌تر از %d هفته</item>
+        <item quantity="other">قدیمی‌تر از %d هفته</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">قدیمی‌تر از %d ماه</item>
+        <item quantity="other">قدیمی‌تر از %d ماه</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">قدیمی‌تر از %d سال</item>
+        <item quantity="other">قدیمی‌تر از %d سال</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">%d مورد اول</item>
+        <item quantity="other">%d مورد اول</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">تغییریافته در %d روز گذشته</item>
+        <item quantity="other">تغییریافته در %d روز گذشته</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">تغییریافته در %d هفتهٔ گذشته</item>
+        <item quantity="other">تغییریافته در %d هفتهٔ گذشته</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">تغییریافته در %d ماه گذشته</item>
+        <item quantity="other">تغییریافته در %d ماه گذشته</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">تغییریافته در %d سال گذشته</item>
+        <item quantity="other">تغییریافته در %d سال گذشته</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">فقط %d پرونده با بیشترین حجم</item>
+        <item quantity="other">فقط %d پرونده با بیشترین حجم</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">فقط %d پرونده با قدیمی‌ترین تاریخ</item>
+        <item quantity="other">فقط %d پرونده با قدیمی‌ترین تاریخ</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">فقط %d پرونده با کمترین حجم</item>
+        <item quantity="other">فقط %d پرونده با کمترین حجم</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">فقط %d پرونده با جدیدترین تاریخ</item>
+        <item quantity="other">فقط %d پرونده با جدیدترین تاریخ</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d مورد پس از پیش‌نمایش تغییر کرده بود و دست‌نخورده باقی ماند</item>
+        <item quantity="other">%d مورد پس از پیش‌نمایش تغییر کرده بود و دست‌نخورده باقی ماند</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d پرونده · %2$s</item>
+        <item quantity="other">%1$,d پرونده · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d شاخهٔ دیگر</item>
+        <item quantity="other">%d شاخهٔ دیگر</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d شاخه</item>
+        <item quantity="other">%,d شاخه</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d پرونده</item>
+        <item quantity="other">%,d پرونده</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">پرونده</item>
+        <item quantity="other">پرونده</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d نوع کم‌حجم‌تر</item>
+        <item quantity="other">%d نوع کم‌حجم‌تر</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">%1$d شاخهٔ خالی به سطل زباله منتقل شود؟</item>
+        <item quantity="other">%1$d شاخهٔ خالی به سطل زباله منتقل شود؟</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">%1$d شاخهٔ خالی برای همیشه حذف شود؟ این کار قابل بازگشت نیست.</item>
+        <item quantity="other">%1$d شاخهٔ خالی برای همیشه حذف شود؟ این کار قابل بازگشت نیست.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d آهنگ</item>
+        <item quantity="other">%d آهنگ</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d مورد انتخاب شده</item>
+        <item quantity="other">%d مورد انتخاب شده</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d مورد از تنظیمات یافت شد</item>
+        <item quantity="other">%d مورد از تنظیمات یافت شد</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">انتخاب پرونده</item>
+        <item quantity="other">انتخاب پرونده‌ها</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">انتخاب شاخه</item>
+        <item quantity="other">انتخاب شاخه‌ها</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d مورد پنهان</item>
+        <item quantity="other">%1$,d مورد پنهان</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d مورد از فهرست پنهان شد</item>
+        <item quantity="other">%1$,d مورد از فهرست پنهان شد</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d مورد</item>
+        <item quantity="other">%1$,d مورد</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d تصویر</item>
+        <item quantity="other">%1$d تصویر</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d سال پیش</item>
+        <item quantity="other">%1$d سال پیش</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d پرونده رمزگذاری و از شاخهٔ اصلی حذف می‌شود. سپس فقط در گاوصندوق همین دستگاه وجود خواهد داشت. پیش از حذف نصب Ordo آن را بازیابی کنید.</item>
+        <item quantity="other">%1$d پرونده رمزگذاری و از شاخه‌های اصلی حذف می‌شوند. سپس فقط در گاوصندوق همین دستگاه وجود خواهند داشت. پیش از حذف نصب Ordo آن‌ها را بازیابی کنید.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d پرونده، فقط با گذرواژه</item>
+        <item quantity="other">%1$d پرونده، فقط با گذرواژه</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">از %1$d پرونده نسخهٔ پشتیبان تهیه شد (%2$s)</item>
+        <item quantity="other">از %1$d پرونده نسخهٔ پشتیبان تهیه شد (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d پرونده در نسخهٔ پشتیبان ذخیره نشد و در آن وجود ندارد:\n%2$s</item>
+        <item quantity="other">%1$d پرونده در نسخهٔ پشتیبان ذخیره نشد و در آن وجود ندارد:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d پرونده · %2$s</item>
+        <item quantity="other">%1$d پرونده · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">نسخهٔ پشتیبان شامل %1$d پروندهٔ گاوصندوق نیز هست. به‌دلیل باز نشدن قفل گاوصندوق، این پرونده بازیابی نشد. برای بازگرداندن آن دوباره نسخهٔ پشتیبان را بازیابی کنید و قفل گاوصندوق را باز کنید.</item>
+        <item quantity="other">نسخهٔ پشتیبان شامل %1$d پروندهٔ گاوصندوق نیز هست. به‌دلیل باز نشدن قفل گاوصندوق، این پرونده‌ها بازیابی نشدند. برای بازگرداندن آن‌ها دوباره نسخهٔ پشتیبان را بازیابی کنید و قفل گاوصندوق را باز کنید.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">نسخهٔ پشتیبان شامل %1$d پروندهٔ گاوصندوق نیز هست. این پرونده با رمزگذاری مخصوص این دستگاه به گاوصندوق بازمی‌گردد. Ordo ابتدا از شما می‌خواهد قفل گاوصندوق را باز کنید. می‌توانید فقط سایر پرونده‌ها را هم بازیابی کنید.</item>
+        <item quantity="other">نسخهٔ پشتیبان شامل %1$d پروندهٔ گاوصندوق نیز هست. این پرونده‌ها با رمزگذاری مخصوص این دستگاه به گاوصندوق بازمی‌گردند. Ordo ابتدا از شما می‌خواهد قفل گاوصندوق را باز کنید. می‌توانید فقط سایر پرونده‌ها را هم بازیابی کنید.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d پرونده به گاوصندوق بازگردانده شد.</item>
+        <item quantity="other">%1$d پرونده به گاوصندوق بازگردانده شد.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">%1$d مورد به سطل زباله منتقل شود؟</item>
+        <item quantity="other">%1$d مورد به سطل زباله منتقل شوند؟</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">%1$d مورد برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</item>
+        <item quantity="other">%1$d مورد برای همیشه حذف شوند؟ این کار برگشت‌پذیر نیست.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">تمام %1$d مورد موجود در سطل زباله برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</item>
+        <item quantity="other">تمام %1$d مورد موجود در سطل زباله برای همیشه حذف شوند؟ این کار برگشت‌پذیر نیست.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d پرونده به‌دلیل تکراری بودن نام با نام جدیدی بازیابی شد.</item>
+        <item quantity="other">%1$d پرونده به‌دلیل تکراری بودن نام‌ها با نام‌های جدید بازیابی شدند.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d نسخه · امکان آزادسازی %2$s</item>
+        <item quantity="other">%1$d نسخه · امکان آزادسازی %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">%1$d پرونده (%2$s) به سطل زباله منتقل شود؟</item>
+        <item quantity="other">%1$d پرونده (%2$s) به سطل زباله منتقل شوند؟</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">%1$d پرونده (%2$s) برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.</item>
+        <item quantity="other">%1$d پرونده (%2$s) برای همیشه حذف شوند؟ این کار برگشت‌پذیر نیست.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d برنامه</item>
+        <item quantity="other">%1$d برنامه</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d نتیجه</item>
+        <item quantity="other">%1$d نتیجه</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d پرونده کپی شد.</item>
+        <item quantity="other">%1$,d پرونده کپی شد.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d پرونده منتقل شد.</item>
+        <item quantity="other">%1$,d پرونده منتقل شد.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d پرونده استخراج شد.</item>
+        <item quantity="other">%1$,d پرونده استخراج شد.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d پرونده فشرده شد.</item>
+        <item quantity="other">%1$,d پرونده فشرده شد.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">از %1$,d مورد صرف‌نظر شد.</item>
+        <item quantity="other">از %1$,d مورد صرف‌نظر شد.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d نام به‌دلیل وجود نویسه‌های غیرمجاز در مقصد تغییر کرد.</item>
+        <item quantity="other">%1$,d نام به‌دلیل وجود نویسه‌های غیرمجاز در مقصد تغییر کرد.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$d نسخه برای همیشه حذف شود؟</item>
+        <item quantity="other">%1$d نسخه برای همیشه حذف شود؟</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$d نسخه به سطل زباله منتقل شود؟</item>
+        <item quantity="other">%1$d نسخه به سطل زباله منتقل شود؟</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$d نسخه حذف شود؟</item>
+        <item quantity="other">%1$d نسخه حذف شود؟</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">و %1$d گروه دیگر</item>
+        <item quantity="other">و %1$d گروه دیگر</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d نسخه حذف شد. یک نسخه در هر گروه باقی می‌ماند.</item>
+        <item quantity="other">%1$d نسخه حذف شد. یک نسخه در هر گروه باقی می‌ماند.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d نسخه حذف شد که %2$d مورد آن برای همیشه حذف شده است. یک نسخه در هر گروه باقی می‌ماند.</item>
+        <item quantity="other">%1$d نسخه حذف شد که %2$d مورد آن برای همیشه حذف شده است. یک نسخه در هر گروه باقی می‌ماند.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d متن</item>
+        <item quantity="other">%d متن</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d مورد به سطل زباله منتقل شد</item>
+        <item quantity="other">%1$d مورد به سطل زباله منتقل شد</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d فصل</item>
+        <item quantity="other">%1$d فصل</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d قسمت</item>
+        <item quantity="other">%1$d قسمت</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d مورد انتخاب‌شده</item>
+        <item quantity="other">%1$d مورد انتخاب‌شده</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">%1$d ویدیو به سطل زباله منتقل شود؟</item>
+        <item quantity="other">%1$d ویدیو به سطل زباله منتقل شود؟</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">%1$d ویدیو حذف شود؟</item>
+        <item quantity="other">%1$d ویدیو حذف شود؟</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">تبدیل %1$s به %2$d کانال با ترکیب صدا توسط Android</item>
+        <item quantity="other">تبدیل %1$s به %2$d کانال با ترکیب صدا توسط Android</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s روی %2$s Hz: %3$s منظم (%4$d همگام‌سازی عمودی در هر فریم، %5$d فریم)</item>
+        <item quantity="other">%1$s روی %2$s Hz: %3$s منظم (%4$d همگام‌سازی عمودی در هر فریم، %5$d فریم)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms، %3$d بافر در یک ثانیهٔ گذشته</item>
+        <item quantity="other">%1$s ms · %2$s ms، %3$d بافر در یک ثانیهٔ گذشته</item>
+    </plurals>
+</resources>

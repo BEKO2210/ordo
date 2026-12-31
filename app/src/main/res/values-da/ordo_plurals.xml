@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d fil · %2$s</item>
+        <item quantity="other">%1$d filer · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Vis %1$d fil</item>
+        <item quantity="other">Vis alle %1$d filer</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Berørt fil (%1$d)</item>
+        <item quantity="other">Berørte filer (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Ældre end %d dag</item>
+        <item quantity="other">Ældre end %d dage</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Ældre end %d uge</item>
+        <item quantity="other">Ældre end %d uger</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Ældre end %d måned</item>
+        <item quantity="other">Ældre end %d måneder</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Ældre end %d år</item>
+        <item quantity="other">Ældre end %d år</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Vil du virkelig flytte %d fil til papirkurven?</item>
+        <item quantity="other">Vil du virkelig flytte %d filer til papirkurven?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d fil flyttet</item>
+        <item quantity="other">%d filer flyttet</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d fil kopieret</item>
+        <item quantity="other">%d filer kopieret</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d fil flyttet til papirkurven</item>
+        <item quantity="other">%d filer flyttet til papirkurven</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d fil sorteret</item>
+        <item quantity="other">%d filer sorteret</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d sprunget over</item>
+        <item quantity="other">%d sprunget over</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d fil lagt tilbage</item>
+        <item quantity="other">%d filer lagt tilbage</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">siden i går</item>
+        <item quantity="other">fra de seneste %d dage</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">fra den seneste uge</item>
+        <item quantity="other">fra de seneste %d uger</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">fra den seneste måned</item>
+        <item quantity="other">fra de seneste %d måneder</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">fra det seneste år</item>
+        <item quantity="other">fra de seneste %d år</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">ældre end %d dag</item>
+        <item quantity="other">ældre end %d dage</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">ældre end %d uge</item>
+        <item quantity="other">ældre end %d uger</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">ældre end %d måned</item>
+        <item quantity="other">ældre end %d måneder</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">ældre end %d år</item>
+        <item quantity="other">ældre end %d år</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">den første fil</item>
+        <item quantity="other">de første %d filer</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Ændret det seneste døgn</item>
+        <item quantity="other">Ændret inden for %d dage</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Ændret den seneste uge</item>
+        <item quantity="other">Ændret inden for %d uger</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Ændret den seneste måned</item>
+        <item quantity="other">Ændret inden for %d måneder</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Ændret det seneste år</item>
+        <item quantity="other">Ændret inden for %d år</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Kun den største</item>
+        <item quantity="other">Kun de %d største</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Kun den ældste</item>
+        <item quantity="other">Kun de %d ældste</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Kun den mindste</item>
+        <item quantity="other">Kun de %d mindste</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Kun den nyeste</item>
+        <item quantity="other">Kun de %d nyeste</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d ændret siden forhåndsvisningen og derfor sprunget over</item>
+        <item quantity="other">%d ændret siden forhåndsvisningen og derfor sprunget over</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d fil · %2$s</item>
+        <item quantity="other">%1$,d filer · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d mappe mere</item>
+        <item quantity="other">%d mapper mere</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d mappe</item>
+        <item quantity="other">%,d mapper</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d fil</item>
+        <item quantity="other">%,d filer</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">fil</item>
+        <item quantity="other">filer</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d mindre type</item>
+        <item quantity="other">%d mindre typer</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Vil du flytte %1$d tom mappe til papirkurven?</item>
+        <item quantity="other">Vil du flytte %1$d tomme mapper til papirkurven?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Vil du slette %1$d tom mappe permanent? Det kan ikke fortrydes.</item>
+        <item quantity="other">Vil du slette %1$d tomme mapper permanent? Det kan ikke fortrydes.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sange</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d valgt</item>
+        <item quantity="other">%d valgt</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d indstilling fundet</item>
+        <item quantity="other">%d indstillinger fundet</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d skjult element</item>
+        <item quantity="other">%1$,d skjulte elementer</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d element skjult på listen</item>
+        <item quantity="other">%1$,d elementer skjult på listen</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d element</item>
+        <item quantity="other">%1$,d elementer</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d billede</item>
+        <item quantity="other">%1$d billeder</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">For %1$d år siden</item>
+        <item quantity="other">For %1$d år siden</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d fil krypteres og fjernes fra sin mappe. Den findes derefter kun i pengeskabet på denne enhed. Gendan den, før du afinstallerer Ordo.</item>
+        <item quantity="other">%1$d filer krypteres og fjernes fra deres mapper. De findes derefter kun i pengeskabet på denne enhed. Gendan dem, før du afinstallerer Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d fil, kun med adgangskode</item>
+        <item quantity="other">%1$d filer, kun med adgangskode</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d fil sikkerhedskopieret (%2$s)</item>
+        <item quantity="other">%1$d filer sikkerhedskopieret (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d fil kunne ikke sikkerhedskopieres og mangler i sikkerhedskopien:\n%2$s</item>
+        <item quantity="other">%1$d filer kunne ikke sikkerhedskopieres og mangler i sikkerhedskopien:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d fil · %2$s</item>
+        <item quantity="other">%1$d filer · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Sikkerhedskopien indeholder også %1$d fil fra pengeskabet. Den blev udeladt, fordi pengeskabet ikke var låst op. Gendan sikkerhedskopien igen, og lås pengeskabet op for at få filen tilbage.</item>
+        <item quantity="other">Sikkerhedskopien indeholder også %1$d filer fra pengeskabet. De blev udeladt, fordi pengeskabet ikke var låst op. Gendan sikkerhedskopien igen, og lås pengeskabet op for at få filerne tilbage.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Sikkerhedskopien indeholder også %1$d fil fra pengeskabet. Den gendannes i pengeskabet og krypteres til denne enhed. Ordo beder dig først om at låse pengeskabet op. Du kan også nøjes med at gendanne de andre filer.</item>
+        <item quantity="other">Sikkerhedskopien indeholder også %1$d filer fra pengeskabet. De gendannes i pengeskabet og krypteres til denne enhed. Ordo beder dig først om at låse pengeskabet op. Du kan også nøjes med at gendanne de andre filer.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d fil er tilbage i pengeskabet.</item>
+        <item quantity="other">%1$d filer er tilbage i pengeskabet.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Flyt %1$d element til papirkurven?</item>
+        <item quantity="other">Flyt %1$d elementer til papirkurven?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Slet %1$d element permanent? Dette kan ikke fortrydes.</item>
+        <item quantity="other">Slet %1$d elementer permanent? Dette kan ikke fortrydes.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Slet hele papirkurvens indhold (%1$d element) permanent? Dette kan ikke fortrydes.</item>
+        <item quantity="other">Slet alle %1$d elementer i papirkurven permanent? Dette kan ikke fortrydes.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d fil blev gendannet med et nyt navn, fordi navnet allerede var i brug.</item>
+        <item quantity="other">%1$d filer blev gendannet med nye navne, fordi navnene allerede var i brug.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopi · %2$s kan frigøres</item>
+        <item quantity="other">%1$d kopier · %2$s kan frigøres</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Flyt %1$d fil (%2$s) til papirkurven?</item>
+        <item quantity="other">Flyt %1$d filer (%2$s) til papirkurven?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Slet %1$d fil (%2$s) permanent? Dette kan ikke fortrydes.</item>
+        <item quantity="other">Slet %1$d filer (%2$s) permanent? Dette kan ikke fortrydes.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d resultat</item>
+        <item quantity="other">%1$d resultater</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d fil kopieret.</item>
+        <item quantity="other">%1$,d filer kopieret.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d fil flyttet.</item>
+        <item quantity="other">%1$,d filer flyttet.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d fil pakket ud.</item>
+        <item quantity="other">%1$,d filer pakket ud.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d fil pakket.</item>
+        <item quantity="other">%1$,d filer pakket.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d sprunget over.</item>
+        <item quantity="other">%1$,d sprunget over.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d navn tilpasset, da visse tegn ikke er tilladt der.</item>
+        <item quantity="other">%1$,d navne tilpasset, da visse tegn ikke er tilladt der.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Slet %1$d kopi permanent?</item>
+        <item quantity="other">Slet %1$d kopier permanent?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Flyt %1$d kopi til papirkurven?</item>
+        <item quantity="other">Flyt %1$d kopier til papirkurven?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Slet %1$d kopi?</item>
+        <item quantity="other">Slet %1$d kopier?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">og %1$d til</item>
+        <item quantity="other">og %1$d til</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d kopi slettet. Én kopi bevares i hver gruppe.</item>
+        <item quantity="other">%1$d kopier slettet. Én kopi bevares i hver gruppe.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d kopi slettet, heraf %2$d permanent. Én kopi bevares i hver gruppe.</item>
+        <item quantity="other">%1$d kopier slettet, heraf %2$d permanent. Én kopi bevares i hver gruppe.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d tekst</item>
+        <item quantity="other">%d tekster</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d element flyttet til papirkurven</item>
+        <item quantity="other">%1$d elementer flyttet til papirkurven</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d sæson</item>
+        <item quantity="other">%1$d sæsoner</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d afsnit</item>
+        <item quantity="other">%1$d afsnit</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d valgt</item>
+        <item quantity="other">%1$d valgt</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Flyt %1$d video til papirkurven?</item>
+        <item quantity="other">Flyt %1$d videoer til papirkurven?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Slet %1$d video?</item>
+        <item quantity="other">Slet %1$d videoer?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android mikser ned til %2$d kanal</item>
+        <item quantity="other">%1$s → Android mikser ned til %2$d kanaler</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s ved %2$s Hz: jævn rytme i %3$s af billederne (%4$d vsync pr. billede, antal billeder: %5$d)</item>
+        <item quantity="other">%1$s ved %2$s Hz: jævn rytme i %3$s af billederne (%4$d vsync pr. billede, antal billeder: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer det seneste sekund</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buffere det seneste sekund</item>
+    </plurals>
+</resources>

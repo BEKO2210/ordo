@@ -64,9 +64,15 @@ class VideoSettingsResourcesTest {
         val named = File("src/main/res").listFiles { file -> file.name.startsWith("values") }!!
             .flatMap { folder -> folder.listFiles { file -> file.extension == "xml" }!!.map { "${folder.name}/${it.name}" } }
             .mapNotNull { file -> items(file, "video_settings_speed_entries")?.let { file to it } }
-        assertEquals(12, named.size)
+        // English, German, Chinese twice, and every language that is finished.
+        val finished = File("../utils/translations/complete.txt").readText().split(Regex("\\s+")).count { it.isNotEmpty() }
+        assertEquals(finished + 4, named.size)
         for ((file, entries) in named) {
-            assertEquals(file, VideoPrefs.SPEEDS, entries.map { it.substringBefore('×').replace(',', '.').toFloat() })
+            assertEquals(file, VideoPrefs.SPEEDS, entries.map { entry ->
+                // Persian writes its own digits and decimal sign.
+                entry.substringBefore('×').trim().map { if (it.isDigit()) Character.digit(it, 10).toString() else if (it == ',' || it == '٫') "." else it.toString() }
+                    .joinToString("").toFloat()
+            })
         }
     }
 

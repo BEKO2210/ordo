@@ -6,7 +6,8 @@ Ziel: Ein kleines Modell auf dem Gerät macht aus einem getippten oder diktierte
 (`move`, `copy`, `delete`, `organize` oder `none`). Das Modell fasst nie Dateien an. Die App prüft den Plan,
 zeigt eine Vorschau und führt erst nach Bestätigung aus.
 
-Ordo versteht Befehle auf Deutsch und Englisch. Wenn die App auf Bengalisch, Französisch, Hindi, Indonesisch, Japanisch, Portugiesisch (Brasilien), Russisch oder Spanisch eingestellt ist, bleiben Beispielbefehle in der Einführung und in Rückfragen auf Englisch.
+<!-- generated:interface-languages -->
+Ordo bietet 36 Sprachvarianten. Befehle kannst du auf Deutsch oder Englisch schreiben. In den maschinell übersetzten Oberflächen bleiben die Beispielbefehle auf Englisch.
 
 Im Eingabefeld brechen lange Befehle vor dem Sendepfeil um. Das gilt auch für vorgegebene Befehle in der Vorschau.
 

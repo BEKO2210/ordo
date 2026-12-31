@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d файл · %2$s</item>
+        <item quantity="other">%1$d файла · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Показване на %1$d файл</item>
+        <item quantity="other">Показване на всички %1$d файла</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Засегнат файл (%1$d)</item>
+        <item quantity="other">Засегнати файлове (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">По-стари от %d ден</item>
+        <item quantity="other">По-стари от %d дни</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">По-стари от %d седмица</item>
+        <item quantity="other">По-стари от %d седмици</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">По-стари от %d месец</item>
+        <item quantity="other">По-стари от %d месеца</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">По-стари от %d година</item>
+        <item quantity="other">По-стари от %d години</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Наистина ли искате да преместите %d файл в кошчето?</item>
+        <item quantity="other">Наистина ли искате да преместите %d файла в кошчето?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d преместен файл</item>
+        <item quantity="other">%d преместени файла</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d копиран файл</item>
+        <item quantity="other">%d копирани файла</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d файл е преместен в кошчето</item>
+        <item quantity="other">%d файла са преместени в кошчето</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d подреден файл</item>
+        <item quantity="other">%d подредени файла</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d мин</item>
+        <item quantity="other">%d мин</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d сек</item>
+        <item quantity="other">%d сек</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d пропуснат файл</item>
+        <item quantity="other">%d пропуснати файла</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d върнат файл</item>
+        <item quantity="other">%d върнати файла</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">от вчера</item>
+        <item quantity="other">от последните %d дни</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">от последната седмица</item>
+        <item quantity="other">от последните %d седмици</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">от последния месец</item>
+        <item quantity="other">от последните %d месеца</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">от последната година</item>
+        <item quantity="other">от последните %d години</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">по-стари от %d ден</item>
+        <item quantity="other">по-стари от %d дни</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">по-стари от %d седмица</item>
+        <item quantity="other">по-стари от %d седмици</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">по-стари от %d месец</item>
+        <item quantity="other">по-стари от %d месеца</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">по-стари от %d година</item>
+        <item quantity="other">по-стари от %d години</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">първият файл</item>
+        <item quantity="other">първите %d файла</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Променени през последния ден</item>
+        <item quantity="other">Променени през последните %d дни</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Променени през последната седмица</item>
+        <item quantity="other">Променени през последните %d седмици</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Променени през последния месец</item>
+        <item quantity="other">Променени през последните %d месеца</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Променени през последната година</item>
+        <item quantity="other">Променени през последните %d години</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Само най-големият файл</item>
+        <item quantity="other">Само %d най-големи файла</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Само най-старият файл</item>
+        <item quantity="other">Само %d най-стари файла</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Само най-малкият файл</item>
+        <item quantity="other">Само %d най-малки файла</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Само най-новият файл</item>
+        <item quantity="other">Само %d най-нови файла</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d файл е променен след прегледа и затова е пропуснат</item>
+        <item quantity="other">%d файла са променени след прегледа и затова са пропуснати</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d файл · %2$s</item>
+        <item quantity="other">%1$,d файла · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">Още %d папка</item>
+        <item quantity="other">Още %d папки</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d папка</item>
+        <item quantity="other">%,d папки</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d файл</item>
+        <item quantity="other">%,d файла</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">файл</item>
+        <item quantity="other">файла</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d по-малък тип</item>
+        <item quantity="other">%d по-малки типа</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Искате ли да преместите %1$d празна папка в кошчето?</item>
+        <item quantity="other">Искате ли да преместите %1$d празни папки в кошчето?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Искате ли да изтриете окончателно %1$d празна папка? Действието е необратимо.</item>
+        <item quantity="other">Искате ли да изтриете окончателно %1$d празни папки? Действието е необратимо.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d песен</item>
+        <item quantity="other">%d песни</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d избрана</item>
+        <item quantity="other">%d избрани</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">Намерена е %d настройка</item>
+        <item quantity="other">Намерени са %d настройки</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d скрит елемент</item>
+        <item quantity="other">%1$,d скрити елемента</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d елемент е скрит от списъка</item>
+        <item quantity="other">%1$,d елемента са скрити от списъка</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d елемент</item>
+        <item quantity="other">%1$,d елемента</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d снимка</item>
+        <item quantity="other">%1$d снимки</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Преди %1$d година</item>
+        <item quantity="other">Преди %1$d години</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d файл ще бъде криптиран и премахнат от папката му. След това ще се съхранява само в сейфа на това устройство. Възстановете го, преди да деинсталирате Ordo.</item>
+        <item quantity="other">%1$d файла ще бъдат криптирани и премахнати от папките им. След това ще се съхраняват само в сейфа на това устройство. Възстановете ги, преди да деинсталирате Ordo.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d файл, само с парола</item>
+        <item quantity="other">%1$d файла, само с парола</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d копиран файл (%2$s)</item>
+        <item quantity="other">%1$d копирани файла (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d файл не можа да бъде копиран и липсва в резервното копие:\n%2$s</item>
+        <item quantity="other">%1$d файла не можаха да бъдат копирани и липсват в резервното копие:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d файл · %2$s</item>
+        <item quantity="other">%1$d файла · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Резервното копие съдържа и %1$d файл от сейфа. Той е пропуснат, защото сейфът не е отключен. Възстановете копието отново и отключете сейфа, за да върнете файла.</item>
+        <item quantity="other">Резервното копие съдържа и %1$d файла от сейфа. Те са пропуснати, защото сейфът не е отключен. Възстановете копието отново и отключете сейфа, за да върнете файловете.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Резервното копие съдържа и %1$d файл от сейфа. Той ще бъде върнат в сейфа, криптиран за това устройство. Ordo първо ще поиска да отключите сейфа. Можете да възстановите и само останалите файлове.</item>
+        <item quantity="other">Резервното копие съдържа и %1$d файла от сейфа. Те ще бъдат върнати в сейфа, криптирани за това устройство. Ordo първо ще поиска да отключите сейфа. Можете да възстановите и само останалите файлове.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d файл е върнат в сейфа.</item>
+        <item quantity="other">%1$d файла са върнати в сейфа.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Да се премести ли %1$d елемент в кошчето?</item>
+        <item quantity="other">Да се преместят ли %1$d елемента в кошчето?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Да се изтрие ли окончателно %1$d елемент? Действието е необратимо.</item>
+        <item quantity="other">Да се изтрият ли окончателно %1$d елемента? Действието е необратимо.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Да се изтрие ли окончателно %1$d елемент от кошчето? Действието е необратимо.</item>
+        <item quantity="other">Да се изтрият ли окончателно всички %1$d елемента от кошчето? Действието е необратимо.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d файл е възстановен с ново име, защото старото вече е заето.</item>
+        <item quantity="other">%1$d файла са възстановени с нови имена, защото старите вече са заети.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d копие · Може да се освободят %2$s</item>
+        <item quantity="other">%1$d копия · Може да се освободят %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Да се премести ли %1$d файл (%2$s) в кошчето?</item>
+        <item quantity="other">Да се преместят ли %1$d файла (%2$s) в кошчето?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Да се изтрие ли окончателно %1$d файл (%2$s)? Действието е необратимо.</item>
+        <item quantity="other">Да се изтрият ли окончателно %1$d файла (%2$s)? Действието е необратимо.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d съвпадение</item>
+        <item quantity="other">%1$d съвпадения</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">Копиран е %1$,d файл.</item>
+        <item quantity="other">Копирани са %1$,d файла.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">Преместен е %1$,d файл.</item>
+        <item quantity="other">Преместени са %1$,d файла.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">Извлечен е %1$,d файл.</item>
+        <item quantity="other">Извлечени са %1$,d файла.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">Архивиран е %1$,d файл.</item>
+        <item quantity="other">Архивирани са %1$,d файла.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">Пропуснат е %1$,d файл.</item>
+        <item quantity="other">Пропуснати са %1$,d файла.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">Променено е %1$,d име поради недопустими знаци.</item>
+        <item quantity="other">Променени са %1$,d имена поради недопустими знаци.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Да се изтрие ли окончателно %1$d копие?</item>
+        <item quantity="other">Да се изтрият ли окончателно %1$d копия?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Да се премести ли %1$d копие в кошчето?</item>
+        <item quantity="other">Да се преместят ли %1$d копия в кошчето?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Да се изтрие ли %1$d копие?</item>
+        <item quantity="other">Да се изтрият ли %1$d копия?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">и още %1$d</item>
+        <item quantity="other">и още %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">Изтрито е %1$d копие. Във всяка група остава по едно.</item>
+        <item quantity="other">Изтрити са %1$d копия. Във всяка група остава по едно.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">Изтрито е %1$d копие (%2$d окончателно). Във всяка група остава по едно.</item>
+        <item quantity="other">Изтрити са %1$d копия, от които %2$d окончателно. Във всяка група остава по едно.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d текст</item>
+        <item quantity="other">%d текста</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d елемент е преместен в кошчето</item>
+        <item quantity="other">%1$d елемента са преместени в кошчето</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d сезон</item>
+        <item quantity="other">%1$d сезона</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d епизод</item>
+        <item quantity="other">%1$d епизода</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d избран</item>
+        <item quantity="other">%1$d избрани</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Да се премести ли %1$d видеоклип в кошчето?</item>
+        <item quantity="other">Да се преместят ли %1$d видеоклипа в кошчето?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Да се изтрие ли %1$d видеоклип?</item>
+        <item quantity="other">Да се изтрият ли %1$d видеоклипа?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android смесва звука до %2$d канал</item>
+        <item quantity="other">%1$s → Android смесва звука до %2$d канала</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s при %2$s Hz: %3$s с равномерен ритъм (%4$d VSync на кадър, общо %5$d кадъра)</item>
+        <item quantity="other">%1$s при %2$s Hz: %3$s с равномерен ритъм (%4$d VSync на кадър, общо %5$d кадъра)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d буфер през последната секунда</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d буфера през последната секунда</item>
+    </plurals>
+</resources>

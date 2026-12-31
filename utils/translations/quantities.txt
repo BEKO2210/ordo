@@ -1,0 +1,7 @@
+cs lt pl ru uk: one few many other
+ro: one few other
+ca es fr gl it pt pt-rPT: one many other
+bg bn da el eu fa fi hi hu is nb nl tr vi: one other
+iw: one two other
+id ja ko: other
+ar: zero one two few many other

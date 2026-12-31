@@ -6,7 +6,8 @@ Goal: A small on-device model turns a typed or dictated sentence into a plan
 (`move`, `copy`, `delete`, `organize`, or `none`). The model never touches files. The app checks the plan,
 shows a preview, and executes it only after confirmation.
 
-Ordo understands commands in German and English. In the Bengali, French, Hindi, Indonesian, Japanese, Brazilian Portuguese, Russian and Spanish interfaces, examples in the introduction and follow-up questions stay in English.
+<!-- generated:interface-languages -->
+Ordo has 36 interface language options. You can type commands in English or German. Command examples stay in English in the machine-translated interfaces.
 
 Long commands wrap before the send arrow in the input field. This also applies to prefilled commands in the preview.
 

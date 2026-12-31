@@ -11,12 +11,12 @@
 
     <string name="close">Bezárás</string>
     <string name="copy">Másolás</string>
-    <string name="cut">Kivágás</string>
+    <string name="cut">Áthelyezés</string>
     <string name="default_">Alapértelmezett</string>
     <string name="delete">Törlés</string>
     <string name="discard">Elvetés</string>
     <string name="edit">Szerkesztés</string>
-    <string name="empty">Ürítés</string>
+    <string name="empty">Üres</string>
     <string name="empty_placeholder">(Üres)</string>
     <string name="error">Hiba</string>
     <string name="hide">Elrejtés</string>
@@ -26,7 +26,7 @@
     <string name="maybe_later">Talán később</string>
     <string name="merge">Egyesítés</string>
     <string name="none">Nincs</string>
-    <string name="open_navigation_drawer">Navigációs sáv megnyitása</string>
+    <string name="open_navigation_drawer">Navigációs menü megnyitása</string>
     <string name="paste">Beillesztés</string>
     <string name="refresh">Frissítés</string>
     <string name="reload">Újratöltés</string>
@@ -57,37 +57,37 @@
         <item quantity="other">%1$,d bájt</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">Az alkalmazásnak hozzáférésre van szüksége az összes fájl kezeléséhez. Engedélyezze a hozzáférést a következő rendszer beállításban.</string>
+    <string name="all_files_access_rationale_message">Az alkalmazásnak hozzáférésre van szüksége az összes fájl kezeléséhez. Engedélyezd a hozzáférést a következő rendszerbeállításban.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">Az alkalmazásnak engedélyre van szüksége, hogy elérje a fájlokat. Kattintson az „Engedélyezésre” a következő rendszerüzeneten.</string>
-    <string name="storage_permission_permanently_denied_message">Az alkalmazásnak engedélyre van szüksége, hogy elérje a fájlokat. Adja meg a „Tároló” engedélyt a rendszerbeállításokban.</string>
+    <string name="storage_permission_rationale_message">Az alkalmazásnak engedélyre van szüksége a fájlok eléréséhez. Koppints az „Engedélyezés” gombra a következő rendszerablakban.</string>
+    <string name="storage_permission_permanently_denied_message">Az alkalmazásnak engedélyre van szüksége a fájlok eléréséhez. Add meg a „Tároló” engedélyt a rendszerbeállításokban.</string>
     <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">Az alkalmazásnak engedélyre van szüksége ahhoz, hogy a fájlműveletekről értesítéseket küldjön. Kérjük, kattints az \"Engedélyezés\" gombra a következő rendszer-párbeszédpanelen.</string>
-    <string name="notification_permission_permanently_denied_message">Az alkalmazásnak engedélyre van szüksége ahhoz, hogy a fájlműveletekről értesítéseket küldjön. Kérjük, add meg az \"Értesítés\" engedélyt a rendszerbeállításokban.</string>
+    <string name="notification_permission_rationale_message">Az alkalmazásnak engedélyre van szüksége, hogy értesítéseket küldjön a fájlműveletekről. Koppints az „Engedélyezés” gombra a következő rendszerablakban.</string>
+    <string name="notification_permission_permanently_denied_message">Az alkalmazásnak engedélyre van szüksége, hogy értesítéseket küldjön a fájlműveletekről. Add meg az „Értesítések” engedélyt a rendszerbeállításokban.</string>
 
     <string name="notification_channel_background_activity_start_name">Műveletek a háttérben</string>
     <string name="notification_channel_background_activity_start_description">Műveletek elvégzése, míg az alkalmazás a háttérben van</string>
     <string name="notification_channel_file_job_name">Fájlműveletek</string>
     <string name="notification_channel_file_job_description">Fájlműveletek megjelenítése és vezérlése</string>
-    <string name="notification_channel_ftp_server_name">FTP-kiszolgáló</string>
-    <string name="notification_channel_ftp_server_description">FTP-kiszolgáló megjelenítése és vezérlése</string>
+    <string name="notification_channel_ftp_server_name">FTP-szerver</string>
+    <string name="notification_channel_ftp_server_description">FTP-szerver megjelenítése és vezérlése</string>
 
     <string name="file_action_archive_password_title">Jelszó szükséges</string>
-    <string name="file_action_archive_password_message_format">“%1$s” jelszóval védett.</string>
+    <string name="file_action_archive_password_message_format">„%1$s” jelszóval védett.</string>
     <string name="file_action_archive_password_error_empty">A jelszó nem lehet üres</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl tömörítésére (%2$s)</item>
-        <item quantity="other">Felkészülés %1$,d fájl tömörítésére (%2$s)</item>
+        <item quantity="one">%1$,d fájl tömörítésének előkészítése (%2$s)</item>
+        <item quantity="other">%1$,d fájl tömörítésének előkészítése (%2$s)</item>
     </plurals>
-    <string name="file_job_archive_notification_title_one_format">A(z) „%1$s” tömörítése ebbe: „%2$s”</string>
+    <string name="file_job_archive_notification_title_one_format">A(z) „%1$s” tömörítése a(z) „%2$s” fájlba</string>
     <plurals name="file_job_archive_notification_title_multiple_format">
-        <item quantity="one">%1$,d fájl tömörítése ebbe: „%2$s”</item>
-        <item quantity="other">%1$,d fájl tömörítése ebbe: „%2$s”</item>
+        <item quantity="one">%1$,d fájl tömörítése a(z) „%2$s” fájlba</item>
+        <item quantity="other">%1$,d fájl tömörítése a(z) „%2$s” fájlba</item>
     </plurals>
     <plurals name="file_job_copy_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl másolására (%2$s)</item>
-        <item quantity="other">Felkészülés %1$,d fájl másolására (%2$s)</item>
+        <item quantity="one">%1$,d fájl másolásának előkészítése (%2$s)</item>
+        <item quantity="other">%1$,d fájl másolásának előkészítése (%2$s)</item>
     </plurals>
     <string name="file_job_copy_notification_title_one_format">A(z) „%1$s” másolása ide: „%2$s”</string>
     <plurals name="file_job_copy_notification_title_multiple_format">
@@ -95,8 +95,8 @@
         <item quantity="other">%1$,d fájl másolása ide: „%2$s”</item>
     </plurals>
     <plurals name="file_job_extract_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl kibontására (%2$s)</item>
-        <item quantity="other">Felkészülés %1$,d fájl kibontására (%2$s)</item>
+        <item quantity="one">%1$,d fájl kibontásának előkészítése (%2$s)</item>
+        <item quantity="other">%1$,d fájl kibontásának előkészítése (%2$s)</item>
     </plurals>
     <string name="file_job_extract_notification_title_one_format">A(z) „%1$s” kibontása ide: „%2$s”</string>
     <plurals name="file_job_extract_notification_title_multiple_format">
@@ -104,8 +104,8 @@
         <item quantity="other">%1$,d fájl kibontása ide: „%2$s”</item>
     </plurals>
     <plurals name="file_job_move_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl áthelyezésére (%2$s)</item>
-        <item quantity="other">Felkészülés %1$,d fájl áthelyezésére (%2$s)</item>
+        <item quantity="one">%1$,d fájl áthelyezésének előkészítése (%2$s)</item>
+        <item quantity="other">%1$,d fájl áthelyezésének előkészítése (%2$s)</item>
     </plurals>
     <string name="file_job_move_notification_title_one_format">A(z) „%1$s” áthelyezése ide: „%2$s”</string>
     <plurals name="file_job_move_notification_title_multiple_format">
@@ -115,8 +115,8 @@
     <string name="file_job_transfer_size_notification_text_one_format">%1$s / %2$s</string>
     <string name="file_job_transfer_size_notification_text_multiple_format">%1$,d / %2$,d</string>
     <plurals name="file_job_delete_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl törlésére</item>
-        <item quantity="other">Felkészülés %1$,d fájl törlésére</item>
+        <item quantity="one">%1$,d fájl törlésének előkészítése</item>
+        <item quantity="other">%1$,d fájl törlésének előkészítése</item>
     </plurals>
     <string name="file_job_delete_notification_title_one_format">A(z) „%1$s” törlése</string>
     <plurals name="file_job_delete_notification_title_multiple_format">
@@ -124,8 +124,8 @@
         <item quantity="other">%1$,d fájl törlése</item>
     </plurals>
     <plurals name="file_job_set_owner_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl tulajdonosának módosítására</item>
-        <item quantity="other">Felkészülés %1$,d fájl tulajdonosának módosítására</item>
+        <item quantity="one">%1$,d fájl tulajdonosváltásának előkészítése</item>
+        <item quantity="other">%1$,d fájl tulajdonosváltásának előkészítése</item>
     </plurals>
     <string name="file_job_set_owner_notification_title_one_format">A(z) „%1$s” tulajdonosának módosítása</string>
     <plurals name="file_job_set_owner_notification_title_multiple_format">
@@ -133,8 +133,8 @@
         <item quantity="other">%1$,d fájl tulajdonosának módosítása</item>
     </plurals>
     <plurals name="file_job_set_group_scan_notification_title_format">
-        <item quantity="one">%1$,d fájl csoportjának módosítása</item>
-        <item quantity="other">%1$,d fájl csoportjának módosítása</item>
+        <item quantity="one">%1$,d fájl csoportváltásának előkészítése</item>
+        <item quantity="other">%1$,d fájl csoportváltásának előkészítése</item>
     </plurals>
     <string name="file_job_set_group_notification_title_one_format">A(z) „%1$s” csoportjának módosítása</string>
     <plurals name="file_job_set_group_notification_title_multiple_format">
@@ -142,31 +142,31 @@
         <item quantity="other">%1$,d fájl csoportjának módosítása</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl módjának módosítására</item>
-        <item quantity="other">Felkészülés %1$,d fájl módjának módosítására</item>
+        <item quantity="one">%1$,d fájl jogosultságmódosításának előkészítése</item>
+        <item quantity="other">%1$,d fájl jogosultságmódosításának előkészítése</item>
     </plurals>
-    <string name="file_job_set_mode_notification_title_one_format">A(z) „%1$s” módjának módosítása</string>
+    <string name="file_job_set_mode_notification_title_one_format">A(z) „%1$s” jogosultságainak módosítása</string>
     <plurals name="file_job_set_mode_notification_title_multiple_format">
-        <item quantity="one">%1$,d fájl módjának módosítása</item>
-        <item quantity="other">%1$,d fájl módjának módosítása</item>
+        <item quantity="one">%1$,d fájl jogosultságainak módosítása</item>
+        <item quantity="other">%1$,d fájl jogosultságainak módosítása</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl SELinux környezetének módosítására</item>
-        <item quantity="other">Felkészülés %1$,d fájl SELinux környezetének módosítására</item>
+        <item quantity="one">%1$,d fájl SELinux-kontextusa módosításának előkészítése</item>
+        <item quantity="other">%1$,d fájl SELinux-kontextusa módosításának előkészítése</item>
     </plurals>
-    <string name="file_job_set_selinux_context_notification_title_one_format">A(z) „%1$s” SELinux környezetének módosítása</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">A(z) „%1$s” SELinux-kontextusának módosítása</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
-        <item quantity="one">%1$,d fájl SELinux környezetének módosítása</item>
-        <item quantity="other">%1$,d fájl SELinux környezetének módosítása</item>
+        <item quantity="one">%1$,d fájl SELinux-kontextusának módosítása</item>
+        <item quantity="other">%1$,d fájl SELinux-kontextusának módosítása</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
-        <item quantity="one">Felkészülés %1$,d fájl SELinux környezetének helyreállítására</item>
-        <item quantity="other">Felkészülés %1$,d fájl SELinux környezetének helyreállítására</item>
+        <item quantity="one">%1$,d fájl SELinux-kontextusa helyreállításának előkészítése</item>
+        <item quantity="other">%1$,d fájl SELinux-kontextusa helyreállításának előkészítése</item>
     </plurals>
-    <string name="file_job_restore_selinux_context_notification_title_one_format">A(z) „%1$s” SELinux környezetének helyreállítása</string>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">A(z) „%1$s” SELinux-kontextusának helyreállítása</string>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
-        <item quantity="one">%1$,d fájl SELinux környezetének helyreállítása</item>
-        <item quantity="other">%1$,d fájl SELinux környezetének helyreállítása</item>
+        <item quantity="one">%1$,d fájl SELinux-kontextusának helyreállítása</item>
+        <item quantity="other">%1$,d fájl SELinux-kontextusának helyreállítása</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">A(z) „%1$s” írása</string>
@@ -179,79 +179,79 @@
     <string name="file_job_cannot_copy_over_itself_title">A fájl nem másolható saját magára</string>
     <string name="file_job_cannot_extract_over_itself_title">A fájl nem bontható ki saját magára</string>
     <string name="file_job_cannot_move_over_itself_title">A fájl nem helyezhető át saját magára</string>
-    <string name="file_job_cannot_copy_move_over_itself_message">A forrásfájlt felülírná a cél</string>
-    <string name="file_job_replace_title_format">Lecseréli a(z) „%1$s” fájlt?</string>
+    <string name="file_job_cannot_copy_move_over_itself_message">A célfájl felülírná a forrásfájlt.</string>
+    <string name="file_job_replace_title_format">Lecseréled a(z) „%1$s” fájlt?</string>
     <string name="file_job_replace_message_format">Már létezik egy azonos nevű fájl itt: „%1$s”.\nA csere felülírja a tartalmát.</string>
     <string name="file_job_replace_target_name">Eredeti fájl</string>
     <string name="file_job_replace_source_name">Csere ezzel:</string>
-    <string name="file_job_merge_title_format">Egyesíti a(z) „%1$s” mappát?</string>
-    <string name="file_job_merge_copy_message_format">Az egyesítés a másolt fájlok a mappában lévő fájlokkal történő ütközése esetén megerősítést fog kérni a cseréhez.</string>
-    <string name="file_job_merge_extract_message_format">Az egyesítés a kibontott fájlok a mappában lévő fájlokkal történő ütközése esetén megerősítést fog kérni a cseréhez.</string>
-    <string name="file_job_merge_move_message_format">Az egyesítés az áthelyezett fájlok a mappában lévő fájlokkal történő ütközése esetén megerősítést fog kérni a cseréhez.</string>
+    <string name="file_job_merge_title_format">Egyesíted a(z) „%1$s” mappát?</string>
+    <string name="file_job_merge_copy_message_format">Egyesítéskor meg kell erősítened a másolandó fájlokkal azonos nevű fájlok cseréjét.</string>
+    <string name="file_job_merge_extract_message_format">Egyesítéskor meg kell erősítened a kibontandó fájlokkal azonos nevű fájlok cseréjét.</string>
+    <string name="file_job_merge_move_message_format">Egyesítéskor meg kell erősítened az áthelyezendő fájlokkal azonos nevű fájlok cseréjét.</string>
     <string name="file_job_merge_target_name">Eredeti mappa</string>
     <string name="file_job_merge_source_name">Egyesítés ezzel:</string>
-    <string name="file_job_conflict_show_name">Válasszon új nevet a célhoz</string>
+    <string name="file_job_conflict_show_name">Adj új nevet a célfájlnak vagy célmappának</string>
     <string name="file_job_conflict_name_hint">Új név</string>
     <string name="file_job_archive_error_title_format">Hiba a(z) „%1$s” tömörítésekor</string>
-    <string name="file_job_archive_error_message_format">Hiba történt a(z) „%1$s” létrehozásakor.\n%2$s</string>
+    <string name="file_job_archive_error_message_format">Nem sikerült a fájlt a(z) „%1$s” fájlba tömöríteni.\n%2$s</string>
     <string name="file_job_copy_error_title_format">Hiba a(z) „%1$s” másolásakor</string>
-    <string name="file_job_copy_error_message_format">Hiba történt a fájl ide másolásakor: „%1$s”.\n%2$s</string>
+    <string name="file_job_copy_error_message_format">Nem sikerült a fájlt ide másolni: „%1$s”.\n%2$s</string>
     <string name="file_job_extract_error_title_format">Hiba a(z) „%1$s” kibontásakor</string>
-    <string name="file_job_extract_error_message_format">Hiba történt a fájl ide kibontásakor: „%1$s”.\n%2$s</string>
+    <string name="file_job_extract_error_message_format">Nem sikerült a fájlt ide kibontani: „%1$s”.\n%2$s</string>
     <string name="file_job_move_error_title_format">Hiba a(z) „%1$s” áthelyezésekor</string>
-    <string name="file_job_move_error_message_format">Hiba történt a fájl ide áthelyezésekor: „%1$s”.\n%2$s</string>
+    <string name="file_job_move_error_message_format">Nem sikerült a fájlt ide áthelyezni: „%1$s”.\n%2$s</string>
     <string name="file_job_delete_error_title">Hiba a törléskor</string>
     <string name="file_job_delete_error_message_format">Hiba történt a(z) „%1$s” törlésekor.\n%2$s</string>
     <string name="file_job_rename_error_title_format">Hiba a(z) „%1$s” átnevezésekor</string>
-    <string name="file_job_rename_error_message_format">Hiba történt a fájl erre átnevezésekor: „%1$s”.\n%2$s</string>
+    <string name="file_job_rename_error_message_format">Nem sikerült átnevezni a fájlt erre: „%1$s”.\n%2$s</string>
     <string name="file_job_set_owner_error_title_format">Hiba a(z) „%1$s” tulajdonosának módosításakor</string>
-    <string name="file_job_set_owner_error_message_format">Hiba történt a fájl tulajdonosának erre módosításakor: „%1$s”.\n%2$s</string>
+    <string name="file_job_set_owner_error_message_format">Nem sikerült a fájl tulajdonosát erre módosítani: „%1$s”.\n%2$s</string>
     <string name="file_job_set_group_error_title_format">Hiba a(z) „%1$s” csoportjának módosításakor</string>
-    <string name="file_job_set_group_error_message_format">Hiba történt a fájl csoportjának erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Hiba a(z) „%1$s” módjának módosításakor</string>
-    <string name="file_job_set_mode_error_message_format">Hiba történt a fájl módjának erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_set_selinux_context_error_title_format">Hiba a(z) „%1$s” SELinux környezetének módosításakor</string>
-    <string name="file_job_set_selinux_context_error_message_format">Hiba történt a fájl SELinux környezetének erre módosításakor: „%1$s”.\n%2$s</string>
-    <string name="file_job_restore_selinux_context_error_title">Hiba az SELinux környezet helyreállításakor</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Hiba történt a(z) „%1$s” SELinux környezetének helyreállításakor.\n%2$s</string>
+    <string name="file_job_set_group_error_message_format">Nem sikerült a fájl csoportját erre módosítani: „%1$s”.\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">Hiba a(z) „%1$s” jogosultságainak módosításakor</string>
+    <string name="file_job_set_mode_error_message_format">Nem sikerült a fájl jogosultságait erre módosítani: „%1$s”.\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">Hiba a(z) „%1$s” SELinux-kontextusának módosításakor</string>
+    <string name="file_job_set_selinux_context_error_message_format">Nem sikerült a fájl SELinux-kontextusát erre módosítani: „%1$s”.\n%2$s</string>
+    <string name="file_job_restore_selinux_context_error_title">Hiba a SELinux-kontextus helyreállításakor</string>
+    <string name="file_job_restore_selinux_context_error_message_format">Hiba történt a(z) „%1$s” SELinux-kontextusának helyreállításakor.\n%2$s</string>
     <string name="file_job_write_error_title">Hiba az íráskor</string>
     <string name="file_job_write_error_message_format">Hiba történt a(z) „%1$s” írásakor.\n%2$s</string>
     <string name="file_job_get_information_error_message_format">Hiba történt a(z) „%1$s” információinak lekérésekor.</string>
-    <string name="file_job_remount_format">A(z) „%1$s” újracsatolása írhatóként</string>
-    <string name="file_job_remount_loading_format">A(z) „%1$s” újracsatolása írhatóként…</string>
-    <string name="file_job_remount_success_format">A(z) „%1$s” újra lett csatolva írhatóként</string>
-    <string name="file_job_action_all">E művelet alkalmazása az összes fájlra</string>
+    <string name="file_job_remount_format">A(z) „%1$s” újracsatolása írható-olvasható módban</string>
+    <string name="file_job_remount_loading_format">A(z) „%1$s” újracsatolása írható-olvasható módban…</string>
+    <string name="file_job_remount_success_format">Sikerült írható-olvasható módban újracsatolni: „%1$s”</string>
+    <string name="file_job_action_all">Művelet alkalmazása az összes fájlra</string>
 
-    <string name="file_open_apk_message">Ez a fájl egy androidos csomag. Telepíteni szeretné, vagy megtekinti a tartalmát?</string>
+    <string name="file_open_apk_message">Ez a fájl egy Android-csomag. Telepíted, vagy megnézed a tartalmát?</string>
     <string name="file_open_as_title">Megnyitás másként…</string>
     <string name="file_open_as_title_format">A(z) „%1$s” megnyitása másként</string>
     <string name="file_open_as_type_text">Szöveg</string>
-    <string name="file_open_as_type_image">Ké</string>
+    <string name="file_open_as_type_image">Kép</string>
     <string name="file_open_as_type_audio">Hang</string>
     <string name="file_open_as_type_video">Videó</string>
     <string name="file_open_as_type_directory">Mappa</string>
     <string name="file_open_as_type_any">Egyéb</string>
     <string name="file_install_apk_from_background_title_format">A(z) „%1$s” telepítésre kész</string>
-    <string name="file_install_apk_from_background_text">Koppintson a telepítéshez</string>
-    <string name="file_open_from_background_title_format">A(z) „%1$s” megnyitásra kész</string>
-    <string name="file_open_from_background_text">Koppintson a megnyitáshoz</string>
+    <string name="file_install_apk_from_background_text">Koppints a telepítéshez</string>
+    <string name="file_open_from_background_title_format">A(z) „%1$s” megnyitható</string>
+    <string name="file_open_from_background_text">Koppints a megnyitáshoz</string>
     <string name="file_name_error_empty">A fájlnév nem lehet üres</string>
     <string name="file_name_error_invalid">Érvénytelen fájlnév</string>
     <string name="file_name_error_already_exists">Már létezik egy fájl ezzel a névvel</string>
-    <string name="file_replace_message_format">“%1$s” cserélése?</string>
-    <string name="file_delete_message_file_format">Törli a(z) „%1$s” fájlt?</string>
-    <string name="file_delete_message_directory_format">Törli a(z) „%1$s” mappát és a tartalmát?</string>
+    <string name="file_replace_message_format">Lecseréled a(z) „%1$s” fájlt?</string>
+    <string name="file_delete_message_file_format">Törlöd a(z) „%1$s” fájlt?</string>
+    <string name="file_delete_message_directory_format">Törlöd a(z) „%1$s” mappát és a tartalmát? A mappában lévő rejtett fájlok is törlődnek.</string>
     <plurals name="file_delete_message_multiple_files_format">
-        <item quantity="one">Törli a(z) %1$,d fájlt?</item>
-        <item quantity="other">Töröl %1$,d fájlokat?</item>
+        <item quantity="one">Törlöd a(z) %1$,d fájlt?</item>
+        <item quantity="other">Törlöd a(z) %1$,d fájlt?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Töröl %1$,d mappát és azok tartalmát?</item>
-        <item quantity="other">Töröl %1$,d mappát és azok tartalmát?</item>
+        <item quantity="one">Törlöd a(z) %1$,d mappát a tartalmával együtt? A mappában lévő rejtett fájlok is törlődnek.</item>
+        <item quantity="other">Törlöd a(z) %1$,d mappát a tartalmukkal együtt? A mappákban lévő rejtett fájlok is törlődnek.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Töröl %1$,d elemet?</item>
-        <item quantity="other">Töröl %1$,d elemet?</item>
+        <item quantity="one">Törlöd a(z) %1$,d elemet? A mappákban lévő rejtett fájlok is törlődnek.</item>
+        <item quantity="other">Törlöd a(z) %1$,d elemet? A mappákban lévő rejtett fájlok is törlődnek.</item>
     </plurals>
     <string name="file_create_archive_title">Archívum létrehozása</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -283,18 +283,18 @@
     <string name="file_list_subtitle_separator">,\u0020</string>
     <string name="file_list_path_error_empty">Az útvonal nem lehet üres</string>
     <string name="file_list_path_error_invalid">Érvénytelen útvonal</string>
-    <string name="file_list_action_view_sort">Megtekintés és rendezés</string>
+    <string name="file_list_action_view_sort">Nézet és rendezés</string>
     <string name="file_list_action_view_list">Lista</string>
     <string name="file_list_action_view_grid">Rács</string>
     <string name="file_list_action_sort_by_name">Név</string>
     <string name="file_list_action_sort_by_type">Típus</string>
     <string name="file_list_action_sort_by_size">Méret</string>
-    <string name="file_list_action_sort_by_last_modified">Legutóbb módosítva</string>
+    <string name="file_list_action_sort_by_last_modified">Utolsó módosítás</string>
     <string name="file_list_action_sort_order_ascending">Növekvő</string>
     <string name="file_list_action_sort_directories_first">Mappák elöl</string>
-    <string name="file_list_action_view_sort_path_specific">Csak ennél a mappánál</string>
+    <string name="file_list_action_view_sort_path_specific">Csak erre a mappára</string>
     <string name="file_list_action_new_task">Új ablak</string>
-    <string name="file_list_action_navigate_up">Ugrás fel</string>
+    <string name="file_list_action_navigate_up">Egy szinttel feljebb</string>
     <string name="file_list_action_navigate_to">Ugrás ide:</string>
     <string name="file_list_action_show_hidden_files">Rejtett fájlok megjelenítése</string>
     <string name="file_list_action_copy_path">Útvonal másolása</string>
@@ -302,11 +302,11 @@
     <string name="file_list_action_add_bookmark">Könyvjelző hozzáadása</string>
     <string name="file_list_action_create_shortcut">Parancsikon létrehozása</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Megnyitás új ablakban</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">%1$,d kijelölve</string>
     <string name="file_list_create_file_name_hint">Fájlnév</string>
-    <string name="file_list_open_current_directory_format">“%1$s” kiválasztása</string>
-    <string name="file_list_paste_move_title_format">%1$,d áthelyezése</string>
-    <string name="file_list_paste_copy_title_format">%1$,d másolása</string>
+    <string name="file_list_open_current_directory_format">„%1$s” kiválasztása</string>
+    <string name="file_list_paste_move_title_format">%1$,d kijelölve</string>
+    <string name="file_list_paste_copy_title_format">%1$,d kijelölve</string>
     <string name="file_list_paste_extract_title_format">%1$,d fájl kibontása</string>
     <string name="file_list_paste_action_extract_here">Kibontás ide</string>
     <string name="file_list_empty">Nincsenek fájlok</string>
@@ -320,7 +320,7 @@
     <string name="file_item_action_properties">Tulajdonságok</string>
 
     <string name="file_properties_title_format">„%1$s” tulajdonságai</string>
-    <string name="file_properties_basic">Alapvető</string>
+    <string name="file_properties_basic">Alapadatok</string>
     <string name="file_properties_basic_name">Név</string>
     <string name="file_properties_basic_type">Típus</string>
     <string name="file_properties_basic_type_format">%1$s (%2$s)</string>
@@ -334,9 +334,9 @@
         <item quantity="other">%1$,d elem, összesen %2$s</item>
     </plurals>
     <string name="file_properties_basic_last_modification_time">Legutóbb módosítva</string>
-    <string name="file_properties_basic_parent_directory"> Szülőmappa</string>
-    <string name="file_properties_basic_archive_file">Fájl archiválása</string>
-    <string name="file_properties_basic_archive_entry">Bejegyzés archiválása</string>
+    <string name="file_properties_basic_parent_directory">Szülőmappa</string>
+    <string name="file_properties_basic_archive_file">Archívumfájl</string>
+    <string name="file_properties_basic_archive_entry">Archívumbejegyzés</string>
     <string name="file_properties_basic_free_space">Szabad hely</string>
     <string name="file_properties_permission">Engedélyek</string>
     <string name="file_properties_permission_owner">Tulajdonos</string>
@@ -346,9 +346,9 @@
     <string name="file_properties_permission_set_group_title">Csoport módosítása</string>
     <string name="file_properties_permission_set_principal_filter_hint">Adj meg egy nevet vagy azonosítót</string>
     <string name="file_properties_permission_set_principal_system">Rendszer</string>
-    <string name="file_properties_permission_mode">Mód</string>
+    <string name="file_properties_permission_mode">Jogosultságok</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
-    <string name="file_properties_permission_set_mode_title">Módváltás</string>
+    <string name="file_properties_permission_set_mode_title">Jogosultságok módosítása</string>
     <string name="file_properties_permission_set_mode_others">Mások</string>
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
         <item>Olvasás</item>
@@ -362,15 +362,15 @@
     </string-array>
     <string name="file_properties_permission_set_mode_special">Speciális</string>
     <string-array name="file_properties_permission_set_mode_special_mode_bits">
-        <item>UID beálítása</item>
+        <item>UID beállítása</item>
         <item>GID beállítása</item>
         <item>Sticky bit</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">Ne adjon \"Végrehajtás\" jogosultságot a mappán belüli fájlokra</string>
-    <string name="file_properties_permission_selinux_context">SELinux Kontextus</string>
-    <string name="file_properties_permission_set_selinux_context_title">SELinux kontextus módosítása</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Ne adj „Végrehajtás” jogosultságot a mappában lévő fájlokhoz</string>
+    <string name="file_properties_permission_selinux_context">SELinux-kontextus</string>
+    <string name="file_properties_permission_set_selinux_context_title">SELinux-kontextus módosítása</string>
     <string name="file_properties_permission_set_selinux_context_restore">Visszaállítás</string>
-    <string name="file_properties_permission_recursive">Mappán belüli fájlokra alkalmazás</string>
+    <string name="file_properties_permission_recursive">Alkalmazás a mappában lévő fájlokra is</string>
     <string name="file_properties_image">Kép</string>
     <string name="file_properties_media_dimensions">Méretek</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -382,30 +382,30 @@
     <string name="file_properties_image_gps_altitude_format">%1$,.3f m</string>
     <string name="file_properties_image_equipment">Kamera</string>
     <string name="file_properties_image_equipment_format">%1$s %2$s</string>
-    <string name="file_properties_image_f_number">Apertúra</string>
+    <string name="file_properties_image_f_number">Rekeszérték</string>
     <string name="file_properties_image_shutter_speed">Zársebesség</string>
     <string name="file_properties_image_focal_length">Gyújtótávolság</string>
     <string name="file_properties_image_focal_length_format">%1$.2f mm</string>
-    <string name="file_properties_image_photographic_sensitivity">ISO megfelelő</string>
+    <string name="file_properties_image_photographic_sensitivity">ISO-érték</string>
     <string name="file_properties_image_photographic_sensitivity_format">ISO %1$d</string>
     <string name="file_properties_image_software">Szoftver</string>
     <string name="file_properties_image_description">Leírás</string>
     <string name="file_properties_image_artist">Készítő</string>
-    <string name="file_properties_image_copyright">Jogi információ</string>
+    <string name="file_properties_image_copyright">Szerzői jog</string>
     <string name="file_properties_audio">Hang</string>
-    <string name="file_properties_media_title">Cí</string>
+    <string name="file_properties_media_title">Cím</string>
     <string name="file_properties_audio_artist">Előadó</string>
     <string name="file_properties_audio_album">Album</string>
     <string name="file_properties_audio_album_artist">Album előadója</string>
     <string name="file_properties_audio_composer">Zeneszerző</string>
     <string name="file_properties_audio_disc_number">Lemez</string>
-    <string name="file_properties_audio_track_number">Szám</string>
+    <string name="file_properties_audio_track_number">Zeneszám sorszáma</string>
     <string name="file_properties_audio_year">Év</string>
     <string name="file_properties_audio_genre">Műfaj</string>
     <string name="file_properties_media_duration">Hossz</string>
     <string name="file_properties_media_bit_rate">Bitsebesség</string>
     <string name="file_properties_media_bit_rate_format">%1$d kbps</string>
-    <string name="file_properties_audio_sample_rate">Mintavételi arány</string>
+    <string name="file_properties_audio_sample_rate">Mintavételi frekvencia</string>
     <string name="file_properties_audio_sample_rate_format">%1$d Hz</string>
     <string name="file_properties_video">Videó</string>
     <string name="file_properties_apk">APK</string>
@@ -413,7 +413,7 @@
     <string name="file_properties_apk_package_name">Csomag neve</string>
     <string name="file_properties_apk_version">Verzió</string>
     <string name="file_properties_apk_version_format">%1$s (%2$d)</string>
-    <string name="file_properties_apk_min_sdk_version">Minimális rendszerverzi</string>
+    <string name="file_properties_apk_min_sdk_version">Minimális rendszerverzió</string>
     <string name="file_properties_apk_target_sdk_version">Célrendszer verziója</string>
     <string name="file_properites_apk_sdk_version_format">%1$s (%2$s, %3$d)</string>
     <string name="file_properties_apk_requested_permissions">Engedélyek</string>
@@ -425,38 +425,38 @@
     <string name="file_properties_apk_signature_digests">Aláírások</string>
     <string name="file_properties_apk_signature_digests_empty">Nincsenek érvényes aláírások</string>
     <string name="file_properties_apk_past_signature_digests">Régi aláírások</string>
-    <string name="file_properties_checksum">Ellenőrző összeg</string>
+    <string name="file_properties_checksum">Ellenőrzőösszegek</string>
     <string name="file_properties_checksum_compare">Összehasonlítás</string>
-    <string name="file_properties_checksum_compare_placeholder">Bármilyen ellenőrző összeg</string>
-    <string name="file_properties_checksum_compare_match_format">Egyező %1$s ellenőrző összeg</string>
-    <string name="file_properties_checksum_compare_prefix_match_format">Egyező %1$s ellenőrző összeg prefix</string>
-    <string name="file_properties_checksum_compare_no_match">Nem található egyező ellenőrző összeg</string>
-    <string name="storage_file_system_root_title">Gyökér</string>
+    <string name="file_properties_checksum_compare_placeholder">Bármilyen ellenőrzőösszeg</string>
+    <string name="file_properties_checksum_compare_match_format">Egyezik a(z) %1$s ellenőrzőösszeggel</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Egyezik a(z) %1$s ellenőrzőösszeg elejével</string>
+    <string name="file_properties_checksum_compare_no_match">Nem található egyező ellenőrzőösszeg</string>
+    <string name="storage_file_system_root_title">Gyökérmappa</string>
     <string name="storage_list_title">Tároló</string>
     <string name="storage_list_empty">Nincs tároló</string>
     <string name="storage_add_storage_title">Tároló hozzáadása</string>
     <string name="storage_add_storage_document_tree">Külső tároló</string>
-    <string name="storage_add_storage_ftp_server">FTP-kiszolgáló</string>
-    <string name="storage_add_storage_sftp_server">SFTP-kiszolgáló</string>
-    <string name="storage_add_storage_smb_server">SMB-kiszolgáló</string>
-    <string name="storage_add_storage_webdav_server">WebDAV kiszolgáló</string>
-    <string name="storage_edit_device_storage_title">Tárolóeszköz szerkesztése</string>
+    <string name="storage_add_storage_ftp_server">FTP-szerver</string>
+    <string name="storage_add_storage_sftp_server">SFTP-szerver</string>
+    <string name="storage_add_storage_smb_server">SMB-szerver</string>
+    <string name="storage_add_storage_webdav_server">WebDAV-szerver</string>
+    <string name="storage_edit_device_storage_title">Az eszköz tárolójának szerkesztése</string>
     <string name="storage_edit_device_storage_name">Név</string>
     <string name="storage_edit_device_storage_path">Útvonal</string>
-    <string name="storage_add_external_storage_shortcut_title">Külső tároló parancsikon hozzáadása</string>
-    <string name="storage_edit_external_storage_shortcut_title">Külső tároló parancsikon szerkesztése</string>
-    <string name="storage_edit_external_storage_shortcut_root_id">Tároló kötet</string>
-    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Adj meg egy tároló kötetet</string>
+    <string name="storage_add_external_storage_shortcut_title">Külső tároló parancsikonjának hozzáadása</string>
+    <string name="storage_edit_external_storage_shortcut_title">Külső tároló parancsikonjának szerkesztése</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Tárolókötet</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Adj meg egy tárolókötetet</string>
     <string name="storage_edit_external_storage_shortcut_path">Útvonal</string>
     <string name="storage_add_document_tree_title">Külső tároló hozzáadása</string>
     <string name="storage_edit_document_tree_title">Külső tároló szerkesztése</string>
     <string name="storage_edit_document_tree_name">Név</string>
     <string name="storage_edit_document_tree_uri">URI</string>
     <string name="storage_edit_document_tree_path">Útvonal</string>
-    <string name="storage_edit_ftp_server_title_edit">FTP-kiszolgáló szerkesztése</string>
-    <string name="storage_edit_ftp_server_title_add">FTP-kiszolgáló hozzáadása</string>
+    <string name="storage_edit_ftp_server_title_edit">FTP-szerver szerkesztése</string>
+    <string name="storage_edit_ftp_server_title_add">FTP-szerver hozzáadása</string>
     <string name="storage_edit_ftp_server_host">Gépnév</string>
-    <string name="storage_edit_ftp_server_host_error_empty">Gépnév megadása</string>
+    <string name="storage_edit_ftp_server_host_error_empty">Adj meg egy gépnevet</string>
     <string name="storage_edit_ftp_server_host_error_invalid">Érvénytelen gépnév</string>
     <string name="storage_edit_ftp_server_port">Port</string>
     <string name="storage_edit_ftp_server_port_error_invalid">Érvénytelen port</string>
@@ -471,7 +471,7 @@
         <item>Névtelen</item>
     </string-array>
     <string name="storage_edit_ftp_server_username">Felhasználónév</string>
-    <string name="storage_edit_ftp_server_username_error_empty">Felhasználónév megadása</string>
+    <string name="storage_edit_ftp_server_username_error_empty">Adj meg egy felhasználónevet</string>
     <string name="storage_edit_ftp_server_password">Jelszó</string>
     <string name="storage_edit_ftp_server_mode">Átviteli mód</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
@@ -479,12 +479,12 @@
         <item>Passzív</item>
     </string-array>
     <string name="storage_edit_ftp_server_encoding">Kódolás</string>
-    <string name="storage_edit_ftp_server_connect_and_add">Hozzáadás és csatlakozás</string>
+    <string name="storage_edit_ftp_server_connect_and_add">Csatlakozás és hozzáadás</string>
     <string name="storage_edit_ftp_server_add">Hozzáadás</string>
-    <string name="storage_edit_sftp_server_title_edit">SFTP-kiszolgáló szerkesztése</string>
-    <string name="storage_edit_sftp_server_title_add">SFTP-kiszolgáló hozzáadása</string>
+    <string name="storage_edit_sftp_server_title_edit">SFTP-szerver szerkesztése</string>
+    <string name="storage_edit_sftp_server_title_add">SFTP-szerver hozzáadása</string>
     <string name="storage_edit_sftp_server_host">Gépnév</string>
-    <string name="storage_edit_sftp_server_host_error_empty">Adjon meg egy gépnevet</string>
+    <string name="storage_edit_sftp_server_host_error_empty">Adj meg egy gépnevet</string>
     <string name="storage_edit_sftp_server_host_error_invalid">Érvénytelen gépnév</string>
     <string name="storage_edit_sftp_server_port">Port</string>
     <string name="storage_edit_sftp_server_port_error_invalid">Érvénytelen port</string>
@@ -498,23 +498,23 @@
         <item>Nyilvános kulcs</item>
     </string-array>
     <string name="storage_edit_sftp_server_username">Felhasználónév</string>
-    <string name="storage_edit_sftp_server_username_error_empty">Adjon meg egy felhasználónevet</string>
+    <string name="storage_edit_sftp_server_username_error_empty">Adj meg egy felhasználónevet</string>
     <string name="storage_edit_sftp_server_password">Jelszó</string>
     <string name="storage_edit_sftp_server_private_key">Privát kulcs</string>
     <string name="storage_edit_sftp_server_private_key_open_file">Fájl megnyitása</string>
-    <string name="storage_edit_sftp_server_private_key_error_empty">Adjon meg egy privát kulcsot</string>
+    <string name="storage_edit_sftp_server_private_key_error_empty">Adj meg egy privát kulcsot</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Érvénytelen privát kulcs</string>
     <string name="storage_edit_sftp_server_private_key_password">Privát kulcs jelszava</string>
     <string name="storage_edit_sftp_server_private_key_password_placeholder">Üresen hagyható</string>
-    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Privát kulcs jelszava érvénytelen</string>
-    <string name="storage_edit_sftp_server_connect_and_add">Kapcsolódás és hozzáadás</string>
-    <string name="storage_edit_sftp_server_add">Hozzáadása</string>
-    <string name="storage_add_lan_smb_server_loading">SMB-kiszolgálók keresése…</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Hibás a privát kulcs jelszava</string>
+    <string name="storage_edit_sftp_server_connect_and_add">Csatlakozás és hozzáadás</string>
+    <string name="storage_edit_sftp_server_add">Hozzáadás</string>
+    <string name="storage_add_lan_smb_server_loading">SMB-szerverk keresése…</string>
     <string name="storage_add_lan_smb_server_add">Hozzáadás kézzel</string>
-    <string name="storage_edit_smb_server_title_edit">SMB-kiszolgáló szerkesztése</string>
-    <string name="storage_edit_smb_server_title_add">SMB-kiszolgáló hozzáadása</string>
+    <string name="storage_edit_smb_server_title_edit">SMB-szerver szerkesztése</string>
+    <string name="storage_edit_smb_server_title_add">SMB-szerver hozzáadása</string>
     <string name="storage_edit_smb_server_host">Gépnév</string>
-    <string name="storage_edit_smb_server_host_error_empty">Adjon meg egy gépnevet</string>
+    <string name="storage_edit_smb_server_host_error_empty">Adj meg egy gépnevet</string>
     <string name="storage_edit_smb_server_host_error_invalid">Érvénytelen gépnév</string>
     <string name="storage_edit_smb_server_port">Port</string>
     <string name="storage_edit_smb_server_port_error_invalid">Érvénytelen port</string>
@@ -529,22 +529,22 @@
         <item>Névtelen</item>
     </string-array>
     <string name="storage_edit_smb_server_username">Felhasználónév</string>
-    <string name="storage_edit_smb_server_username_error_empty">Adjon meg egy felhasználónevet</string>
-    <string name="storage_edit_smb_server_password">Jelszót</string>
-    <string name="storage_edit_smb_server_domain">Domain</string>
-    <string name="storage_edit_smb_server_connect_and_add">Kapcsolódás és hozzáadás</string>
+    <string name="storage_edit_smb_server_username_error_empty">Adj meg egy felhasználónevet</string>
+    <string name="storage_edit_smb_server_password">Jelszó</string>
+    <string name="storage_edit_smb_server_domain">Tartomány</string>
+    <string name="storage_edit_smb_server_connect_and_add">Csatlakozás és hozzáadás</string>
     <string name="storage_edit_smb_server_add">Hozzáadás</string>
-    <string name="storage_edit_webdav_server_title_edit">WebDAV kiszolgáló szerkesztése</string>
-    <string name="storage_edit_webdav_server_title_add">WebDAV kiszolgáló hozzáadása</string>
-    <string name="storage_edit_webdav_server_host">Állomásnév</string>
-    <string name="storage_edit_webdav_server_host_error_empty">Írj be egy állomásnevet</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Érvénytelen állomásnév</string>
+    <string name="storage_edit_webdav_server_title_edit">WebDAV-szerver szerkesztése</string>
+    <string name="storage_edit_webdav_server_title_add">WebDAV-szerver hozzáadása</string>
+    <string name="storage_edit_webdav_server_host">Gépnév</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Adj meg egy gépnevet</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Érvénytelen gépnév</string>
     <string name="storage_edit_webdav_server_port">Port</string>
     <string name="storage_edit_webdav_server_port_error_invalid">Érvénytelen port</string>
     <string name="storage_edit_webdav_server_path">Útvonal</string>
     <string name="storage_edit_webdav_server_path_placeholder">Üresen hagyható</string>
     <string name="storage_edit_webdav_server_name">Név</string>
-    <string name="storage_edit_webdav_server_name_placeholder">Állomásnév használata</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Gépnév használata</string>
     <string name="storage_edit_webdav_server_protocol">Protokoll</string>
     <string name="storage_edit_webdav_server_authentication_type">Hitelesítés</string>
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
@@ -556,13 +556,13 @@
     <string name="storage_edit_webdav_server_username_error_empty">Adj meg egy felhasználónevet</string>
     <string name="storage_edit_webdav_server_password">Jelszó</string>
     <string name="storage_edit_webdav_server_access_token">Hozzáférési token</string>
-    <string name="storage_edit_webdav_server_access_token_error_empty">Hozzáférési token megadása</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Adj meg egy hozzáférési tokent</string>
     <string name="storage_edit_webdav_server_connect_and_add">Csatlakozás és hozzáadás</string>
     <string name="storage_edit_webdav_server_add">Hozzáadás</string>
 
-    <string name="navigation_storage_subtitle_format">%1$s szabad ennyiből: %2$s</string>
+    <string name="navigation_storage_subtitle_format">Szabad: %1$s / %2$s</string>
     <string name="navigation_add_storage">Tároló hozzáadása…</string>
-    <string name="navigation_standard_directory_alarms">Riasztások</string>
+    <string name="navigation_standard_directory_alarms">Ébresztők</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">Dokumentumok</string>
     <string name="navigation_standard_directory_downloads">Letöltések</string>
@@ -575,22 +575,22 @@
     <string name="navigation_standard_directory_qq">QQ</string>
     <string name="navigation_standard_directory_tim">TIM</string>
     <string name="navigation_standard_directory_wechat">WeChat</string>
-    <string name="navigation_edit_bookmark_directory_title">Mappa könyvjelzőzése</string>
+    <string name="navigation_edit_bookmark_directory_title">Könyvjelzőzött mappa</string>
     <string name="navigation_edit_bookmark_directory_name">Név</string>
     <string name="navigation_edit_bookmark_directory_path">Útvonal</string>
-    <string name="archive_viewer_title">Archívum megjelenítő</string>
+    <string name="archive_viewer_title">Archívummegjelenítő</string>
     <string name="image_viewer_title">Képmegjelenítő</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
-    <string name="save_as_title">Mentés mint</string>
+    <string name="save_as_title">Mentés másként</string>
     <string name="save_as_error">Hiba a fájl mentése során</string>
-    <string name="save_as_success_format">“%1$s” el lett mentve a “%2$s” helyre</string>
+    <string name="save_as_success_format">„%1$s” mentve ide: „%2$s”</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Mentve</string>
-    <string name="text_editor_reload_message">Biztos, hogy újratölti? A dokumentum összes mentetlen módosítása elvész.</string>
+    <string name="text_editor_reload_message">Biztosan újratöltöd? A dokumentum mentetlen módosításai elvesznek.</string>
     <string name="text_editor_encoding">Kódolás</string>
-    <string name="text_editor_close_message">Biztos, hogy elveti a dokumentum mentetlen módosításait?</string>
+    <string name="text_editor_close_message">Biztosan elveted a dokumentum mentetlen módosításait?</string>
 
-    <string name="ftp_server_title">FTP-kiszolgáló</string>
+    <string name="ftp_server_title">FTP-szerver</string>
     <string name="ftp_server_unencrypted_warning">Az átvitel nem titkosított. A szervert csak megbízható hálózatokon használd, és használat után kapcsold ki.</string>
     <string name="ftp_server_state_title">Állapot</string>
     <string name="ftp_server_state_summary_starting">Indítás…</string>
@@ -601,11 +601,11 @@
     <string name="ftp_server_url_summary_no_local_inet_address">A helyi IP-cím ismeretlen</string>
     <string name="ftp_server_url_menu_copy_url">Webcím másolása</string>
     <string name="ftp_server_url_menu_copy_password">Jelszó másolása</string>
-    <string name="ftp_server_add_tile_title">Hozzáadás a gyors beállításokhoz</string>
-    <string name="ftp_server_add_tile_result_added">“FTP kiszolgáló” hozzádva a Gyors Beállításokhoz</string>
-    <string name="ftp_server_add_tile_result_already_added">“FTP kiszolgáló” már a gyors beállítások része</string>
-    <string name="ftp_server_add_tile_result_error">Hiba a “FTP kiszolgáló” gyors beállítások hozzáadása közben</string>
-    <string name="ftp_server_configuration_title">Beállítás</string>
+    <string name="ftp_server_add_tile_title">Hozzáadás a gyorsbeállításokhoz</string>
+    <string name="ftp_server_add_tile_result_added">„FTP-szerver” hozzáadva a gyorsbeállításokhoz</string>
+    <string name="ftp_server_add_tile_result_already_added">Az „FTP-szerver” már szerepel a gyorsbeállításokban</string>
+    <string name="ftp_server_add_tile_result_error">Nem sikerült hozzáadni az „FTP-szerver” csempét a gyorsbeállításokhoz</string>
+    <string name="ftp_server_configuration_title">Beállítások</string>
     <string name="ftp_server_anonymous_login_title">Névtelen bejelentkezés</string>
     <string name="ftp_server_username_title">Felhasználónév</string>
     <string name="ftp_server_password_title">Jelszó</string>
@@ -616,7 +616,7 @@
     <string name="settings_interface_title">Felület</string>
     <string name="settings_locale_title">Nyelv</string>
     <string name="settings_theme_color_title">Téma színe</string>
-    <string name="settings_theme_color_summary">A szín, amely a leggyakrabban megjelenik az alkalmazásban</string>
+    <string name="settings_theme_color_summary">Az alkalmazásban leggyakrabban használt szín</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
     <string name="settings_night_mode_title">Éjszakai mód</string>
     <string-array name="settings_night_mode_entries">
@@ -624,10 +624,10 @@
         <item>Ki</item>
         <item>Be</item>
         <item>Idő alapján</item>
-        <item>Akkumulátortöltöttség alapján</item>
+        <item>Akkumulátorkímélő mód alapján</item>
     </string-array>
     <string name="settings_black_night_mode">Fekete éjszakai mód</string>
-    <string name="settings_file_list_animation_title">Fájllista animáció</string>
+    <string name="settings_file_list_animation_title">Fájllista animációja</string>
     <string name="settings_file_name_ellipsize_title">Hosszú fájlnév megjelenítése</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Kipontozás az elején</item>
@@ -638,26 +638,26 @@
     <string name="settings_behavior_title">Viselkedés</string>
     <string name="settings_default_directory_title">Alapértelmezett mappa</string>
     <string name="settings_standard_directories_title">Szokásos mappák</string>
-    <string name="settings_standard_directories_summary_empty">A szokásos mappák nem engedélyezettek</string>
+    <string name="settings_standard_directories_summary_empty">Nincs engedélyezett szokásos mappa</string>
     <string name="settings_bookmark_directory_screenshots">Képernyőképek</string>
-    <string name="settings_bookmark_directories_title">Mappák könyvjelzőzése</string>
+    <string name="settings_bookmark_directories_title">Könyvjelzőzött mappák</string>
     <string name="settings_bookmark_directories_summary_empty">Nincsenek könyvjelzőzött mappák</string>
-    <string name="settings_root_strategy_title">Root hozzáférési mód</string>
+    <string name="settings_root_strategy_title">Root-hozzáférési mód</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">%1$,d fájlművelet fut, és a root hozzáférési mód átváltása váratlan hibát okozhat. Biztos, hogy most módosítja?</item>
-        <item quantity="other">%1$,d fájlművelet fut, és a root hozzáférési mód átváltása váratlan hibát okozhat. Biztos, hogy most módosítja?</item>
+        <item quantity="one">%1$,d fájlművelet fut. A root-hozzáférési mód módosítása most váratlan hibát okozhat. Biztosan módosítod?</item>
+        <item quantity="other">%1$,d fájlművelet fut. A root-hozzáférési mód módosítása most váratlan hibát okozhat. Biztosan módosítod?</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
         <item>Csak normál hozzáférés</item>
         <item>Automatikus</item>
-        <item>Csak root hozzéférés</item>
+        <item>Csak root-hozzáférés</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Archívum fájlnévkódolása</string>
-    <string name="settings_open_apk_default_action_title">Androidos csomag megnyitása</string>
+    <string name="settings_archive_file_name_encoding_title">Archívumon belüli fájlnevek kódolása</string>
+    <string name="settings_open_apk_default_action_title">Android-csomag megnyitása</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Telepítés</item>
         <item>Tartalom megtekintése</item>
-        <item>Kérdezze meg, hogy mit tegyen</item>
+        <item>Rákérdezés</item>
     </string-array>
     <string name="settings_read_remote_files_for_thumbnail_title">Távoli fájlok olvasása a bélyegképekhez</string>
 
@@ -665,8 +665,8 @@
     <string name="about_version_title">Verzió</string>
     <string name="about_github_title">Megtekintés a GitHubon</string>
     <string name="about_licenses_title">Licencek</string>
-    <string name="about_privacy_policy_title">Adatvédelmi nyilatkozat</string>
-    <string name="about_author_title">Szerző</string>
+    <string name="about_privacy_policy_title">Adatvédelmi tájékoztató</string>
+    <string name="about_author_title">Alapja a Material Files, amelynek szerzője</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Követés a GitHubon</string>
     <string name="about_author_twitter_title">Követés Twitteren</string>

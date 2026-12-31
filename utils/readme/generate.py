@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Rewrites the generated blocks of README.md and README.de.md from the files that hold the facts.
 
-Only text between <!-- AUTO:name --> and <!-- /AUTO:name --> is touched; everything else is written by hand.
+Only AUTO blocks are regenerated. After the last translation batch is approved, the existing
+language paragraph in each README and command guide becomes a generated language-count block.
 Sources: app/build.gradle (version, minSdk, targetSdk), fastlane/metadata/android/<locale>/ (changelog, Play
 description), docs/screenshots (curated hero), the SPDX lines in app/src/main (license), e2e/run.sh and
 app/src/test (tests).
@@ -206,11 +207,51 @@ def apply(text, blocks, name):
                       text)
 
 
+def language_paragraphs(root, output):
+    """Wait for every planned locale before updating the two READMEs and four command guides."""
+    directory = root / 'utils/translations'
+    if not (directory / 'complete.txt').exists():
+        return
+    planned = {lang for row in read(root, 'utils/translations/quantities.txt').splitlines()
+               for lang in row.split(':')[0].split()}
+    approved = read(root, 'utils/translations/complete.txt').split()
+    if not planned or set(approved) != planned or len(approved) != len(planned):
+        return
+    # English, German and both Chinese scripts are maintained separately.
+    count = len(approved) + 4
+    de = (f'Ordo bietet {count} Sprachvarianten. Befehle kannst du auf Deutsch oder Englisch schreiben. '
+          'In den maschinell übersetzten Oberflächen bleiben die Beispielbefehle auf Englisch.')
+    en = (f'Ordo has {count} interface language options. You can type commands in English or German. '
+          'Command examples stay in English in the machine-translated interfaces.')
+    paragraphs = {
+        'README.md': ('In the Bengali,', en),
+        'README.de.md': ('Auf Bengalisch,', de),
+        'docs/KI-BEFEHLE.md': ('Ordo versteht Befehle auf Deutsch und Englisch. Wenn die App', de),
+        'docs/en/KI-BEFEHLE.md': ('Ordo understands commands in German and English. In the Bengali,', en),
+        'docs/zh-CN/KI-BEFEHLE.md': ('Ordo 支持德语和英语命令。在孟加拉语',
+            f'Ordo 提供 {count} 种界面语言选项，支持德语和英语命令。在机器翻译的界面中，命令示例保留英文。'),
+        'docs/zh-TW/KI-BEFEHLE.md': ('Ordo 支援德文和英文指令。在孟加拉文',
+            f'Ordo 提供 {count} 種介面語言選項，支援德文和英文指令。在機器翻譯的介面中，指令範例保留英文。'),
+    }
+    marker = '<!-- generated:interface-languages -->'
+    for name, (prefix, paragraph) in paragraphs.items():
+        path = root / name
+        text = output[path] if path in output else read(root, name)
+        parts = text.split('\n\n')
+        matches = [i for i, part in enumerate(parts) if part.startswith((prefix, marker))]
+        if len(matches) != 1:
+            raise SourceError(f'{name}: expected one interface language paragraph')
+        parts[matches[0]] = marker + '\n' + paragraph
+        output[path] = '\n\n'.join(parts)
+
+
 def generate(root):
     """Returns {README path: new text}; raises SourceError before anything is written."""
     root = pathlib.Path(root)
     g, lic = gradle(root), spdx(root)
-    return {root / name: apply(read(root, name), render(root, t, g, lic), name) for name, t in LANGS.items()}
+    output = {root / name: apply(read(root, name), render(root, t, g, lic), name) for name, t in LANGS.items()}
+    language_paragraphs(root, output)
+    return output
 
 
 def main():

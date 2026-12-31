@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d tiedosto · %2$s</item>
+        <item quantity="other">%1$d tiedostoa · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Näytä %1$d tiedosto</item>
+        <item quantity="other">Näytä kaikki %1$d tiedostoa</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Muutoksen kohteena oleva tiedosto (%1$d)</item>
+        <item quantity="other">Muutoksen kohteena olevat tiedostot (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Yli %d päivän ikäinen</item>
+        <item quantity="other">Yli %d päivän ikäinen</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Yli %d viikon ikäinen</item>
+        <item quantity="other">Yli %d viikon ikäinen</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Yli %d kuukauden ikäinen</item>
+        <item quantity="other">Yli %d kuukauden ikäinen</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Yli %d vuoden ikäinen</item>
+        <item quantity="other">Yli %d vuoden ikäinen</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Siirretäänkö varmasti %d tiedosto roskakoriin?</item>
+        <item quantity="other">Siirretäänkö varmasti %d tiedostoa roskakoriin?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d tiedosto siirretty</item>
+        <item quantity="other">%d tiedostoa siirretty</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d tiedosto kopioitu</item>
+        <item quantity="other">%d tiedostoa kopioitu</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d tiedosto siirretty roskakoriin</item>
+        <item quantity="other">%d tiedostoa siirretty roskakoriin</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d tiedosto järjestetty</item>
+        <item quantity="other">%d tiedostoa järjestetty</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d ohitettu</item>
+        <item quantity="other">%d ohitettu</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d tiedosto palautettu</item>
+        <item quantity="other">%d tiedostoa palautettu</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">eilisestä lähtien</item>
+        <item quantity="other">viimeisten %d päivän ajalta</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">viimeisen viikon ajalta</item>
+        <item quantity="other">viimeisten %d viikon ajalta</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">viimeisen kuukauden ajalta</item>
+        <item quantity="other">viimeisten %d kuukauden ajalta</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">viimeisen vuoden ajalta</item>
+        <item quantity="other">viimeisten %d vuoden ajalta</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">yli %d päivän ikäiset</item>
+        <item quantity="other">yli %d päivän ikäiset</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">yli %d viikon ikäiset</item>
+        <item quantity="other">yli %d viikon ikäiset</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">yli %d kuukauden ikäiset</item>
+        <item quantity="other">yli %d kuukauden ikäiset</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">yli %d vuoden ikäiset</item>
+        <item quantity="other">yli %d vuoden ikäiset</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">ensimmäinen tiedosto</item>
+        <item quantity="other">%d ensimmäistä</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Muokattu viimeisen päivän aikana</item>
+        <item quantity="other">Muokattu viimeisten %d päivän aikana</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Muokattu viimeisen viikon aikana</item>
+        <item quantity="other">Muokattu viimeisten %d viikon aikana</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Muokattu viimeisen kuukauden aikana</item>
+        <item quantity="other">Muokattu viimeisten %d kuukauden aikana</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Muokattu viimeisen vuoden aikana</item>
+        <item quantity="other">Muokattu viimeisten %d vuoden aikana</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Vain suurin</item>
+        <item quantity="other">Vain %d suurinta</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Vain vanhin</item>
+        <item quantity="other">Vain %d vanhinta</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Vain pienin</item>
+        <item quantity="other">Vain %d pienintä</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Vain uusin</item>
+        <item quantity="other">Vain %d uusinta</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d tiedosto muuttui esikatselun jälkeen ja jätettiin ennalleen</item>
+        <item quantity="other">%d tiedostoa muuttui esikatselun jälkeen ja jätettiin ennalleen</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d tiedosto · %2$s</item>
+        <item quantity="other">%1$,d tiedostoa · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">%d kansio lisää</item>
+        <item quantity="other">%d kansiota lisää</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d kansio</item>
+        <item quantity="other">%,d kansiota</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d tiedosto</item>
+        <item quantity="other">%,d tiedostoa</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">tiedosto</item>
+        <item quantity="other">tiedostoa</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d pienempi tyyppi</item>
+        <item quantity="other">%d pienempää tyyppiä</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Siirretäänkö %1$d tyhjä kansio roskakoriin?</item>
+        <item quantity="other">Siirretäänkö %1$d tyhjää kansiota roskakoriin?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Poistetaanko %1$d tyhjä kansio pysyvästi? Tätä ei voi kumota.</item>
+        <item quantity="other">Poistetaanko %1$d tyhjää kansiota pysyvästi? Tätä ei voi kumota.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d kappale</item>
+        <item quantity="other">%d kappaletta</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d valittu</item>
+        <item quantity="other">%d valittu</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d asetus löytyi</item>
+        <item quantity="other">%d asetusta löytyi</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Valitse tiedosto</item>
+        <item quantity="other">Valitse tiedostot</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Valitse kansio</item>
+        <item quantity="other">Valitse kansiot</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d piilotettu kohde</item>
+        <item quantity="other">%1$,d piilotettua kohdetta</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d kohde piilotettu luettelosta</item>
+        <item quantity="other">%1$,d kohdetta piilotettu luettelosta</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d kohde</item>
+        <item quantity="other">%1$,d kohdetta</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d kuva</item>
+        <item quantity="other">%1$d kuvaa</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">%1$d vuosi sitten</item>
+        <item quantity="other">%1$d vuotta sitten</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d tiedosto salataan ja poistetaan kansiostaan. Sen jälkeen se on vain tämän laitteen holvissa. Palauta se ennen Ordon poistamista.</item>
+        <item quantity="other">%1$d tiedostoa salataan ja poistetaan kansioistaan. Sen jälkeen ne ovat vain tämän laitteen holvissa. Palauta ne ennen Ordon poistamista.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d tiedosto, vain salasanalla</item>
+        <item quantity="other">%1$d tiedostoa, vain salasanalla</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d tiedosto varmuuskopioitu (%2$s)</item>
+        <item quantity="other">%1$d tiedostoa varmuuskopioitu (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d tiedosto jäi varmuuskopioimatta ja puuttuu varmuuskopiosta:\n%2$s</item>
+        <item quantity="other">%1$d tiedostoa jäi varmuuskopioimatta ja puuttuu varmuuskopiosta:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d tiedosto · %2$s</item>
+        <item quantity="other">%1$d tiedostoa · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Varmuuskopio sisältää myös %1$d holvin tiedoston. Se jätettiin palauttamatta, koska holvin lukitusta ei avattu. Palauta varmuuskopio uudelleen ja avaa holvin lukitus, jotta saat tiedoston takaisin.</item>
+        <item quantity="other">Varmuuskopio sisältää myös %1$d holvin tiedostoa. Ne jätettiin palauttamatta, koska holvin lukitusta ei avattu. Palauta varmuuskopio uudelleen ja avaa holvin lukitus, jotta saat tiedostot takaisin.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Varmuuskopio sisältää myös %1$d holvin tiedoston. Se palautetaan holviin tälle laitteelle salattuna. Ordo pyytää ensin avaamaan holvin lukituksen. Voit myös palauttaa vain muut tiedostot.</item>
+        <item quantity="other">Varmuuskopio sisältää myös %1$d holvin tiedostoa. Ne palautetaan holviin tälle laitteelle salattuina. Ordo pyytää ensin avaamaan holvin lukituksen. Voit myös palauttaa vain muut tiedostot.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d tiedosto palautettu holviin.</item>
+        <item quantity="other">%1$d tiedostoa palautettu holviin.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Siirretäänkö %1$d kohde roskakoriin?</item>
+        <item quantity="other">Siirretäänkö %1$d kohdetta roskakoriin?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Poistetaanko %1$d kohde pysyvästi? Tätä ei voi kumota.</item>
+        <item quantity="other">Poistetaanko %1$d kohdetta pysyvästi? Tätä ei voi kumota.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Poistetaanko roskakorin ainoa kohde (%1$d) pysyvästi? Tätä ei voi kumota.</item>
+        <item quantity="other">Poistetaanko roskakorin kaikki %1$d kohdetta pysyvästi? Tätä ei voi kumota.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d tiedosto palautettiin uudella nimellä, koska nimi oli jo käytössä.</item>
+        <item quantity="other">%1$d tiedostoa palautettiin uusilla nimillä, koska nimet olivat jo käytössä.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopio · %2$s vapautettavissa</item>
+        <item quantity="other">%1$d kopiota · %2$s vapautettavissa</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Siirretäänkö %1$d tiedosto (%2$s) roskakoriin?</item>
+        <item quantity="other">Siirretäänkö %1$d tiedostoa (%2$s) roskakoriin?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Poistetaanko %1$d tiedosto (%2$s) pysyvästi? Tätä ei voi kumota.</item>
+        <item quantity="other">Poistetaanko %1$d tiedostoa (%2$s) pysyvästi? Tätä ei voi kumota.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d sovellus</item>
+        <item quantity="other">%1$d sovellusta</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d osuma</item>
+        <item quantity="other">%1$d osumaa</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d tiedosto kopioitu.</item>
+        <item quantity="other">%1$,d tiedostoa kopioitu.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d tiedosto siirretty.</item>
+        <item quantity="other">%1$,d tiedostoa siirretty.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d tiedosto purettu.</item>
+        <item quantity="other">%1$,d tiedostoa purettu.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d tiedosto pakattu.</item>
+        <item quantity="other">%1$,d tiedostoa pakattu.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d ohitettu.</item>
+        <item quantity="other">%1$,d ohitettu.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d nimi muokattu, koska kohteessa ei sallita kaikkia merkkejä.</item>
+        <item quantity="other">%1$,d nimeä muokattu, koska kohteessa ei sallita kaikkia merkkejä.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Poistetaanko %1$d kopio pysyvästi?</item>
+        <item quantity="other">Poistetaanko %1$d kopiota pysyvästi?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Siirretäänkö %1$d kopio roskakoriin?</item>
+        <item quantity="other">Siirretäänkö %1$d kopiota roskakoriin?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Poistetaanko %1$d kopio?</item>
+        <item quantity="other">Poistetaanko %1$d kopiota?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">ja %1$d lisää</item>
+        <item quantity="other">ja %1$d lisää</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d kopio poistettu. Jokaisesta ryhmästä säilyy yksi.</item>
+        <item quantity="other">%1$d kopiota poistettu. Jokaisesta ryhmästä säilyy yksi.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d kopio poistettu, niistä %2$d pysyvästi. Jokaisesta ryhmästä säilyy yksi.</item>
+        <item quantity="other">%1$d kopiota poistettu, niistä %2$d pysyvästi. Jokaisesta ryhmästä säilyy yksi.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d teksti</item>
+        <item quantity="other">%d tekstiä</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d kohde siirrettiin roskakoriin</item>
+        <item quantity="other">%1$d kohdetta siirrettiin roskakoriin</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d kausi</item>
+        <item quantity="other">%1$d kautta</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d jakso</item>
+        <item quantity="other">%1$d jaksoa</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d valittu</item>
+        <item quantity="other">%1$d valittu</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Siirretäänkö %1$d video roskakoriin?</item>
+        <item quantity="other">Siirretäänkö %1$d videota roskakoriin?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Poistetaanko %1$d video?</item>
+        <item quantity="other">Poistetaanko %1$d videota?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android miksaa %2$d kanavaksi</item>
+        <item quantity="other">%1$s → Android miksaa %2$d kanavaksi</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s / %2$s Hz: %3$s tasaisesti (%4$d näytön virkistys kuvaruutua kohti, kuvaruutuja: %5$d)</item>
+        <item quantity="other">%1$s / %2$s Hz: %3$s tasaisesti (%4$d näytön virkistystä kuvaruutua kohti, kuvaruutuja: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d puskuri viime sekunnin aikana</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d puskuria viime sekunnin aikana</item>
+    </plurals>
+</resources>

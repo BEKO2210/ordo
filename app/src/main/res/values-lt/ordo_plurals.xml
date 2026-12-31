@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d failas · %2$s</item>
+        <item quantity="few">%1$d failai · %2$s</item>
+        <item quantity="many">%1$d failo · %2$s</item>
+        <item quantity="other">%1$d failų · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Rodyti visus failus (%1$d)</item>
+        <item quantity="few">Rodyti visus failus (%1$d)</item>
+        <item quantity="many">Rodyti visus failus (%1$d)</item>
+        <item quantity="other">Rodyti visus failus (%1$d)</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Failai, kuriems bus taikoma komanda (%1$d)</item>
+        <item quantity="few">Failai, kuriems bus taikoma komanda (%1$d)</item>
+        <item quantity="many">Failai, kuriems bus taikoma komanda (%1$d)</item>
+        <item quantity="other">Failai, kuriems bus taikoma komanda (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">Senesni nei %d diena</item>
+        <item quantity="few">Senesni nei %d dienos</item>
+        <item quantity="many">Senesni nei %d dienos</item>
+        <item quantity="other">Senesni nei %d dienų</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">Senesni nei %d savaitė</item>
+        <item quantity="few">Senesni nei %d savaitės</item>
+        <item quantity="many">Senesni nei %d savaitės</item>
+        <item quantity="other">Senesni nei %d savaičių</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">Senesni nei %d mėnuo</item>
+        <item quantity="few">Senesni nei %d mėnesiai</item>
+        <item quantity="many">Senesni nei %d mėnesio</item>
+        <item quantity="other">Senesni nei %d mėnesių</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">Senesni nei %d metai</item>
+        <item quantity="few">Senesni nei %d metai</item>
+        <item quantity="many">Senesni nei %d metų</item>
+        <item quantity="other">Senesni nei %d metų</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Tikrai perkelti %d failą į šiukšliadėžę?</item>
+        <item quantity="few">Tikrai perkelti %d failus į šiukšliadėžę?</item>
+        <item quantity="many">Tikrai perkelti %d failo į šiukšliadėžę?</item>
+        <item quantity="other">Tikrai perkelti %d failų į šiukšliadėžę?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">Perkeltas %d failas</item>
+        <item quantity="few">Perkelti %d failai</item>
+        <item quantity="many">Perkelta %d failo</item>
+        <item quantity="other">Perkelta %d failų</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">Nukopijuotas %d failas</item>
+        <item quantity="few">Nukopijuoti %d failai</item>
+        <item quantity="many">Nukopijuota %d failo</item>
+        <item quantity="other">Nukopijuota %d failų</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">Į šiukšliadėžę perkeltas %d failas</item>
+        <item quantity="few">Į šiukšliadėžę perkelti %d failai</item>
+        <item quantity="many">Į šiukšliadėžę perkelta %d failo</item>
+        <item quantity="other">Į šiukšliadėžę perkelta %d failų</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">Surūšiuotas %d failas</item>
+        <item quantity="few">Surūšiuoti %d failai</item>
+        <item quantity="many">Surūšiuota %d failo</item>
+        <item quantity="other">Surūšiuota %d failų</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="few">%d min</item>
+        <item quantity="many">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="few">%d s</item>
+        <item quantity="many">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">Praleistas %d failas</item>
+        <item quantity="few">Praleisti %d failai</item>
+        <item quantity="many">Praleista %d failo</item>
+        <item quantity="other">Praleista %d failų</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">Grąžintas %d failas</item>
+        <item quantity="few">Grąžinti %d failai</item>
+        <item quantity="many">Grąžinta %d failo</item>
+        <item quantity="other">Grąžinta %d failų</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">per pastarąją %d dieną</item>
+        <item quantity="few">per pastarąsias %d dienas</item>
+        <item quantity="many">per pastarąsias %d dienos</item>
+        <item quantity="other">per pastarąsias %d dienų</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">per pastarąją %d savaitę</item>
+        <item quantity="few">per pastarąsias %d savaites</item>
+        <item quantity="many">per pastarąsias %d savaitės</item>
+        <item quantity="other">per pastarąsias %d savaičių</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">per pastarąjį %d mėnesį</item>
+        <item quantity="few">per pastaruosius %d mėnesius</item>
+        <item quantity="many">per pastaruosius %d mėnesio</item>
+        <item quantity="other">per pastaruosius %d mėnesių</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">per pastaruosius %d metus</item>
+        <item quantity="few">per pastaruosius %d metus</item>
+        <item quantity="many">per pastaruosius %d metų</item>
+        <item quantity="other">per pastaruosius %d metų</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">senesni nei %d diena</item>
+        <item quantity="few">senesni nei %d dienos</item>
+        <item quantity="many">senesni nei %d dienos</item>
+        <item quantity="other">senesni nei %d dienų</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">senesni nei %d savaitė</item>
+        <item quantity="few">senesni nei %d savaitės</item>
+        <item quantity="many">senesni nei %d savaitės</item>
+        <item quantity="other">senesni nei %d savaičių</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">senesni nei %d mėnuo</item>
+        <item quantity="few">senesni nei %d mėnesiai</item>
+        <item quantity="many">senesni nei %d mėnesio</item>
+        <item quantity="other">senesni nei %d mėnesių</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">senesni nei %d metai</item>
+        <item quantity="few">senesni nei %d metai</item>
+        <item quantity="many">senesni nei %d metų</item>
+        <item quantity="other">senesni nei %d metų</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">pirmieji failai (%d)</item>
+        <item quantity="few">pirmieji failai (%d)</item>
+        <item quantity="many">pirmieji failai (%d)</item>
+        <item quantity="other">pirmieji failai (%d)</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Pakeisti per pastarąją %d dieną</item>
+        <item quantity="few">Pakeisti per pastarąsias %d dienas</item>
+        <item quantity="many">Pakeisti per pastarąsias %d dienos</item>
+        <item quantity="other">Pakeisti per pastarąsias %d dienų</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Pakeisti per pastarąją %d savaitę</item>
+        <item quantity="few">Pakeisti per pastarąsias %d savaites</item>
+        <item quantity="many">Pakeisti per pastarąsias %d savaitės</item>
+        <item quantity="other">Pakeisti per pastarąsias %d savaičių</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Pakeisti per pastarąjį %d mėnesį</item>
+        <item quantity="few">Pakeisti per pastaruosius %d mėnesius</item>
+        <item quantity="many">Pakeisti per pastaruosius %d mėnesio</item>
+        <item quantity="other">Pakeisti per pastaruosius %d mėnesių</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Pakeisti per pastaruosius %d metus</item>
+        <item quantity="few">Pakeisti per pastaruosius %d metus</item>
+        <item quantity="many">Pakeisti per pastaruosius %d metų</item>
+        <item quantity="other">Pakeisti per pastaruosius %d metų</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Tik %d didžiausias failas</item>
+        <item quantity="few">Tik %d didžiausi failai</item>
+        <item quantity="many">Tik %d didžiausio failo</item>
+        <item quantity="other">Tik %d didžiausių failų</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Tik %d seniausias failas</item>
+        <item quantity="few">Tik %d seniausi failai</item>
+        <item quantity="many">Tik %d seniausio failo</item>
+        <item quantity="other">Tik %d seniausių failų</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Tik %d mažiausias failas</item>
+        <item quantity="few">Tik %d mažiausi failai</item>
+        <item quantity="many">Tik %d mažiausio failo</item>
+        <item quantity="other">Tik %d mažiausių failų</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Tik %d naujausias failas</item>
+        <item quantity="few">Tik %d naujausi failai</item>
+        <item quantity="many">Tik %d naujausio failo</item>
+        <item quantity="other">Tik %d naujausių failų</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d failas pasikeitė po peržiūros ir buvo paliktas nepaliestas</item>
+        <item quantity="few">%d failai pasikeitė po peržiūros ir buvo palikti nepaliesti</item>
+        <item quantity="many">%d failo pasikeitė po peržiūros ir buvo palikta nepaliesta</item>
+        <item quantity="other">%d failų pasikeitė po peržiūros ir buvo palikti nepaliesti</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d failas · %2$s</item>
+        <item quantity="few">%1$,d failai · %2$s</item>
+        <item quantity="many">%1$,d failo · %2$s</item>
+        <item quantity="other">%1$,d failų · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">Dar %d aplankas</item>
+        <item quantity="few">Dar %d aplankai</item>
+        <item quantity="many">Dar %d aplanko</item>
+        <item quantity="other">Dar %d aplankų</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d aplankas</item>
+        <item quantity="few">%,d aplankai</item>
+        <item quantity="many">%,d aplanko</item>
+        <item quantity="other">%,d aplankų</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d failas</item>
+        <item quantity="few">%,d failai</item>
+        <item quantity="many">%,d failo</item>
+        <item quantity="other">%,d failų</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">failas</item>
+        <item quantity="few">failai</item>
+        <item quantity="many">failo</item>
+        <item quantity="other">failų</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">%d mažiau vietos užimantis tipas</item>
+        <item quantity="few">%d mažiau vietos užimantys tipai</item>
+        <item quantity="many">%d mažiau vietos užimančio tipo</item>
+        <item quantity="other">%d mažiau vietos užimančių tipų</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">Perkelti %1$d tuščią aplanką į šiukšliadėžę?</item>
+        <item quantity="few">Perkelti %1$d tuščius aplankus į šiukšliadėžę?</item>
+        <item quantity="many">Perkelti %1$d tuščio aplanko į šiukšliadėžę?</item>
+        <item quantity="other">Perkelti %1$d tuščių aplankų į šiukšliadėžę?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">Visam laikui ištrinti %1$d tuščią aplanką? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="few">Visam laikui ištrinti %1$d tuščius aplankus? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="many">Visam laikui ištrinti %1$d tuščio aplanko? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="other">Visam laikui ištrinti %1$d tuščių aplankų? Šio veiksmo anuliuoti negalima.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d daina</item>
+        <item quantity="few">%d dainos</item>
+        <item quantity="many">%d dainos</item>
+        <item quantity="other">%d dainų</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">Pasirinkta %d daina</item>
+        <item quantity="few">Pasirinktos %d dainos</item>
+        <item quantity="many">Pasirinkta %d dainos</item>
+        <item quantity="other">Pasirinkta %d dainų</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">Rastas %d nustatymas</item>
+        <item quantity="few">Rasti %d nustatymai</item>
+        <item quantity="many">Rasta %d nustatymo</item>
+        <item quantity="other">Rasta %d nustatymų</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Pasirinkite failą</item>
+        <item quantity="few">Pasirinkite failus</item>
+        <item quantity="many">Pasirinkite failus</item>
+        <item quantity="other">Pasirinkite failus</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Pasirinkite aplanką</item>
+        <item quantity="few">Pasirinkite aplankus</item>
+        <item quantity="many">Pasirinkite aplankus</item>
+        <item quantity="other">Pasirinkite aplankus</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">%1$,d paslėptas elementas</item>
+        <item quantity="few">%1$,d paslėpti elementai</item>
+        <item quantity="many">%1$,d paslėpto elemento</item>
+        <item quantity="other">%1$,d paslėptų elementų</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">Sąraše paslėptas %1$,d elementas</item>
+        <item quantity="few">Sąraše paslėpti %1$,d elementai</item>
+        <item quantity="many">Sąraše paslėpta %1$,d elemento</item>
+        <item quantity="other">Sąraše paslėpta %1$,d elementų</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d elementas</item>
+        <item quantity="few">%1$,d elementai</item>
+        <item quantity="many">%1$,d elemento</item>
+        <item quantity="other">%1$,d elementų</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d nuotrauka</item>
+        <item quantity="few">%1$d nuotraukos</item>
+        <item quantity="many">%1$d nuotraukos</item>
+        <item quantity="other">%1$d nuotraukų</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Prieš %1$d metus</item>
+        <item quantity="few">Prieš %1$d metus</item>
+        <item quantity="many">Prieš %1$d metų</item>
+        <item quantity="other">Prieš %1$d metų</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="few">%1$d · %2$s</item>
+        <item quantity="many">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d failas bus užšifruotas ir pašalintas iš jo aplanko. Tada jis bus saugomas tik šio įrenginio seife. Atkurkite jį prieš pašalindami „Ordo“.</item>
+        <item quantity="few">%1$d failai bus užšifruoti ir pašalinti iš jų aplankų. Tada jie bus saugomi tik šio įrenginio seife. Atkurkite juos prieš pašalindami „Ordo“.</item>
+        <item quantity="many">%1$d failo bus užšifruota ir pašalinta iš aplankų. Tada failai bus saugomi tik šio įrenginio seife. Atkurkite juos prieš pašalindami „Ordo“.</item>
+        <item quantity="other">%1$d failų bus užšifruota ir pašalinta iš aplankų. Tada failai bus saugomi tik šio įrenginio seife. Atkurkite juos prieš pašalindami „Ordo“.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d failas, tik su slaptažodžiu</item>
+        <item quantity="few">%1$d failai, tik su slaptažodžiu</item>
+        <item quantity="many">%1$d failo, tik su slaptažodžiu</item>
+        <item quantity="other">%1$d failų, tik su slaptažodžiu</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">Nukopijuotas %1$d failas (%2$s)</item>
+        <item quantity="few">Nukopijuoti %1$d failai (%2$s)</item>
+        <item quantity="many">Nukopijuota %1$d failo (%2$s)</item>
+        <item quantity="other">Nukopijuota %1$d failų (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">Nepavyko nukopijuoti %1$d failo, todėl jo nėra atsarginėje kopijoje:\n%2$s</item>
+        <item quantity="few">Nepavyko nukopijuoti %1$d failų, todėl jų nėra atsarginėje kopijoje:\n%2$s</item>
+        <item quantity="many">Nepavyko nukopijuoti %1$d failo, todėl jų nėra atsarginėje kopijoje:\n%2$s</item>
+        <item quantity="other">Nepavyko nukopijuoti %1$d failų, todėl jų nėra atsarginėje kopijoje:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d failas · %2$s</item>
+        <item quantity="few">%1$d failai · %2$s</item>
+        <item quantity="many">%1$d failo · %2$s</item>
+        <item quantity="other">%1$d failų · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Atsarginėje kopijoje taip pat yra %1$d seifo failas. Jis neatkurtas, nes seifas nebuvo atrakintas. Atkurkite duomenis iš kopijos dar kartą ir atrakinkite seifą, kad grąžintumėte failą.</item>
+        <item quantity="few">Atsarginėje kopijoje taip pat yra %1$d seifo failai. Jie neatkurti, nes seifas nebuvo atrakintas. Atkurkite duomenis iš kopijos dar kartą ir atrakinkite seifą, kad grąžintumėte failus.</item>
+        <item quantity="many">Atsarginėje kopijoje taip pat yra %1$d seifo failo. Seifo duomenys neatkurti, nes seifas nebuvo atrakintas. Atkurkite duomenis iš kopijos dar kartą ir atrakinkite seifą, kad juos grąžintumėte.</item>
+        <item quantity="other">Atsarginėje kopijoje taip pat yra %1$d seifo failų. Jie neatkurti, nes seifas nebuvo atrakintas. Atkurkite duomenis iš kopijos dar kartą ir atrakinkite seifą, kad grąžintumėte failus.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Atsarginėje kopijoje taip pat yra %1$d seifo failas. Jis bus grąžintas į seifą ir užšifruotas šiam įrenginiui. „Ordo“ pirmiausia paprašys atrakinti seifą. Taip pat galite atkurti tik kitus failus.</item>
+        <item quantity="few">Atsarginėje kopijoje taip pat yra %1$d seifo failai. Jie bus grąžinti į seifą ir užšifruoti šiam įrenginiui. „Ordo“ pirmiausia paprašys atrakinti seifą. Taip pat galite atkurti tik kitus failus.</item>
+        <item quantity="many">Atsarginėje kopijoje taip pat yra %1$d seifo failo. Seifo duomenys bus grąžinti į seifą ir užšifruoti šiam įrenginiui. „Ordo“ pirmiausia paprašys atrakinti seifą. Taip pat galite atkurti tik kitus failus.</item>
+        <item quantity="other">Atsarginėje kopijoje taip pat yra %1$d seifo failų. Jie bus grąžinti į seifą ir užšifruoti šiam įrenginiui. „Ordo“ pirmiausia paprašys atrakinti seifą. Taip pat galite atkurti tik kitus failus.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">Į seifą grąžintas %1$d failas.</item>
+        <item quantity="few">Į seifą grąžinti %1$d failai.</item>
+        <item quantity="many">Į seifą grąžinta %1$d failo.</item>
+        <item quantity="other">Į seifą grąžinta %1$d failų.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">Perkelti %1$d elementą į šiukšliadėžę?</item>
+        <item quantity="few">Perkelti %1$d elementus į šiukšliadėžę?</item>
+        <item quantity="many">Perkelti %1$d elemento į šiukšliadėžę?</item>
+        <item quantity="other">Perkelti %1$d elementų į šiukšliadėžę?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">Ištrinti %1$d elementą visam laikui? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="few">Ištrinti %1$d elementus visam laikui? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="many">Ištrinti %1$d elemento visam laikui? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="other">Ištrinti %1$d elementų visam laikui? Šio veiksmo anuliuoti negalima.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Visam laikui ištrinti visą šiukšliadėžės turinį (%1$d elementas)? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="few">Visam laikui ištrinti visą šiukšliadėžės turinį (%1$d elementai)? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="many">Visam laikui ištrinti visą šiukšliadėžės turinį (%1$d elemento)? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="other">Visam laikui ištrinti visą šiukšliadėžės turinį (%1$d elementų)? Šio veiksmo anuliuoti negalima.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d failas atkurtas nauju pavadinimu, nes jo pavadinimas jau naudojamas.</item>
+        <item quantity="few">%1$d failai atkurti naujais pavadinimais, nes jų pavadinimai jau naudojami.</item>
+        <item quantity="many">%1$d failo atkurta naujais pavadinimais, nes jų pavadinimai jau naudojami.</item>
+        <item quantity="other">%1$d failų atkurta naujais pavadinimais, nes jų pavadinimai jau naudojami.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopija · galima atlaisvinti %2$s</item>
+        <item quantity="few">%1$d kopijos · galima atlaisvinti %2$s</item>
+        <item quantity="many">%1$d kopijos · galima atlaisvinti %2$s</item>
+        <item quantity="other">%1$d kopijų · galima atlaisvinti %2$s</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">Perkelti %1$d failą (%2$s) į šiukšliadėžę?</item>
+        <item quantity="few">Perkelti %1$d failus (%2$s) į šiukšliadėžę?</item>
+        <item quantity="many">Perkelti %1$d failo (%2$s) į šiukšliadėžę?</item>
+        <item quantity="other">Perkelti %1$d failų (%2$s) į šiukšliadėžę?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">Visam laikui ištrinti %1$d failą (%2$s)? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="few">Visam laikui ištrinti %1$d failus (%2$s)? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="many">Visam laikui ištrinti %1$d failo (%2$s)? Šio veiksmo anuliuoti negalima.</item>
+        <item quantity="other">Visam laikui ištrinti %1$d failų (%2$s)? Šio veiksmo anuliuoti negalima.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d programa</item>
+        <item quantity="few">%1$d programos</item>
+        <item quantity="many">%1$d programos</item>
+        <item quantity="other">%1$d programų</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d atitiktis</item>
+        <item quantity="few">%1$d atitiktys</item>
+        <item quantity="many">%1$d atitikties</item>
+        <item quantity="other">%1$d atitikčių</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">Nukopijuotas %1$,d failas.</item>
+        <item quantity="few">Nukopijuoti %1$,d failai.</item>
+        <item quantity="many">Nukopijuota %1$,d failo.</item>
+        <item quantity="other">Nukopijuota %1$,d failų.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">Perkeltas %1$,d failas.</item>
+        <item quantity="few">Perkelti %1$,d failai.</item>
+        <item quantity="many">Perkelta %1$,d failo.</item>
+        <item quantity="other">Perkelta %1$,d failų.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">Išskleistas %1$,d failas.</item>
+        <item quantity="few">Išskleisti %1$,d failai.</item>
+        <item quantity="many">Išskleista %1$,d failo.</item>
+        <item quantity="other">Išskleista %1$,d failų.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">Suarchyvuotas %1$,d failas.</item>
+        <item quantity="few">Suarchyvuoti %1$,d failai.</item>
+        <item quantity="many">Suarchyvuota %1$,d failo.</item>
+        <item quantity="other">Suarchyvuota %1$,d failų.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">Praleista: %1$,d.</item>
+        <item quantity="few">Praleista: %1$,d.</item>
+        <item quantity="many">Praleista: %1$,d.</item>
+        <item quantity="other">Praleista: %1$,d.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">Pakoreguotas %1$,d pavadinimas, nes ten neleidžiami kai kurie simboliai.</item>
+        <item quantity="few">Pakoreguoti %1$,d pavadinimai, nes ten neleidžiami kai kurie simboliai.</item>
+        <item quantity="many">Pakoreguota %1$,d pavadinimo, nes ten neleidžiami kai kurie simboliai.</item>
+        <item quantity="other">Pakoreguota %1$,d pavadinimų, nes ten neleidžiami kai kurie simboliai.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">Visam laikui ištrinti %1$d kopiją?</item>
+        <item quantity="few">Visam laikui ištrinti %1$d kopijas?</item>
+        <item quantity="many">Visam laikui ištrinti %1$d kopijos?</item>
+        <item quantity="other">Visam laikui ištrinti %1$d kopijų?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">Perkelti %1$d kopiją į šiukšliadėžę?</item>
+        <item quantity="few">Perkelti %1$d kopijas į šiukšliadėžę?</item>
+        <item quantity="many">Perkelti %1$d kopijos į šiukšliadėžę?</item>
+        <item quantity="other">Perkelti %1$d kopijų į šiukšliadėžę?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">Ištrinti %1$d kopiją?</item>
+        <item quantity="few">Ištrinti %1$d kopijas?</item>
+        <item quantity="many">Ištrinti %1$d kopijos?</item>
+        <item quantity="other">Ištrinti %1$d kopijų?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">ir dar %1$d</item>
+        <item quantity="few">ir dar %1$d</item>
+        <item quantity="many">ir dar %1$d</item>
+        <item quantity="other">ir dar %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">Ištrinta %1$d kopija. Kiekvienoje grupėje lieka po vieną.</item>
+        <item quantity="few">Ištrintos %1$d kopijos. Kiekvienoje grupėje lieka po vieną.</item>
+        <item quantity="many">Ištrinta %1$d kopijos. Kiekvienoje grupėje lieka po vieną.</item>
+        <item quantity="other">Ištrinta %1$d kopijų. Kiekvienoje grupėje lieka po vieną.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">Ištrinta %1$d kopija. Visam laikui ištrinta: %2$d. Kiekvienoje grupėje lieka po vieną.</item>
+        <item quantity="few">Ištrintos %1$d kopijos. Visam laikui ištrinta: %2$d. Kiekvienoje grupėje lieka po vieną.</item>
+        <item quantity="many">Ištrinta %1$d kopijos. Visam laikui ištrinta: %2$d. Kiekvienoje grupėje lieka po vieną.</item>
+        <item quantity="other">Ištrinta %1$d kopijų. Visam laikui ištrinta: %2$d. Kiekvienoje grupėje lieka po vieną.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d tekstas</item>
+        <item quantity="few">%d tekstai</item>
+        <item quantity="many">%d teksto</item>
+        <item quantity="other">%d tekstų</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d elementas perkeltas į šiukšliadėžę</item>
+        <item quantity="few">%1$d elementai perkelti į šiukšliadėžę</item>
+        <item quantity="many">%1$d elemento perkelta į šiukšliadėžę</item>
+        <item quantity="other">%1$d elementų perkelta į šiukšliadėžę</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">%1$d sezonas</item>
+        <item quantity="few">%1$d sezonai</item>
+        <item quantity="many">%1$d sezono</item>
+        <item quantity="other">%1$d sezonų</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">%1$d serija</item>
+        <item quantity="few">%1$d serijos</item>
+        <item quantity="many">%1$d serijos</item>
+        <item quantity="other">%1$d serijų</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">Pasirinktas %1$d</item>
+        <item quantity="few">Pasirinkti %1$d</item>
+        <item quantity="many">Pasirinkta %1$d</item>
+        <item quantity="other">Pasirinkta %1$d</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">Perkelti %1$d vaizdo įrašą į šiukšliadėžę?</item>
+        <item quantity="few">Perkelti %1$d vaizdo įrašus į šiukšliadėžę?</item>
+        <item quantity="many">Perkelti %1$d vaizdo įrašo į šiukšliadėžę?</item>
+        <item quantity="other">Perkelti %1$d vaizdo įrašų į šiukšliadėžę?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">Ištrinti %1$d vaizdo įrašą?</item>
+        <item quantity="few">Ištrinti %1$d vaizdo įrašus?</item>
+        <item quantity="many">Ištrinti %1$d vaizdo įrašo?</item>
+        <item quantity="other">Ištrinti %1$d vaizdo įrašų?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Android sumažina kanalų skaičių iki %2$d kanalo</item>
+        <item quantity="few">%1$s → Android sumažina kanalų skaičių iki %2$d kanalų</item>
+        <item quantity="many">%1$s → Android sumažina kanalų skaičių iki %2$d kanalo</item>
+        <item quantity="other">%1$s → Android sumažina kanalų skaičių iki %2$d kanalų</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s %2$s Hz ekrane: tolygiai rodomų kadrų dalis – %3$s (VSync ciklų vienam kadrui: %4$d, kadrų: %5$d)</item>
+        <item quantity="few">%1$s %2$s Hz ekrane: tolygiai rodomų kadrų dalis – %3$s (VSync ciklų vienam kadrui: %4$d, kadrų: %5$d)</item>
+        <item quantity="many">%1$s %2$s Hz ekrane: tolygiai rodomų kadrų dalis – %3$s (VSync ciklų vienam kadrui: %4$d, kadrų: %5$d)</item>
+        <item quantity="other">%1$s %2$s Hz ekrane: tolygiai rodomų kadrų dalis – %3$s (VSync ciklų vienam kadrui: %4$d, kadrų: %5$d)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buferis per paskutinę sekundę</item>
+        <item quantity="few">%1$s ms · %2$s ms, %3$d buferiai per paskutinę sekundę</item>
+        <item quantity="many">%1$s ms · %2$s ms, %3$d buferio per paskutinę sekundę</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buferių per paskutinę sekundę</item>
+    </plurals>
+</resources>

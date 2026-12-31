@@ -11,7 +11,7 @@
 
     <string name="close">Chiudi</string>
     <string name="copy">Copia</string>
-    <string name="cut">Taglia</string>
+    <string name="cut">Sposta</string>
     <string name="default_">Predefinito</string>
     <string name="delete">Elimina</string>
     <string name="discard">Scarta</string>
@@ -26,7 +26,7 @@
     <string name="maybe_later">Forse dopo</string>
     <string name="merge">Unisci</string>
     <string name="none">Nessuno</string>
-    <string name="open_navigation_drawer">Apri il navigation drawer</string>
+    <string name="open_navigation_drawer">Apri il menu laterale</string>
     <string name="paste">Incolla</string>
     <string name="refresh">Aggiorna</string>
     <string name="reload">Ricarica</string>
@@ -54,17 +54,17 @@
 
     <plurals name="size_in_bytes_format">
         <item quantity="one">%1$,d byte</item>
-        <item quantity="many">%1$,d bytes</item>
-        <item quantity="other">%1$,d bytes</item>
+        <item quantity="many">%1$,d byte</item>
+        <item quantity="other">%1$,d byte</item>
     </plurals>
 
-    <string name="all_files_access_rationale_message">L\'app richiede l\'autorizzazione di gestire i file. Consenti l\'accesso nella prossima impostazione di sistema.</string>
+    <string name="all_files_access_rationale_message">L\'app ha bisogno dell\'autorizzazione per gestire tutti i file. Consenti l\'accesso nella schermata delle impostazioni di sistema che si aprirà.</string>
     <!-- The allow button before Android 10 was in all-caps. -->
-    <string name="storage_permission_rationale_message">L\'app richiede l\'autorizzazione di accedere ai file. Clicca “CONSENTI” nella prossima finestra.</string>
-    <string name="storage_permission_permanently_denied_message">L\'app richiede l\'autorizzazione di accedere ai file. Consenti l\'autorizzazione “Archiviazione” nelle impostazioni di sistema.</string>
+    <string name="storage_permission_rationale_message">L\'app ha bisogno dell\'autorizzazione per accedere ai file. Tocca “CONSENTI” nella prossima finestra di sistema.</string>
+    <string name="storage_permission_permanently_denied_message">L\'app ha bisogno dell\'autorizzazione per accedere ai file. Concedi l\'autorizzazione “Archiviazione” nelle impostazioni di sistema.</string>
     <!-- The allow button is in sentence case now. -->
-    <string name="notification_permission_rationale_message">L\'app richiede l\'autorizzazione di mostrare notifiche sulle operazioni sui file. Clicca “CONSENTI” nella prossima finestra.</string>
-    <string name="notification_permission_permanently_denied_message">L\'app richiede l\'autorizzazione di mostrare notifiche sulle operazioni sui file. Concedi l\'autorizzazione “Notifiche” nelle impostazioni di sistema.</string>
+    <string name="notification_permission_rationale_message">L\'app ha bisogno dell\'autorizzazione per mostrare notifiche sulle operazioni sui file. Tocca “CONSENTI” nella prossima finestra di sistema.</string>
+    <string name="notification_permission_permanently_denied_message">L\'app ha bisogno dell\'autorizzazione per mostrare notifiche sulle operazioni sui file. Concedi l\'autorizzazione “Notifiche” nelle impostazioni di sistema.</string>
 
     <string name="notification_channel_background_activity_start_name">Azioni in secondo piano</string>
     <string name="notification_channel_background_activity_start_description">Esegui azioni mentre l\'app è in secondo piano</string>
@@ -78,9 +78,9 @@
     <string name="file_action_archive_password_error_empty">La password non può essere vuota</string>
 
     <plurals name="file_job_archive_scan_notification_title_format">
-        <item quantity="one">Preparazione per comprimere %1$,d file (%2$s)</item>
-        <item quantity="many">Preparazione per comprimere %1$,d file (%2$s)</item>
-        <item quantity="other">Preparazione per comprimere %1$,d file (%2$s)</item>
+        <item quantity="one">Preparazione alla compressione di %1$,d file (%2$s)</item>
+        <item quantity="many">Preparazione alla compressione di %1$,d file (%2$s)</item>
+        <item quantity="other">Preparazione alla compressione di %1$,d file (%2$s)</item>
     </plurals>
     <string name="file_job_archive_notification_title_one_format">Compressione di “%1$s” in “%2$s”</string>
     <plurals name="file_job_archive_notification_title_multiple_format">
@@ -157,37 +157,37 @@
         <item quantity="other">Modifica del gruppo di %1$,d file</item>
     </plurals>
     <plurals name="file_job_set_mode_scan_notification_title_format">
-        <item quantity="one">Preparazione per cambiare i permessi di base di %1$,d file</item>
-        <item quantity="many">Preparazione per cambiare i permessi di base di %1$,d file</item>
-        <item quantity="other">Preparazione per cambiare i permessi di base di %1$,d file</item>
+        <item quantity="one">Preparazione per cambiare i permessi di %1$,d file</item>
+        <item quantity="many">Preparazione per cambiare i permessi di %1$,d file</item>
+        <item quantity="other">Preparazione per cambiare i permessi di %1$,d file</item>
     </plurals>
-    <string name="file_job_set_mode_notification_title_one_format">Modifica dei permessi di base di “%1$s”</string>
+    <string name="file_job_set_mode_notification_title_one_format">Modifica dei permessi di “%1$s”</string>
     <plurals name="file_job_set_mode_notification_title_multiple_format">
-        <item quantity="one">Modifica dei permessi di base di %1$,d file</item>
-        <item quantity="many">Modifica dei permessi di base di %1$,d file</item>
-        <item quantity="other">Modifica dei permessi di base di %1$,d file</item>
+        <item quantity="one">Modifica dei permessi di %1$,d file</item>
+        <item quantity="many">Modifica dei permessi di %1$,d file</item>
+        <item quantity="other">Modifica dei permessi di %1$,d file</item>
     </plurals>
     <plurals name="file_job_set_selinux_context_scan_notification_title_format">
         <item quantity="one">Preparazione per cambiare il contesto SELinux di %1$,d file</item>
         <item quantity="many">Preparazione per cambiare il contesto SELinux di %1$,d file</item>
         <item quantity="other">Preparazione per cambiare il contesto SELinux di %1$,d file</item>
     </plurals>
-    <string name="file_job_set_selinux_context_notification_title_one_format">Modifica del contesto di SELinux di “%1$s”</string>
+    <string name="file_job_set_selinux_context_notification_title_one_format">Modifica del contesto SELinux di “%1$s”</string>
     <plurals name="file_job_set_selinux_context_notification_title_multiple_format">
-        <item quantity="one">Modifica del contesto di SELinux di %1$,d file</item>
-        <item quantity="many">Modifica del contesto di SELinux di %1$,d file</item>
-        <item quantity="other">Modifica del contesto di SELinux di %1$,d file</item>
+        <item quantity="one">Modifica del contesto SELinux di %1$,d file</item>
+        <item quantity="many">Modifica del contesto SELinux di %1$,d file</item>
+        <item quantity="other">Modifica del contesto SELinux di %1$,d file</item>
     </plurals>
     <plurals name="file_job_restore_selinux_context_scan_notification_title_format">
-        <item quantity="one">Preparazione per ripristinare il contesto di SELinux di %1$,d file</item>
-        <item quantity="many">Preparazione per ripristinare il contesto di SELinux di %1$,d file</item>
-        <item quantity="other">Preparazione per ripristinare il contesto di SELinux di %1$,d file</item>
+        <item quantity="one">Preparazione per ripristinare il contesto SELinux di %1$,d file</item>
+        <item quantity="many">Preparazione per ripristinare il contesto SELinux di %1$,d file</item>
+        <item quantity="other">Preparazione per ripristinare il contesto SELinux di %1$,d file</item>
     </plurals>
-    <string name="file_job_restore_selinux_context_notification_title_one_format">Ripristino del contesto di SELinux di “%1$s”</string>
+    <string name="file_job_restore_selinux_context_notification_title_one_format">Ripristino del contesto SELinux di “%1$s”</string>
     <plurals name="file_job_restore_selinux_context_notification_title_multiple_format">
-        <item quantity="one">Ripristino del contesto di SELinux di %1$,d file</item>
-        <item quantity="many">Ripristino del contesto di SELinux di %1$,d file</item>
-        <item quantity="other">Ripristino del contesto di SELinux di %1$,d file</item>
+        <item quantity="one">Ripristino del contesto SELinux di %1$,d file</item>
+        <item quantity="many">Ripristino del contesto SELinux di %1$,d file</item>
+        <item quantity="other">Ripristino del contesto SELinux di %1$,d file</item>
     </plurals>
     <string name="file_job_transfer_count_notification_text_multiple_format">%1$,d / %2$,d</string>
     <string name="file_job_write_notification_title_format">Scrittura di “%1$s”</string>
@@ -206,9 +206,9 @@
     <string name="file_job_replace_target_name">File originale</string>
     <string name="file_job_replace_source_name">Sostituisci con</string>
     <string name="file_job_merge_title_format">Unire la cartella “%1$s”?</string>
-    <string name="file_job_merge_copy_message_format">L\'unione chiederà una conferma prima di sostituire i file nella cartella che vanno in conflitto con i file che vengono copiati.</string>
-    <string name="file_job_merge_extract_message_format">L\'unione chiederà una conferma prima di sostituire i file nella cartella che vanno in conflitto con i file che vengono estratti.</string>
-    <string name="file_job_merge_move_message_format">L\'unione chiederà una conferma prima di sostituire i file nella cartella che vanno in conflitto con i file che vengono spostati.</string>
+    <string name="file_job_merge_copy_message_format">Durante l\'unione ti verrà chiesta conferma prima di sostituire i file della cartella in conflitto con quelli da copiare.</string>
+    <string name="file_job_merge_extract_message_format">Durante l\'unione ti verrà chiesta conferma prima di sostituire i file della cartella in conflitto con quelli da estrarre.</string>
+    <string name="file_job_merge_move_message_format">Durante l\'unione ti verrà chiesta conferma prima di sostituire i file della cartella in conflitto con quelli da spostare.</string>
     <string name="file_job_merge_target_name">Cartella originale</string>
     <string name="file_job_merge_source_name">Unisci con</string>
     <string name="file_job_conflict_show_name">Seleziona un nuovo nome per la destinazione</string>
@@ -223,27 +223,27 @@
     <string name="file_job_move_error_message_format">Si è verificato un errore spostando il file in “%1$s”.\n%2$s</string>
     <string name="file_job_delete_error_title">Errore nell\'eliminazione</string>
     <string name="file_job_delete_error_message_format">Si è verificato un errore eliminando “%1$s”.\n%2$s</string>
-    <string name="file_job_rename_error_title_format">Errore nella rinominazione di “%1$s”</string>
+    <string name="file_job_rename_error_title_format">Errore durante la rinomina di “%1$s”</string>
     <string name="file_job_rename_error_message_format">Si è verificato un errore rinominando il file in “%1$s”.\n%2$s</string>
     <string name="file_job_set_owner_error_title_format">Errore nel cambio di proprietario di “%1$s”</string>
-    <string name="file_job_set_owner_error_message_format">Si è verificato un cambiando il proprietario in “%1$s”.\n%2$s</string>
+    <string name="file_job_set_owner_error_message_format">Si è verificato un errore cambiando il proprietario in “%1$s”.\n%2$s</string>
     <string name="file_job_set_group_error_title_format">Errore nel cambio del gruppo di “%1$s”</string>
     <string name="file_job_set_group_error_message_format">Si è verificato un errore cambiando il gruppo in “%1$s”.\n%2$s</string>
-    <string name="file_job_set_mode_error_title_format">Errore nel cambio dei permessi di base di “%1$s”</string>
-    <string name="file_job_set_mode_error_message_format">Si è verificato un errore cambiando i permessi di base in “%1$s”.\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">Errore nel cambio dei permessi di “%1$s”</string>
+    <string name="file_job_set_mode_error_message_format">Si è verificato un errore cambiando i permessi in “%1$s”.\n%2$s</string>
     <string name="file_job_set_selinux_context_error_title_format">Errore nel cambio del contesto di SELinux di “%1$s”</string>
     <string name="file_job_set_selinux_context_error_message_format">Si è verificato un errore cambiando il contesto di SELinux in “%1$s”.\n%2$s</string>
     <string name="file_job_restore_selinux_context_error_title">Errore nel ripristino del contesto di SELinux</string>
-    <string name="file_job_restore_selinux_context_error_message_format">Si è verificato un errore ripristinando il contesto di SELinux di “%1$s”.\n%2$s</string>
+    <string name="file_job_restore_selinux_context_error_message_format">Errore durante il ripristino del contesto SELinux di “%1$s”.\n%2$s</string>
     <string name="file_job_write_error_title">Errore di scrittura</string>
-    <string name="file_job_write_error_message_format">Si è verificato un errore scrivendo “%1$s”.\n%2$s</string>
-    <string name="file_job_get_information_error_message_format">Si è verificato un errore ottenendo informazioni su “%1$s”.</string>
+    <string name="file_job_write_error_message_format">Errore durante la scrittura di “%1$s”.\n%2$s</string>
+    <string name="file_job_get_information_error_message_format">Errore durante il recupero delle informazioni su “%1$s”.</string>
     <string name="file_job_remount_format">Rimonta “%1$s” in lettura-scrittura</string>
-    <string name="file_job_remount_loading_format">Rimonto “%1$s” in lettura-scrittura…</string>
+    <string name="file_job_remount_loading_format">Rimontaggio di “%1$s” in lettura-scrittura…</string>
     <string name="file_job_remount_success_format">“%1$s” è stato rimontato in lettura-scrittura</string>
     <string name="file_job_action_all">Applica questa azione a tutti i file</string>
 
-    <string name="file_open_apk_message">Questo file è un pacchetto di Android. Vuoi installarlo o vederne i contenuti?</string>
+    <string name="file_open_apk_message">Questo file è un pacchetto Android. Vuoi installarlo o visualizzarne il contenuto?</string>
     <string name="file_open_as_title">Apri come…</string>
     <string name="file_open_as_title_format">Apri “%1$s” come</string>
     <string name="file_open_as_type_text">Testo</string>
@@ -261,21 +261,21 @@
     <string name="file_name_error_already_exists">Un file con questo nome esiste già</string>
     <string name="file_replace_message_format">Sostituire \"%1$s\"?</string>
     <string name="file_delete_message_file_format">Eliminare “%1$s”?</string>
-    <string name="file_delete_message_directory_format">Eliminare la cartella “%1$s” e il suo contenuto?</string>
+    <string name="file_delete_message_directory_format">Eliminare la cartella “%1$s” e il suo contenuto? Verranno eliminati anche i file nascosti al suo interno.</string>
     <plurals name="file_delete_message_multiple_files_format">
         <item quantity="one">Eliminare %1$,d file?</item>
         <item quantity="many">Eliminare %1$,d file?</item>
         <item quantity="other">Eliminare %1$,d file?</item>
     </plurals>
     <plurals name="file_delete_message_multiple_directories_format">
-        <item quantity="one">Eliminare %1$,d cartella e i suoi contenuti?</item>
-        <item quantity="many">Eliminare %1$,d cartelle e i loro contenuti?</item>
-        <item quantity="other">Eliminare %1$,d cartelle e i loro contenuti?</item>
+        <item quantity="one">Eliminare %1$,d cartella e il suo contenuto? Verranno eliminati anche i file nascosti al suo interno.</item>
+        <item quantity="many">Eliminare %1$,d cartelle e il loro contenuto? Verranno eliminati anche i file nascosti al loro interno.</item>
+        <item quantity="other">Eliminare %1$,d cartelle e il loro contenuto? Verranno eliminati anche i file nascosti al loro interno.</item>
     </plurals>
     <plurals name="file_delete_message_multiple_mixed_format">
-        <item quantity="one">Eliminare %1$,d elemento?</item>
-        <item quantity="many">Eliminare %1$,d elementi?</item>
-        <item quantity="other">Eliminare %1$,d elementi?</item>
+        <item quantity="one">Eliminare %1$,d elemento? Verranno eliminati anche i file nascosti in queste cartelle.</item>
+        <item quantity="many">Eliminare %1$,d elementi? Verranno eliminati anche i file nascosti in queste cartelle.</item>
+        <item quantity="other">Eliminare %1$,d elementi? Verranno eliminati anche i file nascosti in queste cartelle.</item>
     </plurals>
     <string name="file_create_archive_title">Crea archivio</string>
     <string name="file_create_archive_type_zip">.zip</string>
@@ -323,18 +323,18 @@
     <string name="file_list_action_view_sort_path_specific">Solo per questa cartella</string>
     <string name="file_list_action_new_task">Nuova finestra</string>
     <string name="file_list_action_navigate_up">Cartella superiore</string>
-    <string name="file_list_action_navigate_to">Vai in</string>
+    <string name="file_list_action_navigate_to">Vai a</string>
     <string name="file_list_action_show_hidden_files">Mostra file nascosti</string>
     <string name="file_list_action_copy_path">Copia percorso</string>
     <string name="file_list_action_open_in_terminal">Apri nel terminale</string>
     <string name="file_list_action_add_bookmark">Aggiungi segnalibro</string>
-    <string name="file_list_action_create_shortcut">Crea segnalibro</string>
+    <string name="file_list_action_create_shortcut">Crea scorciatoia</string>
     <string name="file_list_breadcrumb_action_open_in_new_task">Apri in una nuova finestra</string>
-    <string name="file_list_select_title_format">%1$,d</string>
+    <string name="file_list_select_title_format">%1$,d selezionati</string>
     <string name="file_list_create_file_name_hint">Nome del file</string>
     <string name="file_list_open_current_directory_format">Seleziona \"%1$s\"</string>
-    <string name="file_list_paste_move_title_format">Spostamento di %1$,d</string>
-    <string name="file_list_paste_copy_title_format">Copia di %1$,d</string>
+    <string name="file_list_paste_move_title_format">%1$,d selezionati</string>
+    <string name="file_list_paste_copy_title_format">%1$,d selezionati</string>
     <string name="file_list_paste_extract_title_format">Estrazione di %1$,d</string>
     <string name="file_list_paste_action_extract_here">Estrai qui</string>
     <string name="file_list_empty">Nessun file</string>
@@ -364,8 +364,8 @@
     </plurals>
     <string name="file_properties_basic_last_modification_time">Ultima modifica</string>
     <string name="file_properties_basic_parent_directory">Cartella superiore</string>
-    <string name="file_properties_basic_archive_file">File archivio</string>
-    <string name="file_properties_basic_archive_entry">File dentro archivio</string>
+    <string name="file_properties_basic_archive_file">File di archivio</string>
+    <string name="file_properties_basic_archive_entry">Elemento nell’archivio</string>
     <string name="file_properties_basic_free_space">Spazio libero</string>
     <string name="file_properties_permission">Permessi</string>
     <string name="file_properties_permission_owner">Proprietario</string>
@@ -375,9 +375,9 @@
     <string name="file_properties_permission_set_group_title">Modifica gruppo</string>
     <string name="file_properties_permission_set_principal_filter_hint">Inserisci un nome o un ID</string>
     <string name="file_properties_permission_set_principal_system">Sistema</string>
-    <string name="file_properties_permission_mode">Modalità</string>
+    <string name="file_properties_permission_mode">Modalità di accesso</string>
     <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
-    <string name="file_properties_permission_set_mode_title">Modifica modalità</string>
+    <string name="file_properties_permission_set_mode_title">Modifica permessi</string>
     <string name="file_properties_permission_set_mode_others">Altri</string>
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
         <item>Lettura</item>
@@ -387,19 +387,19 @@
     <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
         <item>Lettura</item>
         <item>Scrittura</item>
-        <item>Cerca</item>
+        <item>Ricerca</item>
     </string-array>
     <string name="file_properties_permission_set_mode_special">Speciale</string>
     <string-array name="file_properties_permission_set_mode_special_mode_bits">
-        <item>Imposta UID</item>
-        <item>Imposta GID</item>
+        <item>setuid</item>
+        <item>setgid</item>
         <item>Sticky bit</item>
     </string-array>
-    <string name="file_properties_permission_set_mode_uppercase_x">Non aggiungere \"Esegui\" per i file allegati</string>
+    <string name="file_properties_permission_set_mode_uppercase_x">Non aggiungere “Esecuzione” ai file contenuti</string>
     <string name="file_properties_permission_selinux_context">Contesto SELinux</string>
     <string name="file_properties_permission_set_selinux_context_title">Modifica contesto SELinux</string>
     <string name="file_properties_permission_set_selinux_context_restore">Ripristina</string>
-    <string name="file_properties_permission_recursive">Applica ai file allegati</string>
+    <string name="file_properties_permission_recursive">Applica ai file contenuti</string>
     <string name="file_properties_image">Immagine</string>
     <string name="file_properties_media_dimensions">Dimensioni</string>
     <string name="file_properties_media_dimensions_format">%1$d \u00d7 %2$d</string>
@@ -455,22 +455,22 @@
     <string name="file_properties_apk_signature_digests">Firme</string>
     <string name="file_properties_apk_signature_digests_empty">Nessuna firma valida</string>
     <string name="file_properties_apk_past_signature_digests">Vecchie firme</string>
-    <string name="file_properties_checksum">Checksums</string>
+    <string name="file_properties_checksum">Checksum</string>
     <string name="file_properties_checksum_compare">Confronta</string>
     <string name="file_properties_checksum_compare_placeholder">Qualsiasi checksum</string>
-    <string name="file_properties_checksum_compare_match_format">Corrisponde a %1$s checksum</string>
-    <string name="file_properties_checksum_compare_prefix_match_format">Corrisponde al prefisso di %1$s checksum</string>
+    <string name="file_properties_checksum_compare_match_format">Corrisponde al checksum %1$s</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Corrisponde al prefisso del checksum %1$s</string>
     <string name="file_properties_checksum_compare_no_match">Nessun checksum corrispondente trovato</string>
     <string name="storage_file_system_root_title">Root</string>
     <string name="storage_list_title">Archiviazione</string>
-    <string name="storage_list_empty">Nessuna archiviazione</string>
+    <string name="storage_list_empty">Nessuna posizione di archiviazione</string>
     <string name="storage_add_storage_title">Aggiungi archiviazione</string>
     <string name="storage_add_storage_document_tree">Archiviazione esterna</string>
     <string name="storage_add_storage_ftp_server">Server FTP</string>
     <string name="storage_add_storage_sftp_server">Server SFTP</string>
     <string name="storage_add_storage_smb_server">Server SMB</string>
     <string name="storage_add_storage_webdav_server">Server WebDAV</string>
-    <string name="storage_edit_device_storage_title">Modifica archiviazione dispositivo</string>
+    <string name="storage_edit_device_storage_title">Modifica archiviazione del dispositivo</string>
     <string name="storage_edit_device_storage_name">Nome</string>
     <string name="storage_edit_device_storage_path">Percorso</string>
     <string name="storage_add_external_storage_shortcut_title">Aggiungi collegamento all\'archiviazione esterna</string>
@@ -503,10 +503,10 @@
     <string name="storage_edit_ftp_server_username">Nome utente</string>
     <string name="storage_edit_ftp_server_username_error_empty">Inserisci un nome utente</string>
     <string name="storage_edit_ftp_server_password">Password</string>
-    <string name="storage_edit_ftp_server_mode">Permessi di base</string>
+    <string name="storage_edit_ftp_server_mode">Modalità</string>
     <string-array name="storage_edit_ftp_server_mode_entries">
-        <item>Attivo</item>
-        <item>Passivo</item>
+        <item>Attiva</item>
+        <item>Passiva</item>
     </string-array>
     <string name="storage_edit_ftp_server_encoding">Codifica</string>
     <string name="storage_edit_ftp_server_connect_and_add">Connetti e aggiungi</string>
@@ -534,9 +534,9 @@
     <string name="storage_edit_sftp_server_private_key_open_file">Apri file</string>
     <string name="storage_edit_sftp_server_private_key_error_empty">Inserisci una chiave privata</string>
     <string name="storage_edit_sftp_server_private_key_error_invalid">Chiave privata non valida</string>
-    <string name="storage_edit_sftp_server_private_key_password">Password chiave privata</string>
+    <string name="storage_edit_sftp_server_private_key_password">Password della chiave privata</string>
     <string name="storage_edit_sftp_server_private_key_password_placeholder">Può essere lasciata vuota</string>
-    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Password chiave privata non valida</string>
+    <string name="storage_edit_sftp_server_private_key_password_error_invalid">Password della chiave privata non valida</string>
     <string name="storage_edit_sftp_server_connect_and_add">Connetti e aggiungi</string>
     <string name="storage_edit_sftp_server_add">Aggiungi</string>
     <string name="storage_add_lan_smb_server_loading">Ricerca di server SMB…</string>
@@ -568,7 +568,7 @@
     <string name="storage_edit_webdav_server_title_add">Aggiungi server WebDAV</string>
     <string name="storage_edit_webdav_server_host">Nome host</string>
     <string name="storage_edit_webdav_server_host_error_empty">Inserisci un nome host</string>
-    <string name="storage_edit_webdav_server_host_error_invalid">Modifica un nome host</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Nome host non valido</string>
     <string name="storage_edit_webdav_server_port">Porta</string>
     <string name="storage_edit_webdav_server_port_error_invalid">Porta non valida</string>
     <string name="storage_edit_webdav_server_path">Percorso</string>
@@ -580,7 +580,7 @@
     <string-array name="storage_edit_webdav_server_authentication_type_entries">
         <item>Password</item>
         <item>Token di accesso</item>
-        <item>Nessuno</item>
+        <item>Nessuna</item>
     </string-array>
     <string name="storage_edit_webdav_server_username">Nome utente</string>
     <string name="storage_edit_webdav_server_username_error_empty">Inserisci un nome utente</string>
@@ -592,10 +592,10 @@
 
     <string name="navigation_storage_subtitle_format">%1$s liberi su %2$s</string>
     <string name="navigation_add_storage">Aggiungi archiviazione…</string>
-    <string name="navigation_standard_directory_alarms">Avvisi</string>
+    <string name="navigation_standard_directory_alarms">Sveglie</string>
     <string name="navigation_standard_directory_dcim">DCIM</string>
     <string name="navigation_standard_directory_documents">Documenti</string>
-    <string name="navigation_standard_directory_downloads">Scaricati</string>
+    <string name="navigation_standard_directory_downloads">Download</string>
     <string name="navigation_standard_directory_movies">Video</string>
     <string name="navigation_standard_directory_music">Musica</string>
     <string name="navigation_standard_directory_notifications">Notifiche</string>
@@ -605,10 +605,10 @@
     <string name="navigation_standard_directory_qq">QQ</string>
     <string name="navigation_standard_directory_tim">TIM</string>
     <string name="navigation_standard_directory_wechat">WeChat</string>
-    <string name="navigation_edit_bookmark_directory_title">Cartella segnalibri</string>
+    <string name="navigation_edit_bookmark_directory_title">Cartella nei segnalibri</string>
     <string name="navigation_edit_bookmark_directory_name">Nome</string>
     <string name="navigation_edit_bookmark_directory_path">Percorso</string>
-    <string name="archive_viewer_title">Visualizzatore archivio</string>
+    <string name="archive_viewer_title">Visualizzatore di archivi</string>
     <string name="image_viewer_title">Visualizzatore di immagini</string>
     <string name="image_viewer_subtitle_format">%1$,d/%2$,d</string>
     <string name="save_as_title">Salva come</string>
@@ -616,9 +616,9 @@
     <string name="save_as_success_format">\"%1$s\" è stato salvato in \"%2$s\"</string>
     <string name="text_editor_title_changed_format">*%1$s</string>
     <string name="text_editor_save_success">Salvato</string>
-    <string name="text_editor_reload_message">Sei sicuro di volere ricaricare? Le modifiche a questo documento non salvate verranno perse.</string>
+    <string name="text_editor_reload_message">Vuoi davvero ricaricare il documento? Le modifiche non salvate andranno perse.</string>
     <string name="text_editor_encoding">Codifica</string>
-    <string name="text_editor_close_message">Sei sicuro di volere scartare le modifiche a questo documento non salvate?</string>
+    <string name="text_editor_close_message">Vuoi davvero scartare le modifiche non salvate a questo documento?</string>
 
     <string name="ftp_server_title">Server FTP</string>
     <string name="ftp_server_unencrypted_warning">Il trasferimento non è crittografato. Usa il server solo su reti attendibili e spegnilo dopo l\'uso.</string>
@@ -648,7 +648,7 @@
     <string name="settings_theme_color_title">Colore tema</string>
     <string name="settings_theme_color_summary">Colore che appare più spesso nell\'app</string>
     <string name="settings_material_design_3_title">Material Design 3</string>
-    <string name="settings_night_mode_title">Modalità notte</string>
+    <string name="settings_night_mode_title">Modalità notturna</string>
     <string-array name="settings_night_mode_entries">
         <item>Segui il sistema</item>
         <item>Off</item>
@@ -656,9 +656,9 @@
         <item>A seconda dell\'ora</item>
         <item>A seconda del risparmio energetico</item>
     </string-array>
-    <string name="settings_black_night_mode">Modalità notte nera</string>
+    <string name="settings_black_night_mode">Nero in modalità notturna</string>
     <string name="settings_file_list_animation_title">Animazione elenco file</string>
-    <string name="settings_file_name_ellipsize_title">Mostra nomi file lunghi</string>
+    <string name="settings_file_name_ellipsize_title">Nomi di file lunghi</string>
     <string-array name="settings_file_name_ellipsize_entries">
         <item>Puntini all\'inizio</item>
         <item>Puntini in mezzo</item>
@@ -670,34 +670,34 @@
     <string name="settings_standard_directories_title">Cartelle standard</string>
     <string name="settings_standard_directories_summary_empty">Nessuna cartella standard attivata</string>
     <string name="settings_bookmark_directory_screenshots">Screenshot</string>
-    <string name="settings_bookmark_directories_title">Cartelle segnalibri</string>
-    <string name="settings_bookmark_directories_summary_empty">Nessuna cartella per segnalibri</string>
+    <string name="settings_bookmark_directories_title">Cartelle nei segnalibri</string>
+    <string name="settings_bookmark_directories_summary_empty">Nessuna cartella nei segnalibri</string>
     <string name="settings_root_strategy_title">Modalità di accesso root</string>
     <plurals name="settings_root_strategy_message_format">
-        <item quantity="one">È in corso %1$,d operazione su file e cambiare ora la modalità di accesso root potrebbe causare un errore. Sei sicuro di volere cambiarla ora?</item>
-        <item quantity="many">Sono in corso %1$,d operazioni su file e cambiare ora la modalità di accesso root potrebbe causare un errore. Sei sicuro di volere cambiarla ora?</item>
-        <item quantity="other">Sono in corso %1$,d operazioni su file e cambiare ora la modalità di accesso root potrebbe causare un errore. Sei sicuro di volere cambiarla ora?</item>
+        <item quantity="one">Hai %1$,d operazione su file in corso. Cambiare ora la modalità di accesso root potrebbe causare un errore imprevisto. Vuoi davvero cambiarla?</item>
+        <item quantity="many">Hai %1$,d operazioni su file in corso. Cambiare ora la modalità di accesso root potrebbe causare un errore imprevisto. Vuoi davvero cambiarla?</item>
+        <item quantity="other">Hai %1$,d operazioni su file in corso. Cambiare ora la modalità di accesso root potrebbe causare un errore imprevisto. Vuoi davvero cambiarla?</item>
     </plurals>
     <string-array name="settings_root_strategy_entries">
         <item>Solo accesso normale</item>
         <item>Automatico</item>
         <item>Solo accesso root</item>
     </string-array>
-    <string name="settings_archive_file_name_encoding_title">Codifica nome file archivio</string>
+    <string name="settings_archive_file_name_encoding_title">Codifica dei nomi dei file negli archivi</string>
     <string name="settings_open_apk_default_action_title">Apri pacchetto Android</string>
     <string-array name="settings_open_apk_default_action_entries">
         <item>Installa</item>
         <item>Vedi contenuti</item>
         <item>Chiedi cosa fare</item>
     </string-array>
-    <string name="settings_read_remote_files_for_thumbnail_title">Leggi file remoti per miniatura</string>
+    <string name="settings_read_remote_files_for_thumbnail_title">Leggi i file remoti per generare le miniature</string>
 
-    <string name="about_title">Al riguardo</string>
+    <string name="about_title">Informazioni</string>
     <string name="about_version_title">Versione</string>
     <string name="about_github_title">Vedi su GitHub</string>
     <string name="about_licenses_title">Licenze</string>
     <string name="about_privacy_policy_title">Informativa sulla privacy</string>
-    <string name="about_author_title">Autore</string>
+    <string name="about_author_title">Ordo si basa su Material Files di</string>
     <string name="about_author_name_title">Hai Zhang</string>
     <string name="about_author_github_title">Segui su GitHub</string>
     <string name="about_author_twitter_title">Segui su Twitter</string>

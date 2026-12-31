@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="other">파일 %1$d개 · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="other">파일 %1$d개 모두 보기</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="other">작업 대상 파일(%1$d개)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="other">%d일보다 오래된 파일</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="other">%d주보다 오래된 파일</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="other">%d개월보다 오래된 파일</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="other">%d년보다 오래된 파일</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="other">파일 %d개를 휴지통으로 이동할까요?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="other">파일 %d개 이동 완료</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="other">파일 %d개 복사 완료</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="other">파일 %d개를 휴지통으로 이동했습니다</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="other">파일 %d개 정리 완료</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="other">%d분</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="other">%d초</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="other">%d개 건너뜀</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="other">파일 %d개를 원래 위치로 되돌림</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="other">최근 %d일</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="other">최근 %d주</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="other">최근 %d개월</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="other">최근 %d년</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="other">%d일보다 오래됨</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="other">%d주보다 오래됨</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="other">%d개월보다 오래됨</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="other">%d년보다 오래됨</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="other">상위 %d개</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="other">최근 %d일 내 변경됨</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="other">최근 %d주 내 변경됨</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="other">최근 %d개월 내 변경됨</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="other">최근 %d년 내 변경됨</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="other">가장 큰 파일 %d개만</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="other">가장 오래된 파일 %d개만</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="other">가장 작은 파일 %d개만</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="other">가장 최근 파일 %d개만</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="other">%d개가 미리보기 이후 변경되어 처리하지 않음</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="other">파일 %1$,d개 · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="other">그 외 폴더 %d개</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="other">폴더 %,d개</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="other">파일 %,d개</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="other">파일</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="other">용량이 작은 유형 %d개</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="other">빈 폴더 %1$d개를 휴지통으로 옮기시겠습니까?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="other">빈 폴더 %1$d개를 영구 삭제하시겠습니까? 실행 취소할 수 없습니다.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="other">%d곡</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="other">%d개 선택됨</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="other">설정 %d개 검색됨</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="other">숨겨진 항목 %1$,d개</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="other">항목 %1$,d개를 목록에서 숨겼습니다</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="other">항목 %1$,d개</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="other">사진 %1$d장</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="other">%1$d년 전</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="other">%1$d개 · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="other">파일 %1$d개가 암호화되고 원래 폴더에서 제거됩니다. 이후에는 이 기기의 금고에만 저장됩니다. Ordo를 제거하기 전에 파일을 복원하세요.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="other">파일 %1$d개 · 비밀번호 필요</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="other">파일 %1$d개 백업 완료 (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="other">파일 %1$d개를 백업하지 못해 백업에서 누락되었습니다.\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="other">파일 %1$d개 · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="other">백업에는 금고 파일도 %1$d개 있습니다. 금고 잠금을 해제하지 않아 복원에서 제외되었습니다. 해당 파일을 복원하려면 백업을 다시 복원하고 금고 잠금을 해제하세요.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="other">백업에는 금고 파일도 %1$d개 있습니다. 이 기기에 맞게 암호화되어 금고로 복원됩니다. Ordo에서 먼저 금고 잠금 해제를 요청합니다. 다른 파일만 복원할 수도 있습니다.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="other">파일 %1$d개가 금고에 복원되었습니다.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="other">항목 %1$d개를 휴지통으로 이동할까요?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="other">항목 %1$d개를 영구 삭제할까요? 되돌릴 수 없습니다.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="other">휴지통의 항목 %1$d개를 모두 영구 삭제할까요? 되돌릴 수 없습니다.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="other">이름이 중복된 파일 %1$d개를 새 이름으로 복원했습니다.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="other">동일한 파일 %1$d개 · %2$s 확보 가능</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="other">파일 %1$d개(%2$s)를 휴지통으로 이동할까요?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="other">파일 %1$d개(%2$s)를 영구 삭제할까요? 되돌릴 수 없습니다.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="other">앱 %1$d개</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="other">검색 결과 %1$d개</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="other">파일 %1$,d개를 복사했습니다.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="other">파일 %1$,d개를 이동했습니다.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="other">파일 %1$,d개의 압축을 풀었습니다.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="other">파일 %1$,d개를 압축했습니다.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="other">%1$,d개를 건너뛰었습니다.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="other">이 위치에서 허용하지 않는 문자가 있어 이름 %1$,d개를 수정했습니다.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="other">복사본 %1$d개를 영구 삭제하시겠습니까?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="other">복사본 %1$d개를 휴지통으로 이동하시겠습니까?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="other">복사본 %1$d개를 삭제하시겠습니까?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="other">외 %1$d개</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="other">복사본 %1$d개를 삭제했습니다. 각 그룹에 하나씩 남겼습니다.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="other">복사본 %1$d개를 삭제했으며, 그중 %2$d개는 영구 삭제했습니다. 각 그룹에 하나씩 남겼습니다.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="other">텍스트 %d개</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="other">항목 %1$d개를 휴지통으로 이동했습니다</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="other">시즌 %1$d개</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="other">에피소드 %1$d개</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="other">%1$d개 선택됨</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="other">동영상 %1$d개를 휴지통으로 이동할까요?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="other">동영상 %1$d개를 삭제할까요?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="other">%1$s → Android에서 %2$d개 채널로 다운믹싱</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="other">%1$s · %2$s Hz: %3$s 균일(프레임당 수직 동기화 %4$d회, %5$d개 프레임)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="other">%1$s ms · %2$s ms, 최근 1초간 버퍼 %3$d개</item>
+    </plurals>
+</resources>

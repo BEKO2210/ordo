@@ -1,0 +1,2316 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">de %1$s</string>
+    <string name="about_developer_role">Desenvolupador · GitHub</string>
+    <string name="ai_open">Dona una ordre a Ordo</string>
+    <string name="ai_title">Què vols que faci Ordo?</string>
+    <string name="ai_subtitle">Escriu o dicta una ordre. Ordo t’ho mostra tot abans de fer cap canvi.</string>
+    <string name="ai_hint">p. ex., MP3s from Download to Music</string>
+    <string name="ai_send">Envia</string>
+    <string-array name="ai_thinking">
+        <item>Llegint la teva ordre…</item>
+        <item>Planificant els passos…</item>
+        <item>Gairebé a punt…</item>
+    </string-array>
+    <string name="ai_finding_files">Cercant fitxers…</string>
+    <string name="ai_action_move">Mou</string>
+    <string name="ai_action_copy">Copia</string>
+    <string name="ai_action_delete">Mou a la paperera</string>
+    <string name="ai_action_organize">Endreça</string>
+    <string name="ai_route_from_to">De %1$s a %2$s</string>
+    <string name="ai_route_from">Des de %1$s</string>
+    <string name="ai_route_by_type">Classifica %1$s en carpetes per tipus</string>
+    <string name="ai_route_by_month">Classifica %1$s en carpetes per mes</string>
+    <string name="ai_internal_storage">Emmagatzematge intern</string>
+    <string name="ai_note_trash">Es mou a la paperera i es pot recuperar durant %d dies.</string>
+    <string name="ai_note_trash_never">Es mou a la paperera i hi queda fins que la buidis.</string>
+    <string name="ai_note_new_folder">Es crearà la carpeta «%s».</string>
+    <string name="ai_edit">Canvia</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">El nom conté «%s»</string>
+    <string name="ai_filter_larger">De més de %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Només les còpies sobrants (es conserva l’original)</string>
+    <string name="ai_large_delete_text">De %1$s, %2$s en total. És una gran quantitat de dades. Assegura’t que les vols moure a la paperera.</string>
+    <string name="ai_kind_audio">Àudio</string>
+    <string name="ai_kind_video">Vídeos</string>
+    <string name="ai_kind_image">Imatges</string>
+    <string name="ai_kind_document">Documents</string>
+    <string name="ai_kind_archive">Fitxers comprimits</string>
+    <string name="ai_kind_other">Altres</string>
+    <string name="ai_ask_source">A quina carpeta et refereixes?</string>
+    <string name="ai_ask_destination">On vols posar els fitxers?</string>
+    <string name="ai_ask_text">Tria una carpeta o inclou-la a l’ordre.</string>
+    <string name="ai_refused_unsupported_title">Ordo encara no pot fer això</string>
+    <string name="ai_refused_unsupported_text">Ordo pot moure, copiar, endreçar i enviar fitxers a la paperera.</string>
+    <string name="ai_refused_delete_title">Millor preguntar abans</string>
+    <string name="ai_refused_delete_text">Vols suprimir fitxers? Indica-ho explícitament, p. ex., «Delete …».</string>
+    <string name="ai_refused_protected_title">Aquesta carpeta està protegida</string>
+    <string name="ai_refused_protected_text">Les carpetes del sistema, les carpetes ocultes i les fotos de la càmera es mantenen intactes. Si et refereixes a la càmera, indica-ho.</string>
+    <string name="ai_refused_trash_off_title">La paperera està desactivada</string>
+    <string name="ai_refused_trash_off_text">Quan suprimeixes fitxers amb Ordo, sempre van a la paperera. Activa-la primer a la configuració.</string>
+    <string name="ai_no_files_title">No hi ha fitxers coincidents</string>
+    <string name="ai_no_files_text">Cap fitxer de %s coincideix amb l’ordre.</string>
+    <string name="ai_undo">Desfés</string>
+    <string name="ai_setup_title">Configura Ordo AI</string>
+    <string name="ai_setup_subtitle">Dona ordres amb les teves paraules. Ordo prepara un pla perquè el confirmis.</string>
+    <string name="ai_setup_privacy">Funciona íntegrament al teu mòbil. Els fitxers i les ordres no surten mai del dispositiu.</string>
+    <string name="ai_check_ram">Memòria: %1$s (calen %2$s)</string>
+    <string name="ai_check_space">Espai lliure: %1$s (calen %2$s)</string>
+    <string name="ai_needs_more_memory">El teu dispositiu té %1$s de memòria (RAM), però en calen almenys %2$s.</string>
+    <string name="ai_needs_instead">També pots cercar, classificar i netejar fitxers amb Ordo sense IA.</string>
+    <string name="ai_needs_free_memory">Ara només tens %1$s de memòria lliure i la IA en necessita uns %2$s. Tanca altres aplicacions i torna-ho a provar.</string>
+    <string name="ai_check_device_ok">Processador de 64 bits</string>
+    <string name="ai_check_device_bad">Cal un processador de 64 bits</string>
+    <string name="ai_check_device_old">Cal un processador més recent</string>
+    <string name="ai_setup_download">Descarrega el model d’IA per Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Aquest mòbil no pot executar Ordo AI</string>
+    <string name="ai_setup_retry">Torna a intentar la descàrrega</string>
+    <string name="ai_download_progress">%1$s de %2$s · %3$d %% · continua en segon pla</string>
+    <string name="ai_download_paused">En pausa, esperant connexió</string>
+    <string name="ai_download_failed">La descàrrega s’ha aturat. Comprova la connexió i torna-ho a provar.</string>
+    <string name="ai_verifying">Comprovant la descàrrega…</string>
+    <string name="ai_verify_failed">La descàrrega estava malmesa i s’ha suprimit. Torna-ho a provar.</string>
+    <string name="ai_ready">Tot a punt. Dona la primera ordre.</string>
+    <string name="ai_starting">Activant la IA…</string>
+    <string name="ai_start_failed_title">No s’ha pogut iniciar la IA</string>
+    <string name="ai_start_failed_text">Tanca altres aplicacions per alliberar memòria i torna-ho a provar.</string>
+    <string name="ai_retry">Torna-ho a provar</string>
+    <string name="ai_phase_download">Pas 2 de 3 · Descàrrega</string>
+    <string name="ai_phase_verify">Pas 3 de 3 · Comprovació de seguretat</string>
+    <string name="ai_phase_ready">A punt</string>
+    <string name="ai_download_progress_rate">%1$s de %2$s · %3$s/s · %4$s per acabar</string>
+    <string name="ai_download_starting">Connectant…</string>
+    <string name="ai_running">Ordo està executant el pla…</string>
+    <string name="ai_interrupted_title">S’ha interromput l’última ordre</string>
+    <string name="ai_interrupted_text">Pot ser que alguns fitxers ja s’hagin mogut o copiat. Revisa les carpetes abans de tornar a executar una ordre.</string>
+    <string name="ai_ask_which">Hi ha diverses carpetes amb aquest nom. Quina vols?</string>
+    <string name="ai_check_passed">es compleix</string>
+    <string name="ai_check_failed">no es compleix</string>
+    <string name="ai_download_no_space">No hi ha prou espai lliure. Allibera espai i torna-ho a provar.</string>
+    <string name="ai_download_waiting_wifi">Esperant connexió Wi-Fi</string>
+    <string name="ai_mobile_data">Descarrega amb dades mòbils</string>
+    <string name="ai_remove_title">Elimina el model d’IA</string>
+    <string name="ai_remove_text">Això allibera %s. El pots tornar a descarregar en qualsevol moment.</string>
+    <string name="ai_remove_confirm">Elimina</string>
+    <string name="ai_removed">Model d’IA eliminat</string>
+    <string name="ai_show_files">Fitxers</string>
+    <string name="ai_show_extension">Fitxers %s</string>
+    <string name="ai_show_larger">de més de %1$d %2$s</string>
+    <string name="ai_show_today">d’avui</string>
+    <string name="ai_show_named">amb el nom «%s»</string>
+    <string name="ai_show_word">amb «%s»</string>
+    <string name="ai_show_in">a %s</string>
+    <string name="ai_show_largest_first">els més grans primer</string>
+    <string name="ai_show_newest_first">els més recents primer</string>
+    <string name="ai_show_text_note">De moment, els fitxers PDF i Office només es busquen pel nom.</string>
+    <string name="ai_show_capped">Hi ha molts fitxers. Ordo ha aturat la cerca abans d’acabar i només mostra una part dels resultats.</string>
+    <string name="ai_hint_title">Ordo encara no ho pot saber</string>
+    <string name="ai_hint_opened">No puc veure quan vas obrir un fitxer per última vegada. Et puc mostrar els fitxers que fa un mes que no han canviat.</string>
+    <string name="ai_hint_opened_action">Mostra els fitxers sense canvis</string>
+    <string name="ai_hint_work">No sé quins fitxers són de feina. Digues-me una paraula del nom o del text, com ara el nom de l’empresa.</string>
+    <string name="ai_hint_conversation">Encara no recordo les ordres anteriors. Digues exactament a quins fitxers et refereixes.</string>
+    <string name="ai_hint_searched">No deso l’historial de cerques. Digues-me una paraula del nom del fitxer.</string>
+    <string name="ai_hint_habit">Encara no aprenc els teus hàbits. Digues-me com he d’ordenar els fitxers, per exemple, per tipus o per mes.</string>
+    <string name="ai_hint_dismiss">Toca per escriure una ordre nova</string>
+    <string name="ai_filter_word">Conté «%s»</string>
+    <string name="ai_filter_today">Modificats avui</string>
+    <string name="ai_net_ask_title">Una pregunta ràpida</string>
+    <string name="ai_net_ask_refine">Modifica l’ordre de dalt i torna-la a enviar.</string>
+    <string name="ai_net_ask_model">A quins fitxers et refereixes? Digues-me la carpeta o un període de temps, per exemple.</string>
+    <string name="ai_net_ask_no_source">Quina carpeta he de fer servir? Indica’n el nom, per exemple «from Download».</string>
+    <string name="ai_net_ask_no_dest">On han d’anar els fitxers? Indica la carpeta, per exemple «to Documents».</string>
+    <string name="ai_net_ask_ambiguous_folder">He trobat diverses carpetes que coincideixen: %1$s. A quina et refereixes?</string>
+    <string name="ai_net_ask_unknown_folder">No trobo cap carpeta amb el nom «%1$s». Com es diu exactament?</string>
+    <string name="ai_net_ask_uncovered">Què vols dir amb «%1$s»? Si apareix al nom del fitxer, digues «with %1$s in the name».</string>
+    <string name="ai_net_ask_no_reading">No trobo cap fitxer que coincideixi amb «%1$s». Apareix al nom del fitxer? Si no, digues-me la carpeta o un període de temps.</string>
+    <string name="ai_net_ask_without">Continua sense %1$s</string>
+    <string name="ai_net_left_out">He omès %1$s. Revisa els fitxers.</string>
+    <string name="ai_net_ask_exception">Vols que alguns fitxers quedin intactes? Només ho entenc si fas servir «except», per exemple «Delete all PDFs in Download except Invoice».</string>
+    <string name="ai_net_ask_vague_time">Què entens per «%1$s»? Sigues més concret, per exemple «older than a year».</string>
+    <string name="ai_net_ask_vague_size">Quina mida consideres «%1$s»? Per exemple, «larger than 100 MB».</string>
+    <string name="ai_net_refuse_memory">No recordo les ordres ni les cerques anteriors. Digues-me exactament a quins fitxers et refereixes.</string>
+    <string name="ai_net_refuse_archive">Encara no puc comprimir ni descomprimir fitxers.</string>
+    <string name="ai_net_refuse_convert">No puc convertir ni combinar fitxers.</string>
+    <string name="ai_net_refuse_rename">Encara no puc canviar noms mitjançant ordres. Mantén premut el fitxer i tria «Canvia el nom».</string>
+    <string name="ai_net_refuse_share">No puc compartir ni enviar fitxers mitjançant ordres. Mantén premut el fitxer i tria «Comparteix».</string>
+    <string name="ai_net_refuse_open">No puc obrir, reproduir ni imprimir fitxers mitjançant ordres. Et puc mostrar el fitxer i només l’hauràs de tocar.</string>
+    <string name="ai_net_refuse_restore">No puc recuperar fitxers mitjançant ordres. Tot el que has suprimit és a la paperera i ho pots recuperar des d’allà.</string>
+    <string name="ai_net_refuse_edit">No puc editar fitxers.</string>
+    <string name="ai_show_between">de %1$s a %2$s</string>
+    <string name="ai_show_since">des de %1$s</string>
+    <string name="ai_show_until">fins a %1$s</string>
+    <string name="ai_show_min_size">a partir de %1$s</string>
+    <string name="ai_show_max_size">fins a %1$s</string>
+    <string name="ai_show_terms">amb «%1$s»</string>
+    <string name="ai_show_without">sense %1$s</string>
+    <string name="ai_show_oldest_first">els més antics primer</string>
+    <string name="ai_show_smallest_first">els més petits primer</string>
+    <string name="ai_download_not_published">El complement per a ordres amb IA encara no està disponible. Arribarà en una pròxima actualització.</string>
+    <string name="ai_net_none">Ordo pot cercar i mostrar fitxers, moure’ls, copiar-los, endreçar-los i enviar-los a la paperera.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">No he trobat res amb %1$s alhora, així que només he cercat %2$s.</string>
+    <string name="ai_net_dropped_all">No he trobat res per a %1$s, així que et mostro la resta de coincidències.</string>
+    <string name="ai_net_count_warning">Has indicat %1$d, però n’he trobat %2$d. Revisa bé la llista.</string>
+    <string name="ai_net_and">" i "</string>
+    <string name="analysis_usage_title">Emmagatzematge</string>
+    <string name="analysis_usage_subtitle">%1$s de %2$s</string>
+    <string name="analysis_usage_center_label">ocupat</string>
+    <string name="analysis_kind_image">Imatges</string>
+    <string name="analysis_kind_audio">Àudio</string>
+    <string name="analysis_kind_document">Documents</string>
+    <string name="analysis_kind_video">Vídeos</string>
+    <string name="analysis_kind_apps">Fitxers APK</string>
+    <string name="analysis_kind_other">Altres fitxers</string>
+    <string name="analysis_kind_system">Sistema i dades d’aplicacions</string>
+    <string name="analysis_kind_free">Lliure</string>
+    <string name="analysis_cleanup_title">Espai que pots alliberar</string>
+    <string name="analysis_cleanup_headline">Pots alliberar %s amb seguretat</string>
+    <string name="analysis_cleanup_none">Res per netejar. Tot ben endreçat!</string>
+    <string name="analysis_cleanup_duplicates">Duplicats</string>
+    <string name="analysis_cleanup_large">Fitxers grans</string>
+    <string name="analysis_cleanup_old">Sense canvis des de fa 6 mesos</string>
+    <string name="analysis_cleanup_apks">Fitxers APK</string>
+    <string name="analysis_cleanup_trash">Paperera</string>
+    <string name="analysis_cleanup_thumbnails">Memòria cau de miniatures</string>
+    <string name="analysis_cleanup_thumbnails_hint">La galeria les torna a crear quan cal</string>
+    <string name="analysis_cleanup_system_trash">Paperera d’Android</string>
+    <string name="analysis_cleanup_system_trash_hint">Fitxers suprimits en altres aplicacions. Android la buida al cap de 30 dies</string>
+    <string name="analysis_cleanup_empty_folders">Carpetes buides</string>
+    <string name="analysis_view">Mostra</string>
+    <string name="analysis_suggestions_title">Suggeriments</string>
+    <string name="analysis_suggestion_old_downloads">Descàrregues de fa més de 6 mesos</string>
+    <string name="analysis_suggestion_download_apks">Fitxers APK a «Download»</string>
+    <string name="analysis_preview">Previsualitza</string>
+    <string name="analysis_treemap_title">Què ocupa el teu espai</string>
+    <string name="analysis_treemap_subtitle">Carpetes més grans. Toca’n una per obrir-la</string>
+    <string name="analysis_growth_title">Fitxers nous per mes</string>
+    <string name="analysis_growth_subtitle">%1$s al mes de mitjana · %2$s aquest mes</string>
+    <string name="analysis_kind_mine">Els teus fitxers</string>
+    <string name="analysis_cleanup_safe_none">Revisa aquests fitxers abans de suprimir-los.</string>
+    <string name="analysis_cleanup_review">Per revisar</string>
+    <string name="analysis_folder_apps">Fitxers d’aplicacions (%s)</string>
+    <string name="analysis_folder_hidden">%s (oculta)</string>
+    <string name="analysis_usage_mine_hint">Fotos, vídeos, música, descàrregues… Tot el que deses</string>
+    <string name="analysis_usage_system_hint">El mateix Android, les teves aplicacions i les seves dades</string>
+    <string name="analysis_usage_free_hint">Espai per a fotos, aplicacions i actualitzacions noves</string>
+    <string name="analysis_open_folder">Obre a la llista de fitxers</string>
+    <string name="analysis_share_of_files">%s dels teus fitxers</string>
+    <string name="analysis_share_of_folder">%1$s de %2$s</string>
+    <string name="analysis_files_subtitle">Toca l’anell per veure’n els detalls o una fila per veure’n els fitxers</string>
+    <string name="analysis_scan_walking">Analitzant l’emmagatzematge</string>
+    <string name="analysis_scan_comparing">Cercant duplicats</string>
+    <string name="analysis_chart_show_each">Mostra per separat</string>
+    <string name="analysis_chart_all_types">Tots els tipus</string>
+    <string name="analysis_tile_loose">Fitxers solts</string>
+    <string name="analysis_tile_direct">Fitxers a %s</string>
+    <string name="analysis_map_hint">Toca un mosaic per veure’n els detalls</string>
+    <string name="cast_title">Reprodueix al televisor</string>
+    <string name="cast_searching">Cercant televisors i altaveus en aquesta xarxa Wi-Fi…</string>
+    <string name="cast_none_found">Encara no s’ha trobat cap televisor. El mòbil i el televisor han d’estar connectats a la mateixa xarxa Wi-Fi.</string>
+    <string name="cast_this_phone">Aquest mòbil</string>
+    <string name="cast_this_phone_summary">Es reprodueix aquí</string>
+    <string name="cast_connecting">Connectant…</string>
+    <string name="cast_playing_here">En reproducció</string>
+    <string name="cast_stop">Atura la transmissió</string>
+    <string name="cast_chip">Reproduint a %1$s</string>
+    <string name="cast_chip_connecting">Connectant a %1$s…</string>
+    <string name="cast_privacy">Ordo envia a aquest televisor la cançó que sona, la portada si en té i el títol (o el nom del fitxer si no en té), així com l’artista, l’àlbum i el número de pista si consten al fitxer. Només a aquest televisor i durant la reproducció.</string>
+    <string name="cast_effects_note">Els efectes de so només funcionen en aquest mòbil.</string>
+    <string name="cast_error_connect">No s’ha pogut connectar a %1$s.</string>
+    <string name="cast_error_identity">%1$s no ha pogut demostrar que és un dispositiu Cast autèntic i Ordo no s’hi ha connectat.</string>
+    <string name="cast_changed_title">És realment %1$s?</string>
+    <string name="cast_changed_message">%1$s apareix com un dispositiu diferent del de l’última vegada. Connecta-t’hi només si l’has substituït o restablert.</string>
+    <string name="cast_changed_connect">Connecta igualment</string>
+    <string name="cast_unfamiliar">Dispositiu diferent de l’anterior</string>
+    <string name="cast_error_lost">S’ha perdut la connexió amb %1$s. La música està en pausa aquí.</string>
+    <string name="music_recently_added">Afegits recentment</string>
+    <string name="music_playing_from">De «%1$s»</string>
+    <string name="music_play_on">Reprodueix a</string>
+    <string name="music_output_system">Auriculars, Bluetooth, altaveu</string>
+    <string name="music_curve_hint">Mantén premut un punt un moment i arrossega’l</string>
+    <string name="music_tone_voices">Veus</string>
+    <string name="page_settings_appearance">Colors, mode fosc i idioma</string>
+    <string name="page_settings_launcher_icons">Icones de l’aplicació i els seus colors</string>
+    <string name="page_settings_storage">Ubicacions i marcadors</string>
+    <string name="page_settings_trash">Quant de temps es conserven els fitxers suprimits</string>
+    <string name="page_form_address">Adreça</string>
+    <string name="page_form_host">Adreça del servidor</string>
+    <string name="page_form_sign_in_with">Inicia la sessió amb</string>
+    <string name="page_form_login">Inici de sessió</string>
+    <string name="page_form_more">Més</string>
+    <string name="page_form_connect">Connecta</string>
+    <string name="page_form_save_unchecked">Desa sense comprovar</string>
+    <string name="page_storages_hint">Aquí tens tot el que Ordo pot obrir: el teu dispositiu, les targetes SD i els servidors, com ara el NAS de casa.</string>
+    <string name="page_bookmarks_hint">Carpetes que fas servir sovint, com ara Factures. Apareixen al menú lateral.</string>
+    <string name="text_editor_unsaved">Sense desar</string>
+    <string name="settings_pictures_start">Comença amb</string>
+    <string name="settings_pictures_start_last">Tal com ho vas deixar</string>
+    <string name="settings_pictures_size">Mida de les imatges</string>
+    <string name="settings_pictures_size_small">Petita</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Gran</string>
+    <string name="settings_pictures_hidden">Àlbums ocults</string>
+    <string name="settings_pictures_hide">Amaga àlbums</string>
+    <string name="settings_pictures_hidden_none">Es mostren tots els àlbums</string>
+    <string name="settings_pictures_hidden_count">Ocults: %1$d</string>
+    <string name="settings_pictures_show_again">Toca per tornar a mostrar-lo</string>
+    <string name="settings_pictures_hide_hint">La cronologia i la llista d’àlbums amaguen els àlbums marcats. No se suprimeix res: la cerca, el gestor de fitxers i altres aplicacions encara poden trobar les imatges.</string>
+    <string name="gallery_all_hidden">Tots els àlbums estan ocults. Pots tornar a mostrar-los a Configuració.</string>
+    <string name="settings_pictures_export">Còpies exportades</string>
+    <string name="settings_pictures_strip_on">La còpia no revela on ni amb què es va fer la foto</string>
+    <string name="settings_pictures_strip_off">La còpia conserva la ubicació i les dades de la càmera</string>
+    <string name="headphones_title">Auriculars</string>
+    <string name="headphones_entry_summary">Desactivat · So envoltant virtual, so ple a volum baix i correcció dels auriculars</string>
+    <string name="headphones_open">Obre la configuració dels auriculars</string>
+    <string name="headphones_virtual_surround">So envoltant virtual</string>
+    <string name="headphones_virtual_surround_summary">El so 5.1 i 7.1 se sent com si tinguessis altaveus al voltant, en lloc de sentir-lo dins del cap. Només amb auriculars i si Android no té activat el so espacial. Música: a partir de la pista següent.</string>
+    <string name="headphones_virtual_surround_format">So envoltant virtual: el so %1$s se sent com si tinguessis altaveus al voltant</string>
+    <string name="headphones_calibration_title">A quin volum sonen els teus auriculars?</string>
+    <string name="headphones_calibration_summary">Adapta «So ple a volum baix» als teus auriculars. Tria «Més fort» si ja sonen fort a volum baix.</string>
+    <string name="headphones_calibration_quieter">Més fluix</string>
+    <string name="headphones_calibration_normal">Normal</string>
+    <string name="headphones_calibration_louder">Més fort</string>
+    <string name="headphones_correction_title">Correcció dels auriculars</string>
+    <string name="headphones_correction_summary">Equilibra el so del teu model segons els mesuraments d’AutoEq. Només funciona amb auriculars connectats.</string>
+    <string name="headphones_correction_search">Cerca un model, p. ex. HD 650</string>
+    <string name="headphones_correction_off">Desactiva la correcció</string>
+    <string name="headphones_correction_state">Correcció: %1$s</string>
+    <string name="headphones_correction_source">Mesurat per %1$s</string>
+    <string name="headphones_correction_selected">%1$s, seleccionat</string>
+    <string name="headphones_correction_none">No s’ha trobat cap model</string>
+    <string name="headphones_correction_more">Es mostren %1$d de %2$d. Escriu més per afinar la cerca.</string>
+    <string name="headphones_correction_count">%1$d models</string>
+    <string name="home_storage_open">Obre</string>
+    <string name="home_storage_analyze">Analitza</string>
+    <string name="image_editor_title">Edita la imatge</string>
+    <string name="image_editor_crop">Retalla i gira</string>
+    <string name="image_editor_crop_tool">Retalla</string>
+    <string name="image_editor_light">Llum</string>
+    <string name="image_editor_color">Color</string>
+    <string name="image_editor_heal">Retoc</string>
+    <string name="image_editor_heal_description">Pinta sobre una imperfecció per eliminar-la</string>
+    <string name="image_editor_heal_limit_reached">Pots retocar fins a 64 imperfeccions.</string>
+    <string name="image_editor_curves">Corbes</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Estils</string>
+    <string name="image_editor_strength">Intensitat</string>
+    <string name="image_editor_import_lut">Importa</string>
+    <string name="image_editor_lut_import_error">No s’ha pogut importar aquest estil .cube.</string>
+    <string name="image_editor_brush_point_budget_reached">No hi caben més pinzellades.</string>
+    <string name="image_editor_look_warm">Càlid</string>
+    <string name="image_editor_look_cool">Fred</string>
+    <string name="image_editor_look_faded">Esvaït</string>
+    <string name="image_editor_look_contrast">Contrast+</string>
+    <string name="image_editor_look_mono">Blanc i negre</string>
+    <string name="image_editor_look_film">Pel·lícula</string>
+    <string name="image_editor_look_none">Cap</string>
+    <string name="image_editor_save_look">Desa l’estil</string>
+    <string name="image_editor_look_name">Nom</string>
+    <string name="image_editor_look_saved">Estil desat</string>
+    <string name="image_editor_look_save_error">No s’ha pogut desar l’estil.</string>
+    <string name="image_editor_look_options">Canvia el nom o suprimeix</string>
+    <string name="image_editor_look_delete_confirm">Vols suprimir l’estil «%1$s»?</string>
+    <string name="image_editor_exposure">Exposició</string>
+    <string name="image_editor_contrast">Contrast</string>
+    <string name="image_editor_levels">Nivells</string>
+    <string name="image_editor_temperature">Temperatura</string>
+    <string name="image_editor_tint">Matís</string>
+    <string name="image_editor_saturation">Saturació</string>
+    <string name="image_editor_vibrance">Vivesa</string>
+    <string name="image_editor_hue">To</string>
+    <string name="image_editor_lightness">Lluminositat</string>
+    <string name="image_editor_straighten">Redreça</string>
+    <string name="image_editor_rotate">Gira 90°</string>
+    <string name="image_editor_flip">Capgira</string>
+    <string name="image_editor_free">Lliure</string>
+    <string name="image_editor_original">Original</string>
+    <string name="image_editor_compare">Compara l’abans i el després</string>
+    <string name="image_editor_edited">Editada</string>
+    <string name="image_editor_undo">Desfés</string>
+    <string name="image_editor_redo">Refés</string>
+    <string name="image_editor_reset_all">Restableix-ho tot</string>
+    <string name="image_editor_panel_bottom">Tauler a la part inferior</string>
+    <string name="image_editor_tools">Eines</string>
+    <string name="image_editor_export_copy">Exporta una còpia</string>
+    <string name="image_editor_leave_title">Vols desar els canvis?</string>
+    <string name="image_editor_cancel">Cancel·la</string>
+    <string name="image_editor_open">Obre</string>
+    <string name="image_editor_exporting">S’està exportant la imatge</string>
+    <string name="image_export_format">Format</string>
+    <string name="image_export_auto">Automàtic (PNG per a imatges PNG i transparents, JPEG per a la resta)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Mida</string>
+    <string name="image_export_original_size">Mida original</string>
+    <string name="image_export_long_edge_4096">Costat llarg de 4096 px</string>
+    <string name="image_export_long_edge_2048">Costat llarg de 2048 px</string>
+    <string name="image_export_long_edge_1080">Costat llarg de 1080 px</string>
+    <string name="image_export_strip_metadata">Elimina les dades d’ubicació i de la càmera</string>
+    <string name="image_editor_exported">Còpia exportada</string>
+    <string name="image_editor_error">No s’ha pogut editar la imatge.</string>
+    <string name="image_editor_source_missing">La imatge ja no existeix. Els canvis es mantenen a l’editor, però no es poden desar.</string>
+    <string name="image_editor_decrease">Redueix %1$s</string>
+    <string name="image_editor_increase">Augmenta %1$s</string>
+    <string name="image_editor_hsl_range">Interval de tons a %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Alguns canvis desats no es poden mostrar.</string>
+    <string name="image_recipe_copy">Copia la configuració</string>
+    <string name="image_recipe_paste">Enganxa la configuració</string>
+    <string name="image_recipe_include_crop_rotation">Aplica el retall i el gir</string>
+    <string name="image_recipe_export_copies">Exporta també com a còpies</string>
+    <string name="image_recipe_paste_dialog_title">Enganxa la configuració</string>
+    <string name="image_recipe_copied">Configuració copiada</string>
+    <string name="image_recipe_copy_error">No s’ha pogut copiar la configuració</string>
+    <string name="image_recipe_batch_progress_title">S’està aplicant la configuració de la imatge</string>
+    <string name="image_recipe_batch_progress_format">%1$d de %2$d imatges</string>
+    <string name="image_recipe_batch_result_title">Configuració de la imatge aplicada</string>
+    <string name="image_recipe_batch_result_summary">%1$d fetes, %2$d omeses, %3$d amb errors</string>
+    <string name="image_recipe_read_error">No es pot llegir la imatge</string>
+    <string name="image_recipe_decode_error">No es pot obrir la imatge</string>
+    <string name="image_recipe_saved_unreadable">No es poden llegir els canvis desats</string>
+    <string name="image_editor_draft_unreadable">No s’han pogut recuperar alguns canvis sense desar.</string>
+    <string name="image_recipe_export_failed">Configuració aplicada, còpia sense exportar: %1$s</string>
+    <string name="image_editor_highlights">Altes llums</string>
+    <string name="image_editor_shadows">Ombres</string>
+    <string name="image_editor_whites">Blancs</string>
+    <string name="image_editor_blacks">Negres</string>
+    <string name="image_editor_effects">Efectes</string>
+    <string name="image_editor_vignette">Vinyetatge</string>
+    <string name="image_editor_grain">Gra</string>
+    <string name="image_editor_sharpen">Nitidesa</string>
+    <string name="image_editor_vignette_midpoint">Punt mitjà</string>
+    <string name="image_editor_vignette_feather">Difuminat</string>
+    <string name="image_editor_grain_size">Mida del gra</string>
+    <string name="image_editor_sharpen_radius">Radi</string>
+    <string name="image_editor_sharpen_masking">Emmascarament</string>
+    <string name="image_editor_detail">Detall</string>
+    <string name="image_editor_noise_luminance">Redueix el soroll</string>
+    <string name="image_editor_noise_color">Redueix el soroll cromàtic</string>
+    <string name="image_editor_grading">Etalonatge</string>
+    <string name="image_editor_midtones">Tons mitjans</string>
+    <string name="image_editor_grading_balance">Equilibri</string>
+    <string name="image_editor_grading_blend">Fusió</string>
+    <string name="image_editor_clarity">Claredat</string>
+    <string name="image_editor_texture">Textura</string>
+    <string name="image_editor_dehaze">Elimina la boirina</string>
+    <string name="image_editor_whole_picture">Tota la imatge</string>
+    <string name="image_editor_layer_opacity">Opacitat</string>
+    <string name="image_editor_layer_hide">Amaga</string>
+    <string name="image_editor_layer_show">Mostra</string>
+    <string name="image_editor_layer_hidden">Oculta</string>
+    <string name="image_editor_layer_up">Mou amunt</string>
+    <string name="image_editor_layer_down">Mou avall</string>
+    <string name="image_editor_auto">Automàtic</string>
+    <string name="image_editor_histogram">Histograma</string>
+    <string name="image_editor_highlights_clipped">Altes llums retallades: %1$s</string>
+    <string name="image_editor_shadows_clipped">Ombres retallades: %1$s</string>
+    <string name="image_viewer_share_which">Quina versió vols compartir?</string>
+    <string name="image_viewer_share_preparing">S’està preparant la imatge editada</string>
+    <string name="image_viewer_share_edited_error">No s’ha pogut compartir la imatge editada.</string>
+    <string name="image_editor_ai">IA</string>
+    <string name="image_editor_ai_tap">Toca per seleccionar</string>
+    <string name="image_editor_ai_subject">Detecta el subjecte</string>
+    <string name="image_editor_ai_erase">Elimina un objecte</string>
+    <string name="image_editor_ai_upscale">Amplia ×4</string>
+    <string name="image_editor_ai_tap_hint">Toca el que vols conservar. Cada toc amplia la selecció.</string>
+    <string name="image_editor_ai_subject_hint">Detecta el subjecte principal de la imatge.</string>
+    <string name="image_editor_ai_quick_instead">En aquest dispositiu s’utilitza la versió ràpida.</string>
+    <string name="image_editor_ai_erase_hint">Pinta sobre el que vols eliminar.</string>
+    <string name="image_editor_ai_quality">Màxima qualitat</string>
+    <string name="image_editor_ai_upscale_hint">Amplia la imatge 4×, fins a 32 megapíxels.</string>
+    <string name="image_editor_ai_save_cutout">Retalla</string>
+    <string name="image_editor_ai_clear">Buida</string>
+    <string name="image_editor_ai_erase_run">Elimina</string>
+    <string name="image_editor_ai_upscale_run">Amplia</string>
+    <string name="image_editor_ai_saving_cutout">S’està retallant</string>
+    <string name="image_editor_ai_failed">L’eina d’IA no ha pogut acabar. La imatge no ha canviat.</string>
+    <string name="image_editor_object_removed">Objecte eliminat</string>
+    <string name="image_editor_background_removed">Fons eliminat</string>
+    <string name="image_editor_cut_out">Subjecte retallat</string>
+    <string name="image_editor_enlarged">Imatge ampliada</string>
+    <string name="image_editor_save_new_picture">Desa una imatge nova. L’original no es modifica.</string>
+    <string name="image_editor_picture_saved">S’ha desat com a imatge nova. L’original no ha canviat.</string>
+    <string name="image_editor_selection_empty">Encara no has seleccionat res</string>
+    <string name="image_editor_selection_ready">Àrea seleccionada</string>
+    <string name="image_editor_ai_erasing">S’està eliminant l’objecte</string>
+    <string name="image_editor_ai_upscaling">S’està ampliant la imatge</string>
+    <string name="image_editor_ai_unsupported">La IA d’imatges necessita un dispositiu de 64 bits.</string>
+    <string name="image_editor_ai_download">Descarrega (%1$s)</string>
+    <string name="image_editor_ai_download_text">El model (%1$s) es descarrega una sola vegada i després funciona en aquest dispositiu. La imatge no en surt mai.</string>
+    <string name="image_editor_ai_download_progress">%1$s de %2$s</string>
+    <string name="image_editor_ai_download_not_found">Ara mateix el model no està disponible. Torna-ho a provar més tard.</string>
+    <string name="image_editor_ai_remove_models">Elimina els models d’IA (%1$s)</string>
+    <string name="image_viewer_details">Detalls</string>
+    <string name="image_viewer_details_lens">Objectiu</string>
+    <string name="image_viewer_details_exposure">Exposició</string>
+    <string name="image_viewer_details_show_on_map">Mostra al mapa</string>
+    <string name="image_export_too_large">La imatge és massa gran per exportar-la a la mida original. Tria una mida més petita.</string>
+    <string name="image_editor_ai_studio">Eines d’IA</string>
+    <string name="image_editor_ai_studio_text">Tot es fa al teu dispositiu</string>
+    <string name="image_editor_ai_card_cutout">Elimina el fons</string>
+    <string name="image_editor_ai_card_cutout_text">Només queda el subjecte</string>
+    <string name="image_editor_ai_card_erase_text">Pinta-hi a sobre</string>
+    <string name="image_editor_ai_card_upscale_text">Més píxels, més detall</string>
+    <string name="image_editor_ai_card_auto">Millora automàticament</string>
+    <string name="image_editor_ai_card_auto_text">Llum i contrast</string>
+    <string name="image_editor_ai_card_heal_text">Amb un toc n’hi ha prou</string>
+    <string name="image_editor_ai_card_download">Descarrega %1$s una sola vegada</string>
+    <string name="image_editor_reset_value">Restableix el valor</string>
+    <string name="image_editor_ai_card_tap">Retalla</string>
+    <string name="image_editor_ai_mobile_data">Descarrega amb dades mòbils</string>
+    <string name="image_editor_ai_card_tap_text">Toca el que vols conservar</string>
+    <string name="image_editor_show_clipping">Mostra el retall de tons</string>
+    <string name="image_editor_crop_corner_top_left">Cantonada superior esquerra del retall</string>
+    <string name="image_editor_crop_corner_top_right">Cantonada superior dreta del retall</string>
+    <string name="image_editor_crop_corner_bottom_right">Cantonada inferior dreta del retall</string>
+    <string name="image_editor_crop_corner_bottom_left">Cantonada inferior esquerra del retall</string>
+    <string name="image_editor_crop_edge_top">Vora superior del retall</string>
+    <string name="image_editor_crop_edge_right">Vora dreta del retall</string>
+    <string name="image_editor_crop_edge_bottom">Vora inferior del retall</string>
+    <string name="image_editor_crop_edge_left">Vora esquerra del retall</string>
+    <string name="image_editor_crop_move">Mou el marc de retall</string>
+    <string name="image_editor_before">Abans</string>
+    <string name="image_editor_after">Després</string>
+    <string name="image_editor_hue_red">Vermell</string>
+    <string name="image_editor_hue_orange">Taronja</string>
+    <string name="image_editor_hue_lime">Verd llima</string>
+    <string name="image_editor_hue_green">Verd</string>
+    <string name="image_editor_hue_cyan">Cian</string>
+    <string name="image_editor_hue_blue">Blau</string>
+    <string name="image_editor_hue_violet">Violeta</string>
+    <string name="image_editor_hue_pink">Rosa</string>
+    <string name="image_editor_tool_filter">Filtres</string>
+    <string name="image_editor_tool_spots">Elimina taques</string>
+    <string name="image_editor_tool_part">Només una part</string>
+    <string name="image_editor_tool_colors">Colors</string>
+    <string name="image_editor_tool_tint">To de color</string>
+    <string name="image_editor_hint_erase">Pinta sobre el que vols eliminar</string>
+    <string name="image_editor_hint_tap">Toca el que vols conservar</string>
+    <string name="image_editor_hint_heal">Toca una taca</string>
+    <string name="image_editor_hint_curves">Arrossega la línia cap amunt per aclarir o cap avall per enfosquir</string>
+    <string name="image_editor_hint_area">Arrossega per moure i arrossega un punt per canviar la mida</string>
+    <string name="image_editor_hint_area_brush">Pinta sobre la part que vols modificar</string>
+    <string name="image_editor_ai_quality_slow">Màxima qualitat (triga més)</string>
+    <string name="image_editor_ai_finding">Cercant el subjecte…</string>
+    <string name="image_editor_area_title">Quina part vols modificar?</string>
+    <string name="image_editor_area_gradient">Degradat</string>
+    <string name="image_editor_area_gradient_example">p. ex., el cel</string>
+    <string name="image_editor_area_circle">Cercle</string>
+    <string name="image_editor_area_circle_example">p. ex., una cara</string>
+    <string name="image_editor_area_brush_example">pinta-la tu mateix</string>
+    <string name="image_editor_area_more">Una altra zona</string>
+    <string name="image_editor_area_show">Mostra la zona</string>
+    <string name="image_editor_channel_all">Tots</string>
+    <string name="image_editor_turn">Gira</string>
+    <string name="image_editor_save_copy">Desa una còpia</string>
+    <string name="legal_title">Avís legal i privadesa</string>
+    <string name="legal_imprint_title">Avís legal</string>
+    <string name="legal_privacy_title">Política de privadesa</string>
+    <string-array name="legal_imprint_titles">
+        <item>Prestador (§ 5 DDG, Alemanya)</item>
+        <item>Contacte</item>
+        <item>Responsable del contingut</item>
+        <item>Codi obert i responsabilitat</item>
+        <item>Resolució de litigis</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAlemanya</item>
+        <item>Correu electrònic: belkis.aslani@gmail.com\nTelèfon: +49 176 81462526</item>
+        <item>Belkis Aslani, amb l’adreça indicada més amunt.</item>
+        <item>Ordo és gratuït i de codi obert. L’aplicació es distribueix sota la Llicència Pública General de GNU, versió 3 o posterior. Es proporciona sense garanties, en la mesura que ho permet la llei.\n\nCodi font: https://github.com/BEKO2210/ordo\n\nOrdo es basa en «Material Files», de Hai Zhang.</item>
+        <item>No participo en procediments de resolució de litigis davant de juntes arbitrals de consum ni tinc l’obligació de fer-ho.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>En resum</item>
+        <item>Responsable del tractament</item>
+        <item>Permisos</item>
+        <item>Dades al teu dispositiu</item>
+        <item>Caixa forta</item>
+        <item>Còpia de seguretat</item>
+        <item>Els teus servidors</item>
+        <item>Ordres d’IA</item>
+        <item>Google Play</item>
+        <item>Lloc web</item>
+        <item>Contacte per correu electrònic</item>
+        <item>Els teus drets</item>
+        <item>Última actualització</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo no té anuncis, seguiment ni analítiques i no m’envia els teus fitxers. Els fitxers es queden al teu dispositiu, tret que en reprodueixis un al televisor, l’enviïs a un servidor que hagis configurat o deixis activat el servidor FTP integrat. Ordo no obre connexions de xarxa per iniciativa pròpia. Només es connecta quan ho demanes: a un servidor que hagis configurat; mitjançant el servidor FTP integrat mentre el tinguis activat, perquè un altre dispositiu de la teva xarxa pugui obtenir fitxers; quan cerques ordinadors a la teva Wi-Fi, consultant cada adreça de la xarxa domèstica per saber si hi ha una carpeta compartida; quan obres «Reprodueix al televisor», cercant un televisor a la teva Wi-Fi i, només després que en triïs un, enviant-li la cançó o el vídeo, la portada o els subtítols i el títol (si és una cançó, també l’artista, l’àlbum i el número de pista si consten al fitxer; si el fitxer no té títol, s’utilitza el nom del fitxer; no s’envien altres fitxers). La transferència de fitxers no està xifrada i es manté dins la teva xarxa domèstica. Si configures les ordres d’IA, descarrega una sola vegada el model de llenguatge. Si toques «Carrega» a «Aïllament de diàlegs avançat» al reproductor de vídeo, també descarrega una sola vegada un petit model de veu. La descàrrega d’aquest model de veu també envia les dades de connexió que afegeix Android, incloent-hi la versió d’Android i el model del telèfon, i el servidor veu la teva adreça IP. Si toques l’opció per valorar l’aplicació, compartir-la o enviar comentaris, Ordo obre la botiga, el menú per compartir o una pàgina de GitHub. Els comentaris ja inclouen la versió de l’aplicació, el fabricant i el model del telèfon i la versió d’Android, però cap nom de fitxer. Si toques «Mostra l’adreça» en una foto o un vídeo que conté una ubicació, Ordo consulta el servei d’adreces del teu dispositiu.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nAlemanya\nCorreu electrònic: belkis.aslani@gmail.com</item>
+        <item>Ordo només demana els permisos que necessita un gestor de fitxers:\n\n• Accés a tots els fitxers: mostrar, copiar, moure, canviar el nom i suprimir fitxers.\n• Veure les aplicacions instal·lades: mostrar la llista d’aplicacions i obrir els fitxers amb l’aplicació adequada.\n• Instal·lar i desinstal·lar aplicacions: només quan inicies l’acció des d’Ordo.\n• Internet i estat de la Wi-Fi: per als servidors que configures, el servidor FTP integrat, la cerca d’ordinadors a la teva Wi-Fi, la reproducció al televisor, la descàrrega única del model d’IA i el model de veu opcional del reproductor de vídeo.\n• Notificacions i servei en segon pla: les tasques llargues continuen executant-se i mostren el progrés. El mateix tipus de servei manté la reproducció de música, el so dels vídeos quan en surts i el servidor FTP en funcionament.\n• Configuració d’àudio: perquè la música arribi sense modificacions a un dispositiu d’àudio USB.\n• Empremta digital o bloqueig de pantalla: Android fa la verificació. Ordo només sap si s’ha superat.\n• Dreceres: només quan n’afegeixes una a la pantalla d’inici.</item>
+        <item>Ordo desa dades només al teu dispositiu: la configuració, els marcadors i les dades d’accés als servidors que configures. Els fitxers suprimits es mantenen a la carpeta «.OrdoTrash» del mateix emmagatzematge, habitualment durant 30 dies.\n\nOrdo no m’envia cap d’aquestes dades ni les envia a ningú més. Ordo està exclòs de les còpies de seguretat d’Android: la configuració, les dades d’accés i la caixa forta no es transfereixen mai al teu compte de Google ni a un telèfon nou durant una migració.\n\nQuan desinstal·les Ordo, Android suprimeix les dades de l’aplicació del dispositiu.\n\nA les propietats d’una foto o un vídeo que conté una ubicació, Ordo mostra inicialment només les coordenades. Només cerca l’adreça quan toques «Mostra l’adreça». Aleshores, Ordo consulta el servei d’adreces del dispositiu, que habitualment envia les coordenades a Google. Ordo no les desa ni les envia.</item>
+        <item>Ordo xifra els fitxers de la caixa forta amb AES-256 i els desa a l’emmagatzematge protegit de l’aplicació. La clau es manté al magatzem de claus del teu dispositiu i no en surt mai.\n\nQuan mous un fitxer a la caixa forta, Ordo conserva la ubicació anterior de manera xifrada fins que n’elimina els rastres externs: l’historial de reproducció, les entrades de les llistes de reproducció i les previsualitzacions de la memòria cau. Si l’aplicació es tanca mentrestant, continua el procés quan la tornes a obrir.\n\nImportant: si desinstal·les Ordo o n’esborres les dades, els fitxers de la caixa forta es perden. Extreu-los abans o fes-ne una còpia de seguretat.</item>
+        <item>Una còpia de seguretat és un fitxer ZIP a la ubicació que triïs, per exemple en una unitat USB. Si vols, Ordo el xifra amb la teva contrasenya (AES-256). Ordo no desa la contrasenya.\n\nSi tries un servei d’emmagatzematge al núvol com Google Drive, l’aplicació del proveïdor transfereix el fitxer. S’aplica la política de privadesa del proveïdor.</item>
+        <item>Quan configures un servidor (FTP, SFTP, SMB o WebDAV), Ordo s’hi connecta directament. L’operador del servidor veu la teva adreça IP i els fitxers que transfereixes. FTP, SMB i els servidors WebDAV que introdueixes amb una adreça HTTP poden funcionar sense xifratge. No hi intervé ningú més.\n\nEl servidor FTP integrat només funciona mentre el tinguis activat. Mentre està actiu, un altre dispositiu de la teva xarxa pot obtenir fitxers, i la transferència no està xifrada.\n\nSi cerques ordinadors a la teva Wi-Fi, Ordo consulta cada adreça de la xarxa domèstica per saber si hi ha una carpeta compartida. Aquesta cerca no envia cap fitxer. No se m’envia cap dada d’aquesta cerca.\n\nQuan obres «Reprodueix al televisor», Ordo cerca televisors a la teva Wi-Fi sense connectar-s’hi encara. Quan en tries un, el televisor rep la cançó o el vídeo que es reprodueix, la portada o els subtítols i el títol. Si és una cançó, també rep l’artista, l’àlbum i el número de pista si consten al fitxer. Si el fitxer no té títol, s’utilitza el nom del fitxer. Només s’envien aquests fitxers, exclusivament a aquest televisor i durant la reproducció. Quan canvies el volum, el televisor també rep aquest canvi. La transferència de fitxers es manté dins la teva xarxa domèstica i no està xifrada. No se m’envia cap dada d’aquest procés.</item>
+        <item>Les ordres d’IA estan desactivades fins que les configures. Aleshores, Ordo demana al servei de descàrregues d’Android que descarregui una sola vegada el model de llenguatge Qwen3.5-4B (uns 2,6 GB) o, en telèfons amb menys memòria, el model més petit Qwen3.5-2B amb entrenament propi d’Ordo (uns 1,2 GB), des de Hugging Face (Hugging Face, Inc., EUA). Hugging Face veu la teva adreça IP per proporcionar-te el fitxer (art. 6.1.f del RGPD): https://huggingface.co/privacy\n\nOrdo indica aquest fitxer concret, el títol de la descàrrega «Ordo KI», si es permet l’ús de dades mòbils i la carpeta del teu dispositiu. No hi afegeix els noms dels teus fitxers, les teves ordres ni cap compte. El servei de descàrregues d’Android hi afegeix les seves pròpies dades de connexió; Ordo no les determina. A partir d’aleshores, la IA funciona només al teu dispositiu. Les teves ordres i els noms dels fitxers no en surten mai. Pots eliminar el model en qualsevol moment des del tauler d’IA.\n\nL’eina d’IA de l’editor d’imatges funciona de la mateixa manera i també està desactivada fins que la fas servir: cada model es descarrega una sola vegada des del repositori de models d’Ordo a Hugging Face, quan fas servir aquella part de l’eina per primera vegada i ho confirmes. Les teves imatges no es pugen mai a cap servidor; els models només funcionen al teu dispositiu. Pots eliminar-los en qualsevol moment des de l’eina d’IA.\n\n«Aïllament de diàlegs avançat» del reproductor de vídeo està desactivat fins que toques «Carrega» i ho confirmes. Aleshores, Ordo descarrega una sola vegada un petit model de veu (uns 8 MB) des de GitHub (GitHub, Inc., EUA). GitHub veu la teva adreça IP per proporcionar-te el fitxer (art. 6.1.f del RGPD): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo sol·licita aquest fitxer concret. No hi afegeix els noms dels teus fitxers, les teves ordres ni cap compte. Android hi afegeix les dades de connexió habituals, incloent-hi la versió d’Android i el model del telèfon. GitHub pot redirigir la sol·licitud i Ordo segueix la redirecció. No s’ha comprovat quin servidor respon en aquest cas. A partir d’aleshores, el model només funciona al teu dispositiu.</item>
+        <item>Quan descarregues Ordo de Google Play, Google tracta les dades segons les seves pròpies normes: https://policies.google.com/privacy\n\nGoogle només em proporciona xifres agregades, com ara el nombre d’instal·lacions i els informes de tancaments inesperats si els has autoritzat a Android. Aquestes dades no em permeten identificar ningú.</item>
+        <item>El lloc web d’Ordo està allotjat a GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, EUA). Quan hi accedeixes, GitHub tracta dades tècniques com la teva adreça IP per oferir i protegir el lloc web. La base jurídica és l’art. 6.1.f del RGPD. GitHub també tracta dades als EUA i es basa en el Marc de Privadesa de Dades UE-EUA i les clàusules contractuals tipus.\n\nEl lloc web no utilitza galetes ni carrega contingut d’altres proveïdors.\n\nMés informació: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Quan m’envies un correu electrònic, tracto la teva adreça i el teu missatge per respondre’t (art. 6.1.f del RGPD). Els suprimeixo un cop resolta la teva consulta. El meu proveïdor de correu electrònic és Proton AG, a Suïssa.\n\nSi Ordo es tanca inesperadament, la propera vegada que l’obres et pregunta una sola vegada si vols enviar un informe de tancament inesperat. Només si toques «Envia» s’obre l’aplicació de correu electrònic amb l’informe: la versió de l’aplicació, el model del telèfon, la versió d’Android, l’hora i els detalls tècnics de l’error, però cap fitxer. Pots llegir l’informe abans. S’ometen els missatges d’error, que poden contenir noms de fitxer, i Ordo suprimeix l’informe un cop has decidit. Si desactives la pregunta a la configuració, Ordo descarta els informes pendents i no en desa de nous.</item>
+        <item>Tens dret a accedir a les dades (art. 15 del RGPD), rectificar-les (art. 16), suprimir-les (art. 17), limitar-ne el tractament (art. 18), obtenir-ne la portabilitat (art. 20) i oposar-te al tractament (art. 21). Envia’m un correu electrònic per exercir aquests drets.\n\nTambé pots presentar una reclamació davant d’una autoritat de control (art. 77 del RGPD). L’autoritat competent en el meu cas és el Comissionat de Baden-Württemberg per a la Protecció de Dades i la Llibertat d’Informació: https://www.baden-wuerttemberg.datenschutz.de\n\nCom que Ordo no m’envia cap dada, no disposo de cap dada teva procedent de l’aplicació.</item>
+        <item>6 de desembre de 2026. Actualitzo aquest text quan l’aplicació canvia. La versió alemanya és la jurídicament vinculant.</item>
+    </string-array>
+    <string name="onboarding_skip">Omet</string>
+    <string name="onboarding_next">Següent</string>
+    <string name="onboarding_start">Som-hi</string>
+    <string name="onboarding_allow">Permet l’accés</string>
+    <string name="onboarding_page">Pàgina %1$d de %2$d</string>
+    <string name="onboarding_welcome_title">Et donem la benvinguda a Ordo</string>
+    <string name="onboarding_access_title">Accés als teus fitxers</string>
+    <string name="onboarding_access_done">Accés concedit. Tot a punt.</string>
+    <string name="tour_welcome_text">Els teus fitxers, ben ordenats.</string>
+    <string name="tour_look_title">Tria el teu estil</string>
+    <string name="tour_look_text">Pots canviar-lo quan vulguis a Configuració.</string>
+    <string name="tour_pictures_title">Fes brillar les teves fotos</string>
+    <string name="tour_pictures_text">Llum, color i estils amb un toc. L’original es conserva intacte.</string>
+    <string name="tour_before">Abans</string>
+    <string name="tour_after">Després</string>
+    <string name="tour_music_title">La teva música, el teu so</string>
+    <string name="tour_music_text">Escolta les teves cançons amb equalitzador i lletres.</string>
+    <string name="tour_command_title">Digues què vols fer</string>
+    <string name="tour_command_text">Ordo et mostra primer el pla i comença quan el confirmes.</string>
+    <string name="tour_command_note">Cal un mòbil amb 12 GB de memòria i una descàrrega única de 2,6 GB.</string>
+    <string name="tour_vault_title">La teva privadesa, protegida</string>
+    <string name="tour_vault_text">La caixa forta xifra els teus fitxers i només s’obre amb el bloqueig de pantalla.</string>
+    <string name="tour_access_why">Ordo necessita accés als teus fitxers per mostrar-los, ordenar-los i protegir-los.</string>
+    <string name="tour_access_private">Tot es queda al teu mòbil: sense compte, anuncis ni seguiment.</string>
+    <string name="tour_access_row">Permet l’accés per gestionar tots els fitxers</string>
+    <string name="tour_access_switch">Android obre una pantalla: activa l’interruptor i torna enrere.</string>
+    <string name="tour_access_dialog">Android només t’ho demana una vegada.</string>
+    <string name="tour_access_denied">Sense accés, Ordo no pot mostrar cap fitxer. Pots permetre’l quan vulguis.</string>
+    <string name="tour_ready_title">Tot a punt</string>
+    <string name="tour_ready_text">Gaudeix d’Ordo.</string>
+    <string name="settings_tour_title">Mostra la visita guiada</string>
+    <string name="settings_tour_summary">Descobreix Ordo en mig minut</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_group_files">Fitxers</string>
+    <string name="settings_group_more">Més</string>
+    <string name="settings_section_appearance">Aspecte</string>
+    <string name="settings_section_appearance_summary">Color d’accent, mode fosc, barra de cerca, animacions i idioma</string>
+    <string name="settings_section_ai">Assistent d’IA</string>
+    <string name="settings_section_ai_summary">Velocitat i model de llenguatge local</string>
+    <string name="settings_section_files">Fitxers i visualització</string>
+    <string name="settings_section_files_summary">Pantalla d’inici, noms de fitxer, fitxers comprimits i APK</string>
+    <string name="settings_section_storage">Emmagatzematge i carpetes</string>
+    <string name="settings_section_storage_summary">Llista d’unitats d’emmagatzematge, carpetes estàndard i marcadors</string>
+    <string name="settings_section_trash_summary">Conserva els fitxers suprimits durant un temps</string>
+    <string name="settings_link_ftp_server_summary">Comparteix fitxers a través de la teva Wi-Fi</string>
+    <string name="settings_link_legal_summary">Política de privadesa i llicències</string>
+    <string name="settings_about_summary">Versió %1$s</string>
+    <string name="settings_wallpaper_colors_title">Colors del fons de pantalla</string>
+    <string name="settings_wallpaper_colors_summary">Fes servir els colors del fons de pantalla en lloc dels d’Ordo</string>
+    <string name="settings_accent_title">Color d’accent</string>
+    <string-array name="settings_accent_entries">
+        <item>Aurora</item>
+        <item>Atzur</item>
+        <item>Blau</item>
+        <item>Violeta</item>
+        <item>Fúcsia</item>
+        <item>Rosa</item>
+        <item>Robí</item>
+        <item>Taronja</item>
+        <item>Ambre</item>
+        <item>Llima</item>
+        <item>Menta</item>
+        <item>Turquesa</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Color personalitzat</string>
+    <string name="settings_accent_custom_summary">Tria qualsevol color com a\u00A0accent</string>
+    <string name="settings_accent_custom_note">Ordo ajusta la brillantor perquè el text continuï sent\u00A0llegible.</string>
+    <string name="settings_accent_custom_hex">Codi hexadecimal</string>
+    <string name="settings_accent_custom_hex_helper">Sis caràcters, per exemple\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Introdueix sis caràcters (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Utilitza el color</string>
+    <string name="settings_accent_custom_swatch">%1$s, parella %2$d de %3$d</string>
+    <string name="settings_accent_custom_source">Parelles de colors de Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Vermell</item>
+        <item>Taronja</item>
+        <item>Groc</item>
+        <item>Llima</item>
+        <item>Verd</item>
+        <item>Verd blavós</item>
+        <item>Cian</item>
+        <item>Blau</item>
+        <item>Indi</item>
+        <item>Violeta</item>
+        <item>Magenta</item>
+        <item>Rosa</item>
+    </string-array>
+    <string name="settings_design_title">Disseny</string>
+    <string-array name="settings_design_entries">
+        <item>Nou: acolorit i clar</item>
+        <item>Clàssic: sobri i senzill</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Barra de cerca de la pantalla d’inici</string>
+    <string name="settings_home_customize_summary">Ordena, mostra o amaga les seccions</string>
+    <string name="settings_home_tiles_title">Mosaics de la pantalla d’inici</string>
+    <string name="settings_home_tiles_summary">%1$d de %2$d visibles</string>
+    <string name="settings_home_tiles_keep_one">Hi ha d’haver almenys un mosaic a la pantalla d’inici</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>A dalt</item>
+        <item>A baix – a l’abast del polze</item>
+    </string-array>
+    <string name="settings_motion_title">Animacions</string>
+    <string-array name="settings_motion_entries">
+        <item>Completes – tots els efectes</item>
+        <item>Subtils – només transicions</item>
+        <item>Desactivades</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Velocitat</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – màxima velocitat, a punt durant més temps</item>
+        <item>Equilibrada</item>
+        <item>Suau – més lenta, escalfa menys el mòbil</item>
+    </string-array>
+    <string name="settings_ai_model_title">Model de llenguatge local</string>
+    <string name="settings_ai_model_ready">A punt · %1$s en aquest dispositiu</string>
+    <string name="settings_ai_model_missing">Encara no s’ha configurat. Toca per fer-ho</string>
+    <string name="settings_ai_model_downloading">S’està descarregant… %1$d %%</string>
+    <string name="settings_ai_model_verifying">S’està comprovant la descàrrega…</string>
+    <string name="settings_ai_model_failed">Configuració interrompuda. Toca per tornar-ho a provar</string>
+    <string name="settings_ai_privacy_summary">Ordo interpreta les teves ordres al dispositiu. No les envia mai enlloc.</string>
+    <string name="settings_section_launcher_icons">Aplicacions integrades</string>
+    <string name="settings_section_launcher_icons_summary">Icones pròpies de les aplicacions integrades i els seus colors</string>
+    <string name="launcher_icons_info">Ordo no activa mai cap icona automàticament.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Reproductor i biblioteca</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Icona pròpia a la llista de les teves aplicacions, amb accés directe a la biblioteca de música</string>
+    <string name="launcher_video_summary">Icona pròpia a la llista de les teves aplicacions, amb accés directe a tots els vídeos</string>
+    <string name="launcher_images_summary">Icona pròpia a la llista de les teves aplicacions, amb accés directe a les imatges i a l’editor</string>
+    <string name="launcher_coming_soon">Disponible quan l’aplicació estigui a punt</string>
+    <string name="launcher_soon_title">Properament</string>
+    <string name="launcher_icon_enabled_message">«%1$s» està activada. La icona pot trigar una mica a aparèixer al llançador.</string>
+    <string name="launcher_icon_disabled_message">«%1$s» està desactivada. La icona desapareixerà quan s’actualitzi el llançador.</string>
+    <string name="launcher_icon_failed">No s’ha pogut canviar la icona.</string>
+    <string name="launcher_colors_title">Colors de les icones</string>
+    <string name="launcher_color_description">Color de la icona: %1$s</string>
+    <string name="launcher_color_off_summary">S’aplica quan actives la icona</string>
+    <string name="launcher_color_pending_summary">Canvia quan surts d’Ordo</string>
+    <string name="launcher_color_changed_message">La icona de «%1$s» ara és de color %2$s. La pantalla d’inici pot trigar una mica a actualitzar-se. En alguns casos, hauràs de tornar-hi a afegir la icona.</string>
+    <string name="launcher_color_saved_message">Desat. La icona de «%1$s» serà de color %2$s quan l’activis.</string>
+    <string name="launcher_color_blue">Blau</string>
+    <string name="launcher_color_teal">Verd blavós</string>
+    <string name="launcher_color_green">Verd</string>
+    <string name="launcher_color_amber">Ambre</string>
+    <string name="launcher_color_red">Vermell</string>
+    <string name="launcher_color_pink">Rosa</string>
+    <string name="launcher_color_violet">Violeta</string>
+    <string name="launcher_color_graphite">Grafit</string>
+    <string name="launcher_music_start_title">Música</string>
+    <string name="music_tab_songs">Cançons</string>
+    <string name="music_tab_albums">Àlbums</string>
+    <string name="music_tab_artists">Artistes</string>
+    <string name="music_tab_folders">Carpetes</string>
+    <string name="music_shuffle_all">Reprodueix-ho tot a l’atzar (%1$d)</string>
+    <string name="music_shuffle">Reproducció aleatòria</string>
+    <string name="music_unknown_album">Àlbum desconegut</string>
+    <string name="music_search_hint">Cerca música</string>
+    <string name="music_empty">Encara no s’ha trobat música. Posa cançons en una carpeta com Music o Download i apareixeran aquí.</string>
+    <string name="music_no_results">Cap resultat per a «%1$s»</string>
+    <string name="music_access_message">Permet l’accés a l’emmagatzematge perquè Ordo pugui trobar la teva música.</string>
+    <string name="music_play_next">Reprodueix a continuació</string>
+    <string name="music_add_to_queue">Afegeix a la cua</string>
+    <string name="music_show_file">Mostra a la carpeta</string>
+    <string name="music_more_options">Més opcions per a %1$s</string>
+    <string name="music_has_lyrics">Lletra disponible</string>
+    <string name="music_added_next">Sonarà a continuació</string>
+    <string name="music_added_to_queue">Afegit a la cua</string>
+    <string name="music_nav_library">Biblioteca</string>
+    <string name="music_nav_recent">Reproduccions recents</string>
+    <string name="music_nav_most">Més reproduïdes</string>
+    <string name="music_nav_files">Ves al gestor de fitxers</string>
+    <string name="music_history_empty">Encara no has reproduït res. El que escoltis apareixerà aquí.</string>
+    <string name="music_edit_tags">Edita la informació</string>
+    <string name="music_edit_tags_all">Edita-ho tot</string>
+    <string name="music_tag_change_cover">Canvia la portada</string>
+    <string name="music_tag_remove_cover">Treu</string>
+    <string name="music_tag_edit_copy">Edita’n una còpia</string>
+    <string name="music_tag_save">Desa</string>
+    <string name="music_tag_title">Títol</string>
+    <string name="music_tag_artist">Artista</string>
+    <string name="music_tag_album">Àlbum</string>
+    <string name="music_tag_album_artist">Artista de l’àlbum</string>
+    <string name="music_tag_track">Pista</string>
+    <string name="music_tag_track_total">de</string>
+    <string name="music_tag_disc">Disc</string>
+    <string name="music_tag_year">Any</string>
+    <string name="music_tag_genre">Gènere</string>
+    <string name="music_tag_lyrics">Lletra</string>
+    <string name="music_tag_several">Diversos valors</string>
+    <string name="music_tag_error_year">Quatre xifres, p. ex. 2026</string>
+    <string name="music_tag_error_number">Un nombre de l’1 al 999</string>
+    <string name="music_tag_error_track">Supera el nombre de pistes</string>
+    <string name="music_tag_readonly_format">Ordo encara no pot modificar la informació dels fitxers %1$s. Aquí només la pots consultar. Pots editar fitxers MP3, FLAC, Ogg Vorbis i M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo no té permís per modificar aquest fitxer a la ubicació actual (per exemple, en una targeta SD sense accés o en una carpeta protegida). Pots editar-ne una còpia a la carpeta Music.</string>
+    <string name="music_tag_readonly_android">Per editar la informació de la música cal Android 8 o posterior.</string>
+    <string name="music_tag_preview_title">Vols desar aquests canvis?</string>
+    <string name="music_tag_preview_files">En %1$d fitxers</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">buit</string>
+    <string name="music_tag_preview_cover_new">Portada: imatge nova</string>
+    <string name="music_tag_preview_cover_removed">Portada: eliminada</string>
+    <string name="music_tag_nothing_changed">No hi ha cap canvi.</string>
+    <string name="music_tag_saving">Desant…</string>
+    <string name="music_tag_saved">Informació desada</string>
+    <string name="music_tag_undo">Desfés</string>
+    <string name="music_tag_undone">Informació anterior restaurada</string>
+    <string name="music_tag_failed">No s’ha desat. El fitxer no ha canviat: %1$s</string>
+    <string name="music_tag_restore_error">No s’ha pogut restaurar la còpia de seguretat</string>
+    <string name="music_tag_cover_too_large">Aquesta imatge supera els 10 MB. Tria’n una de més petita.</string>
+    <string name="music_tag_read_failed">Ordo no ha pogut llegir la informació d’aquest fitxer.</string>
+    <string name="music_nav_favorites">Preferides</string>
+    <string name="music_nav_playlists">Llistes de reproducció</string>
+    <string name="music_favorite_add">Afegeix a les preferides</string>
+    <string name="music_favorite_remove">Treu de les preferides</string>
+    <string name="music_favorite_added">Afegida a les preferides</string>
+    <string name="music_favorite_removed">Treta de les preferides</string>
+    <string name="music_playlist_add">Afegeix a una llista…</string>
+    <string name="music_playlist_new">Llista nova</string>
+    <string name="music_playlist_name">Nom</string>
+    <string name="music_playlist_added">Afegida a «%1$s»</string>
+    <string name="music_playlist_remove">Treu de la llista</string>
+    <string name="music_playlist_delete">Suprimeix la llista</string>
+    <string name="music_playlist_delete_confirm">Vols suprimir «%1$s»? Les cançons es conservaran.</string>
+    <string name="music_playlist_failed">No s’ha pogut desar la llista.</string>
+    <string name="music_playlists_empty">Encara no tens cap llista. Per crear-ne una, toca ⋮ en una cançó o mantén-la premuda per seleccionar-ne diverses.</string>
+    <string name="music_favorites_empty">Encara no tens cap cançó preferida. Toca el cor al reproductor o ⋮ en una cançó.</string>
+    <string name="music_selection_close">Acaba la selecció</string>
+    <string name="music_now_playing">Ara sona: %1$s, %2$s. Obre el reproductor</string>
+    <string name="music_mini_player_close">Atura la reproducció</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Biblioteca</string>
+    <string name="settings_music_extra_folders_title">Carpetes de música addicionals</string>
+    <string name="settings_music_extra_folders_none">Cap carpeta addicional</string>
+    <string name="settings_music_extra_folders_add">Afegeix una carpeta</string>
+    <string name="settings_music_extra_folders_remove">Treu</string>
+    <string name="settings_music_extra_folders_remove_named">Treu %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Tria una carpeta d’aquest dispositiu o d’una unitat d’emmagatzematge connectada</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">El mateix que el d’Ordo</string>
+    <string name="settings_app_accent_title">Color</string>
+    <string name="settings_music_cover_colors_title">Colors de la portada</string>
+    <string name="settings_music_cover_colors_on">El reproductor i el minireproductor adopten el color de la portada de la cançó que sona</string>
+    <string name="settings_music_cover_colors_off">El reproductor utilitza el color d’accent triat a sota</string>
+    <string name="settings_music_preview_cover">El minireproductor amb els colors de la portada actual</string>
+    <string name="settings_music_preview_accent">El minireproductor amb el color d’accent triat</string>
+    <string name="settings_music_icon_colors_title">Color de la icona d’Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">El color de la seva icona a la pantalla d’inici</string>
+    <string name="settings_music_effects_title">Efectes visuals</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Màxims (una mica més de consum de bateria)</item>
+        <item>Equilibrats</item>
+        <item>Estalvi (menys consum de bateria)</item>
+    </string-array>
+    <string name="settings_rate_title">Valora Ordo</string>
+    <string name="settings_rate_summary">A Google Play. Ajuda altres persones a trobar Ordo</string>
+    <string name="settings_share_title">Comparteix Ordo</string>
+    <string name="settings_share_summary">Envia l’enllaç als amics</string>
+    <string name="settings_share_text">Faig servir Ordo, un gestor de fitxers gratuït, sense anuncis ni seguiment: %1$s</string>
+    <string name="settings_feedback_title">Envia comentaris o informa d’un error</string>
+    <string name="settings_feedback_summary">Publicació pública a GitHub amb només la versió de l’aplicació i el tipus de dispositiu</string>
+    <string name="settings_feedback_body">Què ha passat o què t’agradaria?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">T’agrada Ordo? Una valoració ajuda altres persones a trobar-lo.</string>
+    <string name="rate_hint_action">Valora</string>
+    <string name="settings_search_hint">Cerca a la configuració</string>
+    <string name="settings_search_empty">Cap opció de configuració\u00A0trobada</string>
+    <string name="launcher_navigation_title">Al menú lateral</string>
+    <string name="launcher_navigation_summary">Aplicacions integrades que apareixen al menú lateral</string>
+    <string name="launcher_navigation_none">Cap</string>
+    <string name="navigation_images_subtitle">Galeria i editor</string>
+    <string name="settings_offer_crash_reports_title">Ofereix l’enviament d’informes de tancaments inesperats</string>
+    <string name="settings_offer_crash_reports_summary">Si Ordo es tanca inesperadament, et pregunta una sola vegada si vols enviar un informe per correu. Només s’envia si ho confirmes.</string>
+    <string name="crash_report_title">Ordo s’ha tancat inesperadament</string>
+    <string name="crash_report_message">Vols enviar un informe? Inclou la versió de l’aplicació, el model del mòbil, la versió d’Android i els detalls de l’error, però cap fitxer. El pots llegir abans d’enviar-lo per correu electrònic.</string>
+    <string name="crash_report_show">Mostra l’informe</string>
+    <string name="crash_report_send">Envia</string>
+    <string name="crash_report_not_now">Ara no</string>
+    <string name="crash_report_never">No ho tornis a preguntar</string>
+    <string name="crash_report_subject">Informe de tancament inesperat d’Ordo</string>
+    <string name="settings_open_in_other_apps_title">Obre amb altres aplicacions</string>
+    <string name="settings_open_in_other_apps_hint">Quan toques un fitxer d’un tipus marcat, s’obre amb l’aplicació que triïs a Android. Ordo obre la resta. L’opció «Obre amb» del menú del fitxer sempre ofereix totes dues possibilitats.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Imatges</item>
+        <item>Música</item>
+        <item>Vídeos</item>
+        <item>PDF</item>
+        <item>Fitxers de text</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo ho obre tot</string>
+    <string name="settings_open_in_other_apps_some">Amb altres aplicacions: %1$s</string>
+    <string name="playlist_reorder">Reordena la llista</string>
+    <string name="playlist_saved">Llista desada</string>
+    <string name="playlist_deleted">Llista suprimida</string>
+    <string name="playlist_removed">Tret de la llista</string>
+    <string name="playlist_delete_confirm">Vols suprimir «%1$s»? Els fitxers es conservaran.</string>
+    <string name="playlist_empty">Encara no hi ha cap llista de reproducció.</string>
+    <string name="video_play_as_music">Reprodueix com a música</string>
+    <string name="video_add_to_music_playlist">Afegeix a una llista de música…</string>
+    <string name="video_no_audio">«%1$s» no té cap pista d’àudio.</string>
+    <string name="too_many_files">Massa fitxers alhora. Selecciona’n menys.</string>
+    <string name="file_open_unavailable">Aquest fitxer ja no està disponible</string>
+    <string name="file_list_pick_private">Els fitxers privats d’Ordo no es poden compartir amb altres aplicacions</string>
+    <string name="file_list_folder_gone">Aquesta carpeta ja no existeix</string>
+    <string name="file_job_write_notification_title">S’està escrivint</string>
+    <string name="file_job_cannot_replace_type_message">Un fitxer no pot substituir una carpeta ni una carpeta pot substituir un fitxer.</string>
+    <string name="file_job_read_error_message_format">No es pot llegir «%1$s».\n%2$s</string>
+    <string name="file_job_write_changed_title">Fitxer modificat</string>
+    <string name="file_job_write_changed_message_format">Una altra aplicació ha modificat o suprimit «%1$s» després que l’obrissis. Vols substituir-lo per la versió editada?</string>
+    <string name="file_share_from_background_title_format">Ja pots compartir «%1$s»</string>
+    <string name="file_share_from_background_text">Toca per compartir</string>
+    <string name="file_replace_message_format">Vols substituir «%1$s»?</string>
+    <string name="file_list_action_create_link">Enllaç</string>
+    <string name="file_create_link_title">Enllaç nou</string>
+    <string name="file_list_title_link_target">Destinació de l’enllaç</string>
+    <string name="link_target_not_allowed">No es pot crear un enllaç a aquesta ubicació.</string>
+    <string name="link_missing_title">No s’ha trobat la destinació</string>
+    <string name="link_missing_message">El fitxer o la carpeta de destinació de l’enllaç no hi és. Pot ser que s’hagi mogut, canviat de nom o suprimit.</string>
+    <string name="link_unreachable_title">No es pot contactar amb el servidor</string>
+    <string name="link_unreachable_message">El servidor de destinació de l’enllaç no respon ara mateix. Torna-ho a provar més tard o tria una altra destinació.</string>
+    <string name="link_broken_title">No es pot obrir l’enllaç</string>
+    <string name="link_broken_message">L’enllaç està malmès o apunta a una ubicació que Ordo no pot obrir mitjançant enllaços.</string>
+    <string name="link_choose_target">Tria una altra destinació</string>
+    <string name="link_confirm_title">Vols obrir aquest fitxer?</string>
+    <string name="link_confirm_message_format">Aquest enllaç apunta a un fitxer que s’obre en una altra aplicació o a l’instal·lador.\n\nFitxer: %1$s\nUbicació: %2$s</string>
+    <string name="file_list_title_create_file">Desa el fitxer</string>
+    <string name="file_list_empty_hidden_only">Només elements ocults</string>
+    <string name="file_list_action_size_small">Petita</string>
+    <string name="file_list_action_size_medium">Mitjana</string>
+    <string name="file_list_action_size_large">Gran</string>
+    <string name="file_list_action_hide_from_view">Amaga de la llista</string>
+    <string name="file_list_action_unhide_from_view">Torna a mostrar a la llista</string>
+    <string name="file_list_hide_from_view_limit_message">La llista d’elements amagats és plena (5.000 entrades). No s’ha amagat res.</string>
+    <string name="file_list_create_file_name_hint">Nom del fitxer</string>
+    <string name="file_list_open_current_directory_format">Selecciona «%1$s»</string>
+    <string name="colour_world_title">Món de colors</string>
+    <string name="colour_world_ordo">Colors d’Ordo</string>
+    <string name="colour_world_number">Núm. %1$s</string>
+    <string name="colour_world_text">Un entre un milió. El text blanc es llegeix bé en tots.</string>
+    <string name="colour_world_shuffle">A l’atzar</string>
+    <string name="colour_world_back">Torna a l’anterior</string>
+    <string name="colour_world_apply">Utilitza aquest</string>
+    <string name="colour_world_enter">Introdueix un número</string>
+    <string name="colour_world_enter_hint">De l’1 a l’1.000.000, com a Combo Studio</string>
+    <string name="colour_world_number_description">Món de colors %1$s, toca per introduir un número</string>
+    <string name="file_list_view_title">Vista</string>
+    <string name="file_list_sort_title">Ordena per</string>
+    <string name="file_list_sort_chip_format">Ordre: %1$s</string>
+    <string name="file_list_view_chip_format">Vista: %1$s</string>
+    <string name="file_list_error_title">No es pot mostrar aquesta carpeta</string>
+    <string name="file_list_empty_title">Espai per a coses noves</string>
+    <string name="file_list_empty_text">Crea-hi alguna cosa o mou fitxers a aquesta carpeta.</string>
+    <string name="file_list_empty_create">Crea un fitxer o una carpeta</string>
+    <string name="file_properties_permission">Permisos</string>
+    <string name="file_properties_permission_owner">Propietari</string>
+    <string name="file_properties_permission_group">Grup</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">Canvia el propietari</string>
+    <string name="file_properties_permission_set_group_title">Canvia el grup</string>
+    <string name="file_properties_permission_set_principal_filter_hint">Introdueix un nom o un ID</string>
+    <string name="file_properties_permission_set_principal_system">Sistema</string>
+    <string name="file_properties_permission_mode">Mode</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">Canvia el mode</string>
+    <string name="file_properties_permission_set_mode_others">Altres</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>Lectura</item>
+        <item>Escriptura</item>
+        <item>Execució</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>Lectura</item>
+        <item>Escriptura</item>
+        <item>Cerca</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">Especial</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>Estableix l’UID</item>
+        <item>Estableix el GID</item>
+        <item>Bit sticky</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">No afegeixis «Execució» als fitxers que conté</string>
+    <string name="file_properties_permission_selinux_context">Context de SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_title">Canvia el context de SELinux</string>
+    <string name="file_properties_permission_set_selinux_context_restore">Restaura</string>
+    <string name="file_properties_permission_recursive">Aplica als fitxers que conté</string>
+    <string name="file_properties_media_address_show">Mostra l’adreça</string>
+    <string name="file_properties_media_address_hint">Utilitza el servei d’adreces del dispositiu, normalment el de Google. Les coordenades només s’envien quan toques el botó.</string>
+    <string name="file_properties_media_address_loading">S’està cercant l’adreça…</string>
+    <string name="file_properties_media_address_failed">Ara mateix no s’ha trobat cap adreça. Comprova la connexió i torna-ho a provar.</string>
+    <string name="file_properties_media_address_unavailable">Aquest dispositiu no disposa de servei de cerca d’adreces.</string>
+    <string name="file_properties_checksum">Sumes de verificació</string>
+    <string name="file_properties_checksum_compare">Compara</string>
+    <string name="file_properties_checksum_compare_placeholder">Qualsevol suma de verificació</string>
+    <string name="file_properties_checksum_compare_match_format">Coincideix amb la suma de verificació %1$s</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Coincideix amb el prefix de la suma de verificació %1$s</string>
+    <string name="file_properties_checksum_compare_no_match">Cap suma de verificació coincideix</string>
+    <string name="storage_remove_title_format">Vols retirar «%1$s»?</string>
+    <string name="storage_remove_server_message">Ordo oblida l’adreça i les dades d’accés. No se suprimeix res del servidor.</string>
+    <string name="storage_remove_folder_message">Ordo oblida aquesta carpeta. La carpeta i els seus fitxers es queden on són.</string>
+    <string name="storage_removed_format">S’ha retirat «%1$s»</string>
+    <string name="storage_add_external_storage_shortcut_title">Afegeix una drecera a l’emmagatzematge extern</string>
+    <string name="storage_edit_external_storage_shortcut_title">Edita la drecera a l’emmagatzematge extern</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Volum d’emmagatzematge</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Introdueix un volum d’emmagatzematge</string>
+    <string name="storage_edit_external_storage_shortcut_path">Camí</string>
+    <string name="storage_add_document_tree_permission_failed">No s’ha pogut desar l’accés a aquesta carpeta.</string>
+    <string name="extract_open_with_title">Extreu</string>
+    <string name="extract_open_with_error">No es pot llegir aquest fitxer comprimit</string>
+    <string name="extract_open_with_copying">S’està copiant el fitxer comprimit</string>
+    <string name="extract_open_with_no_space">No hi ha prou espai lliure per extreure aquest fitxer comprimit</string>
+    <string name="save_as_title">Desa com a</string>
+    <string name="save_as_error">Error en desar el fitxer</string>
+    <string name="save_as_success_format">S’ha desat «%1$s» a «%2$s»</string>
+    <string name="text_editor_external_refused">Ordo només obre fitxers de l’emmagatzematge compartit o contingut compartit per una altra aplicació.</string>
+    <string name="music_tag_discard">Vols descartar els canvis no desats a la informació de la cançó?</string>
+    <string name="music_tag_changed">Una cançó ha canviat. Copia els teus canvis, torna a obrir la cançó i torna-ho a provar.</string>
+    <string name="text_editor_lossy_save_message">Alguns caràcters d’aquest fitxer no es poden desar amb la codificació triada. Si el deses, se substituiran i es podria malmetre el fitxer.</string>
+    <string name="text_editor_encode_failed">Aquesta codificació no permet desar el text. Tria una altra codificació i torna a desar-lo.</string>
+    <string name="text_editor_save_anyway">Desa igualment</string>
+    <string name="settings_show_home_on_start_title">Mostra la pantalla d’inici en obrir l’aplicació</string>
+    <string name="home_title">Inici</string>
+    <string name="home_recent">Fitxers recents</string>
+    <string name="documents_root_summary">Els teus marcadors</string>
+    <string name="documents_recent_summary">Utilitzats recentment a Ordo</string>
+    <string name="home_recent_empty">Cap fitxer recent</string>
+    <string name="home_recent_file_actions">Accions per a %1$s</string>
+    <string name="file_action_show_in_folder">Mostra a la carpeta</string>
+    <string name="home_recent_move">Mou</string>
+    <string name="home_categories">Categories</string>
+    <string name="home_storage">Emmagatzematge</string>
+    <string name="home_quick_access">Accés ràpid</string>
+    <string name="home_quick_access_actions">Accions d’accés ràpid per a %1$s</string>
+    <string name="home_quick_access_remove">Retira de l’accés ràpid</string>
+    <string name="home_quick_access_removed">S’ha retirat %1$s de l’accés ràpid. La carpeta i els seus fitxers es mantenen intactes.</string>
+    <string name="home_permission_message">Permet l’accés a l’emmagatzematge per mostrar els teus fitxers, les categories i l’espai ocupat.</string>
+    <string name="home_permission_action">Permet l’accés</string>
+    <string name="home_category_images">Imatges</string>
+    <string name="home_screenshots">Captures de pantalla</string>
+    <string name="gallery_today">Avui</string>
+    <string name="gallery_yesterday">Ahir</string>
+    <string name="gallery_timeline">Cronologia</string>
+    <string name="gallery_albums">Àlbums</string>
+    <string name="gallery_memories">Records</string>
+    <string name="gallery_search_hint">Nom o data</string>
+    <string name="gallery_no_results">No hi ha imatges que coincideixin</string>
+    <string name="gallery_show_as_list">Mostra com a llista</string>
+    <string name="gallery_empty">Encara no hi ha imatges</string>
+    <string name="gallery_permission_message">Permet l’accés a l’emmagatzematge per mostrar les teves imatges.</string>
+    <string name="gallery_load_error">No s’han pogut carregar les imatges.</string>
+    <string name="gallery_selected">Seleccionades</string>
+    <string name="gallery_thumbnail_unavailable">Previsualització no disponible</string>
+    <string name="home_category_videos">Vídeos</string>
+    <string name="home_category_audio">Àudio</string>
+    <string name="home_category_documents">Documents</string>
+    <string name="home_category_downloads">Descàrregues</string>
+    <string name="home_category_apks">APKs</string>
+    <string name="home_category_archives">Fitxers comprimits</string>
+    <string name="home_storage_free">%1$s lliures</string>
+    <string name="home_storage_other">Altres</string>
+    <string name="home_storage_used">%1$s ocupats</string>
+    <string name="home_storage_of">de %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s ocupats de %2$s</string>
+    <string name="navigation_vault">Caixa forta</string>
+    <string name="vault_title">Caixa forta</string>
+    <string name="vault_locked_title">La caixa forta està bloquejada</string>
+    <string name="vault_locked_message">Desbloqueja-la amb l’empremta digital o el bloqueig de pantalla per veure els teus fitxers.</string>
+    <string name="vault_unlock_action">Desbloqueja la caixa forta</string>
+    <string name="vault_lock_action">Bloqueja la caixa forta</string>
+    <string name="vault_prompt_title">Desbloqueja la caixa forta</string>
+    <string name="vault_no_screen_lock_title">Configura primer un bloqueig de pantalla</string>
+    <string name="vault_no_screen_lock_message">La caixa forta protegeix els teus fitxers amb el bloqueig de pantalla. Configura un PIN, un patró o una empremta digital per fer-la servir.</string>
+    <string name="vault_open_settings_action">Obre la configuració de seguretat</string>
+    <string name="vault_empty">Encara no hi ha fitxers a la caixa forta.\nSelecciona fitxers i toca «Mou a la caixa forta» per protegir-los.</string>
+    <string name="vault_notice">Els fitxers de la caixa forta només existeixen en aquest dispositiu. Restaura’ls abans de desinstal·lar Ordo o esborrar-ne les dades, o els perdràs.</string>
+    <string name="vault_item_description_format">Afegit el %1$s · %2$s\nDe %3$s</string>
+    <string name="vault_recovered_file_name">Fitxer recuperat</string>
+    <string name="vault_item_recovered_description_format">Afegit el %1$s · %2$s\nEn falten el nom i la carpeta. Si el restaures, es desarà a Download.</string>
+    <string name="vault_damaged_file_name">Fitxer malmès</string>
+    <string name="vault_item_damaged_description_format">Afegit el %1$s · %2$s\nNo es pot restaurar. Només pots suprimir aquest fitxer.</string>
+    <string name="vault_restore_damaged_skipped">S’estan restaurant els altres fitxers. Els fitxers malmesos es queden a la caixa forta.</string>
+    <string name="vault_pdf_android7_unsupported">Els PDF de la caixa forta no es poden obrir en aquesta versió d’Android.</string>
+    <string name="vault_move_action">Mou a la caixa forta</string>
+    <string name="vault_move_title">Vols moure-ho a la caixa forta?</string>
+    <string name="vault_move_confirm_action">Mou</string>
+    <string name="vault_error_message">No s’ha pogut obrir la caixa forta. Reinicia el dispositiu i torna-ho a provar.</string>
+    <string name="vault_key_lost_message">S’ha perdut la clau d’aquesta caixa forta, per exemple, després d’una reinstal·lació o d’un restabliment de l’emmagatzematge segur del dispositiu. Ja no se’n poden obrir els fitxers. Si tens fitxers desats en una còpia de seguretat, els pots restaurar des d’allà.</string>
+    <string name="file_job_vault_move_notification_title">S’estan movent fitxers a la caixa forta</string>
+    <string name="file_job_vault_restore_notification_title">S’estan restaurant fitxers de la caixa forta</string>
+    <string name="file_job_vault_error_title">Error en moure fitxers a la caixa forta</string>
+    <string name="file_job_vault_error_message_format">S’ha produït un error amb «%1$s».\n%2$s</string>
+    <string name="home_vault_summary_short">Xifrat</string>
+    <string name="home_cloud">Núvol</string>
+    <string name="home_cloud_summary_short">Obre aplicacions</string>
+    <string name="home_cloud_title">Aplicacions al núvol</string>
+    <string name="home_cloud_note">Ordo només obre l’aplicació. No pot veure els teus fitxers al\u00A0núvol.</string>
+    <string name="home_cloud_empty">Ordo no ha trobat cap aplicació al núvol en aquest dispositiu. Reconeix Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive i Box. Quan n’instal·lis una, apareixerà\u00A0aquí.</string>
+    <string name="home_vault_summary">Protegida pel bloqueig de pantalla</string>
+    <string name="navigation_backup">Còpia de seguretat</string>
+    <string name="backup_title">Còpia de seguretat</string>
+    <string name="home_backup_summary">Fes una còpia en una unitat USB o al núvol</string>
+    <string name="backup_target_title">On vols desar-la?</string>
+    <string name="backup_target_usb">Unitat USB</string>
+    <string name="backup_target_usb_waiting">Connecta una unitat USB. Apareixerà aquí automàticament.</string>
+    <string name="backup_target_usb_connected_format">Connectada · %1$s lliures</string>
+    <string name="backup_target_usb_connected">Connectada. La podràs triar al pas següent.</string>
+    <string name="backup_target_sd">Targeta SD</string>
+    <string name="backup_target_sd_summary_format">En aquest dispositiu · %1$s lliures. Una unitat USB és més segura perquè es guarda separada del mòbil.</string>
+    <string name="backup_target_other">Google Drive o una altra ubicació</string>
+    <string name="backup_target_other_summary">Tria la ubicació al pas següent</string>
+    <string name="backup_target_usb_missing_error">Encara no s’ha detectat cap unitat USB. Connecta’n una o tria l’altra ubicació.</string>
+    <string name="backup_content_title">De què vols fer una còpia?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Afegeix una carpeta</string>
+    <string name="backup_remove_folder_format">Treu %1$s de la llista</string>
+    <string name="backup_folder_removed">Carpeta retirada de la llista. Els fitxers no s’han modificat.</string>
+    <string name="backup_folder_unavailable">No disponible</string>
+    <string name="backup_folder_unavailable_error">Una de les carpetes seleccionades no està disponible. Torna a connectar-ne l’emmagatzematge o desmarca-la.</string>
+    <string name="backup_folder_removed_undo">Desfés</string>
+    <string name="backup_add_folder_error">No es pot fer una còpia d’aquesta carpeta. Tria una carpeta del dispositiu.</string>
+    <string name="backup_content_empty_error">Tria almenys una carpeta.</string>
+    <string name="backup_protection_title">Protecció</string>
+    <string name="backup_encrypt">Xifra amb una contrasenya</string>
+    <string name="backup_encrypt_summary">Només tu podràs obrir la còpia de seguretat</string>
+    <string name="backup_encrypt_vault_summary">Cal per incloure la caixa forta: el seu xifratge està vinculat a aquest dispositiu. A la còpia de seguretat, només la protegeix aquesta contrasenya.</string>
+    <string name="backup_password_hint">Contrasenya</string>
+    <string name="backup_password_repeat_hint">Repeteix la contrasenya</string>
+    <string name="backup_password_short_error">La contrasenya ha de tenir almenys 8 caràcters.</string>
+    <string name="backup_password_short_vault_error">Si inclous la caixa forta, la contrasenya ha de tenir almenys 12 caràcters. Així serà molt més difícil d’endevinar.</string>
+    <string name="backup_password_mismatch_error">Les contrasenyes no coincideixen.</string>
+    <string name="backup_password_notice">Recorda bé la contrasenya. Sense saber-la, ningú no podrà obrir la còpia de seguretat, ni tan sols tu. Els noms dels fitxers es podran continuar llegint.</string>
+    <string name="backup_start_action">Fes la còpia ara</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Desbloqueja la caixa forta per fer la còpia</string>
+    <string name="backup_notification_title">Còpia de seguretat en curs</string>
+    <string name="backup_running_title">S’està fent la còpia de seguretat…</string>
+    <string name="backup_counting">S’estan comptant els fitxers…</string>
+    <string name="backup_running_notice">La còpia de seguretat continua encara que surtis d’Ordo. Desconnecta la unitat USB només quan hagi acabat.</string>
+    <string name="backup_cancel_action">Cancel·la la còpia</string>
+    <string name="backup_done_toast">Còpia de seguretat completada</string>
+    <string name="backup_done_restore_hint">Pots restaurar aquesta còpia de seguretat des d’aquesta pantalla quan et calgui.</string>
+    <string name="backup_done_action">Fet</string>
+    <string name="backup_failed_title">Còpia de seguretat incompleta</string>
+    <string name="backup_failed_empty">No hi ha fitxers a les carpetes seleccionades.</string>
+    <string name="backup_failed_large">La còpia de seguretat supera els 4 GB. Moltes unitats USB no admeten fitxers tan grans. Tria menys carpetes o una altra ubicació.</string>
+    <string name="backup_failed_name_taken">Ja hi ha una còpia de seguretat o un altre fitxer amb aquest nom. Tria un nom de fitxer nou.</string>
+    <string name="backup_failed_message">Comprova que la unitat USB continua connectada i té prou espai. Després, torna-ho a provar.</string>
+    <string name="backup_failed_space_format">No hi ha prou espai. La còpia de seguretat necessita %1$s, però només hi ha %2$s lliures. Tria menys carpetes o una altra ubicació.</string>
+    <string name="backup_failed_read_format">No s’ha pogut llegir del tot «%1$s» i s’ha aturat la còpia de seguretat. Comprova el fitxer o exclou-ne la carpeta i torna-ho a provar.</string>
+    <string name="backup_failed_target_gone">El fitxer de còpia de seguretat ha desaparegut, és buit o ha canviat. Comprova la destinació i torna-ho a provar.</string>
+    <string name="backup_retry_action">Torna-ho a provar</string>
+    <string name="file_job_timeout_title">Tasca aturada</string>
+    <string name="file_job_timeout_message">Android ha aturat la tasca després de 6 hores en segon pla. Torna-la a iniciar i mantén Ordo obert mentrestant.</string>
+    <string name="restore_section_title">Restaura una còpia de seguretat</string>
+    <string name="restore_choose_title">Tria el ZIP de la còpia de seguretat</string>
+    <string name="restore_choose_summary">Ordo comprova la còpia i et mostra què passarà abans d’escriure cap fitxer</string>
+    <string name="restore_checking_title">S’està comprovant la còpia de seguretat …</string>
+    <string name="restore_checking_message">S’estan comprovant tots els fitxers abans d’escriure’n cap.</string>
+    <string name="restore_password_title">Cal una contrasenya</string>
+    <string name="restore_password_message">Aquesta còpia de seguretat està xifrada. Introdueix-ne la contrasenya perquè Ordo la pugui comprovar.</string>
+    <string name="restore_password_action">Comprova la còpia</string>
+    <string name="restore_password_empty_error">Introdueix la contrasenya de la còpia de seguretat.</string>
+    <string name="restore_preview_title">Tot a punt per restaurar</string>
+    <string name="restore_preview_destination_format">Els fitxers tornaran a les carpetes originals dins de %1$s.</string>
+    <string name="restore_conflict_rule">Els fitxers existents no se substitueixen mai. Si ja hi ha un fitxer amb el mateix contingut al mateix camí, s’omet. Si el contingut és diferent, s’afegeix «(restored)» abans de l’extensió del fitxer restaurat.</string>
+    <string name="restore_without_vault_message">Vols restaurar la resta de fitxers sense els de la caixa forta?</string>
+    <string name="restore_without_vault_action">Restaura sense els fitxers de la caixa forta</string>
+    <string name="restore_vault_prompt_title">Desbloqueja la caixa forta per restaurar la còpia</string>
+    <string name="restore_confirm_action">Restaura ara</string>
+    <string name="restore_choose_another_action">Tria’n una altra</string>
+    <string name="restore_cancel_action">Cancel·la la restauració</string>
+    <string name="restore_running_title">S’està restaurant …</string>
+    <string name="restore_running_notice">La restauració continua encara que surtis d’Ordo. Els fitxers existents no se substitueixen.</string>
+    <string name="restore_notification_title">Restauració en curs</string>
+    <string name="restore_done_title">Restauració completada</string>
+    <string name="restore_done_with_problems_title">Restauració completada amb problemes</string>
+    <string name="restore_counts_format">%1$d restaurats · %2$d omesos · %3$d amb errors</string>
+    <string name="restore_done_detail">Els fitxers omesos ja existien al mateix camí amb el mateix contingut.</string>
+    <string name="restore_done_failed_detail">No s’han pogut escriure alguns fitxers. Comprova l’espai lliure i torna a provar de restaurar la còpia.</string>
+    <string name="restore_failed_title">Restauració aturada</string>
+    <string name="restore_retry_password_action">Torna a introduir la contrasenya</string>
+    <string name="restore_error_wrong_password">La contrasenya no ha permès obrir la còpia de seguretat. La restauració s’ha aturat i no s’han escrit més fitxers.</string>
+    <string name="restore_error_corrupt_archive">La còpia de seguretat està malmesa o incompleta. La restauració s’ha aturat i no s’han escrit més fitxers.</string>
+    <string name="restore_error_unsafe_archive">Aquesta còpia de seguretat conté un fitxer que podria ser perillós. Per això, Ordo no ha restaurat la còpia.</string>
+    <string name="restore_error_read_archive">Ordo no ha pogut llegir aquesta còpia de seguretat. Assegura’t que encara està disponible i torna-ho a provar.</string>
+    <string name="restore_error_write">No s’ha pogut restaurar un fitxer. La restauració s’ha aturat. Els fitxers ja restaurats es mantenen al seu lloc i no s’han substituït els existents. Comprova l’espai lliure i torna-ho a provar.</string>
+    <string name="restore_error_changed_archive">La còpia de seguretat ha canviat després que Ordo la comprovés. La restauració s’ha aturat i no s’han escrit més fitxers.</string>
+    <string name="restore_error_empty">Aquesta còpia de seguretat no conté cap fitxer per restaurar.</string>
+    <string name="restore_error_vault_only">Aquesta còpia de seguretat només conté fitxers de la caixa forta. No es poden restaurar de manera segura perquè la còpia no conté prou informació per reconstruir la caixa forta.</string>
+    <string name="restore_error_cancelled">S’ha cancel·lat la restauració. Els fitxers ja escrits es mantenen al seu lloc.</string>
+    <string name="navigation_trash">Paperera</string>
+    <string name="trash_title">Paperera</string>
+    <string name="trash_empty">La paperera és buida</string>
+    <string name="trash_empty_retention_days">Els fitxers suprimits es mantenen aquí durant %1$d dies i després se suprimeixen definitivament.</string>
+    <string name="trash_empty_retention_never">Els fitxers suprimits es mantenen aquí fins que buidis la paperera.</string>
+    <string name="trash_selected_format">%1$d seleccionats</string>
+    <string name="trash_item_description_format">Data de supressió: %1$s · %2$s\nDe %3$s</string>
+    <string name="trash_restore_action">Restaura</string>
+    <string name="trash_move_action">Mou a la paperera</string>
+    <string name="trash_delete_permanently_action">Suprimeix definitivament</string>
+    <string name="trash_empty_action">Buida la paperera</string>
+    <string name="trash_move_message_one_format">Vols moure «%1$s» a la paperera?</string>
+    <string name="trash_move_message_directory_format">Vols moure la carpeta «%1$s» i el seu contingut a la paperera?</string>
+    <string name="trash_move_message_directory_hidden_format">Vols moure la carpeta «%1$s» a la paperera, inclosos els fitxers ocults?</string>
+    <string name="trash_move_hidden_contents">També es mouran els fitxers ocults de les carpetes.</string>
+    <string name="trash_not_supported_message">Aquests fitxers no es poden moure a la paperera i se suprimiran definitivament.</string>
+    <string name="file_job_trash_error_title">Error en moure elements a la paperera</string>
+    <string name="file_job_restore_trash_error_title">Error en restaurar</string>
+    <string name="file_job_restore_error_message_format">S’ha produït un error en restaurar «%1$s».\n%2$s</string>
+    <string name="file_job_restore_renamed_format">«%1$s» ja existeix aquí. S’ha restaurat amb el nom «%2$s».</string>
+    <string name="settings_trash_title">Paperera</string>
+    <string name="settings_trash_enabled_title">Mou els fitxers suprimits a la paperera</string>
+    <string name="settings_trash_enabled_summary">Es poden restaurar els fitxers de l’emmagatzematge intern i de les targetes SD</string>
+    <string name="settings_trash_offer_permanent_title">Ofereix l’opció «Suprimeix definitivament»</string>
+    <string name="settings_trash_offer_permanent_summary">Mostra un botó per suprimir sense passar per la paperera</string>
+    <string name="settings_trash_retention_title">Buida la paperera automàticament</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Al cap de 7 dies</item>
+        <item>Al cap de 30 dies</item>
+        <item>Al cap de 90 dies</item>
+        <item>Mai</item>
+    </string-array>
+    <string name="navigation_analysis">Analitza l’emmagatzematge</string>
+    <string name="analysis_title">Analitza l’emmagatzematge</string>
+    <string name="analysis_tab_folders">Carpetes</string>
+    <string name="analysis_empty">No s’ha trobat res aquí</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d seleccionats · %2$s</string>
+    <string name="analysis_delete">Suprimeix</string>
+    <string name="analysis_select_all_but_newest">Selecciona les còpies sobrants</string>
+    <string name="duplicate_rule">Sempre es conserva una còpia.</string>
+    <string name="analysis_interrupted_deletion">Ordo s’ha tancat abans de mostrar el resultat de la neteja. Pot ser que alguns fitxers s’hagin suprimit definitivament. Comprova les carpetes i la paperera. Ja no pots desfer l’acció.</string>
+    <string name="duplicate_only">Còpia única, conservada</string>
+    <string name="duplicate_kept">Conserva</string>
+    <string name="analysis_installed_apks">APK amb la mateixa versió o una de més recent instal·lada</string>
+    <string name="analysis_permanent">supressió definitiva</string>
+    <string name="analysis_removed">Suprimits definitivament: %1$d</string>
+    <string name="analysis_skipped">S’ha omès. L’element ha canviat o no s’ha pogut verificar. Torna a escanejar.</string>
+    <string name="analysis_trash_space">Només s’allibera espai en buidar la paperera. Ves a Espai que pots alliberar › Paperera.</string>
+    <string name="duplicate_in">%1$s a %2$s</string>
+    <string name="duplicate_away">Elimina: %1$s</string>
+    <string name="duplicate_stays">Conserva: %1$s</string>
+    <string name="duplicate_unsafe">S’ha omès el grup. Falta un fitxer, ha canviat o no es pot verificar que sigui una còpia idèntica independent. Torna a escanejar.</string>
+    <string name="duplicate_failed">No s’han pogut eliminar alguns fitxers.</string>
+    <string name="duplicate_which">«Conserva» t’indica quina.</string>
+    <string name="duplicate_remove">Elimina</string>
+    <string name="duplicate_permanent">Vols suprimir definitivament aquesta còpia?</string>
+    <string name="duplicate_trash">Vols moure aquesta còpia a la paperera?</string>
+    <string name="duplicate_undo_brief">«Desfés» només està disponible durant uns instants.</string>
+    <string name="duplicate_space">Només s’allibera espai en buidar la paperera.</string>
+    <string name="duplicate_deleted">Còpia suprimida. Es conserva %1$s a %2$s.</string>
+    <string name="analysis_trash_undo">Pots tocar «Desfés» durant uns instants per recuperar els fitxers de la paperera.</string>
+    <string name="duplicate_last_warning">Has seleccionat totes les còpies conegudes, inclosa l’última. %1$s</string>
+    <string name="duplicate_checking">S’estan comprovant els duplicats…</string>
+    <string name="analysis_cancelled">Operació cancel·lada.</string>
+    <string name="analysis_deleting">S’estan eliminant els fitxers…</string>
+    <string name="duplicate_undo_failed">No s’han pogut recuperar algunes còpies. Comprova les carpetes.</string>
+    <string name="analysis_scan_failed">S’ha aturat l’anàlisi: ja no es pot llegir l’emmagatzematge.</string>
+    <string name="analysis_choose_storage">Tria l’emmagatzematge</string>
+    <string name="analysis_rescan">Torna a escanejar</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · Queden %3$s</string>
+    <string name="file_list_action_search_content">Cerca en el contingut dels fitxers</string>
+    <string name="file_list_action_search_regex">Expressió regular</string>
+    <string name="navigation_apps">Aplicacions</string>
+    <string name="apps_title">Aplicacions</string>
+    <string name="apps_empty">No s’ha trobat cap aplicació</string>
+    <string name="apps_search_hint">Cerca aplicacions</string>
+    <string name="apps_show_system">Mostra les aplicacions del sistema</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Obre</string>
+    <string name="apps_info">Informació de l’aplicació</string>
+    <string name="apps_backup">Desa l’APK</string>
+    <string name="apps_uninstall">Desinstal·la</string>
+    <string name="apps_backup_done">APK desat</string>
+    <string name="apps_backup_failed">No s’ha pogut desar l’APK</string>
+    <string name="file_list_paste_action_move_here">Mou aquí</string>
+    <string name="file_list_paste_action_copy_here">Copia aquí</string>
+    <string name="home_storage_internal">Emmagatzematge intern</string>
+    <string name="storage_volume_usb">Unitat USB</string>
+    <string name="storage_volume_sd">Targeta SD</string>
+    <string name="storage_access_title">Permet l’accés a aquest emmagatzematge</string>
+    <string name="storage_access_message_format">Android protegeix «%1$s» i Ordo necessita que li donis permís una sola vegada. A la pantalla següent, tria «%1$s» i toca «Selecciona» o «Permet».</string>
+    <string name="storage_access_continue">Continua</string>
+    <string name="storage_access_wrong_format">No has triat «%1$s». Al menú, tria directament «%1$s», no una de les seves carpetes.</string>
+    <string name="file_action_copy_to">Copia a…</string>
+    <string name="file_action_move_to">Mou a…</string>
+    <string name="file_list_selection_more">Més</string>
+    <string name="batch_rename_title_format">Canvia el nom de %1$d elements</string>
+    <string name="batch_rename_pattern_hint">Nom nou ({n} = número)</string>
+    <string name="batch_rename_default_pattern">Fitxer_{n}</string>
+    <string name="pdf_viewer_title">Visor de PDF</string>
+    <string name="pdf_viewer_page_format">Pàgina %1$d de %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo no pot obrir PDF de manera segura en aquest dispositiu. El fitxer no s’ha obert.</string>
+    <string name="pdf_viewer_stopped">Ordo ha aturat l’obertura del PDF. Pot ser que necessiti massa memòria o temps.</string>
+    <string name="pdf_viewer_error">No es pot obrir aquest PDF. Pot estar malmès o protegit amb contrasenya.</string>
+    <string name="pdf_viewer_page_error_format">No es pot mostrar la pàgina %1$d. Pot estar malmesa o ser massa gran.</string>
+    <string name="pdf_viewer_go_to_page">Ves a la pàgina</string>
+    <string name="pdf_viewer_page_label">Pàgina</string>
+    <string name="pdf_viewer_page_count_format">de %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Introdueix un número de pàgina entre 1 i %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Es reprèn a la pàgina %1$d</string>
+    <string name="pdf_viewer_dark">Fosc</string>
+    <string name="pdf_viewer_dark_pages">Pàgines fosques</string>
+    <string name="pdf_viewer_no_text">Aquesta pàgina no té text seleccionable. Pot ser una pàgina escanejada.</string>
+    <string name="pdf_viewer_text_error">No es pot llegir el text d’aquesta pàgina.</string>
+    <string name="pdf_viewer_find_no_text">Aquest PDF no té text. Pot ser un document escanejat.</string>
+    <string name="pdf_viewer_find_gaps">No s’ha trobat. En algunes pàgines no es pot cercar.</string>
+    <string name="pdf_viewer_match_format">Coincidència %1$d de %2$d</string>
+    <string name="pdf_viewer_toggle_bars">mostra o amaga la barra</string>
+    <string name="pdf_viewer_continuous">Desplaçament continu</string>
+    <string name="pdf_viewer_outline">Índex</string>
+    <string name="pdf_viewer_back_to_page_format">Torna a la pàgina %1$d</string>
+    <string name="pdf_viewer_link_title">Vols obrir aquest enllaç?</string>
+    <string name="pdf_viewer_link_message_format">Et porta a %1$s.\n\nAdreça completa: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Obre l’aplicació de correu amb un missatge per a %1$s.</string>
+    <string name="pdf_viewer_password_message">Aquest PDF està protegit amb contrasenya. Ordo no desa la contrasenya.</string>
+    <string name="pdf_viewer_password_wrong">Contrasenya incorrecta. Torna-ho a provar.</string>
+    <string name="pdf_viewer_find_gave_up">Cerca aturada. Ordo no ha pogut llegir diverses pàgines.</string>
+    <string name="pdf_viewer_replaced">El PDF ha canviat. S’està tornant a carregar.</string>
+    <string name="pdf_viewer_limit">Només estan disponibles les primeres %1$,d pàgines.</string>
+    <string name="pdf_viewer_no_access">Ordo ja no té permís per llegir aquest fitxer. Torna’l a obrir des de l’aplicació d’origen.</string>
+    <string name="home_recent_view_grid">Quadrícula</string>
+    <string name="home_recent_view_row">Horitzontal</string>
+    <string name="home_recent_view_hidden">Amaga</string>
+    <string name="home_customize_title">Personalitza la pantalla d’inici</string>
+    <string name="home_customize_hint">Els interruptors mostren o amaguen seccions i les fletxes en canvien l’ordre. Els canvis s’apliquen a l’instant.</string>
+    <string name="home_customize_tiles_button">Tria els mosaics de categories</string>
+    <string name="home_customize_reset_done">Pantalla d’inici restablerta</string>
+    <string name="home_customize_tiles">Mosaics de categories</string>
+    <string name="home_customize_move_up">Puja «%1$s»</string>
+    <string name="home_customize_move_down">Baixa «%1$s»</string>
+    <string name="home_customize_move">Mou «%1$s»</string>
+    <string name="home_customize_moved">«%1$s» ocupa ara la posició %2$d de %3$d</string>
+    <string name="home_customize_shown">visible</string>
+    <string name="home_customize_hidden">ocult</string>
+    <string name="home_tiles_hint">Els mosaics marcats apareixen a la pantalla d’inici.</string>
+    <string name="home_tile_analysis">Anàlisi de l’emmagatzematge</string>
+    <string name="home_tile_analysis_short">Anàlisi</string>
+    <string name="home_search_hint">Cerca fitxers</string>
+    <string name="drag_handle_description">Arrossega per reordenar</string>
+    <string name="audio_player_title">Reproductor de música</string>
+    <string name="audio_player_unknown_title">Títol desconegut</string>
+    <string name="audio_player_unknown_artist">Artista desconegut</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Reprodueix</string>
+    <string name="audio_player_pause">Posa en pausa</string>
+    <string name="audio_player_previous">Anterior</string>
+    <string name="audio_player_next">Següent</string>
+    <string name="audio_player_shuffle">Reproducció aleatòria</string>
+    <string name="audio_player_shuffle_on">Reproducció aleatòria activada</string>
+    <string name="audio_player_shuffle_off">Reproducció aleatòria desactivada</string>
+    <string name="audio_player_repeat">Repeteix</string>
+    <string name="audio_player_repeat_off">Repetició desactivada</string>
+    <string name="audio_player_repeat_all">Repeteix-ho tot</string>
+    <string name="audio_player_repeat_one">Repeteix aquesta cançó</string>
+    <string name="audio_player_position">Posició</string>
+    <string name="music_queue">Cua de reproducció</string>
+    <string name="music_queue_next">A continuació · %1$d</string>
+    <string name="music_queue_move_up">Puja</string>
+    <string name="music_queue_move_down">Baixa</string>
+    <string name="music_queue_remove">Treu de la cua</string>
+    <string name="music_queue_limit">Només es reproduiran les primeres %1$d cançons seleccionades.</string>
+    <string name="music_queue_clear">Buida la cua</string>
+    <string name="music_queue_cleared">Cua buidada</string>
+    <string name="music_lyrics">Lletra</string>
+    <string name="music_lyrics_close">Tanca la lletra</string>
+    <string name="music_lyrics_jump">Salta aquí</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s de %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">El canvi de velocitat està desactivat en la reproducció bit-perfect</string>
+    <string name="audio_player_external_refused">Ordo només reprodueix l’àudio compartit des d’altres aplicacions.</string>
+    <string name="audio_player_error">No s’ha pogut reproduir aquesta cançó.</string>
+    <string name="audio_player_connection_error">No s’ha pogut obrir el reproductor.</string>
+    <string name="music_resume_notice">Continua a partir de %1$s</string>
+    <string name="music_resume_from_start">Des del principi</string>
+    <string name="audio_sound_title">So</string>
+    <string name="audio_sound_checking">S’estan comprovant els efectes de so…</string>
+    <string name="audio_sound_equalizer">Equalitzador</string>
+    <string name="audio_sound_curve_hint">Mantén premut un punt de control durant 150 ms i arrossega’l.</string>
+    <string name="audio_sound_fine_tune">Ajust fi</string>
+    <string name="audio_sound_collapsed">Plegat</string>
+    <string name="audio_sound_expanded">Desplegat</string>
+    <string name="audio_sound_fine_tune_collapsed">Ajust fi plegat</string>
+    <string name="audio_sound_fine_tune_expanded">Ajust fi desplegat</string>
+    <string name="audio_sound_off">Desactivat</string>
+    <string name="audio_sound_pre_gain">Guany previ</string>
+    <string name="audio_sound_bass_boost">Reforç de greus</string>
+    <string name="audio_sound_effects_heading">Efectes</string>
+    <string name="audio_sound_bass_summary">Reforça les freqüències baixes</string>
+    <string name="audio_sound_strength">Intensitat</string>
+    <string name="audio_sound_normalization_heading">Volum</string>
+    <string name="audio_sound_normalization">Iguala el volum</string>
+    <string name="audio_sound_normalization_summary">Etiquetes ReplayGain / R128 o una única mesura per als fitxers sense aquestes etiquetes</string>
+    <string name="audio_sound_normalization_preamp">Preamplificació</string>
+    <string name="audio_sound_playback_heading">Reproducció</string>
+    <string name="audio_output_title">Reprodueix a…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Omet els silencis</string>
+    <string name="audio_sound_skip_silence_summary">Salta els fragments de volum baix</string>
+    <string name="audio_sound_mono">Àudio mono</string>
+    <string name="audio_sound_mono_summary">Combina els dos canals</string>
+    <string name="audio_sound_balance">Balanç</string>
+    <string name="audio_sound_balance_recenter">Centra</string>
+    <string name="audio_sound_balance_center">Centre</string>
+    <string name="audio_sound_balance_left">E %1$d %%</string>
+    <string name="audio_sound_balance_right">D %1$d %%</string>
+    <string name="audio_sound_focus_title">Quan altres aplicacions reprodueixen àudio</string>
+    <string name="audio_sound_focus_summary">Tria què passa quan una altra aplicació reprodueix àudio</string>
+    <string name="audio_sound_focus_duck">Abaixa el volum d’Ordo</string>
+    <string name="audio_sound_focus_pause">Posa Ordo en pausa</string>
+    <string name="audio_sound_resume_headphones">Reprèn en connectar els auriculars</string>
+    <string name="audio_sound_headphones_summary">En connectar els auriculars, reprèn la reproducció que estava en pausa</string>
+    <string name="audio_sound_bit_perfect">Bit-perfect amb DAC USB</string>
+    <string name="audio_sound_bit_perfect_summary">Envia cada cançó sense modificar-la a un DAC USB compatible. Durant la reproducció, es desactiven els efectes de so, l’anivellament del volum i el limitador.</string>
+    <string name="audio_sound_bypassed">Bit-perfect amb DAC USB – ajustos de so desactivats per a aquesta cançó</string>
+    <string name="audio_sound_bit_perfect_song_not">El DAC no pot reproduir aquesta cançó sense modificar-la. Es reprodueix com sempre, amb tots els ajustos de so.</string>
+    <string name="audio_output_bit_perfect_format">Bit-perfect · %1$s</string>
+    <string name="audio_output_offload">Descàrrega de processament</string>
+    <string name="audio_sound_sleep_heading">Temporitzador de repòs</string>
+    <string name="audio_sound_sleep_summary">Posa en pausa al cap d’un temps o al final de la pista</string>
+    <string name="audio_sleep_off">Desactivat</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Final de la pista</string>
+    <string name="audio_sound_decrease">Redueix %1$s</string>
+    <string name="audio_sound_increase">Augmenta %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">L’equalitzador no està disponible en aquest dispositiu</string>
+    <string name="audio_preset_flat">Pla</string>
+    <string name="audio_preset_bass">Greus</string>
+    <string name="audio_preset_treble">Aguts</string>
+    <string name="audio_preset_vocal">Veu</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Clàssica</string>
+    <string name="audio_preset_night">Nit</string>
+    <string name="audio_preset_custom">Personalitzat</string>
+    <string name="audio_sound_presets">Preajustos</string>
+    <string name="audio_sound_status_custom">Ajust personalitzat</string>
+    <string name="audio_sound_curve_off">Equalitzador desactivat</string>
+    <string name="audio_sound_reset">Restableix</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f decibels</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertzs</string>
+    <string name="audio_frequency_khz_spoken">%1$d quilohertzs</string>
+    <string name="audio_sound_unavailable_row">%1$s: no disponible en aquest dispositiu</string>
+    <string name="audio_sound_speed_hint">El to no varia</string>
+    <string name="audio_sound_speed_fine">Ajust fi (0,05×)</string>
+    <string name="audio_sleep_remaining">Queden %1$d min</string>
+    <string name="audio_sleep_until_end">Fins al final de la pista</string>
+    <string name="audio_sleep_cancel">Cancel·la el temporitzador de repòs</string>
+    <string name="audio_sound_focus_pause_short">Pausa</string>
+    <string name="audio_sound_focus_duck_short">Menys volum</string>
+    <string name="audio_sound_balance_picture">Balanç: de l’altaveu esquerre al dret</string>
+    <string name="audio_sound_crossfeed">So de sala per a auriculars</string>
+    <string name="audio_sound_crossfeed_summary">Fa que percebis la música davant teu. Només amb auriculars.</string>
+    <string name="audio_sound_width">Amplada estèreo</string>
+    <string name="audio_sound_width_summary">0 % mono, 100 % original, 150 % ampli</string>
+    <string name="audio_sound_reverb">Reverberació</string>
+    <string name="audio_sound_reverb_summary">Simula el so de la música en una sala</string>
+    <string name="audio_sound_reverb_mix">Mescla de reverberació</string>
+    <string name="audio_reverb_room">Sala</string>
+    <string name="audio_reverb_studio">Estudi</string>
+    <string name="audio_reverb_club">Club</string>
+    <string name="audio_reverb_hall">Sala de concerts</string>
+    <string name="audio_sound_warmth">Calidesa analògica</string>
+    <string name="audio_sound_warmth_summary">Suavitza els pics, com la cinta o les vàlvules</string>
+    <string name="audio_sound_clarity">Claredat</string>
+    <string name="audio_sound_clarity_summary">Ressalta els detalls més fluixos sense saturar el so</string>
+    <string name="audio_sound_level">Nivell</string>
+    <string name="audio_sound_level_light">Suau</string>
+    <string name="audio_sound_level_medium">Mitjà</string>
+    <string name="audio_sound_level_strong">Intens</string>
+    <string name="audio_sound_on">Activat</string>
+    <string name="audio_sound_mono_greyed">Desactivat mentre l’àudio mono està activat</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Final de la pista</string>
+    <string name="audio_sound_highs">Recupera els aguts perduts</string>
+    <string name="audio_sound_highs_summary">Afegeix suaument els aguts perduts als fitxers molt comprimits, només per sobre de la freqüència de tall</string>
+    <string name="audio_sound_highs_found">Tall detectat a %1$.1f kHz, aguts recuperats per sobre</string>
+    <string name="audio_sound_highs_none">No falten aguts, no se n’afegeix cap</string>
+    <string name="audio_sound_quiet">So ple a volum baix</string>
+    <string name="audio_sound_quiet_summary">Reforça suaument els greus i els aguts a volum baix</string>
+    <string name="audio_sound_quiet_value">fins a +%1$d dB de greus amb aquest volum</string>
+    <string name="settings_folder_color_title">Color de la carpeta</string>
+    <string name="folder_color_theme">Color del tema</string>
+    <string name="folder_color_yellow">Groc</string>
+    <string name="folder_color_orange">Taronja</string>
+    <string name="folder_color_red">Vermell</string>
+    <string name="folder_color_pink">Rosa</string>
+    <string name="folder_color_purple">Porpra</string>
+    <string name="folder_color_blue">Blau</string>
+    <string name="folder_color_teal">Verd blavós</string>
+    <string name="folder_color_green">Verd</string>
+    <string name="folder_color_lime">Verd llima</string>
+    <string name="folder_color_description">Color de la carpeta: %1$s</string>
+    <string name="folder_color_default">Predeterminat</string>
+    <string name="image_editor_local">Local</string>
+    <string name="image_editor_local_number">Local %1$d</string>
+    <string name="image_editor_linear_gradient">Degradat lineal</string>
+    <string name="image_editor_radial_gradient">Degradat radial</string>
+    <string name="image_editor_brush">Pinzell</string>
+    <string name="image_editor_brush_size">Mida del pinzell</string>
+    <string name="image_editor_softness">Suavitat</string>
+    <string name="image_editor_eraser">Goma</string>
+    <string name="image_editor_show_mask">Mostra la màscara</string>
+    <string name="image_editor_invert">Inverteix</string>
+    <string name="image_editor_delete_local">Suprimeix l’ajust local</string>
+    <string name="image_editor_add_local">Afegeix un ajust local</string>
+    <string name="image_editor_add_local_hint">Afegeix un ajust local per modificar zones concretes de la imatge</string>
+    <string name="image_editor_local_deleted">Ajust local suprimit</string>
+    <string name="image_editor_more_local_options">Més opcions de l’ajust local</string>
+    <string name="image_editor_paint">Pinta</string>
+    <string name="image_editor_erase">Esborra</string>
+    <string name="image_editor_state_on">Activat</string>
+    <string name="image_editor_state_off">Desactivat</string>
+    <string name="image_editor_local_pin">Local %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Local %1$d, %2$s, seleccionat</string>
+    <string name="settings_terminal_app_title">Aplicació de terminal</string>
+    <string name="terminal_app_ask">Pregunta sempre</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Fes servir sempre aquesta aplicació</string>
+    <string name="terminal_chooser_open">Obre</string>
+    <string name="termux_permission_title">Permet les ordres de Termux</string>
+    <string name="termux_permission_message">Ordo necessita permís per iniciar una sessió de Termux en aquesta carpeta.</string>
+    <string name="termux_permission_settings_message">Permet que Ordo executi ordres de Termux a la configuració de l’aplicació i torna aquí.</string>
+    <string name="termux_permission_required">No es pot obrir Termux sense permís per executar ordres.</string>
+    <string name="termux_error_external_apps_title">Termux bloqueja Ordo</string>
+    <string name="termux_error_external_apps_message">Termux encara no accepta ordres d’altres aplicacions. Enganxa aquesta línia a Termux una vegada i torna-ho a provar.</string>
+    <string name="termux_error_storage_title">Termux no pot obrir aquesta carpeta</string>
+    <string name="termux_error_storage_message">Termux encara no té accés als teus fitxers. Enganxa aquesta ordre a Termux, concedeix-li accés als fitxers i torna-ho a provar.</string>
+    <string name="termux_error_not_installed_title">No s’ha trobat Termux</string>
+    <string name="termux_error_not_installed_message">Instal·la Termux des de F-Droid o GitHub. La versió de Play Store és massa antiga per funcionar amb Ordo.</string>
+    <string name="termux_error_other_title">Termux no ha pogut obrir aquesta carpeta</string>
+    <string name="termux_error_copy_and_open">Copia i obre Termux</string>
+    <string name="termux_error_get_termux">Obtén Termux</string>
+    <string name="termux_error_copied">Ordre copiada</string>
+    <string name="file_job_space_title">No hi ha prou espai</string>
+    <string name="file_job_space_message_format">Calen %1$s i només hi ha %2$s lliures. Suprimeix alguna cosa abans o tria una altra ubicació.</string>
+    <string name="file_job_space_try">Prova-ho igualment</string>
+    <string name="file_job_interrupted_title_format">S’ha interromput la còpia a «%1$s»</string>
+    <string name="file_job_interrupted_message">Hi falten alguns fitxers. Conserva els originals i torna a començar.</string>
+    <string name="file_job_older_version_title_format">Hi ha una versió anterior de «%1$s»</string>
+    <string name="file_job_older_version_message_format">Després d’una interrupció, la versió anterior ha quedat a la mateixa carpeta amb el nom «%1$s». Els fitxers que comencen per un punt només es mostren si actives «Mostra els fitxers ocults». Compara les dues versions i suprimeix la que no necessitis.</string>
+    <string name="file_job_reason_root">Aquesta carpeta pertany al sistema Android. Només es pot obrir en un dispositiu amb accés root.</string>
+    <string name="file_job_reason_pending_replacement">Ordo no pot acabar de substituir aquest fitxer de manera segura. Comprova les dues versions abans de moure’l a la caixa forta.</string>
+    <string name="vault_open_other_app">Vols permetre que una altra aplicació llegeixi aquest fitxer de la caixa forta?</string>
+    <string name="file_job_reason_in_use">Una altra aplicació encara està escrivint en aquest fitxer. Espera que acabi i torna-ho a provar.</string>
+    <string name="file_job_reason_name">Aquest nom no està permès en aquesta ubicació. Canvia el nom del fitxer i torna-ho a provar.</string>
+    <string name="file_job_reason_full">L’emmagatzematge és ple. Allibera una mica d’espai i torna-ho a provar.</string>
+    <string name="file_job_reason_too_big">El fitxer supera els 4 GB. Aquesta unitat està formatada en FAT32 i no admet fitxers tan grans.</string>
+    <string name="file_job_reason_drive">La unitat no respon. Comprova que encara estigui connectada i torna-ho a provar.</string>
+    <string name="file_job_reason_read_only">No es pot desar res aquí perquè aquesta ubicació és de només lectura. Tria’n una altra.</string>
+    <string name="file_job_reason_access">No es permet l’accés a aquesta ubicació. Tria’n una altra o comprova els permisos de l’aplicació o del servidor.</string>
+    <string name="file_job_reason_gone">Ja no és aquí. El fitxer o la carpeta s’ha mogut o suprimit mentrestant.</string>
+    <string name="file_job_reason_server_removed">Aquest servidor ja no és a Ordo. Torna’l a afegir per obrir-lo.</string>
+    <string name="file_job_reason_connection">S’ha perdut la connexió. Comprova el Wi-Fi i el servidor i torna-ho a provar.</string>
+    <string name="file_job_reason_unknown">No ha funcionat. Torna-ho a provar.</string>
+    <string name="archive_open_text">Mira què hi ha dins sense extreure’n el contingut</string>
+    <string name="archive_extract">Extreu</string>
+    <string name="archive_extract_text">Posa els fitxers en una carpeta</string>
+    <string name="file_job_write_recovery_kept_format">El fitxer original es conserva a %1$s. Ordo no l’ha pogut acabar de restaurar. Obre aquesta carpeta per recuperar la còpia.</string>
+    <string name="image_unit_incomplete">Algunes edicions d’imatges no s’han pogut transferir o eliminar. És possible que es conservin els fitxers d’origen. Comprova l’origen i la destinació abans de suprimir res.</string>
+    <string name="image_unit_replace_failed">No s’han pogut conservar de manera segura la imatge existent i la seva edició. S’ha aturat la substitució.</string>
+    <string name="navigation_home">Inici</string>
+    <string name="file_list_show_in_folder_hidden">Aquest fitxer està ocult. Activa «Mostra els fitxers ocults» per veure’l.</string>
+    <string name="ftp_password_copied">Contrasenya copiada</string>
+    <string name="ftp_password_unavailable">No es pot llegir la contrasenya FTP. Torna-ho a provar més tard o estableix-ne una de nova.</string>
+    <string name="server_credentials_not_saved">No s’ha pogut desar la configuració del servidor de manera segura. Pot ser que els canvis es perdin quan reiniciïs l’aplicació.</string>
+    <string name="text_editor_page_lost">L’editor ha deixat de respondre. Revisa el text de sota i torna’l a desar.</string>
+    <string name="text_editor_find">Cerca i substitueix</string>
+    <string name="text_editor_find_hint">Cerca</string>
+    <string name="text_editor_replace_hint">Substitueix per</string>
+    <string name="text_editor_replace_all">Substitueix-ho tot</string>
+    <string name="text_editor_match_case">Distingeix majúscules i minúscules</string>
+    <string name="text_editor_whole_word">Paraula sencera</string>
+    <string name="text_editor_next_match">Coincidència següent</string>
+    <string name="text_editor_previous_match">Coincidència anterior</string>
+    <string name="text_editor_no_match">Cap coincidència</string>
+    <string name="text_editor_bad_expression">Aquesta expressió no és vàlida</string>
+    <string name="text_editor_go_to_line">Ves a la línia</string>
+    <string name="text_editor_line">Línia</string>
+    <string name="text_editor_line_numbers">Números de línia</string>
+    <string name="text_editor_wrap">Ajusta el text a l’amplada</string>
+    <string name="text_editor_text_size">Mida del text</string>
+    <string name="text_editor_indent">Augmenta el sagnat</string>
+    <string name="text_editor_outdent">Redueix el sagnat</string>
+    <string name="text_editor_draft_lost">El text sense desar d’aquesta finestra ja no està disponible. S’ha desat o descartat en una altra finestra, o no s’ha pogut conservar. Comprova el fitxer abans de continuar.</string>
+    <string name="text_editor_plain">Text</string>
+    <string name="text_editor_formatted">Amb format</string>
+    <string name="text_editor_beside">Text i vista amb format en paral·lel</string>
+    <string name="text_editor_italic">Cursiva</string>
+    <string name="text_editor_quote">Citació</string>
+    <string name="text_editor_rule">Separador</string>
+    <string name="text_editor_code_block">Bloc de codi</string>
+    <string name="text_editor_brackets">Parèntesis i claudàtors</string>
+    <string name="text_editor_comment">Comentari</string>
+    <string name="text_editor_signs">Caràcters</string>
+    <string name="text_editor_bigger">Més gran</string>
+    <string name="text_editor_smaller">Més petit</string>
+    <string name="text_editor_wrong">Hi ha alguna cosa que no quadra</string>
+    <string name="text_editor_bracket_open">Falta el signe de tancament corresponent</string>
+    <string name="text_editor_bracket_close">Aquest signe de tancament no correspon aquí</string>
+    <string name="text_editor_tag_open">Falta l’etiqueta de tancament &lt;/%1$s&gt;</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt; no té etiqueta d’obertura</string>
+    <string name="text_editor_rows_more">Aquí només es mostren les primeres 2.000 files. Les tens totes a «Text».</string>
+    <string name="text_editor_bold">Negreta</string>
+    <string name="text_editor_heading">Encapçalament</string>
+    <string name="text_editor_list">Llista</string>
+    <string name="text_editor_task">Tasca</string>
+    <string name="text_editor_link">Enllaç</string>
+    <string name="text_editor_table">Taula</string>
+    <string name="text_editor_open_link">Vols obrir aquest enllaç?</string>
+    <string name="text_editor_draft_back">S’han recuperat els canvis sense desar</string>
+    <string name="text_editor_draft_ask">Hi ha text sense desar d’aquest fitxer i pot ser que el fitxer hagi canviat des de llavors. Triïs el que triïs, no se suprimirà res. Trobaràs el text a «Sense desar» d’Ordo Text.</string>
+    <string name="text_editor_draft_show">Mostra el text sense desar</string>
+    <string name="text_editor_draft_file">Fitxer actual</string>
+    <string name="text_editor_draft_more">Hi ha més text sense desar d’aquest fitxer. El trobaràs a «Sense desar» d’Ordo Text.</string>
+    <string name="text_editor_draft_failed">No s’ha pogut conservar el text sense desar de manera segura. Desa el fitxer abans de sortir.</string>
+    <string name="text_editor_draft_older">No s’ha pogut conservar el que acabaves d’escriure. Aquesta és una versió anterior del text sense desar.</string>
+    <string name="text_editor_size_limit">Ordo Text desa textos de fins a 1 MB i aquest s’acosta al límit o el supera. No s’ha perdut res. Escurça’l o mou-ne una part a un altre fitxer.</string>
+    <string name="text_editor_draft_not_its">Correspon a un altre fitxer</string>
+    <string name="text_editor_drafts_left">Altres textos pendents de revisar: %1$d</string>
+    <string name="text_editor_draft_undeleted">No s’ha pogut suprimir el text sense desar. Es conserva a «Sense desar».</string>
+    <string name="text_home_notes">Notes</string>
+    <string name="text_home_code">Codi</string>
+    <string name="text_home_code_contents">Codi, dades i registres</string>
+    <string name="text_open_ordo">Obre Ordo</string>
+    <string name="text_home_no_notes">Encara no hi ha notes</string>
+    <string name="text_home_no_code">No hi ha codi, fitxers de dades ni registres</string>
+    <string name="text_home_no_folders">No hi ha carpetes amb textos</string>
+    <string name="text_home_all">Tot</string>
+    <string name="text_home_all_texts">Tots els textos</string>
+    <string name="text_home_show_all">Mostra-ho tot</string>
+    <string name="text_home_less">Mostra menys</string>
+    <string name="text_home_descending">Descendent</string>
+    <string name="text_home_folders">Carpetes</string>
+    <string name="text_home_edited">Últims textos editats</string>
+    <string name="text_home_line">Línia %1$s</string>
+    <string name="text_home_access">Permet l’accés a l’emmagatzematge perquè Ordo pugui trobar els teus textos.</string>
+    <string name="text_home_empty">Encara no hi ha textos en aquest dispositiu. Toca el + per escriure’n un.</string>
+    <string name="text_home_search_hint">Cerca noms i textos</string>
+    <string name="text_home_new">Text nou</string>
+    <string name="text_home_new_name">Nota nova</string>
+    <string name="text_home_discard_message">Perdràs el que hagis escrit sense desar. El fitxer es mantindrà tal com està.</string>
+    <string name="navigation_text_subtitle">Notes i codi</string>
+    <string name="launcher_text_summary">Icona pròpia a la llista d’aplicacions per accedir directament als teus textos</string>
+    <string name="settings_text_wrap_summary">Desactivat: les línies llargues continuen fora de la pantalla</string>
+    <string name="settings_text_remember">Recorda els textos editats</string>
+    <string name="settings_text_remember_summary">A «Últims textos editats» pots tornar a la línia on t’havies quedat. Els fitxers ocults i els de la caixa forta no hi apareixen mai.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text té text sense desar que pertany o podria pertànyer a aquest fitxer. Desa’l o descarta’l i torna-ho a provar.</string>
+    <string name="text_editor_link_unseen">No s’obre aquest enllaç perquè l’adreça n’amaga la destinació.</string>
+    <string name="text_editor_link_host">Porta a %1$s</string>
+    <string name="trash_undo_action">Desfés</string>
+    <string name="video_settings_background">Continua reproduint en segon pla</string>
+    <string-array name="video_settings_background_entries">
+        <item>Desactivat</item>
+        <item>Només àudio</item>
+    </string-array>
+    <string name="video_settings_pip">Imatge en imatge</string>
+    <string name="video_settings_pip_summary">Si vas a la pantalla d’inici mentre es reprodueix un vídeo, continuarà en una finestra petita</string>
+    <string name="video_settings_back_pip">Continua la reproducció en una finestra petita en tornar enrere</string>
+    <string name="video_settings_back_pip_summary">Si tornes enrere mentre es reprodueix un vídeo, continuarà en una finestra petita</string>
+    <string name="video_settings_back_pip_unsupported">No disponible: el dispositiu no admet la funció d’imatge en imatge</string>
+    <string name="video_settings_back_pip_denied">No disponible: la funció d’imatge en imatge està desactivada per a Ordo a la configuració del sistema</string>
+    <string name="video_background_channel">Reproducció de vídeo</string>
+    <string name="video_player_pip">Imatge en imatge</string>
+    <string name="video_player_sleep_timer">Temporitzador de repòs</string>
+    <string name="video_sleep_off">Desactivat</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Final del vídeo</string>
+    <string name="video_sleep_remaining_format">S’aturarà d’aquí a %1$d min</string>
+    <string name="video_sleep_remaining_end">S’aturarà al final del vídeo</string>
+    <string name="video_sleep_set_format">El vídeo s’aturarà d’aquí a %1$d min.</string>
+    <string name="video_sleep_set_end">El vídeo s’aturarà quan acabi.</string>
+    <string name="video_sleep_cancelled">Temporitzador desactivat.</string>
+    <string name="video_library_series">Sèries</string>
+    <string name="video_library_films">Pel·lícules</string>
+    <string name="video_library_recent">Afegits recentment</string>
+    <string name="video_library_season_format">Temporada %1$d</string>
+    <string name="video_library_episode_format">Episodi %1$d</string>
+    <string name="video_library_next_episode_format">A continuació · T%1$d E%2$d</string>
+    <string name="video_library_next_episode_description_format">Episodi següent: temporada %1$d, episodi %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Vistos</string>
+    <string name="video_library_unwatched">Pendents de veure</string>
+    <string name="video_library_unwatched_only">Només pendents de veure</string>
+    <string name="video_library_search">Cerca</string>
+    <string name="video_library_search_hint">Vídeos, carpetes, sèries</string>
+    <string name="video_library_results">Resultats</string>
+    <string name="video_library_no_results">Cap vídeo coincideix amb la cerca.</string>
+    <string name="video_library_no_unwatched">Ja ho has vist tot.</string>
+    <string name="video_library_select">Selecciona</string>
+    <string name="video_library_vault_title">Vídeo de la caixa forta</string>
+    <string name="video_library_deselect">Desselecciona</string>
+    <string name="video_library_selected">Seleccionat</string>
+    <string name="video_library_close_selection">Tanca la selecció</string>
+    <string name="video_library_play_selection">Reprodueix</string>
+    <string name="video_library_mark_watched">Marca com a vist</string>
+    <string name="video_library_mark_unwatched">Marca com a pendent de veure</string>
+    <string name="video_library_share">Comparteix</string>
+    <string name="video_library_trash">Mou a la paperera</string>
+    <string name="video_library_delete">Suprimeix</string>
+    <string name="video_library_trash_message">Els pots restaurar des de la paperera d’Ordo.</string>
+    <string name="video_library_delete_message">La paperera està desactivada i aquesta acció no es pot desfer.</string>
+    <string name="video_look_also_started">Altres vídeos que has començat</string>
+    <string name="video_look_lock">Bloqueja</string>
+    <string name="video_look_rotate">Gira</string>
+    <string name="video_look_voices_summary">Fa que les veus se sentin més fort que la música i el soroll</string>
+    <string name="video_look_voices_state">Ara les veus se senten millor</string>
+    <string name="video_look_understand_summary">Realça les veus i atenua les escenes amb molt de volum. Els subtítols també ajuden.</string>
+    <string name="video_look_level_measured">S’ha analitzat i equilibrat el volum d’aquesta pel·lícula</string>
+    <string name="video_look_curve_hint">Mantén premut un punt i arrossega’l amunt o avall</string>
+    <string name="video_look_isolate_summary">Separa les veus de la música i el soroll al mòbil i redueix el volum de la resta. Per a pel·lícules, no per a música.</string>
+    <string name="video_network_buffering_format">Carregant … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Connexió interrompuda. Reconnectant …</string>
+    <string name="video_network_error_unreachable">No es pot connectar al servidor. Ordo ho tornarà a provar quan es recuperi la connexió.</string>
+    <string name="video_network_error_missing">Aquest vídeo ja no és al servidor.</string>
+    <string name="video_library_network">Xarxa</string>
+    <string name="video_library_network_empty">No hi ha vídeos a les carpetes del servidor que tens als marcadors.</string>
+    <string name="video_cast_privacy">Ordo envia a aquest televisor el vídeo, els subtítols si n’hi ha i el títol. Només a aquest televisor i durant la reproducció.</string>
+    <string name="video_cast_no_screen">%1$s no té pantalla. Tria un televisor.</string>
+    <string name="video_cast_format_unsupported">Els televisors no poden reproduir vídeos en format %1$s. Admeten MP4, WebM i MKV.</string>
+    <string name="video_cast_error_format">El televisor no pot reproduir aquest vídeo. Prova un altre format o mira’l aquí.</string>
+    <string name="video_cast_error_lost">S’ha perdut la connexió amb %1$s. El vídeo està en pausa aquí.</string>
+    <string name="video_cast_watch_here">Mira’l en aquest mòbil</string>
+    <string name="video_cast_loading">Carregant al televisor …</string>
+    <string name="video_cast_paused">En pausa</string>
+    <string name="video_cast_subtitles">Subtítols</string>
+    <string name="video_cast_volume_format">Volum %1$d %%</string>
+    <string name="video_cast_volume_down">Baixa el volum</string>
+    <string name="video_cast_volume_up">Puja el volum</string>
+    <string name="video_cast_continues_here">%1$s El vídeo es continua reproduint aquí.</string>
+    <string name="video_settings_cat_picture">Imatge</string>
+    <string name="video_settings_frame_rate">Adapta la freqüència de refresc al vídeo</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Desactivat</item>
+        <item>Només sense interrupcions</item>
+        <item>Sempre (la pantalla es pot enfosquir un moment)</item>
+    </string-array>
+    <string name="video_settings_picture">Millora de la imatge</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Desactivada</item>
+        <item>Equilibrada</item>
+        <item>Màxima</item>
+    </string-array>
+    <string name="video_settings_hdr">Visualització HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automàtica</item>
+        <item>Desactivada (Android fa la conversió)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR amb Ordo per a aquesta pantalla: pic mesurat de %2$s nits, objectiu de %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR amb Ordo per a aquesta pantalla: mesurant el pic, objectiu de %2$s nits</string>
+    <string name="video_signal_stages_hdr">Només conversió de HDR a SDR (corba de l’annex 5 de BT.2408, pic mesurat per escena)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android el converteix a SDR: la conversió d’Ordo era massa lenta aquí (%2$s ms per fotograma, límit de %3$s ms)</string>
+    <string name="video_hdr_slow_notice">La conversió HDR és massa lenta en aquest dispositiu. Android s’encarrega de convertir el vídeo.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Millora de la imatge</string>
+    <string name="video_picture_on">Millora de la imatge activada</string>
+    <string name="video_picture_off">Millora de la imatge desactivada</string>
+    <string name="video_picture_on_idle_format">Millora de la imatge activada, però no aplicada aquí: %1$s</string>
+    <string name="video_picture_too_slow_notice">Millora de la imatge en pausa: el dispositiu no pot mantenir el ritme amb aquest vídeo.</string>
+    <string name="video_software_slow_notice">Aquest vídeo es descodifica per programari i es pot reproduir a batzegades en aquest dispositiu.</string>
+    <string name="video_picture_off_no_video">encara no hi ha imatge</string>
+    <string name="video_picture_off_hdr">vídeo HDR</string>
+    <string name="video_picture_off_drm">vídeo protegit</string>
+    <string name="video_picture_off_software">la descodificació per programari necessita tots els recursos</string>
+    <string name="video_picture_off_setting">desactivada a la configuració</string>
+    <string name="video_picture_off_switched">desactivada</string>
+    <string name="video_picture_off_too_slow">el dispositiu no podia mantenir el ritme</string>
+    <string name="video_picture_off_not_smaller">la resolució del vídeo no és inferior a la de la pantalla</string>
+    <string name="video_picture_off_failed">el xip gràfic no podia aplicar-la</string>
+    <string name="video_signal_title">Recorregut del senyal</string>
+    <string name="video_signal_picture">Imatge</string>
+    <string name="video_signal_sound">So</string>
+    <string name="video_signal_decoder">Descodificador</string>
+    <string name="video_signal_codec">Format</string>
+    <string name="video_signal_resolution">Resolució</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Freqüència de fotogrames</string>
+    <string name="video_signal_enhancement">Millora</string>
+    <string name="video_signal_dropped">Fotogrames perduts</string>
+    <string name="video_signal_result">Resultat</string>
+    <string name="video_signal_sound_stages">Etapes de processament del so</string>
+    <string name="video_signal_output">Sortida</string>
+    <string name="video_signal_sample_rate">Freqüència de mostreig</string>
+    <string name="video_signal_channels">Canals</string>
+    <string name="video_signal_hardware_format">Maquinari · %1$s</string>
+    <string name="video_signal_software_format">Programari, consumeix més bateria · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Descodificació per programari (FFmpeg), perquè el xip no admet aquest format · %1$s</string>
+    <string name="video_signal_passthrough">Cap: el flux arriba al dispositiu sense canvis</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, escalat per la pantalla</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s amb Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, píxel a píxel</string>
+    <string name="video_signal_sdr">No (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, mostrat directament per la pantalla</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android el converteix a SDR per a aquesta pantalla (mapatge tonal)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · pantalla a %2$s Hz · adaptació: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">desconeguda · pantalla a %1$s Hz · adaptació: %2$s</string>
+    <string name="video_signal_stages_balanced">Augment de resolució (Lanczos 3), millora de la nitidesa (CAS), reducció de bandes, tramatge · equilibrat</string>
+    <string name="video_signal_stages_max">Augment de resolució (Lanczos 3), millora de la nitidesa (CAS), reducció de bandes, tramatge · màxim</string>
+    <string name="video_signal_off_format">Desactivat: %1$s</string>
+    <string name="video_signal_untouched">Sense canvis</string>
+    <string name="video_signal_changed_format">Modificat: %1$s</string>
+    <string name="video_signal_change_enhanced">millora de la imatge</string>
+    <string name="video_signal_change_tone_mapped">conversió de HDR a SDR</string>
+    <string name="video_signal_change_stages">etapes de processament del so</string>
+    <string name="video_signal_change_speed">velocitat</string>
+    <string name="video_signal_change_resampled">canvi de freqüència de mostreig</string>
+    <string name="video_signal_change_downmixed">mescla amb menys canals</string>
+    <string name="video_signal_change_spatialized">àudio espacial</string>
+    <string name="video_signal_none">Cap</string>
+    <string name="video_signal_speed_format">Velocitat %1$s, es manté el to</string>
+    <string name="video_signal_rate_same_format">%1$s, sense canvis</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (conversió)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → àudio espacial del sistema</string>
+    <string name="video_signal_device_speaker">Altaveu del telèfon</string>
+    <string name="video_signal_device_wired">Auriculars amb cable</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">Àudio USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Altre dispositiu</string>
+    <string name="video_signal_bit_perfect">bit-perfect</string>
+    <string name="video_signal_offload">descodificació al xip d’àudio (offload)</string>
+    <string name="video_signal_waiting">Esperant la reproducció</string>
+    <string name="video_info_signal_path">Recorregut del senyal</string>
+    <string name="video_settings_ambient_gamma">Adapta la gamma a la llum ambiental (experimental)</string>
+    <string name="video_settings_ambient_gamma_summary">Aclareix els tons mitjans en entorns lluminosos (ITU-R BT.2390), només amb la millora d’imatge activa</string>
+    <string name="video_signal_pacing">Cadència dels fotogrames</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s a %2$s Hz: cadència %3$d:%4$d en el %5$s dels fotogrames, %6$s de fotogrames llargs (previst: %7$s, %8$d fotogrames)</string>
+    <string name="video_signal_pacing_measuring">Mesurant…</string>
+    <string name="video_signal_ambient">Llum ambiental</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (referència %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, només funciona amb la millora d’imatge activa</string>
+    <string name="video_picture_adjust_menu">Ajusta la imatge</string>
+    <string name="video_picture_adjust_title">Imatge</string>
+    <string name="video_picture_adjust_brightness">Brillantor</string>
+    <string name="video_picture_adjust_contrast">Contrast</string>
+    <string name="video_picture_adjust_saturation">Saturació</string>
+    <string name="video_picture_adjust_temperature">Temperatura de color</string>
+    <string name="video_picture_adjust_sharpness">Nitidesa</string>
+    <string name="video_picture_adjust_less_format">Redueix: %1$s</string>
+    <string name="video_picture_adjust_more_format">Augmenta: %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Restableix</string>
+    <string name="video_picture_adjust_unavailable">No disponible per a vídeos HDR o protegits.</string>
+    <string name="video_picture_adjust_not_remembered">Els canvis s’apliquen ara, però no es desen per a aquest vídeo.</string>
+    <string name="video_picture_deinterlace">Desentrellaçat</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automàtic</item>
+        <item>Activat</item>
+        <item>Desactivat</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Aquest vídeo és entrellaçat: el mode automàtic el desentrellaça.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Aquest vídeo té fotogrames complets: el mode automàtic els deixa igual.</string>
+    <string name="video_picture_deinterlace_detected_unknown">El fitxer no indica si és entrellaçat. Activa-ho si veus línies en forma de pinta quan hi ha moviment.</string>
+    <string name="video_settings_upscaler">Augment de resolució</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Estàndard (Lanczos)</item>
+        <item>Detall plus: cinema</item>
+        <item>Detall plus: animació</item>
+        <item>Automàtic</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Detall plus funciona només al dispositiu, a partir d’una ampliació d’1,5×. Si va massa lent, es passa a Lanczos.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 amplia la imatge amb nitidesa i rapidesa en qualsevol dispositiu.</item>
+        <item>Una petita xarxa neuronal recupera els detalls fins de pel·lícules i sèries. Consumeix més bateria.</item>
+        <item>Una xarxa neuronal per a línies definides i colors plans. Consumeix més bateria.</item>
+        <item>Tria segons el vídeo: Detall plus si el dispositiu és prou ràpid, la variant d’animació per a anime i Lanczos en la resta de casos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Detall plus en pausa: el dispositiu no pot seguir el ritme del vídeo. Lanczos amplia la imatge.</string>
+    <string name="video_signal_upscaler">Augment de resolució</string>
+    <string name="video_signal_upscaler_detail_format">Detall plus %1$s, seguit de Lanczos 3</string>
+    <string name="video_signal_upscaler_film">cinema (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">animació (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detall plus a partir d’una ampliació d’1,5×)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Detall plus era massa lent en aquest dispositiu)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Detall plus necessita OpenGL ES 3 amb textures de coma flotant)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms lliures</string>
+    <string name="video_signal_upscaler_auto_measuring">s’està mesurant el temps</string>
+    <string name="video_signal_upscaler_auto_film_format">Automàtic: Detall plus cinema, perquè %1$s → %2$s i %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automàtic: Detall plus animació, perquè s’ha detectat anime, %1$s → %2$s i %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automàtic: Detall plus cinema, perquè s’ha detectat anime però la xarxa d’animació és massa lenta en aquest dispositiu, %1$s → %2$s i %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automàtic: Lanczos 3 mentre es mesura Detall plus en segon pla</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automàtic: Lanczos 3, perquè Detall plus necessitaria %1$s ms (objectiu: %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automàtic: Lanczos 3, perquè Detall plus era massa lent en aquest dispositiu</string>
+    <string name="video_signal_upscaler_auto_small_format">Automàtic: Lanczos 3, perquè només s’amplia %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automàtic: Lanczos 3, perquè hi ha HDR o protecció anticòpia, o perquè la millora d’imatge està desactivada</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automàtic: Lanczos 3, perquè el dispositiu no admet OpenGL ES 3 amb textures de coma flotant</string>
+    <string name="video_meter_title">Mesuraments</string>
+    <string name="video_meter_off">Desactivat. Toca per començar a mesurar.</string>
+    <string name="video_meter_on">Mesurant. Toca per aturar-ho.</string>
+    <string name="video_meter_expanded">desplegat</string>
+    <string name="video_meter_collapsed">plegat</string>
+    <string name="video_meter_timer">Mesura del temps</string>
+    <string name="video_meter_timer_gpu">Temporitzador de GPU (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">Rellotge de CPU amb glFinish (el dispositiu no té temporitzador de GPU)</string>
+    <string name="video_meter_timer_none">Cap passada de processament d’imatge activa</string>
+    <string name="video_meter_gpu">Temps de GPU per fotograma (mitjana · màxim)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detall plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Millora</string>
+    <string name="video_meter_no_gpu">Encara no hi ha valors</string>
+    <string name="video_meter_dropped">Fotogrames perduts des del principi</string>
+    <string name="video_meter_headroom">Marge tèrmic</string>
+    <string name="video_meter_headroom_format">%1$s (el dispositiu limita el rendiment quan el valor arriba a 1,00)</string>
+    <string name="video_meter_headroom_unknown">Requereix Android 11</string>
+    <string name="video_meter_audio">Processament de so per búfer (mitjana · màxim)</string>
+    <string name="video_meter_audio_idle">Cap búfer en el darrer segon</string>
+    <string name="video_meter_underruns">Interrupcions de so per manca de dades</string>
+    <string name="video_meter_duration">Temps de mesura</string>
+    <string name="video_meter_share">Comparteix en CSV</string>
+    <string name="video_player_title">Reproductor de vídeo</string>
+    <string name="video_player_back">Enrere</string>
+    <string name="video_player_play">Reprodueix</string>
+    <string name="video_player_pause">Pausa</string>
+    <string name="video_player_rewind">10 segons enrere</string>
+    <string name="video_player_forward">10 segons endavant</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Posició</string>
+    <string name="video_player_progress_format">%1$s de %2$s</string>
+    <string name="video_player_show_remaining">Mostra el temps restant</string>
+    <string name="video_player_show_elapsed">Mostra el temps transcorregut</string>
+    <string name="video_player_show_controls">Mostra els controls</string>
+    <string name="video_player_previous">Vídeo anterior</string>
+    <string name="video_player_next">Vídeo següent</string>
+    <string name="video_player_speed">Velocitat</string>
+    <string name="video_player_speed_title">Velocitat de reproducció</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Format de la imatge</string>
+    <string name="video_player_resize_fit">Ajusta</string>
+    <string name="video_player_resize_fill">Omple</string>
+    <string name="video_player_resize_stretch">Estira</string>
+    <string name="video_player_rotate">Gira la pantalla</string>
+    <string name="video_player_lock">Bloqueja els controls</string>
+    <string name="video_player_locked">Bloquejat</string>
+    <string name="video_player_unlock">Desbloqueja</string>
+    <string name="video_player_unlock_hint">Mantén premut per desbloquejar</string>
+    <string name="video_player_resume_format">Reprèn a %1$s</string>
+    <string name="video_player_open_with">Obre amb una altra aplicació</string>
+    <string name="video_player_file_info">Informació del vídeo</string>
+    <string name="video_player_external_refused">Ordo només reprodueix vídeos compartits des d’altres aplicacions.</string>
+    <string name="video_player_error_format">Ordo no pot reproduir aquest format de vídeo.</string>
+    <string name="video_player_error_damaged">Sembla que aquest fitxer està malmès o incomplet.</string>
+    <string name="video_player_error_read">Ordo no pot llegir aquest fitxer.</string>
+    <string name="video_player_error">No s’ha pogut reproduir aquest vídeo.</string>
+    <string name="video_player_brightness_format">Brillantor %1$d %%</string>
+    <string name="video_player_volume_format">Volum %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Repeteix</string>
+    <string name="video_player_repeat_stop">Atura al final</string>
+    <string name="video_player_repeat_one">Repeteix aquest vídeo</string>
+    <string name="video_player_repeat_next">Reprodueix el següent automàticament</string>
+    <string name="video_player_watch_again">Torna’l a veure</string>
+    <string name="video_player_error_device_format">Aquest dispositiu no pot reproduir aquest format de vídeo (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s de 10 bits</string>
+    <string name="video_player_audio_unsupported_format">Aquest dispositiu no admet la pista d’àudio %1$s.</string>
+    <string name="video_player_audio_switched_format">Aquest dispositiu no admet la pista d’àudio %1$s. Se’n reprodueix una altra.</string>
+    <string name="video_settings_cat_playback">Reproducció</string>
+    <string name="video_settings_cat_gestures">Gestos</string>
+    <string name="video_settings_cat_sound">So</string>
+    <string name="video_settings_cat_library">Biblioteca</string>
+    <string name="video_settings_cat_privacy">Privadesa</string>
+    <string name="video_settings_end">En acabar</string>
+    <string name="video_settings_resume">Reprèn</string>
+    <string name="video_settings_speed">Velocitat predeterminada</string>
+    <string name="video_settings_jump">Salt amb doble toc</string>
+    <string name="video_settings_resize">Format inicial de la imatge</string>
+    <string name="video_settings_orientation">Orientació</string>
+    <string name="video_settings_keep_screen_on">Mantén la pantalla encesa</string>
+    <string name="video_settings_keep_screen_on_summary">Durant la reproducció del vídeo</string>
+    <string name="video_settings_g_brightness">Llisca per ajustar la brillantor</string>
+    <string name="video_settings_g_brightness_summary">Amunt i avall a la meitat esquerra</string>
+    <string name="video_settings_g_volume">Llisca per ajustar el volum</string>
+    <string name="video_settings_g_volume_summary">Amunt i avall a la meitat dreta</string>
+    <string name="video_settings_g_seek">Llisca per canviar la posició</string>
+    <string name="video_settings_g_seek_summary">Llisca horitzontalment i deixa anar per saltar</string>
+    <string name="video_settings_g_double_tap">Fes un doble toc per saltar</string>
+    <string name="video_settings_g_double_tap_summary">Esquerra per retrocedir, dreta per avançar</string>
+    <string name="video_settings_g_hold">Mantén premut per accelerar</string>
+    <string name="video_settings_g_hold_summary">Reproducció més ràpida mentre mantens el dit sobre la imatge</string>
+    <string name="video_settings_hold_speed">Velocitat mentre mantens premut</string>
+    <string name="video_settings_remember_brightness">Recorda la brillantor</string>
+    <string name="video_settings_remember_brightness_summary">El vídeo següent comença amb l’últim nivell de brillantor ajustat lliscant el dit</string>
+    <string name="video_settings_audio_language">Idioma d’àudio preferit</string>
+    <string name="video_settings_sort">Ordena per</string>
+    <string name="video_settings_view">Visualització</string>
+    <string name="video_settings_show_continue">Mostra «Continua mirant»</string>
+    <string name="video_settings_show_continue_summary">A la part superior de la biblioteca</string>
+    <string name="video_settings_camera_names">Noms llegibles dels vídeos de la càmera</string>
+    <string name="video_settings_camera_names_summary">«VID_20261118_141941» es mostra com a data i hora</string>
+    <string name="video_settings_hidden_folders">Carpetes ocultes</string>
+    <string name="video_settings_hidden_folders_none">Cap</string>
+    <string name="video_settings_clear_history">Buida «Continua mirant»</string>
+    <string name="video_settings_clear_history_summary">Oblida el punt de reproducció de tots els vídeos</string>
+    <string name="video_settings_clear_history_confirm">Vols oblidar el punt de reproducció de tots els vídeos?</string>
+    <string name="video_settings_clear_history_action">Buida</string>
+    <string name="video_settings_clear_history_done">La llista «Continua mirant» és buida.</string>
+    <string name="video_settings_no_history">No recordis el punt de reproducció</string>
+    <string name="video_settings_no_history_summary">Els vídeos sempre comencen des del principi</string>
+    <string-array name="video_settings_end_entries">
+        <item>Atura al final</item>
+        <item>Repeteix aquest vídeo</item>
+        <item>Reprodueix el següent automàticament</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Pregunta</item>
+        <item>Sempre automàticament</item>
+        <item>Mai</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Ajusta</item>
+        <item>Omple</item>
+        <item>Estira</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Segons el vídeo</item>
+        <item>Segons el sistema</item>
+        <item>Sempre en horitzontal</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Idioma del dispositiu</item>
+        <item>Original</item>
+        <item>Alemany</item>
+        <item>Anglès</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Més recents</item>
+        <item>Nom</item>
+        <item>Mida</item>
+        <item>Durada</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Quadrícula</item>
+        <item>Llista</item>
+    </string-array>
+    <string name="video_player_seek_back_n">Retrocedeix %1$d s</string>
+    <string name="video_player_seek_ahead_n">Avança %1$d s</string>
+    <string name="video_info_title">Informació del vídeo</string>
+    <string name="video_info_name">Títol</string>
+    <string name="video_info_file_name">Nom del fitxer</string>
+    <string name="video_info_duration">Durada</string>
+    <string name="video_info_resolution">Resolució</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Còdec de vídeo</string>
+    <string name="video_info_bitrate">Taxa de bits</string>
+    <string name="video_info_audio">Pistes d’àudio</string>
+    <string name="video_info_subtitles">Subtítols</string>
+    <string name="video_info_size">Mida</string>
+    <string name="video_info_folder">Carpeta</string>
+    <string name="video_info_recorded">Data de gravació</string>
+    <string name="video_info_yes">Sí</string>
+    <string name="video_info_no">No</string>
+    <string name="video_info_none">Cap</string>
+    <string name="video_info_copied">Copiat</string>
+    <string name="video_info_not_playable">no es pot reproduir en aquest dispositiu</string>
+    <string name="video_info_all_details">Tots els detalls del fitxer</string>
+    <string name="video_library_continue">Continua mirant</string>
+    <string name="video_library_all">Tots</string>
+    <string name="video_library_all_videos">Tots els vídeos</string>
+    <string name="video_library_folders">Carpetes</string>
+    <string name="video_library_left_format">%1$s per acabar</string>
+    <string name="video_library_empty">Encara no s’ha trobat cap vídeo. Posa els vídeos en una carpeta com Movies, DCIM o Download i apareixeran aquí.</string>
+    <string name="video_library_access_message">Permet l’accés a l’emmagatzematge perquè Ordo pugui trobar els teus vídeos.</string>
+    <string name="video_more_button">Més opcions</string>
+    <string name="video_more_title">Més</string>
+    <string name="video_more_picture_sound">Imatge i so</string>
+    <string name="video_more_playback">Reproducció</string>
+    <string name="video_more_file">Fitxer</string>
+    <string name="video_seek_chapters">Capítols</string>
+    <string name="video_seek_chapter_untitled">Capítol %1$d</string>
+    <string name="video_seek_chapter_current">En reproducció</string>
+    <string name="video_seek_frame_mode">Fotograma a fotograma</string>
+    <string name="video_seek_frame_back">Fotograma anterior</string>
+    <string name="video_seek_frame_ahead">Fotograma següent</string>
+    <string name="video_seek_frame_close">Surt del mode fotograma a fotograma</string>
+    <string name="video_seek_frame_format">Fotograma %1$d</string>
+    <string name="video_seek_ab_set_a">Marca l’inici del bucle (A)</string>
+    <string name="video_seek_ab_set_b">Marca el final del bucle (B)</string>
+    <string name="video_seek_ab_clear">Finalitza el bucle A-B</string>
+    <string name="video_seek_ab_a_format">A a %1$s. Ara marca B.</string>
+    <string name="video_seek_ab_looping_format">Bucle de %1$s a %2$s</string>
+    <string name="video_seek_ab_cleared">Bucle A-B finalitzat</string>
+    <string name="video_seek_ab_too_short">Marca B una mica més lluny d’A</string>
+    <string name="video_seek_snapshot">Desa el fotograma</string>
+    <string name="video_seek_snapshot_saved">Fotograma desat a Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Obre</string>
+    <string name="video_seek_snapshot_failed">No s’ha pogut desar el fotograma</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Zoom %1$s. Toca per restablir-lo.</string>
+    <string name="video_sound_menu">So</string>
+    <string name="video_sound_own_settings">Només per als vídeos. El so de la música es manté igual</string>
+    <string name="video_sound_dialog">Diàlegs més clars</string>
+    <string name="video_sound_dialog_summary">Situa el nivell de les veus 10 LU (Lleu) o 15 LU (Intens) per sobre de la música i el soroll</string>
+    <string name="video_sound_dialog_light">Lleu · 10 LU</string>
+    <string name="video_sound_dialog_strong">Intens · 15 LU</string>
+    <string name="video_sound_dialog_state">Ara les veus són %1$s LU per sobre de la resta (abans: %2$s LU)</string>
+    <string name="video_sound_understand">Sent millor els diàlegs</string>
+    <string name="video_sound_understand_summary">Veus 15 LU per sobre de la resta i mode nocturn amb un toc. Els subtítols també hi ajuden.</string>
+    <string name="loudness_target_original">Original · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">En moviment · −16 LUFS</string>
+    <string name="video_sound_level_measured">Objectiu %1$s LUFS · aquesta pel·lícula %2$s LUFS</string>
+    <string name="video_sound_night">Mode nocturn</string>
+    <string name="video_sound_night_summary">Atenua les escenes sorolloses i amplifica els diàlegs que se senten poc</string>
+    <string name="video_sound_bass_summary">Més greus per als altaveus petits</string>
+    <string name="video_sound_surround_format">Mescla d’Ordo: el so %1$s s’adapta a dos altaveus mantenint les veus clares</string>
+    <string name="video_sound_spatial_held_back_format">Mescla d’Ordo: si «Diàlegs més clars», el mode nocturn o el so mono estan activats, Ordo mescla el so %1$s en lloc d’utilitzar el so espacial del sistema</string>
+    <string name="video_sound_spatial_format">So espacial del sistema: el so %1$s arriba a Android sense canvis</string>
+    <string name="video_sound_level">Iguala el volum</string>
+    <string name="video_sound_level_summary">Mesura cada pel·lícula un cop en segon pla perquè totes sonin al mateix volum</string>
+    <string name="video_audio_track_menu">Pista d’àudio</string>
+    <string name="video_audio_track_title">Pista d’àudio</string>
+    <string name="video_audio_track_unknown_language">Pista %1$d</string>
+    <string name="video_audio_track_channels">%1$d canals</string>
+    <string name="video_audio_track_unplayable">no es pot reproduir en aquest dispositiu</string>
+    <string name="video_audio_track_none">Aquest vídeo no té cap pista d’àudio.</string>
+    <string name="video_audio_sync">Sincronització de l’àudio</string>
+    <string name="video_audio_sync_summary">Si els llavis i la veu no coincideixen, ajusta el so en intervals de 50 ms. Ordo recorda l’ajust per a cada sortida, com ara els auriculars Bluetooth.</string>
+    <string name="video_audio_sync_zero">Sincronitzat (0 ms)</string>
+    <string name="video_audio_sync_later">So %1$d ms més tard</string>
+    <string name="video_audio_sync_earlier">So %1$d ms abans</string>
+    <string name="video_audio_sync_earlier_button">Avança el so</string>
+    <string name="video_audio_sync_later_button">Retarda el so</string>
+    <string name="video_audio_sync_device">S’aplica a: %1$s</string>
+    <string name="video_audio_sync_speaker">altaveu del dispositiu</string>
+    <string name="video_audio_sync_unknown_device">aquesta sortida</string>
+    <string name="video_audio_sync_reset">Restableix</string>
+    <string name="video_sound_balance_left_button">Més a l’esquerra</string>
+    <string name="video_sound_balance_right_button">Més a la dreta</string>
+    <string name="video_signal_stage_downmix">Mescla d’Ordo en estèreo</string>
+    <string name="video_sound_isolate">Aïllament de diàlegs avançat</string>
+    <string name="video_sound_isolate_summary">Un model de veu que s’executa en aquest dispositiu separa les veus de la música i els efectes i redueix el volum de la resta en 9\u00A0dB. Només per a pel·lícules, no per a música.</string>
+    <string name="video_sound_isolate_downloading">S’està carregant el model… %1$d %%</string>
+    <string name="video_sound_isolate_failed">No s’ha pogut carregar el model. Comprova la connexió i torna-ho a provar.</string>
+    <string name="video_sound_isolate_idle">Només funciona amb so de 48 kHz. Aquesta pel·lícula es reprodueix sense canvis.</string>
+    <string name="video_sound_isolate_note">Desactivat per defecte. El primer cop que l’activis, Ordo et demanarà permís per carregar el model un sol cop des de GitHub (8\u00A0MB, DeepFilterNet3, MIT o Apache 2.0). Després funcionarà sense connexió.</string>
+    <string name="video_sound_isolate_confirm_title">Vols carregar el model de veu?</string>
+    <string name="video_sound_isolate_confirm_message">L’aïllament de diàlegs avançat necessita el model DeepFilterNet3 (8\u00A0MB, MIT o Apache 2.0). Ordo el carrega un sol cop des de GitHub i després funciona sense connexió en aquest dispositiu. És compatible amb «Diàlegs més clars».</string>
+    <string name="video_sound_isolate_confirm_load">Carrega</string>
+    <string name="video_subtitles_title">Subtítols</string>
+    <string name="video_subtitles_off">Desactivats</string>
+    <string name="video_subtitles_load">Carrega subtítols…</string>
+    <string name="video_subtitles_forced">forçats</string>
+    <string name="video_subtitles_track_format">Pista %1$d</string>
+    <string name="video_subtitles_delay">Retard</string>
+    <string name="video_subtitles_earlier_format">Mostra %1$s abans</string>
+    <string name="video_subtitles_later_format">Mostra %1$s més tard</string>
+    <string name="video_subtitles_delay_text_only">Només pots ajustar el temps dels subtítols de text.</string>
+    <string name="video_subtitles_charset">Codificació de caràcters</string>
+    <string name="video_subtitles_charset_auto_format">Automàtica (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Occidental (Windows-1252)</item>
+        <item>Occidental (ISO-8859-15)</item>
+        <item>Centreeuropea (Windows-1250)</item>
+        <item>Ciríl·lica (Windows-1251)</item>
+        <item>Grega (Windows-1253)</item>
+        <item>Turca (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Mida</string>
+    <string name="video_subtitles_size_smaller">Més petits</string>
+    <string name="video_subtitles_size_larger">Més grans</string>
+    <string name="video_subtitles_style">Estil dels subtítols</string>
+    <string name="video_subtitles_style_system">Com el sistema</string>
+    <string name="video_subtitles_style_system_summary">Configuració dels subtítols d’Android (Accessibilitat › Subtítols)</string>
+    <string name="video_subtitles_style_file">Estils del fitxer</string>
+    <string name="video_subtitles_style_file_summary">Els fitxers ASS i SSA conserven els colors, els tipus de lletra i les mides originals</string>
+    <string name="video_subtitles_style_reset">Restableix l’estil</string>
+    <string name="video_subtitles_preview_text">Salutacions des de Colònia –\naixí es veuen els subtítols.</string>
+    <string name="video_subtitles_preview_description">Previsualització dels subtítols sobre una imatge clara i una de fosca</string>
+    <string name="video_subtitles_font">Tipus de lletra</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Estàndard</item>
+        <item>Mitjà</item>
+        <item>Condensat</item>
+        <item>Amb serifa</item>
+    </string-array>
+    <string name="video_subtitles_position">Altura</string>
+    <string name="video_subtitles_position_summary">Distància respecte de la part inferior de la imatge</string>
+    <string name="video_subtitles_position_lower">Més avall</string>
+    <string name="video_subtitles_position_higher">Més amunt</string>
+    <string name="video_subtitles_background">Vora</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Contorn</item>
+        <item>Ombra</item>
+        <item>Requadre</item>
+    </string-array>
+    <string name="video_subtitles_color">Color</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Blanc</item>
+        <item>Groc</item>
+        <item>Cian</item>
+        <item>Verd</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Aquesta pista conté imatges. Els ajustos de mida i color no hi tenen efecte.</string>
+    <string name="video_subtitles_not_subtitle">Aquest fitxer no és de subtítols (SRT, VTT, ASS, SSA o TTML).</string>
+    <string name="video_subtitles_read_error">No s’han pogut llegir els subtítols.</string>
+    <string name="video_subtitles_too_large">El fitxer de subtítols és massa gran.</string>
+    <string name="video_settings_cat_subtitles">Subtítols</string>
+    <string name="video_settings_subtitle_language">Idioma preferit dels subtítols</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Idioma del dispositiu</item>
+        <item>Alemany</item>
+        <item>Anglès</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Subtítols automàtics</string>
+    <string name="video_settings_subtitles_auto_summary">Si l’àudio és en un altre idioma, s’activen els subtítols en el teu idioma. Primer es busca un fitxer a la mateixa carpeta i després una pista dins del vídeo.</string>
+    <string name="video_settings_subtitle_reading">Ajuda a la lectura</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Desactivada</item>
+        <item>Normal (17 caràcters per segon)</item>
+        <item>Lenta (13 caràcters per segon)</item>
+        <item>Ràpida (20 caràcters per segon)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Alenteix breument si el text va massa de pressa</string>
+    <string name="video_settings_subtitle_slow_down_summary">Mentre una línia de subtítols supera la velocitat de lectura permesa, el vídeo es reprodueix a 0,9×. El to del so no canvia.</string>
+    <string name="video_settings_subtitle_sounds">Mostra descripcions de sons</string>
+    <string name="video_settings_subtitle_sounds_summary">Anotacions com [MÚSICA] o (COP DE PORTA) als fitxers de subtítols</string>
+    <string name="video_settings_subtitle_speaker_colors">Acoloreix els noms dels parlants</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Cada nom de parlant, com ara ANNA:, té el seu propi color: groc, cian o verd</string>
+    <string name="document_offer_icon">%1$s a la pantalla d’inici</string>
+    <string name="launcher_pdf_summary">Obre els PDF directament des de la llista d’aplicacions</string>
+    <string name="pdf_all">Tots els PDF</string>
+    <string name="pdf_continue">Continua llegint</string>
+    <string name="pdf_pinned">Fixats</string>
+    <string name="pdf_recent">Recents</string>
+    <string name="pdf_pin">Fixa</string>
+    <string name="pdf_unpin">Desfixa</string>
+    <string name="pdf_empty">Encara no hi ha PDF</string>
+    <string name="pdf_no_pins">Mantén premut un PDF per fixar-lo aquí.</string>
+    <string name="pdf_no_recent">Els PDF que obris apareixeran aquí.</string>
+    <string name="pdf_access">Permet l’accés a l’emmagatzematge perquè Ordo pugui trobar els teus PDF.</string>
+    <string name="pdf_search">Cerca PDF pel nom</string>
+    <string name="pdf_previews">Previsualitza la primera pàgina</string>
+    <string name="pdf_remember">Recorda els PDF oberts recentment</string>
+    <string name="pdf_remember_summary">Si ho desactives, s’esborraran l’historial de PDF i els punts de lectura.</string>
+    <string name="document_add_icon">Afegeix</string>
+    <string name="pdf_empty_message">Els PDF que desis en aquest dispositiu apareixeran aquí.</string>
+    <string name="pdf_pages_badge">%1$d pàg.</string>
+    <string name="pdf_tool_page">Pàgina</string>
+    <string name="pdf_tool_find">Cerca</string>
+    <string name="pdf_tool_reading">Llegeix</string>
+    <string name="pdf_tool_single">Pàgina a pàgina</string>
+    <string name="pdf_tool_continuous">Continu</string>
+    <string name="pdf_tool_fullscreen">Pantalla completa</string>
+    <string name="pdf_tool_light">Clar</string>
+    <string name="pdf_tool_sort">Ordena</string>
+    <string name="pdf_tool_icon">Icona</string>
+    <string name="pdf_tool_colour">Color</string>
+    <string name="pdf_tool_folder">Carpeta</string>
+    <string name="pdf_tool_start">Inici de PDF</string>
+    <string name="pdf_tool_open_with">Obre amb</string>
+    <string name="pdf_tool_view">Visualització</string>
+    <string name="pdf_tool_library">Biblioteca</string>
+    <string name="pdf_tool_night">Nit</string>
+    <string name="pdf_tool_paper">Color de la pàgina</string>
+    <string name="pdf_tool_turn">Pas de pàgina</string>
+    <string name="launcher_icon_style_title">Estil de les icones</string>
+    <string name="launcher_icon_style_summary">Pulse fa servir el color triat per a cada aplicació. Inlay i Fold fan servir el blau.</string>
+    <string name="launcher_color_style_summary">Els colors s’apliquen a Pulse. Inlay i Fold es mantenen en blau.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">Les icones de les aplicacions ara tenen l’estil %1$s. La icona principal d’Ordo no canvia.</string>
+    <string name="settings_open_files_in_own_window_title">Obre els fitxers en una finestra separada</string>
+    <string name="settings_open_files_in_own_window_summary">La carpeta queda oberta. No s’aplica a la caixa forta.</string>
+    <string name="image_editor_ai_subject_short">Detecta el subjecte principal</string>
+    <string name="image_editor_ai_erase_short">Pinta sobre l’objecte</string>
+    <string name="image_editor_ai_upscale_short">4× més gran, fins a 32 MP</string>
+    <string name="image_editor_ai_fast">Versió ràpida</string>
+    <string name="ai_command_short">Escriu o dicta una ordre</string>
+    <string name="ai_setup_short">Primer aproves el pla</string>
+    <string name="ai_ram_short">Memòria RAM insuficient</string>
+    <string name="ai_device_short">Processador incompatible</string>
+    <string name="ai_space_short">Emmagatzematge insuficient</string>
+    <string name="home_customize_short">Mostra i reordena seccions</string>
+    <string name="home_tiles_short">Marca per mostrar-ho a Inici</string>
+    <string name="open_with_short">Marca per obrir-ho en una altra aplicació</string>
+    <string name="page_storages_short">Dispositiu, targetes SD i servidors</string>
+    <string name="page_bookmarks_short">Carpetes al menú lateral</string>
+    <string name="analysis_mine_short">Fotos i fitxers</string>
+    <string name="analysis_system_short">Android i aplicacions</string>
+    <string name="analysis_free_short">Per a fitxers nous</string>
+    <string name="analysis_thumbnails_short">Es tornen a generar</string>
+    <string name="video_audio_sync_detail">Si els llavis i la veu no coincideixen, ajusta el so en intervals de 50 ms. Ordo recorda l’ajust per a cada sortida d’àudio, com ara els auriculars Bluetooth.</string>
+    <string name="video_sound_isolate_detail">Un model de veu del dispositiu separa les veus de la música i els efectes, i redueix la resta en 9 dB. Per a pel·lícules, no per a música.</string>
+    <string name="headphones_virtual_surround_detail">El so 5.1 i 7.1 sembla venir d’altaveus al teu voltant en lloc de dins del cap. Només amb auriculars i quan Android no aplica àudio espacial. Música: a partir de la pista següent.</string>
+    <string name="headphones_calibration_detail">Adapta «So ple a volum baix» als teus auriculars. Tria «Més fort» si sonen fort a poc volum.</string>
+    <string name="audio_sound_bit_perfect_detail">Envia cada cançó sense canvis a un DAC USB compatible. Mentre està actiu, els efectes de so, l’anivellament del volum i el limitador estan&#160;desactivats.</string>
+    <string name="file_job_vault_damaged_name">No s’ha mogut res a la caixa forta. Un fitxer té un caràcter malmès al nom. Canvia-li el nom primer.</string>
+    <string name="text_tool_continue">Continua escrivint</string>
+    <string name="text_tool_new">Nou</string>
+    <string name="text_tool_note">Nota</string>
+    <string name="text_tool_write">Escriptura</string>
+    <string name="text_tool_paper">Paper</string>
+    <string name="text_tool_cream">Crema</string>
+    <string name="text_tool_spacing">Interlineat</string>
+    <string name="text_tool_tight">Estret</string>
+    <string name="text_tool_normal">Normal</string>
+    <string name="text_tool_wide">Ample</string>
+    <string name="text_tool_start">Inici de text</string>
+    <string name="home_action_customize">Personalitza</string>
+    <string name="home_action_legal">Informació legal</string>
+</resources>

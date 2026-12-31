@@ -1,0 +1,393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="ai_summary">
+        <item quantity="one">%1$d fitxategi · %2$s</item>
+        <item quantity="other">%1$d fitxategi · %2$s</item>
+    </plurals>
+    <plurals name="ai_show_all_files">
+        <item quantity="one">Erakutsi %1$d fitxategia</item>
+        <item quantity="other">Erakutsi %1$d fitxategi guztiak</item>
+    </plurals>
+    <plurals name="ai_preview_files_title">
+        <item quantity="one">Eragindako fitxategia (%1$d)</item>
+        <item quantity="other">Eragindako fitxategiak (%1$d)</item>
+    </plurals>
+    <plurals name="ai_filter_older_days">
+        <item quantity="one">%d egun baino zaharragoak</item>
+        <item quantity="other">%d egun baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_filter_older_weeks">
+        <item quantity="one">%d aste baino zaharragoak</item>
+        <item quantity="other">%d aste baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_filter_older_months">
+        <item quantity="one">%d hilabete baino zaharragoak</item>
+        <item quantity="other">%d hilabete baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_filter_older_years">
+        <item quantity="one">%d urte baino zaharragoak</item>
+        <item quantity="other">%d urte baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_large_delete_title">
+        <item quantity="one">Ziur %d fitxategi zakarrontzira eraman nahi duzula?</item>
+        <item quantity="other">Ziur %d fitxategi zakarrontzira eraman nahi dituzula?</item>
+    </plurals>
+    <plurals name="ai_done_move">
+        <item quantity="one">%d fitxategi mugitu da</item>
+        <item quantity="other">%d fitxategi mugitu dira</item>
+    </plurals>
+    <plurals name="ai_done_copy">
+        <item quantity="one">%d fitxategi kopiatu da</item>
+        <item quantity="other">%d fitxategi kopiatu dira</item>
+    </plurals>
+    <plurals name="ai_done_delete">
+        <item quantity="one">%d fitxategi zakarrontzira eraman da</item>
+        <item quantity="other">%d fitxategi zakarrontzira eraman dira</item>
+    </plurals>
+    <plurals name="ai_done_organize">
+        <item quantity="one">%d fitxategi antolatu da</item>
+        <item quantity="other">%d fitxategi antolatu dira</item>
+    </plurals>
+    <plurals name="ai_eta_minutes">
+        <item quantity="one">%d min</item>
+        <item quantity="other">%d min</item>
+    </plurals>
+    <plurals name="ai_eta_seconds">
+        <item quantity="one">%d s</item>
+        <item quantity="other">%d s</item>
+    </plurals>
+    <plurals name="ai_skipped">
+        <item quantity="one">%d saltatu da</item>
+        <item quantity="other">%d saltatu dira</item>
+    </plurals>
+    <plurals name="ai_undone">
+        <item quantity="one">%d fitxategi leheneratu da</item>
+        <item quantity="other">%d fitxategi leheneratu dira</item>
+    </plurals>
+    <plurals name="ai_show_newer_days">
+        <item quantity="one">atzotik</item>
+        <item quantity="other">azken %d egunetakoak</item>
+    </plurals>
+    <plurals name="ai_show_newer_weeks">
+        <item quantity="one">azken astekoak</item>
+        <item quantity="other">azken %d asteetakoak</item>
+    </plurals>
+    <plurals name="ai_show_newer_months">
+        <item quantity="one">azken hilabetekoak</item>
+        <item quantity="other">azken %d hilabeteetakoak</item>
+    </plurals>
+    <plurals name="ai_show_newer_years">
+        <item quantity="one">azken urtekoak</item>
+        <item quantity="other">azken %d urteetakoak</item>
+    </plurals>
+    <plurals name="ai_show_older_days">
+        <item quantity="one">%d egun baino zaharragoak</item>
+        <item quantity="other">%d egun baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_show_older_weeks">
+        <item quantity="one">%d aste baino zaharragoak</item>
+        <item quantity="other">%d aste baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_show_older_months">
+        <item quantity="one">%d hilabete baino zaharragoak</item>
+        <item quantity="other">%d hilabete baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_show_older_years">
+        <item quantity="one">%d urte baino zaharragoak</item>
+        <item quantity="other">%d urte baino zaharragoak</item>
+    </plurals>
+    <plurals name="ai_show_top">
+        <item quantity="one">lehen fitxategia</item>
+        <item quantity="other">lehen %d fitxategiak</item>
+    </plurals>
+    <plurals name="ai_filter_newer_days">
+        <item quantity="one">Azken egunean aldatutakoak</item>
+        <item quantity="other">Azken %d egunetan aldatutakoak</item>
+    </plurals>
+    <plurals name="ai_filter_newer_weeks">
+        <item quantity="one">Azken astean aldatutakoak</item>
+        <item quantity="other">Azken %d asteetan aldatutakoak</item>
+    </plurals>
+    <plurals name="ai_filter_newer_months">
+        <item quantity="one">Azken hilabetean aldatutakoak</item>
+        <item quantity="other">Azken %d hilabeteetan aldatutakoak</item>
+    </plurals>
+    <plurals name="ai_filter_newer_years">
+        <item quantity="one">Azken urtean aldatutakoak</item>
+        <item quantity="other">Azken %d urteetan aldatutakoak</item>
+    </plurals>
+    <plurals name="ai_filter_limit_size">
+        <item quantity="one">Handiena soilik</item>
+        <item quantity="other">%d handienak soilik</item>
+    </plurals>
+    <plurals name="ai_filter_limit_oldest">
+        <item quantity="one">Zaharrena soilik</item>
+        <item quantity="other">%d zaharrenak soilik</item>
+    </plurals>
+    <plurals name="ai_filter_limit_smallest">
+        <item quantity="one">Txikiena soilik</item>
+        <item quantity="other">%d txikienak soilik</item>
+    </plurals>
+    <plurals name="ai_filter_limit_newest">
+        <item quantity="one">Berriena soilik</item>
+        <item quantity="other">%d berrienak soilik</item>
+    </plurals>
+    <plurals name="ai_changed">
+        <item quantity="one">%d aurrebistaz geroztik aldatu da eta bere horretan utzi da</item>
+        <item quantity="other">%d aurrebistaz geroztik aldatu dira eta beren horretan utzi dira</item>
+    </plurals>
+    <plurals name="analysis_suggestion_detail">
+        <item quantity="one">%1$,d fitxategi · %2$s</item>
+        <item quantity="other">%1$,d fitxategi · %2$s</item>
+    </plurals>
+    <plurals name="analysis_treemap_more">
+        <item quantity="one">Beste %d karpeta</item>
+        <item quantity="other">Beste %d karpeta</item>
+    </plurals>
+    <plurals name="analysis_folder_count">
+        <item quantity="one">%,d karpeta</item>
+        <item quantity="other">%,d karpeta</item>
+    </plurals>
+    <plurals name="analysis_file_count">
+        <item quantity="one">%,d fitxategi</item>
+        <item quantity="other">%,d fitxategi</item>
+    </plurals>
+    <plurals name="analysis_scan_files">
+        <item quantity="one">fitxategi</item>
+        <item quantity="other">fitxategi</item>
+    </plurals>
+    <plurals name="analysis_chart_small_types">
+        <item quantity="one">Tamaina txikiagoko %d mota</item>
+        <item quantity="other">Tamaina txikiagoko %d mota</item>
+    </plurals>
+    <plurals name="analysis_trash_folders_message_format">
+        <item quantity="one">%1$d karpeta huts zakarrontzira eraman?</item>
+        <item quantity="other">%1$d karpeta huts zakarrontzira eraman?</item>
+    </plurals>
+    <plurals name="analysis_delete_folders_message_format">
+        <item quantity="one">%1$d karpeta huts behin betiko ezabatu? Ezin da desegin.</item>
+        <item quantity="other">%1$d karpeta huts behin betiko ezabatu? Ezin da desegin.</item>
+    </plurals>
+    <plurals name="music_song_count">
+        <item quantity="one">%d abesti</item>
+        <item quantity="other">%d abesti</item>
+    </plurals>
+    <plurals name="music_selected">
+        <item quantity="one">%d hautatuta</item>
+        <item quantity="other">%d hautatuta</item>
+    </plurals>
+    <plurals name="settings_search_results">
+        <item quantity="one">%d ezarpen aurkitu da</item>
+        <item quantity="other">%d ezarpen aurkitu dira</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_files_format">
+        <item quantity="one">%1$,d fitxategi ezabatu?</item>
+        <item quantity="other">%1$,d fitxategi ezabatu?</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_directories_format">
+        <item quantity="one">%1$,d karpeta eta haren edukia ezabatu? Karpeta horretako ezkutuko fitxategiak ere ezabatuko dira.</item>
+        <item quantity="other">%1$,d karpeta eta haien edukia ezabatu? Karpeta horietako ezkutuko fitxategiak ere ezabatuko dira.</item>
+    </plurals>
+    <plurals name="file_delete_message_multiple_mixed_format">
+        <item quantity="one">%1$,d elementu ezabatu? Karpeta horietako ezkutuko fitxategiak ere ezabatuko dira.</item>
+        <item quantity="other">%1$,d elementu ezabatu? Karpeta horietako ezkutuko fitxategiak ere ezabatuko dira.</item>
+    </plurals>
+    <plurals name="file_list_title_open_file">
+        <item quantity="one">Hautatu fitxategi bat</item>
+        <item quantity="other">Hautatu fitxategiak</item>
+    </plurals>
+    <plurals name="file_list_title_open_directory">
+        <item quantity="one">Hautatu karpeta bat</item>
+        <item quantity="other">Hautatu karpetak</item>
+    </plurals>
+    <plurals name="file_list_folder_hidden_count_format">
+        <item quantity="one">Ezkutuko %1$,d elementu</item>
+        <item quantity="other">Ezkutuko %1$,d elementu</item>
+    </plurals>
+    <plurals name="file_list_hide_from_view_message_format">
+        <item quantity="one">%1$,d elementu ezkutatu da zerrendan</item>
+        <item quantity="other">%1$,d elementu ezkutatu dira zerrendan</item>
+    </plurals>
+    <plurals name="file_list_item_count">
+        <item quantity="one">%1$,d elementu</item>
+        <item quantity="other">%1$,d elementu</item>
+    </plurals>
+    <plurals name="file_properties_basic_contents_format">
+        <item quantity="one">%1$,d elementu, guztira %2$s</item>
+        <item quantity="other">%1$,d elementu, guztira %2$s</item>
+    </plurals>
+    <plurals name="file_properties_apk_requested_permissions_positive_format">
+        <item quantity="one">%1$,d baimen eskatuta</item>
+        <item quantity="other">%1$,d baimen eskatuta</item>
+    </plurals>
+    <plurals name="gallery_album_count">
+        <item quantity="one">%1$d irudi</item>
+        <item quantity="other">%1$d irudi</item>
+    </plurals>
+    <plurals name="gallery_years_ago">
+        <item quantity="one">Duela %1$d urte</item>
+        <item quantity="other">Duela %1$d urte</item>
+    </plurals>
+    <plurals name="home_category_summary">
+        <item quantity="one">%1$d · %2$s</item>
+        <item quantity="other">%1$d · %2$s</item>
+    </plurals>
+    <plurals name="vault_move_message_format">
+        <item quantity="one">%1$d fitxategi zifratuko da eta bere karpetatik kenduko da. Ordutik aurrera, gailu honetako kutxa gotorrean baino ez da egongo. Leheneratu Ordo desinstalatu aurretik.</item>
+        <item quantity="other">%1$d fitxategi zifratuko dira eta euren karpetetatik kenduko dira. Ordutik aurrera, gailu honetako kutxa gotorrean baino ez dira egongo. Leheneratu Ordo desinstalatu aurretik.</item>
+    </plurals>
+    <plurals name="backup_vault_summary_format">
+        <item quantity="one">%1$d fitxategi, pasahitzarekin soilik</item>
+        <item quantity="other">%1$d fitxategi, pasahitzarekin soilik</item>
+    </plurals>
+    <plurals name="backup_done_message_format">
+        <item quantity="one">%1$d fitxategiren babeskopia egin da (%2$s)</item>
+        <item quantity="other">%1$d fitxategiren babeskopia egin da (%2$s)</item>
+    </plurals>
+    <plurals name="backup_done_skipped_format">
+        <item quantity="one">%1$d fitxategi ezin izan da kopiatu eta babeskopian falta da:\n%2$s</item>
+        <item quantity="other">%1$d fitxategi ezin izan dira kopiatu eta babeskopian falta dira:\n%2$s</item>
+    </plurals>
+    <plurals name="restore_preview_files_format">
+        <item quantity="one">%1$d fitxategi · %2$s</item>
+        <item quantity="other">%1$d fitxategi · %2$s</item>
+    </plurals>
+    <plurals name="restore_vault_not_supported_format">
+        <item quantity="one">Babeskopian kutxa gotorreko %1$d fitxategi ere badago. Kanpoan utzi da kutxa gotorra desblokeatu ez delako. Leheneratu babeskopia berriro eta desblokeatu kutxa gotorra fitxategia berreskuratzeko.</item>
+        <item quantity="other">Babeskopian kutxa gotorreko %1$d fitxategi ere badaude. Kanpoan utzi dira kutxa gotorra desblokeatu ez delako. Leheneratu babeskopia berriro eta desblokeatu kutxa gotorra fitxategiak berreskuratzeko.</item>
+    </plurals>
+    <plurals name="restore_vault_preview_format">
+        <item quantity="one">Babeskopian kutxa gotorreko %1$d fitxategi ere badago. Kutxa gotorrera itzuliko da, gailu honetarako zifratuta. Ordok kutxa gotorra desblokeatzeko eskatuko dizu lehenik. Gainerako fitxategiak soilik ere lehenera ditzakezu.</item>
+        <item quantity="other">Babeskopian kutxa gotorreko %1$d fitxategi ere badaude. Kutxa gotorrera itzuliko dira, gailu honetarako zifratuta. Ordok kutxa gotorra desblokeatzeko eskatuko dizu lehenik. Gainerako fitxategiak soilik ere lehenera ditzakezu.</item>
+    </plurals>
+    <plurals name="restore_vault_done_format">
+        <item quantity="one">%1$d fitxategi kutxa gotorrean dago berriro.</item>
+        <item quantity="other">%1$d fitxategi kutxa gotorrean daude berriro.</item>
+    </plurals>
+    <plurals name="trash_move_message_multiple_format">
+        <item quantity="one">%1$d elementu zakarrontzira eraman?</item>
+        <item quantity="other">%1$d elementu zakarrontzira eraman?</item>
+    </plurals>
+    <plurals name="trash_delete_message_format">
+        <item quantity="one">%1$d elementu behin betiko ezabatu? Ezin da desegin.</item>
+        <item quantity="other">%1$d elementu behin betiko ezabatu? Ezin da desegin.</item>
+    </plurals>
+    <plurals name="trash_empty_message_format">
+        <item quantity="one">Zakarrontziko %1$d elementu behin betiko ezabatu? Ezin da desegin.</item>
+        <item quantity="other">Zakarrontziko %1$d elementu guztiak behin betiko ezabatu? Ezin da desegin.</item>
+    </plurals>
+    <plurals name="file_job_restore_renamed_count">
+        <item quantity="one">%1$d fitxategi izen berriarekin leheneratu da, aurreko izena hartuta zegoelako.</item>
+        <item quantity="other">%1$d fitxategi izen berriekin leheneratu dira, aurreko izenak hartuta zeudelako.</item>
+    </plurals>
+    <plurals name="analysis_duplicate_header_format">
+        <item quantity="one">%1$d kopia · %2$s libera daitezke</item>
+        <item quantity="other">%1$d kopia · %2$s libera daitezke</item>
+    </plurals>
+    <plurals name="analysis_trash_message_format">
+        <item quantity="one">%1$d fitxategi (%2$s) zakarrontzira eraman?</item>
+        <item quantity="other">%1$d fitxategi (%2$s) zakarrontzira eraman?</item>
+    </plurals>
+    <plurals name="analysis_delete_message_format">
+        <item quantity="one">%1$d fitxategi (%2$s) behin betiko ezabatu? Ezin da desegin.</item>
+        <item quantity="other">%1$d fitxategi (%2$s) behin betiko ezabatu? Ezin da desegin.</item>
+    </plurals>
+    <plurals name="home_apps_summary">
+        <item quantity="one">%1$d aplikazio</item>
+        <item quantity="other">%1$d aplikazio</item>
+    </plurals>
+    <plurals name="pdf_viewer_matches_format">
+        <item quantity="one">%1$d emaitza</item>
+        <item quantity="other">%1$d emaitza</item>
+    </plurals>
+    <plurals name="file_job_done_copied_format">
+        <item quantity="one">%1$,d fitxategi kopiatu da.</item>
+        <item quantity="other">%1$,d fitxategi kopiatu dira.</item>
+    </plurals>
+    <plurals name="file_job_done_moved_format">
+        <item quantity="one">%1$,d fitxategi lekuz aldatu da.</item>
+        <item quantity="other">%1$,d fitxategi lekuz aldatu dira.</item>
+    </plurals>
+    <plurals name="file_job_done_extracted_format">
+        <item quantity="one">%1$,d fitxategi erauzi da.</item>
+        <item quantity="other">%1$,d fitxategi erauzi dira.</item>
+    </plurals>
+    <plurals name="file_job_done_archived_format">
+        <item quantity="one">%1$,d fitxategi paketatu da.</item>
+        <item quantity="other">%1$,d fitxategi paketatu dira.</item>
+    </plurals>
+    <plurals name="file_job_done_skipped_format">
+        <item quantity="one">%1$,d saltatu da.</item>
+        <item quantity="other">%1$,d saltatu dira.</item>
+    </plurals>
+    <plurals name="file_job_done_renamed_format">
+        <item quantity="one">%1$,d izen egokitu da, karaktere batzuk bertan onartzen ez direlako.</item>
+        <item quantity="other">%1$,d izen egokitu dira, karaktere batzuk bertan onartzen ez direlako.</item>
+    </plurals>
+    <plurals name="duplicate_permanent_many">
+        <item quantity="one">%1$d kopia behin betiko ezabatu?</item>
+        <item quantity="other">%1$d kopia behin betiko ezabatu?</item>
+    </plurals>
+    <plurals name="duplicate_trash_many">
+        <item quantity="one">%1$d kopia zakarrontzira eraman?</item>
+        <item quantity="other">%1$d kopia zakarrontzira eraman?</item>
+    </plurals>
+    <plurals name="duplicate_mixed">
+        <item quantity="one">%1$d kopia ezabatu?</item>
+        <item quantity="other">%1$d kopia ezabatu?</item>
+    </plurals>
+    <plurals name="duplicate_more">
+        <item quantity="one">eta beste %1$d</item>
+        <item quantity="other">eta beste %1$d</item>
+    </plurals>
+    <plurals name="duplicate_deleted_many">
+        <item quantity="one">%1$d kopia ezabatu da. Talde bakoitzean bat geratzen da.</item>
+        <item quantity="other">%1$d kopia ezabatu dira. Talde bakoitzean bat geratzen da.</item>
+    </plurals>
+    <plurals name="duplicate_deleted_mixed">
+        <item quantity="one">%1$d kopia ezabatu da, %2$d behin betiko. Talde bakoitzean bat geratzen da.</item>
+        <item quantity="other">%1$d kopia ezabatu dira, %2$d behin betiko. Talde bakoitzean bat geratzen da.</item>
+    </plurals>
+    <plurals name="text_home_count">
+        <item quantity="one">%d testu</item>
+        <item quantity="other">%d testu</item>
+    </plurals>
+    <plurals name="trash_undo_message">
+        <item quantity="one">%1$d elementu zakarrontzira eraman da</item>
+        <item quantity="other">%1$d elementu zakarrontzira eraman dira</item>
+    </plurals>
+    <plurals name="video_library_seasons_format">
+        <item quantity="one">Denboraldi %1$d</item>
+        <item quantity="other">%1$d denboraldi</item>
+    </plurals>
+    <plurals name="video_library_episodes_format">
+        <item quantity="one">Atal %1$d</item>
+        <item quantity="other">%1$d atal</item>
+    </plurals>
+    <plurals name="video_library_selected_format">
+        <item quantity="one">%1$d hautatuta</item>
+        <item quantity="other">%1$d hautatuta</item>
+    </plurals>
+    <plurals name="video_library_trash_title_format">
+        <item quantity="one">%1$d bideo zakarrontzira eraman?</item>
+        <item quantity="other">%1$d bideo zakarrontzira eraman?</item>
+    </plurals>
+    <plurals name="video_library_delete_title_format">
+        <item quantity="one">%1$d bideo ezabatu?</item>
+        <item quantity="other">%1$d bideo ezabatu?</item>
+    </plurals>
+    <plurals name="video_signal_channels_downmix_format">
+        <item quantity="one">%1$s → Androidek %2$d kanalera murrizten du</item>
+        <item quantity="other">%1$s → Androidek %2$d kanaletara murrizten du</item>
+    </plurals>
+    <plurals name="video_signal_pacing_even_format">
+        <item quantity="one">%1$s, %2$s Hz-eko pantailan: %3$s erregularra (%4$d vsync fotogramako, %5$d fotograma)</item>
+        <item quantity="other">%1$s, %2$s Hz-eko pantailan: %3$s erregularra (%4$d vsync fotogramako, %5$d fotograma)</item>
+    </plurals>
+    <plurals name="video_meter_audio_format">
+        <item quantity="one">%1$s ms · %2$s ms, %3$d buffer azken segundoan</item>
+        <item quantity="other">%1$s ms · %2$s ms, %3$d buffer azken segundoan</item>
+    </plurals>
+</resources>

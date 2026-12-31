@@ -1,0 +1,2265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+        <item>@string/launcher_pdf_label</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">من تطوير %1$s</string>
+    <string name="about_developer_role">المطوّر · GitHub</string>
+    <string name="ai_open">أعطِ Ordo أمرًا</string>
+    <string name="ai_title">ماذا تريد من Ordo أن يفعل؟</string>
+    <string name="ai_subtitle">اكتب أمرًا أو أمْلِه صوتيًا. يعرض لك Ordo كل شيء قبل إجراء أي تغيير.</string>
+    <string name="ai_hint">مثل MP3s from Download to Music</string>
+    <string name="ai_send">أرسل</string>
+    <string-array name="ai_thinking">
+        <item>جارٍ قراءة أمرك…</item>
+        <item>جارٍ تخطيط الخطوات…</item>
+        <item>أوشكنا على الانتهاء…</item>
+    </string-array>
+    <string name="ai_finding_files">جارٍ البحث عن الملفات…</string>
+    <string name="ai_action_move">انقل</string>
+    <string name="ai_action_copy">انسخ</string>
+    <string name="ai_action_delete">انقل إلى المهملات</string>
+    <string name="ai_action_organize">رتّب</string>
+    <string name="ai_route_from_to">من %1$s إلى %2$s</string>
+    <string name="ai_route_from">من %1$s</string>
+    <string name="ai_route_by_type">رتّب %1$s في مجلدات حسب النوع</string>
+    <string name="ai_route_by_month">رتّب %1$s في مجلدات حسب الشهر</string>
+    <string name="ai_internal_storage">وحدة التخزين الداخلية</string>
+    <string name="ai_note_trash">تُنقل إلى المهملات ويمكن استعادتها خلال %d من الأيام.</string>
+    <string name="ai_note_trash_never">تُنقل إلى المهملات وتبقى فيها حتى تفرغها.</string>
+    <string name="ai_note_new_folder">سيُنشأ المجلد «%s».</string>
+    <string name="ai_edit">غيّر</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">الاسم يحتوي على «%s»</string>
+    <string name="ai_filter_larger">أكبر من %1$d %2$s</string>
+    <string name="ai_filter_duplicates">النسخ الزائدة فقط (تبقى النسخة الأصلية)</string>
+    <string name="ai_large_delete_text">من %1$s، بحجم إجمالي %2$s. هذه عملية حذف كبيرة، فتأكد من أنها ما تريده.</string>
+    <string name="ai_kind_audio">الصوتيات</string>
+    <string name="ai_kind_video">الفيديوهات</string>
+    <string name="ai_kind_image">الصور</string>
+    <string name="ai_kind_document">المستندات</string>
+    <string name="ai_kind_archive">الأرشيفات</string>
+    <string name="ai_kind_other">أخرى</string>
+    <string name="ai_ask_source">أي مجلد تقصد؟</string>
+    <string name="ai_ask_destination">أين تريد وضع الملفات؟</string>
+    <string name="ai_ask_text">اختر مجلدًا أو أضفه إلى أمرك.</string>
+    <string name="ai_refused_unsupported_title">لا يستطيع Ordo فعل ذلك بعد</string>
+    <string name="ai_refused_unsupported_text">يمكن لـ Ordo نقل الملفات ونسخها وترتيبها ونقلها إلى المهملات.</string>
+    <string name="ai_refused_delete_title">الأفضل أن تطلب الحذف صراحةً</string>
+    <string name="ai_refused_delete_text">هل تريد حذف ملفات؟ اطلب ذلك صراحةً، مثل «Delete …».</string>
+    <string name="ai_refused_protected_title">هذا المجلد محمي</string>
+    <string name="ai_refused_protected_text">لن تُمس مجلدات النظام والمجلدات المخفية وصور الكاميرا. اذكر الكاميرا إذا كنت تقصدها.</string>
+    <string name="ai_refused_trash_off_title">المهملات معطّلة</string>
+    <string name="ai_refused_trash_off_text">يحذف Ordo الملفات بنقلها إلى المهملات فقط. فعّلها من الإعدادات أولًا.</string>
+    <string name="ai_no_files_title">لا توجد ملفات مطابقة</string>
+    <string name="ai_no_files_text">لا شيء في %s يطابق أمرك.</string>
+    <string name="ai_undo">تراجع</string>
+    <string name="ai_setup_title">أعدّ Ordo AI</string>
+    <string name="ai_setup_subtitle">أعطِ الأوامر بكلماتك. يحوّلها Ordo إلى خطة توافق عليها.</string>
+    <string name="ai_setup_privacy">يعمل بالكامل على هاتفك. لا تغادر ملفاتك وأوامرك الجهاز أبدًا.</string>
+    <string name="ai_check_ram">الذاكرة: %1$s (المطلوب %2$s)</string>
+    <string name="ai_check_space">المساحة المتاحة: %1$s (المطلوب %2$s)</string>
+    <string name="ai_needs_more_memory">ذاكرة جهازك (RAM) تبلغ %1$s، والمطلوب %2$s على الأقل.</string>
+    <string name="ai_needs_instead">يمكنك البحث عن الملفات وترتيبها وتنظيفها في Ordo دون الذكاء الاصطناعي أيضًا.</string>
+    <string name="ai_needs_free_memory">المتاح حاليًا من الذاكرة %1$s فقط، ويحتاج الذكاء الاصطناعي إلى نحو %2$s. أغلق التطبيقات الأخرى وحاول مجددًا.</string>
+    <string name="ai_check_device_ok">معالج 64 بت</string>
+    <string name="ai_check_device_bad">يتطلب معالج 64 بت</string>
+    <string name="ai_check_device_old">يتطلب معالجًا أحدث</string>
+    <string name="ai_setup_download">نزّل الذكاء الاصطناعي عبر Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">يتعذّر تشغيل Ordo AI على هذا الهاتف</string>
+    <string name="ai_setup_retry">حاول التنزيل مجددًا</string>
+    <string name="ai_download_progress">%1$s من %2$s · %3$d %% · يستمر في الخلفية</string>
+    <string name="ai_download_paused">متوقف مؤقتًا – بانتظار الاتصال</string>
+    <string name="ai_download_failed">توقف التنزيل. تحقق من الاتصال وحاول مجددًا.</string>
+    <string name="ai_verifying">جارٍ التحقق من التنزيل…</string>
+    <string name="ai_verify_failed">كان الملف المنزّل تالفًا فتم حذفه. حاول مجددًا.</string>
+    <string name="ai_ready">جاهز. أعطِ أمرك الأول.</string>
+    <string name="ai_starting">جارٍ تشغيل الذكاء الاصطناعي…</string>
+    <string name="ai_start_failed_title">تعذّر تشغيل الذكاء الاصطناعي</string>
+    <string name="ai_start_failed_text">أغلق التطبيقات الأخرى لتحرير الذاكرة وحاول مجددًا.</string>
+    <string name="ai_retry">حاول مجددًا</string>
+    <string name="ai_phase_download">الخطوة 2 من 3 · التنزيل</string>
+    <string name="ai_phase_verify">الخطوة 3 من 3 · التحقق من السلامة</string>
+    <string name="ai_phase_ready">جاهز</string>
+    <string name="ai_download_progress_rate">%1$s من %2$s · %3$s/s · متبقٍ %4$s</string>
+    <string name="ai_download_starting">جارٍ الاتصال…</string>
+    <string name="ai_running">ينفّذ Ordo الخطة…</string>
+    <string name="ai_interrupted_title">توقّف تنفيذ الأمر الأخير</string>
+    <string name="ai_interrupted_text">ربما نُقلت أو نُسخت بعض الملفات بالفعل. تحقّق من المجلدات قبل تنفيذ أمر مجددًا.</string>
+    <string name="ai_ask_which">عدة مجلدات تحمل هذا الاسم. أيّها تقصد؟</string>
+    <string name="ai_check_passed">مستوفى</string>
+    <string name="ai_check_failed">غير مستوفى</string>
+    <string name="ai_download_no_space">المساحة المتاحة غير كافية. حرّر بعض المساحة وحاول مجددًا.</string>
+    <string name="ai_download_waiting_wifi">بانتظار Wi-Fi</string>
+    <string name="ai_mobile_data">نزّل باستخدام بيانات الجوّال بدلًا من ذلك</string>
+    <string name="ai_remove_title">أزل نموذج الذكاء الاصطناعي</string>
+    <string name="ai_remove_text">سيؤدي ذلك إلى تحرير %s. يمكنك تنزيله مجددًا في أي وقت.</string>
+    <string name="ai_remove_confirm">أزل</string>
+    <string name="ai_removed">تمت إزالة نموذج الذكاء الاصطناعي</string>
+    <string name="ai_show_files">الملفات</string>
+    <string name="ai_show_extension">ملفات %s</string>
+    <string name="ai_show_larger">أكبر من %1$d %2$s</string>
+    <string name="ai_show_today">بتاريخ اليوم</string>
+    <string name="ai_show_named">باسم «%s»</string>
+    <string name="ai_show_word">تتضمن «%s»</string>
+    <string name="ai_show_in">في %s</string>
+    <string name="ai_show_largest_first">الأكبر أولًا</string>
+    <string name="ai_show_newest_first">الأحدث أولًا</string>
+    <string name="ai_show_text_note">يقتصر البحث في ملفات PDF وOffice حاليًا على الأسماء.</string>
+    <string name="ai_show_capped">الملفات كثيرة. أوقف Ordo البحث مبكرًا ويعرض جزءًا من النتائج فقط.</string>
+    <string name="ai_hint_title">لا يستطيع Ordo معرفة ذلك بعد</string>
+    <string name="ai_hint_opened">لا أستطيع معرفة آخر مرة فتحت فيها ملفًا. يمكنني عرض الملفات التي لم تتغيّر منذ شهر.</string>
+    <string name="ai_hint_opened_action">اعرض الملفات التي لم تتغيّر</string>
+    <string name="ai_hint_work">لا أعرف أي الملفات تخص العمل. اذكر كلمة من الاسم أو المحتوى، مثل اسم الشركة.</string>
+    <string name="ai_hint_conversation">لا أتذكّر الأوامر السابقة بعد. حدّد الملفات التي تقصدها.</string>
+    <string name="ai_hint_searched">لا أحتفظ بسجل البحث. اذكر كلمة من اسم الملف.</string>
+    <string name="ai_hint_habit">لا أتعلّم عاداتك بعد. حدّد طريقة الفرز، مثل النوع أو الشهر.</string>
+    <string name="ai_hint_dismiss">انقر لكتابة أمر جديد</string>
+    <string name="ai_filter_word">تحتوي على «%s»</string>
+    <string name="ai_filter_today">تغيّرت اليوم</string>
+    <string name="ai_net_ask_title">سؤال سريع</string>
+    <string name="ai_net_ask_refine">عدّل أمرك أعلاه وأرسله مجددًا.</string>
+    <string name="ai_net_ask_model">أي ملفات تقصد؟ حدّد المجلد أو الفترة الزمنية مثلًا.</string>
+    <string name="ai_net_ask_no_source">أي مجلد أستخدم؟ اذكر اسمه، مثل «from Download».</string>
+    <string name="ai_net_ask_no_dest">أين تريد وضع الملفات؟ حدّد المجلد، مثل «to Documents».</string>
+    <string name="ai_net_ask_ambiguous_folder">عدة مجلدات مطابقة: %1$s. أيّها تقصد؟</string>
+    <string name="ai_net_ask_unknown_folder">لم أجد مجلدًا باسم «%1$s». ما اسمه بالضبط؟</string>
+    <string name="ai_net_ask_uncovered">ماذا تقصد بـ«%1$s»؟ إذا كانت جزءًا من اسم الملف، فاكتب «with %1$s in the name».</string>
+    <string name="ai_net_ask_no_reading">لم أجد أي ملف يطابق «%1$s». هل هي جزء من اسم الملف؟ وإلا فحدّد المجلد أو الفترة الزمنية.</string>
+    <string name="ai_net_ask_without">تابع بدون %1$s</string>
+    <string name="ai_net_left_out">استبعدت %1$s. تحقّق من الملفات.</string>
+    <string name="ai_net_ask_exception">هل تريد إبقاء بعض الملفات كما هي؟ لا أفهم ذلك إلا باستخدام «except»، مثل «Delete all PDFs in Download except Invoice».</string>
+    <string name="ai_net_ask_vague_time">ماذا تعني «%1$s» بالنسبة إليك؟ كن أكثر تحديدًا، مثل «older than a year».</string>
+    <string name="ai_net_ask_vague_size">ما الحجم الذي تقصده بـ«%1$s»؟ مثل «larger than 100 MB».</string>
+    <string name="ai_net_refuse_memory">لا أتذكّر الأوامر أو عمليات البحث السابقة. حدّد الملفات التي تقصدها بالضبط.</string>
+    <string name="ai_net_refuse_archive">لا أستطيع ضغط الملفات أو فك ضغطها بعد.</string>
+    <string name="ai_net_refuse_convert">لا أستطيع تحويل الملفات أو دمجها.</string>
+    <string name="ai_net_refuse_rename">لا أستطيع إعادة التسمية بالأوامر بعد. اضغط مطولًا على الملف واختر «أعد التسمية».</string>
+    <string name="ai_net_refuse_share">لا أستطيع المشاركة أو الإرسال بالأوامر. اضغط مطولًا على الملف واختر «شارك».</string>
+    <string name="ai_net_refuse_open">لا أستطيع فتح الملفات أو تشغيلها أو طباعتها بالأوامر. يمكنني عرض الملف، ثم انقر عليه.</string>
+    <string name="ai_net_refuse_restore">لا أستطيع استعادة الملفات بالأوامر. كل ما حذفته موجود في المهملات، ويمكنك استعادته منها.</string>
+    <string name="ai_net_refuse_edit">لا أستطيع تعديل الملفات.</string>
+    <string name="ai_show_between">من %1$s إلى %2$s</string>
+    <string name="ai_show_since">منذ %1$s</string>
+    <string name="ai_show_until">حتى %1$s</string>
+    <string name="ai_show_min_size">بدءًا من %1$s</string>
+    <string name="ai_show_max_size">حتى %1$s</string>
+    <string name="ai_show_terms">مع «%1$s»</string>
+    <string name="ai_show_without">بدون %1$s</string>
+    <string name="ai_show_oldest_first">الأقدم أولًا</string>
+    <string name="ai_show_smallest_first">الأصغر أولًا</string>
+    <string name="ai_download_not_published">إضافة أوامر الذكاء الاصطناعي غير متاحة بعد. ستتوفر في تحديث لاحق.</string>
+    <string name="ai_net_none">يمكن لـ Ordo العثور على الملفات وعرضها ونقلها ونسخها وترتيبها ونقلها إلى المهملات.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">لم أجد أي نتائج تجمع %1$s، لذا بحثت عن %2$s فقط.</string>
+    <string name="ai_net_dropped_all">لم أجد نتائج لـ %1$s، لذا أعرض بقية النتائج المطابقة.</string>
+    <string name="ai_net_count_warning">ذكرت %1$d، لكنني وجدت %2$d. راجع القائمة بعناية.</string>
+    <string name="ai_net_and">" و "</string>
+    <string name="analysis_usage_title">وحدة التخزين</string>
+    <string name="analysis_usage_subtitle">%1$s من %2$s</string>
+    <string name="analysis_usage_center_label">مستخدم</string>
+    <string name="analysis_kind_image">الصور</string>
+    <string name="analysis_kind_audio">الصوتيات</string>
+    <string name="analysis_kind_document">المستندات</string>
+    <string name="analysis_kind_video">الفيديوهات</string>
+    <string name="analysis_kind_apps">ملفات APK</string>
+    <string name="analysis_kind_other">ملفات أخرى</string>
+    <string name="analysis_kind_system">النظام وبيانات التطبيقات</string>
+    <string name="analysis_kind_free">متاح</string>
+    <string name="analysis_cleanup_title">مساحة يمكن تحريرها</string>
+    <string name="analysis_cleanup_headline">يمكن تحرير %s بأمان</string>
+    <string name="analysis_cleanup_none">لا شيء يحتاج إلى تنظيف، كل شيء مرتب.</string>
+    <string name="analysis_cleanup_duplicates">الملفات المكررة</string>
+    <string name="analysis_cleanup_large">الملفات الكبيرة</string>
+    <string name="analysis_cleanup_old">لم تُعدّل منذ 6 أشهر</string>
+    <string name="analysis_cleanup_apks">ملفات APK</string>
+    <string name="analysis_cleanup_trash">المهملات</string>
+    <string name="analysis_cleanup_thumbnails">ذاكرة التخزين المؤقت للصور المصغّرة</string>
+    <string name="analysis_cleanup_thumbnails_hint">يعيد معرض الصور إنشاءها عند الحاجة</string>
+    <string name="analysis_cleanup_system_trash">مهملات Android</string>
+    <string name="analysis_cleanup_system_trash_hint">حُذفت في تطبيقات أخرى، ويفرغها Android بعد 30 يومًا</string>
+    <string name="analysis_cleanup_empty_folders">المجلدات الفارغة</string>
+    <string name="analysis_view">اعرض</string>
+    <string name="analysis_suggestions_title">اقتراحات</string>
+    <string name="analysis_suggestion_old_downloads">تنزيلات أقدم من 6 أشهر</string>
+    <string name="analysis_suggestion_download_apks">ملفات APK في «Download»</string>
+    <string name="analysis_preview">عاين</string>
+    <string name="analysis_treemap_title">توزيع مساحة التخزين</string>
+    <string name="analysis_treemap_subtitle">أكبر المجلدات، انقر على أحدها لفتحه</string>
+    <string name="analysis_growth_title">الإضافات الشهرية</string>
+    <string name="analysis_growth_subtitle">المتوسط %1$s شهريًا · %2$s هذا الشهر</string>
+    <string name="analysis_kind_mine">ملفاتك</string>
+    <string name="analysis_cleanup_safe_none">راجع هذه الملفات قبل حذفها.</string>
+    <string name="analysis_cleanup_review">تستحق المراجعة</string>
+    <string name="analysis_folder_apps">ملفات التطبيقات (%s)</string>
+    <string name="analysis_folder_hidden">%s (مخفي)</string>
+    <string name="analysis_usage_mine_hint">الصور والفيديوهات والموسيقى والتنزيلات وكل ما تحفظه بنفسك</string>
+    <string name="analysis_usage_system_hint">نظام Android وتطبيقاتك وبياناتها</string>
+    <string name="analysis_usage_free_hint">مساحة للصور والتطبيقات والتحديثات الجديدة</string>
+    <string name="analysis_open_folder">افتح في قائمة الملفات</string>
+    <string name="analysis_share_of_files">%s من ملفاتك</string>
+    <string name="analysis_share_of_folder">%1$s من %2$s</string>
+    <string name="analysis_files_subtitle">انقر على الحلقة للتفاصيل، أو على صف لعرض ملفاته</string>
+    <string name="analysis_scan_walking">جارٍ فحص وحدة التخزين</string>
+    <string name="analysis_scan_comparing">جارٍ البحث عن الملفات المكررة</string>
+    <string name="analysis_chart_show_each">اعرض كل نوع</string>
+    <string name="analysis_chart_all_types">كل الأنواع</string>
+    <string name="analysis_tile_loose">ملفات خارج المجلدات الفرعية</string>
+    <string name="analysis_tile_direct">الملفات في %s</string>
+    <string name="analysis_map_hint">انقر على مربّع لعرض التفاصيل</string>
+    <string name="cast_title">شغّل على التلفاز</string>
+    <string name="cast_searching">جارٍ البحث عن أجهزة التلفاز ومكبرات الصوت على شبكة Wi-Fi هذه…</string>
+    <string name="cast_none_found">لم يُعثر على أي تلفاز بعد. يجب أن يتصل الهاتف والتلفاز بشبكة Wi-Fi نفسها.</string>
+    <string name="cast_this_phone">هذا الهاتف</string>
+    <string name="cast_this_phone_summary">التشغيل هنا</string>
+    <string name="cast_connecting">جارٍ الاتصال…</string>
+    <string name="cast_playing_here">قيد التشغيل</string>
+    <string name="cast_stop">أوقف البث</string>
+    <string name="cast_chip">قيد التشغيل على %1$s</string>
+    <string name="cast_chip_connecting">جارٍ الاتصال بـ %1$s…</string>
+    <string name="cast_privacy">يرسل Ordo إلى هذا التلفاز الأغنية قيد التشغيل وصورة غلافها إن وجدت وعنوانها (أو اسم الملف عند غياب العنوان)، بالإضافة إلى الفنان والألبوم ورقم المقطع إن توفرت في الملف. يقتصر الإرسال على هذا التلفاز وأثناء التشغيل فقط.</string>
+    <string name="cast_effects_note">تعمل المؤثرات الصوتية على هذا الهاتف فقط.</string>
+    <string name="cast_error_connect">تعذّر الاتصال بـ %1$s.</string>
+    <string name="cast_error_identity">تعذّر على %1$s إثبات أنه جهاز Cast أصلي، لذا لم يتصل به Ordo.</string>
+    <string name="cast_changed_title">هل هذا هو %1$s حقًا؟</string>
+    <string name="cast_changed_message">يظهر %1$s كجهاز مختلف عن المرة السابقة. اتصل به فقط إذا استبدلته أو أعدت ضبطه.</string>
+    <string name="cast_changed_connect">اتصل على أي حال</string>
+    <string name="cast_unfamiliar">جهاز مختلف عن السابق</string>
+    <string name="cast_error_lost">انقطع الاتصال بـ %1$s. توقفت الموسيقى مؤقتًا هنا.</string>
+    <string name="music_recently_added">المضافة مؤخرًا</string>
+    <string name="music_playing_from">من «%1$s»</string>
+    <string name="music_play_on">شغّل على</string>
+    <string name="music_output_system">سماعات الرأس، Bluetooth، مكبّر الصوت</string>
+    <string name="music_curve_hint">اضغط على نقطة للحظة مع الاستمرار ثم اسحبها</string>
+    <string name="music_tone_voices">الأصوات البشرية</string>
+    <string name="page_settings_appearance">الألوان والوضع الداكن واللغة</string>
+    <string name="page_settings_launcher_icons">أيقونات التطبيق وألوانها</string>
+    <string name="page_settings_storage">المواقع والإشارات المرجعية</string>
+    <string name="page_settings_trash">مدة الاحتفاظ بالملفات المحذوفة</string>
+    <string name="page_form_address">العنوان</string>
+    <string name="page_form_host">عنوان الخادم</string>
+    <string name="page_form_sign_in_with">سجّل الدخول باستخدام</string>
+    <string name="page_form_login">تسجيل الدخول</string>
+    <string name="page_form_more">المزيد</string>
+    <string name="page_form_connect">اتصل</string>
+    <string name="page_form_save_unchecked">احفظ دون تحقق</string>
+    <string name="page_storages_hint">هذه كل المواقع التي يمكن لـ Ordo فتحها، ومنها جهازك وبطاقات SD والخوادم مثل جهاز NAS المنزلي.</string>
+    <string name="page_bookmarks_hint">المجلدات التي تحتاج إليها كثيرًا، مثل الفواتير. تظهر في القائمة الجانبية.</string>
+    <string name="text_editor_unsaved">غير محفوظ</string>
+    <string name="settings_pictures_start">ابدأ بـ</string>
+    <string name="settings_pictures_start_last">آخر عرض</string>
+    <string name="settings_pictures_size">حجم الصور</string>
+    <string name="settings_pictures_size_small">صغير</string>
+    <string name="settings_pictures_size_normal">عادي</string>
+    <string name="settings_pictures_size_large">كبير</string>
+    <string name="settings_pictures_hidden">الألبومات المخفية</string>
+    <string name="settings_pictures_hide">أخفِ الألبومات</string>
+    <string name="settings_pictures_hidden_none">كل الألبومات ظاهرة</string>
+    <string name="settings_pictures_hidden_count">المخفية: %1$d</string>
+    <string name="settings_pictures_show_again">انقر لإظهاره مجددًا</string>
+    <string name="settings_pictures_hide_hint">تُخفى الألبومات المحددة من الخط الزمني وقائمة الألبومات. لا يُحذف شيء، وتظل الصور متاحة عبر البحث ومدير الملفات والتطبيقات الأخرى.</string>
+    <string name="gallery_all_hidden">كل الألبومات مخفية. يمكنك إظهارها مجددًا من الإعدادات.</string>
+    <string name="settings_pictures_export">النسخ المصدّرة</string>
+    <string name="settings_pictures_strip_on">النسخة تخلو من بيانات موقع التصوير والكاميرا</string>
+    <string name="settings_pictures_strip_off">النسخة تحتفظ ببيانات الموقع والكاميرا</string>
+    <string name="headphones_title">سماعات الرأس</string>
+    <string name="headphones_entry_summary">متوقفة · صوت محيطي افتراضي وصوت ممتلئ عند خفض مستوى الصوت وتصحيح صوت السماعات</string>
+    <string name="headphones_open">افتح إعدادات سماعات الرأس</string>
+    <string name="headphones_virtual_surround">صوت محيطي افتراضي</string>
+    <string name="headphones_virtual_surround_summary">يبدو صوت 5.1 و7.1 وكأنه صادر من مكبّرات صوت حولك بدلًا من داخل رأسك. يعمل مع سماعات الرأس فقط، وعندما لا يطبّق Android الصوت المكاني بالفعل. يُطبّق على الموسيقى بدءًا من المقطع التالي.</string>
+    <string name="headphones_virtual_surround_format">صوت محيطي افتراضي: يبدو صوت %1$s وكأنه صادر من مكبّرات حولك</string>
+    <string name="headphones_calibration_title">ما مدى ارتفاع صوت سماعاتك؟</string>
+    <string name="headphones_calibration_summary">يضبط ميزة «صوت ممتلئ عند خفض مستوى الصوت» وفقًا لسماعاتك. اختر «أعلى» إذا كان صوتها مرتفعًا حتى عند مستوى صوت منخفض.</string>
+    <string name="headphones_calibration_quieter">أخفض</string>
+    <string name="headphones_calibration_normal">عادي</string>
+    <string name="headphones_calibration_louder">أعلى</string>
+    <string name="headphones_correction_title">تصحيح صوت السماعات</string>
+    <string name="headphones_correction_summary">يوازن صوت سماعاتك وفقًا لقياسات AutoEq لطرازها. يعمل فقط عند توصيل سماعات الرأس.</string>
+    <string name="headphones_correction_search">ابحث عن طراز، مثل HD 650</string>
+    <string name="headphones_correction_off">أوقف التصحيح</string>
+    <string name="headphones_correction_state">التصحيح: %1$s</string>
+    <string name="headphones_correction_source">القياس بواسطة %1$s</string>
+    <string name="headphones_correction_selected">%1$s، محدد</string>
+    <string name="headphones_correction_none">لم يُعثر على أي طراز</string>
+    <string name="headphones_correction_more">عرض %1$d من %2$d. اكتب المزيد لتضييق نطاق البحث.</string>
+    <string name="headphones_correction_count">عدد الطرازات: %1$d</string>
+    <string name="home_storage_open">افتح</string>
+    <string name="home_storage_analyze">حلّل</string>
+    <string name="image_editor_title">عدّل الصورة</string>
+    <string name="image_editor_crop">الاقتصاص والتدوير</string>
+    <string name="image_editor_crop_tool">اقتصاص</string>
+    <string name="image_editor_light">الإضاءة</string>
+    <string name="image_editor_color">الألوان</string>
+    <string name="image_editor_heal">إزالة العيوب</string>
+    <string name="image_editor_heal_description">مرّر الفرشاة فوق العيب لإزالته</string>
+    <string name="image_editor_heal_limit_reached">يمكن إزالة 64 عيبًا كحد أقصى.</string>
+    <string name="image_editor_curves">المنحنيات</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">المظاهر</string>
+    <string name="image_editor_strength">الشدة</string>
+    <string name="image_editor_import_lut">استورد</string>
+    <string name="image_editor_lut_import_error">تعذّر استيراد مظهر .cube هذا.</string>
+    <string name="image_editor_brush_point_budget_reached">بلغت الحد الأقصى لضربات الفرشاة هنا.</string>
+    <string name="image_editor_look_warm">دافئ</string>
+    <string name="image_editor_look_cool">بارد</string>
+    <string name="image_editor_look_faded">باهت</string>
+    <string name="image_editor_look_contrast">تباين+</string>
+    <string name="image_editor_look_mono">أبيض وأسود</string>
+    <string name="image_editor_look_film">فيلمي</string>
+    <string name="image_editor_look_none">بلا تأثير</string>
+    <string name="image_editor_save_look">احفظ المظهر</string>
+    <string name="image_editor_look_name">الاسم</string>
+    <string name="image_editor_look_saved">تم حفظ المظهر</string>
+    <string name="image_editor_look_save_error">تعذّر حفظ المظهر.</string>
+    <string name="image_editor_look_options">أعد التسمية أو احذف</string>
+    <string name="image_editor_look_delete_confirm">هل تريد حذف المظهر «%1$s»؟</string>
+    <string name="image_editor_exposure">التعريض</string>
+    <string name="image_editor_contrast">التباين</string>
+    <string name="image_editor_levels">المستويات</string>
+    <string name="image_editor_temperature">حرارة اللون</string>
+    <string name="image_editor_tint">الصبغة</string>
+    <string name="image_editor_saturation">التشبّع</string>
+    <string name="image_editor_vibrance">حيوية الألوان</string>
+    <string name="image_editor_hue">درجة اللون</string>
+    <string name="image_editor_lightness">الإضاءة</string>
+    <string name="image_editor_straighten">قوّم الصورة</string>
+    <string name="image_editor_rotate">دوّر 90°</string>
+    <string name="image_editor_flip">اقلب</string>
+    <string name="image_editor_free">حر</string>
+    <string name="image_editor_original">الأصلية</string>
+    <string name="image_editor_compare">قارن قبل التعديل وبعده</string>
+    <string name="image_editor_edited">المعدّلة</string>
+    <string name="image_editor_undo">تراجع</string>
+    <string name="image_editor_redo">أعد الإجراء</string>
+    <string name="image_editor_reset_all">أعد ضبط الكل</string>
+    <string name="image_editor_panel_bottom">اللوحة في الأسفل</string>
+    <string name="image_editor_tools">الأدوات</string>
+    <string name="image_editor_export_copy">صدّر نسخة</string>
+    <string name="image_editor_leave_title">هل تريد حفظ التغييرات؟</string>
+    <string name="image_editor_cancel">إلغاء</string>
+    <string name="image_editor_open">افتح</string>
+    <string name="image_editor_exporting">جارٍ تصدير الصورة</string>
+    <string name="image_export_format">التنسيق</string>
+    <string name="image_export_auto">تلقائي (PNG لصور PNG والصور الشفافة، وJPEG للبقية)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">الحجم</string>
+    <string name="image_export_original_size">الحجم الأصلي</string>
+    <string name="image_export_long_edge_4096">الضلع الأطول 4096 px</string>
+    <string name="image_export_long_edge_2048">الضلع الأطول 2048 px</string>
+    <string name="image_export_long_edge_1080">الضلع الأطول 1080 px</string>
+    <string name="image_export_strip_metadata">أزل بيانات الموقع والكاميرا</string>
+    <string name="image_editor_exported">تم تصدير النسخة</string>
+    <string name="image_editor_error">تعذّر تعديل الصورة.</string>
+    <string name="image_editor_source_missing">لم تعد الصورة موجودة. تظل تعديلاتك معروضة، لكن يتعذّر حفظها.</string>
+    <string name="image_editor_decrease">قلّل %1$s</string>
+    <string name="image_editor_increase">زد %1$s</string>
+    <string name="image_editor_hsl_range">نطاق درجة اللون عند %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">يتعذّر عرض بعض التعديلات المحفوظة.</string>
+    <string name="image_recipe_copy">انسخ الإعدادات</string>
+    <string name="image_recipe_paste">الصق الإعدادات</string>
+    <string name="image_recipe_include_crop_rotation">طبّق الاقتصاص والتدوير</string>
+    <string name="image_recipe_export_copies">صدّر نسخًا أيضًا</string>
+    <string name="image_recipe_paste_dialog_title">الصق الإعدادات</string>
+    <string name="image_recipe_copied">تم نسخ الإعدادات</string>
+    <string name="image_recipe_copy_error">تعذّر نسخ الإعدادات</string>
+    <string name="image_recipe_batch_progress_title">جارٍ تطبيق إعدادات الصور</string>
+    <string name="image_recipe_batch_progress_format">%1$d من أصل %2$d صورة</string>
+    <string name="image_recipe_batch_result_title">تم تطبيق إعدادات الصور</string>
+    <string name="image_recipe_batch_result_summary">تم التطبيق: %1$d، تم التخطي: %2$d، فشل: %3$d</string>
+    <string name="image_recipe_read_error">تعذّرت قراءة الصورة</string>
+    <string name="image_recipe_decode_error">تعذّر فتح الصورة</string>
+    <string name="image_recipe_saved_unreadable">تعذّرت قراءة التعديل المحفوظ</string>
+    <string name="image_editor_draft_unreadable">تعذّرت استعادة بعض التغييرات غير المحفوظة.</string>
+    <string name="image_recipe_export_failed">تم تطبيق الإعدادات وتعذّر تصدير النسخة: %1$s</string>
+    <string name="image_editor_highlights">الإضاءات</string>
+    <string name="image_editor_shadows">الظلال</string>
+    <string name="image_editor_whites">درجات الأبيض</string>
+    <string name="image_editor_blacks">درجات الأسود</string>
+    <string name="image_editor_effects">التأثيرات</string>
+    <string name="image_editor_vignette">تعتيم الحواف</string>
+    <string name="image_editor_grain">الحبيبات</string>
+    <string name="image_editor_sharpen">الحدّة</string>
+    <string name="image_editor_vignette_midpoint">نقطة المنتصف</string>
+    <string name="image_editor_vignette_feather">نعومة الحواف</string>
+    <string name="image_editor_grain_size">حجم الحبيبات</string>
+    <string name="image_editor_sharpen_radius">نصف القطر</string>
+    <string name="image_editor_sharpen_masking">القناع</string>
+    <string name="image_editor_detail">التفاصيل</string>
+    <string name="image_editor_noise_luminance">تقليل التشويش</string>
+    <string name="image_editor_noise_color">تقليل تشويش الألوان</string>
+    <string name="image_editor_grading">تصحيح الألوان</string>
+    <string name="image_editor_midtones">الدرجات المتوسطة</string>
+    <string name="image_editor_grading_balance">التوازن</string>
+    <string name="image_editor_grading_blend">المزج</string>
+    <string name="image_editor_clarity">الوضوح</string>
+    <string name="image_editor_texture">الملمس</string>
+    <string name="image_editor_dehaze">إزالة الضباب</string>
+    <string name="image_editor_whole_picture">الصورة كاملة</string>
+    <string name="image_editor_layer_opacity">العتامة</string>
+    <string name="image_editor_layer_hide">أخفِ</string>
+    <string name="image_editor_layer_show">أظهر</string>
+    <string name="image_editor_layer_hidden">مخفية</string>
+    <string name="image_editor_layer_up">انقل لأعلى</string>
+    <string name="image_editor_layer_down">انقل لأسفل</string>
+    <string name="image_editor_auto">تلقائي</string>
+    <string name="image_editor_histogram">المدرج التكراري</string>
+    <string name="image_editor_highlights_clipped">المناطق الساطعة فاقدة التفاصيل: %1$s</string>
+    <string name="image_editor_shadows_clipped">الظلال فاقدة التفاصيل: %1$s</string>
+    <string name="image_viewer_share_which">أي نسخة تريد مشاركتها؟</string>
+    <string name="image_viewer_share_preparing">جارٍ تجهيز الصورة المعدّلة</string>
+    <string name="image_viewer_share_edited_error">تعذّرت مشاركة الصورة المعدّلة.</string>
+    <string name="image_editor_ai">الذكاء الاصطناعي</string>
+    <string name="image_editor_ai_tap">انقر للتحديد</string>
+    <string name="image_editor_ai_subject">حدّد العنصر الرئيسي</string>
+    <string name="image_editor_ai_erase">أزل عنصرًا</string>
+    <string name="image_editor_ai_upscale">كبّر ×4</string>
+    <string name="image_editor_ai_tap_hint">انقر على ما تريد الاحتفاظ به. تضيف كل نقرة جزءًا إلى التحديد.</string>
+    <string name="image_editor_ai_subject_hint">يحدّد العنصر الرئيسي في الصورة.</string>
+    <string name="image_editor_ai_quick_instead">تُستخدم النسخة السريعة هنا بدلًا منها.</string>
+    <string name="image_editor_ai_erase_hint">مرّر الفرشاة فوق ما تريد إزالته.</string>
+    <string name="image_editor_ai_quality">أفضل جودة</string>
+    <string name="image_editor_ai_upscale_hint">يكبّر الصورة 4× حتى 32 ميغابكسل.</string>
+    <string name="image_editor_ai_save_cutout">اعزل العنصر</string>
+    <string name="image_editor_ai_clear">امسح</string>
+    <string name="image_editor_ai_erase_run">أزل</string>
+    <string name="image_editor_ai_upscale_run">كبّر</string>
+    <string name="image_editor_ai_saving_cutout">جارٍ عزل العنصر</string>
+    <string name="image_editor_ai_failed">تعذّر على أداة الذكاء الاصطناعي إكمال العملية. لم تتغيّر صورتك.</string>
+    <string name="image_editor_object_removed">تمت إزالة العنصر</string>
+    <string name="image_editor_background_removed">تمت إزالة الخلفية</string>
+    <string name="image_editor_cut_out">تم عزل العنصر</string>
+    <string name="image_editor_enlarged">تم تكبير الصورة</string>
+    <string name="image_editor_save_new_picture">يحفظ صورة جديدة. تبقى الصورة الأصلية كما هي.</string>
+    <string name="image_editor_picture_saved">تم الحفظ كصورة جديدة. تبقى الصورة الأصلية كما هي.</string>
+    <string name="image_editor_selection_empty">لم يُحدّد شيء بعد</string>
+    <string name="image_editor_selection_ready">تم تحديد المنطقة</string>
+    <string name="image_editor_ai_erasing">جارٍ إزالة العنصر</string>
+    <string name="image_editor_ai_upscaling">جارٍ التكبير</string>
+    <string name="image_editor_ai_unsupported">تتطلب أدوات الذكاء الاصطناعي للصور جهازًا بنظام 64 بت.</string>
+    <string name="image_editor_ai_download">نزّل (%1$s)</string>
+    <string name="image_editor_ai_download_text">يُنزّل النموذج (%1$s) مرة واحدة ثم يعمل على هذا الجهاز. لا تغادر صورتك الجهاز أبدًا.</string>
+    <string name="image_editor_ai_download_progress">%1$s من %2$s</string>
+    <string name="image_editor_ai_download_not_found">النموذج غير متاح حاليًا. حاول مجددًا لاحقًا.</string>
+    <string name="image_editor_ai_remove_models">أزل نماذج الذكاء الاصطناعي (%1$s)</string>
+    <string name="image_viewer_details">التفاصيل</string>
+    <string name="image_viewer_details_lens">العدسة</string>
+    <string name="image_viewer_details_exposure">التعريض</string>
+    <string name="image_viewer_details_show_on_map">أظهر على الخريطة</string>
+    <string name="image_export_too_large">الصورة كبيرة جدًا بحيث يتعذّر تصديرها بحجمها الأصلي. اختر حجمًا أصغر.</string>
+    <string name="image_editor_ai_studio">أدوات الذكاء الاصطناعي</string>
+    <string name="image_editor_ai_studio_text">تتم جميع العمليات على جهازك</string>
+    <string name="image_editor_ai_card_cutout">أزل الخلفية</string>
+    <string name="image_editor_ai_card_cutout_text">يبقى العنصر الرئيسي فقط</string>
+    <string name="image_editor_ai_card_erase_text">مرّر الفرشاة فوقه</string>
+    <string name="image_editor_ai_card_upscale_text">بكسلات أكثر وتفاصيل أدق</string>
+    <string name="image_editor_ai_card_auto">حسّن تلقائيًا</string>
+    <string name="image_editor_ai_card_auto_text">الإضاءة والتباين</string>
+    <string name="image_editor_ai_card_heal_text">نقرة واحدة تكفي</string>
+    <string name="image_editor_ai_card_download">يُنزّل %1$s مرة واحدة</string>
+    <string name="image_editor_reset_value">أعد ضبط القيمة</string>
+    <string name="image_editor_ai_card_tap">اعزل العنصر</string>
+    <string name="image_editor_ai_mobile_data">نزّل عبر بيانات الجوّال</string>
+    <string name="image_editor_ai_card_tap_text">انقر على ما تريد الاحتفاظ به</string>
+    <string name="image_editor_show_clipping">أظهر مناطق فقدان التفاصيل</string>
+    <string name="image_editor_crop_corner_top_left">الزاوية العلوية اليسرى لإطار القص</string>
+    <string name="image_editor_crop_corner_top_right">الزاوية العلوية اليمنى لإطار القص</string>
+    <string name="image_editor_crop_corner_bottom_right">الزاوية السفلية اليمنى لإطار القص</string>
+    <string name="image_editor_crop_corner_bottom_left">الزاوية السفلية اليسرى لإطار القص</string>
+    <string name="image_editor_crop_edge_top">الحافة العلوية لإطار القص</string>
+    <string name="image_editor_crop_edge_right">الحافة اليمنى لإطار القص</string>
+    <string name="image_editor_crop_edge_bottom">الحافة السفلية لإطار القص</string>
+    <string name="image_editor_crop_edge_left">الحافة اليسرى لإطار القص</string>
+    <string name="image_editor_crop_move">حرّك إطار القص</string>
+    <string name="image_editor_before">قبل</string>
+    <string name="image_editor_after">بعد</string>
+    <string name="image_editor_hue_red">أحمر</string>
+    <string name="image_editor_hue_orange">برتقالي</string>
+    <string name="image_editor_hue_lime">أخضر ليموني</string>
+    <string name="image_editor_hue_green">أخضر</string>
+    <string name="image_editor_hue_cyan">سماوي</string>
+    <string name="image_editor_hue_blue">أزرق</string>
+    <string name="image_editor_hue_violet">بنفسجي</string>
+    <string name="image_editor_hue_pink">وردي</string>
+    <string name="image_editor_tool_filter">الفلاتر</string>
+    <string name="image_editor_tool_spots">أزل البقع</string>
+    <string name="image_editor_tool_part">جزء فقط</string>
+    <string name="image_editor_tool_colors">الألوان</string>
+    <string name="image_editor_tool_tint">درجة اللون</string>
+    <string name="image_editor_hint_erase">مرّر الفرشاة فوق ما تريد إزالته</string>
+    <string name="image_editor_hint_tap">اضغط على ما تريد إبقاءه</string>
+    <string name="image_editor_hint_heal">اضغط على بقعة</string>
+    <string name="image_editor_hint_curves">اسحب الخط لأعلى لزيادة السطوع ولأسفل للتعتيم</string>
+    <string name="image_editor_hint_area">اسحب للتحريك واسحب نقطة لتغيير الحجم</string>
+    <string name="image_editor_hint_area_brush">مرّر الفرشاة فوق الجزء الذي تريد تغييره</string>
+    <string name="image_editor_ai_quality_slow">أفضل جودة (تستغرق وقتًا أطول)</string>
+    <string name="image_editor_ai_finding">جارٍ البحث عن العنصر الرئيسي…</string>
+    <string name="image_editor_area_title">أي جزء تريد تغييره؟</string>
+    <string name="image_editor_area_gradient">تدرّج</string>
+    <string name="image_editor_area_gradient_example">مثل السماء</string>
+    <string name="image_editor_area_circle">دائرة</string>
+    <string name="image_editor_area_circle_example">مثل الوجه</string>
+    <string name="image_editor_area_brush_example">حدّده بالفرشاة بنفسك</string>
+    <string name="image_editor_area_more">منطقة أخرى</string>
+    <string name="image_editor_area_show">أظهر المنطقة</string>
+    <string name="image_editor_channel_all">الكل</string>
+    <string name="image_editor_turn">دوّر</string>
+    <string name="image_editor_save_copy">احفظ نسخة</string>
+    <string name="legal_title">الإشعار القانوني والخصوصية</string>
+    <string name="legal_imprint_title">الإشعار القانوني</string>
+    <string name="legal_privacy_title">سياسة الخصوصية</string>
+    <string-array name="legal_imprint_titles">
+        <item>مقدّم الخدمة (المادة 5 من DDG، ألمانيا)</item>
+        <item>بيانات الاتصال</item>
+        <item>المسؤول عن المحتوى</item>
+        <item>المصدر المفتوح والمسؤولية القانونية</item>
+        <item>تسوية النزاعات</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nألمانيا</item>
+        <item>البريد الإلكتروني: belkis.aslani@gmail.com\nالهاتف: +49 176 81462526</item>
+        <item>Belkis Aslani، العنوان المذكور أعلاه.</item>
+        <item>Ordo مجاني ومفتوح المصدر. التطبيق مرخّص بموجب رخصة GNU العمومية العامة، الإصدار 3 أو أي إصدار لاحق. يُقدّم دون ضمان في حدود ما يسمح به القانون.\n\nالشفرة المصدرية: https://github.com/BEKO2210/ordo\n\nيستند Ordo إلى تطبيق «Material Files» من تطوير Hai Zhang.</item>
+        <item>لا أشارك في إجراءات تسوية النزاعات أمام هيئة تحكيم المستهلكين، ولست ملزمًا بالمشاركة فيها.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>باختصار</item>
+        <item>المسؤول عن معالجة البيانات</item>
+        <item>الأذونات</item>
+        <item>البيانات على جهازك</item>
+        <item>الخزنة</item>
+        <item>النسخ الاحتياطي</item>
+        <item>خوادمك الخاصة</item>
+        <item>أوامر الذكاء الاصطناعي</item>
+        <item>Google Play</item>
+        <item>الموقع الإلكتروني</item>
+        <item>التواصل عبر البريد الإلكتروني</item>
+        <item>حقوقك</item>
+        <item>آخر تحديث</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>لا يحتوي Ordo على إعلانات أو أدوات تتبّع أو تحليلات، ولا يرسل ملفاتك إليّ. تبقى ملفاتك على جهازك، إلا إذا شغّلت أحدها على تلفاز أو أرسلته إلى خادم أعددته أو تركت خادم FTP المدمج قيد التشغيل. لا ينشئ Ordo اتصالًا بالشبكة من تلقاء نفسه. يتصل فقط بناءً على طلبك: بخادم أعددته، أو عبر خادم FTP المدمج ما دمت تتركه قيد التشغيل ليتمكّن جهاز آخر على شبكتك من جلب الملفات، أو عند البحث عن أجهزة الكمبيوتر على شبكة Wi-Fi لديك بالاستعلام من كل عنوان على شبكتك المنزلية عن وجود مجلد مشترك، أو عند فتح «شغّل على التلفاز» بالبحث عن تلفاز على شبكة Wi-Fi لديك، وبعد اختيارك لتلفاز فقط، بإرسال الأغنية أو الفيديو إليه مع صورة الغلاف أو الترجمة والعنوان (وفي حالة الأغنية، اسم الفنان والألبوم ورقم المسار أيضًا إذا كانت موجودة في الملف. وإذا لم يكن للملف عنوان، يُستخدم اسم الملف عنوانًا له. لا تُرسل ملفات أخرى). نقل الملفات غير مشفّر ويقتصر على شبكتك المنزلية. عند إعداد أوامر الذكاء الاصطناعي، ينزّل التطبيق النموذج اللغوي مرة واحدة. وعند الضغط على «حمّل» ضمن ميزة «عزل الحوار المحسّن» في مشغّل الفيديو، ينزّل نموذجًا صغيرًا للكلام مرة واحدة. يرسل تنزيل نموذج الكلام أيضًا تفاصيل الاتصال التي يضيفها Android، ومنها إصدار Android وطراز الهاتف، ويرى الخادم عنوان IP الخاص بك. إذا ضغطت لتقييم التطبيق أو مشاركته أو إرسال ملاحظات، يفتح Ordo المتجر أو لوحة المشاركة أو صفحة GitHub. تتضمن الملاحظات مسبقًا إصدار التطبيق والشركة المصنّعة للهاتف وطرازه وإصدار Android، ولا تتضمن أسماء الملفات. إذا ضغطت على «أظهر العنوان» في صورة أو فيديو يتضمن موقعًا جغرافيًا، يستعلم Ordo من خدمة تحديد العناوين على جهازك.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nألمانيا\nالبريد الإلكتروني: belkis.aslani@gmail.com</item>
+        <item>يطلب Ordo الأذونات التي يحتاج إليها مدير الملفات فقط:\n\n• الوصول إلى جميع الملفات: عرض الملفات ونسخها ونقلها وإعادة تسميتها وحذفها.\n• الاطّلاع على التطبيقات المثبّتة: عرض قائمة التطبيقات وفتح الملفات بالتطبيق المناسب.\n• تثبيت التطبيقات وإزالتها: فقط عندما تبدأ العملية في Ordo.\n• الإنترنت وحالة Wi-Fi: للخوادم التي تعدّها، وخادم FTP المدمج، والبحث عن أجهزة الكمبيوتر على شبكة Wi-Fi لديك، والتشغيل على التلفاز، وتنزيل نموذج الذكاء الاصطناعي مرة واحدة، ونموذج الكلام الاختياري في مشغّل الفيديو.\n• الإشعارات وخدمة الخلفية: لمواصلة المهام الطويلة وعرض تقدّمها. وتتيح خدمة من النوع نفسه استمرار تشغيل الموسيقى وصوت الفيديو عند مغادرته واستمرار تشغيل خادم FTP.\n• إعدادات الصوت: لإرسال الموسيقى دون تعديل إلى جهاز صوت USB.\n• بصمة الإصبع أو قفل الشاشة: يجري Android عملية التحقق، ولا يعرف Ordo سوى ما إذا كانت ناجحة.\n• الاختصارات: فقط عند إضافة اختصار إلى الشاشة الرئيسية.</item>
+        <item>يخزّن Ordo البيانات على جهازك فقط، وهي إعداداتك وإشاراتك المرجعية وبيانات تسجيل الدخول إلى الخوادم التي تعدّها. تبقى الملفات المحذوفة في مجلد «.OrdoTrash» على وحدة التخزين نفسها، عادةً لمدة 30 يومًا.\n\nلا يرسل Ordo أيًا من هذه البيانات إليّ أو إلى أي جهة أخرى. Ordo مستثنى من النسخ الاحتياطي في Android، فلا تُنقل الإعدادات أو بيانات تسجيل الدخول أو الخزنة إلى حسابك على Google أو إلى هاتف جديد أثناء نقل البيانات.\n\nعند إلغاء تثبيت Ordo، يحذف Android بيانات التطبيق من الجهاز.\n\nفي خصائص صورة أو فيديو يتضمن موقعًا جغرافيًا، يعرض Ordo الإحداثيات فقط في البداية. ولا يبحث عن العنوان إلا عند الضغط على «أظهر العنوان». حينها يستعلم Ordo من خدمة تحديد العناوين على جهازك، التي ترسل الإحداثيات عادةً إلى Google. ولا يخزّن Ordo نفسه هذه الإحداثيات أو يرسلها.</item>
+        <item>يشفّر Ordo الملفات في الخزنة باستخدام AES-256 ويحتفظ بها في مساحة التخزين المحمية الخاصة بالتطبيق. يبقى مفتاح التشفير في مخزن المفاتيح على جهازك ولا يغادره أبدًا.\n\nعند نقل ملف إلى الخزنة، يحتفظ Ordo بموقعه السابق بصيغة مشفّرة حتى يزيل آثاره خارج الخزنة، وهي سجل التشغيل وإدخالات قوائم التشغيل والمعاينات المخزّنة مؤقتًا. إذا أُغلق التطبيق أثناء ذلك، يتابع العملية عند تشغيله مجددًا.\n\nهام: إذا ألغيت تثبيت Ordo أو محوت بيانات التطبيق، فستفقد الملفات الموجودة في الخزنة. أخرجها من الخزنة أو أنشئ نسخة احتياطية منها أولًا.</item>
+        <item>النسخة الاحتياطية ملف ZIP يُحفظ في الموقع الذي تختاره، مثل وحدة تخزين USB. إذا أردت، يشفّرها Ordo بكلمة مرورك باستخدام AES-256. لا يخزّن Ordo كلمة المرور.\n\nإذا اخترت خدمة تخزين سحابي مثل Google Drive، ينقل تطبيق مقدّم الخدمة الملف. وتسري سياسة خصوصية مقدّم الخدمة.</item>
+        <item>عند إعداد خادم (FTP أو SFTP أو SMB أو WebDAV)، يتصل Ordo به مباشرةً. يرى مشغّل الخادم عنوان IP الخاص بك والملفات التي تنقلها. يمكن أن يعمل FTP وخادم WebDAV الذي تُدخل عنوانه كعنوان ويب عادي وSMB دون تشفير. لا تتدخل أي جهة أخرى.\n\nيعمل خادم FTP المدمج فقط ما دمت تتركه قيد التشغيل. خلال ذلك، يمكن لجهاز آخر على شبكتك جلب الملفات، ويكون النقل غير مشفّر.\n\nإذا بحثت عن أجهزة الكمبيوتر على شبكة Wi-Fi لديك، يستعلم Ordo من كل عنوان على شبكتك المنزلية عن وجود مجلد مشترك. لا تُرسل أي ملفات أثناء البحث. ولا تُرسل إليّ أي بيانات منه.\n\nعند فتح «شغّل على التلفاز»، يبحث Ordo عن تلفاز على شبكة Wi-Fi لديك دون الاتصال به بعد. بعد اختيار تلفاز، يتلقى الأغنية أو الفيديو قيد التشغيل وصورة الغلاف أو الترجمة والعنوان. وفي حالة الأغنية، يتلقى أيضًا اسم الفنان والألبوم ورقم المسار إذا كانت موجودة في الملف. وإذا لم يكن للملف عنوان، يُستخدم اسم الملف عنوانًا له. لا تُرسل ملفات أخرى، ويقتصر الإرسال على ذلك التلفاز وأثناء التشغيل فقط. وعند تغيير مستوى الصوت، يتلقى التلفاز هذا التغيير أيضًا. يقتصر نقل الملفات على شبكتك المنزلية ويكون غير مشفّر. ولا تُرسل إليّ أي بيانات من هذه العملية.</item>
+        <item>تكون أوامر الذكاء الاصطناعي معطّلة حتى تعدّها. عندئذ يطلب Ordo من خدمة التنزيل في Android تنزيل النموذج اللغوي Qwen3.5-4B (نحو 2.6 GB) مرة واحدة، أو النموذج الأصغر Qwen3.5-2B المدرّب خصيصًا لـ Ordo (نحو 1.2 GB) على الهواتف ذات الذاكرة الأقل، من Hugging Face ‏(Hugging Face, Inc.، الولايات المتحدة). يرى Hugging Face عنوان IP الخاص بك لإرسال الملف (المادة 6(1)(f) من اللائحة العامة لحماية البيانات GDPR): https://huggingface.co/privacy\n\nيحدّد Ordo اسم الملف المحدّد مسبقًا وعنوان التنزيل «Ordo KI» وما إذا كان استخدام بيانات الجوّال مسموحًا به والمجلد على جهازك. ولا يضيف أسماء ملفاتك أو أوامرك أو أي حساب. تضيف خدمة التنزيل في Android تفاصيل الاتصال الخاصة بها دون أن يحدّدها Ordo. بعد ذلك، يعمل الذكاء الاصطناعي على جهازك فقط. ولا تغادر أوامرك وأسماء ملفاتك الجهاز أبدًا. يمكنك إزالة النموذج من لوحة الذكاء الاصطناعي في أي وقت.\n\nتعمل أداة الذكاء الاصطناعي في محرّر الصور بالطريقة نفسها، وتكون معطّلة أيضًا حتى تستخدمها. يُنزّل كل نموذج من نماذجها مرة واحدة من مستودع نماذج Ordo الخاص على Hugging Face، عند استخدام ذلك الجزء من الأداة لأول مرة وتأكيد التنزيل. لا تُرفع صورك أبدًا، وتعمل النماذج على جهازك فقط. يمكنك إزالتها من أداة الذكاء الاصطناعي في أي وقت.\n\nتكون ميزة «عزل الحوار المحسّن» في مشغّل الفيديو معطّلة حتى تضغط على «حمّل» وتؤكّد. عندئذ ينزّل Ordo نموذجًا صغيرًا للكلام (نحو 8 MB) مرة واحدة من GitHub ‏(GitHub, Inc.، الولايات المتحدة). يرى GitHub عنوان IP الخاص بك لإرسال الملف (المادة 6(1)(f) من GDPR): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nيطلب Ordo ذلك الملف المحدّد مسبقًا. ولا يضيف أسماء ملفاتك أو أوامرك أو أي حساب. يضيف Android تفاصيل الاتصال المعتادة، ومنها إصدار Android وطراز الهاتف. قد يعيد GitHub توجيه الطلب، ويتبع Ordo إعادة التوجيه. لم يُتحقّق من الخادم الذي يستجيب للطلب حينها. بعد ذلك، يعمل النموذج على جهازك فقط.</item>
+        <item>عند تنزيل Ordo من Google Play، تعالج Google البيانات وفقًا لقواعدها الخاصة: https://policies.google.com/privacy\n\nلا تقدّم لي Google سوى إحصاءات مجمّعة، مثل عمليات التثبيت وتقارير الأعطال إذا سمحت بها في Android. ولا يمكنني تحديد هوية أي شخص من خلالها.</item>
+        <item>يُستضاف موقع Ordo على GitHub Pages ‏(GitHub, Inc.، 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). عند فتح الموقع، يعالج GitHub بيانات تقنية مثل عنوان IP الخاص بك لإتاحة الموقع وحمايته. والأساس القانوني هو المادة 6(1)(f) من اللائحة العامة لحماية البيانات GDPR. يعالج GitHub البيانات أيضًا في الولايات المتحدة، ويعتمد على إطار خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة والبنود التعاقدية القياسية.\n\nلا يستخدم الموقع ملفات تعريف الارتباط ولا يحمّل أي محتوى من مقدّمي خدمات آخرين.\n\nالمزيد: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>عندما تراسلني عبر البريد الإلكتروني، أعالج عنوان بريدك الإلكتروني ورسالتك للرد عليك (المادة 6(1)(f) من GDPR). وأحذفهما بمجرد الانتهاء من معالجة طلبك. مقدّم خدمة البريد الإلكتروني لديّ هو Proton AG في سويسرا.\n\nإذا أُغلق Ordo بشكل غير متوقّع، يسألك مرة واحدة عند تشغيله مجددًا عمّا إذا كنت تريد إرسال تقرير عطل. لا يفتح تطبيق بريدك الإلكتروني مع التقرير إلا إذا ضغطت على «أرسل». يتضمن التقرير إصدار التطبيق وطراز الهاتف وإصدار Android والوقت والتفاصيل التقنية للخطأ، دون أي ملفات. يمكنك قراءة التقرير أولًا. تُستبعد رسائل الأخطاء التي قد تحتوي على أسماء الملفات، ويحذف Ordo التقرير بمجرد اتخاذك القرار. إذا عطّلت هذا السؤال في الإعدادات، يحذف Ordo التقارير المعلّقة ولا يحفظ تقارير جديدة.</item>
+        <item>يحق لك الوصول إلى البيانات (المادة 15 من GDPR)، وتصحيحها (المادة 16)، ومحوها (المادة 17)، وتقييد معالجتها (المادة 18)، وقابلية نقلها (المادة 20)، والاعتراض على معالجتها (المادة 21). راسلني عبر البريد الإلكتروني لممارسة هذه الحقوق.\n\nيمكنك أيضًا تقديم شكوى إلى سلطة رقابية (المادة 77 من GDPR). والجهة المختصة بي هي مفوّض ولاية بادن-فورتمبيرغ لحماية البيانات وحرية المعلومات: https://www.baden-wuerttemberg.datenschutz.de\n\nبما أن Ordo لا يرسل إليّ أي بيانات، فلا أحتفظ بأي بيانات عنك من التطبيق.</item>
+        <item>6 ديسمبر 2026. أحدّث هذا النص عند تغيير التطبيق. النسخة الألمانية هي النسخة الملزمة قانونًا.</item>
+    </string-array>
+    <string name="onboarding_skip">تخطَّ</string>
+    <string name="onboarding_next">التالي</string>
+    <string name="onboarding_start">لنبدأ</string>
+    <string name="onboarding_allow">اسمح بالوصول</string>
+    <string name="onboarding_page">الصفحة %1$d من %2$d</string>
+    <string name="onboarding_welcome_title">مرحبًا بك في Ordo</string>
+    <string name="onboarding_access_title">الوصول إلى ملفاتك</string>
+    <string name="onboarding_access_done">تم السماح بالوصول. كل شيء جاهز.</string>
+    <string name="tour_welcome_text">ملفاتك بترتيب أنيق.</string>
+    <string name="tour_look_title">اختر المظهر</string>
+    <string name="tour_look_text">يمكنك تغييره في أي وقت من الإعدادات.</string>
+    <string name="tour_pictures_title">صور أكثر إشراقًا</string>
+    <string name="tour_pictures_text">إضاءة وألوان ومظاهر بلمسة واحدة. تبقى الصورة الأصلية كما هي.</string>
+    <string name="tour_before">قبل</string>
+    <string name="tour_after">بعد</string>
+    <string name="tour_music_title">موسيقاك بطريقتك</string>
+    <string name="tour_music_text">شغّل أغانيك مع معادل الصوت وكلمات الأغاني.</string>
+    <string name="tour_command_title">فقط قل ما تريد</string>
+    <string name="tour_command_text">يعرض Ordo الخطة أولًا ويبدأ التنفيذ عند موافقتك.</string>
+    <string name="tour_command_note">يتطلب هاتفًا بذاكرة 12 GB وتنزيل 2.6 GB لمرة واحدة.</string>
+    <string name="tour_vault_title">خصوصيتك محفوظة</string>
+    <string name="tour_vault_text">تشفّر الخزنة ملفاتك ولا تُفتح إلا باستخدام قفل الشاشة.</string>
+    <string name="tour_access_why">يحتاج Ordo إلى إذن الوصول لعرض ملفاتك وترتيبها وحمايتها.</string>
+    <string name="tour_access_private">يبقى كل شيء على هاتفك دون حساب أو إعلانات أو تتبّع.</string>
+    <string name="tour_access_row">اسمح بالوصول لإدارة جميع الملفات</string>
+    <string name="tour_access_switch">يفتح Android صفحة. فعّل المفتاح ثم ارجع.</string>
+    <string name="tour_access_dialog">يطلب Android الإذن مرة واحدة.</string>
+    <string name="tour_access_denied">لا يستطيع Ordo عرض أي ملفات دون إذن الوصول. يمكنك السماح به في أي وقت.</string>
+    <string name="tour_ready_title">كل شيء جاهز</string>
+    <string name="tour_ready_text">استمتع باستخدام Ordo.</string>
+    <string name="settings_tour_title">شاهد الجولة التعريفية</string>
+    <string name="settings_tour_summary">تعرّف على Ordo في نصف دقيقة</string>
+    <string name="settings_group_general">عام</string>
+    <string name="settings_group_files">الملفات</string>
+    <string name="settings_group_more">المزيد</string>
+    <string name="settings_section_appearance">المظهر</string>
+    <string name="settings_section_appearance_summary">لون التمييز، الوضع الداكن، شريط البحث، الحركة، اللغة</string>
+    <string name="settings_section_ai">مساعد الذكاء الاصطناعي</string>
+    <string name="settings_section_ai_summary">السرعة ونموذج اللغة على الجهاز</string>
+    <string name="settings_section_files">الملفات والعرض</string>
+    <string name="settings_section_files_summary">شاشة البدء، أسماء الملفات، الأرشيفات، ملفات APK</string>
+    <string name="settings_section_storage">وحدات التخزين والمجلدات</string>
+    <string name="settings_section_storage_summary">قائمة وحدات التخزين، المجلدات القياسية، الإشارات المرجعية</string>
+    <string name="settings_section_trash_summary">الاحتفاظ بالملفات المحذوفة لفترة</string>
+    <string name="settings_link_ftp_server_summary">مشاركة الملفات عبر شبكة Wi-Fi</string>
+    <string name="settings_link_legal_summary">سياسة الخصوصية والتراخيص</string>
+    <string name="settings_about_summary">الإصدار %1$s</string>
+    <string name="settings_wallpaper_colors_title">ألوان الخلفية</string>
+    <string name="settings_wallpaper_colors_summary">استخدم ألوان خلفيتك بدلًا من ألوان Ordo</string>
+    <string name="settings_accent_title">لون التمييز</string>
+    <string-array name="settings_accent_entries">
+        <item>شفق قطبي</item>
+        <item>سماوي</item>
+        <item>أزرق</item>
+        <item>بنفسجي</item>
+        <item>فوشيا</item>
+        <item>وردي</item>
+        <item>ياقوتي</item>
+        <item>برتقالي</item>
+        <item>كهرماني</item>
+        <item>أخضر ليموني</item>
+        <item>نعناعي</item>
+        <item>فيروزي</item>
+    </string-array>
+    <string name="settings_accent_custom_title">لون مخصّص</string>
+    <string name="settings_accent_custom_summary">اختر أي لون\u00A0للتمييز</string>
+    <string name="settings_accent_custom_note">يضبط Ordo السطوع ليظل النص\u00A0مقروءًا.</string>
+    <string name="settings_accent_custom_hex">رمز اللون السداسي</string>
+    <string name="settings_accent_custom_hex_helper">ستة رموز، مثل\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">أدخل ستة رموز (0–9،\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">استخدم اللون</string>
+    <string name="settings_accent_custom_swatch">%1$s، الزوج %2$d من %3$d</string>
+    <string name="settings_accent_custom_source">أزواج ألوان من Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>أحمر</item>
+        <item>برتقالي</item>
+        <item>أصفر</item>
+        <item>أخضر ليموني</item>
+        <item>أخضر</item>
+        <item>أخضر مزرقّ</item>
+        <item>سماوي</item>
+        <item>أزرق</item>
+        <item>نيلي</item>
+        <item>بنفسجي</item>
+        <item>أرجواني</item>
+        <item>وردي</item>
+    </string-array>
+    <string name="settings_design_title">التصميم</string>
+    <string-array name="settings_design_entries">
+        <item>جديد (زاهٍ وواضح)</item>
+        <item>كلاسيكي (هادئ وبسيط)</item>
+    </string-array>
+    <string name="settings_home_header_position_title">شريط البحث في الشاشة الرئيسية</string>
+    <string name="settings_home_customize_summary">رتّب الأقسام وأظهرها أو أخفها</string>
+    <string name="settings_home_tiles_title">مربّعات الشاشة الرئيسية</string>
+    <string name="settings_home_tiles_summary">المعروض %1$d من %2$d</string>
+    <string name="settings_home_tiles_keep_one">يبقى مربّع واحد على الأقل على الشاشة الرئيسية</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>الأعلى</item>
+        <item>الأسفل – في متناول الإبهام</item>
+    </string-array>
+    <string name="settings_motion_title">الحركة</string>
+    <string-array name="settings_motion_entries">
+        <item>كاملة – جميع التأثيرات</item>
+        <item>خفيفة – الانتقالات فقط</item>
+        <item>إيقاف</item>
+    </string-array>
+    <string name="settings_ai_speed_title">السرعة</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>فائقة – الأسرع، يبقى المساعد جاهزًا مدة أطول</item>
+        <item>متوازنة</item>
+        <item>هادئة – أبطأ وتحدّ من سخونة الهاتف</item>
+    </string-array>
+    <string name="settings_ai_model_title">نموذج اللغة على الجهاز</string>
+    <string name="settings_ai_model_ready">جاهز · %1$s على هذا الجهاز</string>
+    <string name="settings_ai_model_missing">لم يُعَدّ بعد. انقر لإعداده</string>
+    <string name="settings_ai_model_downloading">جارٍ التنزيل … %1$d %%</string>
+    <string name="settings_ai_model_verifying">جارٍ التحقّق من التنزيل …</string>
+    <string name="settings_ai_model_failed">توقّف الإعداد. انقر لإعادة المحاولة</string>
+    <string name="settings_ai_privacy_summary">يفهم Ordo أوامرك على هذا الجهاز ولا يرسلها إلى أي جهة.</string>
+    <string name="settings_section_launcher_icons">التطبيقات المدمجة</string>
+    <string name="settings_section_launcher_icons_summary">أيقونات مستقلة للتطبيقات المدمجة وألوان الأيقونات</string>
+    <string name="launcher_icons_info">لا يفعّل Ordo أي أيقونة تلقائيًا.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">مشغّل ومكتبة</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">أيقونة مستقلة في قائمة التطبيقات للوصول مباشرةً إلى مكتبة الموسيقى</string>
+    <string name="launcher_video_summary">أيقونة مستقلة في قائمة التطبيقات للوصول مباشرةً إلى كل الفيديوهات</string>
+    <string name="launcher_images_summary">أيقونة مستقلة في قائمة التطبيقات للوصول مباشرةً إلى الصور والمحرّر</string>
+    <string name="launcher_coming_soon">سيتوفر فور جاهزية التطبيق</string>
+    <string name="launcher_soon_title">قريبًا</string>
+    <string name="launcher_icon_enabled_message">تم تفعيل “%1$s”. قد يستغرق ظهور الأيقونة بعض الوقت.</string>
+    <string name="launcher_icon_disabled_message">تم إيقاف “%1$s”. ستختفي الأيقونة فور تحديث مشغّل التطبيقات.</string>
+    <string name="launcher_icon_failed">تعذّر تغيير الأيقونة.</string>
+    <string name="launcher_colors_title">ألوان الأيقونات</string>
+    <string name="launcher_color_description">لون الأيقونة %1$s</string>
+    <string name="launcher_color_off_summary">يُطبّق فور تفعيل الأيقونة</string>
+    <string name="launcher_color_pending_summary">يتغيّر فور مغادرة Ordo</string>
+    <string name="launcher_color_changed_message">أصبح لون أيقونة «%1$s» هو %2$s. قد يستغرق تحديث الشاشة الرئيسية بعض الوقت، وقد تحتاج في بعضها إلى إعادة إضافة الأيقونة.</string>
+    <string name="launcher_color_saved_message">تم الحفظ. سيصبح لون أيقونة “%1$s” هو %2$s عند تفعيلها.</string>
+    <string name="launcher_color_blue">أزرق</string>
+    <string name="launcher_color_teal">أخضر مزرقّ</string>
+    <string name="launcher_color_green">أخضر</string>
+    <string name="launcher_color_amber">كهرماني</string>
+    <string name="launcher_color_red">أحمر</string>
+    <string name="launcher_color_pink">وردي</string>
+    <string name="launcher_color_violet">بنفسجي</string>
+    <string name="launcher_color_graphite">رمادي غرافيتي</string>
+    <string name="launcher_music_start_title">الموسيقى</string>
+    <string name="music_tab_songs">الأغاني</string>
+    <string name="music_tab_albums">الألبومات</string>
+    <string name="music_tab_artists">الفنانون</string>
+    <string name="music_tab_folders">المجلدات</string>
+    <string name="music_shuffle_all">شغّل الكل عشوائيًا (%1$d)</string>
+    <string name="music_shuffle">شغّل عشوائيًا</string>
+    <string name="music_unknown_album">ألبوم غير معروف</string>
+    <string name="music_search_hint">ابحث في الموسيقى</string>
+    <string name="music_empty">لم يُعثر على موسيقى بعد. ضع الأغاني في مجلد مثل Music أو Download لتظهر هنا.</string>
+    <string name="music_no_results">لا نتائج لـ “%1$s”</string>
+    <string name="music_access_message">اسمح بالوصول إلى وحدة التخزين ليتمكن Ordo من العثور على الموسيقى.</string>
+    <string name="music_play_next">شغّل تاليًا</string>
+    <string name="music_add_to_queue">أضف إلى قائمة الانتظار</string>
+    <string name="music_show_file">اعرض في المجلد</string>
+    <string name="music_more_options">خيارات إضافية لـ %1$s</string>
+    <string name="music_has_lyrics">كلمات الأغنية متاحة</string>
+    <string name="music_added_next">سيُشغّل تاليًا</string>
+    <string name="music_added_to_queue">تمت الإضافة إلى قائمة الانتظار</string>
+    <string name="music_nav_library">المكتبة</string>
+    <string name="music_nav_recent">آخر ما شغّلته</string>
+    <string name="music_nav_most">الأكثر تشغيلًا</string>
+    <string name="music_nav_files">انتقل إلى مدير الملفات</string>
+    <string name="music_history_empty">لم تُشغّل أي موسيقى بعد. ستظهر هنا الموسيقى التي تستمع إليها.</string>
+    <string name="music_edit_tags">عدّل المعلومات</string>
+    <string name="music_edit_tags_all">عدّل الكل</string>
+    <string name="music_tag_change_cover">غيّر الغلاف</string>
+    <string name="music_tag_remove_cover">أزل</string>
+    <string name="music_tag_edit_copy">عدّل نسخة</string>
+    <string name="music_tag_save">احفظ</string>
+    <string name="music_tag_title">العنوان</string>
+    <string name="music_tag_artist">الفنان</string>
+    <string name="music_tag_album">الألبوم</string>
+    <string name="music_tag_album_artist">فنان الألبوم</string>
+    <string name="music_tag_track">رقم المقطع</string>
+    <string name="music_tag_track_total">من</string>
+    <string name="music_tag_disc">رقم القرص</string>
+    <string name="music_tag_year">السنة</string>
+    <string name="music_tag_genre">النوع الموسيقي</string>
+    <string name="music_tag_lyrics">كلمات الأغنية</string>
+    <string name="music_tag_several">قيم متعددة</string>
+    <string name="music_tag_error_year">أربعة أرقام، مثل 2026</string>
+    <string name="music_tag_error_number">رقم من 1 إلى 999</string>
+    <string name="music_tag_error_track">أكبر من عدد المقاطع</string>
+    <string name="music_tag_readonly_format">لا يدعم Ordo تعديل معلومات ملفات %1$s بعد. يمكنك عرضها هنا فقط. التعديل متاح لصيغ MP3 وFLAC وOgg Vorbis وM4A.</string>
+    <string name="music_tag_readonly_storage">لا يملك Ordo إذنًا لتعديل هذا الملف في موقعه الحالي (مثل بطاقة SD لا يمكن الوصول إليها أو مجلد محمي). يمكنك تعديل نسخة في مجلد Music.</string>
+    <string name="music_tag_readonly_android">يتطلب تعديل معلومات الموسيقى Android 8 أو أحدث.</string>
+    <string name="music_tag_preview_title">حفظ هذه التغييرات؟</string>
+    <string name="music_tag_preview_files">عدد الملفات: %1$d</string>
+    <string name="music_tag_preview_change">%1$s: من %2$s إلى %3$s</string>
+    <string name="music_tag_preview_empty">فارغ</string>
+    <string name="music_tag_preview_cover_new">الغلاف: صورة جديدة</string>
+    <string name="music_tag_preview_cover_removed">الغلاف: تمت إزالته</string>
+    <string name="music_tag_nothing_changed">لا تغييرات.</string>
+    <string name="music_tag_saving">جارٍ الحفظ…</string>
+    <string name="music_tag_saved">تم حفظ المعلومات</string>
+    <string name="music_tag_undo">تراجع</string>
+    <string name="music_tag_undone">تمت استعادة المعلومات السابقة</string>
+    <string name="music_tag_failed">تعذّر الحفظ، ولم يتغيّر الملف: %1$s</string>
+    <string name="music_tag_restore_error">تعذّرت استعادة النسخة الاحتياطية</string>
+    <string name="music_tag_cover_too_large">حجم هذه الصورة أكبر من 10 MB. اختر صورة أصغر.</string>
+    <string name="music_tag_read_failed">تعذّرت على Ordo قراءة معلومات هذا الملف.</string>
+    <string name="music_nav_favorites">المفضلة</string>
+    <string name="music_nav_playlists">قوائم التشغيل</string>
+    <string name="music_favorite_add">أضف إلى المفضلة</string>
+    <string name="music_favorite_remove">أزل من المفضلة</string>
+    <string name="music_favorite_added">تمت الإضافة إلى المفضلة</string>
+    <string name="music_favorite_removed">تمت الإزالة من المفضلة</string>
+    <string name="music_playlist_add">أضف إلى قائمة تشغيل…</string>
+    <string name="music_playlist_new">قائمة تشغيل جديدة</string>
+    <string name="music_playlist_name">الاسم</string>
+    <string name="music_playlist_added">تمت الإضافة إلى «%1$s»</string>
+    <string name="music_playlist_remove">أزل من قائمة التشغيل</string>
+    <string name="music_playlist_delete">احذف قائمة التشغيل</string>
+    <string name="music_playlist_delete_confirm">هل تريد حذف «%1$s»؟ ستبقى الأغاني محفوظة.</string>
+    <string name="music_playlist_failed">تعذّر حفظ قائمة التشغيل.</string>
+    <string name="music_playlists_empty">لا توجد قوائم تشغيل بعد. لإنشاء قائمة، استخدم ⋮ بجانب أغنية أو اضغط مطولًا على أغنية لتحديد عدة أغانٍ.</string>
+    <string name="music_favorites_empty">لا توجد أغانٍ مفضلة بعد. اضغط على القلب في المشغّل أو استخدم ⋮ بجانب أغنية.</string>
+    <string name="music_selection_close">أنهِ التحديد</string>
+    <string name="music_now_playing">قيد التشغيل: %1$s، %2$s. يفتح المشغّل</string>
+    <string name="music_mini_player_close">أوقف التشغيل</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">المكتبة</string>
+    <string name="settings_music_extra_folders_title">مجلدات موسيقى إضافية</string>
+    <string name="settings_music_extra_folders_none">لا توجد مجلدات إضافية</string>
+    <string name="settings_music_extra_folders_add">أضف مجلدًا</string>
+    <string name="settings_music_extra_folders_remove">أزل</string>
+    <string name="settings_music_extra_folders_remove_named">أزل %1$s</string>
+    <string name="settings_music_extra_folders_local_only">اختر مجلدًا على هذا الجهاز أو على وحدة تخزين متصلة به</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">مثل Ordo</string>
+    <string name="settings_app_accent_title">اللون</string>
+    <string name="settings_music_cover_colors_title">ألوان الغلاف</string>
+    <string name="settings_music_cover_colors_on">يستخدم المشغّل والمشغّل المصغّر لون غلاف المقطع الحالي</string>
+    <string name="settings_music_cover_colors_off">يستخدم المشغّل اللون المميّز المحدد أدناه</string>
+    <string name="settings_music_preview_cover">المشغّل المصغّر بألوان غلاف المقطع الحالي</string>
+    <string name="settings_music_preview_accent">المشغّل المصغّر باللون المميّز المختار</string>
+    <string name="settings_music_icon_colors_title">لون أيقونة Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">لون أيقونته الخاصة على الشاشة الرئيسية</string>
+    <string name="settings_music_effects_title">المؤثرات البصرية</string>
+    <string-array name="settings_music_effects_entries">
+        <item>قصوى (استهلاك أعلى قليلًا للبطارية)</item>
+        <item>متوازنة</item>
+        <item>موفّرة للبطارية</item>
+    </string-array>
+    <string name="settings_rate_title">قيّم Ordo</string>
+    <string name="settings_rate_summary">على Google Play لمساعدة الآخرين في العثور على Ordo</string>
+    <string name="settings_share_title">شارك Ordo</string>
+    <string name="settings_share_summary">أرسل الرابط إلى الأصدقاء</string>
+    <string name="settings_share_text">أستخدم Ordo، مدير ملفات مجاني بلا إعلانات أو تتبّع: %1$s</string>
+    <string name="settings_feedback_title">أرسل ملاحظات أو أبلغ عن خلل</string>
+    <string name="settings_feedback_summary">علني على GitHub، مع إصدار التطبيق ونوع الجهاز فقط</string>
+    <string name="settings_feedback_body">ماذا حدث، أو ماذا تقترح؟\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">هل يعجبك Ordo؟ يساعد تقييمك الآخرين في العثور عليه.</string>
+    <string name="rate_hint_action">قيّم</string>
+    <string name="settings_search_hint">ابحث في الإعدادات</string>
+    <string name="settings_search_empty">لم يُعثر على أي إعدادات</string>
+    <string name="launcher_navigation_title">في القائمة الجانبية</string>
+    <string name="launcher_navigation_summary">التطبيقات المدمجة التي تظهر في القائمة الجانبية</string>
+    <string name="launcher_navigation_none">لا شيء</string>
+    <string name="navigation_images_subtitle">معرض الصور والمحرّر</string>
+    <string name="settings_offer_crash_reports_title">اقتراح إرسال تقارير الأعطال</string>
+    <string name="settings_offer_crash_reports_summary">بعد إغلاق Ordo بشكل غير متوقع، يظهر سؤال مرة واحدة عن إرسال تقرير بالبريد الإلكتروني. لن يُرسل شيء دون موافقتك بالضغط.</string>
+    <string name="crash_report_title">أُغلق Ordo بشكل غير متوقع</string>
+    <string name="crash_report_message">هل تريد إرسال تقرير؟ يتضمن إصدار التطبيق وطراز الهاتف وإصدار Android وتفاصيل الخطأ، دون أي ملفات. يمكنك قراءته أولًا، ويُرسل بالبريد الإلكتروني.</string>
+    <string name="crash_report_show">اعرض التقرير</string>
+    <string name="crash_report_send">أرسل</string>
+    <string name="crash_report_not_now">ليس الآن</string>
+    <string name="crash_report_never">لا تسأل مجددًا</string>
+    <string name="crash_report_subject">تقرير عطل Ordo</string>
+    <string name="settings_open_in_other_apps_title">الفتح بتطبيقات أخرى</string>
+    <string name="settings_open_in_other_apps_hint">عند الضغط على ملف من نوع محدد، يُفتح بالتطبيق الذي تختاره في Android. يفتح Ordo بقية الأنواع بنفسه. يتيح خيار «افتح باستخدام» في قائمة الملف كلا الخيارين دائمًا.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>الصور</item>
+        <item>الموسيقى</item>
+        <item>الفيديوهات</item>
+        <item>ملفات PDF</item>
+        <item>الملفات النصية</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">يفتح Ordo كل الملفات بنفسه</string>
+    <string name="settings_open_in_other_apps_some">تُفتح بتطبيقات أخرى: %1$s</string>
+    <string name="playlist_reorder">أعد ترتيب قائمة التشغيل</string>
+    <string name="playlist_saved">تم حفظ قائمة التشغيل</string>
+    <string name="playlist_deleted">تم حذف قائمة التشغيل</string>
+    <string name="playlist_removed">تمت الإزالة من قائمة التشغيل</string>
+    <string name="playlist_delete_confirm">هل تريد حذف «%1$s»؟ ستبقى الملفات محفوظة.</string>
+    <string name="playlist_empty">لا توجد قوائم تشغيل بعد.</string>
+    <string name="video_play_as_music">شغّل كموسيقى</string>
+    <string name="video_add_to_music_playlist">أضف إلى قائمة تشغيل الموسيقى…</string>
+    <string name="video_no_audio">لا يحتوي «%1$s» على مسار صوتي.</string>
+    <string name="too_many_files">عدد الملفات كبير جدًا دفعة واحدة. حدّد عددًا أقل.</string>
+    <string name="file_open_unavailable">لم يعد هذا الملف متاحًا</string>
+    <string name="file_list_pick_private">لا يمكن مشاركة ملفات Ordo الخاصة مع التطبيقات الأخرى</string>
+    <string name="file_list_folder_gone">لم يعد هذا المجلد موجودًا</string>
+    <string name="file_job_write_notification_title">جارٍ الكتابة</string>
+    <string name="file_job_cannot_replace_type_message">لا يمكن استبدال مجلد بملف أو ملف بمجلد.</string>
+    <string name="file_job_read_error_message_format">تعذّرت قراءة «%1$s».\n%2$s</string>
+    <string name="file_job_write_changed_title">تغيّر الملف</string>
+    <string name="file_job_write_changed_message_format">عدّل تطبيق آخر «%1$s» أو أزاله بعد فتحه. هل تريد استبداله بالنسخة المعدّلة؟</string>
+    <string name="file_share_from_background_title_format">«%1$s» جاهز للمشاركة</string>
+    <string name="file_share_from_background_text">انقر للمشاركة</string>
+    <string name="file_list_action_create_link">رابط</string>
+    <string name="file_create_link_title">رابط جديد</string>
+    <string name="file_list_title_link_target">وجهة الرابط</string>
+    <string name="link_target_not_allowed">لا يمكن إنشاء رابط إلى هذه الوجهة.</string>
+    <string name="link_missing_title">الوجهة غير موجودة</string>
+    <string name="link_missing_message">الملف أو المجلد الذي يشير إليه هذا الرابط غير موجود. ربما نُقل أو تغيّر اسمه أو حُذف.</string>
+    <string name="link_unreachable_title">تعذّر الاتصال بالخادم</string>
+    <string name="link_unreachable_message">الخادم الذي يشير إليه هذا الرابط لا يستجيب حاليًا. حاول مجددًا لاحقًا أو اختر وجهة جديدة.</string>
+    <string name="link_broken_title">تعذّر فتح الرابط</string>
+    <string name="link_broken_message">هذا الرابط تالف أو يشير إلى موقع لا يفتحه Ordo عبر الروابط.</string>
+    <string name="link_choose_target">اختر وجهة جديدة</string>
+    <string name="link_confirm_title">هل تريد فتح هذا الملف؟</string>
+    <string name="link_confirm_message_format">يشير هذا الرابط إلى ملف يُفتح في تطبيق آخر أو في مثبّت التطبيقات.\n\nالملف: %1$s\nالموقع: %2$s</string>
+    <string name="file_list_empty_hidden_only">عناصر مخفية فقط</string>
+    <string name="file_list_action_size_small">صغير</string>
+    <string name="file_list_action_size_medium">متوسط</string>
+    <string name="file_list_action_size_large">كبير</string>
+    <string name="file_list_action_hide_from_view">أخفِ من القائمة</string>
+    <string name="file_list_action_unhide_from_view">أظهر في القائمة مجددًا</string>
+    <string name="file_list_hide_from_view_limit_message">قائمة العناصر المخفية ممتلئة (5,000 عنصر). لم يُخفَ أي عنصر.</string>
+    <string name="colour_world_title">عالم الألوان</string>
+    <string name="colour_world_ordo">ألوان Ordo</string>
+    <string name="colour_world_number">رقم %1$s</string>
+    <string name="colour_world_text">واحد من مليون عالم ألوان. النص الأبيض مقروء في جميعها.</string>
+    <string name="colour_world_shuffle">اختر عشوائيًا</string>
+    <string name="colour_world_back">عُد إلى السابق</string>
+    <string name="colour_world_apply">استخدم هذا</string>
+    <string name="colour_world_enter">أدخل رقمًا</string>
+    <string name="colour_world_enter_hint">من 1 إلى 1,000,000، كما في Combo Studio</string>
+    <string name="colour_world_number_description">عالم الألوان %1$s، انقر لإدخال رقم</string>
+    <string name="file_list_view_title">العرض</string>
+    <string name="file_list_sort_title">الترتيب حسب</string>
+    <string name="file_list_sort_chip_format">الترتيب: %1$s</string>
+    <string name="file_list_view_chip_format">العرض: %1$s</string>
+    <string name="file_list_error_title">تعذّر عرض هذا المجلد</string>
+    <string name="file_list_empty_title">مساحة لشيء جديد</string>
+    <string name="file_list_empty_text">أنشئ شيئًا هنا أو انقل ملفات إلى هذا المجلد.</string>
+    <string name="file_list_empty_create">أنشئ ملفًا أو مجلدًا</string>
+    <string name="file_properties_media_address_show">أظهر العنوان</string>
+    <string name="file_properties_media_address_hint">تُستخدم خدمة تحديد العناوين على جهازك، وهي عادةً من Google. تُرسل الإحداثيات عند النقر فقط.</string>
+    <string name="file_properties_media_address_loading">جارٍ البحث عن العنوان…</string>
+    <string name="file_properties_media_address_failed">تعذّر العثور على عنوان حاليًا. تحقّق من اتصالك وحاول مجددًا.</string>
+    <string name="file_properties_media_address_unavailable">لا تتوفر خدمة تحديد العناوين على هذا الجهاز.</string>
+    <string name="storage_remove_title_format">هل تريد إزالة «%1$s»؟</string>
+    <string name="storage_remove_server_message">يزيل Ordo العنوان وبيانات تسجيل الدخول من إعداداته. لن يُحذف شيء من الخادم.</string>
+    <string name="storage_remove_folder_message">يزيل Ordo هذا المجلد من قائمته. سيبقى المجلد وملفاته في مكانها.</string>
+    <string name="storage_removed_format">تمت إزالة «%1$s»</string>
+    <string name="storage_add_document_tree_permission_failed">تعذّر حفظ إذن الوصول إلى هذا المجلد.</string>
+    <string name="extract_open_with_title">استخرج</string>
+    <string name="extract_open_with_error">تعذّرت قراءة هذا الأرشيف</string>
+    <string name="extract_open_with_copying">جارٍ نسخ الأرشيف</string>
+    <string name="extract_open_with_no_space">لا توجد مساحة كافية لاستخراج هذا الأرشيف</string>
+    <string name="text_editor_external_refused">يفتح Ordo ملفات وحدة التخزين المشتركة أو المحتوى الذي يشاركه تطبيق آخر فقط.</string>
+    <string name="music_tag_discard">هل تريد تجاهل التغييرات غير المحفوظة في معلومات الأغنية؟</string>
+    <string name="music_tag_changed">تغيّرت إحدى الأغاني. انسخ تعديلاتك، ثم أعد فتح الأغنية وحاول مجددًا.</string>
+    <string name="text_editor_lossy_save_message">لا يمكن حفظ بعض الرموز في هذا الملف بالترميز المحدد. سيؤدي الحفظ إلى استبدالها وقد يتلف الملف.</string>
+    <string name="text_editor_encode_failed">لا يمكن حفظ النص بهذا الترميز. اختر ترميزًا آخر واحفظ مجددًا.</string>
+    <string name="text_editor_save_anyway">احفظ على أي حال</string>
+    <string name="settings_show_home_on_start_title">أظهر الشاشة الرئيسية عند بدء التشغيل</string>
+    <string name="home_title">الرئيسية</string>
+    <string name="home_recent">الملفات المستخدمة مؤخرًا</string>
+    <string name="documents_root_summary">إشاراتك المرجعية</string>
+    <string name="documents_recent_summary">المستخدمة مؤخرًا في Ordo</string>
+    <string name="home_recent_empty">لا توجد ملفات مستخدمة مؤخرًا</string>
+    <string name="home_recent_file_actions">إجراءات الملف %1$s</string>
+    <string name="file_action_show_in_folder">اعرض في المجلد</string>
+    <string name="home_recent_move">انقل</string>
+    <string name="home_categories">الفئات</string>
+    <string name="home_storage">وحدة التخزين</string>
+    <string name="home_quick_access">الوصول السريع</string>
+    <string name="home_quick_access_actions">إجراءات الوصول السريع لـ %1$s</string>
+    <string name="home_quick_access_remove">أزل من الوصول السريع</string>
+    <string name="home_quick_access_removed">تمت إزالة %1$s من الوصول السريع. لم يتغير المجلد أو ملفاته.</string>
+    <string name="home_permission_message">اسمح بالوصول إلى وحدة التخزين لعرض ملفاتك وفئاتها واستخدام مساحة التخزين.</string>
+    <string name="home_permission_action">اسمح بالوصول</string>
+    <string name="home_category_images">الصور</string>
+    <string name="home_screenshots">لقطات الشاشة</string>
+    <string name="gallery_today">اليوم</string>
+    <string name="gallery_yesterday">أمس</string>
+    <string name="gallery_timeline">التسلسل الزمني</string>
+    <string name="gallery_albums">الألبومات</string>
+    <string name="gallery_memories">الذكريات</string>
+    <string name="gallery_search_hint">الاسم أو التاريخ</string>
+    <string name="gallery_no_results">لا توجد صور مطابقة</string>
+    <string name="gallery_show_as_list">اعرض كقائمة</string>
+    <string name="gallery_empty">لا توجد صور بعد</string>
+    <string name="gallery_permission_message">اسمح بالوصول إلى وحدة التخزين لعرض صورك.</string>
+    <string name="gallery_load_error">تعذّر تحميل الصور.</string>
+    <string name="gallery_selected">المحددة</string>
+    <string name="gallery_thumbnail_unavailable">المعاينة غير متاحة</string>
+    <string name="home_category_videos">الفيديوهات</string>
+    <string name="home_category_audio">الصوتيات</string>
+    <string name="home_category_documents">المستندات</string>
+    <string name="home_category_downloads">التنزيلات</string>
+    <string name="home_category_apks">ملفات APK</string>
+    <string name="home_category_archives">الأرشيفات</string>
+    <string name="home_storage_free">%1$s متاح</string>
+    <string name="home_storage_other">أخرى</string>
+    <string name="home_storage_used">%1$s مستخدم</string>
+    <string name="home_storage_of">من %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s مستخدم من %2$s</string>
+    <string name="navigation_vault">الخزنة</string>
+    <string name="vault_title">الخزنة</string>
+    <string name="vault_locked_title">الخزنة مقفلة</string>
+    <string name="vault_locked_message">افتح الخزنة ببصمة إصبعك أو قفل الشاشة لعرض ملفاتك.</string>
+    <string name="vault_unlock_action">افتح الخزنة</string>
+    <string name="vault_lock_action">أقفل الخزنة</string>
+    <string name="vault_prompt_title">افتح الخزنة</string>
+    <string name="vault_no_screen_lock_title">اضبط قفل الشاشة أولًا</string>
+    <string name="vault_no_screen_lock_message">تحمي الخزنة ملفاتك بقفل الشاشة. اضبط رمز PIN أو نمطًا أو بصمة إصبع لاستخدامها.</string>
+    <string name="vault_open_settings_action">افتح إعدادات الأمان</string>
+    <string name="vault_empty">لا توجد ملفات في الخزنة بعد.\nحدّد الملفات واضغط على «انقل إلى الخزنة» لحمايتها.</string>
+    <string name="vault_notice">ملفات الخزنة موجودة على هذا الجهاز فقط. استعدها قبل إلغاء تثبيت Ordo أو محو بياناته، وإلا ستفقدها.</string>
+    <string name="vault_item_description_format">أُضيف في %1$s · %2$s\nمن %3$s</string>
+    <string name="vault_recovered_file_name">ملف مسترد</string>
+    <string name="vault_item_recovered_description_format">أُضيف في %1$s · %2$s\nالاسم والمجلد مفقودان. ستتم استعادته إلى Download.</string>
+    <string name="vault_damaged_file_name">ملف تالف</string>
+    <string name="vault_item_damaged_description_format">أُضيف في %1$s · %2$s\nتتعذّر استعادته. لا يمكنك سوى حذفه.</string>
+    <string name="vault_restore_damaged_skipped">تجري استعادة الملفات الأخرى. تبقى الملفات التالفة في الخزنة.</string>
+    <string name="vault_pdf_android7_unsupported">يتعذّر فتح ملفات PDF في الخزنة على هذا الإصدار من Android.</string>
+    <string name="vault_move_action">انقل إلى الخزنة</string>
+    <string name="vault_move_title">النقل إلى الخزنة؟</string>
+    <string name="vault_move_confirm_action">انقل</string>
+    <string name="vault_error_message">تعذّر فتح الخزنة. أعد تشغيل جهازك وحاول مجددًا.</string>
+    <string name="vault_key_lost_message">فُقد مفتاح هذه الخزنة، مثلًا بعد إعادة التثبيت أو إعادة ضبط التخزين الآمن للجهاز. لم يعد بالإمكان فتح ملفاتها. إذا كانت الملفات محفوظة في نسخة احتياطية، فيمكن استعادتها منها.</string>
+    <string name="file_job_vault_move_notification_title">جارٍ النقل إلى الخزنة</string>
+    <string name="file_job_vault_restore_notification_title">جارٍ الاستعادة من الخزنة</string>
+    <string name="file_job_vault_error_title">خطأ أثناء النقل إلى الخزنة</string>
+    <string name="file_job_vault_error_message_format">حدث خطأ في «%1$s».\n%2$s</string>
+    <string name="home_vault_summary_short">مشفّرة</string>
+    <string name="home_cloud">السحابة</string>
+    <string name="home_cloud_summary_short">افتح التطبيقات</string>
+    <string name="home_cloud_title">تطبيقات السحابة</string>
+    <string name="home_cloud_note">يفتح Ordo التطبيق فقط. ولا يمكنه الاطلاع على ملفاتك في السحابة.</string>
+    <string name="home_cloud_empty">لم يعثر Ordo على أي تطبيق سحابي على هذا الجهاز. يتعرّف على Google\u00A0Drive وOneDrive وDropbox وNextcloud وownCloud وMEGA وpCloud وProton\u00A0Drive وBox. سيظهر أي منها\u00A0هنا بعد تثبيته.</string>
+    <string name="home_vault_summary">محمية بقفل الشاشة</string>
+    <string name="navigation_backup">النسخ الاحتياطي</string>
+    <string name="backup_title">النسخ الاحتياطي</string>
+    <string name="home_backup_summary">احفظ نسخة احتياطية على وحدة تخزين USB أو في السحابة</string>
+    <string name="backup_target_title">أين تريد الحفظ؟</string>
+    <string name="backup_target_usb">وحدة تخزين USB</string>
+    <string name="backup_target_usb_waiting">صِل وحدة تخزين USB. ستظهر هنا تلقائيًا.</string>
+    <string name="backup_target_usb_connected_format">متصلة · %1$s متاح</string>
+    <string name="backup_target_usb_connected">متصلة. اخترها في الخطوة التالية.</string>
+    <string name="backup_target_sd">بطاقة SD</string>
+    <string name="backup_target_sd_summary_format">في هذا الجهاز · %1$s متاح. وحدة تخزين USB أكثر أمانًا لأنها تُحفظ بعيدًا عن الهاتف.</string>
+    <string name="backup_target_other">Google Drive أو مكان آخر</string>
+    <string name="backup_target_other_summary">اختر مكان الحفظ في الخطوة التالية</string>
+    <string name="backup_target_usb_missing_error">لم يُعثر على وحدة تخزين USB بعد. وصّلها أو اختر مكانًا آخر.</string>
+    <string name="backup_content_title">ما الذي تريد نسخه احتياطيًا؟</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">أضف مجلدًا</string>
+    <string name="backup_remove_folder_format">أزل %1$s من القائمة</string>
+    <string name="backup_folder_removed">تمت إزالة المجلد من القائمة. تبقى ملفاته كما هي.</string>
+    <string name="backup_folder_unavailable">غير متاح</string>
+    <string name="backup_folder_unavailable_error">أحد المجلدات المحددة غير متاح. أعد توصيل وحدة تخزينه أو ألغِ تحديده.</string>
+    <string name="backup_folder_removed_undo">تراجع</string>
+    <string name="backup_add_folder_error">يتعذر نسخ هذا المجلد احتياطيًا. اختر مجلدًا على جهازك.</string>
+    <string name="backup_content_empty_error">اختر مجلدًا واحدًا على الأقل.</string>
+    <string name="backup_protection_title">الحماية</string>
+    <string name="backup_encrypt">شفّر بكلمة مرور</string>
+    <string name="backup_encrypt_summary">يمكنك وحدك فتح النسخة الاحتياطية</string>
+    <string name="backup_encrypt_vault_summary">ضروري للخزنة، إذ يبقى تشفيرها الخاص على هذا الجهاز. في النسخة الاحتياطية، تحميها كلمة المرور هذه فقط.</string>
+    <string name="backup_password_hint">كلمة المرور</string>
+    <string name="backup_password_repeat_hint">كرّر كلمة المرور</string>
+    <string name="backup_password_short_error">يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.</string>
+    <string name="backup_password_short_vault_error">عند تضمين الخزنة، يجب أن تتكون كلمة المرور من 12 حرفًا على الأقل. فهذا يجعل تخمينها أصعب بكثير.</string>
+    <string name="backup_password_mismatch_error">كلمتا المرور غير متطابقتين.</string>
+    <string name="backup_password_notice">تذكّر كلمة المرور جيدًا. بدونها لن يتمكن أحد من فتح النسخة الاحتياطية، حتى أنت. تبقى أسماء الملفات قابلة للقراءة.</string>
+    <string name="backup_start_action">انسخ احتياطيًا الآن</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">افتح قفل الخزنة للنسخ الاحتياطي</string>
+    <string name="backup_notification_title">النسخ الاحتياطي قيد التنفيذ</string>
+    <string name="backup_running_title">جارٍ النسخ الاحتياطي …</string>
+    <string name="backup_counting">جارٍ عدّ الملفات …</string>
+    <string name="backup_running_notice">يستمر النسخ الاحتياطي عند مغادرة Ordo. لا تفصل وحدة تخزين USB إلا بعد انتهاء العملية.</string>
+    <string name="backup_cancel_action">ألغِ النسخ الاحتياطي</string>
+    <string name="backup_done_toast">اكتمل النسخ الاحتياطي</string>
+    <string name="backup_done_restore_hint">يمكنك استعادة هذه النسخة الاحتياطية من هذه الشاشة متى احتجت إليها.</string>
+    <string name="backup_done_action">تم</string>
+    <string name="backup_failed_title">لم يكتمل النسخ الاحتياطي</string>
+    <string name="backup_failed_empty">لا توجد ملفات في المجلدات المحددة.</string>
+    <string name="backup_failed_large">حجم النسخة الاحتياطية أكبر من 4 GB. لا تدعم كثير من وحدات تخزين USB ملفات بهذا الحجم. اختر مجلدات أقل أو مكانًا آخر.</string>
+    <string name="backup_failed_name_taken">توجد بالفعل نسخة احتياطية أو ملف آخر بهذا الاسم. اختر اسم ملف جديدًا.</string>
+    <string name="backup_failed_message">تأكد من أن وحدة تخزين USB ما زالت متصلة وبها مساحة كافية، ثم حاول مجددًا.</string>
+    <string name="backup_failed_space_format">المساحة غير كافية. تحتاج النسخة الاحتياطية إلى %1$s، والمتاح %2$s فقط. اختر مجلدات أقل أو مكانًا آخر.</string>
+    <string name="backup_failed_read_format">تعذّرت قراءة «%1$s» بالكامل، فتوقف النسخ الاحتياطي. تحقق من الملف أو استبعد مجلده، ثم حاول مجددًا.</string>
+    <string name="backup_failed_target_gone">ملف النسخة الاحتياطية مفقود أو فارغ أو تغيّر. تحقق من مكان الحفظ وحاول مجددًا.</string>
+    <string name="backup_retry_action">حاول مجددًا</string>
+    <string name="file_job_timeout_title">توقفت المهمة</string>
+    <string name="file_job_timeout_message">أوقف Android المهمة بعد 6 ساعات في الخلفية. أعد تشغيلها وأبقِ Ordo مفتوحًا أثناء تنفيذها.</string>
+    <string name="restore_section_title">استعد نسخة احتياطية</string>
+    <string name="restore_choose_title">اختر نسخة احتياطية بصيغة ZIP</string>
+    <string name="restore_choose_summary">يتحقق منها Ordo ويوضح ما سيحدث قبل كتابة أي ملف</string>
+    <string name="restore_checking_title">جارٍ التحقق من النسخة الاحتياطية …</string>
+    <string name="restore_checking_message">يجري التحقق من كل ملف قبل كتابة أي بيانات.</string>
+    <string name="restore_password_title">كلمة المرور مطلوبة</string>
+    <string name="restore_password_message">هذه النسخة الاحتياطية مشفّرة. أدخل كلمة مرورها ليتمكن Ordo من التحقق منها.</string>
+    <string name="restore_password_action">تحقق من النسخة</string>
+    <string name="restore_password_empty_error">أدخل كلمة مرور النسخة الاحتياطية.</string>
+    <string name="restore_preview_title">جاهزة للاستعادة</string>
+    <string name="restore_preview_destination_format">تعود الملفات إلى مجلداتها الأصلية داخل %1$s.</string>
+    <string name="restore_conflict_rule">لا تُستبدل الملفات الموجودة أبدًا. يُتخطى الملف إذا وُجد ملف في المسار نفسه وبالمحتوى نفسه. إذا اختلف المحتوى، تُضاف «(restored)» قبل امتداد الملف المستعاد.</string>
+    <string name="restore_without_vault_message">هل تريد استعادة الملفات الأخرى دون ملفات الخزنة؟</string>
+    <string name="restore_without_vault_action">استعد دون ملفات الخزنة</string>
+    <string name="restore_vault_prompt_title">افتح قفل الخزنة للاستعادة</string>
+    <string name="restore_confirm_action">استعد الآن</string>
+    <string name="restore_choose_another_action">اختر نسخة أخرى</string>
+    <string name="restore_cancel_action">ألغِ الاستعادة</string>
+    <string name="restore_running_title">جارٍ الاستعادة …</string>
+    <string name="restore_running_notice">تستمر الاستعادة عند مغادرة Ordo. لا تُستبدل الملفات الموجودة.</string>
+    <string name="restore_notification_title">الاستعادة قيد التنفيذ</string>
+    <string name="restore_done_title">اكتملت الاستعادة</string>
+    <string name="restore_done_with_problems_title">اكتملت الاستعادة مع وجود مشكلات</string>
+    <string name="restore_counts_format">تمت استعادة %1$d · تم تخطي %2$d · تعذّرت استعادة %3$d</string>
+    <string name="restore_done_detail">الملفات التي تم تخطيها موجودة بالفعل في المسار نفسه وبالمحتوى نفسه.</string>
+    <string name="restore_done_failed_detail">تعذّرت كتابة بعض الملفات. تحقق من المساحة المتاحة وحاول الاستعادة مجددًا.</string>
+    <string name="restore_failed_title">توقفت الاستعادة</string>
+    <string name="restore_retry_password_action">أعد إدخال كلمة المرور</string>
+    <string name="restore_error_wrong_password">تعذّر فتح النسخة الاحتياطية بكلمة المرور هذه. توقفت الاستعادة ولم تُكتب ملفات إضافية.</string>
+    <string name="restore_error_corrupt_archive">النسخة الاحتياطية تالفة أو غير مكتملة. توقفت الاستعادة ولم تُكتب ملفات إضافية.</string>
+    <string name="restore_error_unsafe_archive">تحتوي هذه النسخة الاحتياطية على ملف قد يكون غير آمن، لذا لم يستعد Ordo النسخة.</string>
+    <string name="restore_error_read_archive">تعذّرت على Ordo قراءة هذه النسخة الاحتياطية. تأكد من أنها ما زالت متاحة وحاول مجددًا.</string>
+    <string name="restore_error_write">تعذّرت استعادة أحد الملفات. توقفت الاستعادة. تبقى الملفات المستعادة في مكانها، ولم تُستبدل الملفات الموجودة. تحقق من المساحة المتاحة وحاول مجددًا.</string>
+    <string name="restore_error_changed_archive">تغيّرت النسخة الاحتياطية بعد أن تحقق منها Ordo. توقفت الاستعادة ولم تُكتب ملفات إضافية.</string>
+    <string name="restore_error_empty">لا تحتوي هذه النسخة الاحتياطية على ملفات قابلة للاستعادة.</string>
+    <string name="restore_error_vault_only">تحتوي هذه النسخة الاحتياطية على ملفات الخزنة فقط. لا يمكن استعادتها بأمان لأن النسخة الاحتياطية لا تحتوي على معلومات كافية لإعادة إنشاء الخزنة.</string>
+    <string name="restore_error_cancelled">أُلغيت الاستعادة. تبقى الملفات التي تمت كتابتها في مكانها.</string>
+    <string name="navigation_trash">المهملات</string>
+    <string name="trash_title">المهملات</string>
+    <string name="trash_empty">المهملات فارغة</string>
+    <string name="trash_empty_retention_days">تبقى الملفات المحذوفة هنا لمدة %1$d من الأيام، ثم تُحذف نهائيًا.</string>
+    <string name="trash_empty_retention_never">تبقى الملفات المحذوفة هنا حتى تفرغ المهملات.</string>
+    <string name="trash_selected_format">تم تحديد %1$d</string>
+    <string name="trash_item_description_format">تاريخ الحذف %1$s · %2$s\nمن %3$s</string>
+    <string name="trash_restore_action">استعد</string>
+    <string name="trash_move_action">انقل إلى المهملات</string>
+    <string name="trash_delete_permanently_action">احذف نهائيًا</string>
+    <string name="trash_empty_action">أفرغ المهملات</string>
+    <string name="trash_move_message_one_format">هل تريد نقل «%1$s» إلى المهملات؟</string>
+    <string name="trash_move_message_directory_format">هل تريد نقل المجلد «%1$s» ومحتوياته إلى المهملات؟</string>
+    <string name="trash_move_message_directory_hidden_format">هل تريد نقل المجلد «%1$s» إلى المهملات، بما في ذلك أي ملفات مخفية؟</string>
+    <string name="trash_move_hidden_contents">ستُنقل الملفات المخفية في المجلدات أيضًا.</string>
+    <string name="trash_not_supported_message">لا يمكن نقل هذه الملفات إلى المهملات، وستُحذف نهائيًا.</string>
+    <string name="file_job_trash_error_title">خطأ أثناء النقل إلى المهملات</string>
+    <string name="file_job_restore_trash_error_title">خطأ أثناء الاستعادة</string>
+    <string name="file_job_restore_error_message_format">حدث خطأ أثناء استعادة «%1$s».\n%2$s</string>
+    <string name="file_job_restore_renamed_format">«%1$s» موجود بالفعل هنا. تمت استعادته باسم «%2$s».</string>
+    <string name="settings_trash_title">المهملات</string>
+    <string name="settings_trash_enabled_title">انقل الملفات المحذوفة إلى المهملات</string>
+    <string name="settings_trash_enabled_summary">يمكن استعادة الملفات من وحدة التخزين الداخلية وبطاقات SD</string>
+    <string name="settings_trash_offer_permanent_title">أتح خيار «احذف نهائيًا»</string>
+    <string name="settings_trash_offer_permanent_summary">اعرض زرًا للحذف دون النقل إلى المهملات</string>
+    <string name="settings_trash_retention_title">أفرغ المهملات تلقائيًا</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>بعد 7 أيام</item>
+        <item>بعد 30 يومًا</item>
+        <item>بعد 90 يومًا</item>
+        <item>أبدًا</item>
+    </string-array>
+    <string name="navigation_analysis">حلّل التخزين</string>
+    <string name="analysis_title">تحليل التخزين</string>
+    <string name="analysis_tab_folders">المجلدات</string>
+    <string name="analysis_empty">لا توجد نتائج هنا</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">تم تحديد %1$d · %2$s</string>
+    <string name="analysis_delete">احذف</string>
+    <string name="analysis_select_all_but_newest">حدّد النسخ الزائدة</string>
+    <string name="duplicate_rule">تبقى نسخة واحدة دائمًا.</string>
+    <string name="analysis_interrupted_deletion">أُغلق Ordo قبل عرض نتيجة التنظيف. ربما حُذفت بعض الملفات نهائيًا. تحقّق من المجلدات والمهملات. لم يعد خيار «تراجع» متاحًا.</string>
+    <string name="duplicate_only">النسخة الوحيدة، ستبقى</string>
+    <string name="duplicate_kept">احتفظ</string>
+    <string name="analysis_installed_apks">ملفات APK التي تم تثبيت الإصدار نفسه أو إصدار أحدث منها</string>
+    <string name="analysis_permanent">نهائي</string>
+    <string name="analysis_removed">حُذف نهائيًا: %1$d</string>
+    <string name="analysis_skipped">تم التخطي. تغيّر العنصر أو تعذّر التحقق منه. افحص مجددًا.</string>
+    <string name="analysis_trash_space">لا تتحرر المساحة إلا عند إفراغ المهملات. افتح «مساحة يمكن تحريرها» ثم «المهملات».</string>
+    <string name="duplicate_in">%1$s في %2$s</string>
+    <string name="duplicate_away">أزل: %1$s</string>
+    <string name="duplicate_stays">احتفظ: %1$s</string>
+    <string name="duplicate_unsafe">تم تخطي المجموعة. هناك ملف مفقود أو متغيّر أو يتعذّر التحقق من أنه نسخة مستقلة ومطابقة. افحص مجددًا.</string>
+    <string name="duplicate_failed">تعذّرت إزالة بعض الملفات.</string>
+    <string name="duplicate_which">يوضّح لك «احتفظ» النسخة التي ستبقى.</string>
+    <string name="duplicate_remove">أزل</string>
+    <string name="duplicate_permanent">هل تريد حذف هذه النسخة نهائيًا؟</string>
+    <string name="duplicate_trash">هل تريد نقل هذه النسخة إلى المهملات؟</string>
+    <string name="duplicate_undo_brief">خيار «تراجع» متاح لفترة وجيزة فقط.</string>
+    <string name="duplicate_space">لا تتحرر المساحة إلا عند إفراغ المهملات.</string>
+    <string name="duplicate_deleted">حُذفت النسخة. يبقى %1$s في %2$s.</string>
+    <string name="analysis_trash_undo">يمكنك استخدام «تراجع» لفترة وجيزة لاستعادة الملفات من المهملات.</string>
+    <string name="duplicate_last_warning">يشمل تحديدك جميع النسخ المعروفة، حتى النسخة الأخيرة. %1$s</string>
+    <string name="duplicate_checking">جارٍ التحقق من النسخ المكررة…</string>
+    <string name="analysis_cancelled">أُلغيت العملية.</string>
+    <string name="analysis_deleting">جارٍ إزالة الملفات…</string>
+    <string name="duplicate_undo_failed">تعذّرت استعادة بعض النسخ. تحقّق من المجلدات.</string>
+    <string name="analysis_scan_failed">توقّف التحليل لأن وحدة التخزين لم تعد قابلة للقراءة.</string>
+    <string name="analysis_choose_storage">اختر وحدة تخزين</string>
+    <string name="analysis_rescan">افحص مجددًا</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s متبقٍ</string>
+    <string name="file_list_action_search_content">ابحث في محتويات الملفات</string>
+    <string name="file_list_action_search_regex">تعبير نمطي</string>
+    <string name="navigation_apps">التطبيقات</string>
+    <string name="apps_title">التطبيقات</string>
+    <string name="apps_empty">لم يُعثر على تطبيقات</string>
+    <string name="apps_search_hint">ابحث عن تطبيقات</string>
+    <string name="apps_show_system">اعرض تطبيقات النظام</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">افتح</string>
+    <string name="apps_info">معلومات التطبيق</string>
+    <string name="apps_backup">احفظ APK</string>
+    <string name="apps_uninstall">ألغِ التثبيت</string>
+    <string name="apps_backup_done">تم حفظ APK</string>
+    <string name="apps_backup_failed">تعذّر حفظ APK</string>
+    <string name="file_list_paste_action_move_here">انقل إلى هنا</string>
+    <string name="file_list_paste_action_copy_here">انسخ إلى هنا</string>
+    <string name="home_storage_internal">وحدة التخزين الداخلية</string>
+    <string name="storage_volume_usb">وحدة تخزين USB</string>
+    <string name="storage_volume_sd">بطاقة SD</string>
+    <string name="storage_access_title">اسمح بالوصول إلى وحدة التخزين هذه</string>
+    <string name="storage_access_message_format">يحمي Android «%1$s»، لذا يحتاج Ordo إلى إذنك مرة واحدة. في الشاشة التالية، اختر «%1$s» واضغط على «اختيار» أو «سماح».</string>
+    <string name="storage_access_continue">تابع</string>
+    <string name="storage_access_wrong_format">لم تختر «%1$s». اختر «%1$s» نفسها من القائمة، وليس مجلدًا فيها.</string>
+    <string name="file_action_copy_to">انسخ إلى…</string>
+    <string name="file_action_move_to">انقل إلى…</string>
+    <string name="file_list_selection_more">المزيد</string>
+    <string name="batch_rename_title_format">أعد تسمية %1$d من العناصر</string>
+    <string name="batch_rename_pattern_hint">الاسم الجديد ({n} = رقم)</string>
+    <string name="batch_rename_default_pattern">ملف_{n}</string>
+    <string name="pdf_viewer_title">عارض PDF</string>
+    <string name="pdf_viewer_page_format">الصفحة %1$d من %2$d</string>
+    <string name="pdf_viewer_unavailable">يتعذّر على Ordo فتح ملفات PDF بأمان على هذا الجهاز. بقي الملف مغلقًا.</string>
+    <string name="pdf_viewer_stopped">أوقف Ordo فتح ملف PDF هذا. قد يتطلب ذاكرة أو وقتًا أكثر من اللازم.</string>
+    <string name="pdf_viewer_error">يتعذّر فتح ملف PDF هذا. قد يكون تالفًا أو محميًا بكلمة مرور.</string>
+    <string name="pdf_viewer_page_error_format">يتعذّر عرض الصفحة %1$d. قد تكون تالفة أو كبيرة جدًا.</string>
+    <string name="pdf_viewer_go_to_page">انتقل إلى صفحة</string>
+    <string name="pdf_viewer_page_label">الصفحة</string>
+    <string name="pdf_viewer_page_count_format">من %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">أدخل رقم صفحة من 1 إلى %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">متابعة من الصفحة %1$d</string>
+    <string name="pdf_viewer_dark">داكن</string>
+    <string name="pdf_viewer_dark_pages">صفحات داكنة</string>
+    <string name="pdf_viewer_no_text">لا يوجد نص قابل للتحديد في هذه الصفحة. قد تكون صورة ممسوحة ضوئيًا.</string>
+    <string name="pdf_viewer_text_error">يتعذّر قراءة نص هذه الصفحة.</string>
+    <string name="pdf_viewer_find_no_text">لا يوجد نص في ملف PDF هذا. قد يكون ممسوحًا ضوئيًا.</string>
+    <string name="pdf_viewer_find_gaps">لا توجد نتيجة. يتعذّر البحث في بعض الصفحات.</string>
+    <string name="pdf_viewer_match_format">النتيجة %1$d من %2$d</string>
+    <string name="pdf_viewer_toggle_bars">أظهر الشريط أو أخفِه</string>
+    <string name="pdf_viewer_continuous">تمرير مستمر</string>
+    <string name="pdf_viewer_outline">المحتويات</string>
+    <string name="pdf_viewer_back_to_page_format">عُد إلى الصفحة %1$d</string>
+    <string name="pdf_viewer_link_title">هل تريد فتح هذا الرابط؟</string>
+    <string name="pdf_viewer_link_message_format">يؤدي إلى %1$s.\n\nالعنوان الكامل: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">يفتح تطبيق البريد الإلكتروني مع رسالة إلى %1$s.</string>
+    <string name="pdf_viewer_password_message">ملف PDF هذا محمي بكلمة مرور. لا يحفظ Ordo كلمة المرور.</string>
+    <string name="pdf_viewer_password_wrong">كلمة المرور غير صحيحة. حاول مجددًا.</string>
+    <string name="pdf_viewer_find_gave_up">توقف البحث. تعذّر على Ordo قراءة عدة صفحات.</string>
+    <string name="pdf_viewer_replaced">تغيّر ملف PDF. تجري إعادة تحميله الآن.</string>
+    <string name="pdf_viewer_limit">تتوفر أول %1$,d صفحة فقط.</string>
+    <string name="pdf_viewer_no_access">لم يعد لدى Ordo إذن بقراءة هذا الملف. افتحه مجددًا من التطبيق الذي أرسله.</string>
+    <string name="home_recent_view_grid">شبكة</string>
+    <string name="home_recent_view_row">أفقي</string>
+    <string name="home_recent_view_hidden">أخفِ</string>
+    <string name="home_customize_title">خصّص الشاشة الرئيسية</string>
+    <string name="home_customize_hint">استخدم المفاتيح لإظهار الأقسام أو إخفائها، والأسهم لتغيير ترتيبها. تُطبّق التغييرات فورًا.</string>
+    <string name="home_customize_tiles_button">اختر مربّعات الفئات</string>
+    <string name="home_customize_reset_done">تمت إعادة ضبط الشاشة الرئيسية</string>
+    <string name="home_customize_tiles">مربّعات الفئات</string>
+    <string name="home_customize_move_up">انقل «%1$s» لأعلى</string>
+    <string name="home_customize_move_down">انقل «%1$s» لأسفل</string>
+    <string name="home_customize_move">انقل «%1$s»</string>
+    <string name="home_customize_moved">«%1$s» الآن في الموضع %2$d من %3$d</string>
+    <string name="home_customize_shown">ظاهر</string>
+    <string name="home_customize_hidden">مخفي</string>
+    <string name="home_tiles_hint">تظهر المربّعات المحددة على الشاشة الرئيسية.</string>
+    <string name="home_tile_analysis">تحليل التخزين</string>
+    <string name="home_tile_analysis_short">التحليل</string>
+    <string name="home_search_hint">ابحث في الملفات</string>
+    <string name="drag_handle_description">اسحب لإعادة الترتيب</string>
+    <string name="audio_player_title">مشغّل الموسيقى</string>
+    <string name="audio_player_unknown_title">عنوان غير معروف</string>
+    <string name="audio_player_unknown_artist">فنان غير معروف</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">شغّل</string>
+    <string name="audio_player_pause">أوقف مؤقتًا</string>
+    <string name="audio_player_previous">السابق</string>
+    <string name="audio_player_next">التالي</string>
+    <string name="audio_player_shuffle">تشغيل عشوائي</string>
+    <string name="audio_player_shuffle_on">التشغيل العشوائي مفعّل</string>
+    <string name="audio_player_shuffle_off">التشغيل العشوائي معطّل</string>
+    <string name="audio_player_repeat">تكرار</string>
+    <string name="audio_player_repeat_off">بدون تكرار</string>
+    <string name="audio_player_repeat_all">كرّر الكل</string>
+    <string name="audio_player_repeat_one">كرّر هذه الأغنية</string>
+    <string name="audio_player_position">موضع التشغيل</string>
+    <string name="music_queue">قائمة الانتظار</string>
+    <string name="music_queue_next">التالي · %1$d</string>
+    <string name="music_queue_move_up">انقل لأعلى</string>
+    <string name="music_queue_move_down">انقل لأسفل</string>
+    <string name="music_queue_remove">أزل من قائمة الانتظار</string>
+    <string name="music_queue_limit">سيتم تشغيل أول %1$d فقط من الأغاني المحددة.</string>
+    <string name="music_queue_clear">أفرغ قائمة الانتظار</string>
+    <string name="music_queue_cleared">تم إفراغ قائمة الانتظار</string>
+    <string name="music_lyrics">كلمات الأغنية</string>
+    <string name="music_lyrics_close">أغلق كلمات الأغنية</string>
+    <string name="music_lyrics_jump">انتقل إلى هنا</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s من %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">التحكم في السرعة معطّل أثناء التشغيل المطابق للبتات</string>
+    <string name="audio_player_external_refused">يشغّل Ordo فقط الصوت الذي تشاركه التطبيقات الأخرى معه.</string>
+    <string name="audio_player_error">تعذّر تشغيل هذه الأغنية.</string>
+    <string name="audio_player_connection_error">تعذّر فتح المشغّل.</string>
+    <string name="music_resume_notice">يُستأنف التشغيل عند %1$s</string>
+    <string name="music_resume_from_start">من البداية</string>
+    <string name="audio_sound_title">الصوت</string>
+    <string name="audio_sound_checking">جارٍ التحقق من المؤثرات الصوتية…</string>
+    <string name="audio_sound_equalizer">معادل الصوت</string>
+    <string name="audio_sound_curve_hint">اضغط مطولًا على نقطة التحكم لمدة 150 ms ثم اسحبها.</string>
+    <string name="audio_sound_fine_tune">الضبط الدقيق</string>
+    <string name="audio_sound_collapsed">مطوي</string>
+    <string name="audio_sound_expanded">موسّع</string>
+    <string name="audio_sound_fine_tune_collapsed">الضبط الدقيق مطوي</string>
+    <string name="audio_sound_fine_tune_expanded">الضبط الدقيق موسّع</string>
+    <string name="audio_sound_off">إيقاف</string>
+    <string name="audio_sound_pre_gain">الكسب المسبق</string>
+    <string name="audio_sound_bass_boost">تعزيز الجهير</string>
+    <string name="audio_sound_effects_heading">المؤثرات</string>
+    <string name="audio_sound_bass_summary">يعزّز الترددات المنخفضة</string>
+    <string name="audio_sound_strength">الشدة</string>
+    <string name="audio_sound_normalization_heading">مستوى الصوت</string>
+    <string name="audio_sound_normalization">وحّد مستوى الصوت</string>
+    <string name="audio_sound_normalization_summary">يعتمد على وسوم ReplayGain / R128 أو يقيس مستوى الصوت مرة واحدة للملفات التي تفتقر إليها</string>
+    <string name="audio_sound_normalization_preamp">التضخيم المسبق</string>
+    <string name="audio_sound_playback_heading">التشغيل</string>
+    <string name="audio_output_title">شغّل على…</string>
+    <string name="audio_sound_speed">سرعة التشغيل</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">تخطَّ الصمت</string>
+    <string name="audio_sound_skip_silence_summary">يتخطّى المقاطع الهادئة</string>
+    <string name="audio_sound_mono">صوت أحادي</string>
+    <string name="audio_sound_mono_summary">يدمج القناتين</string>
+    <string name="audio_sound_balance">التوازن</string>
+    <string name="audio_sound_balance_recenter">أعد إلى الوسط</string>
+    <string name="audio_sound_balance_center">الوسط</string>
+    <string name="audio_sound_balance_left">يسار %1$d %%</string>
+    <string name="audio_sound_balance_right">يمين %1$d %%</string>
+    <string name="audio_sound_focus_title">عند تشغيل الصوت في تطبيق آخر</string>
+    <string name="audio_sound_focus_summary">اختر ما يحدث عند تشغيل الصوت في تطبيق آخر</string>
+    <string name="audio_sound_focus_duck">اخفض صوت Ordo</string>
+    <string name="audio_sound_focus_pause">أوقف Ordo مؤقتًا</string>
+    <string name="audio_sound_resume_headphones">استأنف عند توصيل سماعات الرأس</string>
+    <string name="audio_sound_headphones_summary">يستأنف التشغيل المتوقف مؤقتًا بعد التوصيل</string>
+    <string name="audio_sound_bit_perfect">إخراج مطابق للبتات عبر USB DAC</string>
+    <string name="audio_sound_bit_perfect_summary">يرسل كل أغنية دون تعديل إلى محوّل USB DAC يدعم ذلك. أثناء هذا التشغيل، تُعطّل المؤثرات الصوتية وتوحيد مستوى الصوت ومحدّد مستوى الصوت.</string>
+    <string name="audio_sound_bypassed">إخراج مطابق للبتات عبر USB DAC دون تطبيق إعدادات الصوت على هذه الأغنية</string>
+    <string name="audio_sound_bit_perfect_song_not">لا يستطيع محوّل DAC تشغيل هذه الأغنية دون تعديل، لذا تُشغّل كالمعتاد مع تطبيق جميع إعدادات الصوت.</string>
+    <string name="audio_output_bit_perfect_format">مطابق للبتات · %1$s</string>
+    <string name="audio_output_offload">معالجة الصوت عبر العتاد</string>
+    <string name="audio_sound_sleep_heading">مؤقت النوم</string>
+    <string name="audio_sound_sleep_summary">أوقف التشغيل مؤقتًا بعد مدة محددة أو عند نهاية المقطع</string>
+    <string name="audio_sleep_off">إيقاف</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">نهاية المقطع</string>
+    <string name="audio_sound_decrease">خفّض %1$s</string>
+    <string name="audio_sound_increase">زِد %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">معادل الصوت غير متاح على هذا الجهاز</string>
+    <string name="audio_preset_flat">مسطّح</string>
+    <string name="audio_preset_bass">جهير</string>
+    <string name="audio_preset_treble">ترددات عالية</string>
+    <string name="audio_preset_vocal">غناء</string>
+    <string name="audio_preset_rock">روك</string>
+    <string name="audio_preset_pop">بوب</string>
+    <string name="audio_preset_jazz">جاز</string>
+    <string name="audio_preset_classical">كلاسيكي</string>
+    <string name="audio_preset_night">ليلي</string>
+    <string name="audio_preset_custom">مخصص</string>
+    <string name="audio_sound_presets">الإعدادات المسبقة</string>
+    <string name="audio_sound_status_custom">إعداد مخصص</string>
+    <string name="audio_sound_curve_off">معادل الصوت متوقف</string>
+    <string name="audio_sound_reset">أعد الضبط</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f ديسيبل</string>
+    <string name="audio_frequency_hz_spoken">%1$d هرتز</string>
+    <string name="audio_frequency_khz_spoken">%1$d كيلوهرتز</string>
+    <string name="audio_sound_unavailable_row">%1$s: غير متاح على هذا الجهاز</string>
+    <string name="audio_sound_speed_hint">تبقى طبقة الصوت ثابتة</string>
+    <string name="audio_sound_speed_fine">ضبط دقيق (0.05×)</string>
+    <string name="audio_sleep_remaining">الوقت المتبقي بالدقائق: %1$d</string>
+    <string name="audio_sleep_until_end">حتى نهاية المقطع</string>
+    <string name="audio_sleep_cancel">ألغِ مؤقت النوم</string>
+    <string name="audio_sound_focus_pause_short">أوقف مؤقتًا</string>
+    <string name="audio_sound_focus_duck_short">اخفض الصوت</string>
+    <string name="audio_sound_balance_picture">التوازن من مكبر الصوت الأيسر إلى الأيمن</string>
+    <string name="audio_sound_crossfeed">محاكاة صوت الغرفة لسماعات الرأس</string>
+    <string name="audio_sound_crossfeed_summary">يجعل الموسيقى تبدو كأنها تأتي من أمامك. لسماعات الرأس فقط.</string>
+    <string name="audio_sound_width">اتساع الستيريو</string>
+    <string name="audio_sound_width_summary">0 % أحادي، 100 % أصلي، 150 % واسع</string>
+    <string name="audio_sound_reverb">صدى الصوت</string>
+    <string name="audio_sound_reverb_summary">يحاكي صوت الموسيقى داخل غرفة</string>
+    <string name="audio_sound_reverb_mix">مستوى مزج الصدى</string>
+    <string name="audio_reverb_room">غرفة</string>
+    <string name="audio_reverb_studio">استوديو</string>
+    <string name="audio_reverb_club">نادٍ</string>
+    <string name="audio_reverb_hall">قاعة حفلات</string>
+    <string name="audio_sound_warmth">دفء الصوت التناظري</string>
+    <string name="audio_sound_warmth_summary">يليّن ذروات الصوت برفق، مثل الأشرطة أو الصمامات المفرغة</string>
+    <string name="audio_sound_clarity">الوضوح</string>
+    <string name="audio_sound_clarity_summary">يبرز التفاصيل الخافتة دون تشويه الصوت</string>
+    <string name="audio_sound_level">المستوى</string>
+    <string name="audio_sound_level_light">خفيف</string>
+    <string name="audio_sound_level_medium">متوسط</string>
+    <string name="audio_sound_level_strong">قوي</string>
+    <string name="audio_sound_on">مفعّل</string>
+    <string name="audio_sound_mono_greyed">معطّل عند تفعيل الصوت الأحادي</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">نهاية المقطع</string>
+    <string name="audio_sound_highs">استعادة الترددات العالية المفقودة</string>
+    <string name="audio_sound_highs_summary">يضيف ترددات عالية خافتة إلى الملفات شديدة الضغط فوق تردد القطع فقط</string>
+    <string name="audio_sound_highs_found">رُصد تردد قطع عند %1$.1f kHz وعُوّضت الترددات الأعلى</string>
+    <string name="audio_sound_highs_none">لم يُرصد نقص في الترددات العالية، ولم تُضف أي ترددات</string>
+    <string name="audio_sound_quiet">صوت ممتلئ عند خفض مستوى الصوت</string>
+    <string name="audio_sound_quiet_summary">يعزز الترددات المنخفضة والعالية برفق عند خفض الصوت</string>
+    <string name="audio_sound_quiet_value">تعزيز الجهير حتى +%1$d dB عند هذا المستوى</string>
+    <string name="settings_folder_color_title">لون المجلد</string>
+    <string name="folder_color_theme">لون المظهر</string>
+    <string name="folder_color_yellow">أصفر</string>
+    <string name="folder_color_orange">برتقالي</string>
+    <string name="folder_color_red">أحمر</string>
+    <string name="folder_color_pink">وردي</string>
+    <string name="folder_color_purple">بنفسجي</string>
+    <string name="folder_color_blue">أزرق</string>
+    <string name="folder_color_teal">أخضر مزرقّ</string>
+    <string name="folder_color_green">أخضر</string>
+    <string name="folder_color_lime">أخضر ليموني</string>
+    <string name="folder_color_description">لون المجلد: %1$s</string>
+    <string name="folder_color_default">افتراضي</string>
+    <string name="image_editor_local">تعديل موضعي</string>
+    <string name="image_editor_local_number">تعديل موضعي %1$d</string>
+    <string name="image_editor_linear_gradient">تدرج خطي</string>
+    <string name="image_editor_radial_gradient">تدرج شعاعي</string>
+    <string name="image_editor_brush">فرشاة</string>
+    <string name="image_editor_brush_size">حجم الفرشاة</string>
+    <string name="image_editor_softness">النعومة</string>
+    <string name="image_editor_eraser">ممحاة</string>
+    <string name="image_editor_show_mask">أظهر القناع</string>
+    <string name="image_editor_invert">اعكس</string>
+    <string name="image_editor_delete_local">احذف التعديل الموضعي</string>
+    <string name="image_editor_add_local">أضف تعديلًا موضعيًا</string>
+    <string name="image_editor_add_local_hint">حدّد أجزاءً من الصورة بتعديل موضعي</string>
+    <string name="image_editor_local_deleted">تم حذف التعديل الموضعي</string>
+    <string name="image_editor_more_local_options">المزيد من خيارات التعديل الموضعي</string>
+    <string name="image_editor_paint">ارسم</string>
+    <string name="image_editor_erase">امسح</string>
+    <string name="image_editor_state_on">مفعّل</string>
+    <string name="image_editor_state_off">معطّل</string>
+    <string name="image_editor_local_pin">تعديل موضعي %1$d، %2$s</string>
+    <string name="image_editor_local_pin_selected">تعديل موضعي %1$d، %2$s، محدّد</string>
+    <string name="settings_terminal_app_title">تطبيق الطرفية</string>
+    <string name="terminal_app_ask">اسأل في كل مرة</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">استخدم هذا التطبيق دائمًا</string>
+    <string name="terminal_chooser_open">افتح</string>
+    <string name="termux_permission_title">اسمح بتنفيذ أوامر Termux</string>
+    <string name="termux_permission_message">يحتاج Ordo إلى إذن لبدء جلسة Termux في هذا المجلد.</string>
+    <string name="termux_permission_settings_message">اسمح لـ Ordo بتنفيذ أوامر Termux في إعدادات التطبيق، ثم عد إلى هنا.</string>
+    <string name="termux_permission_required">يتعذّر فتح Termux دون إذن بتنفيذ الأوامر.</string>
+    <string name="termux_error_external_apps_title">يحظر Termux تطبيق Ordo</string>
+    <string name="termux_error_external_apps_message">لا يقبل Termux الأوامر من التطبيقات الأخرى بعد. ألصق هذا السطر في Termux مرة واحدة، ثم حاول مجددًا.</string>
+    <string name="termux_error_storage_title">يتعذّر على Termux فتح هذا المجلد</string>
+    <string name="termux_error_storage_message">لا يمكن لـ Termux الوصول إلى ملفاتك بعد. ألصق هذا الأمر في Termux واسمح بالوصول، ثم حاول مجددًا.</string>
+    <string name="termux_error_not_installed_title">لم يُعثر على Termux</string>
+    <string name="termux_error_not_installed_message">ثبّت Termux من F-Droid أو GitHub. إصدار Play Store قديم جدًا ولا يعمل مع Ordo.</string>
+    <string name="termux_error_other_title">تعذّر على Termux فتح هذا المجلد</string>
+    <string name="termux_error_copy_and_open">انسخ وافتح Termux</string>
+    <string name="termux_error_get_termux">احصل على Termux</string>
+    <string name="termux_error_copied">تم نسخ الأمر</string>
+    <string name="file_job_space_title">المساحة غير كافية</string>
+    <string name="file_job_space_message_format">المساحة المطلوبة %1$s والمتاحة فقط %2$s. احذف بعض الملفات أولًا أو اختر مكانًا آخر.</string>
+    <string name="file_job_space_try">حاول على أي حال</string>
+    <string name="file_job_interrupted_title_format">توقّف النسخ إلى «%1$s»</string>
+    <string name="file_job_interrupted_message">بعض الملفات غير موجودة في الوجهة. احتفظ بالملفات الأصلية وابدأ من جديد.</string>
+    <string name="file_job_older_version_title_format">توجد نسخة أقدم من «%1$s»</string>
+    <string name="file_job_older_version_message_format">بسبب انقطاع العملية، بقيت النسخة الأقدم في المجلد نفسه باسم «%1$s». لا تظهر الملفات التي تبدأ أسماؤها بنقطة إلا عند تفعيل إظهار الملفات المخفية. قارن النسختين واحذف التي لا تحتاج إليها.</string>
+    <string name="file_job_reason_root">هذا المجلد تابع لنظام Android نفسه. لا يمكن فتحه إلا على جهاز بصلاحيات الجذر.</string>
+    <string name="file_job_reason_pending_replacement">لا يستطيع Ordo إكمال استبدال هذا الملف بأمان. تحقّق من النسختين قبل نقله إلى الخزنة.</string>
+    <string name="vault_open_other_app">هل تسمح لتطبيق آخر بقراءة هذا الملف من الخزنة؟</string>
+    <string name="file_job_reason_in_use">لا يزال تطبيق آخر يكتب في هذا الملف. انتظر حتى ينتهي، ثم حاول مجددًا.</string>
+    <string name="file_job_reason_name">هذا الاسم غير مسموح به هناك. أعد تسمية الملف، ثم حاول مجددًا.</string>
+    <string name="file_job_reason_full">وحدة التخزين ممتلئة. حرّر بعض المساحة، ثم حاول مجددًا.</string>
+    <string name="file_job_reason_too_big">حجم الملف أكبر من 4 GB. لا تدعم وحدة التخزين ملفات بهذا الحجم لأنها مهيّأة بنظام FAT32.</string>
+    <string name="file_job_reason_drive">وحدة التخزين لا تستجيب. تأكّد من أنها لا تزال متصلة، ثم حاول مجددًا.</string>
+    <string name="file_job_reason_read_only">لا يمكن حفظ أي شيء هنا لأن المكان للقراءة فقط. اختر مكانًا آخر.</string>
+    <string name="file_job_reason_access">الوصول إلى هذا المكان غير مسموح به. اختر مكانًا آخر أو تحقّق من أذونات التطبيق أو الخادم.</string>
+    <string name="file_job_reason_gone">لم يعد العنصر موجودًا هنا. نُقل الملف أو المجلد أو حُذف في هذه الأثناء.</string>
+    <string name="file_job_reason_server_removed">لم يعد هذا الخادم موجودًا في Ordo. أضفه مجددًا لفتحه.</string>
+    <string name="file_job_reason_connection">انقطع الاتصال. تحقّق من Wi-Fi والخادم، ثم حاول مجددًا.</string>
+    <string name="file_job_reason_unknown">تعذّر إكمال العملية. حاول مجددًا.</string>
+    <string name="archive_open_text">اعرض المحتويات دون استخراجها</string>
+    <string name="archive_extract">استخرج</string>
+    <string name="archive_extract_text">ضع الملفات في مجلد</string>
+    <string name="file_job_write_recovery_kept_format">تم الاحتفاظ بالملف الأصلي في %1$s. تعذّر على Ordo إكمال استعادته. افتح هذا المجلد لاستعادة النسخة.</string>
+    <string name="image_unit_incomplete">تعذّر نقل بعض تعديلات الصور أو إزالتها. ربما بقيت الملفات في المصدر. تحقّق من المصدر والوجهة قبل حذف أي شيء.</string>
+    <string name="image_unit_replace_failed">تعذّر الاحتفاظ بالصورة الحالية وتعديلها بأمان. تم إيقاف الاستبدال.</string>
+    <string name="navigation_home">الشاشة الرئيسية</string>
+    <string name="file_list_show_in_folder_hidden">هذا الملف مخفي. فعّل «أظهر الملفات المخفية» لرؤيته.</string>
+    <string name="ftp_password_copied">تم نسخ كلمة المرور</string>
+    <string name="ftp_password_unavailable">تعذّرت قراءة كلمة مرور FTP. حاول لاحقًا أو عيّن كلمة مرور جديدة.</string>
+    <string name="server_credentials_not_saved">تعذّر حفظ إعدادات الخادم بأمان. قد تفقد التغييرات عند إعادة تشغيل التطبيق.</string>
+    <string name="text_editor_page_lost">توقّف المحرّر عن الاستجابة. راجع النص أدناه، ثم احفظ مجددًا.</string>
+    <string name="text_editor_find">بحث واستبدال</string>
+    <string name="text_editor_find_hint">ابحث عن</string>
+    <string name="text_editor_replace_hint">استبدل بـ</string>
+    <string name="text_editor_replace_all">استبدل الكل</string>
+    <string name="text_editor_match_case">مطابقة حالة الأحرف</string>
+    <string name="text_editor_whole_word">كلمة كاملة</string>
+    <string name="text_editor_next_match">التطابق التالي</string>
+    <string name="text_editor_previous_match">التطابق السابق</string>
+    <string name="text_editor_no_match">لا يوجد تطابق</string>
+    <string name="text_editor_bad_expression">هذا التعبير غير صالح</string>
+    <string name="text_editor_go_to_line">انتقل إلى سطر</string>
+    <string name="text_editor_line">السطر</string>
+    <string name="text_editor_line_numbers">أرقام الأسطر</string>
+    <string name="text_editor_wrap">التفاف الأسطر</string>
+    <string name="text_editor_text_size">حجم النص</string>
+    <string name="text_editor_indent">زد المسافة البادئة</string>
+    <string name="text_editor_outdent">قلّل المسافة البادئة</string>
+    <string name="text_editor_draft_lost">فُقد النص غير المحفوظ في هذه النافذة. حُفظ أو استُبعد في نافذة أخرى، أو تعذّر الاحتفاظ به. تحقّق من الملف قبل المتابعة.</string>
+    <string name="text_editor_plain">نص</string>
+    <string name="text_editor_formatted">منسّق</string>
+    <string name="text_editor_beside">عرض النص ومعاينته المنسّقة جنبًا إلى جنب</string>
+    <string name="text_editor_italic">مائل</string>
+    <string name="text_editor_quote">اقتباس</string>
+    <string name="text_editor_rule">فاصل</string>
+    <string name="text_editor_code_block">كتلة برمجية</string>
+    <string name="text_editor_brackets">أقواس</string>
+    <string name="text_editor_comment">تعليق</string>
+    <string name="text_editor_signs">محارف</string>
+    <string name="text_editor_bigger">تكبير</string>
+    <string name="text_editor_smaller">تصغير</string>
+    <string name="text_editor_wrong">هناك خطأ هنا</string>
+    <string name="text_editor_bracket_open">قوس الإغلاق مفقود</string>
+    <string name="text_editor_bracket_close">هذا القوس في غير موضعه</string>
+    <string name="text_editor_tag_open">وسم الإغلاق &lt;/%1$s&gt; مفقود</string>
+    <string name="text_editor_tag_close">لا يوجد وسم فتح مقابل &lt;/%1$s&gt;</string>
+    <string name="text_editor_rows_more">يُعرض هنا أول 2,000 سطر فقط. تجد جميع الأسطر ضمن «نص».</string>
+    <string name="text_editor_bold">عريض</string>
+    <string name="text_editor_heading">عنوان</string>
+    <string name="text_editor_list">قائمة</string>
+    <string name="text_editor_task">مهمة</string>
+    <string name="text_editor_link">رابط</string>
+    <string name="text_editor_table">جدول</string>
+    <string name="text_editor_open_link">فتح هذا الرابط؟</string>
+    <string name="text_editor_draft_back">استُعيدت تغييراتك غير المحفوظة</string>
+    <string name="text_editor_draft_ask">هناك نص غير محفوظ لهذا الملف، وربما تغيّر الملف منذ ذلك الحين. أيًا كان اختيارك، لن يُحذف شيء. تجد النص في Ordo Text ضمن «غير محفوظ».</string>
+    <string name="text_editor_draft_show">اعرض النص غير المحفوظ</string>
+    <string name="text_editor_draft_file">الملف الحالي</string>
+    <string name="text_editor_draft_more">هناك المزيد من النصوص غير المحفوظة لهذا الملف. تجدها في Ordo Text ضمن «غير محفوظ».</string>
+    <string name="text_editor_draft_failed">تعذّر الاحتفاظ بنصك غير المحفوظ بأمان. احفظ الملف قبل المغادرة.</string>
+    <string name="text_editor_draft_older">تعذّر الاحتفاظ بآخر ما كتبته. هذه نسخة أقدم من نصك غير المحفوظ.</string>
+    <string name="text_editor_size_limit">يحفظ Ordo Text نصوصًا بحجم يصل إلى 1 MB، وهذا النص يقترب من الحد أو يتجاوزه. لم يُفقد شيء. اختصر النص أو انقل جزءًا منه إلى ملف آخر.</string>
+    <string name="text_editor_draft_not_its">يخص ملفًا آخر</string>
+    <string name="text_editor_drafts_left">نصوص أخرى تنتظر قرارك: %1$d</string>
+    <string name="text_editor_draft_undeleted">تعذّر حذف النص غير المحفوظ. سيبقى ضمن «غير محفوظ».</string>
+    <string name="text_home_notes">ملاحظات</string>
+    <string name="text_home_code">الشيفرات</string>
+    <string name="text_home_code_contents">شيفرات وبيانات وسجلات</string>
+    <string name="text_open_ordo">افتح Ordo</string>
+    <string name="text_home_no_notes">لا ملاحظات بعد</string>
+    <string name="text_home_no_code">لا شيفرات أو ملفات بيانات أو سجلات</string>
+    <string name="text_home_no_folders">لا مجلدات تحتوي على نصوص</string>
+    <string name="text_home_all">الكل</string>
+    <string name="text_home_all_texts">جميع النصوص</string>
+    <string name="text_home_show_all">اعرض الكل</string>
+    <string name="text_home_less">اعرض أقل</string>
+    <string name="text_home_descending">تنازليًا</string>
+    <string name="text_home_folders">المجلدات</string>
+    <string name="text_home_edited">آخر تعديل</string>
+    <string name="text_home_line">السطر %1$s</string>
+    <string name="text_home_access">اسمح بالوصول إلى وحدة التخزين ليتمكن Ordo من العثور على نصوصك.</string>
+    <string name="text_home_empty">لا نصوص على هذا الجهاز بعد. اضغط على علامة الجمع لكتابة نص.</string>
+    <string name="text_home_search_hint">ابحث في الأسماء والنصوص</string>
+    <string name="text_home_new">نص جديد</string>
+    <string name="text_home_new_name">ملاحظة جديدة</string>
+    <string name="text_home_discard_message">ستفقد ما كتبته ولم تحفظه. سيبقى الملف كما هو.</string>
+    <string name="navigation_text_subtitle">ملاحظات وشيفرات</string>
+    <string name="launcher_text_summary">أيقونة مستقلة في قائمة التطبيقات للوصول إلى نصوصك مباشرةً</string>
+    <string name="settings_text_wrap_summary">عند الإيقاف، تمتد الأسطر الطويلة خارج حدود العرض</string>
+    <string name="settings_text_remember">تذكّر النصوص المعدّلة</string>
+    <string name="settings_text_remember_summary">يعيدك «آخر تعديل» إلى السطر الذي توقفت عنده. لا تظهر الملفات المخفية أو ملفات الخزنة في القائمة أبدًا.</string>
+    <string name="file_job_reason_unsaved_text">يحتفظ Ordo Text بنص غير محفوظ يخص هذا الملف أو قد يخصه. احفظ النص أو تخلّص منه، ثم أعد المحاولة.</string>
+    <string name="text_editor_link_unseen">لم يُفتح هذا الرابط لأن عنوانه يخفي وجهته.</string>
+    <string name="text_editor_link_host">يؤدي إلى %1$s</string>
+    <string name="trash_undo_action">تراجع</string>
+    <string name="video_settings_background">مواصلة التشغيل في الخلفية</string>
+    <string-array name="video_settings_background_entries">
+        <item>إيقاف</item>
+        <item>الصوت فقط</item>
+    </string-array>
+    <string name="video_settings_pip">صورة داخل صورة</string>
+    <string name="video_settings_pip_summary">يستمر تشغيل الفيديو في نافذة صغيرة عند الانتقال إلى الشاشة الرئيسية</string>
+    <string name="video_settings_back_pip">مواصلة التشغيل في نافذة صغيرة عند الرجوع</string>
+    <string name="video_settings_back_pip_summary">يستمر تشغيل الفيديو في نافذة صغيرة عند الرجوع</string>
+    <string name="video_settings_back_pip_unsupported">غير متاح لأن هذا الجهاز لا يدعم وضع صورة داخل صورة</string>
+    <string name="video_settings_back_pip_denied">غير متاح لأن وضع صورة داخل صورة معطّل لـ Ordo في إعدادات النظام</string>
+    <string name="video_background_channel">تشغيل الفيديو</string>
+    <string name="video_player_pip">صورة داخل صورة</string>
+    <string name="video_player_sleep_timer">مؤقت النوم</string>
+    <string name="video_sleep_off">إيقاف</string>
+    <string name="video_sleep_minutes_format">%1$d د</string>
+    <string name="video_sleep_end_of_video">نهاية الفيديو</string>
+    <string name="video_sleep_remaining_format">يتوقف بعد %1$d د</string>
+    <string name="video_sleep_remaining_end">يتوقف عند نهاية هذا الفيديو</string>
+    <string name="video_sleep_set_format">يتوقف الفيديو بعد %1$d د.</string>
+    <string name="video_sleep_set_end">يتوقف الفيديو عند نهايته.</string>
+    <string name="video_sleep_cancelled">أُوقف مؤقت النوم.</string>
+    <string name="video_library_series">المسلسلات</string>
+    <string name="video_library_films">الأفلام</string>
+    <string name="video_library_recent">المضافة مؤخرًا</string>
+    <string name="video_library_season_format">الموسم %1$d</string>
+    <string name="video_library_episode_format">الحلقة %1$d</string>
+    <string name="video_library_next_episode_format">التالي · الموسم %1$d، الحلقة %2$d</string>
+    <string name="video_library_next_episode_description_format">الحلقة التالية: الموسم %1$d، الحلقة %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">تمت مشاهدتها</string>
+    <string name="video_library_unwatched">لم تُشاهد</string>
+    <string name="video_library_unwatched_only">التي لم تُشاهد فقط</string>
+    <string name="video_library_search">ابحث</string>
+    <string name="video_library_search_hint">فيديوهات، مجلدات، مسلسلات</string>
+    <string name="video_library_results">النتائج</string>
+    <string name="video_library_no_results">لا توجد فيديوهات تطابق بحثك.</string>
+    <string name="video_library_no_unwatched">لقد شاهدت كل ما هنا.</string>
+    <string name="video_library_select">حدّد</string>
+    <string name="video_library_vault_title">فيديو الخزنة</string>
+    <string name="video_library_deselect">ألغِ التحديد</string>
+    <string name="video_library_selected">محدد</string>
+    <string name="video_library_close_selection">أنهِ التحديد</string>
+    <string name="video_library_play_selection">شغّل</string>
+    <string name="video_library_mark_watched">ضع علامة المشاهدة</string>
+    <string name="video_library_mark_unwatched">أزل علامة المشاهدة</string>
+    <string name="video_library_share">شارك</string>
+    <string name="video_library_trash">انقل إلى المهملات</string>
+    <string name="video_library_delete">احذف</string>
+    <string name="video_library_trash_message">يمكنك استعادتها من مهملات Ordo.</string>
+    <string name="video_library_delete_message">المهملات معطّلة، لذا لا يمكن التراجع عن الحذف.</string>
+    <string name="video_look_also_started">بدأت مشاهدتها أيضًا</string>
+    <string name="video_look_lock">اقفل</string>
+    <string name="video_look_rotate">دوّر</string>
+    <string name="video_look_voices_summary">يرفع صوت الكلام مقارنة بالموسيقى والضوضاء</string>
+    <string name="video_look_voices_state">أصبح الكلام أوضح الآن</string>
+    <string name="video_look_understand_summary">يرفع صوت الكلام ويخفّض صوت المشاهد الصاخبة. وتساعد الترجمة أيضًا.</string>
+    <string name="video_look_level_measured">تم قياس مستوى صوت هذا الفيلم وموازنته</string>
+    <string name="video_look_curve_hint">اضغط مطولًا على نقطة، ثم اسحبها لأعلى أو لأسفل</string>
+    <string name="video_look_isolate_summary">يعزل الكلام عن الموسيقى والضوضاء على هاتفك ويخفّض الأصوات الأخرى. مخصص للأفلام دون الموسيقى.</string>
+    <string name="video_network_buffering_format">جارٍ التحميل … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">انقطع الاتصال. جارٍ إعادة الاتصال …</string>
+    <string name="video_network_error_unreachable">يتعذر الوصول إلى الخادم. سيعيد Ordo المحاولة فور عودة الاتصال بالشبكة.</string>
+    <string name="video_network_error_missing">لم يعد هذا الفيديو موجودًا على الخادم.</string>
+    <string name="video_library_network">الشبكة</string>
+    <string name="video_library_network_empty">لا توجد فيديوهات في مجلدات الخوادم المحفوظة في الإشارات المرجعية.</string>
+    <string name="video_cast_privacy">يرسل Ordo إلى هذا التلفاز الفيديو وترجمته إن وُجدت وعنوانه. إلى هذا التلفاز فقط وأثناء التشغيل فقط.</string>
+    <string name="video_cast_no_screen">لا يحتوي %1$s على شاشة. اختر تلفازًا.</string>
+    <string name="video_cast_format_unsupported">لا تدعم أجهزة التلفاز تشغيل فيديوهات %1$s. يمكنك استخدام MP4 أو WebM أو MKV.</string>
+    <string name="video_cast_error_format">يتعذر تشغيل هذا الفيديو على التلفاز. جرّب تنسيقًا آخر أو شاهده هنا.</string>
+    <string name="video_cast_error_lost">انقطع الاتصال بـ %1$s. أُوقف الفيديو مؤقتًا هنا.</string>
+    <string name="video_cast_watch_here">شاهد على هذا الهاتف</string>
+    <string name="video_cast_loading">جارٍ التحميل على التلفاز …</string>
+    <string name="video_cast_paused">متوقف مؤقتًا</string>
+    <string name="video_cast_subtitles">الترجمة</string>
+    <string name="video_cast_volume_format">مستوى الصوت %1$d %%</string>
+    <string name="video_cast_volume_down">خفّض الصوت</string>
+    <string name="video_cast_volume_up">ارفع الصوت</string>
+    <string name="video_cast_continues_here">%1$s يستمر تشغيل الفيديو هنا.</string>
+    <string name="video_settings_cat_picture">الصورة</string>
+    <string name="video_settings_frame_rate">مطابقة معدل الإطارات</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>إيقاف</item>
+        <item>عند التبديل السلس فقط</item>
+        <item>دائمًا (قد تصبح الشاشة سوداء للحظة)</item>
+    </string-array>
+    <string name="video_settings_picture">تحسين الصورة</string>
+    <string-array name="video_settings_picture_entries">
+        <item>إيقاف</item>
+        <item>متوازن</item>
+        <item>أقصى تحسين</item>
+    </string-array>
+    <string name="video_settings_hdr">عرض HDR</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>تلقائي</item>
+        <item>إيقاف (يتولى Android التحويل)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">يحوّل Ordo تنسيق %1$s إلى SDR لهذه الشاشة: ذروة السطوع المقاسة %2$s nits، والمستهدفة %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">يحوّل Ordo تنسيق %1$s إلى SDR لهذه الشاشة: جارٍ قياس ذروة السطوع، والسطوع المستهدف %2$s nits</string>
+    <string name="video_signal_stages_hdr">تحويل HDR إلى SDR فقط (منحنى الملحق 5 من BT.2408، مع قياس ذروة السطوع لكل مشهد)</string>
+    <string name="video_signal_hdr_slow_format">يحوّل Android تنسيق %1$s إلى SDR لأن تحويل Ordo بطيء جدًا هنا (%2$s ms لكل إطار، والحد %3$s ms)</string>
+    <string name="video_hdr_slow_notice">تحويل HDR بطيء جدًا على هذا الجهاز، لذا يتولى Android تحويل الفيديو.</string>
+    <string name="video_meter_pass_hdr">تحويل HDR إلى SDR</string>
+    <string name="video_picture_toggle">تحسين الصورة</string>
+    <string name="video_picture_on">تحسين الصورة مفعّل</string>
+    <string name="video_picture_off">تحسين الصورة معطّل</string>
+    <string name="video_picture_on_idle_format">تحسين الصورة مفعّل لكنه غير مستخدم هنا: %1$s</string>
+    <string name="video_picture_too_slow_notice">أُوقف تحسين الصورة مؤقتًا لأن الجهاز لا يستطيع مواكبة التحسين أثناء تشغيل هذا الفيديو.</string>
+    <string name="video_software_slow_notice">يُفك ترميز هذا الفيديو برمجيًا وقد يتقطّع تشغيله على هذا الجهاز.</string>
+    <string name="video_picture_off_no_video">لا توجد صورة بعد</string>
+    <string name="video_picture_off_hdr">فيديو HDR</string>
+    <string name="video_picture_off_drm">فيديو محمي</string>
+    <string name="video_picture_off_software">فك الترميز برمجيًا يتطلب كامل قوة المعالجة</string>
+    <string name="video_picture_off_setting">معطّل في الإعدادات</string>
+    <string name="video_picture_off_switched">معطّل</string>
+    <string name="video_picture_off_too_slow">لم يستطع الجهاز مواكبة التشغيل</string>
+    <string name="video_picture_off_not_smaller">الفيديو ليس أصغر من الشاشة</string>
+    <string name="video_picture_off_failed">تعذّر تشغيله بمعالج الرسوميات</string>
+    <string name="video_signal_title">مسار الإشارة</string>
+    <string name="video_signal_picture">الصورة</string>
+    <string name="video_signal_sound">الصوت</string>
+    <string name="video_signal_decoder">وحدة فك الترميز</string>
+    <string name="video_signal_codec">التنسيق</string>
+    <string name="video_signal_resolution">الدقة</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">معدل الإطارات</string>
+    <string name="video_signal_enhancement">التحسين</string>
+    <string name="video_signal_dropped">الإطارات المفقودة</string>
+    <string name="video_signal_result">النتيجة</string>
+    <string name="video_signal_sound_stages">مراحل معالجة الصوت</string>
+    <string name="video_signal_output">الإخراج</string>
+    <string name="video_signal_sample_rate">معدل أخذ العينات</string>
+    <string name="video_signal_channels">القنوات</string>
+    <string name="video_signal_hardware_format">عتادي · %1$s</string>
+    <string name="video_signal_software_format">برمجي، يستهلك مزيدًا من طاقة البطارية · %1$s</string>
+    <string name="video_signal_ffmpeg_format">فك ترميز برمجي (FFmpeg) لعدم دعم الشريحة لهذا التنسيق · %1$s</string>
+    <string name="video_signal_passthrough">بلا معالجة: يُرسل التدفق إلى الجهاز دون تغيير</string>
+    <string name="video_signal_resolution_scaled_format">من %1$s إلى %2$s، تتولى الشاشة تغيير الدقة</string>
+    <string name="video_signal_resolution_lanczos_format">من %1$s إلى %2$s باستخدام Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s، بكسل مقابل بكسل</string>
+    <string name="video_signal_sdr">لا (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s، تعرضه الشاشة مباشرةً</string>
+    <string name="video_signal_hdr_mapped_format">%1$s، يحوّله Android إلى SDR لهذه الشاشة (تعيين درجات السطوع)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · الشاشة %2$s Hz · المطابقة: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">غير معروف · الشاشة %1$s Hz · المطابقة: %2$s</string>
+    <string name="video_signal_stages_balanced">رفع الدقة (Lanczos 3)، زيادة الحدة (CAS)، تنعيم التدرجات اللونية، تنقيط الألوان · متوازن</string>
+    <string name="video_signal_stages_max">رفع الدقة (Lanczos 3)، زيادة الحدة (CAS)، تنعيم التدرجات اللونية، تنقيط الألوان · أقصى تحسين</string>
+    <string name="video_signal_off_format">معطّل: %1$s</string>
+    <string name="video_signal_untouched">دون تغيير</string>
+    <string name="video_signal_changed_format">تم التغيير: %1$s</string>
+    <string name="video_signal_change_enhanced">تحسين الصورة</string>
+    <string name="video_signal_change_tone_mapped">تحويل HDR إلى SDR</string>
+    <string name="video_signal_change_stages">مراحل معالجة الصوت</string>
+    <string name="video_signal_change_speed">السرعة</string>
+    <string name="video_signal_change_resampled">تحويل معدل أخذ العينات</string>
+    <string name="video_signal_change_downmixed">دمج القنوات لتقليل عددها</string>
+    <string name="video_signal_change_spatialized">صوت مكاني</string>
+    <string name="video_signal_none">لا شيء</string>
+    <string name="video_signal_speed_format">السرعة %1$s، مع الحفاظ على طبقة الصوت</string>
+    <string name="video_signal_rate_same_format">%1$s، دون تغيير</string>
+    <string name="video_signal_rate_converted_format">من %1$s إلى %2$s بواسطة Android (محوّل)</string>
+    <string name="video_signal_channels_spatial_format">من %1$s إلى الصوت المكاني للنظام</string>
+    <string name="video_signal_device_speaker">مكبّر صوت الهاتف</string>
+    <string name="video_signal_device_wired">سماعات رأس سلكية</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">صوت عبر USB</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">جهاز آخر</string>
+    <string name="video_signal_bit_perfect">مطابق للأصل بتًا ببت</string>
+    <string name="video_signal_offload">فك الترميز في شريحة الصوت</string>
+    <string name="video_signal_waiting">في انتظار التشغيل</string>
+    <string name="video_info_signal_path">مسار الإشارة</string>
+    <string name="video_settings_ambient_gamma">كيّف غاما مع إضاءة الغرفة (تجريبي)</string>
+    <string name="video_settings_ambient_gamma_summary">يزيد سطوع الدرجات المتوسطة في الغرف المضيئة (ITU-R BT.2390)، أثناء تحسين الصورة فقط</string>
+    <string name="video_signal_pacing">انتظام عرض الإطارات</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s على %2$s Hz: نمط تكرار %3$d:%4$d في %5$s من الإطارات، ونسبة الإطارات الطويلة %6$s (المتوقع %7$s، عدد الإطارات %8$d)</string>
+    <string name="video_signal_pacing_measuring">جارٍ القياس…</string>
+    <string name="video_signal_ambient">إضاءة الغرفة</string>
+    <string name="video_signal_ambient_format">إضاءة %1$s lx تعطي غاما %2$s (القيمة المرجعية %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx، يعمل تكييف غاما أثناء تحسين الصورة فقط</string>
+    <string name="video_picture_adjust_menu">اضبط الصورة</string>
+    <string name="video_picture_adjust_title">الصورة</string>
+    <string name="video_picture_adjust_brightness">السطوع</string>
+    <string name="video_picture_adjust_contrast">التباين</string>
+    <string name="video_picture_adjust_saturation">التشبّع</string>
+    <string name="video_picture_adjust_temperature">درجة حرارة اللون</string>
+    <string name="video_picture_adjust_sharpness">الحدة</string>
+    <string name="video_picture_adjust_less_format">خفّض %1$s</string>
+    <string name="video_picture_adjust_more_format">زد %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">أعد الضبط</string>
+    <string name="video_picture_adjust_unavailable">غير متاح لفيديوهات HDR أو الفيديوهات المحمية.</string>
+    <string name="video_picture_adjust_not_remembered">تُطبّق التغييرات الآن دون حفظها لهذا الفيديو.</string>
+    <string name="video_picture_deinterlace">أزل تداخل المسح</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>تلقائي</item>
+        <item>مفعّل</item>
+        <item>معطّل</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">هذا الفيديو متداخل المسح، ويزيل الوضع التلقائي التداخل.</string>
+    <string name="video_picture_deinterlace_detected_progressive">يحتوي هذا الفيديو على إطارات كاملة، ويتركها الوضع التلقائي كما هي.</string>
+    <string name="video_picture_deinterlace_detected_unknown">لا يحدد الملف ما إذا كان المسح متداخلًا. فعّل إزالة التداخل إذا ظهرت خطوط مسننة أثناء الحركة.</string>
+    <string name="video_settings_upscaler">رفع الدقة</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>قياسي (Lanczos)</item>
+        <item>تحسين التفاصيل: أفلام</item>
+        <item>تحسين التفاصيل: رسوم متحركة</item>
+        <item>تلقائي</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">يعمل تحسين التفاصيل على الجهاز فقط عند التكبير بمقدار 1.5× أو أكثر. إذا أصبح بطيئًا جدًا، يُستخدم Lanczos بدلًا منه.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>يكبّر Lanczos 3 الصورة بوضوح وسرعة على كل الأجهزة.</item>
+        <item>تستعيد شبكة عصبية صغيرة التفاصيل الدقيقة في الأفلام والمسلسلات. تستهلك المزيد من البطارية.</item>
+        <item>شبكة عصبية لإظهار الخطوط بوضوح والألوان المسطحة. تستهلك المزيد من البطارية.</item>
+        <item>يختار لكل فيديو: تحسين التفاصيل إذا كان الجهاز سريعًا بما يكفي، ووضع الرسوم المتحركة للأنمي، وإلا فسيستخدم Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">توقف تحسين التفاصيل مؤقتًا لعدم قدرة الجهاز على مجاراة هذا الفيديو. يُستخدم Lanczos لرفع الدقة.</string>
+    <string name="video_signal_upscaler">رفع الدقة</string>
+    <string name="video_signal_upscaler_detail_format">تحسين التفاصيل %1$s، ثم Lanczos 3</string>
+    <string name="video_signal_upscaler_film">أفلام (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">رسوم متحركة (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (تحسين التفاصيل عند التكبير بمقدار 1.5× أو أكثر)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (كان تحسين التفاصيل بطيئًا جدًا على هذا الجهاز)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (يتطلب تحسين التفاصيل OpenGL ES 3 مع خامات بفاصلة عائمة)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms متاحة</string>
+    <string name="video_signal_upscaler_auto_measuring">جارٍ قياس الوقت</string>
+    <string name="video_signal_upscaler_auto_film_format">تلقائي: تحسين تفاصيل الأفلام، بسبب التكبير من %1$s إلى %2$s (%3$s)</string>
+    <string name="video_signal_upscaler_auto_anime_format">تلقائي: تحسين تفاصيل الرسوم المتحركة، بسبب اكتشاف الأنمي والتكبير من %1$s إلى %2$s (%3$s)</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">تلقائي: تحسين تفاصيل الأفلام، بسبب اكتشاف الأنمي وبطء شبكة الرسوم المتحركة على هذا الجهاز، والتكبير من %1$s إلى %2$s (%3$s)</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">تلقائي: Lanczos 3 أثناء قياس أداء تحسين التفاصيل في الخلفية</string>
+    <string name="video_signal_upscaler_auto_slow_format">تلقائي: Lanczos 3، لأن تحسين التفاصيل سيستغرق %1$s ms على هذا الجهاز (الهدف %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">تلقائي: Lanczos 3، لأن تحسين التفاصيل كان بطيئًا جدًا على هذا الجهاز</string>
+    <string name="video_signal_upscaler_auto_small_format">تلقائي: Lanczos 3، لأن التكبير بمقدار %1$s× فقط</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">تلقائي: Lanczos 3، بسبب HDR أو حماية النسخ أو تعطيل تحسين الصورة</string>
+    <string name="video_signal_upscaler_auto_unsupported">تلقائي: Lanczos 3، لأن الجهاز لا يدعم OpenGL ES 3 مع خامات بفاصلة عائمة</string>
+    <string name="video_meter_title">القياسات</string>
+    <string name="video_meter_off">متوقف. انقر لبدء القياس.</string>
+    <string name="video_meter_on">جارٍ القياس. انقر للإيقاف.</string>
+    <string name="video_meter_expanded">موسّع</string>
+    <string name="video_meter_collapsed">مطوي</string>
+    <string name="video_meter_timer">قياس الوقت</string>
+    <string name="video_meter_timer_gpu">مؤقت معالج الرسومات (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">توقيت المعالج باستخدام glFinish (لا يتوفر مؤقت لمعالج الرسومات على هذا الجهاز)</string>
+    <string name="video_meter_timer_none">لا توجد مرحلة معالجة صورة قيد التشغيل</string>
+    <string name="video_meter_gpu">وقت معالجة الرسومات لكل إطار (المتوسط · الأقصى)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">تحسين التفاصيل</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">التحسين</string>
+    <string name="video_meter_no_gpu">لا توجد قيم بعد</string>
+    <string name="video_meter_dropped">الإطارات المفقودة منذ البداية</string>
+    <string name="video_meter_headroom">الهامش الحراري</string>
+    <string name="video_meter_headroom_format">%1$s (يخفض الجهاز أداءه عند 1.00)</string>
+    <string name="video_meter_headroom_unknown">يتطلب Android 11</string>
+    <string name="video_meter_audio">وقت معالجة الصوت لكل مخزن مؤقت (المتوسط · الأقصى)</string>
+    <string name="video_meter_audio_idle">لا توجد مخازن مؤقتة في الثانية الأخيرة</string>
+    <string name="video_meter_underruns">مرات نفاد بيانات الصوت</string>
+    <string name="video_meter_duration">مدة القياس</string>
+    <string name="video_meter_share">شارك بصيغة CSV</string>
+    <string name="video_player_title">مشغّل الفيديو</string>
+    <string name="video_player_back">رجوع</string>
+    <string name="video_player_play">شغّل</string>
+    <string name="video_player_pause">أوقف مؤقتًا</string>
+    <string name="video_player_rewind">ارجع 10 ثوانٍ</string>
+    <string name="video_player_forward">تقدّم 10 ثوانٍ</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">موضع التشغيل</string>
+    <string name="video_player_progress_format">%1$s من %2$s</string>
+    <string name="video_player_show_remaining">اعرض الوقت المتبقي</string>
+    <string name="video_player_show_elapsed">اعرض الوقت المنقضي</string>
+    <string name="video_player_show_controls">اعرض أدوات التحكم</string>
+    <string name="video_player_previous">الفيديو السابق</string>
+    <string name="video_player_next">الفيديو التالي</string>
+    <string name="video_player_speed">السرعة</string>
+    <string name="video_player_speed_title">سرعة التشغيل</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">نمط عرض الصورة</string>
+    <string name="video_player_resize_fit">ملاءمة</string>
+    <string name="video_player_resize_fill">ملء</string>
+    <string name="video_player_resize_stretch">تمديد</string>
+    <string name="video_player_rotate">أدر الشاشة</string>
+    <string name="video_player_lock">اقفل أدوات التحكم</string>
+    <string name="video_player_locked">مقفل</string>
+    <string name="video_player_unlock">افتح القفل</string>
+    <string name="video_player_unlock_hint">اضغط مطولًا لفتح القفل</string>
+    <string name="video_player_resume_format">تابع من %1$s</string>
+    <string name="video_player_open_with">افتح بتطبيق آخر</string>
+    <string name="video_player_file_info">معلومات الفيديو</string>
+    <string name="video_player_external_refused">لا يشغّل Ordo من التطبيقات الأخرى إلا مقاطع الفيديو التي تشاركها معه.</string>
+    <string name="video_player_error_format">يتعذّر على Ordo تشغيل صيغة الفيديو هذه.</string>
+    <string name="video_player_error_damaged">يبدو أن هذا الملف تالف أو غير مكتمل.</string>
+    <string name="video_player_error_read">يتعذّر على Ordo قراءة هذا الملف.</string>
+    <string name="video_player_error">تعذّر تشغيل هذا الفيديو.</string>
+    <string name="video_player_brightness_format">السطوع %1$d %%</string>
+    <string name="video_player_volume_format">مستوى الصوت %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">التكرار</string>
+    <string name="video_player_repeat_stop">توقّف عند النهاية</string>
+    <string name="video_player_repeat_one">كرّر هذا الفيديو</string>
+    <string name="video_player_repeat_next">شغّل التالي تلقائيًا</string>
+    <string name="video_player_watch_again">شاهد مجددًا</string>
+    <string name="video_player_error_device_format">لا يدعم هذا الجهاز تشغيل تنسيق الفيديو هذا (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s ‏10 بت</string>
+    <string name="video_player_audio_unsupported_format">مسار الصوت %1$s غير مدعوم على هذا الجهاز.</string>
+    <string name="video_player_audio_switched_format">مسار الصوت %1$s غير مدعوم على هذا الجهاز. يتم تشغيل مسار صوتي آخر.</string>
+    <string name="video_settings_cat_playback">التشغيل</string>
+    <string name="video_settings_cat_gestures">الإيماءات</string>
+    <string name="video_settings_cat_sound">الصوت</string>
+    <string name="video_settings_cat_library">المكتبة</string>
+    <string name="video_settings_cat_privacy">الخصوصية</string>
+    <string name="video_settings_end">عند النهاية</string>
+    <string name="video_settings_resume">استئناف التشغيل</string>
+    <string name="video_settings_speed">السرعة الافتراضية</string>
+    <string name="video_settings_jump">التقديم والإرجاع بالنقر المزدوج</string>
+    <string name="video_settings_resize">تنسيق العرض عند البدء</string>
+    <string name="video_settings_orientation">اتجاه الشاشة</string>
+    <string name="video_settings_keep_screen_on">أبقِ الشاشة قيد التشغيل</string>
+    <string name="video_settings_keep_screen_on_summary">أثناء تشغيل الفيديو</string>
+    <string name="video_settings_g_brightness">اسحب لضبط السطوع</string>
+    <string name="video_settings_g_brightness_summary">لأعلى ولأسفل على النصف الأيسر</string>
+    <string name="video_settings_g_volume">اسحب لضبط مستوى الصوت</string>
+    <string name="video_settings_g_volume_summary">لأعلى ولأسفل على النصف الأيمن</string>
+    <string name="video_settings_g_seek">اسحب للتقديم والإرجاع</string>
+    <string name="video_settings_g_seek_summary">أفقيًا، يتغيّر موضع التشغيل عند رفع إصبعك</string>
+    <string name="video_settings_g_double_tap">انقر مرتين للتقديم أو الإرجاع</string>
+    <string name="video_settings_g_double_tap_summary">الجانب الأيسر للإرجاع والأيمن للتقديم</string>
+    <string name="video_settings_g_hold">اضغط مطولًا لتسريع التشغيل</string>
+    <string name="video_settings_g_hold_summary">يتسارع التشغيل ما دام إصبعك يلامس الصورة</string>
+    <string name="video_settings_hold_speed">السرعة أثناء الضغط المطوّل</string>
+    <string name="video_settings_remember_brightness">تذكّر السطوع</string>
+    <string name="video_settings_remember_brightness_summary">يبدأ الفيديو التالي بآخر مستوى سطوع ضبطته بالسحب</string>
+    <string name="video_settings_audio_language">لغة الصوت المفضّلة</string>
+    <string name="video_settings_sort">ترتيب حسب</string>
+    <string name="video_settings_view">العرض</string>
+    <string name="video_settings_show_continue">أظهر «متابعة المشاهدة»</string>
+    <string name="video_settings_show_continue_summary">في أعلى المكتبة</string>
+    <string name="video_settings_camera_names">تبسيط أسماء فيديوهات الكاميرا</string>
+    <string name="video_settings_camera_names_summary">يظهر «VID_20261118_141941» كتاريخ ووقت</string>
+    <string name="video_settings_hidden_folders">المجلدات المخفية</string>
+    <string name="video_settings_hidden_folders_none">لا شيء</string>
+    <string name="video_settings_clear_history">امسح «متابعة المشاهدة»</string>
+    <string name="video_settings_clear_history_summary">امسح مواضع التوقّف في جميع الفيديوهات</string>
+    <string name="video_settings_clear_history_confirm">هل تريد مسح مواضع التوقّف في جميع الفيديوهات؟</string>
+    <string name="video_settings_clear_history_action">امسح</string>
+    <string name="video_settings_clear_history_done">«متابعة المشاهدة» فارغة.</string>
+    <string name="video_settings_no_history">لا تحفظ مواضع التوقّف</string>
+    <string name="video_settings_no_history_summary">تبدأ الفيديوهات دائمًا من البداية</string>
+    <string-array name="video_settings_end_entries">
+        <item>توقّف عند النهاية</item>
+        <item>كرّر هذا الفيديو</item>
+        <item>شغّل التالي تلقائيًا</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>اسأل</item>
+        <item>تلقائيًا دائمًا</item>
+        <item>أبدًا</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0.5×</item>
+        <item>0.75×</item>
+        <item>1× (عادي)</item>
+        <item>1.25×</item>
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>2.5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 ث</item>
+        <item>10 ث</item>
+        <item>15 ث</item>
+        <item>30 ث</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>احتواء</item>
+        <item>ملء</item>
+        <item>تمديد</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>حسب الفيديو</item>
+        <item>حسب النظام</item>
+        <item>أفقي دائمًا</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1.5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>لغة الجهاز</item>
+        <item>اللغة الأصلية</item>
+        <item>الألمانية</item>
+        <item>الإنجليزية</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>الأحدث</item>
+        <item>الاسم</item>
+        <item>الحجم</item>
+        <item>المدة</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>شبكة</item>
+        <item>قائمة</item>
+    </string-array>
+    <string name="video_player_seek_back_n">إرجاع %1$d ث</string>
+    <string name="video_player_seek_ahead_n">تقديم %1$d ث</string>
+    <string name="video_info_title">معلومات الفيديو</string>
+    <string name="video_info_name">العنوان</string>
+    <string name="video_info_file_name">اسم الملف</string>
+    <string name="video_info_duration">المدة</string>
+    <string name="video_info_resolution">الدقة</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">ترميز الفيديو</string>
+    <string name="video_info_bitrate">معدل البت</string>
+    <string name="video_info_audio">مسارات الصوت</string>
+    <string name="video_info_subtitles">الترجمة</string>
+    <string name="video_info_size">الحجم</string>
+    <string name="video_info_folder">المجلد</string>
+    <string name="video_info_recorded">تاريخ التسجيل</string>
+    <string name="video_info_yes">نعم</string>
+    <string name="video_info_no">لا</string>
+    <string name="video_info_none">لا شيء</string>
+    <string name="video_info_copied">تم النسخ</string>
+    <string name="video_info_not_playable">يتعذّر تشغيله على هذا الجهاز</string>
+    <string name="video_info_all_details">كل تفاصيل الملف</string>
+    <string name="video_library_continue">متابعة المشاهدة</string>
+    <string name="video_library_all">الكل</string>
+    <string name="video_library_all_videos">كل الفيديوهات</string>
+    <string name="video_library_folders">المجلدات</string>
+    <string name="video_library_left_format">متبقٍ %1$s</string>
+    <string name="video_library_empty">لم يُعثر على فيديوهات بعد. ضع الفيديوهات في مجلد مثل Movies أو DCIM أو Download لتظهر هنا.</string>
+    <string name="video_library_access_message">اسمح بالوصول إلى وحدة التخزين ليتمكّن Ordo من العثور على فيديوهاتك.</string>
+    <string name="video_more_button">خيارات إضافية</string>
+    <string name="video_more_title">المزيد</string>
+    <string name="video_more_picture_sound">الصورة والصوت</string>
+    <string name="video_more_playback">التشغيل</string>
+    <string name="video_more_file">الملف</string>
+    <string name="video_seek_chapters">الفصول</string>
+    <string name="video_seek_chapter_untitled">الفصل %1$d</string>
+    <string name="video_seek_chapter_current">قيد التشغيل</string>
+    <string name="video_seek_frame_mode">إطارًا بإطار</string>
+    <string name="video_seek_frame_back">الإطار السابق</string>
+    <string name="video_seek_frame_ahead">الإطار التالي</string>
+    <string name="video_seek_frame_close">أنهِ التنقّل إطارًا بإطار</string>
+    <string name="video_seek_frame_format">الإطار %1$d</string>
+    <string name="video_seek_ab_set_a">حدّد بداية التكرار (A)</string>
+    <string name="video_seek_ab_set_b">حدّد نهاية التكرار (B)</string>
+    <string name="video_seek_ab_clear">أنهِ التكرار بين A وB</string>
+    <string name="video_seek_ab_a_format">A عند %1$s. حدّد B الآن.</string>
+    <string name="video_seek_ab_looping_format">تكرار من %1$s إلى %2$s</string>
+    <string name="video_seek_ab_cleared">انتهى التكرار بين A وB</string>
+    <string name="video_seek_ab_too_short">حدّد B على مسافة أبعد قليلًا من A</string>
+    <string name="video_seek_snapshot">احفظ الإطار</string>
+    <string name="video_seek_snapshot_saved">تم حفظ الإطار في Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">افتح</string>
+    <string name="video_seek_snapshot_failed">تعذّر حفظ الإطار</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">التكبير %1$s. انقر لإعادة الضبط.</string>
+    <string name="video_sound_menu">الصوت</string>
+    <string name="video_sound_own_settings">للفيديوهات فقط، ويبقى صوت الموسيقى كما هو</string>
+    <string name="video_sound_dialog">وضوح الحوار</string>
+    <string name="video_sound_dialog_summary">يرفع أصوات المتحدثين فوق الموسيقى والضوضاء بمقدار 10 LU (خفيف) أو 15 LU (قوي)</string>
+    <string name="video_sound_dialog_light">خفيف · 10 LU</string>
+    <string name="video_sound_dialog_strong">قوي · 15 LU</string>
+    <string name="video_sound_dialog_state">أصوات المتحدثين أعلى الآن بمقدار %1$s LU من بقية الأصوات (سابقًا %2$s LU)</string>
+    <string name="video_sound_understand">تحسين سماع الحوار</string>
+    <string name="video_sound_understand_summary">رفع أصوات المتحدثين بمقدار 15 LU فوق بقية الأصوات وتفعيل الوضع الليلي بنقرة واحدة. تساعد الترجمة النصية أيضًا.</string>
+    <string name="loudness_target_original">الأصلي · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">أثناء التنقّل · −16 LUFS</string>
+    <string name="video_sound_level_measured">المستهدف %1$s LUFS · هذا الفيلم %2$s LUFS</string>
+    <string name="video_sound_night">الوضع الليلي</string>
+    <string name="video_sound_night_summary">يخفّض صوت المشاهد الصاخبة ويرفع صوت الكلام الخافت</string>
+    <string name="video_sound_bass_summary">تعزيز الترددات المنخفضة لمكبّرات الصوت الصغيرة</string>
+    <string name="video_sound_surround_format">مزج Ordo: يُمزج صوت %1$s ليلائم مكبّري صوت مع الحفاظ على وضوح الكلام</string>
+    <string name="video_sound_spatial_held_back_format">يتولّى Ordo مزج صوت %1$s بدلًا من الصوت المكاني للنظام عند تفعيل وضوح الحوار أو الوضع الليلي أو الصوت الأحادي</string>
+    <string name="video_sound_spatial_format">الصوت المكاني للنظام: ينتقل صوت %1$s إلى Android دون تعديل</string>
+    <string name="video_sound_level">وحّد مستوى الصوت</string>
+    <string name="video_sound_level_summary">يقيس مستوى صوت كل فيلم مرة واحدة في الخلفية لتشغيل الأفلام الهادئة والصاخبة بمستوى متقارب</string>
+    <string name="video_audio_track_menu">المسار الصوتي</string>
+    <string name="video_audio_track_title">المسار الصوتي</string>
+    <string name="video_audio_track_unknown_language">المسار %1$d</string>
+    <string name="video_audio_track_channels">عدد القنوات %1$d</string>
+    <string name="video_audio_track_unplayable">يتعذّر تشغيله على هذا الجهاز</string>
+    <string name="video_audio_track_none">لا يحتوي هذا الفيديو على مسار صوتي.</string>
+    <string name="video_audio_sync">مزامنة الصوت</string>
+    <string name="video_audio_sync_summary">إذا لم يتزامن الصوت مع حركة الشفاه، قدّم الصوت أو أخّره بخطوات قدرها 50 ms. يتذكّر Ordo الضبط لكل مخرج صوت، مثل سماعات Bluetooth.</string>
+    <string name="video_audio_sync_zero">متزامن (0 ms)</string>
+    <string name="video_audio_sync_later">الصوت متأخر بمقدار %1$d ms</string>
+    <string name="video_audio_sync_earlier">الصوت متقدّم بمقدار %1$d ms</string>
+    <string name="video_audio_sync_earlier_button">قدّم الصوت</string>
+    <string name="video_audio_sync_later_button">أخّر الصوت</string>
+    <string name="video_audio_sync_device">ينطبق على %1$s</string>
+    <string name="video_audio_sync_speaker">مكبّر صوت الجهاز</string>
+    <string name="video_audio_sync_unknown_device">مخرج الصوت هذا</string>
+    <string name="video_audio_sync_reset">أعد الضبط</string>
+    <string name="video_sound_balance_left_button">عزّز القناة اليسرى</string>
+    <string name="video_sound_balance_right_button">عزّز القناة اليمنى</string>
+    <string name="video_signal_stage_downmix">مزج Ordo إلى صوت ستيريو</string>
+    <string name="video_sound_isolate">عزل الحوار المحسّن</string>
+    <string name="video_sound_isolate_summary">يفصل نموذج الكلام على هذا الجهاز أصوات المتحدثين عن الموسيقى والمؤثرات ويخفّض مستوى بقية الأصوات بمقدار 9\u00A0dB. للأفلام فقط دون الموسيقى.</string>
+    <string name="video_sound_isolate_downloading">جارٍ تحميل النموذج … %1$d %%</string>
+    <string name="video_sound_isolate_failed">تعذّر تحميل النموذج. تحقّق من الاتصال وحاول مجددًا.</string>
+    <string name="video_sound_isolate_idle">يعمل مع الصوت بتردد 48 kHz فقط. يُشغّل هذا الفيلم دون تعديل.</string>
+    <string name="video_sound_isolate_note">معطّل افتراضيًا. عند تفعيله لأول مرة، يطلب Ordo إذنك لتحميل النموذج من GitHub مرة واحدة (8\u00A0MB، DeepFilterNet3، MIT أو Apache 2.0). ثم يعمل دون اتصال بالإنترنت.</string>
+    <string name="video_sound_isolate_confirm_title">هل تريد تحميل نموذج الكلام؟</string>
+    <string name="video_sound_isolate_confirm_message">يتطلّب عزل الحوار المحسّن نموذج DeepFilterNet3 ‏(8\u00A0MB، MIT أو Apache 2.0). يحمّله Ordo مرة واحدة من GitHub، ثم يعمل على هذا الجهاز دون اتصال بالإنترنت. يعمل مع ميزة وضوح الحوار.</string>
+    <string name="video_sound_isolate_confirm_load">حمّل</string>
+    <string name="video_subtitles_title">الترجمة</string>
+    <string name="video_subtitles_off">إيقاف</string>
+    <string name="video_subtitles_load">حمّل الترجمة…</string>
+    <string name="video_subtitles_forced">إجبارية</string>
+    <string name="video_subtitles_track_format">المسار %1$d</string>
+    <string name="video_subtitles_delay">التأخير</string>
+    <string name="video_subtitles_earlier_format">اعرض قبل الموعد بـ %1$s</string>
+    <string name="video_subtitles_later_format">اعرض بعد الموعد بـ %1$s</string>
+    <string name="video_subtitles_delay_text_only">يمكن ضبط توقيت الترجمة النصية فقط.</string>
+    <string name="video_subtitles_charset">ترميز الأحرف</string>
+    <string name="video_subtitles_charset_auto_format">تلقائي (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>غربي (Windows-1252)</item>
+        <item>غربي (ISO-8859-15)</item>
+        <item>أوروبا الوسطى (Windows-1250)</item>
+        <item>سيريلي (Windows-1251)</item>
+        <item>يوناني (Windows-1253)</item>
+        <item>تركي (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">الحجم</string>
+    <string name="video_subtitles_size_smaller">أصغر</string>
+    <string name="video_subtitles_size_larger">أكبر</string>
+    <string name="video_subtitles_style">نمط الترجمة</string>
+    <string name="video_subtitles_style_system">حسب النظام</string>
+    <string name="video_subtitles_style_system_summary">إعدادات الترجمة في Android (تسهيلات الاستخدام › الترجمة)</string>
+    <string name="video_subtitles_style_file">أنماط الملف</string>
+    <string name="video_subtitles_style_file_summary">تحتفظ ملفات ASS وSSA بألوانها وخطوطها وأحجامها</string>
+    <string name="video_subtitles_style_reset">أعد ضبط النمط</string>
+    <string name="video_subtitles_preview_text">تحيات من كولونيا –\nهكذا تظهر الترجمة.</string>
+    <string name="video_subtitles_preview_description">معاينة الترجمة على صورة فاتحة وأخرى داكنة</string>
+    <string name="video_subtitles_font">الخط</string>
+    <string-array name="video_subtitles_font_names">
+        <item>قياسي</item>
+        <item>متوسط السماكة</item>
+        <item>مضغوط</item>
+        <item>بزوائد</item>
+    </string-array>
+    <string name="video_subtitles_position">الارتفاع</string>
+    <string name="video_subtitles_position_summary">المسافة من أسفل الصورة</string>
+    <string name="video_subtitles_position_lower">أخفض</string>
+    <string name="video_subtitles_position_higher">أعلى</string>
+    <string name="video_subtitles_background">الحواف</string>
+    <string-array name="video_subtitles_background_names">
+        <item>حدود</item>
+        <item>ظل</item>
+        <item>خلفية مستطيلة</item>
+    </string-array>
+    <string name="video_subtitles_color">اللون</string>
+    <string-array name="video_subtitles_color_names">
+        <item>أبيض</item>
+        <item>أصفر</item>
+        <item>سماوي</item>
+        <item>أخضر</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">يتكوّن هذا المسار من صور، لذا لا يتأثر بتغيير الحجم أو اللون.</string>
+    <string name="video_subtitles_not_subtitle">هذا ليس ملف ترجمة (SRT أو VTT أو ASS أو SSA أو TTML).</string>
+    <string name="video_subtitles_read_error">تعذّرت قراءة الترجمة.</string>
+    <string name="video_subtitles_too_large">ملف الترجمة كبير جدًا.</string>
+    <string name="video_settings_cat_subtitles">الترجمة</string>
+    <string name="video_settings_subtitle_language">لغة الترجمة المفضّلة</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>لغة الجهاز</item>
+        <item>الألمانية</item>
+        <item>الإنجليزية</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">الترجمة التلقائية</string>
+    <string name="video_settings_subtitles_auto_summary">عندما يكون الصوت بلغة أخرى، يعرض Ordo الترجمة بلغتك من ملف بجوار الفيديو. وإن لم يجد ملفًا، يستخدم مسار الترجمة المضمّن في الفيديو.</string>
+    <string name="video_settings_subtitle_reading">مساعد القراءة</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>إيقاف</item>
+        <item>عادي (17 حرفًا في الثانية)</item>
+        <item>بطيء (13 حرفًا في الثانية)</item>
+        <item>سريع (20 حرفًا في الثانية)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">أبطئ التشغيل مؤقتًا عند عرض الترجمة بسرعة زائدة</string>
+    <string name="video_settings_subtitle_slow_down_summary">عندما يتجاوز سطر الترجمة سرعة القراءة المحدّدة، يُشغّل الفيديو بسرعة 0.9× طوال عرضه مع الحفاظ على طبقة الصوت.</string>
+    <string name="video_settings_subtitle_sounds">اعرض أوصاف الأصوات</string>
+    <string name="video_settings_subtitle_sounds_summary">ملاحظات مثل [موسيقى] أو (إغلاق الباب بقوة) في ملفات الترجمة</string>
+    <string name="video_settings_subtitle_speaker_colors">لوّن أسماء المتحدثين</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">يظهر اسم كل متحدث، مثل «آنا:»، بلون خاص به من الأصفر والسماوي والأخضر</string>
+    <string name="document_offer_icon">أضف ⁨%1$s⁩ إلى شاشتك الرئيسية</string>
+    <string name="launcher_pdf_summary">افتح ملفات PDF مباشرة من قائمة التطبيقات</string>
+    <string name="pdf_all">كل ملفات PDF</string>
+    <string name="pdf_continue">تابع القراءة</string>
+    <string name="pdf_pinned">المثبّتة</string>
+    <string name="pdf_recent">الأخيرة</string>
+    <string name="pdf_pin">ثبّت</string>
+    <string name="pdf_unpin">ألغِ التثبيت</string>
+    <string name="pdf_empty">لا توجد ملفات PDF بعد</string>
+    <string name="pdf_no_pins">اضغط مطولًا على ملف PDF لتثبيته هنا.</string>
+    <string name="pdf_no_recent">ستظهر هنا ملفات PDF التي تفتحها.</string>
+    <string name="pdf_access">اسمح بالوصول إلى وحدة التخزين ليعثر Ordo على ملفات PDF.</string>
+    <string name="pdf_search">ابحث في أسماء ملفات PDF</string>
+    <string name="pdf_previews">معاينة الصفحة الأولى</string>
+    <string name="pdf_remember">تذكّر ملفات PDF المفتوحة مؤخرًا</string>
+    <string name="pdf_remember_summary">عند إيقاف هذا الخيار، تُمسح قائمة ملفات PDF الأخيرة ومواضع القراءة المحفوظة.</string>
+    <string name="document_add_icon">أضف</string>
+    <string name="pdf_empty_message">ستظهر هنا ملفات PDF التي تحفظها على هذا الجهاز.</string>
+    <string name="pdf_pages_badge">⁦%1$d⁩ ص.</string>
+    <string name="pdf_tool_page">الصفحة</string>
+    <string name="pdf_tool_find">ابحث</string>
+    <string name="pdf_tool_reading">اقرأ</string>
+    <string name="pdf_tool_single">صفحة تلو الأخرى</string>
+    <string name="pdf_tool_continuous">تمرير مستمر</string>
+    <string name="pdf_tool_fullscreen">ملء الشاشة</string>
+    <string name="pdf_tool_light">فاتح</string>
+    <string name="pdf_tool_sort">رتّب</string>
+    <string name="pdf_tool_icon">الأيقونة</string>
+    <string name="pdf_tool_colour">اللون</string>
+    <string name="pdf_tool_folder">المجلد</string>
+    <string name="pdf_tool_start">صفحة PDF الرئيسية</string>
+    <string name="pdf_tool_open_with">افتح باستخدام</string>
+    <string name="pdf_tool_view">العرض</string>
+    <string name="pdf_tool_library">المكتبة</string>
+    <string name="pdf_tool_night">ليلي</string>
+    <string name="pdf_tool_paper">لون الصفحة</string>
+    <string name="pdf_tool_turn">تقليب الصفحات</string>
+    <string name="launcher_icon_style_title">نمط الأيقونات</string>
+    <string name="launcher_icon_style_summary">يستخدم Pulse اللون المختار لكل تطبيق. ويستخدم Inlay وFold اللون الأزرق.</string>
+    <string name="launcher_color_style_summary">تُطبّق الألوان على Pulse، ويبقى Inlay وFold باللون الأزرق.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">تستخدم أيقونات التطبيقات الآن نمط ⁨%1$s⁩. تبقى أيقونة Ordo الرئيسية كما هي.</string>
+    <string name="settings_open_files_in_own_window_title">فتح الملفات في نافذة منفصلة</string>
+    <string name="settings_open_files_in_own_window_summary">يبقى المجلد مفتوحًا. لا ينطبق ذلك على الخزنة.</string>
+    <string name="image_editor_ai_subject_short">يحدّد العنصر الرئيسي</string>
+    <string name="image_editor_ai_erase_short">مرّر الفرشاة فوق العنصر</string>
+    <string name="image_editor_ai_upscale_short">تكبير 4 أضعاف، حتى 32 ميغابكسل</string>
+    <string name="image_editor_ai_fast">الإصدار السريع</string>
+    <string name="ai_command_short">اكتب أمرًا أو أمْلِه صوتيًا</string>
+    <string name="ai_setup_short">توافق على الخطة أولًا</string>
+    <string name="ai_ram_short">ذاكرة RAM غير كافية</string>
+    <string name="ai_device_short">المعالج غير مدعوم</string>
+    <string name="ai_space_short">مساحة التخزين غير كافية</string>
+    <string name="home_customize_short">أظهر الأقسام ورتّبها</string>
+    <string name="home_tiles_short">حدّد ما تريد إظهاره في الرئيسية</string>
+    <string name="open_with_short">حدّد للفتح في تطبيق آخر</string>
+    <string name="page_storages_short">الجهاز وبطاقات SD والخوادم</string>
+    <string name="page_bookmarks_short">المجلدات في القائمة الجانبية</string>
+    <string name="analysis_mine_short">الصور والملفات</string>
+    <string name="analysis_system_short">Android والتطبيقات</string>
+    <string name="analysis_free_short">للملفات الجديدة</string>
+    <string name="analysis_thumbnails_short">تُنشأ مجددًا</string>
+    <string name="video_audio_sync_detail">إذا لم تتزامن حركة الشفاه مع الصوت، قدّم الصوت أو أخّره بمقدار ⁦50 ms⁩ في كل خطوة. يحفظ Ordo الضبط لكل مخرج صوت، مثل سماعات Bluetooth.</string>
+    <string name="video_sound_isolate_detail">يفصل نموذج للكلام على الجهاز الأصوات البشرية عن الموسيقى والمؤثرات، ويخفض مستوى بقية الأصوات بمقدار ⁦9 dB⁩. مخصّص للأفلام دون الموسيقى.</string>
+    <string name="headphones_virtual_surround_detail">يبدو صوت 5.1 و7.1 وكأنه صادر من مكبرات تحيط بك بدلًا من داخل رأسك. يعمل مع سماعات الرأس فقط وعندما يكون الصوت المكاني في Android غير نشط. للموسيقى، يبدأ من المقطع التالي.</string>
+    <string name="headphones_calibration_detail">يضبط ميزة «صوت ممتلئ عند خفض مستوى الصوت» وفقًا لسماعاتك. اختر «أعلى» إذا كان صوتها مرتفعًا حتى عند مستوى صوت منخفض.</string>
+    <string name="audio_sound_bit_perfect_detail">يرسل كل أغنية دون تعديل إلى محوّل USB DAC يدعم ذلك. أثناء هذا التشغيل، تُعطّل المؤثرات الصوتية وتوحيد مستوى الصوت ومحدّد مستوى الصوت.</string>
+    <string name="file_job_vault_damaged_name">لم يُنقل شيء إلى الخزنة. يحتوي اسم أحد الملفات على حرف تالف. أعد تسميته أولًا.</string>
+    <string name="text_tool_continue">تابع الكتابة</string>
+    <string name="text_tool_new">جديد</string>
+    <string name="text_tool_note">ملاحظة</string>
+    <string name="text_tool_write">الكتابة</string>
+    <string name="text_tool_paper">الورق</string>
+    <string name="text_tool_cream">كريمي</string>
+    <string name="text_tool_spacing">تباعد الأسطر</string>
+    <string name="text_tool_tight">ضيق</string>
+    <string name="text_tool_normal">عادي</string>
+    <string name="text_tool_wide">واسع</string>
+    <string name="text_tool_start">صفحة النصوص الرئيسية</string>
+    <string name="home_action_customize">خصّص</string>
+    <string name="home_action_legal">معلومات قانونية</string>
+</resources>
