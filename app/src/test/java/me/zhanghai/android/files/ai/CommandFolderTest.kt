@@ -17,11 +17,14 @@ import java.io.File
 import java.time.LocalDateTime
 
 @RunWith(Parameterized::class)
-class CommandFolderTest(private val design: CommandDesign) {
+class CommandFolderTest(@Suppress("unused") private val name: String, private val design: CommandDesign) {
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun designs() = listOf(CommandDesign.Guarded, CommandDesign.Small, CommandDesign.KR)
+        fun designs() = listOf(
+            // A fixed name: an object's default toString() changes with every run, and CI then misses the test.
+            arrayOf("guarded", CommandDesign.Guarded), arrayOf("small", CommandDesign.Small), arrayOf("kr", CommandDesign.KR)
+        )
     }
 
     @get:Rule val temp = TemporaryFolder()
