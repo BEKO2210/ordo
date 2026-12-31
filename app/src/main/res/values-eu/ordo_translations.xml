@@ -2309,8 +2309,8 @@
     <string name="video_seek_ab_cleared">A-B begizta amaitu da</string>
     <string name="video_seek_ab_too_short">Ezarri B A-tik pixka bat urrunago</string>
     <string name="video_seek_snapshot">Gorde fotograma</string>
-    <string name="video_seek_snapshot_saved">Fotograma Pictures/Ordo karpetan gorde da</string>
-    <string name="video_seek_snapshot_open">Ireki</string>
+    <string name="video_seek_snapshot_saved">Fotograma gorde da</string>
+    <string name="video_seek_snapshot_open">Ikusi</string>
     <string name="video_seek_snapshot_failed">Ezin izan da fotograma gorde</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zooma: %1$s. Sakatu berrezartzeko.</string>

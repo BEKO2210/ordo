@@ -359,6 +359,7 @@ internal object VideoMoreTiles {
         R.id.actionSpeed -> R.drawable.video_speed_line_icon_24dp
         R.id.actionSleepTimer -> R.drawable.video_timer_line_icon_24dp
         R.id.actionPip -> R.drawable.video_pip_line_icon_24dp
+        R.id.actionVideoSnapshot -> R.drawable.video_camera_line_icon_24dp
         R.id.actionFileInfo -> R.drawable.video_info_line_icon_24dp
         R.id.actionShowInFolder -> R.drawable.video_folder_line_icon_24dp
         R.id.actionDelete -> R.drawable.video_delete_line_icon_24dp
@@ -366,7 +367,6 @@ internal object VideoMoreTiles {
         else -> when {
             item.order == 41 -> R.drawable.video_chapters_line_icon_24dp
             item.order == 42 -> R.drawable.video_frames_line_icon_24dp
-            item.order == 61 && item.groupId == R.id.groupVideoFile -> R.drawable.video_camera_line_icon_24dp
             else -> null
         }
     }

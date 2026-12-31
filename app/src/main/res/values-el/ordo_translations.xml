@@ -2045,8 +2045,8 @@
     <string name="video_seek_ab_cleared">Η επανάληψη A-B τερματίστηκε</string>
     <string name="video_seek_ab_too_short">Ορίστε το B λίγο πιο μακριά από το A</string>
     <string name="video_seek_snapshot">Αποθήκευση καρέ</string>
-    <string name="video_seek_snapshot_saved">Το καρέ αποθηκεύτηκε στο Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Άνοιγμα</string>
+    <string name="video_seek_snapshot_saved">Το καρέ αποθηκεύτηκε</string>
+    <string name="video_seek_snapshot_open">Προβολή</string>
     <string name="video_seek_snapshot_failed">Αδυναμία αποθήκευσης του καρέ</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Ζουμ %1$s. Πατήστε για επαναφορά.</string>

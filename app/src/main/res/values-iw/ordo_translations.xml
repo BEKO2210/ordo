@@ -2045,8 +2045,8 @@
     <string name="video_seek_ab_cleared">לולאת A-B הסתיימה</string>
     <string name="video_seek_ab_too_short">יש להגדיר את B קצת יותר רחוק מ־A</string>
     <string name="video_seek_snapshot">שמירת פריים</string>
-    <string name="video_seek_snapshot_saved">הפריים נשמר בתיקיית Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">פתיחה</string>
+    <string name="video_seek_snapshot_saved">הפריים נשמר</string>
+    <string name="video_seek_snapshot_open">הצגה</string>
     <string name="video_seek_snapshot_failed">לא ניתן לשמור את הפריים</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">הגדלה %1$s. יש להקיש לאיפוס.</string>

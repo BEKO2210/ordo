@@ -2051,8 +2051,8 @@
     <string name="video_seek_ab_cleared">Smyčka A–B ukončena</string>
     <string name="video_seek_ab_too_short">Nastavte bod B o něco dál od bodu A</string>
     <string name="video_seek_snapshot">Uložit snímek</string>
-    <string name="video_seek_snapshot_saved">Snímek uložen do Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Otevřít</string>
+    <string name="video_seek_snapshot_saved">Snímek uložen</string>
+    <string name="video_seek_snapshot_open">Zobrazit</string>
     <string name="video_seek_snapshot_failed">Snímek se nepodařilo uložit</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Přiblížení %1$s. Klepnutím obnovíte původní velikost.</string>

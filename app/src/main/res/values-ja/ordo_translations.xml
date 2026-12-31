@@ -1827,8 +1827,8 @@
     <string name="video_seek_ab_cleared">A-B ループを終了しました</string>
     <string name="video_seek_ab_too_short">B は A からもう少し離して設定してください</string>
     <string name="video_seek_snapshot">フレームを保存</string>
-    <string name="video_seek_snapshot_saved">フレームを Pictures/Ordo に保存しました</string>
-    <string name="video_seek_snapshot_open">開く</string>
+    <string name="video_seek_snapshot_saved">フレームを保存しました</string>
+    <string name="video_seek_snapshot_open">表示</string>
     <string name="video_seek_snapshot_failed">フレームを保存できませんでした</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">ズーム %1$s。タップするとリセットされます。</string>

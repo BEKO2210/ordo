@@ -46,7 +46,7 @@ Knopf nicht.
 - Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
   Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
   Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“
-  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
+  (Bild speichern, Videoinfos, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
   der Dateiliste: Papierkorb oder endgültig); auf breiten Blättern (Tablet) stehen die Karten in zwei
   Spalten (`MasonryLayout`, ab 320 dp je Karte). Was es nicht gibt (keine Kapitel, kein Bild-in-Bild, Tresor-Video),
   fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
@@ -856,9 +856,16 @@ die neuen Einträge hängt `VideoSeekPro` selbst ins ⋮-Menü und in die Ansich
 - **A-B-Wiederholung:** ⋮ › „Schleifenstart A setzen“ → „Schleifenende B setzen“ → „A-B-Schleife beenden“. B vor A
   tauscht, unter 0,5 s Abstand wartet sie weiter auf B. Ein `PlayerMessage` an B (`deleteAfterDelivery = false`)
   springt bildgenau zu A, jedes Mal. Marken und Band im Balken in der Akzentfarbe. Videowechsel löscht die Schleife.
-- **Standbild speichern:** ⋮ › „Standbild speichern“: `PixelCopy` aus der `SurfaceView` in Videogröße (höchstens
-  3840 px), JPEG 95 nach `Pictures/Ordo` (ab Android 10 über MediaStore, darunter Datei + Medienscan), Snackbar mit
-  „Öffnen“. HDR kommt als SDR heraus (PixelCopy-Grenze).
+- **Bild speichern** steht in „Mehr“ an erster Stelle unter „Datei“. Bei Pause und im Einzelbildmodus erscheint
+  die Taste mit der Kamera auch unter dem Titel, wenn Platz ist. Die kurze Vorschau öffnet mit „Ansehen“ Ordo Bilder
+  und mit „Teilen“ die Android-Auswahl. Mit TalkBack bleibt sie länger sichtbar.
+  Ordo kopiert das aktuelle Videobild direkt von der `SurfaceView` (`PixelCopy`), ohne zusätzliche Untertitel oder
+  Bedienelemente. Das funktioniert auch bei Netzwerkvideos, die das Gerät selbst abspielt. Bei Cast, Kopierschutz
+  und Tresorvideos gibt es keinen Export. Das JPEG übernimmt die Drehung und das Pixelseitenverhältnis.
+  Bei Bildeffekten hängen Details von der Ausgabefläche ab, bei HDR die SDR-Farben von Player und Gerät.
+  Ziel ist immer `Pictures/Ordo` im Hauptspeicher, auch bei einer SD-Karte als Quelle. Der Name enthält Filmtitel
+  und Zeit mit Millisekunden. Vorhandene Bilder bleiben erhalten. Ab Android 10 schreibt Ordo über MediaStore,
+  auf Android 7–9 mit Schreibrecht und anschließendem Medienscan. Auch Android 10 kann im alten Speichermodus ein Schreibrecht verlangen.
 - **Zoom:** Zwei Finger zoomen (1–5×) und verschieben; die Ein-Finger-Gesten bekommen dabei ein Abbrechen, es spult
   also nichts mit. Kurzer Zwei-Finger-Tipp oder die Pille „1,8×“ oben rechts setzen zurück; Videowechsel auch. Gezoomt
   wird über die Größe von `PlayerView` (nicht über eine View-Skalierung, der die SurfaceView nicht sicher folgt),

@@ -1829,8 +1829,8 @@
     <string name="video_seek_ab_cleared">Pengulangan A-B diakhiri</string>
     <string name="video_seek_ab_too_short">Atur B sedikit lebih jauh dari A</string>
     <string name="video_seek_snapshot">Simpan frame</string>
-    <string name="video_seek_snapshot_saved">Frame disimpan ke Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Buka</string>
+    <string name="video_seek_snapshot_saved">Frame disimpan</string>
+    <string name="video_seek_snapshot_open">Lihat</string>
     <string name="video_seek_snapshot_failed">Tidak dapat menyimpan frame</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Ketuk untuk mengatur ulang.</string>

@@ -2140,8 +2140,8 @@
     <string name="video_seek_ab_cleared">تکرار A-B پایان یافت</string>
     <string name="video_seek_ab_too_short">نقطهٔ B را کمی دورتر از A تعیین کنید</string>
     <string name="video_seek_snapshot">ذخیرهٔ فریم</string>
-    <string name="video_seek_snapshot_saved">فریم در Pictures/Ordo ذخیره شد</string>
-    <string name="video_seek_snapshot_open">باز کردن</string>
+    <string name="video_seek_snapshot_saved">فریم ذخیره شد</string>
+    <string name="video_seek_snapshot_open">مشاهده</string>
     <string name="video_seek_snapshot_failed">ذخیرهٔ فریم ممکن نشد</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">بزرگ‌نمایی %1$s. برای بازنشانی ضربه بزنید.</string>

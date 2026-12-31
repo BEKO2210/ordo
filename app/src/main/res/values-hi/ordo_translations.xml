@@ -2393,8 +2393,8 @@
     <string name="video_seek_ab_cleared">A-B लूप बंद हो गया</string>
     <string name="video_seek_ab_too_short">B को A से थोड़ा आगे सेट करें</string>
     <string name="video_seek_snapshot">फ़्रेम सेव करें</string>
-    <string name="video_seek_snapshot_saved">फ़्रेम Pictures/Ordo में सेव किया गया</string>
-    <string name="video_seek_snapshot_open">खोलें</string>
+    <string name="video_seek_snapshot_saved">फ़्रेम सेव किया गया</string>
+    <string name="video_seek_snapshot_open">देखें</string>
     <string name="video_seek_snapshot_failed">फ़्रेम सेव नहीं हो सका</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">ज़ूम %1$s। रीसेट करने के लिए टैप करें।</string>

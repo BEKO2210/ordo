@@ -46,7 +46,7 @@ such button.
 - Top: Back, file name, Play on a TV, Subtitles, and ⋮. ⋮ opens the More sheet (`VideoMoreSheet`): Sound-style cards like the
   music player, grouped under Picture and sound (Sound, Audio track, Subtitles, Adjust picture, Picture enhancement with switch,
   Signal path), Playback (Playback speed, Chapters, Frame by frame, A-B loop, Sleep timer, Picture-in-picture), and File
-  (Video info, Save frame, Open with another app, Delete for your own files, with the same question as in
+  (Save frame, Video info, Open with another app, Delete for your own files, with the same question as in
   the file list: Move to trash or permanent delete); on wide sheets (tablet) the cards sit in two
   columns (`MasonryLayout`, from 320 dp per card). What does not exist (no chapters, no picture-in-picture, vault video)
   is missing there too. All player sheets use the same `KlangSheet` scaffold (handle, header with accent icon
@@ -837,9 +837,16 @@ tested in `SeekLogicTest`). The player screen only passes through touches, keys,
   skip or repeat a frame. Backward costs one keyframe spacing decode time. Play ends the mode.
 - **A-B loop:** ⋮ › Set loop start (A) → Set loop end (B) → End A-B loop. B before A swaps, under 0.5 s apart it still waits for B. One `PlayerMessage` at B (`deleteAfterDelivery = false`)
   seeks frame-accurate to A, every time. Marks and band in the bar in accent colour. Video change clears the loop.
-- **Save frame:** ⋮ › Save frame: `PixelCopy` from the `SurfaceView` at video size (at most
-  3840 px), JPEG 95 to `Pictures/Ordo` (from Android 10 via MediaStore, below that file + media scan), snackbar with
-  Open. HDR comes out as SDR (PixelCopy limit).
+- **Save frame** comes first under **More › File**. When paused or stepping through frames, a camera button
+  with the same label appears below the title if space permits. The brief preview offers **View** in Ordo Images
+  and **Share** through Android. It stays longer with TalkBack.
+  Ordo copies the current video picture directly from the `SurfaceView` using `PixelCopy`, without subtitle or
+  control overlays. This includes network video playing on this device. Export is unavailable during casting,
+  for protected content and for vault videos. JPEG output accounts for rotation and pixel aspect ratio.
+  With effects, detail depends on the output surface. HDR to SDR colour depends on the player and device.
+  Even for SD card sources, Ordo saves to `Pictures/Ordo` on primary storage. Names include the film title and
+  time down to milliseconds. Existing images are kept. Android 10 and later use MediaStore. Android 7–9 require
+  write access and a media scan. Android 10 in legacy storage mode can also require write access.
 - **Zoom:** Two-finger zoom (1–5×) and pan; one-finger gestures get a cancel then, so nothing seeks
   along. Short two-finger tap or the “1.8×” pill top right resets; video change too. Zoom is via
   `PlayerView` size (not view scale, which `SurfaceView` does not reliably follow),

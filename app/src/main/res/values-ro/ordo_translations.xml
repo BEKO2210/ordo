@@ -2125,8 +2125,8 @@
     <string name="video_seek_ab_cleared">Bucla A-B s-a oprit</string>
     <string name="video_seek_ab_too_short">Setează B puțin mai departe de A</string>
     <string name="video_seek_snapshot">Salvează cadrul</string>
-    <string name="video_seek_snapshot_saved">Cadru salvat în Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Deschide</string>
+    <string name="video_seek_snapshot_saved">Cadru salvat</string>
+    <string name="video_seek_snapshot_open">Vezi</string>
     <string name="video_seek_snapshot_failed">Cadrul nu a putut fi salvat</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Atinge pentru a reseta.</string>

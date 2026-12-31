@@ -1829,8 +1829,8 @@
     <string name="video_seek_ab_cleared">Boucle A-B arrêtée</string>
     <string name="video_seek_ab_too_short">Placez B un peu plus loin de A</string>
     <string name="video_seek_snapshot">Enregistrer l\'image</string>
-    <string name="video_seek_snapshot_saved">Image enregistrée dans Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Ouvrir</string>
+    <string name="video_seek_snapshot_saved">Image enregistrée</string>
+    <string name="video_seek_snapshot_open">Voir</string>
     <string name="video_seek_snapshot_failed">Impossible d\'enregistrer l\'image</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Appuyez pour réinitialiser.</string>

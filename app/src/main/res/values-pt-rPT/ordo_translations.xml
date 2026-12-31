@@ -2052,8 +2052,8 @@
     <string name="video_seek_ab_cleared">Repetição A-B terminada</string>
     <string name="video_seek_ab_too_short">Defina B um pouco mais longe de A</string>
     <string name="video_seek_snapshot">Guardar fotograma</string>
-    <string name="video_seek_snapshot_saved">Fotograma guardado em Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Abrir</string>
+    <string name="video_seek_snapshot_saved">Fotograma guardado</string>
+    <string name="video_seek_snapshot_open">Ver</string>
     <string name="video_seek_snapshot_failed">Não foi possível guardar o fotograma</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Toque para repor.</string>

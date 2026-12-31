@@ -2045,8 +2045,8 @@
     <string name="video_seek_ab_cleared">Bucle A-B rematado</string>
     <string name="video_seek_ab_too_short">Marca B un pouco máis lonxe de A</string>
     <string name="video_seek_snapshot">Gardar fotograma</string>
-    <string name="video_seek_snapshot_saved">Fotograma gardado en Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Abrir</string>
+    <string name="video_seek_snapshot_saved">Fotograma gardado</string>
+    <string name="video_seek_snapshot_open">Ver</string>
     <string name="video_seek_snapshot_failed">Non se puido gardar o fotograma</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Toca para restablecelo.</string>

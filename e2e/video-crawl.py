@@ -23,7 +23,7 @@ PLAYER = "me.zhanghai.android.files.viewer.video.VideoPlayerActivity"
 LIBRARY = "me.zhanghai.android.files.viewer.video.VideoLauncherActivity"
 # Never pressed: they delete, share outside, connect to a TV, write files or reset settings.
 DESTRUCTIVE = re.compile(r"L(ö|oe)schen|Delete|Papierkorb|Trash|Teilen|Share|Fernseher|Cast|Mit anderer App|"
-                         r"Open with|Standbild speichern|Save frame|Zur(ü|ue)cksetzen|Reset|Entfernen|Remove|"
+                         r"Open with|Bild speichern|Save frame|Zur(ü|ue)cksetzen|Reset|Entfernen|Remove|"
                          r"Als CSV|Senden|Send", re.I)
 # Pressed, but they leave Ordo's window on purpose (checked to come back).
 LEAVES = re.compile(r"Bild-in-Bild|Picture-in-picture|Hilfe|Help|Datenschutz|Privacy", re.I)

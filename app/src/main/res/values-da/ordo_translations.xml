@@ -2061,8 +2061,8 @@
     <string name="video_seek_ab_cleared">A-B-gentagelse afsluttet</string>
     <string name="video_seek_ab_too_short">Placér B lidt længere fra A</string>
     <string name="video_seek_snapshot">Gem billede</string>
-    <string name="video_seek_snapshot_saved">Billede gemt i Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Åbn</string>
+    <string name="video_seek_snapshot_saved">Billede gemt</string>
+    <string name="video_seek_snapshot_open">Vis</string>
     <string name="video_seek_snapshot_failed">Kunne ikke gemme billedet</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Tryk for at nulstille.</string>

@@ -10,7 +10,8 @@
 . "$(dirname "$0")/lib.sh" "$@"
 DIR=/storage/emulated/0/ordo-e2e-seek
 SHOTS=/storage/emulated/0/Pictures/Ordo
-tmp=$(mktemp -d); trap 'a shell "rm -rf $DIR $SHOTS/01-chapters_*"; rm -rf "$tmp"' EXIT
+clip=01-chapters-$(date +%s)-$$
+tmp=$(mktemp -d); trap 'a shell "rm -rf $DIR $SHOTS/${clip}_*"; rm -rf "$tmp"' EXIT
 command -v ffmpeg >/dev/null || { echo "SKIP video seek (no ffmpeg on the host)"; exit 0; }
 
 cat > "$tmp/chapters.txt" <<'EOF'
@@ -33,7 +34,7 @@ title=Schluss
 EOF
 ffmpeg -v error -f lavfi -i "testsrc=size=1280x720:rate=30:duration=60" -f lavfi -i "sine=frequency=440:duration=60" \
     -i "$tmp/chapters.txt" -map_metadata 2 -map_chapters 2 -map 0 -map 1 -c:v libx264 -preset veryfast -g 30 \
-    -pix_fmt yuv420p -c:a aac -shortest "$tmp/01-chapters.mp4" || echo "FAIL ffmpeg could not make the clip"
+    -pix_fmt yuv420p -c:a aac -shortest "$tmp/${clip}.mp4" || echo "FAIL ffmpeg could not make the clip"
 rm "$tmp/chapters.txt"
 a shell "rm -rf $DIR; mkdir -p $DIR"
 a push "$tmp/." "$DIR/" >/dev/null
@@ -55,13 +56,13 @@ touch_target() {
     read -r l t r b < <(ui bounds "$1" | head -1) || return 1
     [ $((r - l)) -ge "$min" ] && [ $((b - t)) -ge "$min" ]
 }
-# Up to 6 swipes: on a landscape phone "Save frame", the last entry, was still below "Video info" after 3 (A15, qa8).
+# The File group can be several swipes away on a landscape phone.
 menu() { ui tap "Weitere Optionen|More options" >/dev/null; sleep 1; ui wait "$1" 3 >/dev/null || scroll_to "$1" 6 >/dev/null; ui tap "$1" >/dev/null; sleep 1.5; }
 
 a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
     -n "$PKG/me.zhanghai.android.files.filelist.FileListActivity" >/dev/null
-guard; ui wait 01-chapters.mp4 10 >/dev/null
-ui tap 01-chapters.mp4 >/dev/null
+guard; ui wait ${clip}.mp4 10 >/dev/null
+ui tap ${clip}.mp4 >/dev/null
 check "the clip opens Ordo's player" wait_on viewer.video.VideoPlayerActivity 8
 sleep 2; pause
 
@@ -107,11 +108,46 @@ ui tap "Weitere Optionen|More options" >/dev/null
 check "after ending the loop the menu offers A again" scroll_to "Schleifenstart A setzen|Set loop start \\(A\\)"
 back 1
 
-# 5. Save frame: a JPEG in Pictures/Ordo.
-menu "Standbild speichern|Save frame"
-sleep 2
-check "Save frame wrote a JPEG to Pictures/Ordo" \
-    test "$(a shell "ls $SHOTS/01-chapters_*.jpg 2>/dev/null | wc -l" | tr -d '\r ')" -ge 1
+# 5. Save from pause and from More. Never send the picture to a share target.
+save="Bild speichern|Save frame"
+view="Ansehen|View"
+share="Teilen|Share"
+frames() { a shell "ls -1 $SHOTS/${clip}_*.jpg 2>/dev/null" | tr -d '\r'; }
+preview_gone() { ! ui has "$view"; }
+chooser() { top | grep -qiE 'chooser|resolver'; }
+p5=$(pos)
+if ui has "$save"; then
+    check "pause offers a labelled 48 dp button" touch_target "$save" 48
+    ui tap "$save" >/dev/null
+else
+    read -r w h < <(screen_size)
+    check "only a short window may omit the shortcut" test "$h" -lt "$(dp 480)"
+    menu "$save"
+fi
+check_or_abort "preview offers View" ui wait "$view" 8
+check "preview offers Share" ui has "$share"
+ui tap "$view" >/dev/null
+check_or_abort "View opens Ordo Images" wait_on viewer.image.ImageViewerActivity 6
+back
+check_or_abort "Back returns to the player" wait_on viewer.video.VideoPlayerActivity 6
+check "pause and position survived View" within "$(pos)" $((p5 - 100)) $((p5 + 100))
+check "still paused" not_playing
+first=$(frames | head -1)
+check "film and milliseconds in the name" grep -Eq "/${clip}_[0-9]+-[0-9]{2}-[0-9]{2}[.][0-9]{3}[.]jpg$" <<<"$first"
+if [ -n "$first" ]; then
+    a pull "$first" "$tmp/frame.jpg" >/dev/null
+    check "JPEG keeps the film dimensions" test "$(ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of csv=p=0 "$tmp/frame.jpg")" = mjpeg,1280,720
+fi
+menu "$save"
+check_or_abort "More also shows the preview" ui wait "$share" 6
+ui tap "$share" >/dev/null
+check_or_abort "Share opens Android's chooser" eventually 6 chooser
+back
+check_or_abort "Back from Share returns to the player" wait_on viewer.video.VideoPlayerActivity 6
+check "a second save keeps both JPEGs" test "$(frames | wc -l)" -eq 2
+menu "$save"
+check "a fresh preview appears" ui wait "$view" 6
+check "the preview disappears by itself" eventually 12 preview_gone
 
 # Galaxy S21, Android 15: the player may attach after the first layout.
 echo "SKIP manual seek check: open a portrait clip, swipe immediately and again with controls hidden, in both directions."

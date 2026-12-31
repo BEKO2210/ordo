@@ -11,7 +11,10 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Intent
@@ -124,6 +127,7 @@ import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
 import me.zhanghai.android.files.viewer.video.subtitles.VideoSubtitles
 import me.zhanghai.android.files.viewer.video.subtitles.showSubtitleSheet
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundController
+import me.zhanghai.android.files.viewer.video.seek.SnapshotStore
 import me.zhanghai.android.files.viewer.video.seek.VideoSeekPro
 import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
 import me.zhanghai.android.files.viewer.video.picture.VideoPicture
@@ -534,7 +538,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // After setMediaItems, so the first item is not announced twice; a recreated screen offers no pill.
         player.addListener(playerListener)
         seekPro = VideoSeekPro(
-            this, binding, moreMenu, player, ::playPause, ::seekBy, { jumpMs }, controls::toggle, { controls.isLocked }
+            this, isVault, binding, moreMenu, player, ::playPause, ::seekBy, { jumpMs }, controls::toggle, { controls.isLocked }
         ) { showHint(it, Gravity.CENTER) }
         seekPro?.restoreState(savedInstanceState)
         savedInstanceState?.getLongArray(STATE_SLEEP)?.takeIf { it.size == 3 }?.let {
@@ -584,6 +588,60 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
             outState.putLongArray(STATE_SLEEP, longArrayOf(it.minutes.toLong(), it.remainingMs, if (it.endOfVideo) 1 else 0))
         }
     }
+
+    private var resumeAfterSnapshot: String? = null
+    private var permissionFor: String? = null
+    private val snapshotPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val id = permissionFor
+        permissionFor = null
+        if (id != null && id == player?.currentMediaItem?.mediaId) {
+            if (granted) seekPro?.saveFrame()
+            else Toast.makeText(this, R.string.video_seek_snapshot_failed, Toast.LENGTH_SHORT).show()
+        }
+        resumeSnapshotPlayback()
+    }
+    private val snapshotViewer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        resumeSnapshotPlayback()
+    }
+
+    /** An external launch on legacy storage may have permission to read the film but none to write a JPEG. */
+    internal fun ensureSnapshotAccess(): Boolean {
+        // The manifest still opts into legacy storage on Q.
+        val legacy = Build.VERSION.SDK_INT == Build.VERSION_CODES.Q && android.os.Environment.isExternalStorageLegacy()
+        if (!SnapshotStore.needsGrant(Build.VERSION.SDK_INT, legacy) ||
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) return true
+        if (permissionFor == null) {
+            permissionFor = player?.currentMediaItem?.mediaId
+            pauseForSnapshot()
+            snapshotPermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+        return false
+    }
+
+    internal fun openSnapshot(intent: Intent) {
+        pauseForSnapshot()
+        try {
+            snapshotViewer.launch(intent)
+        } catch (_: RuntimeException) {
+            resumeSnapshotPlayback()
+            Toast.makeText(this, R.string.video_seek_snapshot_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun pauseForSnapshot() {
+        val player = player ?: return
+        resumeAfterSnapshot = player.currentMediaItem?.mediaId?.takeIf { player.playWhenReady }
+        player.pause()
+    }
+
+    private fun resumeSnapshotPlayback() {
+        val id = resumeAfterSnapshot ?: return
+        resumeAfterSnapshot = null
+        if (id == player?.currentMediaItem?.mediaId && castSession?.isCasting != true) player?.play()
+    }
+
+    internal fun showSavedControls() = controls.setShown(true)
+    internal fun scheduleHideAfterSnapshot() = controls.scheduleHide()
 
     override fun onStart() {
         super.onStart()
@@ -682,12 +740,14 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastStarted() {
+            seekPro?.setCasting(true)
             seekPro?.hidePreview()
             player?.pause()
             controls.setShown(true)
         }
 
         override fun onCastEnded(positionMs: Long?) {
+            seekPro?.setCasting(false)
             val player = player ?: return
             if (positionMs != null) {
                 player.seekTo(positionMs)
@@ -699,6 +759,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastFailed(play: Boolean) {
+            seekPro?.setCasting(false)
             val player = player ?: return
             prepareAfterError(player)
             if (play) player.play()
@@ -713,6 +774,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         background?.onPictureInPictureModeChanged(isInPictureInPictureMode)
+        seekPro?.setPip(isInPictureInPictureMode)
         // The small window shows the whole picture: no swipe preview, no pinch zoom (the frame row is clipped
         // with the other controls).
         if (isInPictureInPictureMode) {
@@ -865,7 +927,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         controls = VideoControls(
             binding.controls, binding.unlock,
             stayVisible = {
-                touchExploration || userSeeking || seekPro?.isPreviewing == true ||
+                touchExploration || userSeeking || seekPro?.isPreviewing == true || seekPro?.snapshotUi?.showing == true ||
                     player.let { it == null || Util.shouldShowPlayButton(it) } || binding.errorPanel.isVisible
             },
             onShownChanged = { shown ->

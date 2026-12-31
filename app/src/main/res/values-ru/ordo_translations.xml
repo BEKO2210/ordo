@@ -1830,8 +1830,8 @@
     <string name="video_seek_ab_cleared">Повтор A–B завершён</string>
     <string name="video_seek_ab_too_short">Задайте B немного дальше от A</string>
     <string name="video_seek_snapshot">Сохранить кадр</string>
-    <string name="video_seek_snapshot_saved">Кадр сохранён в Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Открыть</string>
+    <string name="video_seek_snapshot_saved">Кадр сохранён</string>
+    <string name="video_seek_snapshot_open">Посмотреть</string>
     <string name="video_seek_snapshot_failed">Не удалось сохранить кадр</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Масштаб %1$s. Нажмите, чтобы сбросить.</string>

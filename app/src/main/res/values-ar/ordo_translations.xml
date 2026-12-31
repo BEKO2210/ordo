@@ -2045,8 +2045,8 @@
     <string name="video_seek_ab_cleared">انتهى التكرار بين A وB</string>
     <string name="video_seek_ab_too_short">حدّد B على مسافة أبعد قليلًا من A</string>
     <string name="video_seek_snapshot">احفظ الإطار</string>
-    <string name="video_seek_snapshot_saved">تم حفظ الإطار في Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">افتح</string>
+    <string name="video_seek_snapshot_saved">تم حفظ الإطار</string>
+    <string name="video_seek_snapshot_open">اعرض</string>
     <string name="video_seek_snapshot_failed">تعذّر حفظ الإطار</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">التكبير %1$s. انقر لإعادة الضبط.</string>

@@ -2045,8 +2045,8 @@
     <string name="video_seek_ab_cleared">A-B 구간 반복 종료됨</string>
     <string name="video_seek_ab_too_short">B를 A에서 조금 더 멀리 설정하세요.</string>
     <string name="video_seek_snapshot">프레임 저장</string>
-    <string name="video_seek_snapshot_saved">Pictures/Ordo에 프레임을 저장했습니다.</string>
-    <string name="video_seek_snapshot_open">열기</string>
+    <string name="video_seek_snapshot_saved">프레임을 저장했습니다</string>
+    <string name="video_seek_snapshot_open">보기</string>
     <string name="video_seek_snapshot_failed">프레임을 저장하지 못했습니다.</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">확대 비율 %1$s. 탭하여 초기화하세요.</string>

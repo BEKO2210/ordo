@@ -331,6 +331,17 @@ class VideoPlayerScreenTest {
     }
 
     @Test
+    fun aMixedVaultQueueCannotExportFramesEvenWhenTheFirstItemIsPublic() {
+        VaultSession.unlock {}
+        val films = listOf(temp.newFile("first.mp4").toURI().toString(), VaultVideos.uri("v1"))
+        val activity = launch(intent().also { VideoPlayerActivity.putVaultExtras(it, films, 0) })
+        val menu = activity.moreMenu()
+        assertFalse((0 until menu.size()).map(menu::getItem).any {
+            it.isVisible && it.title == activity.getString(R.string.video_seek_snapshot)
+        })
+    }
+
+    @Test
     fun aVaultFilmStaysOutOfScreenshotsAndNeverLeavesOrdo() {
         VaultSession.unlock {}
         val activity = launch(intent().also { VideoPlayerActivity.putVaultExtras(it, listOf(VaultVideos.uri("v1")), 0) })

@@ -2147,8 +2147,8 @@
     <string name="video_seek_ab_cleared">A-B döngüsü sona erdi</string>
     <string name="video_seek_ab_too_short">B noktasını A noktasından biraz daha uzağa taşıyın</string>
     <string name="video_seek_snapshot">Kareyi kaydet</string>
-    <string name="video_seek_snapshot_saved">Kare Pictures/Ordo klasörüne kaydedildi</string>
-    <string name="video_seek_snapshot_open">Aç</string>
+    <string name="video_seek_snapshot_saved">Kare kaydedildi</string>
+    <string name="video_seek_snapshot_open">Görüntüle</string>
     <string name="video_seek_snapshot_failed">Kare kaydedilemedi</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Yakınlaştırma: %1$s. Sıfırlamak için dokunun.</string>

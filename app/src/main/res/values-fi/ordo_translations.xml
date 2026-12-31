@@ -2154,8 +2154,8 @@
     <string name="video_seek_ab_cleared">A–B-toisto päättyi</string>
     <string name="video_seek_ab_too_short">Aseta B hieman kauemmas A:sta</string>
     <string name="video_seek_snapshot">Tallenna kuva</string>
-    <string name="video_seek_snapshot_saved">Kuva tallennettu kansioon Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Avaa</string>
+    <string name="video_seek_snapshot_saved">Kuva tallennettu</string>
+    <string name="video_seek_snapshot_open">Näytä</string>
     <string name="video_seek_snapshot_failed">Kuvan tallennus epäonnistui</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Suurennus %1$s. Palauta napauttamalla.</string>

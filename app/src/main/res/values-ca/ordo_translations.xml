@@ -2096,8 +2096,8 @@
     <string name="video_seek_ab_cleared">Bucle A-B finalitzat</string>
     <string name="video_seek_ab_too_short">Marca B una mica més lluny d’A</string>
     <string name="video_seek_snapshot">Desa el fotograma</string>
-    <string name="video_seek_snapshot_saved">Fotograma desat a Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Obre</string>
+    <string name="video_seek_snapshot_saved">Fotograma desat</string>
+    <string name="video_seek_snapshot_open">Mostra</string>
     <string name="video_seek_snapshot_failed">No s’ha pogut desar el fotograma</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Zoom %1$s. Toca per restablir-lo.</string>

@@ -2045,8 +2045,8 @@
     <string name="video_seek_ab_cleared">Zakończono pętlę A-B</string>
     <string name="video_seek_ab_too_short">Ustaw B nieco dalej od A</string>
     <string name="video_seek_snapshot">Zapisz klatkę</string>
-    <string name="video_seek_snapshot_saved">Zapisano klatkę w Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Otwórz</string>
+    <string name="video_seek_snapshot_saved">Zapisano klatkę</string>
+    <string name="video_seek_snapshot_open">Wyświetl</string>
     <string name="video_seek_snapshot_failed">Nie udało się zapisać klatki</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Powiększenie %1$s. Dotknij, aby zresetować.</string>

@@ -16,8 +16,8 @@
     <string name="video_seek_ab_cleared">A-B 循环已结束</string>
     <string name="video_seek_ab_too_short">请将 B 点设置得离 A 点远一些</string>
     <string name="video_seek_snapshot">保存当前帧</string>
-    <string name="video_seek_snapshot_saved">帧已保存到 Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">打开</string>
+    <string name="video_seek_snapshot_saved">已保存当前帧</string>
+    <string name="video_seek_snapshot_open">查看</string>
     <string name="video_seek_snapshot_failed">无法保存该帧</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">缩放 %1$s。点按即可重置。</string>

@@ -2131,8 +2131,8 @@
     <string name="video_seek_ab_cleared">A–B ciklas baigtas</string>
     <string name="video_seek_ab_too_short">Nustatykite B kiek toliau nuo A</string>
     <string name="video_seek_snapshot">Išsaugoti kadrą</string>
-    <string name="video_seek_snapshot_saved">Kadras išsaugotas aplanke Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">Atidaryti</string>
+    <string name="video_seek_snapshot_saved">Kadras išsaugotas</string>
+    <string name="video_seek_snapshot_open">Peržiūrėti</string>
     <string name="video_seek_snapshot_failed">Nepavyko išsaugoti kadro</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">Mastelis %1$s. Palieskite norėdami grąžinti pradinį mastelį.</string>
