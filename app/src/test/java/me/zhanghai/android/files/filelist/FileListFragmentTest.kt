@@ -67,6 +67,12 @@ import me.zhanghai.android.files.util.Stateful
 import me.zhanghai.android.files.util.Success
 import me.zhanghai.android.files.util.extraPath
 import me.zhanghai.android.files.util.extraPathList
+import me.zhanghai.android.files.player.AudioQueueRequests
+import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerLaunches
+import me.zhanghai.android.files.viewer.pdf.PdfViewerActivity
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.text.home.TextKind
@@ -1470,6 +1476,103 @@ class FileListFragmentTest {
     }
 
     @Test
+    fun fileWindowsPreserveGrantsNeighboursAndTrustedStartsForAllFiveViewers() {
+        val viewers = mapOf(
+            "b.jpg" to ImageViewerActivity::class.java, "b.mp3" to AudioPlayerActivity::class.java,
+            "b.mp4" to VideoPlayerActivity::class.java, "b.pdf" to PdfViewerActivity::class.java,
+            "b.txt" to TextEditorActivity::class.java
+        )
+        for (name in viewers.keys) {
+            file(name)
+            file("a." + name.substringAfter('.'))
+        }
+        launch()
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            for ((name, viewer) in viewers) {
+                val path = item(name).path
+                fragment.openFile(item(name))
+                val intent = startedActivity()
+                assertEquals(name, viewer.name, intent.component?.className)
+                assertEquals(path.fileProviderUri, intent.data)
+                assertEquals(path, intent.extraPath)
+                assertTrue(OwnWindow.isDocument(intent))
+                assertEquals(0, intent.flags and Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+                assertTrue(intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+                assertTrue(intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
+                val neighbours = listOf(item("a." + name.substringAfter('.')).path, path)
+                when (viewer) {
+                    ImageViewerActivity::class.java -> {
+                        assertTrue(ImageViewerLaunches.acceptsPathExtras(intent))
+                        assertEquals(neighbours, intent.extraPathList)
+                        ImageViewerLaunches.release(intent)
+                    }
+                    PdfViewerActivity::class.java -> assertTrue(FileListOrigin.admit(intent).second)
+                    AudioPlayerActivity::class.java, VideoPlayerActivity::class.java -> {
+                        val token = intent.extras!!.keySet().mapNotNull { intent.extras!!.get(it) as? String }
+                            .single { AudioQueueRequests.from(it) != null }
+                        val queue = AudioQueueRequests.from(token)!!
+                        assertEquals(neighbours, queue.paths)
+                        assertEquals(1, queue.startIndex)
+                        AudioQueueRequests.release(token)
+                    }
+                }
+            }
+            assertFalse(activity.isFinishing)
+            assertEquals(nio(rootDir), viewModel.currentPath)
+            fragment.openFileWith(item("b.jpg"))
+            val chooser = startedActivity()
+            assertEquals(Intent.ACTION_CHOOSER, chooser.action)
+            assertEquals(0, chooser.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+            assertFalse(ImageViewerLaunches.acceptsPathExtras(chooser.target()))
+            assertFalse(chooser.target().hasExtra(ShortcutTasks.EXTRA_KEY))
+            assertTrue(chooser.target().extras == null || chooser.target().extras!!.isEmpty)
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+        }
+    }
+
+    @Test
+    fun openingASearchResultLeavesTheResultsInPlace() {
+        val pdf = file("found.pdf", dir = folder("Docs"))
+        fun openResult(): Intent {
+            assertTrue(row("found.pdf").performClick())
+            val intent = startedActivity()
+            assertEquals(PdfViewerActivity::class.java.name, intent.component?.className)
+            assertEquals(nio(pdf), intent.extraPath)
+            assertTrue(FileListOrigin.admit(intent).second)
+            assertTrue(viewModel.searchState.isSearching)
+            assertEquals(listOf("found.pdf"), names())
+            assertFalse(activity.isFinishing)
+            return intent
+        }
+
+        // NioTestFileSystem lacks Searchable. Regex search walks the folder directly.
+        Settings.FILE_LIST_SEARCH_REGEX.putValue(true)
+        try {
+            launchSearch()
+            val search = toolbar.menu.findItem(R.id.action_search).actionView as SearchView
+            search.setQuery("found", true)
+            idleMainUntil {
+                val state = viewModel.fileListStateful
+                if (state is Failure) throw state.throwable
+                viewModel.searchState.isSearching && state is Success
+            }
+            layOut()
+
+            assertFalse(Settings.OPEN_FILES_IN_OWN_WINDOW.valueCompat)
+            val original = openResult()
+            assertEquals(0, original.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+            assertFalse(original.hasExtra(ShortcutTasks.EXTRA_KEY))
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+            assertTrue(OwnWindow.isDocument(openResult()))
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+            Settings.FILE_LIST_SEARCH_REGEX.putValue(false)
+        }
+    }
+
+    @Test
     fun tappingATextFileOpensItInOrdosEditor() {
         file("notes.txt")
         launch()
@@ -1478,6 +1581,8 @@ class FileListFragmentTest {
 
         val intent = startedActivity()
         assertEquals(TextEditorInternalActivity::class.java.name, intent.component!!.className)
+        assertEquals(0, intent.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT)
+        assertFalse(intent.hasExtra(ShortcutTasks.EXTRA_KEY))
         assertEquals(nio(File(rootDir, "notes.txt")).fileProviderUri, intent.data)
         assertEquals(nio(File(rootDir, "notes.txt")), intent.extraPath)
     }

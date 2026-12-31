@@ -72,6 +72,7 @@ import me.zhanghai.android.files.ui.ScrollingViewOnApplyWindowInsetsListener
 import me.zhanghai.android.files.ui.ThemedFastScroller
 import me.zhanghai.android.files.ui.FixQueryChangeSearchView
 import me.zhanghai.android.files.ui.applyPillColors
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.editor.image.EditRecipeClipboard
 import me.zhanghai.android.files.editor.image.ImageRecipeChanges
@@ -413,17 +414,18 @@ class GalleryFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         // (just deleted or trashed elsewhere) and crashed the gallery.
         val intent = Intent(Intent.ACTION_VIEW, uri, requireContext(), ImageViewerActivity::class.java)
             .setDataAndType(uri, image.mimeType)
-        ImageViewerActivity.putExtras(
-            intent,
-            window.map { image -> image.filePath?.let { Paths.get(it) } ?: Paths.get(URI.create(image.uri)) },
-            position
-        )
-        try {
-            startActivity(intent)
-        } catch (e: SecurityException) {
-            e.printStackTrace()
-            showToast(R.string.file_open_unavailable)
-            viewModel.reload()
+        val paths = window.map { it.filePath?.let { path -> Paths.get(path) } ?: Paths.get(URI.create(it.uri)) }
+        ImageViewerActivity.putExtras(intent, paths, position)
+        viewLifecycleOwner.lifecycleScope.launch {
+            OwnWindow.launch(requireActivity(), paths[position], intent, image.name) {
+                try {
+                    startActivity(it)
+                } catch (e: SecurityException) {
+                    e.printStackTrace()
+                    showToast(R.string.file_open_unavailable)
+                    viewModel.reload()
+                }
+            }
         }
     }
 

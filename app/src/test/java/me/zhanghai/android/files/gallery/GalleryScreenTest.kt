@@ -7,6 +7,7 @@ package me.zhanghai.android.files.gallery
 
 import android.Manifest
 import android.app.AppOpsManager
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Looper
 import android.view.View
@@ -45,8 +46,10 @@ import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.getArgsOrNull
+import me.zhanghai.android.files.util.extraPathList
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
+import me.zhanghai.android.files.viewer.image.ImageViewerLaunches
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -550,6 +553,34 @@ class GalleryScreenTest {
             assertEquals(SettingsActivity::class.java.name, started.component!!.className)
             assertEquals(SettingsActivity.SECTION_PICTURES, started.extras!!.getArgsOrNull<SettingsActivity.Args>()!!.section)
             if (design == "classic") controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun openingAnAlbumPictureKeepsItsNeighboursAndTheAlbumBehindIt() {
+        fill(4)
+        library = library.mapIndexed { index, image -> image.copy(filePath = file(index).path) }
+        launch("golden")
+        activity.findViewById<TabLayout>(R.id.tabs).getTabAt(1)!!.select()
+        settle()
+        list.children.first { it.contentDescription?.startsWith("Kamera, ") == true }.performClick()
+        idleMainUntil { activity.title == "Kamera" && list.childCount > 1 }
+        settle()
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            tile("img1.jpg").performClick()
+            idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+            val intent = shadowOf(activity).nextStartedActivity
+            assertEquals(ImageViewerActivity::class.java.name, intent.component!!.className)
+            assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+            assertEquals(0, intent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            assertTrue(ImageViewerLaunches.acceptsPathExtras(intent))
+            assertEquals(library.map { it.filePath }, intent.extraPathList.map { it.toString() })
+            assertEquals("Kamera", activity.title)
+            assertFalse(activity.isFinishing)
+            ImageViewerLaunches.release(intent)
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
         }
     }
 

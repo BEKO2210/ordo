@@ -2,6 +2,7 @@
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@id/action_open" android:title="@string/apps_open" />
+    <item android:id="@id/action_open_in_new_task" android:title="@string/file_list_breadcrumb_action_open_in_new_task" />
     <item android:id="@id/action_rename" android:title="@string/rename" />
     <item
         android:id="@+id/action_remove_from_quick_access"

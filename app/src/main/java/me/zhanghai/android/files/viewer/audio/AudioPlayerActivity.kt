@@ -9,6 +9,7 @@ import me.zhanghai.android.files.design.LibrarySheet
 import me.zhanghai.android.files.design.LibrarySheet.Action
 import me.zhanghai.android.files.design.roundButtons
 import me.zhanghai.android.files.filelist.OpenWith
+import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.design.TitleCoverDrawable
 import me.zhanghai.android.files.design.onTile
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -399,12 +400,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         setUpPills()
         castChip = createCastChip()
         queueStarted = savedInstanceState?.getBoolean(STATE_QUEUE_STARTED) == true
-        if (!queueStarted && hasLaunchContent() && AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) == null &&
-            intent.data?.let(::isAllowedExternalUri) != true) {
+        val ownQueue = AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN)) != null
+        if (!queueStarted && hasLaunchContent() && !ownQueue && intent.data?.let(::isAllowedExternalUri) != true) {
             Toast.makeText(this, R.string.audio_player_external_refused, Toast.LENGTH_LONG).show()
             finish()
             return
         }
+        if (ownQueue || queueStarted) OwnWindow.present(this)
         deleteModel.results.observe(this) { results -> results.forEach(::showDeleteResult) }
         showPlaceholder()
         openLyricsPending = savedInstanceState?.getBoolean(STATE_LYRICS_VISIBLE) == true ||

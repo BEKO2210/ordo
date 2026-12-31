@@ -10,12 +10,18 @@ import android.content.Context
 import android.content.Intent
 import me.zhanghai.android.files.util.extraPathUri
 import io.mockk.every
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import java.io.File
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.app.BackgroundActivityStarter
 import me.zhanghai.android.files.file.AppPrivateStorage
+import me.zhanghai.android.files.filelist.FileListOrigin
+import me.zhanghai.android.files.filelist.ShortcutTasks
+import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.util.getParcelableExtraSafe
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
@@ -24,6 +30,7 @@ import me.zhanghai.android.files.viewer.text.TextEditorInternalActivity
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -104,6 +111,33 @@ class OpenShareFileJobTest : FileJobTestBase() {
             OpenFileJob(source.path(), MimeType(type), withChooser = false).runJobOk()
 
             assertEquals(name, viewer.name, handOver().second.component!!.className)
+        }
+    }
+
+    @Test
+    fun foregroundArchiveWindowsUseTheEntryAsTheirKeyAndKeepTheCopyReadOnly() {
+        val source = file("page.pdf", "page").path()
+        mockkObject(BackgroundActivityStarter)
+        every { BackgroundActivityStarter.isInForeground } returns true
+        Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(true)
+        try {
+            fun open(): Intent {
+                OpenFileJob(source, MimeType.PDF, withChooser = false).runJobOk()
+                return shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity!!
+            }
+            val first = open()
+            val second = open()
+            assertNotEquals(first.data, second.data)
+            assertNotNull(first.getStringExtra(ShortcutTasks.EXTRA_KEY))
+            assertEquals(first.getStringExtra(ShortcutTasks.EXTRA_KEY), second.getStringExtra(ShortcutTasks.EXTRA_KEY))
+            for (intent in listOf(first, second)) {
+                assertTrue(intent.flags and Intent.FLAG_ACTIVITY_NEW_DOCUMENT != 0)
+                assertEquals(0, intent.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                assertTrue(FileListOrigin.admit(intent).second)
+            }
+        } finally {
+            Settings.OPEN_FILES_IN_OWN_WINDOW.putValue(false)
+            unmockkObject(BackgroundActivityStarter)
         }
     }
 

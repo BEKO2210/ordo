@@ -18,7 +18,6 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import android.widget.FrameLayout
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.ui.PlayerView
@@ -276,17 +275,41 @@ class VideoSeekProTest {
     }
 
     @Test
+    fun firstPreviewReservesThePortraitFrameBeforeDecoding() {
+        mockkObject(player)
+        try {
+            every { player.duration } returns 60_000L
+            every { player.videoSize } returns VideoSize(1080, 1920)
+            seekPro.previewAt(45_000)
+            val image = seekPro.previewImage
+            assertTrue(image.isShown)
+            val width = image.layoutParams.width
+            val height = image.layoutParams.height
+            assertEquals(height * 9f / 16, width.toFloat(), 1f)
+            val x = seekPro.preview.translationX
+            seekPro.showFrame(Bitmap.createBitmap(90, 160, Bitmap.Config.ARGB_8888))
+            assertEquals(width, image.layoutParams.width)
+            assertEquals(height, image.layoutParams.height)
+            assertEquals(x, seekPro.preview.translationX, 0f)
+            seekPro.hidePreview()
+            assertFalse(image.isShown)
+        } finally {
+            unmockkObject(player)
+        }
+    }
+
+    @Test
     fun previewFrameUsesItsAspectRatioAndStaysInsideThePlayer() {
         val bitmap = Bitmap.createBitmap(160, 320, Bitmap.Config.ARGB_8888)
         seekPro.showFrame(bitmap)
         val image = seekPro.previewImage
         assertTrue(image.isShown)
-        assertEquals(image.layoutParams.width, image.layoutParams.height)
+        assertEquals(image.layoutParams.width * 2f, image.layoutParams.height.toFloat(), 1f)
 
         seekPro.place(-1f)
         val preview = seekPro.preview
         assertTrue(preview.translationX >= 0f)
-        assertTrue((preview.layoutParams as FrameLayout.LayoutParams).bottomMargin > 0)
+        assertTrue(preview.translationY < 0f)
     }
 
     @Test

@@ -33,6 +33,7 @@ import androidx.preference.PreferenceViewHolder
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.launcher.IconColor
+import me.zhanghai.android.files.launcher.IconStyle
 import me.zhanghai.android.files.launcher.LauncherIcons
 import me.zhanghai.android.files.ui.Motion
 import me.zhanghai.android.files.util.getColorByAttr
@@ -47,6 +48,7 @@ class IconColorPreference(
     private val onChoose: (IconColor) -> Boolean
 ) : Preference(context) {
     private var color = IconColor.BLUE
+    private var style = IconStyle.PULSE
     private var iconOn = true
     private var pending = false
 
@@ -64,10 +66,11 @@ class IconColorPreference(
      * [iconOn] false: a built-in app switched off, whose [color] is only remembered for when it comes on. [pending]:
      * Ordo's own new colour, applied once Ordo is in the background.
      */
-    fun show(color: IconColor, iconOn: Boolean, pending: Boolean) {
+    fun show(color: IconColor, iconOn: Boolean, pending: Boolean, style: IconStyle) {
         this.color = color
         this.iconOn = iconOn
         this.pending = pending
+        this.style = style
         notifyChanged()
     }
 
@@ -86,7 +89,7 @@ class IconColorPreference(
         boundName = (holder.findViewById(R.id.color_name) as TextView).also { showName(it) }
         boundPreview = (holder.findViewById(R.id.icon_preview) as ImageView).apply {
             animate().cancel()
-            setImageDrawable(LauncherIcons.icon(context, prefix, color))
+            setImageDrawable(LauncherIcons.icon(context, prefix, color, style))
             scaleX = 1f
             scaleY = 1f
             alpha = 1f
@@ -173,7 +176,7 @@ class IconColorPreference(
                 name.animate().alpha(1f).setDuration(220).setInterpolator(EMPHASIZED).start()
             }
         }
-        boundPreview?.swapIcon(LauncherIcons.icon(context, prefix, color))
+        boundPreview?.swapIcon(LauncherIcons.icon(context, prefix, color, style))
         pending = LauncherIcons.isPending(prefix)
         boundHint?.let { showHint(it) }
     }
@@ -181,6 +184,7 @@ class IconColorPreference(
     /** One calm line with a small icon: why the home screen does not change yet. */
     private fun showHint(view: TextView) {
         val text = when {
+            style != IconStyle.PULSE -> R.string.launcher_color_style_summary
             !iconOn -> R.string.launcher_color_off_summary
             pending -> R.string.launcher_color_pending_summary
             else -> null

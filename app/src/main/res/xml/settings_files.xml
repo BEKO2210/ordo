@@ -48,6 +48,14 @@
         android:entryValues="@array/pref_entry_values_open_apk_default_action"
         app:useSimpleSummaryProvider="true" />
 
+    <SwitchPreferenceCompat
+        android:key="@string/pref_key_open_files_in_own_window"
+        android:icon="@drawable/open_with_line_icon_24dp"
+        android:title="@string/settings_open_files_in_own_window_title"
+        android:summary="@string/settings_open_files_in_own_window_summary"
+        android:defaultValue="@bool/pref_default_value_false"
+        app:singleLineTitle="false" />
+
     <!-- Opens OpenWithDialogFragment, which keeps the ticked kinds (#497). -->
     <Preference
         android:key="@string/pref_key_open_in_other_apps"

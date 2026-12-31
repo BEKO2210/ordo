@@ -187,7 +187,8 @@ Only while Settings › Appearance › Design is set to "New" (`Settings.isNewDe
   leaves for the bar grows with the chip row (also when it is absent or the font is large). Below that "Also started" and the
   shelves; a heading with an arrow opens the whole shelf. Every card shows one time: the length or, once started, what is left.
 - **Player** (`VideoPlayerLook`): previous, −10, pause, +10 and next stand on the picture, below it the seek line with its times
-  (on the right what is left; a tap shows the whole length) and five tools with their names. Upright, all of it moves right
+  (on the right what is left; a tap shows the whole length) and the tools. Their names share a baseline below the icons.
+  The longest label determines the font size for the whole row. Upright, all of it moves right
   under the film. Chapters are gaps in the seek line. Only the edges get darker, not the film.
 - **Sheets** (`VideoSheetLook`): "More" is a grid of tiles. The Sound sheet explains itself without technical terms, and its
   switch stands at the equalizer it turns on.
@@ -814,11 +815,15 @@ All in `VideoSeekPro` (controls), `SeekThumbnails`, `SeekBarMarks`, `SeekKeys`, 
 tested in `SeekLogicTest`). The player screen only passes through touches, keys, and horizontal swipe preview;
 `VideoSeekPro` attaches the new entries to the ⋮ menu and the view itself.
 
-- **Preview frame:** When dragging the bar (after the 150 ms hold) and on horizontal swipe seek, a frame of the target position with chapter name sits above the
-  bar. `MediaMetadataRetriever` on a background thread, next keyframe (`OPTION_CLOSEST_SYNC`, fast, up to one keyframe spacing away), 160 dp wide (tablet
-  220 dp), LRU in memory (12 MB). Grid: length / 200, at least 1 s, at most 10 s. Only local files and
+- **Seek preview** Swipe across the picture and the dot follows playback while a ring marks the target. Hold the bar
+  for 150 ms and drag to move the dot with your finger. The ring marks where you started. The bar highlights the
+  interval. The times below show the target and how much will remain. Above the target are the time, a frame in the
+  film’s aspect ratio and the chapter name if available. A film icon holds the frame’s place while the first preview loads.
+  `MediaMetadataRetriever` fetches the nearest keyframe in the
+  background (`OPTION_CLOSEST_SYNC`, up to one keyframe interval away), longer side 160 dp (tablet 220 dp),
+  LRU in memory (12 MB). Grid: length / 200, at least 1 s, at most 10 s. Only local files and
   `content://`; SMB/SFTP/WebDAV/FTP show no image (a second reader over the network would compete with playback),
-  only the chapter name if there is one.
+  but the time and any chapter name remain visible.
 - **Chapters:** Media3 1.11 reads chapters from MP4 (Nero/QuickTime) and Matroska as `Chapter` in track
   metadata. From two chapters: ticks in the bar, ⋮ › Chapters as a sheet (current with play icon in accent colour, Playing now for TalkBack,
   tap seeks), name in the preview.

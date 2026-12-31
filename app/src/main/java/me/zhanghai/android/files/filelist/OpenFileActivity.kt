@@ -194,10 +194,8 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
                     FileListOrigin.stamp(this)
                 } else if (mimeType.isPlayableAudio) {
                     setClass(this@OpenFileActivity, AudioPlayerActivity::class.java)
-                    AudioPlayerActivity.putExtras(this, listOf(path), 0)
                 } else if (mimeType.isVideo) {
                     setClass(this@OpenFileActivity, VideoPlayerActivity::class.java)
-                    VideoPlayerActivity.putExtras(this, listOf(path), 0)
                 }
                 if (component != null) extraPath = path
             }
@@ -207,10 +205,17 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
             showToast(R.string.file_open_unavailable)
             return
         }
-        startFileActivity(intent)
+        if (isOwnStart) {
+            OwnWindow.launch(this, path, intent, path.name) { target ->
+                target.putPlayerQueue(listOf(path), 0)
+                startActivitySafe(target)
+            }
+        } else {
+            startFileActivity(intent, path)
+        }
     }
 
-    private suspend fun startFileActivity(target: Intent) {
+    private suspend fun startFileActivity(target: Intent, playerFile: Path? = null) {
         if (isOwnStart) {
             startActivitySafe(target)
         } else if (target.component == null) {
@@ -218,7 +223,10 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
             startActivitySafe(target.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } else {
             val path = intent.extraPath ?: return
-            ShortcutTasks.open(this, "file:${path.toUri()}") { target }
+            ShortcutTasks.open(this, "file:${path.toUri()}") {
+                if (playerFile != null) target.putPlayerQueue(listOf(playerFile), 0)
+                target
+            }
         }
     }
 
@@ -313,6 +321,16 @@ open class OpenFileActivity : AppActivity(), OpenArchiveDialogFragment.Listener 
         /** For Ordo's own screens: stamped, so that an APK may be installed from it, see [FileListOrigin]. */
         fun createOwnIntent(path: Path, mimeType: MimeType): Intent =
             FileListOrigin.stamp(createIntent(path, mimeType))
+    }
+}
+
+/** Register only when actually starting the player. A resumed window keeps its existing queue. */
+internal fun Intent.putPlayerQueue(paths: List<Path>, position: Int) {
+    val player = component ?: return
+    if (player.packageName != application.packageName) return
+    when (player.className) {
+        AudioPlayerActivity::class.java.name -> AudioPlayerActivity.putExtras(this, paths, position)
+        VideoPlayerActivity::class.java.name -> VideoPlayerActivity.putExtras(this, paths, position)
     }
 }
 
