@@ -89,6 +89,7 @@ form_control() {
 tap_control() { form_control "$1" && ui tap "$1" >/dev/null; }
 fill() {
     tap_control "$1" || return 1
+    sleep 1 # keys sent while the keyboard still slides in are lost
     clear_field
     if [ -n "$2" ]; then type_text "$2"; fi
     ime_off
