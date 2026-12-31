@@ -622,6 +622,9 @@ dann aus), „Stil der Datei“ (ASS/SSA behalten eigene Farben, Schriften, Grö
   `PlayerView` gelegt (`SubtitleTimeline`); die Textspuren des Players sind dabei aus. ASS: nur Text und Lage
   (`\an`, `\pos`), keine Effekte. Höchstens 8 MB je Datei.
 - **Verzögerung** ±0,1 s / ±1 s (höchstens ±10 min) verschiebt nur die Suche in der Zeitleiste, ohne Neuladen.
+- **Leserichtung.** Bei Untertiteldateien und eingebetteten Textspuren bestimmt das erste starke Zeichen jeder Zeile
+  die Leserichtung. Ein Dialogstrich oder eine Zahl am Anfang ändert sie nicht. So steht das Ausrufezeichen in
+  arabischen, hebräischen und persischen Sätzen auch bei deutscher Oberfläche links.
 - **Text-Spuren im Film** (SRT, ASS, WebVTT, TX3G, CEA in MKV/MP4) zeichnet Ordo selbst: `Player.Listener.onCues`
   legt jede Cue-Gruppe mit ihrer Zeit in eine `EmbeddedCueQueue` (getestet in `EmbeddedCueQueueTest`: Verzögerung,
   Pause, Tempo, Sprung, Lese-Hilfe); gezeigt wird alle 50 ms die Gruppe für Abspielstelle − Verzögerung. Pause und Tempo

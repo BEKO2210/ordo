@@ -4,9 +4,15 @@ package me.zhanghai.android.files.viewer.video.subtitles
 import me.zhanghai.android.files.testing.draws
 import me.zhanghai.android.files.testing.mutate
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Path
+import android.graphics.RectF
 import android.os.Looper
+import android.text.Layout
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -49,6 +55,7 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 
 /**
@@ -185,6 +192,73 @@ class VideoSubtitlesTest {
             .get(playerView.subtitleView) as List<Cue>
 
     private fun shownText(): String = shownCues().joinToString("\n") { it.text.toString() }
+
+    // Media3 rewrites the text after setCues. Check the actual layout used to paint the subtitles.
+    private fun drawnLayout(): Layout {
+        val view = playerView.subtitleView!!
+        view.measure(View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, 1280, 720)
+        view.draw(Canvas(Bitmap.createBitmap(1280, 720, Bitmap.Config.ARGB_8888)))
+        val output = view.getChildAt(0)
+        val painters = output.javaClass.getDeclaredField("painters").apply { isAccessible = true }.get(output) as List<*>
+        val painter = painters.first()!!
+        return painter.javaClass.getDeclaredField("textLayout").apply { isAccessible = true }.get(painter) as Layout
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun eachSubtitleLineFollowsItsFirstStrongCharacter() {
+        val lines = listOf("ما أجمل هذا اليوم!", "איזה יום יפה!", "چه روز زیبایی!",
+            "- שלום Ordo!", "123 مرحبا!", "- Hello שלום!", "123 Hello!")
+        file("Urlaub.srt", "\uFEFF1\n00:00:00,000 --> 00:00:18,000\n" + lines.joinToString("\n") + "\n")
+        play(expectedFiles = 1)
+        load(fileChoice())
+        for (language in listOf("en", "ar")) {
+            Locale.setDefault(Locale.forLanguageTag(language))
+            val layout = drawnLayout()
+            val marks = layout.text.indices.filter { layout.text[it] == '!' }
+            val rtl = listOf(true, true, true, true, true, false, false)
+            assertEquals(language, rtl, marks.map { layout.isRtlCharAt(it) })
+            // Also check where the mark actually lands, especially after a word in the other script.
+            assertEquals(language, rtl, marks.map { index ->
+                val path = Path()
+                layout.getSelectionPath(index, index + 1, path)
+                val bounds = RectF()
+                @Suppress("DEPRECATION")
+                path.computeBounds(bounds, true)
+                val line = layout.getLineForOffset(index)
+                bounds.centerX() < (layout.getLineLeft(line) + layout.getLineRight(line)) / 2
+            })
+            val dashes = layout.text.indices.filter { layout.text[it] == '-' }
+            assertEquals(language, listOf(true, false), dashes.map { layout.isRtlCharAt(it) })
+        }
+    }
+
+    @Test
+    fun positionedAssKeepsItsStyleAcrossBothLines() {
+        file("Urlaub.ass", """
+            [Script Info]
+            ScriptType: v4.00+
+
+            [V4+ Styles]
+            Format: Name, Alignment, Bold
+            Style: Default,7,-1
+
+            [Events]
+            Format: Start, End, Style, Text
+            Dialogue: 0:00:00.00,0:00:18.00,Default,שלום!\NHello!
+        """.trimIndent())
+        play(expectedFiles = 1)
+        load(fileChoice())
+        val cue = shownCues().single()
+        assertEquals(Cue.ANCHOR_TYPE_START, cue.lineAnchor)
+        assertEquals(Cue.ANCHOR_TYPE_START, cue.positionAnchor)
+        val text = cue.text as Spanned
+        val bold = text.getSpans(0, text.length, StyleSpan::class.java).single()
+        assertEquals(text.indexOf("שלום"), text.getSpanStart(bold))
+        assertEquals(text.lastIndexOf('!') + 1, text.getSpanEnd(bold))
+    }
 
     @Test
     fun aFileNextToTheFilmIsFoundReadAndDrawnWithItsSpeakerColour() {

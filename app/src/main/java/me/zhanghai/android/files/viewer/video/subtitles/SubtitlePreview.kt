@@ -34,7 +34,7 @@ class SubtitlePreview(context: Context) : FrameLayout(context) {
         addView(subtitleView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         // TalkBack reads the preview once, by its description.
         subtitleView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        subtitleView.setCues(listOf(Cue.Builder().setText(context.getString(R.string.video_subtitles_preview_text)).build()))
+        subtitleView.setTextCues(listOf(Cue.Builder().setText(context.getString(R.string.video_subtitles_preview_text)).build()))
         clipToOutline = true
         outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
         setBackgroundResource(R.drawable.video_subtitles_preview_background)
