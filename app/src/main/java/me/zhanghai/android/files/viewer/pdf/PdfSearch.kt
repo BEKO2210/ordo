@@ -72,8 +72,7 @@ internal class PdfSearch(
             findEdit.setOnEditorActionListener { _, _, event ->
                 // A keyboard sends its key down and up, the one on the screen neither.
                 if (event == null || event.action == KeyEvent.ACTION_DOWN) {
-                    step(1)
-                    if (event == null) findEdit.hideSoftInput()
+                    if (event == null) findEdit.hideSoftInput() else step(1)
                 }
                 true
             }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (c) 2026 Ordo contributors
+  SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.8392576" android:scaleY="0.8392576" android:translateX="8.680091" android:translateY="8.680466">
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M33 54a21 21 0 1 0 42 0a21 21 0 1 0 -42 0ZM51.3 54a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0Z"
+            android:fillColor="#FFFFFFFF" />
+        <path
+            android:fillType="evenOdd"
+            android:pathData="M38 54A16 16 0 0 1 54 38A2.5 2.5 0 0 1 54 43A11 11 0 0 0 43 54A2.5 2.5 0 0 1 38 54ZM70 54A16 16 0 0 1 54 70A2.5 2.5 0 0 1 54 65A11 11 0 0 0 65 54A2.5 2.5 0 0 1 70 54ZM47 54a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM51.3 54a2.7 2.7 0 1 0 5.4 0a2.7 2.7 0 1 0 -5.4 0Z"
+            android:fillColor="#FFF59E0B" />
+    </group>
+</vector>

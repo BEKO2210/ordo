@@ -31,7 +31,7 @@ internal fun LibrarySheet.Group.pdfChoice(context: Context, choice: PdfChoice, s
     pair(selected, choice::label, { PdfExample(context, choice, it) }, change)
 
 /** Fixed sample typesetting, never a bitmap or even a title from a user's document. */
-internal class PdfExample(context: Context, private val choice: PdfChoice, private val on: Boolean) : View(context) {
+internal class PdfExample(context: Context, private val choice: PdfChoice, private val on: Boolean, private val title: String = "Ordo PDF") : View(context) {
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG)
     private val accent = context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
     private val ground = context.getColorByAttr(com.google.android.material.R.attr.colorSurface)
@@ -69,7 +69,7 @@ internal class PdfExample(context: Context, private val choice: PdfChoice, priva
         drawRoundRect(0f, 3f, 89f, 52f, 8f, 8f, ink)
         clipRect(3f, 4f, 86f, 51f)
         if (choice == PdfChoice.VIEW) {
-            drawLibrary(ink, on, accent, text)
+            drawLibrary(ink, on, accent, text, title)
         } else {
             val dark = choice == PdfChoice.PAPER && on
             val vertical = choice == PdfChoice.READING && on
@@ -94,11 +94,11 @@ internal class PdfExample(context: Context, private val choice: PdfChoice, priva
 }
 
 /** The same shelves in the layout picker and the colour preview. Coordinates are in a 89 × 55 miniature. */
-internal fun Canvas.drawLibrary(ink: Paint, grid: Boolean, accent: Int, text: Int) {
+internal fun Canvas.drawLibrary(ink: Paint, grid: Boolean, accent: Int, text: Int, title: String = "Ordo PDF") {
     ink.color = text
     ink.textSize = 6f
     ink.isFakeBoldText = true
-    drawText("Ordo PDF", 8f, 13f, ink)
+    drawText(title, 8f, 13f, ink)
     ink.isFakeBoldText = false
     ink.color = accent
     drawRoundRect(8f, 16f, 30f, 20f, 2f, 2f, ink)

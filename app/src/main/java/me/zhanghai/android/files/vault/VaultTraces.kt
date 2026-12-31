@@ -69,6 +69,7 @@ import me.zhanghai.android.files.viewer.pdf.PdfPreviews
 import me.zhanghai.android.files.viewer.text.TextEditorActivity
 import me.zhanghai.android.files.viewer.text.TextPlaceStore
 import me.zhanghai.android.files.viewer.text.TextViewStore
+import me.zhanghai.android.files.viewer.text.home.TextPins
 import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.VideoResumeStore
 import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
@@ -417,11 +418,12 @@ private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean
     attempt { PdfShelf(application).forget(uris) }
     attempt { TextPlaceStore(application).forget(uris) }
     attempt { TextViewStore(application).forget(uris) }
+    attempt { TextPins().forget(uris) }
     // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
     if (journaled) for (name in listOf(
         PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
         PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, PdfShelf.RECENT, PdfShelf.PINS,
-        TextPlaceStore.PREFERENCES_NAME,
+        TextPlaceStore.PREFERENCES_NAME, TextPins.NAME,
         TextViewStore.PREFERENCES_NAME
     )) attempt {
         if (!application.getSharedPreferences(name, Context.MODE_PRIVATE).edit().commit()) {

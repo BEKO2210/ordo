@@ -98,7 +98,7 @@ const key = name => ({ key: { save: "Mod-s", find: "Mod-f", line: "Mod-g" }[name
 const theme = EditorView.theme({
   "&": { color: "var(--text)", fontSize: "var(--size)" },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { fontFamily: "var(--font)", lineHeight: "1.5", overflow: "auto" },
+  ".cm-scroller": { fontFamily: "var(--font)", lineHeight: "var(--leading, 1.5)", overflow: "auto" },
   // At least the whole page: a tap below a short text starts to write.
   ".cm-content": { boxSizing: "border-box", minHeight: "100vh", caretColor: "var(--accent) !important",
     padding: "var(--top) 0 calc(var(--top) * 2)" },
@@ -165,6 +165,7 @@ function dress(looks) {
   root.style.setProperty("--font", prose ? "sans-serif" : "monospace")
   root.style.setProperty("color-scheme", dark ? "dark" : "light")
   root.style.setProperty("--size", size + "px")
+  root.style.setProperty("--leading", String(looks.leading || 1.5))
   root.style.setProperty("--top", top + "px")
   // Notes begin on the line of the page's title. Code is moved sideways, so it keeps out of where the back gesture starts; its numbers may lie there.
   const besideNumbers = !numbers ? "" : rtl && prose ? "right" : "left"

@@ -595,6 +595,13 @@
     <string name="settings_section_launcher_icons">Applications intégrées</string>
     <string name="settings_section_launcher_icons_summary">Icônes des applis et couleurs</string>
     <string name="launcher_icons_info">Vous seul activez les icônes</string>
+    <string name="launcher_icon_style_title">Style des icônes</string>
+    <string name="launcher_icon_style_summary">Pulse reprend la couleur choisie pour chaque appli. Inlay et Pli sont bleus.</string>
+    <string name="launcher_color_style_summary">Les couleurs s’appliquent à Pulse ; Inlay et Pli restent bleus.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Pli</string>
+    <string name="launcher_icon_style_changed_message">Les icônes utilisent maintenant %1$s. L’icône principale d’Ordo ne change pas.</string>
     <string name="launcher_music_label">Ordo Musique</string>
     <string name="launcher_video_label">Ordo Vidéo</string>
     <string name="navigation_app_subtitle">Lecteur et bibliothèque</string>
@@ -613,7 +620,7 @@
     <string name="launcher_color_off_summary">S’applique dès que vous activez l’icône</string>
     <string name="launcher_color_pending_summary">Change dès que vous quittez Ordo</string>
     <string name="launcher_color_changed_message">« %1$s » utilise désormais la couleur d’icône %2$s. Votre écran d’accueil peut mettre un moment, et sur certains, vous devrez replacer l’icône.</string>
-    <string name="launcher_color_saved_message">Enregistré. « %1$s » aura la couleur d’icône %2$s lorsque vous l’activerez.</string>
+    <string name="launcher_color_saved_message">Enregistré. « %1$s » utilise la couleur d’icône %2$s avec le style Pulse.</string>
     <string name="launcher_color_blue">Bleu</string>
     <string name="launcher_color_teal">Turquoise</string>
     <string name="launcher_color_green">Vert</string>

@@ -91,6 +91,13 @@
     <string name="settings_section_launcher_icons">內建應用程式</string>
     <string name="settings_section_launcher_icons_summary">內建應用程式的獨立圖示和圖示顏色</string>
     <string name="launcher_icons_info">Ordo 絕不會自動啟用圖示。</string>
+    <string name="launcher_icon_style_title">圖示樣式</string>
+    <string name="launcher_icon_style_summary">節拍使用各應用程式選定的顏色。鑲嵌和摺疊為藍色。</string>
+    <string name="launcher_color_style_summary">顏色適用於節拍；鑲嵌和摺疊維持藍色。</string>
+    <string name="launcher_icon_style_pulse">節拍</string>
+    <string name="launcher_icon_style_inlay">鑲嵌</string>
+    <string name="launcher_icon_style_fold">摺疊</string>
+    <string name="launcher_icon_style_changed_message">應用程式圖示現在使用%1$s。Ordo 主圖示維持不變。</string>
     <string name="launcher_music_label">Ordo Music</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">播放器和媒體庫</string>
@@ -109,7 +116,7 @@
     <string name="launcher_color_off_summary">開啟圖示後立即生效</string>
     <string name="launcher_color_pending_summary">離開 Ordo 後更改</string>
     <string name="launcher_color_changed_message">「%1$s」的圖示顏色現為%2$s。主螢幕可能需要片刻才會更新，部分主螢幕需要重新放置圖示。</string>
-    <string name="launcher_color_saved_message">已儲存。開啟後，「%1$s」的圖示顏色將為%2$s。</string>
+    <string name="launcher_color_saved_message">已儲存。「%1$s」使用節拍樣式時會採用%2$s圖示顏色。</string>
     <string name="launcher_color_blue">藍色</string>
     <string name="launcher_color_teal">青色</string>
     <string name="launcher_color_green">綠色</string>

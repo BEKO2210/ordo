@@ -122,7 +122,9 @@ private class BuiltInAppItem(val app: BuiltInApp, private val intent: Intent) : 
 
     // The launcher icon in the colour the user chose for it, so the menu entry looks like the app on the home screen.
     override fun getIcon(context: Context): Drawable? =
-        app.aliasPrefix?.let { LauncherIcons.icon(context, it, LauncherIcons.chosenColor(context, it)) }
+        app.aliasPrefix?.let {
+            LauncherIcons.icon(context, it, LauncherIcons.chosenColor(context, it), LauncherIcons.chosenStyle(context))
+        }
             ?: super.getIcon(context)
 
     override val tintsIcon: Boolean

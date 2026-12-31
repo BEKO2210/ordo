@@ -595,6 +595,13 @@
     <string name="settings_section_launcher_icons">内蔵アプリ</string>
     <string name="settings_section_launcher_icons_summary">内蔵アプリの専用アイコンとアイコンの色</string>
     <string name="launcher_icons_info">アイコンは手動でのみ有効化</string>
+    <string name="launcher_icon_style_title">アイコンのスタイル</string>
+    <string name="launcher_icon_style_summary">パルスは各アプリで選んだ色を使用します。インレイと折りたたみは青です。</string>
+    <string name="launcher_color_style_summary">色はパルスに適用されます。インレイと折りたたみは青のままです。</string>
+    <string name="launcher_icon_style_pulse">パルス</string>
+    <string name="launcher_icon_style_inlay">インレイ</string>
+    <string name="launcher_icon_style_fold">折りたたみ</string>
+    <string name="launcher_icon_style_changed_message">アプリアイコンを%1$sにしました。Ordo のメインアイコンは変わりません。</string>
     <string name="launcher_music_label">Ordo ミュージック</string>
     <string name="launcher_video_label">Ordo ビデオ</string>
     <string name="navigation_app_subtitle">プレーヤーとライブラリ</string>
@@ -613,7 +620,7 @@
     <string name="launcher_color_off_summary">アイコンをオンにすると適用されます</string>
     <string name="launcher_color_pending_summary">Ordoを閉じると変更されます</string>
     <string name="launcher_color_changed_message">「%1$s」のアイコンの色を%2$sに変更しました。ホーム画面への反映には少し時間がかかる場合があり、環境によってはアイコンを配置し直す必要があります。</string>
-    <string name="launcher_color_saved_message">保存しました。「%1$s」をオンにすると、アイコンの色が%2$sになります。</string>
+    <string name="launcher_color_saved_message">保存しました。パルススタイルでは「%1$s」のアイコン色が%2$sになります。</string>
     <string name="launcher_color_blue">ブルー</string>
     <string name="launcher_color_teal">ティール</string>
     <string name="launcher_color_green">グリーン</string>

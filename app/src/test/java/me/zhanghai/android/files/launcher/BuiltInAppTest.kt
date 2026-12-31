@@ -42,10 +42,15 @@ class BuiltInAppTest {
     private val prefixes = listOf(IconAliases.HOME) + BuiltInApp.available.mapNotNull { it.aliasPrefix }
 
     @Test
-    fun theManifestDeclaresOneAliasPerIconAndColourAndOnlyOrdosBlueIsOn() {
+    fun theManifestDeclaresEveryColourAndStyleAliasAndOnlyOrdosBlueIsOn() {
         val aliases = manifest.children("activity-alias")
         assertEquals(
-            prefixes.flatMap { prefix -> IconColor.entries.map { IconAliases.name(prefix, it) } }.sorted(),
+            (prefixes.flatMap { prefix -> IconColor.entries.map { IconAliases.name(prefix, it) } } +
+                BuiltInApp.available.flatMap { app ->
+                    IconStyle.entries.drop(1).map {
+                        IconAliases.name(app.aliasPrefix!!, IconColor.BLUE, it)
+                    }
+                }).sorted(),
             aliases.map { it.attr("name") }.sorted()
         )
         val activities = manifest.children("activity").map { it.attr("name") }.toSet()
@@ -95,7 +100,33 @@ class BuiltInAppTest {
                 assertEquals(resource, R.mipmap::class.java.getField(resource).getInt(null), LauncherIcons.iconRes(prefix, color))
             }
         }
+        for (app in BuiltInApp.available) {
+            val prefix = app.aliasPrefix!!
+            for (style in IconStyle.entries.drop(1)) {
+                val resource = aliases.getValue(IconAliases.name(prefix, IconColor.BLUE, style))
+                    .attr("icon").removePrefix("@mipmap/")
+                assertEquals(
+                    resource, R.mipmap::class.java.getField(resource).getInt(null),
+                    LauncherIcons.iconRes(prefix, IconColor.BLUE, style)
+                )
+            }
+        }
         assertEquals(null, LauncherIcons.iconRes("missing", IconColor.BLUE))
+        assertEquals(null, LauncherIcons.iconRes(IconAliases.HOME, IconColor.BLUE, IconStyle.INLAY))
+    }
+
+    @Test
+    fun musicAndVideoNotificationsHaveTheSelectedStyleMonochromeIcon() {
+        for (app in listOf(BuiltInApp.MUSIC, BuiltInApp.VIDEO)) {
+            val prefix = app.aliasPrefix!!
+            for (style in IconStyle.entries) {
+                val name = "ic_launcher_${app.name.lowercase()}_${style.name.lowercase()}_monochrome"
+                assertEquals(
+                    name, R.drawable::class.java.getField(name).getInt(null),
+                    LauncherIcons.monochromeIconRes(prefix, style)
+                )
+            }
+        }
     }
 
     @Test
@@ -135,6 +166,31 @@ class BuiltInAppTest {
                 IconAliases.switchesOff(prefix) { it in on }.forEach { (alias, _) -> on -= alias }
                 assertEquals(emptySet<String>(), on)
                 assertEquals(null, IconAliases.current(prefix) { it in on })
+            }
+        }
+    }
+
+    @Test
+    fun choosingAStyleLeavesExactlyOneAliasOnAndNeverNone() {
+        for (app in BuiltInApp.available) {
+            val prefix = app.aliasPrefix!!
+            val aliases = IconColor.entries.map { IconAliases.name(prefix, it) } +
+                IconStyle.entries.drop(1).map { IconAliases.name(prefix, IconColor.BLUE, it) }
+            val starts = aliases.map { setOf(it) } + listOf(
+                emptySet(),
+                setOf(IconAliases.name(prefix, IconColor.BLUE), IconAliases.name(prefix, IconColor.RED))
+            )
+            for (start in starts) {
+                for (style in IconStyle.entries) {
+                    val on = start.toMutableSet()
+                    val switches = IconAliases.switchesFor(prefix, IconColor.AMBER, style) { it in on }
+                    for ((alias, enable) in switches) {
+                        if (enable) on += alias else on -= alias
+                        assertTrue("$start -> $style: no entry after $alias", start.isEmpty() || on.isNotEmpty())
+                    }
+                    assertEquals("$start -> $style", setOf(IconAliases.name(prefix, IconColor.AMBER, style)), on)
+                    assertEquals(style, IconAliases.currentStyle(prefix) { it in on })
+                }
             }
         }
     }

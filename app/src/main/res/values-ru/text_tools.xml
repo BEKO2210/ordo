@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="text_tool_continue">Продолжить работу</string>
+    <string name="text_tool_new">Создать</string>
+    <string name="text_tool_note">Заметка</string>
+    <string name="text_tool_write">Редактор</string>
+    <string name="text_tool_paper">Бумага</string>
+    <string name="text_tool_cream">Кремовая</string>
+    <string name="text_tool_spacing">Интервал</string>
+    <string name="text_tool_tight">Узкий</string>
+    <string name="text_tool_normal">Обычный</string>
+    <string name="text_tool_wide">Широкий</string>
+    <string name="text_tool_start">Главная Text</string>
+</resources>

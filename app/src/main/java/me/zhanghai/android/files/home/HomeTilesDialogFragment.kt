@@ -35,7 +35,7 @@ class HomeTilesDialogFragment : AppCompatDialogFragment() {
         val extra = Settings.HOME_EXTRA_TILES.valueCompat
         for (sign in HomeTiles.SIGNS) {
             val row = HomeTileChoiceRowBinding.inflate(inflater, binding.rows, true)
-            row.icon.setTileSign(sign.iconRes, sign.colorRes)
+            row.icon.setTileSign(HomeTiles.iconRes(requireContext(), sign.key), sign.colorRes)
             row.title.setText(sign.titleRes)
             // The boxes share one id: restored after a rotation, all would show the last one's state.
             row.check.isSaveEnabled = false

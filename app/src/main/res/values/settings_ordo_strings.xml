@@ -95,6 +95,13 @@
     <string name="settings_section_launcher_icons">Built-in apps</string>
     <string name="settings_section_launcher_icons_summary">Own icons for built-in apps, and icon colours</string>
     <string name="launcher_icons_info">Ordo never turns an icon on by itself.</string>
+    <string name="launcher_icon_style_title">Icon style</string>
+    <string name="launcher_icon_style_summary">Pulse uses each app’s chosen colour. Inlay and Fold use blue.</string>
+    <string name="launcher_color_style_summary">Colours apply to Pulse; Inlay and Fold stay blue.</string>
+    <string name="launcher_icon_style_pulse">Pulse</string>
+    <string name="launcher_icon_style_inlay">Inlay</string>
+    <string name="launcher_icon_style_fold">Fold</string>
+    <string name="launcher_icon_style_changed_message">App icons now use %1$s. Ordo’s main icon is unchanged.</string>
     <string name="launcher_music_label">Ordo Music</string>
     <string name="launcher_video_label">Ordo Video</string>
     <string name="navigation_app_subtitle">Player and library</string>
@@ -113,7 +120,7 @@
     <string name="launcher_color_off_summary">Applies as soon as you turn the icon on</string>
     <string name="launcher_color_pending_summary">Changes as soon as you leave Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” now has the icon colour %2$s. Your home screen can need a moment, and on some you have to place the icon again.</string>
-    <string name="launcher_color_saved_message">Saved. “%1$s” gets the icon colour %2$s when you turn it on.</string>
+    <string name="launcher_color_saved_message">Saved. “%1$s” uses icon colour %2$s with Pulse.</string>
     <string name="launcher_color_blue">Blue</string>
     <string name="launcher_color_teal">Teal</string>
     <string name="launcher_color_green">Green</string>
