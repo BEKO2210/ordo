@@ -16,8 +16,8 @@
     <string name="file_type_name_contact">Elektronisk visittkort</string>
     <string name="file_type_name_directory">Mappe</string>
     <string name="file_type_name_document">%1$s-dokument</string>
-    <string name="file_type_name_ebook">%1$s e-bok</string>
-    <string name="file_type_name_email">%1$s e-postmelding</string>
+    <string name="file_type_name_ebook">%1$s-e-bok</string>
+    <string name="file_type_name_email">%1$s-e-postmelding</string>
     <string name="file_type_name_font">%1$s-skrifttype</string>
     <string name="file_type_name_generic">%1$s-fil</string>
     <string name="file_type_name_image">%1$s-bilde</string>

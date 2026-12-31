@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Készítette: %1$s</string>
+    <string name="about_developer_role">Fejlesztő · GitHub</string>
+    <string name="ai_open">Adj parancsot az Ordónak</string>
+    <string name="ai_title">Mit tegyen az Ordo?</string>
+    <string name="ai_subtitle">Írj be vagy diktálj egy parancsot. Az Ordo minden változtatást előre megmutat.</string>
+    <string name="ai_hint">pl. MP3s from Download to Music</string>
+    <string name="ai_send">Küldés</string>
+    <string-array name="ai_thinking">
+        <item>Parancs értelmezése…</item>
+        <item>Lépések megtervezése…</item>
+        <item>Mindjárt kész…</item>
+    </string-array>
+    <string name="ai_finding_files">Fájlok keresése…</string>
+    <string name="ai_action_move">Áthelyezés</string>
+    <string name="ai_action_copy">Másolás</string>
+    <string name="ai_action_delete">Kukába helyezés</string>
+    <string name="ai_action_organize">Rendszerezés</string>
+    <string name="ai_route_from_to">Innen: %1$s → ide: %2$s</string>
+    <string name="ai_route_from">Innen: %1$s</string>
+    <string name="ai_route_by_type">%1$s tartalmának rendezése típus szerinti mappákba</string>
+    <string name="ai_route_by_month">%1$s tartalmának rendezése hónap szerinti mappákba</string>
+    <string name="ai_internal_storage">Belső tároló</string>
+    <string name="ai_note_trash">A kukába kerül, és %d napig visszaállítható.</string>
+    <string name="ai_note_trash_never">A kukába kerül, és ott marad, amíg ki nem üríted.</string>
+    <string name="ai_note_new_folder">Létrejön a „%s” mappa.</string>
+    <string name="ai_edit">Módosítás</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">A név tartalmazza: „%s”</string>
+    <string name="ai_filter_larger">Ennél nagyobb: %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Csak a felesleges példányok (az eredeti megmarad)</string>
+    <string name="ai_large_delete_text">Innen: %1$s, összesen %2$s. Ez nagy mennyiségű adat törlését jelenti. Ellenőrizd, hogy valóban ezt szeretnéd-e.</string>
+    <string name="ai_kind_audio">Hangfájlok</string>
+    <string name="ai_kind_video">Videók</string>
+    <string name="ai_kind_image">Képek</string>
+    <string name="ai_kind_document">Dokumentumok</string>
+    <string name="ai_kind_archive">Archívumok</string>
+    <string name="ai_kind_other">Egyéb</string>
+    <string name="ai_ask_source">Melyik mappára gondolsz?</string>
+    <string name="ai_ask_destination">Hová kerüljenek a fájlok?</string>
+    <string name="ai_ask_text">Válassz mappát, vagy add meg a parancsban.</string>
+    <string name="ai_refused_unsupported_title">Az Ordo erre még nem képes</string>
+    <string name="ai_refused_unsupported_text">Az Ordo fájlokat tud áthelyezni, másolni, rendszerezni és kukába helyezni.</string>
+    <string name="ai_refused_delete_title">Előbb pontosítsunk</string>
+    <string name="ai_refused_delete_text">Fájlokat szeretnél törölni? Akkor ezt külön jelezd, pl. „Delete …”.</string>
+    <string name="ai_refused_protected_title">Ez a mappa védett</string>
+    <string name="ai_refused_protected_text">A rendszermappák, a rejtett mappák és a kamerával készült fotóid érintetlenek maradnak. Ha a kamerával készült fotókra gondolsz, add meg külön a kamerát.</string>
+    <string name="ai_refused_trash_off_title">A kuka ki van kapcsolva</string>
+    <string name="ai_refused_trash_off_text">Az Ordo törléskor csak a kukába helyezi a fájlokat. Előbb kapcsold be a kukát a beállításokban.</string>
+    <string name="ai_no_files_title">Nincs találat</string>
+    <string name="ai_no_files_text">A(z) %s mappában nincs a parancsodnak megfelelő fájl.</string>
+    <string name="ai_undo">Visszavonás</string>
+    <string name="ai_setup_title">Az Ordo AI beállítása</string>
+    <string name="ai_setup_subtitle">Adj parancsokat a saját szavaiddal. Az Ordo tervet készít belőlük, amelyet jóvá kell hagynod.</string>
+    <string name="ai_setup_privacy">Teljes egészében a telefonodon fut. A fájljaid és a parancsaid soha nem hagyják el az eszközt.</string>
+    <string name="ai_check_ram">Memória: %1$s (szükséges: %2$s)</string>
+    <string name="ai_check_space">Szabad hely: %1$s (szükséges: %2$s)</string>
+    <string name="ai_needs_more_memory">Az eszközöd memóriája (RAM) %1$s, de legalább %2$s szükséges.</string>
+    <string name="ai_needs_instead">Az Ordóban AI nélkül is kereshetsz fájlokat, rendszerezhetsz és rendet rakhatsz.</string>
+    <string name="ai_needs_free_memory">Jelenleg csak %1$s szabad memória van, az AI-nak pedig kb. %2$s szükséges. Zárj be más alkalmazásokat, és próbáld újra.</string>
+    <string name="ai_check_device_ok">64 bites processzor</string>
+    <string name="ai_check_device_bad">64 bites processzor szükséges</string>
+    <string name="ai_check_device_old">Újabb processzor szükséges</string>
+    <string name="ai_setup_download">AI letöltése Wi-Fi-n (%s)</string>
+    <string name="ai_setup_not_enough">Ezen a telefonon nem fut az Ordo AI</string>
+    <string name="ai_setup_retry">Letöltés újrapróbálása</string>
+    <string name="ai_download_progress">%1$s / %2$s · %3$d %% · a háttérben is folytatódik</string>
+    <string name="ai_download_paused">Szünetel – várakozás hálózati kapcsolatra</string>
+    <string name="ai_download_failed">A letöltés megszakadt. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="ai_verifying">Letöltés ellenőrzése…</string>
+    <string name="ai_verify_failed">A letöltött fájl sérült, ezért törölve lett. Próbáld újra.</string>
+    <string name="ai_ready">Kész. Add meg az első parancsodat.</string>
+    <string name="ai_starting">AI indítása…</string>
+    <string name="ai_start_failed_title">Nem sikerült elindítani az AI-t</string>
+    <string name="ai_start_failed_text">Zárj be más alkalmazásokat, hogy memóriát szabadíts fel, és próbáld újra.</string>
+    <string name="ai_retry">Próbáld újra</string>
+    <string name="ai_phase_download">2/3. lépés · Letöltés</string>
+    <string name="ai_phase_verify">3/3. lépés · Biztonsági ellenőrzés</string>
+    <string name="ai_phase_ready">Kész</string>
+    <string name="ai_download_progress_rate">%1$s / %2$s · %3$s/s · hátra: %4$s</string>
+    <string name="ai_download_starting">Csatlakozás…</string>
+    <string name="ai_running">Az Ordo végrehajtja a tervet…</string>
+    <string name="ai_interrupted_title">Az utolsó parancs megszakadt</string>
+    <string name="ai_interrupted_text">Néhány fájl áthelyezése vagy másolása már megtörténhetett. Újabb parancs futtatása előtt ellenőrizd a mappákat.</string>
+    <string name="ai_ask_which">Több mappának is ez a neve. Melyikre gondolsz?</string>
+    <string name="ai_check_passed">teljesült</string>
+    <string name="ai_check_failed">nem teljesült</string>
+    <string name="ai_download_no_space">Nincs elég szabad hely. Szabadíts fel helyet, és próbáld újra.</string>
+    <string name="ai_download_waiting_wifi">Várakozás Wi-Fi-re</string>
+    <string name="ai_mobile_data">Letöltés mobilhálózaton</string>
+    <string name="ai_remove_title">AI-modell eltávolítása</string>
+    <string name="ai_remove_text">Ezzel %s hely szabadul fel. Bármikor újra letöltheted.</string>
+    <string name="ai_remove_confirm">Eltávolítás</string>
+    <string name="ai_removed">AI-modell eltávolítva</string>
+    <string name="ai_show_files">Fájlok</string>
+    <string name="ai_show_extension">%s fájlok</string>
+    <string name="ai_show_larger">%1$d %2$s felett</string>
+    <string name="ai_show_today">mai</string>
+    <string name="ai_show_named">„%s” néven</string>
+    <string name="ai_show_word">„%s” szöveggel</string>
+    <string name="ai_show_in">itt: %s</string>
+    <string name="ai_show_largest_first">legnagyobbak elöl</string>
+    <string name="ai_show_newest_first">legújabbak elöl</string>
+    <string name="ai_show_text_note">A PDF- és Office-fájlok egyelőre csak név alapján kereshetők.</string>
+    <string name="ai_show_capped">Túl sok fájl van, ezért az Ordo leállította a keresést, és csak a találatok egy részét jeleníti meg.</string>
+    <string name="ai_hint_title">Az Ordo ezt még nem tudhatja</string>
+    <string name="ai_hint_opened">Nem látom, mikor nyitottál meg utoljára egy fájlt. Megmutathatom az egy hónapja változatlan fájlokat.</string>
+    <string name="ai_hint_opened_action">Változatlan fájlok megjelenítése</string>
+    <string name="ai_hint_work">Nem tudom, melyik fájlokat használod a munkádhoz. Adj meg egy szót a nevükből vagy a szövegükből, például a cég nevét.</string>
+    <string name="ai_hint_conversation">Még nem emlékszem a korábbi parancsokra. Mondd meg pontosan, melyik fájlokra gondolsz.</string>
+    <string name="ai_hint_searched">Nem tárolom a keresési előzményeket. Adj meg egy szót a fájl nevéből.</string>
+    <string name="ai_hint_habit">Még nem tudok tanulni a szokásaidból. Mondd meg, hogyan rendezzem a fájlokat, például típus vagy hónap szerint.</string>
+    <string name="ai_hint_dismiss">Koppints új parancs írásához</string>
+    <string name="ai_filter_word">Tartalmazza: „%s”</string>
+    <string name="ai_filter_today">Ma módosítva</string>
+    <string name="ai_net_ask_title">Egy gyors kérdés</string>
+    <string name="ai_net_ask_refine">Módosítsd a fenti parancsot, és küldd el újra.</string>
+    <string name="ai_net_ask_model">Melyik fájlokra gondolsz? Adj meg például egy mappát vagy időszakot.</string>
+    <string name="ai_net_ask_no_source">Melyik mappát használjam? Add meg a nevét, például „from Download”.</string>
+    <string name="ai_net_ask_no_dest">Hová kerüljenek a fájlok? Add meg a mappát, például „to Documents”.</string>
+    <string name="ai_net_ask_ambiguous_folder">Több mappa is megfelel: %1$s. Melyikre gondolsz?</string>
+    <string name="ai_net_ask_unknown_folder">Nem találok „%1$s” nevű mappát. Mi a pontos neve?</string>
+    <string name="ai_net_ask_uncovered">Mit értesz „%1$s” alatt? Ha a fájl nevében szerepel, írd így: „with %1$s in the name”.</string>
+    <string name="ai_net_ask_no_reading">Nem találok fájlt ehhez: „%1$s”. Szerepel a fájl nevében? Ha nem, adj meg egy mappát vagy időszakot.</string>
+    <string name="ai_net_ask_without">Folytatás enélkül: %1$s</string>
+    <string name="ai_net_left_out">Ezt kihagytam: %1$s. Ellenőrizd a fájlokat.</string>
+    <string name="ai_net_ask_exception">Maradjon néhány fájl érintetlenül? Ezt csak az „except” szóval tudod megadni, például így: „Delete all PDFs in Download except Invoice”.</string>
+    <string name="ai_net_ask_vague_time">Mit jelent számodra az, hogy „%1$s”? Pontosítsd, például „older than a year”.</string>
+    <string name="ai_net_ask_vague_size">Mekkora méretet értesz „%1$s” alatt? Például „larger than 100 MB”.</string>
+    <string name="ai_net_refuse_memory">Nem emlékszem a korábbi parancsokra vagy keresésekre. Mondd meg pontosan, melyik fájlokra gondolsz.</string>
+    <string name="ai_net_refuse_archive">Még nem tudok fájlokat ZIP-be tömöríteni vagy kicsomagolni.</string>
+    <string name="ai_net_refuse_convert">Nem tudok fájlokat átalakítani vagy egyesíteni.</string>
+    <string name="ai_net_refuse_rename">Paranccsal még nem tudok átnevezni. Tartsd nyomva a fájlt, és válaszd az „Átnevezés” lehetőséget.</string>
+    <string name="ai_net_refuse_share">Paranccsal nem tudok fájlokat megosztani vagy elküldeni. Tartsd nyomva a fájlt, és válaszd a „Megosztás” lehetőséget.</string>
+    <string name="ai_net_refuse_open">Paranccsal nem tudok fájlokat megnyitni, lejátszani vagy nyomtatni. Megmutathatom a fájlt, utána csak koppints rá.</string>
+    <string name="ai_net_refuse_restore">Paranccsal nem tudok fájlokat visszaállítani. A törölt fájljaid a Kukában vannak, onnan visszaállíthatod őket.</string>
+    <string name="ai_net_refuse_edit">Nem tudok fájlokat szerkeszteni.</string>
+    <string name="ai_show_between">%1$s – %2$s</string>
+    <string name="ai_show_since">%1$s óta</string>
+    <string name="ai_show_until">eddig: %1$s</string>
+    <string name="ai_show_min_size">legalább %1$s</string>
+    <string name="ai_show_max_size">legfeljebb %1$s</string>
+    <string name="ai_show_terms">„%1$s” szöveggel</string>
+    <string name="ai_show_without">%1$s nélkül</string>
+    <string name="ai_show_oldest_first">legrégebbiek elöl</string>
+    <string name="ai_show_smallest_first">legkisebbek elöl</string>
+    <string name="ai_download_not_published">Az AI-parancsokhoz szükséges bővítmény még nem érhető el. Egy későbbi frissítéssel érkezik.</string>
+    <string name="ai_net_none">Az Ordo fájlokat tud keresni, megjeleníteni, áthelyezni, másolni, rendszerezni és kukába helyezni.</string>
+    <string name="ai_net_quoted">„%1$s”</string>
+    <string name="ai_net_dropped">Nem találtam semmit, amiben %1$s együtt szerepel, ezért csak erre kerestem: %2$s.</string>
+    <string name="ai_net_dropped_all">Erre nem találtam semmit: %1$s. A többi találatot megjelenítem.</string>
+    <string name="ai_net_count_warning">%1$d darabot adtál meg, de %2$d darabot találtam. Nézd át alaposan a listát.</string>
+    <string name="ai_net_and">" és "</string>
+    <string name="analysis_usage_title">Tároló</string>
+    <string name="analysis_usage_subtitle">%1$s / %2$s</string>
+    <string name="analysis_usage_center_label">foglalt</string>
+    <string name="analysis_kind_image">Képek</string>
+    <string name="analysis_kind_audio">Hangfájlok</string>
+    <string name="analysis_kind_document">Dokumentumok</string>
+    <string name="analysis_kind_video">Videók</string>
+    <string name="analysis_kind_apps">APK-fájlok</string>
+    <string name="analysis_kind_other">Egyéb fájlok</string>
+    <string name="analysis_kind_system">Rendszer- és alkalmazásadatok</string>
+    <string name="analysis_kind_free">Szabad</string>
+    <string name="analysis_cleanup_title">Felszabadítható hely</string>
+    <string name="analysis_cleanup_headline">%s biztonságosan felszabadítható</string>
+    <string name="analysis_cleanup_none">Szép rend van, nincs mit törölni.</string>
+    <string name="analysis_cleanup_duplicates">Ismétlődő fájlok</string>
+    <string name="analysis_cleanup_large">Nagy fájlok</string>
+    <string name="analysis_cleanup_old">6 hónapja változatlan</string>
+    <string name="analysis_cleanup_apks">APK-fájlok</string>
+    <string name="analysis_cleanup_trash">Kuka</string>
+    <string name="analysis_cleanup_thumbnails">Bélyegképek gyorsítótára</string>
+    <string name="analysis_cleanup_thumbnails_hint">A galéria szükség esetén újra létrehozza őket</string>
+    <string name="analysis_cleanup_system_trash">Android-kuka</string>
+    <string name="analysis_cleanup_system_trash_hint">Más alkalmazásokban törölt fájlok. Az Android 30 nap után üríti a kukát.</string>
+    <string name="analysis_cleanup_empty_folders">Üres mappák</string>
+    <string name="analysis_view">Megtekintés</string>
+    <string name="analysis_suggestions_title">Javaslatok</string>
+    <string name="analysis_suggestion_old_downloads">6 hónapnál régebbi letöltések</string>
+    <string name="analysis_suggestion_download_apks">APK-fájlok a „Download” mappában</string>
+    <string name="analysis_preview">Előnézet</string>
+    <string name="analysis_treemap_title">Mi foglalja a tárhelyed?</string>
+    <string name="analysis_treemap_subtitle">A legnagyobb mappák – koppints rájuk a megnyitáshoz</string>
+    <string name="analysis_growth_title">Új fájlok havonta</string>
+    <string name="analysis_growth_subtitle">Havi átlag: %1$s · Ebben a hónapban: %2$s</string>
+    <string name="analysis_kind_mine">Saját fájljaid</string>
+    <string name="analysis_cleanup_safe_none">Törlés előtt nézd át ezeket a fájlokat.</string>
+    <string name="analysis_cleanup_review">Érdemes átnézni</string>
+    <string name="analysis_folder_apps">Alkalmazásfájlok (%s)</string>
+    <string name="analysis_folder_hidden">%s (rejtett)</string>
+    <string name="analysis_usage_mine_hint">Fotók, videók, zenék, letöltések és minden, amit te tárolsz</string>
+    <string name="analysis_usage_system_hint">Az Android, az alkalmazásaid és azok adatai</string>
+    <string name="analysis_usage_free_hint">Hely az új fotóknak, alkalmazásoknak és frissítéseknek</string>
+    <string name="analysis_open_folder">Megnyitás a fájllistában</string>
+    <string name="analysis_share_of_files">A saját fájlokból: %s</string>
+    <string name="analysis_share_of_folder">%1$s / %2$s</string>
+    <string name="analysis_files_subtitle">Koppints a gyűrűre a részletekért, egy sorra a fájlokért</string>
+    <string name="analysis_scan_walking">Tároló beolvasása</string>
+    <string name="analysis_scan_comparing">Ismétlődő fájlok keresése</string>
+    <string name="analysis_chart_show_each">Külön-külön</string>
+    <string name="analysis_chart_all_types">Minden típus</string>
+    <string name="analysis_tile_loose">Különálló fájlok</string>
+    <string name="analysis_tile_direct">Fájlok itt: %s</string>
+    <string name="analysis_map_hint">Koppints egy csempére a részletekért</string>
+    <string name="cast_title">Lejátszás tévén</string>
+    <string name="cast_searching">Tévék és hangszórók keresése a Wi-Fi-hálózaton…</string>
+    <string name="cast_none_found">Az Ordo még nem talált tévét. A telefonodnak és a tévédnek ugyanahhoz a Wi-Fi-hálózathoz kell csatlakoznia.</string>
+    <string name="cast_this_phone">Ez a telefon</string>
+    <string name="cast_this_phone_summary">Lejátszás itt</string>
+    <string name="cast_connecting">Csatlakozás…</string>
+    <string name="cast_playing_here">Lejátszás alatt</string>
+    <string name="cast_stop">Átküldés leállítása</string>
+    <string name="cast_chip">Lejátszás itt: %1$s</string>
+    <string name="cast_chip_connecting">Csatlakozás ehhez: %1$s…</string>
+    <string name="cast_privacy">Az Ordo elküldi ennek a tévének az éppen lejátszott zenét, a borítóját, ha van, és a címét (ennek hiányában a fájlnevet), valamint az előadót, az albumot és a szám sorszámát, ha szerepelnek a fájlban. Csak ennek a tévének, a lejátszás ideje alatt.</string>
+    <string name="cast_effects_note">A hanghatások csak ezen a telefonon működnek.</string>
+    <string name="cast_error_connect">Nem sikerült elérni ezt: %1$s.</string>
+    <string name="cast_error_identity">%1$s nem tudta igazolni, hogy valódi Cast-eszköz, ezért az Ordo nem csatlakozott.</string>
+    <string name="cast_changed_title">Ez tényleg %1$s?</string>
+    <string name="cast_changed_message">%1$s más eszközként jelenik meg, mint legutóbb. Csak akkor csatlakozz, ha lecserélted vagy visszaállítottad.</string>
+    <string name="cast_changed_connect">Csatlakozás mindenképp</string>
+    <string name="cast_unfamiliar">Eltér a korábbi eszköztől</string>
+    <string name="cast_error_lost">Megszakadt a kapcsolat ezzel: %1$s. A zenelejátszás itt szünetel.</string>
+    <string name="music_recently_added">Nemrég hozzáadva</string>
+    <string name="music_playing_from">Innen: „%1$s”</string>
+    <string name="music_play_on">Lejátszóeszköz</string>
+    <string name="music_output_system">Fejhallgató, Bluetooth, hangszóró</string>
+    <string name="music_curve_hint">Tartsd röviden nyomva a pontot, majd húzd el</string>
+    <string name="music_tone_voices">Emberi hangok</string>
+    <string name="page_settings_appearance">Színek, sötét mód, nyelv</string>
+    <string name="page_settings_launcher_icons">Alkalmazásikonok és színeik</string>
+    <string name="page_settings_storage">Helyek és könyvjelzők</string>
+    <string name="page_settings_trash">Törölt fájlok megőrzési ideje</string>
+    <string name="page_form_address">Cím</string>
+    <string name="page_form_host">Szerver címe</string>
+    <string name="page_form_sign_in_with">Bejelentkezés ezzel</string>
+    <string name="page_form_login">Bejelentkezés</string>
+    <string name="page_form_more">Továbbiak</string>
+    <string name="page_form_connect">Csatlakozás</string>
+    <string name="page_form_save_unchecked">Mentés ellenőrzés nélkül</string>
+    <string name="page_storages_hint">Minden, amihez az Ordo hozzáfér: az eszközöd, SD-kártyák és szerverek, például az otthoni NAS-od.</string>
+    <string name="page_bookmarks_hint">Gyakran használt mappák, például a Számlák mappa. Ezek az oldalsó menüben jelennek meg.</string>
+    <string name="text_editor_unsaved">Mentetlen</string>
+    <string name="settings_pictures_start">Kezdőnézet</string>
+    <string name="settings_pictures_start_last">Legutóbbi nézet</string>
+    <string name="settings_pictures_size">Képméret</string>
+    <string name="settings_pictures_size_small">Kicsi</string>
+    <string name="settings_pictures_size_normal">Normál</string>
+    <string name="settings_pictures_size_large">Nagy</string>
+    <string name="settings_pictures_hidden">Rejtett albumok</string>
+    <string name="settings_pictures_hide">Albumok elrejtése</string>
+    <string name="settings_pictures_hidden_none">Minden album látható</string>
+    <string name="settings_pictures_hidden_count">Elrejtve: %1$d</string>
+    <string name="settings_pictures_show_again">Koppints az újbóli megjelenítéshez</string>
+    <string name="settings_pictures_hide_hint">A bejelölt albumok nem jelennek meg az idővonalon és az albumlistában. Semmi sem törlődik: a kereső, a fájlkezelő és más alkalmazások továbbra is megtalálják a képeket.</string>
+    <string name="gallery_all_hidden">Minden album rejtett. A beállításokban újra megjelenítheted őket.</string>
+    <string name="settings_pictures_export">Exportált másolatok</string>
+    <string name="settings_pictures_strip_on">A másolatból nem derül ki, hol és mivel készült a kép</string>
+    <string name="settings_pictures_strip_off">A másolat megőrzi a helyadatokat és a kamera adatait</string>
+    <string name="headphones_title">Fejhallgató</string>
+    <string name="headphones_entry_summary">Ki · virtuális térhangzás, telt hang kis hangerőn, fejhallgató-korrekció</string>
+    <string name="headphones_open">Fejhallgató-beállítások megnyitása</string>
+    <string name="headphones_virtual_surround">Virtuális térhangzás</string>
+    <string name="headphones_virtual_surround_summary">Az 5.1 és 7.1 hangzás olyan, mintha hangszórók vennének körül, a hang pedig a fejeden kívülről érkezne. Csak fejhallgatóval, ha az Android éppen nem használ térhangzást. Zenénél a következő számtól.</string>
+    <string name="headphones_virtual_surround_format">Virtuális térhangzás: a(z) %1$s hang úgy szól, mintha hangszórók vennének körül</string>
+    <string name="headphones_calibration_title">Milyen hangosan szól a fejhallgatód?</string>
+    <string name="headphones_calibration_summary">A „Telt hang kis hangerőn” funkciót a fejhallgatódhoz igazítja. Válaszd a „Hangosabb” lehetőséget, ha már kis hangerőn is hangosan szól.</string>
+    <string name="headphones_calibration_quieter">Halkabb</string>
+    <string name="headphones_calibration_normal">Normál</string>
+    <string name="headphones_calibration_louder">Hangosabb</string>
+    <string name="headphones_correction_title">Fejhallgató-korrekció</string>
+    <string name="headphones_correction_summary">Az AutoEq mérései alapján kiegyenlíti a fejhallgatód hangzását. Csak csatlakoztatott fejhallgatóval működik.</string>
+    <string name="headphones_correction_search">Modell keresése, pl. HD 650</string>
+    <string name="headphones_correction_off">Korrekció kikapcsolása</string>
+    <string name="headphones_correction_state">Korrekció: %1$s</string>
+    <string name="headphones_correction_source">A mérést végezte: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, kiválasztva</string>
+    <string name="headphones_correction_none">Nincs találat</string>
+    <string name="headphones_correction_more">%1$d / %2$d találat. Írj be több karaktert a találatok szűkítéséhez.</string>
+    <string name="headphones_correction_count">%1$d modell</string>
+    <string name="home_storage_open">Megnyitás</string>
+    <string name="home_storage_analyze">Elemzés</string>
+    <string name="image_editor_title">Kép szerkesztése</string>
+    <string name="image_editor_crop">Vágás és forgatás</string>
+    <string name="image_editor_crop_tool">Vágás</string>
+    <string name="image_editor_light">Fény</string>
+    <string name="image_editor_color">Szín</string>
+    <string name="image_editor_heal">Retusálás</string>
+    <string name="image_editor_heal_description">Fess a foltra, hogy eltüntesd.</string>
+    <string name="image_editor_heal_limit_reached">Legfeljebb 64 foltot retusálhatsz.</string>
+    <string name="image_editor_curves">Görbék</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Stílusok</string>
+    <string name="image_editor_strength">Erősség</string>
+    <string name="image_editor_import_lut">Importálás</string>
+    <string name="image_editor_lut_import_error">Nem sikerült importálni ezt a .cube stílust.</string>
+    <string name="image_editor_brush_point_budget_reached">Nem fér el több ecsetvonás.</string>
+    <string name="image_editor_look_warm">Meleg</string>
+    <string name="image_editor_look_cool">Hideg</string>
+    <string name="image_editor_look_faded">Fakó</string>
+    <string name="image_editor_look_contrast">Kontraszt+</string>
+    <string name="image_editor_look_mono">Fekete-fehér</string>
+    <string name="image_editor_look_film">Filmes</string>
+    <string name="image_editor_look_none">Nincs</string>
+    <string name="image_editor_save_look">Stílus mentése</string>
+    <string name="image_editor_look_name">Név</string>
+    <string name="image_editor_look_saved">Stílus mentve</string>
+    <string name="image_editor_look_save_error">Nem sikerült menteni a stílust.</string>
+    <string name="image_editor_look_options">Átnevezés vagy törlés</string>
+    <string name="image_editor_look_delete_confirm">Törlöd a(z) „%1$s” stílust?</string>
+    <string name="image_editor_exposure">Expozíció</string>
+    <string name="image_editor_contrast">Kontraszt</string>
+    <string name="image_editor_levels">Szintek</string>
+    <string name="image_editor_temperature">Színhőmérséklet</string>
+    <string name="image_editor_tint">Színárnyalat</string>
+    <string name="image_editor_saturation">Telítettség</string>
+    <string name="image_editor_vibrance">Élénkség</string>
+    <string name="image_editor_hue">Színezet</string>
+    <string name="image_editor_lightness">Világosság</string>
+    <string name="image_editor_straighten">Kiegyenesítés</string>
+    <string name="image_editor_rotate">Forgatás 90°-kal</string>
+    <string name="image_editor_flip">Tükrözés</string>
+    <string name="image_editor_free">Szabad</string>
+    <string name="image_editor_original">Eredeti</string>
+    <string name="image_editor_compare">Az eredeti és a szerkesztett kép összehasonlítása</string>
+    <string name="image_editor_edited">Szerkesztett</string>
+    <string name="image_editor_undo">Visszavonás</string>
+    <string name="image_editor_redo">Újraalkalmazás</string>
+    <string name="image_editor_reset_all">Minden visszaállítása</string>
+    <string name="image_editor_panel_bottom">Panel alul</string>
+    <string name="image_editor_tools">Eszközök</string>
+    <string name="image_editor_export_copy">Másolat exportálása</string>
+    <string name="image_editor_leave_title">Mented a módosításokat?</string>
+    <string name="image_editor_cancel">Mégse</string>
+    <string name="image_editor_open">Megnyitás</string>
+    <string name="image_editor_exporting">Kép exportálása</string>
+    <string name="image_export_format">Formátum</string>
+    <string name="image_export_auto">Automatikus (PNG a PNG-formátumú és az átlátszó képekhez, egyébként JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Méret</string>
+    <string name="image_export_original_size">Eredeti méret</string>
+    <string name="image_export_long_edge_4096">Hosszabb oldal: 4096 px</string>
+    <string name="image_export_long_edge_2048">Hosszabb oldal: 2048 px</string>
+    <string name="image_export_long_edge_1080">Hosszabb oldal: 1080 px</string>
+    <string name="image_export_strip_metadata">Helyadatok és kameraadatok eltávolítása</string>
+    <string name="image_editor_exported">Másolat exportálva</string>
+    <string name="image_editor_error">Nem sikerült szerkeszteni a képet.</string>
+    <string name="image_editor_source_missing">A kép már nem létezik. A szerkesztés nyitva marad, de a módosításaid nem menthetők.</string>
+    <string name="image_editor_decrease">%1$s csökkentése</string>
+    <string name="image_editor_increase">%1$s növelése</string>
+    <string name="image_editor_hsl_range">Színezettartomány %1$d°-nál</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Néhány mentett módosítás nem jeleníthető meg.</string>
+    <string name="image_recipe_copy">Beállítások másolása</string>
+    <string name="image_recipe_paste">Beállítások beillesztése</string>
+    <string name="image_recipe_include_crop_rotation">Vágás és forgatás alkalmazása</string>
+    <string name="image_recipe_export_copies">Exportálás másolatként is</string>
+    <string name="image_recipe_paste_dialog_title">Beállítások beillesztése</string>
+    <string name="image_recipe_copied">Beállítások másolva</string>
+    <string name="image_recipe_copy_error">Nem sikerült másolni a beállításokat</string>
+    <string name="image_recipe_batch_progress_title">Képbeállítások alkalmazása</string>
+    <string name="image_recipe_batch_progress_format">%1$d / %2$d kép</string>
+    <string name="image_recipe_batch_result_title">Képbeállítások alkalmazva</string>
+    <string name="image_recipe_batch_result_summary">%1$d kész, %2$d kihagyva, %3$d sikertelen</string>
+    <string name="image_recipe_read_error">A kép nem olvasható</string>
+    <string name="image_recipe_decode_error">A kép nem nyitható meg</string>
+    <string name="image_recipe_saved_unreadable">A mentett módosítás nem olvasható</string>
+    <string name="image_editor_draft_unreadable">Néhány mentetlen módosítást nem sikerült visszaállítani.</string>
+    <string name="image_recipe_export_failed">Beállítások alkalmazva, a másolat exportálása sikertelen: %1$s</string>
+    <string name="image_editor_highlights">Csúcsfények</string>
+    <string name="image_editor_shadows">Árnyékok</string>
+    <string name="image_editor_whites">Fehérek</string>
+    <string name="image_editor_blacks">Feketék</string>
+    <string name="image_editor_effects">Effektusok</string>
+    <string name="image_editor_vignette">Vignettálás</string>
+    <string name="image_editor_grain">Szemcsézettség</string>
+    <string name="image_editor_sharpen">Élesítés</string>
+    <string name="image_editor_vignette_midpoint">Középpont</string>
+    <string name="image_editor_vignette_feather">Lágy átmenet</string>
+    <string name="image_editor_grain_size">Szemcseméret</string>
+    <string name="image_editor_sharpen_radius">Sugár</string>
+    <string name="image_editor_sharpen_masking">Maszkolás</string>
+    <string name="image_editor_detail">Részletek</string>
+    <string name="image_editor_noise_luminance">Zajcsökkentés</string>
+    <string name="image_editor_noise_color">Színzajcsökkentés</string>
+    <string name="image_editor_grading">Színtónusok</string>
+    <string name="image_editor_midtones">Középtónusok</string>
+    <string name="image_editor_grading_balance">Egyensúly</string>
+    <string name="image_editor_grading_blend">Keverés</string>
+    <string name="image_editor_clarity">Tisztaság</string>
+    <string name="image_editor_texture">Textúra</string>
+    <string name="image_editor_dehaze">Ködmentesítés</string>
+    <string name="image_editor_whole_picture">Teljes kép</string>
+    <string name="image_editor_layer_opacity">Fedettség</string>
+    <string name="image_editor_layer_hide">Elrejtés</string>
+    <string name="image_editor_layer_show">Megjelenítés</string>
+    <string name="image_editor_layer_hidden">Rejtett</string>
+    <string name="image_editor_layer_up">Mozgatás felfelé</string>
+    <string name="image_editor_layer_down">Mozgatás lefelé</string>
+    <string name="image_editor_auto">Automatikus</string>
+    <string name="image_editor_histogram">Hisztogram</string>
+    <string name="image_editor_highlights_clipped">Kiégett csúcsfények: %1$s</string>
+    <string name="image_editor_shadows_clipped">Bebukott árnyékok: %1$s</string>
+    <string name="image_viewer_share_which">Melyik verziót osztod meg?</string>
+    <string name="image_viewer_share_preparing">Szerkesztett kép előkészítése</string>
+    <string name="image_viewer_share_edited_error">Nem sikerült megosztani a szerkesztett képet.</string>
+    <string name="image_editor_ai">AI</string>
+    <string name="image_editor_ai_tap">Kijelölés koppintással</string>
+    <string name="image_editor_ai_subject">Téma felismerése</string>
+    <string name="image_editor_ai_erase">Objektum eltávolítása</string>
+    <string name="image_editor_ai_upscale">Nagyítás ×4</string>
+    <string name="image_editor_ai_tap_hint">Koppints arra, amit meg szeretnél tartani. Minden koppintás bővíti a kijelölést.</string>
+    <string name="image_editor_ai_subject_hint">Felismeri a kép fő témáját.</string>
+    <string name="image_editor_ai_quick_instead">Ezen az eszközön a gyors verzió fut helyette.</string>
+    <string name="image_editor_ai_erase_hint">Fesd át, amit el szeretnél távolítani.</string>
+    <string name="image_editor_ai_quality">Legjobb minőség</string>
+    <string name="image_editor_ai_upscale_hint">Négyszeresére nagyítja a képet, legfeljebb 32 megapixeles méretig.</string>
+    <string name="image_editor_ai_save_cutout">Kivágás</string>
+    <string name="image_editor_ai_clear">Kijelölés törlése</string>
+    <string name="image_editor_ai_erase_run">Eltávolítás</string>
+    <string name="image_editor_ai_upscale_run">Nagyítás</string>
+    <string name="image_editor_ai_saving_cutout">Kivágás folyamatban</string>
+    <string name="image_editor_ai_failed">Az AI-eszköz nem tudta befejezni a műveletet. A képed változatlan.</string>
+    <string name="image_editor_object_removed">Objektum eltávolítva</string>
+    <string name="image_editor_background_removed">Háttér eltávolítva</string>
+    <string name="image_editor_cut_out">Téma kivágva</string>
+    <string name="image_editor_enlarged">Kép nagyítva</string>
+    <string name="image_editor_save_new_picture">Új képet ment. Az eredeti változatlan marad.</string>
+    <string name="image_editor_picture_saved">Új képként mentve. Az eredeti változatlan maradt.</string>
+    <string name="image_editor_selection_empty">Még nincs kijelölés</string>
+    <string name="image_editor_selection_ready">Terület kijelölve</string>
+    <string name="image_editor_ai_erasing">Objektum eltávolítása</string>
+    <string name="image_editor_ai_upscaling">Nagyítás folyamatban</string>
+    <string name="image_editor_ai_unsupported">Az AI-alapú képszerkesztéshez 64 bites eszköz szükséges.</string>
+    <string name="image_editor_ai_download">Letöltés (%1$s)</string>
+    <string name="image_editor_ai_download_text">A modell (%1$s) egyszer töltődik le, majd ezen az eszközön fut. A képed soha nem hagyja el az eszközt.</string>
+    <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
+    <string name="image_editor_ai_download_not_found">A modell jelenleg nem érhető el. Próbáld újra később.</string>
+    <string name="image_editor_ai_remove_models">AI-modellek eltávolítása (%1$s)</string>
+    <string name="image_viewer_details">Részletek</string>
+    <string name="image_viewer_details_lens">Objektív</string>
+    <string name="image_viewer_details_exposure">Expozíció</string>
+    <string name="image_viewer_details_show_on_map">Megjelenítés a térképen</string>
+    <string name="image_export_too_large">A kép túl nagy az eredeti méretű exportáláshoz. Válassz kisebb méretet.</string>
+    <string name="image_editor_ai_studio">AI-eszközök</string>
+    <string name="image_editor_ai_studio_text">Minden az eszközödön történik</string>
+    <string name="image_editor_ai_card_cutout">Háttér eltávolítása</string>
+    <string name="image_editor_ai_card_cutout_text">Csak a fő téma marad</string>
+    <string name="image_editor_ai_card_erase_text">Fesd át</string>
+    <string name="image_editor_ai_card_upscale_text">Több képpont, több részlet</string>
+    <string name="image_editor_ai_card_auto">Automatikus javítás</string>
+    <string name="image_editor_ai_card_auto_text">Fény és kontraszt</string>
+    <string name="image_editor_ai_card_heal_text">Egy koppintás elég</string>
+    <string name="image_editor_ai_card_download">Egyszeri letöltés: %1$s</string>
+    <string name="image_editor_reset_value">Érték visszaállítása</string>
+    <string name="image_editor_ai_card_tap">Kivágás</string>
+    <string name="image_editor_ai_mobile_data">Letöltés mobilhálózaton</string>
+    <string name="image_editor_ai_card_tap_text">Koppints arra, amit megtartanál</string>
+    <string name="image_editor_show_clipping">Kiégett és bebukott területek jelzése</string>
+    <string name="image_editor_crop_corner_top_left">Vágókeret bal felső sarka</string>
+    <string name="image_editor_crop_corner_top_right">Vágókeret jobb felső sarka</string>
+    <string name="image_editor_crop_corner_bottom_right">Vágókeret jobb alsó sarka</string>
+    <string name="image_editor_crop_corner_bottom_left">Vágókeret bal alsó sarka</string>
+    <string name="image_editor_crop_edge_top">Vágókeret felső széle</string>
+    <string name="image_editor_crop_edge_right">Vágókeret jobb széle</string>
+    <string name="image_editor_crop_edge_bottom">Vágókeret alsó széle</string>
+    <string name="image_editor_crop_edge_left">Vágókeret bal széle</string>
+    <string name="image_editor_crop_move">Vágókeret mozgatása</string>
+    <string name="image_editor_before">Előtte</string>
+    <string name="image_editor_after">Utána</string>
+    <string name="image_editor_hue_red">Piros</string>
+    <string name="image_editor_hue_orange">Narancs</string>
+    <string name="image_editor_hue_lime">Limezöld</string>
+    <string name="image_editor_hue_green">Zöld</string>
+    <string name="image_editor_hue_cyan">Cián</string>
+    <string name="image_editor_hue_blue">Kék</string>
+    <string name="image_editor_hue_violet">Ibolya</string>
+    <string name="image_editor_hue_pink">Rózsaszín</string>
+    <string name="image_editor_tool_filter">Szűrők</string>
+    <string name="image_editor_tool_spots">Folttörlés</string>
+    <string name="image_editor_tool_part">Csak egy rész</string>
+    <string name="image_editor_tool_colors">Színek</string>
+    <string name="image_editor_tool_tint">Színtónus</string>
+    <string name="image_editor_hint_erase">Fesd át, amit el szeretnél távolítani</string>
+    <string name="image_editor_hint_tap">Koppints arra, amit megtartanál</string>
+    <string name="image_editor_hint_heal">Koppints egy foltra</string>
+    <string name="image_editor_hint_curves">Húzd a vonalat felfelé a világosításhoz, lefelé a sötétítéshez</string>
+    <string name="image_editor_hint_area">Húzással mozgathatod, a pontokkal átméretezheted</string>
+    <string name="image_editor_hint_area_brush">Fesd át a módosítandó részt</string>
+    <string name="image_editor_ai_quality_slow">Legjobb minőség (lassabb)</string>
+    <string name="image_editor_ai_finding">Téma keresése…</string>
+    <string name="image_editor_area_title">Melyik részt szeretnéd módosítani?</string>
+    <string name="image_editor_area_gradient">Átmenet</string>
+    <string name="image_editor_area_gradient_example">pl. égbolt</string>
+    <string name="image_editor_area_circle">Kör</string>
+    <string name="image_editor_area_circle_example">pl. egy arc</string>
+    <string name="image_editor_area_brush_example">jelöld ki ecsettel</string>
+    <string name="image_editor_area_more">Másik terület</string>
+    <string name="image_editor_area_show">Terület megjelenítése</string>
+    <string name="image_editor_channel_all">Mind</string>
+    <string name="image_editor_turn">Forgatás</string>
+    <string name="image_editor_save_copy">Másolat mentése</string>
+    <string name="legal_title">Impresszum és adatvédelem</string>
+    <string name="legal_imprint_title">Impresszum</string>
+    <string name="legal_privacy_title">Adatvédelmi tájékoztató</string>
+    <string-array name="legal_imprint_titles">
+        <item>Szolgáltató (német DDG, 5. §)</item>
+        <item>Kapcsolat</item>
+        <item>A tartalomért felelős személy</item>
+        <item>Nyílt forráskód és felelősség</item>
+        <item>Vitarendezés</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nNémetország</item>
+        <item>E-mail: belkis.aslani@gmail.com\nTelefon: +49 176 81462526</item>
+        <item>Belkis Aslani, címe megegyezik a fentiekkel.</item>
+        <item>Az Ordo ingyenes és nyílt forráskódú. Az alkalmazás a GNU General Public License 3. vagy újabb verziója szerint használható. A törvény által megengedett mértékben garancia nélkül érhető el.\n\nForráskód: https://github.com/BEKO2210/ordo\n\nAz Ordo alapja a Hai Zhang által fejlesztett „Material Files”.</item>
+        <item>Fogyasztói békéltető testület előtti vitarendezési eljárásban nem veszek részt, és erre nem is vagyok köteles.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Röviden</item>
+        <item>Adatkezelő</item>
+        <item>Engedélyek</item>
+        <item>Adatok az eszközödön</item>
+        <item>Széf</item>
+        <item>Biztonsági mentés</item>
+        <item>Saját szervereid</item>
+        <item>AI-parancsok</item>
+        <item>Google Play</item>
+        <item>Weboldal</item>
+        <item>Kapcsolat e-mailben</item>
+        <item>Jogaid</item>
+        <item>Utolsó frissítés</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Az Ordóban nincsenek hirdetések, nincs követés vagy analitika, és az alkalmazás nem küldi el nekem a fájljaidat. A fájljaid az eszközödön maradnak, kivéve, ha tévén játszod le őket, elküldöd őket egy általad beállított szerverre, vagy bekapcsolva hagyod a beépített FTP-szervert. Az Ordo önállóan nem létesít hálózati kapcsolatot. Csak a kérésedre kapcsolódik a hálózathoz, például egy általad beállított szerverhez. Amíg a beépített FTP-szerver be van kapcsolva, a hálózatodon lévő másik eszköz fájlokat tölthet le róla. Ha számítógépeket keresel a Wi-Fi-hálózatodon, az Ordo az otthoni hálózatod minden címén ellenőrzi, van-e megosztott mappa. Ha megnyitod a „Lejátszás tévén” funkciót, az Ordo tévét keres a Wi-Fi-hálózatodon. Csak akkor küldi el a zeneszámot vagy videót, a borítóképet vagy feliratot és a címet a tévének, ha már kiválasztottad. Zeneszám esetén az előadót, az albumot és a szám sorszámát is elküldi, ha szerepelnek a fájlban. Cím hiányában a fájlnév lesz a cím. Más fájlt nem küld. A fájlátvitel titkosítatlan, és az otthoni hálózatodon belül marad. Az AI-parancsok beállításakor egyszer letölti a nyelvi modellt, a videólejátszó Beszédelkülönítés plusz funkciójánál a Letöltés gombra koppintva pedig egyszer letölt egy kis beszédmodellt. A beszédmodell letöltésekor az Android által hozzáadott kapcsolati adatok, köztük az Android verziója és a telefon típusa is továbbításra kerülnek, a szerver pedig látja az IP-címedet. Ha az alkalmazás értékelésére, megosztására vagy visszajelzés küldésére koppintasz, az Ordo megnyitja az áruházat, a megosztási panelt vagy egy GitHub-oldalt. A visszajelzésben már szerepel az alkalmazás verziója, a telefon gyártója és típusa, valamint az Android verziója, fájlnevek azonban nem. Ha egy helyadatot tartalmazó fényképnél vagy videónál a „Cím megjelenítése” gombra koppintasz, az Ordo az eszközöd címkereső szolgáltatásához fordul.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nNémetország\nE-mail: belkis.aslani@gmail.com</item>
+        <item>Az Ordo csak a fájlkezeléshez szükséges engedélyeket kéri:\n\n• Hozzáférés az összes fájlhoz: fájlok megjelenítése, másolása, áthelyezése, átnevezése és törlése.\n• Telepített alkalmazások megtekintése: az alkalmazáslista megjelenítése és a fájlok megnyitása a megfelelő alkalmazással.\n• Alkalmazások telepítése és eltávolítása: csak akkor, ha ezt az Ordóban kezdeményezed.\n• Internet és a Wi-Fi állapota: az általad beállított szerverekhez, a beépített FTP-szerverhez, a Wi-Fi-hálózaton lévő számítógépek kereséséhez, a tévén történő lejátszáshoz, az AI-modell egyszeri letöltéséhez és a videólejátszó opcionális beszédmodelljéhez.\n• Értesítések és háttérszolgáltatás: a hosszabb műveletek tovább futnak, és követheted az előrehaladásukat. Ugyanilyen szolgáltatás gondoskodik a zene folyamatos lejátszásáról, a videó hangjának további lejátszásáról, amikor kilépsz a videóból, valamint az FTP-szerver működéséről.\n• Hangbeállítások: hogy a zene változatlanul továbbítható legyen USB-s hangeszközre.\n• Ujjlenyomat vagy képernyőzár: az ellenőrzést az Android végzi. Az Ordo csak az eredményét ismeri meg.\n• Parancsikonok: csak akkor, ha hozzáadsz egyet a kezdőképernyődhöz.</item>
+        <item>Az Ordo kizárólag az eszközödön tárolja az adatokat: a beállításaidat, a könyvjelzőidet és az általad beállított szerverek bejelentkezési adatait. A törölt fájlok ugyanazon a tárolón, a „.OrdoTrash” mappában maradnak, általában 30 napig.\n\nAz Ordo ezekből semmit nem küld el nekem vagy másnak. Az Android biztonsági mentése nem terjed ki az Ordóra: a beállítások, a bejelentkezési adatok és a széf soha nem kerülnek a Google-fiókodba vagy költözéskor az új telefonodra.\n\nAz Ordo eltávolításakor az Android törli az alkalmazás adatait az eszközről.\n\nA helyadatot tartalmazó fényképek vagy videók tulajdonságainál az Ordo először csak a koordinátákat jeleníti meg. Csak akkor keres címet, ha a „Cím megjelenítése” gombra koppintasz. Ekkor az eszközöd címkereső szolgáltatásához fordul, amely általában elküldi a koordinátákat a Google-nak. Maga az Ordo nem tárolja és nem küldi el ezeket.</item>
+        <item>Az Ordo AES-256 titkosítással védi a széfben lévő fájlokat, és az alkalmazás védett tárolójában tartja őket. A kulcs az eszközöd kulcstárában marad, és soha nem hagyja el azt.\n\nAmikor egy fájlt áthelyezel a széfbe, az Ordo titkosítva megjegyzi az eredeti helyét, amíg el nem távolítja a széfen kívüli nyomait: a lejátszási előzményeket, a lejátszási listák bejegyzéseit és a gyorsítótárazott előnézeteket. Ha közben bezárul az alkalmazás, a következő indításkor folytatja a műveletet.\n\nFontos: Ha eltávolítod az Ordót vagy törlöd az alkalmazás adatait, a széfben lévő fájlok elvesznek. Előtte vedd ki őket a széfből, vagy készíts róluk biztonsági mentést.</item>
+        <item>A biztonsági mentés egy ZIP-fájl az általad kiválasztott helyen, például egy USB-meghajtón. Ha szeretnéd, az Ordo a jelszavaddal titkosítja (AES-256). Az Ordo nem tárolja a jelszót.\n\nHa felhőtárhelyet választasz, például a Google Drive-ot, a fájlt az adott szolgáltató alkalmazása továbbítja. A szolgáltató adatvédelmi tájékoztatója érvényes.</item>
+        <item>Ha beállítasz egy szervert (FTP, SFTP, SMB vagy WebDAV), az Ordo közvetlenül kapcsolódik hozzá. A szerver üzemeltetője látja az IP-címedet és az átvitt fájlokat. Az FTP, a titkosítatlan webcímmel megadott WebDAV-szerver és az SMB titkosítás nélkül is működhet. Más fél nem vesz részt az adatátvitelben.\n\nA beépített FTP-szerver csak addig fut, amíg bekapcsolva tartod. Eközben a hálózatodon lévő másik eszköz fájlokat tölthet le, és ez az adatátvitel titkosítatlan.\n\nHa számítógépeket keresel a Wi-Fi-hálózatodon, az Ordo az otthoni hálózatod minden címén ellenőrzi, van-e megosztott mappa. A keresés során nem küld fájlokat. Ebből hozzám semmilyen adat nem jut el.\n\nA Lejátszás tévén funkció megnyitásakor az Ordo tévét keres a Wi-Fi-hálózatodon, de még nem csatlakozik hozzá. Miután kiválasztasz egy tévét, az megkapja a lejátszott zeneszámot vagy videót, annak borítóképét vagy feliratát és címét. Zeneszám esetén az előadót, az albumot és a sorszámot is megkapja, ha ezek szerepelnek a fájlban. Cím hiányában a fájlnév lesz a cím. Más fájlt nem küld. Az adatátvitel csak a kiválasztott tévére és csak a lejátszás ideje alatt történik. Ha módosítod a hangerőt, a tévé erről is értesül. A fájlátvitel az otthoni hálózatodon belül marad, és titkosítatlan. Ebből hozzám semmilyen adat nem jut el.</item>
+        <item>Az AI-parancsok mindaddig ki vannak kapcsolva, amíg be nem állítod őket. Ekkor az Ordo az Android letöltési szolgáltatásán keresztül egyszer letölti a Qwen3.5-4B nyelvi modellt (kb. 2,6 GB), vagy kisebb memóriájú telefonokon az Ordo saját betanításával készült, kisebb Qwen3.5-2B modellt (kb. 1,2 GB) a Hugging Face-ről (Hugging Face, Inc., USA). A fájl továbbításához a Hugging Face látja az IP-címedet (GDPR 6. cikk (1) bekezdés f) pont): https://huggingface.co/privacy\n\nAz Ordo csak azt adja meg, hogy melyik előre meghatározott fájlt kell letölteni, hogy a letöltés neve „Ordo KI”, hogy engedélyezett-e a mobiladat-használat, és hogy az eszközöd melyik mappájába kerüljön a fájl. Nem adja hozzá a fájlneveidet, a parancsaidat vagy fiókadataidat. Az Android letöltési szolgáltatása hozzáadja saját kapcsolati adatait, ezeket az Ordo nem állítja be. Ezután az AI kizárólag az eszközödön fut. A parancsaid és a fájlneveid soha nem hagyják el az eszközt. A modellt bármikor eltávolíthatod az AI-panelen.\n\nA képszerkesztő AI-eszköze ugyanígy működik, és az első használatig ki van kapcsolva: minden modelljét egyszer tölti le az Ordo saját Hugging Face-modelltárából, amikor először használod az eszköz adott funkcióját, és jóváhagyod a letöltést. A képeid soha nem kerülnek feltöltésre, a modellek kizárólag az eszközödön futnak. Bármikor eltávolíthatod őket az AI-eszközben.\n\nA videólejátszó Beszédelkülönítés plusz funkciója mindaddig ki van kapcsolva, amíg a Letöltés gombra nem koppintasz, és jóvá nem hagyod a letöltést. Az Ordo ekkor egyszer letölt egy kis beszédmodellt (kb. 8 MB) a GitHubról (GitHub, Inc., USA). A fájl továbbításához a GitHub látja az IP-címedet (GDPR 6. cikk (1) bekezdés f) pont): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nAz Ordo ezt az előre meghatározott fájlt kéri le. Nem adja hozzá a fájlneveidet, a parancsaidat vagy fiókadataidat. Az Android hozzáadja a szokásos kapcsolati adatokat, köztük az Android verzióját és a telefon típusát. A GitHub átirányíthatja a kérést, és az Ordo követi az átirányítást. Nem történt mérés arról, hogy ilyenkor melyik szerver válaszol. Ezután a modell kizárólag az eszközödön fut.</item>
+        <item>Amikor letöltöd az Ordót a Google Playről, a Google a saját szabályai szerint kezeli az adatokat: https://policies.google.com/privacy\n\nA Google csak összesített adatokat ad át nekem, például a telepítésekről és az összeomlási jelentésekről, ha ez utóbbiakat engedélyezted az Androidban. Ezekből senkit sem tudok azonosítani.</item>
+        <item>Az Ordo weboldalának tárhelyét a GitHub Pages szolgáltatás biztosítja (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Amikor megnyitod az oldalt, a GitHub műszaki adatokat, például az IP-címedet kezeli az oldal kiszolgálása és védelme érdekében. A jogalap a GDPR 6. cikk (1) bekezdésének f) pontja. A GitHub az USA-ban is kezel adatokat, az EU–USA adatvédelmi keretrendszerre és az általános szerződési kikötésekre támaszkodva.\n\nAz oldal nem használ sütiket, és nem tölt be semmit más szolgáltatóktól.\n\nTovábbi információ: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Ha e-mailt küldesz nekem, a válaszadás érdekében kezelem az e-mail-címedet és az üzenetedet (GDPR 6. cikk (1) bekezdés f) pont). A megkeresés lezárása után törlöm ezeket. Az e-mail-szolgáltatóm a svájci Proton AG.\n\nHa az Ordo váratlanul bezárult, a következő indításkor egyszer megkérdezi, hogy szeretnél-e összeomlási jelentést küldeni. Csak akkor nyílik meg az e-mail-alkalmazásod a jelentéssel, ha a Küldés gombra koppintasz. A jelentés tartalmazza az alkalmazás verzióját, a telefon típusát, az Android verzióját, az időpontot és a hiba műszaki részleteit, de fájlokat nem. Előtte elolvashatod a jelentést. A hibaüzenetek kimaradnak a jelentésből, mert fájlneveket is tartalmazhatnak. Az Ordo törli a jelentést, amint döntöttél. Ha a beállításokban kikapcsolod ezt a kérdést, az Ordo elveti a függőben lévő jelentéseket, és nem ment újakat.</item>
+        <item>Jogod van a hozzáféréshez (GDPR 15. cikk), a helyesbítéshez (16. cikk), a törléshez (17. cikk), az adatkezelés korlátozásához (18. cikk), az adathordozhatósághoz (20. cikk) és a tiltakozáshoz (21. cikk). Ha élni szeretnél ezekkel a jogokkal, írj nekem e-mailt.\n\nPanaszt is tehetsz egy felügyeleti hatóságnál (GDPR 77. cikk). Az esetemben illetékes hatóság Baden-Württemberg tartomány adatvédelmi és információszabadsági biztosa: https://www.baden-wuerttemberg.datenschutz.de\n\nMivel az Ordo nem küld nekem adatokat, az alkalmazásból semmilyen adatot nem tárolok rólad.</item>
+        <item>2026. december 6. Az alkalmazás változásakor frissítem ezt a szöveget. A német nyelvű változat jogilag irányadó.</item>
+    </string-array>
+    <string name="onboarding_skip">Kihagyás</string>
+    <string name="onboarding_next">Tovább</string>
+    <string name="onboarding_start">Kezdjük!</string>
+    <string name="onboarding_allow">Hozzáférés engedélyezése</string>
+    <string name="onboarding_page">%1$d. oldal / %2$d</string>
+    <string name="onboarding_welcome_title">Üdv az Ordo alkalmazásban!</string>
+    <string name="onboarding_access_title">Hozzáférés a fájljaidhoz</string>
+    <string name="onboarding_access_done">Hozzáférés engedélyezve. Minden készen áll.</string>
+    <string name="tour_welcome_text">Fájljaid szép rendben.</string>
+    <string name="tour_look_title">Válaszd ki a megjelenést</string>
+    <string name="tour_look_text">Bármikor módosíthatod a Beállításokban.</string>
+    <string name="tour_pictures_title">Ragyogó képek</string>
+    <string name="tour_pictures_text">Fények, színek és stílusok egy érintéssel. Az eredeti kép változatlan marad.</string>
+    <string name="tour_before">Előtte</string>
+    <string name="tour_after">Utána</string>
+    <string name="tour_music_title">A te zenéd, a te hangzásod</string>
+    <string name="tour_music_text">Hallgasd a zenéidet hangszínszabályzóval és dalszöveggel.</string>
+    <string name="tour_command_title">Csak mondd, mit szeretnél</string>
+    <string name="tour_command_text">Az Ordo előbb megmutatja a tervet, és jóváhagyásod után nekilát.</string>
+    <string name="tour_command_note">12 GB memóriával rendelkező telefon és egyszeri 2,6 GB-os letöltés szükséges.</string>
+    <string name="tour_vault_title">Ami privát, az privát marad</string>
+    <string name="tour_vault_text">A Széf titkosítja a fájljaidat, és csak a képernyőzárral nyitható meg.</string>
+    <string name="tour_access_why">Az Ordónak hozzáférésre van szüksége a fájljaid megjelenítéséhez, rendezéséhez és védelméhez.</string>
+    <string name="tour_access_private">Minden a telefonodon marad, fiók, reklámok és követés nélkül.</string>
+    <string name="tour_access_row">Hozzáférés engedélyezése az összes fájl kezeléséhez</string>
+    <string name="tour_access_switch">Az Android megnyit egy oldalt. Kapcsold be a kapcsolót, majd lépj vissza.</string>
+    <string name="tour_access_dialog">Az Android egyszer kér engedélyt.</string>
+    <string name="tour_access_denied">Hozzáférés nélkül az Ordo nem tud fájlokat megjeleníteni. Bármikor engedélyezheted.</string>
+    <string name="tour_ready_title">Minden kész</string>
+    <string name="tour_ready_text">Jó szórakozást az Ordóval!</string>
+    <string name="settings_tour_title">Bemutató megtekintése</string>
+    <string name="settings_tour_summary">Ismerd meg az Ordót fél perc alatt</string>
+    <string name="settings_group_general">Általános</string>
+    <string name="settings_group_files">Fájlok</string>
+    <string name="settings_group_more">Egyéb</string>
+    <string name="settings_section_appearance">Megjelenés</string>
+    <string name="settings_section_appearance_summary">Kiemelőszín, sötét mód, keresősáv, animációk, nyelv</string>
+    <string name="settings_section_ai">AI-asszisztens</string>
+    <string name="settings_section_ai_summary">Sebesség és helyi nyelvi modell</string>
+    <string name="settings_section_files">Fájlok és nézet</string>
+    <string name="settings_section_files_summary">Kezdőképernyő, fájlnevek, archívumok, APK-k</string>
+    <string name="settings_section_storage">Tároló és mappák</string>
+    <string name="settings_section_storage_summary">Tárolók listája, szokásos mappák, könyvjelzők</string>
+    <string name="settings_section_trash_summary">Törölt fájlok ideiglenes megőrzése</string>
+    <string name="settings_link_ftp_server_summary">Fájlok megosztása Wi-Fi-n keresztül</string>
+    <string name="settings_link_legal_summary">Adatvédelmi tájékoztató és licencek</string>
+    <string name="settings_about_summary">%1$s verzió</string>
+    <string name="settings_wallpaper_colors_title">Háttérkép színei</string>
+    <string name="settings_wallpaper_colors_summary">Az Ordo színei helyett a háttérképed színeinek használata</string>
+    <string name="settings_accent_title">Kiemelőszín</string>
+    <string-array name="settings_accent_entries">
+        <item>Sarki fény</item>
+        <item>Azúr</item>
+        <item>Kék</item>
+        <item>Ibolya</item>
+        <item>Fukszia</item>
+        <item>Rózsaszín</item>
+        <item>Rubin</item>
+        <item>Narancs</item>
+        <item>Borostyán</item>
+        <item>Lime</item>
+        <item>Menta</item>
+        <item>Türkiz</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Egyéni szín</string>
+    <string name="settings_accent_custom_summary">Válassz tetszőleges kiemelőszínt</string>
+    <string name="settings_accent_custom_note">Az Ordo úgy módosítja a szín világosságát, hogy a szöveg olvasható maradjon.</string>
+    <string name="settings_accent_custom_hex">Hexadecimális kód</string>
+    <string name="settings_accent_custom_hex_helper">Hat karakter, például\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Adj meg hat karaktert (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Szín használata</string>
+    <string name="settings_accent_custom_swatch">%1$s, %2$d. színpár / %3$d</string>
+    <string name="settings_accent_custom_source">Színpárok a Combo\u00A0Studio kínálatából</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Piros</item>
+        <item>Narancs</item>
+        <item>Sárga</item>
+        <item>Lime</item>
+        <item>Zöld</item>
+        <item>Kékeszöld</item>
+        <item>Cián</item>
+        <item>Kék</item>
+        <item>Indigó</item>
+        <item>Ibolya</item>
+        <item>Bíbor</item>
+        <item>Rózsaszín</item>
+    </string-array>
+    <string name="settings_design_title">Dizájn</string>
+    <string-array name="settings_design_entries">
+        <item>Új: színes és áttekinthető</item>
+        <item>Klasszikus: visszafogott és egyszerű</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Keresősáv a kezdőképernyőn</string>
+    <string name="settings_home_customize_summary">Szakaszok rendezése, megjelenítése és elrejtése</string>
+    <string name="settings_home_tiles_title">Csempék a kezdőképernyőn</string>
+    <string name="settings_home_tiles_summary">%1$d/%2$d látható</string>
+    <string name="settings_home_tiles_keep_one">Legalább egy csempének a kezdőképernyőn kell maradnia.</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Felül</item>
+        <item>Alul – hüvelykujjal is elérhető</item>
+    </string-array>
+    <string name="settings_motion_title">Animációk</string>
+    <string-array name="settings_motion_entries">
+        <item>Teljes – minden effektus</item>
+        <item>Visszafogott – csak átmenetek</item>
+        <item>Kikapcsolva</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Sebesség</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbó – a leggyorsabb, tovább áll készenlétben</item>
+        <item>Kiegyensúlyozott</item>
+        <item>Kímélő – lassabb, kevésbé melegíti a telefont</item>
+    </string-array>
+    <string name="settings_ai_model_title">Helyi nyelvi modell</string>
+    <string name="settings_ai_model_ready">Kész · %1$s az eszközön</string>
+    <string name="settings_ai_model_missing">Még nincs beállítva. Koppints a beállításhoz</string>
+    <string name="settings_ai_model_downloading">Letöltés… %1$d %%</string>
+    <string name="settings_ai_model_verifying">Letöltés ellenőrzése…</string>
+    <string name="settings_ai_model_failed">A beállítás megszakadt. Koppints az újrapróbálkozáshoz</string>
+    <string name="settings_ai_privacy_summary">Az Ordo ezen az eszközön értelmezi a parancsaidat. Soha nem küldi el őket sehová.</string>
+    <string name="settings_section_launcher_icons">Beépített alkalmazások</string>
+    <string name="settings_section_launcher_icons_summary">Saját ikonok a beépített alkalmazásokhoz és ikonszínek</string>
+    <string name="launcher_icons_info">Az Ordo soha nem kapcsol be magától egy ikont sem.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Lejátszó és zenetár</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Külön ikon az alkalmazáslistában, közvetlenül a zenetáradhoz</string>
+    <string name="launcher_video_summary">Külön ikon az alkalmazáslistában, közvetlenül az összes videódhoz</string>
+    <string name="launcher_images_summary">Külön ikon az alkalmazáslistában, közvetlenül a képeidhez és a szerkesztőhöz</string>
+    <string name="launcher_coming_soon">Elérhető lesz, amint elkészül az alkalmazás.</string>
+    <string name="launcher_soon_title">Hamarosan</string>
+    <string name="launcher_icon_enabled_message">A(z) „%1$s” bekapcsolva. Eltarthat egy ideig, amíg az ikon megjelenik az alkalmazásindítóban.</string>
+    <string name="launcher_icon_disabled_message">A(z) „%1$s” kikapcsolva. Az ikon eltűnik, amint frissül az alkalmazásindító.</string>
+    <string name="launcher_icon_failed">Nem sikerült módosítani az ikont.</string>
+    <string name="launcher_colors_title">Ikonszínek</string>
+    <string name="launcher_color_description">Ikonszín: %1$s</string>
+    <string name="launcher_color_off_summary">Az ikon bekapcsolásakor lép életbe</string>
+    <string name="launcher_color_pending_summary">Az Ordóból való kilépéskor változik meg</string>
+    <string name="launcher_color_changed_message">A(z) „%1$s” új ikonszíne: %2$s. A kezdőképernyő frissítése eltarthat egy ideig, és előfordulhat, hogy újra el kell helyezned az ikont.</string>
+    <string name="launcher_color_saved_message">Mentve. A(z) „%1$s” ikonszíne bekapcsoláskor %2$s lesz.</string>
+    <string name="launcher_color_blue">Kék</string>
+    <string name="launcher_color_teal">Türkiz</string>
+    <string name="launcher_color_green">Zöld</string>
+    <string name="launcher_color_amber">Borostyánsárga</string>
+    <string name="launcher_color_red">Piros</string>
+    <string name="launcher_color_pink">Rózsaszín</string>
+    <string name="launcher_color_violet">Lila</string>
+    <string name="launcher_color_graphite">Grafitszürke</string>
+    <string name="launcher_music_start_title">Zene</string>
+    <string name="music_tab_songs">Dalok</string>
+    <string name="music_tab_albums">Albumok</string>
+    <string name="music_tab_artists">Előadók</string>
+    <string name="music_tab_folders">Mappák</string>
+    <string name="music_shuffle_all">Összes véletlenszerű lejátszása (%1$d)</string>
+    <string name="music_shuffle">Véletlenszerű lejátszás</string>
+    <string name="music_unknown_album">Ismeretlen album</string>
+    <string name="music_search_hint">Keresés a zenék között</string>
+    <string name="music_empty">Még nem található zene. Ha zeneszámokat teszel például a Music vagy a Download mappába, itt megjelennek.</string>
+    <string name="music_no_results">Nincs találat erre: „%1$s”</string>
+    <string name="music_access_message">Engedélyezd a hozzáférést a tárolóhoz, hogy az Ordo megtalálja a zenéidet.</string>
+    <string name="music_play_next">Lejátszás következőként</string>
+    <string name="music_add_to_queue">Hozzáadás a lejátszási sorhoz</string>
+    <string name="music_show_file">Megjelenítés a mappában</string>
+    <string name="music_more_options">További lehetőségek: %1$s</string>
+    <string name="music_has_lyrics">Dalszöveg elérhető</string>
+    <string name="music_added_next">Ez lesz a következő dal</string>
+    <string name="music_added_to_queue">Hozzáadva a lejátszási sorhoz</string>
+    <string name="music_nav_library">Zenetár</string>
+    <string name="music_nav_recent">Legutóbb lejátszott</string>
+    <string name="music_nav_most">Legtöbbet lejátszott</string>
+    <string name="music_nav_files">Ugrás a fájlkezelőbe</string>
+    <string name="music_history_empty">Még nem játszottál le semmit. Itt jelennek meg a hallgatott zenék.</string>
+    <string name="music_edit_tags">Adatok szerkesztése</string>
+    <string name="music_edit_tags_all">Összes szerkesztése</string>
+    <string name="music_tag_change_cover">Borító cseréje</string>
+    <string name="music_tag_remove_cover">Eltávolítás</string>
+    <string name="music_tag_edit_copy">Másolat szerkesztése</string>
+    <string name="music_tag_save">Mentés</string>
+    <string name="music_tag_title">Cím</string>
+    <string name="music_tag_artist">Előadó</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Album előadója</string>
+    <string name="music_tag_track">Zeneszám sorszáma</string>
+    <string name="music_tag_track_total">/</string>
+    <string name="music_tag_disc">Lemez</string>
+    <string name="music_tag_year">Év</string>
+    <string name="music_tag_genre">Műfaj</string>
+    <string name="music_tag_lyrics">Dalszöveg</string>
+    <string name="music_tag_several">Többféle érték</string>
+    <string name="music_tag_error_year">Négy számjegy, pl. 2026</string>
+    <string name="music_tag_error_number">1 és 999 közötti szám</string>
+    <string name="music_tag_error_track">Meghaladja a zeneszámok számát</string>
+    <string name="music_tag_readonly_format">Az Ordo még nem tudja módosítani a(z) %1$s fájlok adatait, ezért itt csak megtekintheted őket. Az MP3, FLAC, Ogg Vorbis és M4A fájlok adatai szerkeszthetők.</string>
+    <string name="music_tag_readonly_storage">Az Ordo nem módosíthatja ezt a fájlt a jelenlegi helyén (például olyan SD-kártyán, amelyhez nincs hozzáférése, vagy védett mappában). A Music mappában viszont szerkesztheted a fájl másolatát.</string>
+    <string name="music_tag_readonly_android">A zenék adatainak szerkesztéséhez Android 8 vagy újabb verzió szükséges.</string>
+    <string name="music_tag_preview_title">Mented a módosításokat?</string>
+    <string name="music_tag_preview_files">%1$d fájlban</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">üres</string>
+    <string name="music_tag_preview_cover_new">Borító: új kép</string>
+    <string name="music_tag_preview_cover_removed">Borító: eltávolítva</string>
+    <string name="music_tag_nothing_changed">Semmi sem változott.</string>
+    <string name="music_tag_saving">Mentés…</string>
+    <string name="music_tag_saved">Adatok mentve</string>
+    <string name="music_tag_undo">Visszavonás</string>
+    <string name="music_tag_undone">A korábbi adatok visszaállítva</string>
+    <string name="music_tag_failed">A mentés sikertelen, a fájl változatlan: %1$s</string>
+    <string name="music_tag_restore_error">Nem sikerült visszaállítani a biztonsági mentést</string>
+    <string name="music_tag_cover_too_large">Ez a kép nagyobb, mint 10 MB. Válassz kisebbet.</string>
+    <string name="music_tag_read_failed">Az Ordo nem tudta beolvasni a fájl adatait.</string>
+    <string name="music_nav_favorites">Kedvencek</string>
+    <string name="music_nav_playlists">Lejátszási listák</string>
+    <string name="music_favorite_add">Hozzáadás a kedvencekhez</string>
+    <string name="music_favorite_remove">Eltávolítás a kedvencekből</string>
+    <string name="music_favorite_added">Hozzáadva a kedvencekhez</string>
+    <string name="music_favorite_removed">Eltávolítva a kedvencekből</string>
+    <string name="music_playlist_add">Hozzáadás lejátszási listához…</string>
+    <string name="music_playlist_new">Új lejátszási lista</string>
+    <string name="music_playlist_name">Név</string>
+    <string name="music_playlist_added">Hozzáadva a(z) „%1$s” listához</string>
+    <string name="music_playlist_remove">Eltávolítás a lejátszási listáról</string>
+    <string name="music_playlist_delete">Lejátszási lista törlése</string>
+    <string name="music_playlist_delete_confirm">Törlöd a(z) „%1$s” listát? A zeneszámok megmaradnak.</string>
+    <string name="music_playlist_failed">Nem sikerült menteni a lejátszási listát.</string>
+    <string name="music_playlists_empty">Még nincs lejátszási listád. Létrehozáshoz koppints egy szám melletti ⋮ ikonra, vagy tarts nyomva egy számot több szám kijelöléséhez.</string>
+    <string name="music_favorites_empty">Még nincsenek kedvenceid. Koppints a szív ikonra a lejátszóban vagy egy szám melletti ⋮ ikonra.</string>
+    <string name="music_selection_close">Kijelölés befejezése</string>
+    <string name="music_now_playing">Most szól: %1$s, %2$s. Megnyitja a lejátszót</string>
+    <string name="music_mini_player_close">Lejátszás leállítása</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Zenetár</string>
+    <string name="settings_music_extra_folders_title">További zenemappák</string>
+    <string name="settings_music_extra_folders_none">Nincsenek további mappák</string>
+    <string name="settings_music_extra_folders_add">Mappa hozzáadása</string>
+    <string name="settings_music_extra_folders_remove">Eltávolítás</string>
+    <string name="settings_music_extra_folders_remove_named">%1$s eltávolítása</string>
+    <string name="settings_music_extra_folders_local_only">Válassz mappát ezen az eszközön vagy egy csatlakoztatott tárolón</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Az Ordo színe</string>
+    <string name="settings_app_accent_title">Szín</string>
+    <string name="settings_music_cover_colors_title">A borító színei</string>
+    <string name="settings_music_cover_colors_on">A lejátszó és a minilejátszó az éppen szóló szám borítójának színét veszi fel</string>
+    <string name="settings_music_cover_colors_off">A lejátszó az alább kiválasztott kiemelőszínt használja</string>
+    <string name="settings_music_preview_cover">Minilejátszó az aktuális borító színeivel</string>
+    <string name="settings_music_preview_accent">Minilejátszó a kiválasztott kiemelőszínnel</string>
+    <string name="settings_music_icon_colors_title">Az Ordo Music ikonjának színe</string>
+    <string name="settings_music_icon_colors_summary">A saját kezdőképernyőikonjának színe</string>
+    <string name="settings_music_effects_title">Vizuális effektek</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maximális (kissé nagyobb fogyasztás)</item>
+        <item>Kiegyensúlyozott</item>
+        <item>Energiatakarékos</item>
+    </string-array>
+    <string name="settings_rate_title">Ordo értékelése</string>
+    <string name="settings_rate_summary">A Google Playen – segít másoknak megtalálni az Ordót</string>
+    <string name="settings_share_title">Ordo megosztása</string>
+    <string name="settings_share_summary">Küldd el a linket a barátaidnak</string>
+    <string name="settings_share_text">Az Ordót használom, egy ingyenes fájlkezelőt reklámok és követés nélkül: %1$s</string>
+    <string name="settings_feedback_title">Visszajelzés vagy hibajelentés küldése</string>
+    <string name="settings_feedback_summary">Nyilvánosan a GitHubon, csak az alkalmazás verziójával és az eszköz típusával</string>
+    <string name="settings_feedback_body">Mi történt, vagy mit szeretnél?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Tetszik az Ordo? Az értékelésed segít másoknak megtalálni.</string>
+    <string name="rate_hint_action">Értékelés</string>
+    <string name="settings_search_hint">Keresés a beállításokban</string>
+    <string name="settings_search_empty">Nincs\u00A0találat</string>
+    <string name="launcher_navigation_title">Az oldalsó menüben</string>
+    <string name="launcher_navigation_summary">Mely beépített alkalmazások jelenjenek meg az oldalsó menüben</string>
+    <string name="launcher_navigation_none">Egyik sem</string>
+    <string name="navigation_images_subtitle">Galéria és szerkesztő</string>
+    <string name="settings_offer_crash_reports_title">Hibajelentés felajánlása összeomláskor</string>
+    <string name="settings_offer_crash_reports_summary">Ha az Ordo váratlanul bezárul, egyszer rákérdez, küldesz-e jelentést e-mailben. Amíg nem koppintasz a Küldés gombra, semmit sem küld el.</string>
+    <string name="crash_report_title">Az Ordo váratlanul bezárult</string>
+    <string name="crash_report_message">Küldesz jelentést? Tartalmazza az alkalmazás verzióját, a telefon modelljét, az Android verzióját és a hiba részleteit. Fájlokat nem tartalmaz. Küldés előtt elolvashatod. E-mailben küldhető el.</string>
+    <string name="crash_report_show">Jelentés megtekintése</string>
+    <string name="crash_report_send">Küldés</string>
+    <string name="crash_report_not_now">Most nem</string>
+    <string name="crash_report_never">Ne kérdezd újra</string>
+    <string name="crash_report_subject">Ordo – hibajelentés összeomlásról</string>
+    <string name="settings_open_in_other_apps_title">Megnyitás más alkalmazásokkal</string>
+    <string name="settings_open_in_other_apps_hint">A bejelölt típusú fájlok az Androidban kiválasztott alkalmazással nyílnak meg. A többit az Ordo nyitja meg. A fájl menüjében a „Megnyitás ezzel” mindig mindkét lehetőséget felkínálja.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Képek</item>
+        <item>Zenék</item>
+        <item>Videók</item>
+        <item>PDF-ek</item>
+        <item>Szövegfájlok</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Mindent az Ordo nyit meg</string>
+    <string name="settings_open_in_other_apps_some">Más alkalmazásokkal nyílik meg: %1$s</string>
+    <string name="playlist_reorder">Lejátszási lista átrendezése</string>
+    <string name="playlist_saved">Lejátszási lista mentve</string>
+    <string name="playlist_deleted">Lejátszási lista törölve</string>
+    <string name="playlist_removed">Eltávolítva a lejátszási listáról</string>
+    <string name="playlist_delete_confirm">Törlöd a(z) „%1$s” listát? A fájlok megmaradnak.</string>
+    <string name="playlist_empty">Még nincsenek lejátszási listák.</string>
+    <string name="video_play_as_music">Lejátszás zeneként</string>
+    <string name="video_add_to_music_playlist">Hozzáadás zenei lejátszási listához…</string>
+    <string name="video_no_audio">A(z) „%1$s” fájlnak nincs hangsávja.</string>
+    <string name="too_many_files">Egyszerre túl sok fájl. Jelölj ki kevesebbet.</string>
+    <string name="file_open_unavailable">Ez a fájl már nem érhető el</string>
+    <string name="file_list_pick_private">Az Ordo privát fájljai nem oszthatók meg más alkalmazásokkal</string>
+    <string name="file_list_folder_gone">Ez a mappa már nem létezik</string>
+    <string name="file_job_write_notification_title">Írás</string>
+    <string name="file_job_cannot_replace_type_message">Fájl nem helyettesíthet mappát, és mappa sem helyettesíthet fájlt.</string>
+    <string name="file_job_read_error_message_format">A(z) „%1$s” nem olvasható.\n%2$s</string>
+    <string name="file_job_write_changed_title">A fájl megváltozott</string>
+    <string name="file_job_write_changed_message_format">Egy másik alkalmazás a megnyitás után módosította vagy eltávolította a(z) „%1$s” fájlt. Lecseréled a szerkesztett verzióra?</string>
+    <string name="file_share_from_background_title_format">A(z) „%1$s” megosztható</string>
+    <string name="file_share_from_background_text">Koppints a megosztáshoz</string>
+    <string name="file_list_action_create_link">Hivatkozás</string>
+    <string name="file_create_link_title">Új hivatkozás</string>
+    <string name="file_list_title_link_target">Hivatkozás célja</string>
+    <string name="link_target_not_allowed">Ide nem mutathat hivatkozás.</string>
+    <string name="link_missing_title">A cél nem található</string>
+    <string name="link_missing_message">A hivatkozott mappa vagy fájl nem található. Lehet, hogy áthelyezték, átnevezték vagy törölték.</string>
+    <string name="link_unreachable_title">A szerver nem érhető el</string>
+    <string name="link_unreachable_message">A hivatkozott szerver jelenleg nem válaszol. Próbáld újra később, vagy válassz új célt.</string>
+    <string name="link_broken_title">A hivatkozás nem nyitható meg</string>
+    <string name="link_broken_message">A hivatkozás sérült, vagy olyan helyre mutat, amelyet az Ordo nem tud hivatkozással megnyitni.</string>
+    <string name="link_choose_target">Új cél kiválasztása</string>
+    <string name="link_confirm_title">Megnyitod ezt a fájlt?</string>
+    <string name="link_confirm_message_format">Ez a hivatkozás egy másik alkalmazásban vagy a telepítőben megnyíló fájlra mutat.\n\nFájl: %1$s\nHely: %2$s</string>
+    <string name="file_list_empty_hidden_only">Csak rejtett elemek</string>
+    <string name="file_list_action_size_small">Kicsi</string>
+    <string name="file_list_action_size_medium">Közepes</string>
+    <string name="file_list_action_size_large">Nagy</string>
+    <string name="file_list_action_hide_from_view">Elrejtés a listában</string>
+    <string name="file_list_action_unhide_from_view">Ismételt megjelenítés a listában</string>
+    <string name="file_list_hide_from_view_limit_message">Az elrejtett elemek listája megtelt (5000 bejegyzés). Egyetlen elem sem lett elrejtve.</string>
+    <string name="colour_world_title">Színvilág</string>
+    <string name="colour_world_ordo">Ordo-színek</string>
+    <string name="colour_world_number">%1$s. sz.</string>
+    <string name="colour_world_text">Egymillióból egy. A fehér szöveg mindegyiken olvasható.</string>
+    <string name="colour_world_shuffle">Véletlenszerű</string>
+    <string name="colour_world_back">Vissza az előzőhöz</string>
+    <string name="colour_world_apply">Alkalmazás</string>
+    <string name="colour_world_enter">Adj meg egy számot</string>
+    <string name="colour_world_enter_hint">1 és 1 000 000 között, akárcsak a Combo Studio felületén</string>
+    <string name="colour_world_number_description">%1$s. színvilág, koppints a szám megadásához</string>
+    <string name="file_list_view_title">Nézet</string>
+    <string name="file_list_sort_title">Rendezés alapja</string>
+    <string name="file_list_sort_chip_format">Rendezés: %1$s</string>
+    <string name="file_list_view_chip_format">Nézet: %1$s</string>
+    <string name="file_list_error_title">Ez a mappa nem jeleníthető meg</string>
+    <string name="file_list_empty_title">Van hely valami újnak</string>
+    <string name="file_list_empty_text">Hozz létre itt valamit, vagy helyezz át fájlokat ebbe a mappába.</string>
+    <string name="file_list_empty_create">Fájl vagy mappa létrehozása</string>
+    <string name="file_properties_media_address_show">Cím megjelenítése</string>
+    <string name="file_properties_media_address_hint">Az eszköz címkereső szolgáltatását használja, általában a Google-ét. A koordinátákat csak akkor küldi el, ha rákoppintasz.</string>
+    <string name="file_properties_media_address_loading">Cím keresése…</string>
+    <string name="file_properties_media_address_failed">Jelenleg nem található cím. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="file_properties_media_address_unavailable">Ezen az eszközön nincs címkereső szolgáltatás.</string>
+    <string name="storage_remove_title_format">Eltávolítod a(z) „%1$s” elemet?</string>
+    <string name="storage_remove_server_message">Az Ordo elfelejti a címet és a bejelentkezési adatokat. A szerverről semmi sem törlődik.</string>
+    <string name="storage_remove_folder_message">Az Ordo elfelejti ezt a mappát. A mappa és a benne lévő fájlok a helyükön maradnak.</string>
+    <string name="storage_removed_format">„%1$s” eltávolítva</string>
+    <string name="storage_add_document_tree_permission_failed">Nem sikerült menteni a mappához való hozzáférést.</string>
+    <string name="extract_open_with_title">Kibontás</string>
+    <string name="extract_open_with_error">Ez az archívum nem olvasható</string>
+    <string name="extract_open_with_copying">Archívum másolása</string>
+    <string name="extract_open_with_no_space">Nincs elég szabad hely az archívum kibontásához</string>
+    <string name="text_editor_external_refused">Az Ordo csak a megosztott tárolón lévő fájlokat vagy más alkalmazás által megosztott tartalmakat nyitja meg.</string>
+    <string name="music_tag_discard">Elveted a zeneszám adatainak nem mentett módosításait?</string>
+    <string name="music_tag_changed">Egy zeneszám megváltozott. Másold ki a módosításaidat, nyisd meg újra a zeneszámot, és próbáld újra.</string>
+    <string name="text_editor_lossy_save_message">A fájl egyes karakterei nem tárolhatók a kiválasztott kódolással. A mentés lecseréli ezeket, és károsíthatja a fájlt.</string>
+    <string name="text_editor_encode_failed">A szöveg nem menthető ezzel a kódolással. Válassz másik kódolást, és mentsd újra.</string>
+    <string name="text_editor_save_anyway">Mentés mindenképp</string>
+    <string name="settings_show_home_on_start_title">Kezdőképernyő megjelenítése indításkor</string>
+    <string name="home_title">Kezdőképernyő</string>
+    <string name="home_recent">Legutóbbi fájlok</string>
+    <string name="documents_root_summary">Könyvjelzőid</string>
+    <string name="documents_recent_summary">Nemrég használt fájlok az Ordo alkalmazásban</string>
+    <string name="home_recent_empty">Nincs nemrég használt fájl</string>
+    <string name="home_recent_file_actions">%1$s fájlműveletei</string>
+    <string name="file_action_show_in_folder">Megjelenítés mappában</string>
+    <string name="home_recent_move">Áthelyezés</string>
+    <string name="home_categories">Kategóriák</string>
+    <string name="home_storage">Tároló</string>
+    <string name="home_quick_access">Gyorselérés</string>
+    <string name="home_quick_access_actions">%1$s – gyorselérési műveletek</string>
+    <string name="home_quick_access_remove">Eltávolítás a gyorselérésből</string>
+    <string name="home_quick_access_removed">%1$s eltávolítva a gyorselérésből. A mappa és a benne lévő fájlok változatlanok.</string>
+    <string name="home_permission_message">Engedélyezd a hozzáférést a tárolóhoz a fájlok, a kategóriák és a tárhelyhasználat megjelenítéséhez.</string>
+    <string name="home_permission_action">Hozzáférés engedélyezése</string>
+    <string name="home_category_images">Képek</string>
+    <string name="home_screenshots">Képernyőképek</string>
+    <string name="gallery_today">Ma</string>
+    <string name="gallery_yesterday">Tegnap</string>
+    <string name="gallery_timeline">Idővonal</string>
+    <string name="gallery_albums">Albumok</string>
+    <string name="gallery_memories">Emlékek</string>
+    <string name="gallery_search_hint">Név vagy dátum</string>
+    <string name="gallery_no_results">Nincs találat</string>
+    <string name="gallery_show_as_list">Listanézet</string>
+    <string name="gallery_empty">Még nincsenek képek</string>
+    <string name="gallery_permission_message">Engedélyezd a hozzáférést a tárolóhoz a képeid megjelenítéséhez.</string>
+    <string name="gallery_load_error">Nem sikerült betölteni a képeket.</string>
+    <string name="gallery_selected">Kijelölve</string>
+    <string name="gallery_thumbnail_unavailable">Az előnézet nem érhető el</string>
+    <string name="home_category_videos">Videók</string>
+    <string name="home_category_audio">Hangfájlok</string>
+    <string name="home_category_documents">Dokumentumok</string>
+    <string name="home_category_downloads">Letöltések</string>
+    <string name="home_category_apks">APK-fájlok</string>
+    <string name="home_category_archives">Archívumok</string>
+    <string name="home_storage_free">%1$s szabad</string>
+    <string name="home_storage_other">Egyéb</string>
+    <string name="home_storage_used">%1$s foglalt</string>
+    <string name="home_storage_of">Összesen %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s foglalt, összesen %2$s</string>
+    <string name="navigation_vault">Széf</string>
+    <string name="vault_title">Széf</string>
+    <string name="vault_locked_title">A széf zárolva van</string>
+    <string name="vault_locked_message">Oldd fel ujjlenyomattal vagy képernyőzárral a fájlok megtekintéséhez.</string>
+    <string name="vault_unlock_action">Széf feloldása</string>
+    <string name="vault_lock_action">Széf zárolása</string>
+    <string name="vault_prompt_title">Széf feloldása</string>
+    <string name="vault_no_screen_lock_title">Előbb állíts be képernyőzárat</string>
+    <string name="vault_no_screen_lock_message">A széf a képernyőzárral védi a fájljaidat. A használatához állíts be PIN-kódot, mintát vagy ujjlenyomatot.</string>
+    <string name="vault_open_settings_action">Biztonsági beállítások megnyitása</string>
+    <string name="vault_empty">Még nincsenek fájlok a széfben.\nA védelmükhöz jelöld ki őket, majd koppints az „Áthelyezés a széfbe” gombra.</string>
+    <string name="vault_notice">A széfben lévő fájlok csak ezen az eszközön találhatók meg. Állítsd vissza őket, mielőtt eltávolítod az Ordót vagy törlöd az alkalmazás adatait, különben elvesznek.</string>
+    <string name="vault_item_description_format">Hozzáadva: %1$s · %2$s\nEredeti hely: %3$s</string>
+    <string name="vault_recovered_file_name">Helyreállított fájl</string>
+    <string name="vault_item_recovered_description_format">Hozzáadva: %1$s · %2$s\nA név és a mappa hiányzik. Visszaállításkor a Download mappába kerül.</string>
+    <string name="vault_damaged_file_name">Sérült fájl</string>
+    <string name="vault_item_damaged_description_format">Hozzáadva: %1$s · %2$s\nNem állítható vissza. Ezt a fájlt csak törölheted.</string>
+    <string name="vault_restore_damaged_skipped">A többi fájl visszaállítása folyamatban van. A sérült fájlok a széfben maradnak.</string>
+    <string name="vault_pdf_android7_unsupported">Ezen az Android-verzión nem nyithatók meg a széfben lévő PDF-fájlok.</string>
+    <string name="vault_move_action">Áthelyezés a széfbe</string>
+    <string name="vault_move_title">Áthelyezed a széfbe?</string>
+    <string name="vault_move_confirm_action">Áthelyezés</string>
+    <string name="vault_error_message">Nem sikerült megnyitni a széfet. Indítsd újra az eszközt, és próbáld újra.</string>
+    <string name="vault_key_lost_message">A széf kulcsa elveszett, például újratelepítés vagy az eszköz biztonságos tárolójának alaphelyzetbe állítása miatt. A benne lévő fájlok már nem nyithatók meg. A biztonsági mentésben lévő fájlok onnan visszaállíthatók.</string>
+    <string name="file_job_vault_move_notification_title">Áthelyezés a széfbe</string>
+    <string name="file_job_vault_restore_notification_title">Visszaállítás a széfből</string>
+    <string name="file_job_vault_error_title">Hiba a széfbe helyezéskor</string>
+    <string name="file_job_vault_error_message_format">Hiba történt a következő fájlnál: „%1$s”.\n%2$s</string>
+    <string name="home_vault_summary_short">Titkosítva</string>
+    <string name="home_cloud">Felhő</string>
+    <string name="home_cloud_summary_short">Alkalmazások megnyitása</string>
+    <string name="home_cloud_title">Felhőalkalmazások</string>
+    <string name="home_cloud_note">Az Ordo csak megnyitja az alkalmazást. Nem fér hozzá a felhőben\u00A0lévő fájljaidhoz.</string>
+    <string name="home_cloud_empty">Az Ordo nem talált felhőalkalmazást ezen az eszközön. A felismert alkalmazások: Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive és Box. Ha telepíted valamelyiket, automatikusan megjelenik\u00A0itt.</string>
+    <string name="home_vault_summary">Képernyőzárral védve</string>
+    <string name="navigation_backup">Biztonsági mentés</string>
+    <string name="backup_title">Biztonsági mentés</string>
+    <string name="home_backup_summary">Biztonsági mentés USB-meghajtóra vagy a felhőbe</string>
+    <string name="backup_target_title">Hová szeretnél menteni?</string>
+    <string name="backup_target_usb">USB-meghajtó</string>
+    <string name="backup_target_usb_waiting">Csatlakoztass egy USB-meghajtót. Automatikusan megjelenik itt.</string>
+    <string name="backup_target_usb_connected_format">Csatlakoztatva · %1$s szabad</string>
+    <string name="backup_target_usb_connected">Csatlakoztatva. A következő lépésben választhatod ki.</string>
+    <string name="backup_target_sd">SD-kártya</string>
+    <string name="backup_target_sd_summary_format">Az eszközben · %1$s szabad. Az USB-meghajtó biztonságosabb, mert a telefontól külön tárolható.</string>
+    <string name="backup_target_other">Google Drive vagy más hely</string>
+    <string name="backup_target_other_summary">A következő lépésben választhatod ki a helyet</string>
+    <string name="backup_target_usb_missing_error">Az Ordo még nem talált USB-meghajtót. Csatlakoztass egyet, vagy válassz másik helyet.</string>
+    <string name="backup_content_title">Miről készüljön biztonsági mentés?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Mappa hozzáadása</string>
+    <string name="backup_remove_folder_format">%1$s eltávolítása a listáról</string>
+    <string name="backup_folder_removed">Mappa eltávolítva a listáról. A fájljai változatlanul megmaradnak.</string>
+    <string name="backup_folder_unavailable">Nem érhető el</string>
+    <string name="backup_folder_unavailable_error">Az egyik kiválasztott mappa nem érhető el. Csatlakoztasd újra a tárolóját, vagy töröld a kijelölését.</string>
+    <string name="backup_folder_removed_undo">Visszavonás</string>
+    <string name="backup_add_folder_error">Erről a mappáról nem készíthető biztonsági mentés. Válassz egy mappát az eszközödön.</string>
+    <string name="backup_content_empty_error">Válassz legalább egy mappát.</string>
+    <string name="backup_protection_title">Védelem</string>
+    <string name="backup_encrypt">Titkosítás jelszóval</string>
+    <string name="backup_encrypt_summary">Csak te nyithatod meg a biztonsági mentést</string>
+    <string name="backup_encrypt_vault_summary">A széf biztonsági mentéséhez szükséges: a saját titkosítása ehhez az eszközhöz kötődik. A biztonsági mentésben csak ez a jelszó védi.</string>
+    <string name="backup_password_hint">Jelszó</string>
+    <string name="backup_password_repeat_hint">Jelszó ismétlése</string>
+    <string name="backup_password_short_error">A jelszónak legalább 8 karakterből kell állnia.</string>
+    <string name="backup_password_short_vault_error">A széf mentéséhez legalább 12 karakteres jelszó szükséges. Így sokkal nehezebb kitalálni.</string>
+    <string name="backup_password_mismatch_error">A jelszavak nem egyeznek.</string>
+    <string name="backup_password_notice">Jegyezd meg jól a jelszót. Nélküle senki sem nyithatja meg a biztonsági mentést, még te sem. A fájlnevek olvashatók maradnak.</string>
+    <string name="backup_start_action">Mentés most</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Széf feloldása a mentéshez</string>
+    <string name="backup_notification_title">Biztonsági mentés folyamatban</string>
+    <string name="backup_running_title">Biztonsági mentés készítése…</string>
+    <string name="backup_counting">Fájlok számlálása…</string>
+    <string name="backup_running_notice">A biztonsági mentés akkor is folytatódik, ha kilépsz az Ordóból. Az USB-meghajtót csak a mentés befejezése után húzd ki.</string>
+    <string name="backup_cancel_action">Mentés megszakítása</string>
+    <string name="backup_done_toast">A biztonsági mentés elkészült</string>
+    <string name="backup_done_restore_hint">Erről a képernyőről bármikor visszaállíthatod ezt a biztonsági mentést.</string>
+    <string name="backup_done_action">Kész</string>
+    <string name="backup_failed_title">A biztonsági mentés nem készült el</string>
+    <string name="backup_failed_empty">A kiválasztott mappákban nincsenek fájlok.</string>
+    <string name="backup_failed_large">A biztonsági mentés nagyobb, mint 4 GB. Sok USB-meghajtó nem tud ekkora fájlt tárolni. Válassz kevesebb mappát vagy másik mentési helyet.</string>
+    <string name="backup_failed_name_taken">Már létezik ilyen nevű biztonsági mentés vagy más fájl. Válassz új fájlnevet.</string>
+    <string name="backup_failed_message">Ellenőrizd, hogy az USB-meghajtó csatlakoztatva van-e, és van-e rajta elég szabad hely. Ezután próbáld újra.</string>
+    <string name="backup_failed_space_format">Nincs elég szabad hely. A biztonsági mentéshez %1$s szükséges, de csak %2$s szabad. Válassz kevesebb mappát vagy másik mentési helyet.</string>
+    <string name="backup_failed_read_format">A(z) „%1$s” fájlt nem sikerült teljesen beolvasni, ezért a mentés leállt. Ellenőrizd a fájlt, vagy hagyd ki a mappáját, majd próbáld újra.</string>
+    <string name="backup_failed_target_gone">A biztonsági mentés fájlja hiányzik, üres vagy megváltozott. Ellenőrizd a mentési helyet, és próbáld újra.</string>
+    <string name="backup_retry_action">Próbáld újra</string>
+    <string name="file_job_timeout_title">A feladat leállt</string>
+    <string name="file_job_timeout_message">Az Android leállította a feladatot, miután az 6 órán át a háttérben futott. Indítsd újra, és közben tartsd nyitva az Ordót.</string>
+    <string name="restore_section_title">Biztonsági mentés visszaállítása</string>
+    <string name="restore_choose_title">ZIP-mentés kiválasztása</string>
+    <string name="restore_choose_summary">Az Ordo ellenőrzi a mentést, és megmutatja, mi fog történni, mielőtt bármilyen fájlt kiírna</string>
+    <string name="restore_checking_title">Biztonsági mentés ellenőrzése…</string>
+    <string name="restore_checking_message">Az Ordo minden fájlt ellenőriz, mielőtt bármit kiírna.</string>
+    <string name="restore_password_title">Jelszó szükséges</string>
+    <string name="restore_password_message">Ez a biztonsági mentés titkosított. Add meg a jelszavát, hogy az Ordo ellenőrizhesse.</string>
+    <string name="restore_password_action">Mentés ellenőrzése</string>
+    <string name="restore_password_empty_error">Add meg a biztonsági mentés jelszavát.</string>
+    <string name="restore_preview_title">Visszaállításra kész</string>
+    <string name="restore_preview_destination_format">A fájlok visszakerülnek a(z) %1$s alatti eredeti mappáikba.</string>
+    <string name="restore_conflict_rule">Az Ordo soha nem írja felül a meglévő fájlokat. Az azonos elérési útvonalú és tartalmú fájlok kimaradnak. Ha eltér a tartalmuk, a visszaállított fájl nevében a kiterjesztés elé kerül a „(restored)” szöveg.</string>
+    <string name="restore_without_vault_message">Visszaállítod a többi fájlt a széfben tárolt fájlok nélkül?</string>
+    <string name="restore_without_vault_action">Visszaállítás a széf fájljai nélkül</string>
+    <string name="restore_vault_prompt_title">Széf feloldása a visszaállításhoz</string>
+    <string name="restore_confirm_action">Visszaállítás most</string>
+    <string name="restore_choose_another_action">Másik kiválasztása</string>
+    <string name="restore_cancel_action">Visszaállítás megszakítása</string>
+    <string name="restore_running_title">Visszaállítás…</string>
+    <string name="restore_running_notice">A visszaállítás akkor is folytatódik, ha kilépsz az Ordóból. A meglévő fájlok nem lesznek felülírva.</string>
+    <string name="restore_notification_title">Visszaállítás folyamatban</string>
+    <string name="restore_done_title">A visszaállítás befejeződött</string>
+    <string name="restore_done_with_problems_title">A visszaállítás hibákkal fejeződött be</string>
+    <string name="restore_counts_format">%1$d visszaállítva · %2$d kihagyva · %3$d sikertelen</string>
+    <string name="restore_done_detail">A kihagyott fájlok már léteztek azonos elérési útvonalon és azonos tartalommal.</string>
+    <string name="restore_done_failed_detail">Néhány fájlt nem sikerült kiírni. Ellenőrizd a szabad helyet, és próbáld újra a visszaállítást.</string>
+    <string name="restore_failed_title">A visszaállítás leállt</string>
+    <string name="restore_retry_password_action">Jelszó újbóli megadása</string>
+    <string name="restore_error_wrong_password">Ezzel a jelszóval nem sikerült megnyitni a mentést. A visszaállítás leállt, az Ordo nem írt ki több fájlt.</string>
+    <string name="restore_error_corrupt_archive">A biztonsági mentés sérült vagy hiányos. A visszaállítás leállt, az Ordo nem írt ki több fájlt.</string>
+    <string name="restore_error_unsafe_archive">A biztonsági mentés potenciálisan veszélyes fájlt tartalmaz, ezért az Ordo nem állította vissza a mentést.</string>
+    <string name="restore_error_read_archive">Az Ordo nem tudta beolvasni ezt a biztonsági mentést. Ellenőrizd, hogy továbbra is elérhető-e, és próbáld újra.</string>
+    <string name="restore_error_write">Egy fájlt nem sikerült visszaállítani. A visszaállítás leállt. A már visszaállított fájlok a helyükön maradnak, a meglévő fájlok nem lettek felülírva. Ellenőrizd a szabad helyet, és próbáld újra.</string>
+    <string name="restore_error_changed_archive">A biztonsági mentés az Ordo ellenőrzése után megváltozott. A visszaállítás leállt, az Ordo nem írt ki több fájlt.</string>
+    <string name="restore_error_empty">Ez a biztonsági mentés nem tartalmaz visszaállítható fájlokat.</string>
+    <string name="restore_error_vault_only">Ez a biztonsági mentés csak széfben tárolt fájlokat tartalmaz. Ezek nem állíthatók vissza biztonságosan, mert a mentés nem tartalmaz elegendő információt a széf újbóli létrehozásához.</string>
+    <string name="restore_error_cancelled">A visszaállítás megszakadt. A már kiírt fájlok a helyükön maradnak.</string>
+    <string name="navigation_trash">Kuka</string>
+    <string name="trash_title">Kuka</string>
+    <string name="trash_empty">A kuka üres</string>
+    <string name="trash_empty_retention_days">A törölt fájlok %1$d napig maradnak itt, utána végleg törlődnek.</string>
+    <string name="trash_empty_retention_never">A törölt fájlok a kuka kiürítéséig itt maradnak.</string>
+    <string name="trash_selected_format">%1$d kijelölve</string>
+    <string name="trash_item_description_format">Törölve: %1$s · %2$s\nEredeti hely: %3$s</string>
+    <string name="trash_restore_action">Visszaállítás</string>
+    <string name="trash_move_action">Kukába helyezés</string>
+    <string name="trash_delete_permanently_action">Végleges törlés</string>
+    <string name="trash_empty_action">Kuka ürítése</string>
+    <string name="trash_move_message_one_format">Kukába helyezed a(z) „%1$s” elemet?</string>
+    <string name="trash_move_message_directory_format">Kukába helyezed a(z) „%1$s” mappát a tartalmával együtt?</string>
+    <string name="trash_move_message_directory_hidden_format">Kukába helyezed a(z) „%1$s” mappát a rejtett fájlokkal együtt?</string>
+    <string name="trash_move_hidden_contents">A mappákban lévő rejtett fájlok is a kukába kerülnek.</string>
+    <string name="trash_not_supported_message">Ezek a fájlok nem helyezhetők a kukába, ezért végleg törlődnek.</string>
+    <string name="file_job_trash_error_title">Hiba a kukába helyezéskor</string>
+    <string name="file_job_restore_trash_error_title">Hiba a visszaállításkor</string>
+    <string name="file_job_restore_error_message_format">Hiba történt a(z) „%1$s” visszaállításakor.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">A(z) „%1$s” már létezik itt. Visszaállítva „%2$s” néven.</string>
+    <string name="settings_trash_title">Kuka</string>
+    <string name="settings_trash_enabled_title">Törölt fájlok kukába helyezése</string>
+    <string name="settings_trash_enabled_summary">A belső tárolón és az SD-kártyákon lévő fájlok visszaállíthatók</string>
+    <string name="settings_trash_offer_permanent_title">„Végleges törlés” lehetőség</string>
+    <string name="settings_trash_offer_permanent_summary">Gomb megjelenítése a kuka megkerülésével történő törléshez</string>
+    <string name="settings_trash_retention_title">Kuka automatikus ürítése</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7 nap után</item>
+        <item>30 nap után</item>
+        <item>90 nap után</item>
+        <item>Soha</item>
+    </string-array>
+    <string name="navigation_analysis">Tároló elemzése</string>
+    <string name="analysis_title">Tároló elemzése</string>
+    <string name="analysis_tab_folders">Mappák</string>
+    <string name="analysis_empty">Nincs találat</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d kijelölve · %2$s</string>
+    <string name="analysis_delete">Törlés</string>
+    <string name="analysis_select_all_but_newest">Felesleges példányok kijelölése</string>
+    <string name="duplicate_rule">Egy példány mindig megmarad.</string>
+    <string name="analysis_interrupted_deletion">Az Ordo bezárult, mielőtt megjeleníthette volna a takarítás eredményét. Lehet, hogy néhány fájl végleg törlődött. Ellenőrizd a mappákat és a kukát. A „Visszavonás” már nem érhető el.</string>
+    <string name="duplicate_only">Egyetlen példány, megmarad</string>
+    <string name="duplicate_kept">Megtartás</string>
+    <string name="analysis_installed_apks">APK-k, amelyekből azonos vagy újabb verzió van telepítve</string>
+    <string name="analysis_permanent">végleges</string>
+    <string name="analysis_removed">Végleg törölve: %1$d</string>
+    <string name="analysis_skipped">Kihagyva. Az elem megváltozott, vagy nem volt ellenőrizhető. Vizsgáld át újra.</string>
+    <string name="analysis_trash_space">Csak a kuka kiürítésekor szabadul fel hely. Nyisd meg a Felszabadítható hely › Kuka menüpontot.</string>
+    <string name="duplicate_in">%1$s – itt: %2$s</string>
+    <string name="duplicate_away">Eltávolítás: %1$s</string>
+    <string name="duplicate_stays">Megtartás: %1$s</string>
+    <string name="duplicate_unsafe">Csoport kihagyva. Egy fájl hiányzik, megváltozott, vagy nem igazolható, hogy különálló, azonos tartalmú példány. Vizsgáld át újra.</string>
+    <string name="duplicate_failed">Néhány fájlt nem sikerült eltávolítani.</string>
+    <string name="duplicate_which">A „Megtartás” jelzi, melyik marad meg.</string>
+    <string name="duplicate_remove">Eltávolítás</string>
+    <string name="duplicate_permanent">Végleg törlöd ezt a példányt?</string>
+    <string name="duplicate_trash">Kukába helyezed ezt a példányt?</string>
+    <string name="duplicate_undo_brief">A „Visszavonás” csak rövid ideig érhető el.</string>
+    <string name="duplicate_space">Csak a kuka kiürítésekor szabadul fel hely.</string>
+    <string name="duplicate_deleted">Példány törölve. %1$s megmarad itt: %2$s.</string>
+    <string name="analysis_trash_undo">A „Visszavonás” gombbal rövid ideig visszaállíthatod a fájlokat a kukából.</string>
+    <string name="duplicate_last_warning">Minden ismert példányt kijelöltél, az utolsót is. %1$s</string>
+    <string name="duplicate_checking">Ismétlődő fájlok ellenőrzése…</string>
+    <string name="analysis_cancelled">Művelet megszakítva.</string>
+    <string name="analysis_deleting">Fájlok eltávolítása…</string>
+    <string name="duplicate_undo_failed">Néhány példányt nem sikerült visszaállítani. Ellenőrizd a mappákat.</string>
+    <string name="analysis_scan_failed">Az elemzés leállt: a tároló már nem olvasható.</string>
+    <string name="analysis_choose_storage">Tároló kiválasztása</string>
+    <string name="analysis_rescan">Újbóli vizsgálat</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s van hátra</string>
+    <string name="file_list_action_search_content">Keresés a fájlok tartalmában</string>
+    <string name="file_list_action_search_regex">Reguláris kifejezés</string>
+    <string name="navigation_apps">Alkalmazások</string>
+    <string name="apps_title">Alkalmazások</string>
+    <string name="apps_empty">Nem található alkalmazás</string>
+    <string name="apps_search_hint">Alkalmazások keresése</string>
+    <string name="apps_show_system">Rendszeralkalmazások megjelenítése</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Megnyitás</string>
+    <string name="apps_info">Alkalmazásinfó</string>
+    <string name="apps_backup">APK mentése</string>
+    <string name="apps_uninstall">Eltávolítás</string>
+    <string name="apps_backup_done">APK mentve</string>
+    <string name="apps_backup_failed">Nem sikerült menteni az APK-t</string>
+    <string name="file_list_paste_action_move_here">Áthelyezés ide</string>
+    <string name="file_list_paste_action_copy_here">Másolás ide</string>
+    <string name="home_storage_internal">Belső tároló</string>
+    <string name="storage_volume_usb">USB-meghajtó</string>
+    <string name="storage_volume_sd">SD-kártya</string>
+    <string name="storage_access_title">Hozzáférés engedélyezése a tárolóhoz</string>
+    <string name="storage_access_message_format">Az Android védi a(z) „%1$s” tárolót, ezért az Ordónak egyszeri engedélyre van szüksége. A következő képernyőn válaszd ki a(z) „%1$s” tárolót, majd koppints a „Kiválasztás” vagy az „Engedélyezés” gombra.</string>
+    <string name="storage_access_continue">Folytatás</string>
+    <string name="storage_access_wrong_format">Nem a(z) „%1$s” tárolót választottad. Magát a(z) „%1$s” tárolót válaszd ki a menüből, ne egy rajta lévő mappát.</string>
+    <string name="file_action_copy_to">Másolás…</string>
+    <string name="file_action_move_to">Áthelyezés…</string>
+    <string name="file_list_selection_more">Továbbiak</string>
+    <string name="batch_rename_title_format">%1$d elem átnevezése</string>
+    <string name="batch_rename_pattern_hint">Új név ({n} = sorszám)</string>
+    <string name="batch_rename_default_pattern">Fájl_{n}</string>
+    <string name="pdf_viewer_title">PDF-megjelenítő</string>
+    <string name="pdf_viewer_page_format">%1$d. oldal / %2$d</string>
+    <string name="pdf_viewer_unavailable">Az Ordo ezen az eszközön nem tud biztonságosan PDF-fájlokat megnyitni. A fájlt nem nyitotta meg.</string>
+    <string name="pdf_viewer_stopped">Az Ordo megszakította a PDF megnyitását. Lehet, hogy túl sok memóriát vagy időt igényel.</string>
+    <string name="pdf_viewer_error">A PDF nem nyitható meg. Lehet, hogy sérült vagy jelszóval védett.</string>
+    <string name="pdf_viewer_page_error_format">A(z) %1$d. oldal nem jeleníthető meg. Lehet, hogy sérült vagy túl nagy.</string>
+    <string name="pdf_viewer_go_to_page">Ugrás adott oldalra</string>
+    <string name="pdf_viewer_page_label">Oldal</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Adj meg egy oldalszámot 1 és %1$d között.</string>
+    <string name="pdf_viewer_resume_notice_format">Folytatás a(z) %1$d. oldalon</string>
+    <string name="pdf_viewer_dark">Sötét</string>
+    <string name="pdf_viewer_dark_pages">Sötét oldalak</string>
+    <string name="pdf_viewer_no_text">Ezen az oldalon nincs kijelölhető szöveg. Lehet, hogy szkennelt oldal.</string>
+    <string name="pdf_viewer_text_error">Az oldal szövege nem olvasható.</string>
+    <string name="pdf_viewer_find_no_text">Ebben a PDF-ben nincs szöveg. Lehet, hogy szkennelt dokumentum.</string>
+    <string name="pdf_viewer_find_gaps">Nincs találat. Egyes oldalakon nem lehet keresni.</string>
+    <string name="pdf_viewer_match_format">%1$d. találat / %2$d</string>
+    <string name="pdf_viewer_toggle_bars">eszköztár megjelenítése vagy elrejtése</string>
+    <string name="pdf_viewer_continuous">Folyamatos görgetés</string>
+    <string name="pdf_viewer_outline">Tartalomjegyzék</string>
+    <string name="pdf_viewer_back_to_page_format">Vissza a(z) %1$d. oldalra</string>
+    <string name="pdf_viewer_link_title">Megnyitod ezt a hivatkozást?</string>
+    <string name="pdf_viewer_link_message_format">Ide vezet: %1$s.\n\nTeljes cím: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Megnyitja a levelezőalkalmazásodat, és előkészít egy üzenetet a(z) %1$s címre.</string>
+    <string name="pdf_viewer_password_message">Ez a PDF jelszóval védett. Az Ordo nem menti a jelszót.</string>
+    <string name="pdf_viewer_password_wrong">Hibás jelszó. Próbáld újra.</string>
+    <string name="pdf_viewer_find_gave_up">A keresés leállt. Az Ordo több oldalt sem tudott beolvasni.</string>
+    <string name="pdf_viewer_replaced">A PDF megváltozott. Újratöltés…</string>
+    <string name="pdf_viewer_limit">Csak az első %1$,d oldal érhető el.</string>
+    <string name="pdf_viewer_no_access">Az Ordónak már nincs olvasási jogosultsága ehhez a fájlhoz. Nyisd meg újra abból az alkalmazásból, amelyből származik.</string>
+    <string name="home_customize_recent">Legutóbbi fájlok</string>
+    <string name="home_recent_view_grid">Rács</string>
+    <string name="home_recent_view_row">Vízszintes</string>
+    <string name="home_recent_view_hidden">Elrejtés</string>
+    <string name="home_customize_title">Kezdőképernyő testreszabása</string>
+    <string name="home_customize_hint">A kapcsolókkal megjelenítheted vagy elrejtheted a részeket, a nyilakkal módosíthatod a sorrendet. A módosítások azonnal érvénybe lépnek.</string>
+    <string name="home_customize_tiles_button">Kategóriacsempék kiválasztása</string>
+    <string name="home_customize_reset_done">Kezdőképernyő visszaállítva</string>
+    <string name="home_customize_tiles">Kategóriacsempék</string>
+    <string name="home_customize_move_up">„%1$s” feljebb helyezése</string>
+    <string name="home_customize_move_down">„%1$s” lejjebb helyezése</string>
+    <string name="home_customize_move">„%1$s” mozgatása</string>
+    <string name="home_customize_moved">„%1$s” most a(z) %2$d. helyen áll (összesen %3$d elem).</string>
+    <string name="home_customize_shown">látható</string>
+    <string name="home_customize_hidden">rejtett</string>
+    <string name="home_tiles_hint">A bejelölt csempék megjelennek a kezdőképernyőn.</string>
+    <string name="home_tile_analysis">Tároló elemzése</string>
+    <string name="home_tile_analysis_short">Elemzés</string>
+    <string name="home_search_hint">Fájlok keresése</string>
+    <string name="home_show_quick_access">Gyorselérés megjelenítése</string>
+    <string name="drag_handle_description">Húzd át a sorrend módosításához</string>
+    <string name="audio_player_title">Zenelejátszó</string>
+    <string name="audio_player_unknown_title">Ismeretlen cím</string>
+    <string name="audio_player_unknown_artist">Ismeretlen előadó</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Lejátszás</string>
+    <string name="audio_player_pause">Szünet</string>
+    <string name="audio_player_previous">Előző</string>
+    <string name="audio_player_next">Következő</string>
+    <string name="audio_player_shuffle">Véletlen sorrend</string>
+    <string name="audio_player_shuffle_on">Véletlen sorrend bekapcsolva</string>
+    <string name="audio_player_shuffle_off">Véletlen sorrend kikapcsolva</string>
+    <string name="audio_player_repeat">Ismétlés</string>
+    <string name="audio_player_repeat_off">Ismétlés kikapcsolva</string>
+    <string name="audio_player_repeat_all">Összes ismétlése</string>
+    <string name="audio_player_repeat_one">Szám ismétlése</string>
+    <string name="audio_player_position">Lejátszási pozíció</string>
+    <string name="music_queue">Lejátszási sor</string>
+    <string name="music_queue_next">Következik · %1$d</string>
+    <string name="music_queue_move_up">Mozgatás felfelé</string>
+    <string name="music_queue_move_down">Mozgatás lefelé</string>
+    <string name="music_queue_remove">Eltávolítás a lejátszási sorból</string>
+    <string name="music_queue_limit">Csak az első %1$d kiválasztott számot játssza le az Ordo.</string>
+    <string name="music_queue_clear">Lejátszási sor ürítése</string>
+    <string name="music_queue_cleared">Lejátszási sor kiürítve</string>
+    <string name="music_lyrics">Dalszöveg</string>
+    <string name="music_lyrics_close">Dalszöveg bezárása</string>
+    <string name="music_lyrics_jump">Ugrás ide</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Bitpontos lejátszásnál a tempó nem állítható</string>
+    <string name="audio_player_external_refused">Az Ordo más alkalmazásokból csak megosztott hangfájlokat játszik le.</string>
+    <string name="audio_player_error">Nem sikerült lejátszani ezt a számot.</string>
+    <string name="audio_player_connection_error">Nem sikerült megnyitni a lejátszót.</string>
+    <string name="music_resume_notice">Folytatás innen: %1$s</string>
+    <string name="music_resume_from_start">Az elejétől</string>
+    <string name="audio_sound_title">Hang</string>
+    <string name="audio_sound_checking">Hangeffektek ellenőrzése…</string>
+    <string name="audio_sound_equalizer">Hangszínszabályzó</string>
+    <string name="audio_sound_curve_hint">Tartsd nyomva a fogópontot 150 ms-ig, majd húzd el.</string>
+    <string name="audio_sound_fine_tune">Finomhangolás</string>
+    <string name="audio_sound_collapsed">Összecsukva</string>
+    <string name="audio_sound_expanded">Kibontva</string>
+    <string name="audio_sound_fine_tune_collapsed">Finomhangolás összecsukva</string>
+    <string name="audio_sound_fine_tune_expanded">Finomhangolás kibontva</string>
+    <string name="audio_sound_off">Ki</string>
+    <string name="audio_sound_pre_gain">Előerősítés</string>
+    <string name="audio_sound_bass_boost">Mélyhangkiemelés</string>
+    <string name="audio_sound_effects_heading">Effektek</string>
+    <string name="audio_sound_bass_summary">Erőteljesebbé teszi a mély hangokat</string>
+    <string name="audio_sound_strength">Erősség</string>
+    <string name="audio_sound_normalization_heading">Hangerő</string>
+    <string name="audio_sound_normalization">Hangerő-kiegyenlítés</string>
+    <string name="audio_sound_normalization_summary">ReplayGain / R128 címkék, ezek hiányában fájlonként egyszeri mérés</string>
+    <string name="audio_sound_normalization_preamp">Előerősítés</string>
+    <string name="audio_sound_playback_heading">Lejátszás</string>
+    <string name="audio_output_title">Lejátszóeszköz…</string>
+    <string name="audio_sound_speed">Tempó</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Csend átugrása</string>
+    <string name="audio_sound_skip_silence_summary">Átugorja a halk részeket</string>
+    <string name="audio_sound_mono">Monó hang</string>
+    <string name="audio_sound_mono_summary">Egyesíti a két csatornát</string>
+    <string name="audio_sound_balance">Balansz</string>
+    <string name="audio_sound_balance_recenter">Vissza középre</string>
+    <string name="audio_sound_balance_center">Közép</string>
+    <string name="audio_sound_balance_left">B %1$d %%</string>
+    <string name="audio_sound_balance_right">J %1$d %%</string>
+    <string name="audio_sound_focus_title">Ha más alkalmazás hangot játszik le</string>
+    <string name="audio_sound_focus_summary">Válaszd ki, mi történjen, ha egy másik alkalmazás hangot játszik le</string>
+    <string name="audio_sound_focus_duck">Ordo hangerejének csökkentése</string>
+    <string name="audio_sound_focus_pause">Ordo szüneteltetése</string>
+    <string name="audio_sound_resume_headphones">Folytatás fejhallgató csatlakoztatásakor</string>
+    <string name="audio_sound_headphones_summary">Csatlakoztatás után folytatja a szüneteltetett lejátszást</string>
+    <string name="audio_sound_bit_perfect">Bitpontos lejátszás USB DAC-on</string>
+    <string name="audio_sound_bit_perfect_summary">Minden számot változatlanul továbbít az ezt támogató USB DAC-ra. Ilyenkor a hangeffektek, a hangerő-kiegyenlítés és a limiter ki&#160;van kapcsolva.</string>
+    <string name="audio_sound_bypassed">Bitpontos lejátszás USB DAC-on – ennél a számnál a hangfeldolgozás ki van kapcsolva</string>
+    <string name="audio_sound_bit_perfect_song_not">A DAC nem tudja változatlanul lejátszani ezt a számot, ezért a szokásos módon, minden hangbeállítással szól.</string>
+    <string name="audio_output_bit_perfect_format">Bitpontos · %1$s</string>
+    <string name="audio_output_offload">Hardveres hangfeldolgozás</string>
+    <string name="audio_sound_sleep_heading">Elalvásidőzítő</string>
+    <string name="audio_sound_sleep_summary">Szüneteltetés a megadott idő után vagy a szám végén</string>
+    <string name="audio_sleep_off">Ki</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Szám vége</string>
+    <string name="audio_sound_decrease">%1$s csökkentése</string>
+    <string name="audio_sound_increase">%1$s növelése</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">A hangszínszabályzó nem érhető el ezen az eszközön</string>
+    <string name="audio_preset_flat">Semleges</string>
+    <string name="audio_preset_bass">Mély</string>
+    <string name="audio_preset_treble">Magas</string>
+    <string name="audio_preset_vocal">Énekhang</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Dzsessz</string>
+    <string name="audio_preset_classical">Klasszikus</string>
+    <string name="audio_preset_night">Éjszakai</string>
+    <string name="audio_preset_custom">Egyéni</string>
+    <string name="audio_sound_presets">Hangzásprofilok</string>
+    <string name="audio_sound_status_custom">Egyéni beállítás</string>
+    <string name="audio_sound_curve_off">A hangszínszabályzó ki van kapcsolva</string>
+    <string name="audio_sound_reset">Visszaállítás</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f decibel</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertz</string>
+    <string name="audio_frequency_khz_spoken">%1$d kilohertz</string>
+    <string name="audio_sound_unavailable_row">%1$s: ezen az eszközön nem érhető el</string>
+    <string name="audio_sound_speed_hint">A hangmagasság változatlan</string>
+    <string name="audio_sound_speed_fine">Finomhangolás (0,05×)</string>
+    <string name="audio_sleep_remaining">%1$d perc van hátra</string>
+    <string name="audio_sleep_until_end">A szám végéig</string>
+    <string name="audio_sleep_cancel">Elalvásidőzítő leállítása</string>
+    <string name="audio_sound_focus_pause_short">Szünet</string>
+    <string name="audio_sound_focus_duck_short">Halkabban</string>
+    <string name="audio_sound_balance_picture">Balansz: bal hangszórótól a jobbig</string>
+    <string name="audio_sound_crossfeed">Térhangzás fejhallgatóhoz</string>
+    <string name="audio_sound_crossfeed_summary">Olyan hatást kelt, mintha elölről érkezne a zene. Csak fejhallgatóhoz.</string>
+    <string name="audio_sound_width">Sztereó szélesség</string>
+    <string name="audio_sound_width_summary">0 % monó, 100 % eredeti, 150 % szélesebb</string>
+    <string name="audio_sound_reverb">Zengetés</string>
+    <string name="audio_sound_reverb_summary">Olyan hatást kelt, mintha egy helyiségben szólna a zene.</string>
+    <string name="audio_sound_reverb_mix">Zengetés aránya</string>
+    <string name="audio_reverb_room">Szoba</string>
+    <string name="audio_reverb_studio">Stúdió</string>
+    <string name="audio_reverb_club">Klub</string>
+    <string name="audio_reverb_hall">Koncertterem</string>
+    <string name="audio_sound_warmth">Meleg analóg hangzás</string>
+    <string name="audio_sound_warmth_summary">Finoman lekerekíti a jelcsúcsokat, a magnószalagokhoz és elektroncsövekhez hasonlóan</string>
+    <string name="audio_sound_clarity">Tisztaság</string>
+    <string name="audio_sound_clarity_summary">Kiemeli a halk részleteket túlvezérlés nélkül</string>
+    <string name="audio_sound_level">Erősség</string>
+    <string name="audio_sound_level_light">Enyhe</string>
+    <string name="audio_sound_level_medium">Közepes</string>
+    <string name="audio_sound_level_strong">Erős</string>
+    <string name="audio_sound_on">Be</string>
+    <string name="audio_sound_mono_greyed">Monó hangzásnál kikapcsolva</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Szám vége</string>
+    <string name="audio_sound_highs">Hiányzó magas hangok pótlása</string>
+    <string name="audio_sound_highs_summary">Erősen tömörített fájloknál visszafogottan pótolja a hiányzó magas hangokat, csak a vágási frekvencia felett</string>
+    <string name="audio_sound_highs_found">Észlelt vágási frekvencia: %1$.1f kHz, a felette hiányzó hangok pótolva</string>
+    <string name="audio_sound_highs_none">Nem hiányoznak magas hangok, nem történik pótlás</string>
+    <string name="audio_sound_quiet">Telt hangzás kis hangerőn</string>
+    <string name="audio_sound_quiet_summary">Kis hangerőn finoman kiemeli a mély és magas hangokat</string>
+    <string name="audio_sound_quiet_value">akár +%1$d dB mélykiemelés ezen a hangerőn</string>
+    <string name="settings_folder_color_title">Mappa színe</string>
+    <string name="folder_color_theme">Téma színe</string>
+    <string name="folder_color_yellow">Sárga</string>
+    <string name="folder_color_orange">Narancssárga</string>
+    <string name="folder_color_red">Piros</string>
+    <string name="folder_color_pink">Rózsaszín</string>
+    <string name="folder_color_purple">Lila</string>
+    <string name="folder_color_blue">Kék</string>
+    <string name="folder_color_teal">Türkiz</string>
+    <string name="folder_color_green">Zöld</string>
+    <string name="folder_color_lime">Limezöld</string>
+    <string name="folder_color_description">Mappa színe: %1$s</string>
+    <string name="folder_color_default">Alapértelmezett</string>
+    <string name="image_editor_local">Helyi korrekció</string>
+    <string name="image_editor_local_number">Helyi korrekció %1$d</string>
+    <string name="image_editor_linear_gradient">Lineáris átmenet</string>
+    <string name="image_editor_radial_gradient">Radiális átmenet</string>
+    <string name="image_editor_brush">Ecset</string>
+    <string name="image_editor_brush_size">Ecsetméret</string>
+    <string name="image_editor_softness">Lágyság</string>
+    <string name="image_editor_eraser">Radír</string>
+    <string name="image_editor_show_mask">Maszk megjelenítése</string>
+    <string name="image_editor_invert">Invertálás</string>
+    <string name="image_editor_delete_local">Helyi korrekció törlése</string>
+    <string name="image_editor_add_local">Helyi korrekció hozzáadása</string>
+    <string name="image_editor_add_local_hint">Adj hozzá helyi korrekciót a kép egyes részeinek módosításához</string>
+    <string name="image_editor_local_deleted">Helyi korrekció törölve</string>
+    <string name="image_editor_more_local_options">További helyi korrekciós lehetőségek</string>
+    <string name="image_editor_paint">Festés</string>
+    <string name="image_editor_erase">Radírozás</string>
+    <string name="image_editor_state_on">Be</string>
+    <string name="image_editor_state_off">Ki</string>
+    <string name="image_editor_local_pin">Helyi korrekció %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Helyi korrekció %1$d, %2$s, kijelölve</string>
+    <string name="settings_terminal_app_title">Terminálalkalmazás</string>
+    <string name="terminal_app_ask">Kérdezzen rá mindig</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Mindig ezt az alkalmazást használd</string>
+    <string name="terminal_chooser_open">Megnyitás</string>
+    <string name="termux_permission_title">Termux-parancsok engedélyezése</string>
+    <string name="termux_permission_message">Az Ordónak engedélyre van szüksége, hogy Termux-munkamenetet indítson ebben a mappában.</string>
+    <string name="termux_permission_settings_message">Az alkalmazás beállításaiban engedélyezd, hogy az Ordo Termux-parancsokat futtasson, majd térj vissza ide.</string>
+    <string name="termux_permission_required">A Termux megnyitásához engedélyezned kell a parancsok futtatását.</string>
+    <string name="termux_error_external_apps_title">A Termux blokkolja az Ordót</string>
+    <string name="termux_error_external_apps_message">A Termux még nem fogad parancsokat más alkalmazásoktól. Illeszd be ezt a sort egyszer a Termuxba, majd próbáld újra.</string>
+    <string name="termux_error_storage_title">A Termux nem tudja megnyitni ezt a mappát</string>
+    <string name="termux_error_storage_message">A Termux még nem fér hozzá a fájljaidhoz. Illeszd be ezt a parancsot a Termuxba, engedélyezd a hozzáférést, majd próbáld újra.</string>
+    <string name="termux_error_not_installed_title">A Termux nem található</string>
+    <string name="termux_error_not_installed_message">Telepítsd a Termuxot az F-Droidról vagy a GitHubról. A Play Áruházban lévő verzió túl régi ahhoz, hogy működjön az Ordóval.</string>
+    <string name="termux_error_other_title">A Termux nem tudta megnyitni ezt a mappát</string>
+    <string name="termux_error_copy_and_open">Másolás és a Termux megnyitása</string>
+    <string name="termux_error_get_termux">Termux letöltése</string>
+    <string name="termux_error_copied">Parancs másolva</string>
+    <string name="file_job_space_title">Nincs elég hely</string>
+    <string name="file_job_space_message_format">Ehhez %1$s szükséges, de csak %2$s szabad. Előbb törölj valamit, vagy válassz másik helyet.</string>
+    <string name="file_job_space_try">Mégis megpróbálom</string>
+    <string name="file_job_interrupted_title_format">Megszakadt a másolás ide: „%1$s”</string>
+    <string name="file_job_interrupted_message">Néhány fájl hiányzik onnan. Tartsd meg az eredetieket, és kezdd újra.</string>
+    <string name="file_job_older_version_title_format">A(z) „%1$s” régebbi verziója is megvan</string>
+    <string name="file_job_older_version_message_format">A megszakítás után a régebbi verzió ugyanabban a mappában maradt „%1$s” néven. A ponttal kezdődő fájlnevek csak a rejtett fájlok megjelenítésekor láthatók. Hasonlítsd össze a két verziót, és töröld azt, amelyikre nincs szükséged.</string>
+    <string name="file_job_reason_root">Ez a mappa az Android rendszerhez tartozik. Csak root-hozzáféréssel rendelkező eszközön nyitható meg.</string>
+    <string name="file_job_reason_pending_replacement">Az Ordo nem tudja biztonságosan befejezni a fájl cseréjét. Ellenőrizd mindkét verziót, mielőtt a fájlt a széfbe helyezed.</string>
+    <string name="vault_open_other_app">Engedélyezed, hogy egy másik alkalmazás olvassa ezt a fájlt a széfből?</string>
+    <string name="file_job_reason_in_use">Egy másik alkalmazás még írja ezt a fájlt. Várd meg, amíg befejezi, majd próbáld újra.</string>
+    <string name="file_job_reason_name">Ott nem használható ez a név. Nevezd át a fájlt, majd próbáld újra.</string>
+    <string name="file_job_reason_full">A tároló megtelt. Szabadíts fel egy kis helyet, majd próbáld újra.</string>
+    <string name="file_job_reason_too_big">A fájl 4 GB-nál nagyobb. A meghajtó FAT32 formátuma nem támogat ekkora fájlokat.</string>
+    <string name="file_job_reason_drive">A meghajtó nem válaszol. Ellenőrizd, hogy még csatlakoztatva van-e, majd próbáld újra.</string>
+    <string name="file_job_reason_read_only">Ide nem lehet menteni, mert a hely csak olvasható. Válassz másik helyet.</string>
+    <string name="file_job_reason_access">Itt nincs hozzáférési engedély. Válassz másik helyet, vagy ellenőrizd az alkalmazás vagy a szerver engedélyeit.</string>
+    <string name="file_job_reason_gone">Már nincs ott. A fájlt vagy mappát időközben áthelyezték vagy törölték.</string>
+    <string name="file_job_reason_server_removed">Ez a szerver már nincs az Ordóban. A megnyitáshoz add hozzá újra.</string>
+    <string name="file_job_reason_connection">Megszakadt a kapcsolat. Ellenőrizd a Wi-Fi-t és a szervert, majd próbáld újra.</string>
+    <string name="file_job_reason_unknown">A művelet nem sikerült. Próbáld újra.</string>
+    <string name="archive_open_text">Tartalom megtekintése kibontás nélkül</string>
+    <string name="archive_extract">Kibontás</string>
+    <string name="archive_extract_text">Fájlok kibontása egy mappába</string>
+    <string name="file_job_write_recovery_kept_format">Az eredeti fájl itt maradt: %1$s. Az Ordo nem tudta befejezni a visszaállítását. Nyisd meg ezt a mappát a másolat helyreállításához.</string>
+    <string name="image_unit_incomplete">Néhány képmódosítást nem sikerült átvinni vagy eltávolítani. Lehet, hogy az eredeti fájlok megmaradtak. Ellenőrizd a forrás- és célhelyet, mielőtt bármit törölsz.</string>
+    <string name="image_unit_replace_failed">A meglévő képet és a módosítását nem sikerült biztonságosan megőrizni. A csere leállt.</string>
+    <string name="navigation_home">Kezdőlap</string>
+    <string name="file_list_show_in_folder_hidden">Ez a fájl rejtett. A megtekintéséhez kapcsold be a „Rejtett fájlok megjelenítése” beállítást.</string>
+    <string name="ftp_password_copied">Jelszó másolva</string>
+    <string name="ftp_password_unavailable">Az FTP-jelszó nem olvasható. Próbáld újra később, vagy állíts be új jelszót.</string>
+    <string name="server_credentials_not_saved">A szerver beállításait nem sikerült biztonságosan menteni. A módosítások elveszhetnek az alkalmazás újraindításakor.</string>
+    <string name="text_editor_page_lost">A szerkesztő nem válaszol. Ellenőrizd az alábbi szöveget, majd mentsd újra.</string>
+    <string name="text_editor_find">Keresés és csere</string>
+    <string name="text_editor_find_hint">Keresés</string>
+    <string name="text_editor_replace_hint">Csere erre</string>
+    <string name="text_editor_replace_all">Összes cseréje</string>
+    <string name="text_editor_match_case">Kis- és nagybetűk megkülönböztetése</string>
+    <string name="text_editor_whole_word">Teljes szó</string>
+    <string name="text_editor_next_match">Következő találat</string>
+    <string name="text_editor_previous_match">Előző találat</string>
+    <string name="text_editor_no_match">Nincs találat</string>
+    <string name="text_editor_bad_expression">Érvénytelen kifejezés</string>
+    <string name="text_editor_go_to_line">Ugrás adott sorra</string>
+    <string name="text_editor_line">Sor</string>
+    <string name="text_editor_line_numbers">Sorszámok</string>
+    <string name="text_editor_wrap">Sortördelés</string>
+    <string name="text_editor_text_size">Szövegméret</string>
+    <string name="text_editor_indent">Behúzás növelése</string>
+    <string name="text_editor_outdent">Behúzás csökkentése</string>
+    <string name="text_editor_draft_lost">Az ablak mentetlen szövege már nem érhető el. Egy másik ablakban mentették vagy elvetették, esetleg nem sikerült megőrizni. Ellenőrizd a fájlt, mielőtt folytatod.</string>
+    <string name="text_editor_plain">Szöveg</string>
+    <string name="text_editor_formatted">Formázott</string>
+    <string name="text_editor_beside">Szöveg és formázott nézet egymás mellett</string>
+    <string name="text_editor_italic">Dőlt</string>
+    <string name="text_editor_quote">Idézet</string>
+    <string name="text_editor_rule">Elválasztó vonal</string>
+    <string name="text_editor_code_block">Kódblokk</string>
+    <string name="text_editor_brackets">Zárójelek</string>
+    <string name="text_editor_comment">Megjegyzés</string>
+    <string name="text_editor_signs">Karakterek</string>
+    <string name="text_editor_bigger">Nagyobb</string>
+    <string name="text_editor_smaller">Kisebb</string>
+    <string name="text_editor_wrong">Itt valami nincs rendben</string>
+    <string name="text_editor_bracket_open">Hiányzik a nyitó zárójel párja</string>
+    <string name="text_editor_bracket_close">Ez a zárójel nem illik ide</string>
+    <string name="text_editor_tag_open">Hiányzik a &lt;/%1$s&gt; zárócímke</string>
+    <string name="text_editor_tag_close">A &lt;/%1$s&gt; címkéhez nincs nyitócímke</string>
+    <string name="text_editor_rows_more">Itt csak az első 2000 sor látható. Az összeset a „Szöveg” nézetben találod.</string>
+    <string name="text_editor_bold">Félkövér</string>
+    <string name="text_editor_heading">Címsor</string>
+    <string name="text_editor_list">Lista</string>
+    <string name="text_editor_task">Feladat</string>
+    <string name="text_editor_link">Hivatkozás</string>
+    <string name="text_editor_table">Táblázat</string>
+    <string name="text_editor_open_link">Megnyitod ezt a hivatkozást?</string>
+    <string name="text_editor_draft_back">Visszaálltak a mentetlen módosításaid</string>
+    <string name="text_editor_draft_ask">Ehhez a fájlhoz mentetlen szöveg tartozik, és a fájl azóta megváltozhatott. Bármit választasz, semmi sem törlődik. A szöveget az Ordo Text „Mentetlen” részében találod.</string>
+    <string name="text_editor_draft_show">Mentetlen szöveg megjelenítése</string>
+    <string name="text_editor_draft_file">Jelenlegi fájl</string>
+    <string name="text_editor_draft_more">Ehhez a fájlhoz további mentetlen szöveg tartozik. Az Ordo Text „Mentetlen” részében találod.</string>
+    <string name="text_editor_draft_failed">Nem sikerült biztonságosan megőrizni a mentetlen szövegedet. Mielőtt kilépsz, mentsd a fájlt.</string>
+    <string name="text_editor_draft_older">A legutóbb beírt szöveget nem sikerült megőrizni. Ez a mentetlen szöveged korábbi változata.</string>
+    <string name="text_editor_size_limit">Az Ordo Text legfeljebb 1 MB-os szövegeket tud menteni. Ez a szöveg megközelíti vagy meghaladja ezt a méretet. Semmi sem veszett el. Rövidítsd le, vagy helyezd át egy részét másik fájlba.</string>
+    <string name="text_editor_draft_not_its">Máshová tartozik</string>
+    <string name="text_editor_drafts_left">Még %1$d szövegről kell döntened</string>
+    <string name="text_editor_draft_undeleted">Nem sikerült törölni a mentetlen szöveget. A „Mentetlen” részben marad.</string>
+    <string name="text_home_notes">Jegyzetek</string>
+    <string name="text_home_code">Kód</string>
+    <string name="text_home_code_contents">Kód, adatok és naplók</string>
+    <string name="text_open_ordo">Ordo megnyitása</string>
+    <string name="text_home_no_notes">Még nincsenek jegyzetek</string>
+    <string name="text_home_no_code">Nincs kód, adatfájl vagy napló</string>
+    <string name="text_home_no_folders">Nincsenek szövegeket tartalmazó mappák</string>
+    <string name="text_home_all">Összes</string>
+    <string name="text_home_all_texts">Összes szöveg</string>
+    <string name="text_home_show_all">Összes megjelenítése</string>
+    <string name="text_home_less">Kevesebb megjelenítése</string>
+    <string name="text_home_descending">Csökkenő</string>
+    <string name="text_home_folders">Mappák</string>
+    <string name="text_home_edited">Legutóbb szerkesztett</string>
+    <string name="text_home_line">%1$s. sor</string>
+    <string name="text_home_access">Engedélyezd a hozzáférést a tárolóhoz, hogy az Ordo megtalálja a szövegeidet.</string>
+    <string name="text_home_empty">Még nincsenek szövegek ezen az eszközön. Új szöveg írásához koppints a pluszjelre.</string>
+    <string name="text_home_search_hint">Keresés a nevekben és szövegekben</string>
+    <string name="text_home_new">Új szöveg</string>
+    <string name="text_home_new_name">Új jegyzet</string>
+    <string name="text_home_discard_message">A beírt, de nem mentett szöveg elvész. Maga a fájl változatlan marad.</string>
+    <string name="navigation_text_subtitle">Jegyzetek és kód</string>
+    <string name="launcher_text_summary">Külön ikon az alkalmazáslistában a szövegeid közvetlen eléréséhez</string>
+    <string name="settings_text_wrap_summary">Ki: a hosszú sorok túlnyúlnak a képernyő szélén</string>
+    <string name="settings_text_remember">Szerkesztett szövegek megjegyzése</string>
+    <string name="settings_text_remember_summary">A „Legutóbb szerkesztett” visszavisz ahhoz a sorhoz, ahol abbahagytad. A rejtett és a széfben lévő fájlok sosem jelennek meg a listában.</string>
+    <string name="file_job_reason_unsaved_text">Az Ordo Textben mentetlen szöveg van, amely ehhez a fájlhoz tartozik vagy tartozhat. Mentsd vagy vesd el, majd próbáld újra.</string>
+    <string name="text_editor_link_unseen">Ez a hivatkozás nem nyílik meg, mert a címe elfedi, hová vezet.</string>
+    <string name="text_editor_link_host">Ide vezet: %1$s</string>
+    <string name="trash_undo_action">Visszavonás</string>
+    <string name="video_settings_background">Lejátszás folytatása a háttérben</string>
+    <string-array name="video_settings_background_entries">
+        <item>Ki</item>
+        <item>Csak hang</item>
+    </string-array>
+    <string name="video_settings_pip">Kép a képben</string>
+    <string name="video_settings_pip_summary">A kezdőképernyőre lépve a videó lejátszása kis ablakban folytatódik</string>
+    <string name="video_settings_back_pip">Lejátszás kis ablakban visszalépéskor</string>
+    <string name="video_settings_back_pip_summary">Visszalépéskor a videó lejátszása kis ablakban folytatódik</string>
+    <string name="video_settings_back_pip_unsupported">Nem érhető el: az eszköz nem támogatja a kép a képben módot</string>
+    <string name="video_settings_back_pip_denied">Nem érhető el: az Ordo kép a képben módja ki van kapcsolva a rendszerbeállításokban</string>
+    <string name="video_background_channel">Videólejátszás</string>
+    <string name="video_player_pip">Kép a képben</string>
+    <string name="video_player_sleep_timer">Elalvásidőzítő</string>
+    <string name="video_sleep_off">Ki</string>
+    <string name="video_sleep_minutes_format">%1$d perc</string>
+    <string name="video_sleep_end_of_video">A videó végén</string>
+    <string name="video_sleep_remaining_format">Leáll %1$d perc múlva</string>
+    <string name="video_sleep_remaining_end">Leáll a videó végén</string>
+    <string name="video_sleep_set_format">A videó %1$d perc múlva leáll.</string>
+    <string name="video_sleep_set_end">A videó lejátszása a végén leáll.</string>
+    <string name="video_sleep_cancelled">Elalvásidőzítő kikapcsolva.</string>
+    <string name="video_library_series">Sorozatok</string>
+    <string name="video_library_films">Filmek</string>
+    <string name="video_library_recent">Nemrég hozzáadottak</string>
+    <string name="video_library_season_format">%1$d. évad</string>
+    <string name="video_library_episode_format">%1$d. epizód</string>
+    <string name="video_library_next_episode_format">Következik · %1$d. évad, %2$d. rész</string>
+    <string name="video_library_next_episode_description_format">Következő epizód: %1$d. évad, %2$d. rész</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Megnézve</string>
+    <string name="video_library_unwatched">Még nem láttad</string>
+    <string name="video_library_unwatched_only">Csak a még nem látottak</string>
+    <string name="video_library_search">Keresés</string>
+    <string name="video_library_search_hint">Videók, mappák, sorozatok</string>
+    <string name="video_library_results">Találatok</string>
+    <string name="video_library_no_results">Nincs a keresésnek megfelelő videó.</string>
+    <string name="video_library_no_unwatched">Itt már mindent megnéztél.</string>
+    <string name="video_library_select">Kijelölés</string>
+    <string name="video_library_vault_title">Videó a széfben</string>
+    <string name="video_library_deselect">Kijelölés törlése</string>
+    <string name="video_library_selected">Kijelölve</string>
+    <string name="video_library_close_selection">Kilépés a kijelölésből</string>
+    <string name="video_library_play_selection">Lejátszás</string>
+    <string name="video_library_mark_watched">Látottnak jelölés</string>
+    <string name="video_library_mark_unwatched">Nem látottnak jelölés</string>
+    <string name="video_library_share">Megosztás</string>
+    <string name="video_library_trash">Kukába helyezés</string>
+    <string name="video_library_delete">Törlés</string>
+    <string name="video_library_trash_message">Visszaállíthatod őket az Ordo kukájából.</string>
+    <string name="video_library_delete_message">A kuka ki van kapcsolva, így a törlés nem vonható vissza.</string>
+    <string name="video_look_also_started">További megkezdett videók</string>
+    <string name="video_look_lock">Zárolás</string>
+    <string name="video_look_rotate">Forgatás</string>
+    <string name="video_look_voices_summary">Felerősíti a beszédet a zenéhez és a zajhoz képest</string>
+    <string name="video_look_voices_state">A beszédhangok most jobban hallhatók</string>
+    <string name="video_look_understand_summary">Felerősíti a beszédet és halkítja a hangos jeleneteket. A feliratok is segítenek.</string>
+    <string name="video_look_level_measured">Az Ordo megméri és kiegyenlíti a film hangerejét</string>
+    <string name="video_look_curve_hint">Tarts nyomva egy pontot, majd húzd felfelé vagy lefelé</string>
+    <string name="video_look_isolate_summary">A telefonodon elkülöníti a beszédhangokat a zenétől és a zajtól, a többi hangot pedig halkítja. Filmekhez, nem zenéhez.</string>
+    <string name="video_network_buffering_format">Betöltés … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">A kapcsolat megszakadt. Újracsatlakozás …</string>
+    <string name="video_network_error_unreachable">A szerver nem érhető el. Az Ordo újrapróbálkozik, amint helyreáll a hálózati kapcsolat.</string>
+    <string name="video_network_error_missing">Ez a videó már nincs a szerveren.</string>
+    <string name="video_library_network">Hálózat</string>
+    <string name="video_library_network_empty">Nincsenek videók a könyvjelzőként mentett szervermappáidban.</string>
+    <string name="video_cast_privacy">Az Ordo elküldi a videót, a címet és az esetleges feliratokat erre a tévére. Csak erre a tévére és csak a lejátszás ideje alatt.</string>
+    <string name="video_cast_no_screen">%1$s nem rendelkezik képernyővel. Válassz tévét.</string>
+    <string name="video_cast_format_unsupported">A tévék nem tudnak %1$s formátumú videókat lejátszani. Az MP4, a WebM és az MKV támogatott.</string>
+    <string name="video_cast_error_format">A tévé nem tudja lejátszani ezt a videót. Próbálkozz másik formátummal, vagy nézd meg itt.</string>
+    <string name="video_cast_error_lost">Megszakadt a kapcsolat ezzel az eszközzel: %1$s. A videó itt szünetel.</string>
+    <string name="video_cast_watch_here">Megtekintés ezen a telefonon</string>
+    <string name="video_cast_loading">Betöltés a tévén …</string>
+    <string name="video_cast_paused">Szüneteltetve</string>
+    <string name="video_cast_subtitles">Feliratok</string>
+    <string name="video_cast_volume_format">Hangerő %1$d %%</string>
+    <string name="video_cast_volume_down">Halkabb</string>
+    <string name="video_cast_volume_up">Hangosabb</string>
+    <string name="video_cast_continues_here">%1$s A videó lejátszása itt folytatódik.</string>
+    <string name="video_settings_cat_picture">Kép</string>
+    <string name="video_settings_frame_rate">Igazítás a videó képkockasebességéhez</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Ki</item>
+        <item>Csak zökkenőmentes váltáskor</item>
+        <item>Mindig (a képernyő rövid időre elsötétülhet)</item>
+    </string-array>
+    <string name="video_settings_picture">Képjavítás</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Ki</item>
+        <item>Kiegyensúlyozott</item>
+        <item>Maximális</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR-megjelenítés</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automatikus</item>
+        <item>Ki (az Android alakítja át)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR (az Ordo alakítja át ehhez a képernyőhöz): mért csúcsfényerő %2$s nit, célérték %3$s nit</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR (az Ordo alakítja át ehhez a képernyőhöz): csúcsfényerő mérése, célérték %2$s nit</string>
+    <string name="video_signal_stages_hdr">Csak HDR–SDR-átalakítás (a BT.2408 5. melléklete szerinti görbe, jelenetenként mért csúcsfényerő)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, az Android alakítja SDR-ré: az Ordo átalakítása itt túl lassú volt (%2$s ms képkockánként, határérték %3$s ms)</string>
+    <string name="video_hdr_slow_notice">A HDR-átalakítás túl lassú ezen az eszközön: a videót az Android alakítja át.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Képjavítás</string>
+    <string name="video_picture_on">Képjavítás bekapcsolva</string>
+    <string name="video_picture_off">Képjavítás kikapcsolva</string>
+    <string name="video_picture_on_idle_format">Képjavítás bekapcsolva, de itt inaktív: %1$s</string>
+    <string name="video_picture_too_slow_notice">A képjavítás szünetel: az eszköz nem tud lépést tartani ennél a videónál.</string>
+    <string name="video_software_slow_notice">A videó dekódolása szoftveresen történik, ezért akadozhat ezen az eszközön.</string>
+    <string name="video_picture_off_no_video">még nincs kép</string>
+    <string name="video_picture_off_hdr">HDR-videó</string>
+    <string name="video_picture_off_drm">védett videó</string>
+    <string name="video_picture_off_software">a szoftveres dekódolás minden erőforrást igénybe vesz</string>
+    <string name="video_picture_off_setting">kikapcsolva a beállításokban</string>
+    <string name="video_picture_off_switched">kikapcsolva</string>
+    <string name="video_picture_off_too_slow">az eszköz nem tudott lépést tartani</string>
+    <string name="video_picture_off_not_smaller">a videó felbontása nem kisebb a képernyő felbontásánál</string>
+    <string name="video_picture_off_failed">a grafikus chip nem tudta futtatni</string>
+    <string name="video_signal_title">Jelút</string>
+    <string name="video_signal_picture">Kép</string>
+    <string name="video_signal_sound">Hang</string>
+    <string name="video_signal_decoder">Dekóder</string>
+    <string name="video_signal_codec">Formátum</string>
+    <string name="video_signal_resolution">Felbontás</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Képkockasebesség</string>
+    <string name="video_signal_enhancement">Képjavítás</string>
+    <string name="video_signal_dropped">Kihagyott képkockák</string>
+    <string name="video_signal_result">Eredmény</string>
+    <string name="video_signal_sound_stages">Hangfeldolgozási lépések</string>
+    <string name="video_signal_output">Kimenet</string>
+    <string name="video_signal_sample_rate">Mintavételi frekvencia</string>
+    <string name="video_signal_channels">Csatornák</string>
+    <string name="video_signal_hardware_format">Hardveres · %1$s</string>
+    <string name="video_signal_software_format">Szoftveres, gyorsabban meríti az akkumulátort · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Szoftveres dekódolás (FFmpeg), mert a chip nem támogatja ezt a formátumot · %1$s</string>
+    <string name="video_signal_passthrough">Nincs: a hangfolyam változatlanul jut az eszközre</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, a kijelző méretezi át</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s Lanczos 3 algoritmussal</string>
+    <string name="video_signal_resolution_same_format">%1$s, képpontról képpontra</string>
+    <string name="video_signal_sdr">Nem (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, közvetlenül jelenik meg a kijelzőn</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, az Android SDR-re alakítja ehhez a kijelzőhöz (tónusleképezés)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · kijelző: %2$s Hz · egyeztetés: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">ismeretlen · kijelző: %1$s Hz · egyeztetés: %2$s</string>
+    <string name="video_signal_stages_balanced">Felskálázás (Lanczos 3), élesítés (CAS), sávosodás csökkentése, dithering · kiegyensúlyozott</string>
+    <string name="video_signal_stages_max">Felskálázás (Lanczos 3), élesítés (CAS), sávosodás csökkentése, dithering · maximális</string>
+    <string name="video_signal_off_format">Kikapcsolva: %1$s</string>
+    <string name="video_signal_untouched">Változatlan</string>
+    <string name="video_signal_changed_format">Módosítva: %1$s</string>
+    <string name="video_signal_change_enhanced">képjavítás</string>
+    <string name="video_signal_change_tone_mapped">HDR átalakítása SDR-re</string>
+    <string name="video_signal_change_stages">hangfeldolgozási lépések</string>
+    <string name="video_signal_change_speed">sebesség</string>
+    <string name="video_signal_change_resampled">mintavételi frekvencia módosítása</string>
+    <string name="video_signal_change_downmixed">lekeverés</string>
+    <string name="video_signal_change_spatialized">térhangzás</string>
+    <string name="video_signal_none">Nincs</string>
+    <string name="video_signal_speed_format">Sebesség: %1$s, változatlan hangmagasság</string>
+    <string name="video_signal_rate_same_format">%1$s, változatlan</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (átalakítva)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → a rendszer térhangzása</string>
+    <string name="video_signal_device_speaker">Telefon hangszórója</string>
+    <string name="video_signal_device_wired">Vezetékes fejhallgató</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-s hangkimenet</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Egyéb eszköz</string>
+    <string name="video_signal_bit_perfect">bitpontos</string>
+    <string name="video_signal_offload">hardveres dekódolás a hangchipben (offload)</string>
+    <string name="video_signal_waiting">Várakozás a lejátszásra</string>
+    <string name="video_info_signal_path">Jelút</string>
+    <string name="video_settings_ambient_gamma">Gamma igazítása a környezeti fényhez (kísérleti)</string>
+    <string name="video_settings_ambient_gamma_summary">Világos helyiségben világosítja a középtónusokat (ITU-R BT.2390), csak aktív képjavítás mellett</string>
+    <string name="video_signal_pacing">Képkockák időzítése</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s, %2$s Hz-en: %3$d:%4$d pulldown a képkockák %5$s-ában, hosszú képkockák aránya: %6$s (várt: %7$s, %8$d képkocka)</string>
+    <string name="video_signal_pacing_measuring">Mérés…</string>
+    <string name="video_signal_ambient">Környezeti fény</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma: %2$s (referencia: %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, csak aktív képjavítás mellett működik</string>
+    <string name="video_picture_adjust_menu">Kép beállítása</string>
+    <string name="video_picture_adjust_title">Kép</string>
+    <string name="video_picture_adjust_brightness">Fényerő</string>
+    <string name="video_picture_adjust_contrast">Kontraszt</string>
+    <string name="video_picture_adjust_saturation">Színtelítettség</string>
+    <string name="video_picture_adjust_temperature">Színhőmérséklet</string>
+    <string name="video_picture_adjust_sharpness">Élesség</string>
+    <string name="video_picture_adjust_less_format">%1$s csökkentése</string>
+    <string name="video_picture_adjust_more_format">%1$s növelése</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Visszaállítás</string>
+    <string name="video_picture_adjust_unavailable">HDR vagy védett videóknál nem érhető el.</string>
+    <string name="video_picture_adjust_not_remembered">A módosítások most érvényesek, de a videóhoz nem mentődnek.</string>
+    <string name="video_picture_deinterlace">Váltottsorosság megszüntetése</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automatikus</item>
+        <item>Be</item>
+        <item>Ki</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Ez a videó váltott soros, az automatikus mód megszünteti a váltottsorosságot.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Ez a videó teljes képkockákból áll, az automatikus mód változatlanul hagyja.</string>
+    <string name="video_picture_deinterlace_detected_unknown">A fájl nem jelzi, hogy váltott soros-e a videó. Kapcsold be, ha mozgás közben fésűszerű csíkokat látsz.</string>
+    <string name="video_settings_upscaler">Felskálázás</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Normál (Lanczos)</item>
+        <item>Detail plus: film</item>
+        <item>Detail plus: rajzfilm</item>
+        <item>Automatikus</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">A Detail plus kizárólag az eszközön fut, legalább 1,5×-ös nagyításnál. Ha túl lassú, a Lanczos veszi át a nagyítást.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>A Lanczos 3 minden eszközön gyorsan és élesen nagyít.</item>
+        <item>Egy kis neurális háló visszaállítja a filmek és sorozatok finom részleteit. Több energiát fogyaszt.</item>
+        <item>Neurális háló éles vonalakhoz és egyszínű felületekhez. Több energiát fogyaszt.</item>
+        <item>Videónként választ: Detail plus, ha elég gyors az eszköz, rajzfilmes mód animékhez, egyébként Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">A Detail plus szünetel: az eszköz túl lassú ehhez a videóhoz. A nagyítást a Lanczos végzi.</string>
+    <string name="video_signal_upscaler">Felskálázás</string>
+    <string name="video_signal_upscaler_detail_format">Detail plus %1$s, majd Lanczos 3</string>
+    <string name="video_signal_upscaler_film">film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">rajzfilm (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Detail plus 1,5×-ös nagyítástól)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (a Detail plus túl lassú volt ezen az eszközön)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (a Detail plus lebegőpontos textúrákat támogató OpenGL ES 3-at igényel)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms szabad idő</string>
+    <string name="video_signal_upscaler_auto_measuring">időmérés folyamatban</string>
+    <string name="video_signal_upscaler_auto_film_format">Automatikus: Detail plus film mód, mert %1$s → %2$s és %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automatikus: Detail plus rajzfilmes mód, mert az észlelt tartalom anime, %1$s → %2$s és %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automatikus: Detail plus film mód, mert az észlelt tartalom anime, de a rajzfilmes háló túl lassú, %1$s → %2$s és %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automatikus: Lanczos 3, amíg a háttérben zajlik a Detail plus mérése</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automatikus: Lanczos 3, mert a Detail plus %1$s ms-ot igényelne (célérték: %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automatikus: Lanczos 3, mert a Detail plus túl lassú volt</string>
+    <string name="video_signal_upscaler_auto_small_format">Automatikus: Lanczos 3, mert a nagyítás csak %1$s×-ös</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automatikus: Lanczos 3 a HDR, a másolásvédelem vagy a kikapcsolt képjavítás miatt</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automatikus: Lanczos 3, mert az eszköz nem támogatja a lebegőpontos textúrákkal működő OpenGL ES 3-at</string>
+    <string name="video_meter_title">Mérések</string>
+    <string name="video_meter_off">Kikapcsolva. Koppints a mérés indításához.</string>
+    <string name="video_meter_on">Mérés folyamatban. Koppints a leállításhoz.</string>
+    <string name="video_meter_expanded">kibontva</string>
+    <string name="video_meter_collapsed">összecsukva</string>
+    <string name="video_meter_timer">Időmérés</string>
+    <string name="video_meter_timer_gpu">GPU-időmérő (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU-alapú időmérés glFinish használatával (nincs GPU-időmérő az eszközön)</string>
+    <string name="video_meter_timer_none">Nem fut képfeldolgozás</string>
+    <string name="video_meter_gpu">GPU-idő képkockánként (átlag · maximum)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Detail plus</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Képjavítás</string>
+    <string name="video_meter_no_gpu">Még nincs adat</string>
+    <string name="video_meter_dropped">Eldobott képkockák a kezdés óta</string>
+    <string name="video_meter_headroom">Hőterhelési mutató</string>
+    <string name="video_meter_headroom_format">%1$s (1,00-nál az eszköz visszafogja a teljesítményt)</string>
+    <string name="video_meter_headroom_unknown">Android 11 szükséges</string>
+    <string name="video_meter_audio">Hangfeldolgozási idő pufferenként (átlag · maximum)</string>
+    <string name="video_meter_audio_idle">Nem volt puffer az elmúlt másodpercben</string>
+    <string name="video_meter_underruns">Hangpuffer-kiürülések</string>
+    <string name="video_meter_duration">Mérés időtartama</string>
+    <string name="video_meter_share">Megosztás CSV-ként</string>
+    <string name="video_player_title">Videólejátszó</string>
+    <string name="video_player_back">Vissza</string>
+    <string name="video_player_play">Lejátszás</string>
+    <string name="video_player_pause">Szünet</string>
+    <string name="video_player_rewind">10 másodperc vissza</string>
+    <string name="video_player_forward">10 másodperc előre</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Lejátszási pozíció</string>
+    <string name="video_player_progress_format">%1$s / %2$s</string>
+    <string name="video_player_show_remaining">Hátralévő idő megjelenítése</string>
+    <string name="video_player_show_elapsed">Eltelt idő megjelenítése</string>
+    <string name="video_player_show_controls">Vezérlők megjelenítése</string>
+    <string name="video_player_previous">Előző videó</string>
+    <string name="video_player_next">Következő videó</string>
+    <string name="video_player_speed">Sebesség</string>
+    <string name="video_player_speed_title">Lejátszási sebesség</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Képméretezés</string>
+    <string name="video_player_resize_fit">Illesztés</string>
+    <string name="video_player_resize_fill">Kitöltés</string>
+    <string name="video_player_resize_stretch">Nyújtás</string>
+    <string name="video_player_rotate">Képernyő forgatása</string>
+    <string name="video_player_lock">Vezérlők zárolása</string>
+    <string name="video_player_locked">Zárolva</string>
+    <string name="video_player_unlock">Feloldás</string>
+    <string name="video_player_unlock_hint">Tartsd nyomva a feloldáshoz</string>
+    <string name="video_player_resume_format">Folytatás innen: %1$s</string>
+    <string name="video_player_open_with">Megnyitás másik alkalmazással</string>
+    <string name="video_player_file_info">Videó adatai</string>
+    <string name="video_player_external_refused">Az Ordo más alkalmazásokból csak megosztott videókat játszik le.</string>
+    <string name="video_player_error_format">Az Ordo nem tudja lejátszani ezt a videóformátumot.</string>
+    <string name="video_player_error_damaged">Úgy tűnik, ez a fájl sérült vagy hiányos.</string>
+    <string name="video_player_error_read">Az Ordo nem tudja olvasni ezt a fájlt.</string>
+    <string name="video_player_error">Nem sikerült lejátszani ezt a videót.</string>
+    <string name="video_player_brightness_format">Fényerő %1$d %%</string>
+    <string name="video_player_volume_format">Hangerő %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Ismétlés</string>
+    <string name="video_player_repeat_stop">Leállítás a végén</string>
+    <string name="video_player_repeat_one">Videó ismétlése</string>
+    <string name="video_player_repeat_next">Következő automatikus lejátszása</string>
+    <string name="video_player_watch_again">Újranézés</string>
+    <string name="video_player_error_device_format">Ez az eszköz nem tudja lejátszani ezt a videóformátumot (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10 bites</string>
+    <string name="video_player_audio_unsupported_format">Az eszköz nem támogatja a(z) %1$s hangsávot.</string>
+    <string name="video_player_audio_switched_format">Az eszköz nem támogatja a(z) %1$s hangsávot. Egy másik hangsáv szól.</string>
+    <string name="video_settings_cat_playback">Lejátszás</string>
+    <string name="video_settings_cat_gestures">Gesztusok</string>
+    <string name="video_settings_cat_sound">Hang</string>
+    <string name="video_settings_cat_library">Videótár</string>
+    <string name="video_settings_cat_privacy">Adatvédelem</string>
+    <string name="video_settings_end">A videó végén</string>
+    <string name="video_settings_resume">Lejátszás folytatása</string>
+    <string name="video_settings_speed">Alapértelmezett sebesség</string>
+    <string name="video_settings_jump">Ugrás dupla koppintással</string>
+    <string name="video_settings_resize">Képméretezés indításkor</string>
+    <string name="video_settings_orientation">Képernyőtájolás</string>
+    <string name="video_settings_keep_screen_on">Képernyő bekapcsolva tartása</string>
+    <string name="video_settings_keep_screen_on_summary">Videólejátszás közben</string>
+    <string name="video_settings_g_brightness">Fényerő állítása húzással</string>
+    <string name="video_settings_g_brightness_summary">Fel és le a bal oldalon</string>
+    <string name="video_settings_g_volume">Hangerő állítása húzással</string>
+    <string name="video_settings_g_volume_summary">Fel és le a jobb oldalon</string>
+    <string name="video_settings_g_seek">Tekerés húzással</string>
+    <string name="video_settings_g_seek_summary">Vízszintes húzás, ugrás elengedéskor</string>
+    <string name="video_settings_g_double_tap">Ugrás dupla koppintással</string>
+    <string name="video_settings_g_double_tap_summary">Bal oldalon vissza, jobb oldalon előre</string>
+    <string name="video_settings_g_hold">Gyorsítás nyomva tartással</string>
+    <string name="video_settings_g_hold_summary">Gyorsabb lejátszás, amíg az ujjad a képen van</string>
+    <string name="video_settings_hold_speed">Sebesség nyomva tartáskor</string>
+    <string name="video_settings_remember_brightness">Fényerő megjegyzése</string>
+    <string name="video_settings_remember_brightness_summary">A következő videó a legutóbb húzással beállított fényerővel indul</string>
+    <string name="video_settings_audio_language">Hangsáv elsődleges nyelve</string>
+    <string name="video_settings_sort">Rendezés</string>
+    <string name="video_settings_view">Nézet</string>
+    <string name="video_settings_show_continue">„Megtekintés folytatása” megjelenítése</string>
+    <string name="video_settings_show_continue_summary">A videótár tetején</string>
+    <string name="video_settings_camera_names">Olvasható kamerás fájlnevek</string>
+    <string name="video_settings_camera_names_summary">A „VID_20261118_141941” dátumként és időpontként jelenik meg</string>
+    <string name="video_settings_hidden_folders">Rejtett mappák</string>
+    <string name="video_settings_hidden_folders_none">Nincs</string>
+    <string name="video_settings_clear_history">„Megtekintés folytatása” lista ürítése</string>
+    <string name="video_settings_clear_history_summary">Az összes mentett lejátszási pozíció törlése</string>
+    <string name="video_settings_clear_history_confirm">Törlöd az összes mentett lejátszási pozíciót?</string>
+    <string name="video_settings_clear_history_action">Ürítés</string>
+    <string name="video_settings_clear_history_done">A „Megtekintés folytatása” lista üres.</string>
+    <string name="video_settings_no_history">Lejátszási pozíciók mentése nélkül</string>
+    <string name="video_settings_no_history_summary">A videók mindig elölről indulnak</string>
+    <string-array name="video_settings_end_entries">
+        <item>Leállítás a végén</item>
+        <item>Videó ismétlése</item>
+        <item>Következő automatikus lejátszása</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Kérdezzen rá</item>
+        <item>Mindig automatikusan</item>
+        <item>Soha</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normál)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Illesztés</item>
+        <item>Kitöltés</item>
+        <item>Nyújtás</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Videó tájolása szerint</item>
+        <item>Rendszer szerint</item>
+        <item>Mindig fekvő</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Eszköz nyelve</item>
+        <item>Eredeti</item>
+        <item>Német</item>
+        <item>Angol</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Legújabb</item>
+        <item>Név</item>
+        <item>Méret</item>
+        <item>Hossz</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Rács</item>
+        <item>Lista</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d másodperc vissza</string>
+    <string name="video_player_seek_ahead_n">%1$d másodperc előre</string>
+    <string name="video_info_title">Videó adatai</string>
+    <string name="video_info_name">Cím</string>
+    <string name="video_info_file_name">Fájlnév</string>
+    <string name="video_info_duration">Időtartam</string>
+    <string name="video_info_resolution">Felbontás</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Videokodek</string>
+    <string name="video_info_bitrate">Bitráta</string>
+    <string name="video_info_audio">Hangsávok</string>
+    <string name="video_info_subtitles">Feliratok</string>
+    <string name="video_info_size">Méret</string>
+    <string name="video_info_folder">Mappa</string>
+    <string name="video_info_recorded">Felvétel ideje</string>
+    <string name="video_info_yes">Igen</string>
+    <string name="video_info_no">Nem</string>
+    <string name="video_info_none">Nincs</string>
+    <string name="video_info_copied">Másolva</string>
+    <string name="video_info_not_playable">ezen az eszközön nem játszható le</string>
+    <string name="video_info_all_details">Összes fájladat</string>
+    <string name="video_library_continue">Megtekintés folytatása</string>
+    <string name="video_library_all">Összes</string>
+    <string name="video_library_all_videos">Összes videó</string>
+    <string name="video_library_folders">Mappák</string>
+    <string name="video_library_left_format">%1$s van hátra</string>
+    <string name="video_library_empty">Még nincs itt videó. Tegyél videókat például a Movies, DCIM vagy Download mappába, hogy itt megjelenjenek.</string>
+    <string name="video_library_access_message">Engedélyezd a hozzáférést a tárolóhoz, hogy az Ordo megtalálja a videóidat.</string>
+    <string name="video_more_button">További lehetőségek</string>
+    <string name="video_more_title">Egyebek</string>
+    <string name="video_more_picture_sound">Kép és hang</string>
+    <string name="video_more_playback">Lejátszás</string>
+    <string name="video_more_file">Fájl</string>
+    <string name="video_seek_chapters">Fejezetek</string>
+    <string name="video_seek_chapter_untitled">%1$d. fejezet</string>
+    <string name="video_seek_chapter_current">Lejátszás alatt</string>
+    <string name="video_seek_frame_mode">Képkockánként</string>
+    <string name="video_seek_frame_back">Előző képkocka</string>
+    <string name="video_seek_frame_ahead">Következő képkocka</string>
+    <string name="video_seek_frame_close">Kilépés a képkockánkénti léptetésből</string>
+    <string name="video_seek_frame_format">%1$d. képkocka</string>
+    <string name="video_seek_ab_set_a">Ismétlés kezdőpontja (A)</string>
+    <string name="video_seek_ab_set_b">Ismétlés végpontja (B)</string>
+    <string name="video_seek_ab_clear">A–B ismétlés leállítása</string>
+    <string name="video_seek_ab_a_format">A pont: %1$s. Most állítsd be a B pontot.</string>
+    <string name="video_seek_ab_looping_format">Ismétlés: %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">Az A–B ismétlés véget ért</string>
+    <string name="video_seek_ab_too_short">Állítsd a B pontot kicsit távolabb az A ponttól</string>
+    <string name="video_seek_snapshot">Képkocka mentése</string>
+    <string name="video_seek_snapshot_saved">Képkocka mentve a Pictures/Ordo mappába</string>
+    <string name="video_seek_snapshot_open">Megnyitás</string>
+    <string name="video_seek_snapshot_failed">Nem sikerült menteni a képkockát</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Nagyítás: %1$s. Koppints a visszaállításhoz.</string>
+    <string name="video_sound_menu">Hang</string>
+    <string name="video_sound_own_settings">Csak videókhoz – a zenéid hangzása nem változik</string>
+    <string name="video_sound_dialog">Beszédkiemelés</string>
+    <string name="video_sound_dialog_summary">A beszédet 10 LU-val (Enyhe) vagy 15 LU-val (Erős) a zene és a zaj fölé emeli</string>
+    <string name="video_sound_dialog_light">Enyhe · 10 LU</string>
+    <string name="video_sound_dialog_strong">Erős · 15 LU</string>
+    <string name="video_sound_dialog_state">A beszéd most %1$s LU-val hangosabb a többi hangnál (korábban: %2$s LU)</string>
+    <string name="video_sound_understand">Érthetőbb párbeszéd</string>
+    <string name="video_sound_understand_summary">Egy koppintással bekapcsolhatod az éjszakai módot, és a beszéd 15 LU-val hangosabb lesz a többi hangnál. A feliratok is segítenek.</string>
+    <string name="loudness_target_original">Eredeti · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Útközben · −16 LUFS</string>
+    <string name="video_sound_level_measured">Cél: %1$s LUFS · film: %2$s LUFS</string>
+    <string name="video_sound_night">Éjszakai mód</string>
+    <string name="video_sound_night_summary">Halkítja a hangos jeleneteket és erősíti a halk beszédet</string>
+    <string name="video_sound_bass_summary">Erősebb basszus kis hangszórókhoz</string>
+    <string name="video_sound_surround_format">Ordo-keverés: a(z) %1$s hangot két hangszóróra keveri, megőrizve a beszéd érthetőségét</string>
+    <string name="video_sound_spatial_held_back_format">Ordo-keverés: ha a Beszédkiemelés, az éjszakai mód vagy a monó aktív, az Ordo keveri a(z) %1$s hangot a rendszer térhangzása helyett</string>
+    <string name="video_sound_spatial_format">Rendszer térhangzása: a(z) %1$s hang változatlanul kerül az Androidhoz</string>
+    <string name="video_sound_level">Hangerő kiegyenlítése</string>
+    <string name="video_sound_level_summary">Minden film hangerejét egyszer megméri a háttérben, így a halk és hangos filmek hasonló hangerővel szólnak</string>
+    <string name="video_audio_track_menu">Hangsáv</string>
+    <string name="video_audio_track_title">Hangsáv</string>
+    <string name="video_audio_track_unknown_language">%1$d. hangsáv</string>
+    <string name="video_audio_track_channels">%1$d csatorna</string>
+    <string name="video_audio_track_unplayable">ezen az eszközön nem játszható le</string>
+    <string name="video_audio_track_none">Ehhez a videóhoz nincs hangsáv.</string>
+    <string name="video_audio_sync">Hangszinkron</string>
+    <string name="video_audio_sync_summary">Ha a beszéd és a szájmozgás nem egyezik, igazítsd a hangot 50 ms-os lépésekben. Az Ordo minden hangkimenethez megjegyzi a beállítást, például a Bluetooth-fülhallgatódhoz is.</string>
+    <string name="video_audio_sync_zero">Szinkronban (0 ms)</string>
+    <string name="video_audio_sync_later">Hang %1$d ms-mal később</string>
+    <string name="video_audio_sync_earlier">Hang %1$d ms-mal korábban</string>
+    <string name="video_audio_sync_earlier_button">Hang korábban</string>
+    <string name="video_audio_sync_later_button">Hang később</string>
+    <string name="video_audio_sync_device">Érvényes erre: %1$s</string>
+    <string name="video_audio_sync_speaker">az eszköz hangszórója</string>
+    <string name="video_audio_sync_unknown_device">ez a hangkimenet</string>
+    <string name="video_audio_sync_reset">Visszaállítás</string>
+    <string name="video_sound_balance_left_button">Inkább balra</string>
+    <string name="video_sound_balance_right_button">Inkább jobbra</string>
+    <string name="video_signal_stage_downmix">Ordo-keverés sztereóra</string>
+    <string name="video_sound_isolate">Beszédelkülönítés plusz</string>
+    <string name="video_sound_isolate_summary">Az eszközön futó beszédmodell elkülöníti a beszédet a zenétől és a hangeffektusoktól, a többi hangot pedig 9\u00A0dB-lel halkítja. Filmekhez, nem zenéhez.</string>
+    <string name="video_sound_isolate_downloading">Modell letöltése… %1$d %%</string>
+    <string name="video_sound_isolate_failed">Nem sikerült letölteni a modellt. Ellenőrizd a kapcsolatot, és próbáld újra.</string>
+    <string name="video_sound_isolate_idle">Csak 48 kHz-es hanggal működik. Ez a film változatlan hanggal szól.</string>
+    <string name="video_sound_isolate_note">Alapból kikapcsolva. Első bekapcsoláskor az Ordo engedélyt kér a modell egyszeri letöltéséhez a GitHubról (8\u00A0MB, DeepFilterNet3, MIT vagy Apache 2.0). Ezután internet nélkül működik.</string>
+    <string name="video_sound_isolate_confirm_title">Letöltöd a beszédmodellt?</string>
+    <string name="video_sound_isolate_confirm_message">A Beszédelkülönítés plusz funkcióhoz a DeepFilterNet3 modell szükséges (8\u00A0MB, MIT vagy Apache 2.0). Az Ordo egyszer letölti a GitHubról, utána a modell internet nélkül fut ezen az eszközön. A Beszédkiemeléssel együtt is működik.</string>
+    <string name="video_sound_isolate_confirm_load">Letöltés</string>
+    <string name="video_subtitles_title">Feliratok</string>
+    <string name="video_subtitles_off">Ki</string>
+    <string name="video_subtitles_load">Felirat betöltése…</string>
+    <string name="video_subtitles_forced">kényszerített</string>
+    <string name="video_subtitles_track_format">%1$d. feliratsáv</string>
+    <string name="video_subtitles_delay">Késleltetés</string>
+    <string name="video_subtitles_earlier_format">Ennyivel korábban jelenik meg: %1$s</string>
+    <string name="video_subtitles_later_format">Ennyivel később jelenik meg: %1$s</string>
+    <string name="video_subtitles_delay_text_only">Csak a szöveges feliratok időzítése módosítható.</string>
+    <string name="video_subtitles_charset">Karakterkódolás</string>
+    <string name="video_subtitles_charset_auto_format">Automatikus (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Nyugat-európai (Windows-1252)</item>
+        <item>Nyugat-európai (ISO-8859-15)</item>
+        <item>Közép-európai (Windows-1250)</item>
+        <item>Cirill (Windows-1251)</item>
+        <item>Görög (Windows-1253)</item>
+        <item>Török (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Méret</string>
+    <string name="video_subtitles_size_smaller">Kisebb</string>
+    <string name="video_subtitles_size_larger">Nagyobb</string>
+    <string name="video_subtitles_style">Feliratstílus</string>
+    <string name="video_subtitles_style_system">Rendszer szerinti</string>
+    <string name="video_subtitles_style_system_summary">Az Android feliratbeállításai (Kisegítő lehetőségek › Feliratok)</string>
+    <string name="video_subtitles_style_file">A fájl saját stílusa</string>
+    <string name="video_subtitles_style_file_summary">Az ASS és SSA fájlok megőrzik saját színeiket, betűtípusaikat és méreteiket</string>
+    <string name="video_subtitles_style_reset">Stílus visszaállítása</string>
+    <string name="video_subtitles_preview_text">Üdvözlet Kölnből –\nígy néznek ki a feliratok.</string>
+    <string name="video_subtitles_preview_description">Felirat előnézete világos és sötét képen</string>
+    <string name="video_subtitles_font">Betűtípus</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Normál</item>
+        <item>Közepes vastagságú</item>
+        <item>Keskeny</item>
+        <item>Talpas</item>
+    </string-array>
+    <string name="video_subtitles_position">Magasság</string>
+    <string name="video_subtitles_position_summary">Távolság a kép alsó szélétől</string>
+    <string name="video_subtitles_position_lower">Lejjebb</string>
+    <string name="video_subtitles_position_higher">Feljebb</string>
+    <string name="video_subtitles_background">Szegély</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Körvonal</item>
+        <item>Árnyék</item>
+        <item>Háttérdoboz</item>
+    </string-array>
+    <string name="video_subtitles_color">Szín</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Fehér</item>
+        <item>Sárga</item>
+        <item>Cián</item>
+        <item>Zöld</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Ez a feliratsáv képekből áll, ezért a méret- és színbeállítások nem hatnak rá.</string>
+    <string name="video_subtitles_not_subtitle">Ez nem feliratfájl (SRT, VTT, ASS, SSA vagy TTML).</string>
+    <string name="video_subtitles_read_error">Nem sikerült beolvasni a feliratokat.</string>
+    <string name="video_subtitles_too_large">A feliratfájl túl nagy.</string>
+    <string name="video_settings_cat_subtitles">Feliratok</string>
+    <string name="video_settings_subtitle_language">Előnyben részesített feliratnyelv</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Az eszköz nyelve</item>
+        <item>Német</item>
+        <item>Angol</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Feliratok automatikus bekapcsolása</string>
+    <string name="video_settings_subtitles_auto_summary">Ha a hang más nyelvű, automatikusan megjelenik a nyelvednek megfelelő felirat, elsősorban a videó melletti fájlból, ennek hiányában a beépített feliratsávból.</string>
+    <string name="video_settings_subtitle_reading">Olvasási segítség</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Ki</item>
+        <item>Normál (17 karakter másodpercenként)</item>
+        <item>Lassú (13 karakter másodpercenként)</item>
+        <item>Gyors (20 karakter másodpercenként)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Rövid lassítás gyors feliratnál</string>
+    <string name="video_settings_subtitle_slow_down_summary">Ha egy feliratsor gyorsabb olvasást igényel a beállítottnál, a videó 0,9×-es sebességgel fut, amíg a sor látható. A hangmagasság nem változik.</string>
+    <string name="video_settings_subtitle_sounds">Hangleírások megjelenítése</string>
+    <string name="video_settings_subtitle_sounds_summary">A feliratfájlokban szereplő jelzések, például [ZENE] vagy (AJTÓCSAPÓDÁS)</string>
+    <string name="video_settings_subtitle_speaker_colors">Beszélők nevének színezése</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Minden beszélő neve (például ANNA:) saját színt kap – sárga, cián vagy zöld.</string>
+</resources>

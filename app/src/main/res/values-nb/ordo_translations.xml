@@ -1,0 +1,2183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">av %1$s</string>
+    <string name="about_developer_role">Utvikler · GitHub</string>
+    <string name="ai_open">Gi Ordo en kommando</string>
+    <string name="ai_title">Hva skal Ordo gjøre?</string>
+    <string name="ai_subtitle">Skriv eller dikter en kommando. Ordo viser deg alt før noe endres.</string>
+    <string name="ai_hint">F.eks. MP3s from Download to Music</string>
+    <string name="ai_send">Send</string>
+    <string-array name="ai_thinking">
+        <item>Leser kommandoen din …</item>
+        <item>Planlegger trinnene …</item>
+        <item>Nesten ferdig …</item>
+    </string-array>
+    <string name="ai_finding_files">Finner filer …</string>
+    <string name="ai_action_move">Flytt</string>
+    <string name="ai_action_copy">Kopier</string>
+    <string name="ai_action_delete">Flytt til papirkurven</string>
+    <string name="ai_action_organize">Rydd opp</string>
+    <string name="ai_route_from_to">Fra %1$s til %2$s</string>
+    <string name="ai_route_from">Fra %1$s</string>
+    <string name="ai_route_by_type">Sorter %1$s i mapper etter type</string>
+    <string name="ai_route_by_month">Sorter %1$s i mapper etter måned</string>
+    <string name="ai_internal_storage">Intern lagring</string>
+    <string name="ai_note_trash">Flyttes til papirkurven og kan gjenopprettes i %d dager.</string>
+    <string name="ai_note_trash_never">Flyttes til papirkurven og blir der til du tømmer den.</string>
+    <string name="ai_note_new_folder">Mappen «%s» opprettes.</string>
+    <string name="ai_edit">Endre</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Navnet inneholder «%s»</string>
+    <string name="ai_filter_larger">Større enn %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Bare ekstra kopier (originalen beholdes)</string>
+    <string name="ai_large_delete_text">Fra %1$s, totalt %2$s. Du er i ferd med å slette mye, så sjekk at dette er det du ønsker.</string>
+    <string name="ai_kind_audio">Lyd</string>
+    <string name="ai_kind_video">Videoer</string>
+    <string name="ai_kind_image">Bilder</string>
+    <string name="ai_kind_document">Dokumenter</string>
+    <string name="ai_kind_archive">Arkiver</string>
+    <string name="ai_kind_other">Annet</string>
+    <string name="ai_ask_source">Hvilken mappe mener du?</string>
+    <string name="ai_ask_destination">Hvor skal filene plasseres?</string>
+    <string name="ai_ask_text">Velg en mappe eller legg den til i kommandoen.</string>
+    <string name="ai_refused_unsupported_title">Ordo kan ikke gjøre det ennå</string>
+    <string name="ai_refused_unsupported_text">Ordo kan flytte og kopiere filer, rydde opp i dem og legge dem i papirkurven.</string>
+    <string name="ai_refused_delete_title">Best å spørre først</string>
+    <string name="ai_refused_delete_text">Vil du slette filer? Si det tydelig, f.eks. «Delete …».</string>
+    <string name="ai_refused_protected_title">Denne mappen er beskyttet</string>
+    <string name="ai_refused_protected_text">Systemmapper, skjulte mapper og kamerabildene dine forblir urørte. Nevn kameraet i kommandoen hvis det er det du mener.</string>
+    <string name="ai_refused_trash_off_title">Papirkurven er deaktivert</string>
+    <string name="ai_refused_trash_off_text">Ordo sletter bare ved å flytte filer til papirkurven. Aktiver den i innstillingene først.</string>
+    <string name="ai_no_files_title">Ingen treff</string>
+    <string name="ai_no_files_text">Ingen filer i %s samsvarer med kommandoen din.</string>
+    <string name="ai_undo">Angre</string>
+    <string name="ai_setup_title">Sett opp Ordo AI</string>
+    <string name="ai_setup_subtitle">Gi kommandoer med egne ord. Ordo lager en plan som du bekrefter.</string>
+    <string name="ai_setup_privacy">Kjører lokalt på telefonen. Filene og kommandoene dine forlater aldri enheten.</string>
+    <string name="ai_check_ram">Minne: %1$s (krever %2$s)</string>
+    <string name="ai_check_space">Ledig plass: %1$s (krever %2$s)</string>
+    <string name="ai_needs_more_memory">Enheten din har %1$s minne (RAM), men dette krever minst %2$s.</string>
+    <string name="ai_needs_instead">Du kan også finne, sortere og rydde opp i filer i Ordo uten KI.</string>
+    <string name="ai_needs_free_memory">Bare %1$s minne er ledig nå, og KI trenger omtrent %2$s. Lukk andre apper og prøv igjen.</string>
+    <string name="ai_check_device_ok">64-biters prosessor</string>
+    <string name="ai_check_device_bad">Krever en 64-biters prosessor</string>
+    <string name="ai_check_device_old">Krever en nyere prosessor</string>
+    <string name="ai_setup_download">Last ned KI via Wi-Fi (%s)</string>
+    <string name="ai_setup_not_enough">Denne telefonen kan ikke kjøre Ordo AI</string>
+    <string name="ai_setup_retry">Prøv nedlastingen på nytt</string>
+    <string name="ai_download_progress">%1$s av %2$s · %3$d %% · fortsetter i bakgrunnen</string>
+    <string name="ai_download_paused">Satt på pause – venter på tilkobling</string>
+    <string name="ai_download_failed">Nedlastingen stoppet. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="ai_verifying">Kontrollerer nedlastingen …</string>
+    <string name="ai_verify_failed">Den nedlastede filen var skadet og er fjernet. Prøv igjen.</string>
+    <string name="ai_ready">Klar. Gi din første kommando.</string>
+    <string name="ai_starting">Starter KI …</string>
+    <string name="ai_start_failed_title">KI kunne ikke starte</string>
+    <string name="ai_start_failed_text">Lukk andre apper for å frigjøre minne, og prøv igjen.</string>
+    <string name="ai_retry">Prøv igjen</string>
+    <string name="ai_phase_download">Trinn 2 av 3 · Nedlasting</string>
+    <string name="ai_phase_verify">Trinn 3 av 3 · Sikkerhetskontroll</string>
+    <string name="ai_phase_ready">Klar</string>
+    <string name="ai_download_progress_rate">%1$s av %2$s · %3$s/s · %4$s igjen</string>
+    <string name="ai_download_starting">Kobler til…</string>
+    <string name="ai_running">Ordo gjennomfører planen…</string>
+    <string name="ai_interrupted_title">Siste kommando ble avbrutt</string>
+    <string name="ai_interrupted_text">Noen filer kan allerede være flyttet eller kopiert. Sjekk mappene før du kjører en kommando på nytt.</string>
+    <string name="ai_ask_which">Flere mapper har dette navnet. Hvilken mener du?</string>
+    <string name="ai_check_passed">oppfylt</string>
+    <string name="ai_check_failed">ikke oppfylt</string>
+    <string name="ai_download_no_space">Ikke nok ledig plass. Frigjør plass og prøv igjen.</string>
+    <string name="ai_download_waiting_wifi">Venter på Wi-Fi</string>
+    <string name="ai_mobile_data">Last ned med mobildata i stedet</string>
+    <string name="ai_remove_title">Fjern KI-modellen</string>
+    <string name="ai_remove_text">Dette frigjør %s. Du kan laste den ned igjen når som helst.</string>
+    <string name="ai_remove_confirm">Fjern</string>
+    <string name="ai_removed">KI-modellen er fjernet</string>
+    <string name="ai_show_files">Filer</string>
+    <string name="ai_show_extension">%s-filer</string>
+    <string name="ai_show_larger">over %1$d %2$s</string>
+    <string name="ai_show_today">fra i dag</string>
+    <string name="ai_show_named">med navnet «%s»</string>
+    <string name="ai_show_word">med «%s»</string>
+    <string name="ai_show_in">i %s</string>
+    <string name="ai_show_largest_first">største først</string>
+    <string name="ai_show_newest_first">nyeste først</string>
+    <string name="ai_show_text_note">Foreløpig søkes det bare i filnavn for PDF- og Office-filer.</string>
+    <string name="ai_show_capped">Mange filer: Ordo avsluttet søket tidlig og viser bare en del av resultatene.</string>
+    <string name="ai_hint_title">Det kan ikke Ordo vite ennå</string>
+    <string name="ai_hint_opened">Jeg kan ikke se når du sist åpnet en fil. Jeg kan vise deg filer som ikke er endret på en måned.</string>
+    <string name="ai_hint_opened_action">Vis uendrede filer</string>
+    <string name="ai_hint_work">Jeg vet ikke hvilke filer du bruker til jobb. Oppgi et ord fra filnavnet eller teksten, for eksempel firmanavnet.</string>
+    <string name="ai_hint_conversation">Jeg husker ikke tidligere kommandoer ennå. Si nøyaktig hvilke filer du mener.</string>
+    <string name="ai_hint_searched">Jeg lagrer ingen søkehistorikk. Oppgi et ord fra filnavnet.</string>
+    <string name="ai_hint_habit">Jeg lærer ikke vanene dine ennå. Si hvordan jeg skal sortere, for eksempel etter type eller måned.</string>
+    <string name="ai_hint_dismiss">Trykk for å skrive en ny kommando</string>
+    <string name="ai_filter_word">Inneholder «%s»</string>
+    <string name="ai_filter_today">Endret i dag</string>
+    <string name="ai_net_ask_title">Et raskt spørsmål</string>
+    <string name="ai_net_ask_refine">Endre kommandoen ovenfor og send den på nytt.</string>
+    <string name="ai_net_ask_model">Hvilke filer mener du? Oppgi for eksempel mappen eller en tidsperiode.</string>
+    <string name="ai_net_ask_no_source">Hvilken mappe skal jeg bruke? Oppgi navnet, for eksempel «from Download».</string>
+    <string name="ai_net_ask_no_dest">Hvor skal filene legges? Oppgi mappen, for eksempel «to Documents».</string>
+    <string name="ai_net_ask_ambiguous_folder">Flere mapper passer: %1$s. Hvilken mener du?</string>
+    <string name="ai_net_ask_unknown_folder">Jeg finner ingen mappe som heter «%1$s». Hva heter den nøyaktig?</string>
+    <string name="ai_net_ask_uncovered">Hva mener du med «%1$s»? Hvis det står i filnavnet, skriv «with %1$s in the name».</string>
+    <string name="ai_net_ask_no_reading">Jeg finner ingen filer som passer til «%1$s». Står det i filnavnet? Oppgi ellers mappen eller en tidsperiode.</string>
+    <string name="ai_net_ask_without">Fortsett uten %1$s</string>
+    <string name="ai_net_left_out">Jeg utelot %1$s. Sjekk filene.</string>
+    <string name="ai_net_ask_exception">Skal noen filer forbli urørt? Jeg forstår bare unntak med «except», for eksempel «Delete all PDFs in Download except Invoice».</string>
+    <string name="ai_net_ask_vague_time">Hva mener du med «%1$s»? Vær mer presis, for eksempel «older than a year».</string>
+    <string name="ai_net_ask_vague_size">Hvor stort er «%1$s» for deg? For eksempel «larger than 100 MB».</string>
+    <string name="ai_net_refuse_memory">Jeg husker ikke tidligere kommandoer eller søk. Si nøyaktig hvilke filer du mener.</string>
+    <string name="ai_net_refuse_archive">Jeg kan ikke komprimere filer til ZIP eller pakke ut ZIP-filer ennå.</string>
+    <string name="ai_net_refuse_convert">Jeg kan ikke konvertere eller slå sammen filer.</string>
+    <string name="ai_net_refuse_rename">Jeg kan ikke gi filer nytt navn med en kommando ennå. Trykk og hold på filen og velg «Gi nytt navn».</string>
+    <string name="ai_net_refuse_share">Jeg kan ikke dele eller sende filer med en kommando. Trykk og hold på filen og velg «Del».</string>
+    <string name="ai_net_refuse_open">Jeg kan ikke åpne, spille av eller skrive ut filer med en kommando. Jeg kan vise deg filen, så kan du trykke på den.</string>
+    <string name="ai_net_refuse_restore">Jeg kan ikke gjenopprette filer med en kommando. Alt du har slettet, ligger i papirkurven og kan gjenopprettes der.</string>
+    <string name="ai_net_refuse_edit">Jeg kan ikke redigere filer.</string>
+    <string name="ai_show_between">%1$s til %2$s</string>
+    <string name="ai_show_since">siden %1$s</string>
+    <string name="ai_show_until">til %1$s</string>
+    <string name="ai_show_min_size">fra %1$s</string>
+    <string name="ai_show_max_size">opptil %1$s</string>
+    <string name="ai_show_terms">med «%1$s»</string>
+    <string name="ai_show_without">uten %1$s</string>
+    <string name="ai_show_oldest_first">eldste først</string>
+    <string name="ai_show_smallest_first">minste først</string>
+    <string name="ai_download_not_published">Tillegget for KI-kommandoer er ikke tilgjengelig ennå. Det kommer i en senere oppdatering.</string>
+    <string name="ai_net_none">Ordo kan finne og vise filer, flytte, kopiere, rydde opp i dem og legge dem i papirkurven.</string>
+    <string name="ai_net_quoted">«%1$s»</string>
+    <string name="ai_net_dropped">Jeg fant ingen treff med alle disse samtidig: %1$s. Derfor søkte jeg bare etter %2$s.</string>
+    <string name="ai_net_dropped_all">Jeg fant ingen treff for %1$s, så jeg viser alle andre treff.</string>
+    <string name="ai_net_count_warning">Du sa %1$d, men jeg fant %2$d. Sjekk listen nøye.</string>
+    <string name="ai_net_and">" og "</string>
+    <string name="analysis_usage_title">Lagring</string>
+    <string name="analysis_usage_subtitle">%1$s av %2$s</string>
+    <string name="analysis_usage_center_label">brukt</string>
+    <string name="analysis_kind_image">Bilder</string>
+    <string name="analysis_kind_audio">Lyd</string>
+    <string name="analysis_kind_document">Dokumenter</string>
+    <string name="analysis_kind_video">Videoer</string>
+    <string name="analysis_kind_apps">APK-filer</string>
+    <string name="analysis_kind_other">Andre filer</string>
+    <string name="analysis_kind_system">System- og appdata</string>
+    <string name="analysis_kind_free">Ledig</string>
+    <string name="analysis_cleanup_title">Oppryddingsmuligheter</string>
+    <string name="analysis_cleanup_headline">%s kan frigjøres trygt</string>
+    <string name="analysis_cleanup_none">Ingenting å rydde opp i – alt er ryddig.</string>
+    <string name="analysis_cleanup_duplicates">Duplikater</string>
+    <string name="analysis_cleanup_large">Store filer</string>
+    <string name="analysis_cleanup_old">Uendret i 6 måneder</string>
+    <string name="analysis_cleanup_apks">APK-filer</string>
+    <string name="analysis_cleanup_trash">Papirkurv</string>
+    <string name="analysis_cleanup_thumbnails">Hurtiglager for miniatyrbilder</string>
+    <string name="analysis_cleanup_thumbnails_hint">Galleriet oppretter dem på nytt ved behov</string>
+    <string name="analysis_cleanup_system_trash">Androids papirkurv</string>
+    <string name="analysis_cleanup_system_trash_hint">Slettet i andre apper. Android tømmer papirkurven etter 30 dager</string>
+    <string name="analysis_cleanup_empty_folders">Tomme mapper</string>
+    <string name="analysis_view">Vis</string>
+    <string name="analysis_suggestions_title">Forslag</string>
+    <string name="analysis_suggestion_old_downloads">Nedlastinger eldre enn 6 måneder</string>
+    <string name="analysis_suggestion_download_apks">APK-filer i «Download»</string>
+    <string name="analysis_preview">Forhåndsvisning</string>
+    <string name="analysis_treemap_title">Hva tar opp plass?</string>
+    <string name="analysis_treemap_subtitle">Største mapper – trykk på en for å åpne den</string>
+    <string name="analysis_growth_title">Nye data per måned</string>
+    <string name="analysis_growth_subtitle">Snitt på %1$s per måned · %2$s denne måneden</string>
+    <string name="analysis_kind_mine">Dine filer</string>
+    <string name="analysis_cleanup_safe_none">Gå gjennom disse filene før du sletter dem.</string>
+    <string name="analysis_cleanup_review">Verdt å sjekke</string>
+    <string name="analysis_folder_apps">Appfiler (%s)</string>
+    <string name="analysis_folder_hidden">%s (skjult)</string>
+    <string name="analysis_usage_mine_hint">Bilder, videoer, musikk, nedlastinger – alt du lagrer selv</string>
+    <string name="analysis_usage_system_hint">Selve Android, appene dine og appdataene</string>
+    <string name="analysis_usage_free_hint">Plass til nye bilder, apper og oppdateringer</string>
+    <string name="analysis_open_folder">Åpne i fillisten</string>
+    <string name="analysis_share_of_files">%s av filene dine</string>
+    <string name="analysis_share_of_folder">%1$s av %2$s</string>
+    <string name="analysis_files_subtitle">Trykk på ringen for detaljer eller på en rad for å se filene</string>
+    <string name="analysis_scan_walking">Leser lagringen</string>
+    <string name="analysis_scan_comparing">Ser etter duplikater</string>
+    <string name="analysis_chart_show_each">Vis hver type</string>
+    <string name="analysis_chart_all_types">Alle typer</string>
+    <string name="analysis_tile_loose">Løse filer</string>
+    <string name="analysis_tile_direct">Filer i %s</string>
+    <string name="analysis_map_hint">Trykk på en flis for detaljer</string>
+    <string name="cast_title">Spill av på TV</string>
+    <string name="cast_searching">Ser etter TV-er og høyttalere på dette Wi-Fi-nettverket…</string>
+    <string name="cast_none_found">Ingen TV funnet ennå. Telefonen og TV-en må være på samme Wi-Fi-nettverk.</string>
+    <string name="cast_this_phone">Denne telefonen</string>
+    <string name="cast_this_phone_summary">Spilles av her</string>
+    <string name="cast_connecting">Kobler til…</string>
+    <string name="cast_playing_here">Spilles av nå</string>
+    <string name="cast_stop">Stopp casting</string>
+    <string name="cast_chip">Spilles av på %1$s</string>
+    <string name="cast_chip_connecting">Kobler til %1$s…</string>
+    <string name="cast_privacy">Ordo sender sangen som spilles av, eventuelt omslagsbilde og tittelen (filnavnet hvis tittelen mangler) til denne TV-en. Artist, album og spornummer sendes også hvis filen inneholder dem. Opplysningene sendes bare til denne TV-en og kun under avspilling.</string>
+    <string name="cast_effects_note">Lydeffekter fungerer bare på denne telefonen.</string>
+    <string name="cast_error_connect">Kunne ikke koble til %1$s.</string>
+    <string name="cast_error_identity">%1$s kunne ikke bevise at den er en ekte Cast-enhet, så Ordo koblet ikke til.</string>
+    <string name="cast_changed_title">Er dette virkelig %1$s?</string>
+    <string name="cast_changed_message">%1$s vises som en annen enhet enn sist. Koble bare til hvis du har byttet ut eller tilbakestilt enheten.</string>
+    <string name="cast_changed_connect">Koble til likevel</string>
+    <string name="cast_unfamiliar">Annen enhet enn sist</string>
+    <string name="cast_error_lost">Tilkoblingen til %1$s ble brutt. Musikken er satt på pause her.</string>
+    <string name="music_recently_added">Nylig lagt til</string>
+    <string name="music_playing_from">Fra «%1$s»</string>
+    <string name="music_play_on">Spill av på</string>
+    <string name="music_output_system">Hodetelefoner, Bluetooth, høyttaler</string>
+    <string name="music_curve_hint">Hold et punkt et øyeblikk, og dra</string>
+    <string name="music_tone_voices">Stemmer</string>
+    <string name="page_settings_appearance">Farger, mørk modus, språk</string>
+    <string name="page_settings_launcher_icons">Appikoner og fargene deres</string>
+    <string name="page_settings_storage">Plasseringer og bokmerker</string>
+    <string name="page_settings_trash">Hvor lenge slettede filer beholdes</string>
+    <string name="page_form_address">Adresse</string>
+    <string name="page_form_host">Serveradresse</string>
+    <string name="page_form_sign_in_with">Logg på med</string>
+    <string name="page_form_login">Pålogging</string>
+    <string name="page_form_more">Mer</string>
+    <string name="page_form_connect">Koble til</string>
+    <string name="page_form_save_unchecked">Lagre uten å sjekke</string>
+    <string name="page_storages_hint">Her er alt Ordo kan åpne: enheten din, SD-kort og servere, for eksempel NAS-en din hjemme.</string>
+    <string name="page_bookmarks_hint">Mapper du ofte trenger, for eksempel Fakturaer. De vises i sidemenyen.</string>
+    <string name="text_editor_unsaved">Ikke lagret</string>
+    <string name="settings_pictures_start">Start med</string>
+    <string name="settings_pictures_start_last">Der du slapp</string>
+    <string name="settings_pictures_size">Bildestørrelse</string>
+    <string name="settings_pictures_size_small">Liten</string>
+    <string name="settings_pictures_size_normal">Normal</string>
+    <string name="settings_pictures_size_large">Stor</string>
+    <string name="settings_pictures_hidden">Skjulte album</string>
+    <string name="settings_pictures_hide">Skjul album</string>
+    <string name="settings_pictures_hidden_none">Alle album vises</string>
+    <string name="settings_pictures_hidden_count">Skjult: %1$d</string>
+    <string name="settings_pictures_show_again">Trykk for å vise albumet igjen</string>
+    <string name="settings_pictures_hide_hint">Valgte album vises ikke på tidslinjen eller i albumlisten. Ingenting slettes. Du kan fortsatt finne bildene via søk, filbehandleren og andre apper.</string>
+    <string name="gallery_all_hidden">Alle album er skjult. Du kan vise dem igjen i Innstillinger.</string>
+    <string name="settings_pictures_export">Eksporterte kopier</string>
+    <string name="settings_pictures_strip_on">Kopien inneholder ingen opplysninger om sted eller kamera</string>
+    <string name="settings_pictures_strip_off">Kopien beholder opplysninger om sted og kamera</string>
+    <string name="headphones_title">Hodetelefoner</string>
+    <string name="headphones_entry_summary">Av · tilbyr virtuell surroundlyd, fyldig lyd ved lavt volum og hodetelefonkorreksjon</string>
+    <string name="headphones_open">Åpne hodetelefoninnstillinger</string>
+    <string name="headphones_virtual_surround">Virtuell surroundlyd</string>
+    <string name="headphones_virtual_surround_summary">5.1- og 7.1-lyd høres ut som om den kommer fra høyttalere rundt deg i stedet for inni hodet. Bare med hodetelefoner og når Android ikke allerede bruker romlyd. For musikk gjelder det fra neste spor.</string>
+    <string name="headphones_virtual_surround_format">Virtuell surroundlyd: %1$s-lyd høres ut som om den kommer fra høyttalere rundt deg</string>
+    <string name="headphones_calibration_title">Hvor høyt spiller hodetelefonene dine?</string>
+    <string name="headphones_calibration_summary">Tilpasser «Fyldig lyd ved lavt volum» til hodetelefonene dine. Velg «Høyere» hvis de spiller høyt selv ved lavt volum.</string>
+    <string name="headphones_calibration_quieter">Lavere</string>
+    <string name="headphones_calibration_normal">Normal</string>
+    <string name="headphones_calibration_louder">Høyere</string>
+    <string name="headphones_correction_title">Hodetelefonkorreksjon</string>
+    <string name="headphones_correction_summary">Jevner ut lyden i hodetelefonene dine basert på målinger fra AutoEq. Fungerer bare med tilkoblede hodetelefoner.</string>
+    <string name="headphones_correction_search">Søk etter modell, f.eks. HD 650</string>
+    <string name="headphones_correction_off">Slå av korreksjon</string>
+    <string name="headphones_correction_state">Korreksjon: %1$s</string>
+    <string name="headphones_correction_source">Målt av %1$s</string>
+    <string name="headphones_correction_selected">%1$s, valgt</string>
+    <string name="headphones_correction_none">Fant ingen modell</string>
+    <string name="headphones_correction_more">Viser %1$d av %2$d. Skriv mer for å begrense søket.</string>
+    <string name="headphones_correction_count">%1$d modeller</string>
+    <string name="home_storage_open">Åpne</string>
+    <string name="home_storage_analyze">Analyser</string>
+    <string name="image_editor_title">Rediger bilde</string>
+    <string name="image_editor_crop">Beskjær og roter</string>
+    <string name="image_editor_crop_tool">Beskjær</string>
+    <string name="image_editor_light">Lys</string>
+    <string name="image_editor_color">Farge</string>
+    <string name="image_editor_heal">Retusjer</string>
+    <string name="image_editor_heal_description">Mal over en flekk for å fjerne den</string>
+    <string name="image_editor_heal_limit_reached">Du kan fjerne opptil 64 flekker.</string>
+    <string name="image_editor_curves">Kurver</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Filtre</string>
+    <string name="image_editor_strength">Styrke</string>
+    <string name="image_editor_import_lut">Importer</string>
+    <string name="image_editor_lut_import_error">Kunne ikke importere dette .cube-filteret.</string>
+    <string name="image_editor_brush_point_budget_reached">Det er ikke plass til flere penselstrøk her.</string>
+    <string name="image_editor_look_warm">Varm</string>
+    <string name="image_editor_look_cool">Kjølig</string>
+    <string name="image_editor_look_faded">Falmet</string>
+    <string name="image_editor_look_contrast">Kontrast+</string>
+    <string name="image_editor_look_mono">Svart-hvitt</string>
+    <string name="image_editor_look_film">Film</string>
+    <string name="image_editor_look_none">Ingen</string>
+    <string name="image_editor_save_look">Lagre filter</string>
+    <string name="image_editor_look_name">Navn</string>
+    <string name="image_editor_look_saved">Filter lagret</string>
+    <string name="image_editor_look_save_error">Kunne ikke lagre filteret.</string>
+    <string name="image_editor_look_options">Gi nytt navn eller slett</string>
+    <string name="image_editor_look_delete_confirm">Slette filteret «%1$s»?</string>
+    <string name="image_editor_exposure">Eksponering</string>
+    <string name="image_editor_contrast">Kontrast</string>
+    <string name="image_editor_levels">Nivåer</string>
+    <string name="image_editor_temperature">Temperatur</string>
+    <string name="image_editor_tint">Fargestikk</string>
+    <string name="image_editor_saturation">Metning</string>
+    <string name="image_editor_vibrance">Fargeintensitet</string>
+    <string name="image_editor_hue">Kulør</string>
+    <string name="image_editor_lightness">Lyshet</string>
+    <string name="image_editor_straighten">Rett opp</string>
+    <string name="image_editor_rotate">Roter 90°</string>
+    <string name="image_editor_flip">Speilvend</string>
+    <string name="image_editor_free">Fri</string>
+    <string name="image_editor_original">Original</string>
+    <string name="image_editor_compare">Sammenlign før og etter</string>
+    <string name="image_editor_edited">Redigert</string>
+    <string name="image_editor_undo">Angre</string>
+    <string name="image_editor_redo">Gjør om</string>
+    <string name="image_editor_reset_all">Tilbakestill alt</string>
+    <string name="image_editor_panel_bottom">Panel nederst</string>
+    <string name="image_editor_tools">Verktøy</string>
+    <string name="image_editor_export_copy">Eksporter en kopi</string>
+    <string name="image_editor_leave_title">Lagre endringene?</string>
+    <string name="image_editor_cancel">Avbryt</string>
+    <string name="image_editor_open">Åpne</string>
+    <string name="image_editor_exporting">Eksporterer bilde</string>
+    <string name="image_export_format">Format</string>
+    <string name="image_export_auto">Automatisk (PNG for PNG-bilder og gjennomsiktige bilder, ellers JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Størrelse</string>
+    <string name="image_export_original_size">Original størrelse</string>
+    <string name="image_export_long_edge_4096">Lengste side 4096 px</string>
+    <string name="image_export_long_edge_2048">Lengste side 2048 px</string>
+    <string name="image_export_long_edge_1080">Lengste side 1080 px</string>
+    <string name="image_export_strip_metadata">Fjern steds- og kameraopplysninger</string>
+    <string name="image_editor_exported">Kopi eksportert</string>
+    <string name="image_editor_error">Kunne ikke redigere bildet.</string>
+    <string name="image_editor_source_missing">Bildet finnes ikke lenger. Du kan fortsatt se endringene dine, men du kan ikke lagre dem.</string>
+    <string name="image_editor_decrease">Reduser %1$s</string>
+    <string name="image_editor_increase">Øk %1$s</string>
+    <string name="image_editor_hsl_range">Kulørområde ved %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Noen lagrede endringer kan ikke vises.</string>
+    <string name="image_recipe_copy">Kopier innstillinger</string>
+    <string name="image_recipe_paste">Lim inn innstillinger</string>
+    <string name="image_recipe_include_crop_rotation">Bruk beskjæring og rotasjon</string>
+    <string name="image_recipe_export_copies">Eksporter også som kopier</string>
+    <string name="image_recipe_paste_dialog_title">Lim inn innstillinger</string>
+    <string name="image_recipe_copied">Innstillinger kopiert</string>
+    <string name="image_recipe_copy_error">Kunne ikke kopiere innstillingene</string>
+    <string name="image_recipe_batch_progress_title">Bruker bildeinnstillinger</string>
+    <string name="image_recipe_batch_progress_format">%1$d av %2$d bilder</string>
+    <string name="image_recipe_batch_result_title">Bildeinnstillinger brukt</string>
+    <string name="image_recipe_batch_result_summary">%1$d fullført, %2$d hoppet over, %3$d mislyktes</string>
+    <string name="image_recipe_read_error">Kan ikke lese bildet</string>
+    <string name="image_recipe_decode_error">Kan ikke åpne bildet</string>
+    <string name="image_recipe_saved_unreadable">Kan ikke lese den lagrede redigeringen</string>
+    <string name="image_editor_draft_unreadable">Noen av de ulagrede endringene kunne ikke gjenopprettes.</string>
+    <string name="image_recipe_export_failed">Innstillinger brukt, men kopien kunne ikke eksporteres: %1$s</string>
+    <string name="image_editor_highlights">Høylys</string>
+    <string name="image_editor_shadows">Skygger</string>
+    <string name="image_editor_whites">Hvite toner</string>
+    <string name="image_editor_blacks">Svarte toner</string>
+    <string name="image_editor_effects">Effekter</string>
+    <string name="image_editor_vignette">Vignettering</string>
+    <string name="image_editor_grain">Korn</string>
+    <string name="image_editor_sharpen">Oppskarping</string>
+    <string name="image_editor_vignette_midpoint">Midtpunkt</string>
+    <string name="image_editor_vignette_feather">Myk overgang</string>
+    <string name="image_editor_grain_size">Kornstørrelse</string>
+    <string name="image_editor_sharpen_radius">Radius</string>
+    <string name="image_editor_sharpen_masking">Maskering</string>
+    <string name="image_editor_detail">Detaljer</string>
+    <string name="image_editor_noise_luminance">Reduser støy</string>
+    <string name="image_editor_noise_color">Reduser fargestøy</string>
+    <string name="image_editor_grading">Fargegradering</string>
+    <string name="image_editor_midtones">Mellomtoner</string>
+    <string name="image_editor_grading_balance">Balanse</string>
+    <string name="image_editor_grading_blend">Blanding</string>
+    <string name="image_editor_clarity">Klarhet</string>
+    <string name="image_editor_texture">Tekstur</string>
+    <string name="image_editor_dehaze">Fjern dis</string>
+    <string name="image_editor_whole_picture">Hele bildet</string>
+    <string name="image_editor_layer_opacity">Dekkevne</string>
+    <string name="image_editor_layer_hide">Skjul</string>
+    <string name="image_editor_layer_show">Vis</string>
+    <string name="image_editor_layer_hidden">Skjult</string>
+    <string name="image_editor_layer_up">Flytt opp</string>
+    <string name="image_editor_layer_down">Flytt ned</string>
+    <string name="image_editor_auto">Auto</string>
+    <string name="image_editor_histogram">Histogram</string>
+    <string name="image_editor_highlights_clipped">Utbrente høylys: %1$s</string>
+    <string name="image_editor_shadows_clipped">Gjengrodde skygger: %1$s</string>
+    <string name="image_viewer_share_which">Hvilken versjon vil du dele?</string>
+    <string name="image_viewer_share_preparing">Klargjør det redigerte bildet</string>
+    <string name="image_viewer_share_edited_error">Kunne ikke dele det redigerte bildet.</string>
+    <string name="image_editor_ai">KI</string>
+    <string name="image_editor_ai_tap">Trykk for å velge</string>
+    <string name="image_editor_ai_subject">Finn motiv</string>
+    <string name="image_editor_ai_erase">Fjern objekt</string>
+    <string name="image_editor_ai_upscale">Oppskaler ×4</string>
+    <string name="image_editor_ai_tap_hint">Trykk på det du vil beholde. Hvert trykk utvider markeringen.</string>
+    <string name="image_editor_ai_subject_hint">Finner hovedmotivet i bildet.</string>
+    <string name="image_editor_ai_quick_instead">Den raske versjonen brukes i stedet på denne enheten.</string>
+    <string name="image_editor_ai_erase_hint">Mal over det som skal fjernes.</string>
+    <string name="image_editor_ai_quality">Best kvalitet</string>
+    <string name="image_editor_ai_upscale_hint">Forstørrer bildet 4×, opptil 32 megapiksler.</string>
+    <string name="image_editor_ai_save_cutout">Klipp ut</string>
+    <string name="image_editor_ai_clear">Fjern markering</string>
+    <string name="image_editor_ai_erase_run">Fjern</string>
+    <string name="image_editor_ai_upscale_run">Oppskaler</string>
+    <string name="image_editor_ai_saving_cutout">Klipper ut</string>
+    <string name="image_editor_ai_failed">KI-verktøyet kunne ikke fullføre. Bildet ditt er uendret.</string>
+    <string name="image_editor_object_removed">Objekt fjernet</string>
+    <string name="image_editor_background_removed">Bakgrunn fjernet</string>
+    <string name="image_editor_cut_out">Motiv klippet ut</string>
+    <string name="image_editor_enlarged">Bilde forstørret</string>
+    <string name="image_editor_save_new_picture">Lagrer et nytt bilde. Originalen forblir uendret.</string>
+    <string name="image_editor_picture_saved">Lagret som nytt bilde. Originalen er uendret.</string>
+    <string name="image_editor_selection_empty">Ingenting er valgt ennå</string>
+    <string name="image_editor_selection_ready">Område markert</string>
+    <string name="image_editor_ai_erasing">Fjerner objektet</string>
+    <string name="image_editor_ai_upscaling">Oppskalerer</string>
+    <string name="image_editor_ai_unsupported">KI-verktøyene for bilder krever en 64-biters enhet.</string>
+    <string name="image_editor_ai_download">Last ned (%1$s)</string>
+    <string name="image_editor_ai_download_text">Modellen (%1$s) lastes ned én gang og kjøres deretter på denne enheten. Bildet ditt forlater aldri enheten.</string>
+    <string name="image_editor_ai_download_progress">%1$s av %2$s</string>
+    <string name="image_editor_ai_download_not_found">Modellen er ikke tilgjengelig akkurat nå. Prøv igjen senere.</string>
+    <string name="image_editor_ai_remove_models">Fjern KI-modeller (%1$s)</string>
+    <string name="image_viewer_details">Detaljer</string>
+    <string name="image_viewer_details_lens">Objektiv</string>
+    <string name="image_viewer_details_exposure">Eksponering</string>
+    <string name="image_viewer_details_show_on_map">Vis på kart</string>
+    <string name="image_export_too_large">Bildet er for stort til å eksporteres i original størrelse. Velg en mindre størrelse.</string>
+    <string name="image_editor_ai_studio">KI-verktøy</string>
+    <string name="image_editor_ai_studio_text">Alt skjer på enheten din</string>
+    <string name="image_editor_ai_card_cutout">Fjern bakgrunn</string>
+    <string name="image_editor_ai_card_cutout_text">Bare motivet beholdes</string>
+    <string name="image_editor_ai_card_erase_text">Mal over det</string>
+    <string name="image_editor_ai_card_upscale_text">Flere piksler, flere detaljer</string>
+    <string name="image_editor_ai_card_auto">Forbedre automatisk</string>
+    <string name="image_editor_ai_card_auto_text">Lys og kontrast</string>
+    <string name="image_editor_ai_card_heal_text">Ett trykk er nok</string>
+    <string name="image_editor_ai_card_download">Laster ned %1$s én gang</string>
+    <string name="image_editor_reset_value">Tilbakestill verdi</string>
+    <string name="image_editor_ai_card_tap">Klipp ut</string>
+    <string name="image_editor_ai_mobile_data">Last ned via mobildata</string>
+    <string name="image_editor_ai_card_tap_text">Trykk på det du vil beholde</string>
+    <string name="image_editor_show_clipping">Vis klipping</string>
+    <string name="image_editor_crop_corner_top_left">Beskjæringsrammens øvre venstre hjørne</string>
+    <string name="image_editor_crop_corner_top_right">Beskjæringsrammens øvre høyre hjørne</string>
+    <string name="image_editor_crop_corner_bottom_right">Beskjæringsrammens nedre høyre hjørne</string>
+    <string name="image_editor_crop_corner_bottom_left">Beskjæringsrammens nedre venstre hjørne</string>
+    <string name="image_editor_crop_edge_top">Beskjæringsrammens øvre kant</string>
+    <string name="image_editor_crop_edge_right">Beskjæringsrammens høyre kant</string>
+    <string name="image_editor_crop_edge_bottom">Beskjæringsrammens nedre kant</string>
+    <string name="image_editor_crop_edge_left">Beskjæringsrammens venstre kant</string>
+    <string name="image_editor_crop_move">Flytt beskjæringsrammen</string>
+    <string name="image_editor_before">Før</string>
+    <string name="image_editor_after">Etter</string>
+    <string name="image_editor_hue_red">Rød</string>
+    <string name="image_editor_hue_orange">Oransje</string>
+    <string name="image_editor_hue_lime">Limegrønn</string>
+    <string name="image_editor_hue_green">Grønn</string>
+    <string name="image_editor_hue_cyan">Cyan</string>
+    <string name="image_editor_hue_blue">Blå</string>
+    <string name="image_editor_hue_violet">Fiolett</string>
+    <string name="image_editor_hue_pink">Rosa</string>
+    <string name="image_editor_tool_filter">Filtre</string>
+    <string name="image_editor_tool_spots">Fjern flekker</string>
+    <string name="image_editor_tool_part">Kun et område</string>
+    <string name="image_editor_tool_colors">Farger</string>
+    <string name="image_editor_tool_tint">Fargetone</string>
+    <string name="image_editor_hint_erase">Mal over det som skal fjernes</string>
+    <string name="image_editor_hint_tap">Trykk på det som skal beholdes</string>
+    <string name="image_editor_hint_heal">Trykk på en flekk</string>
+    <string name="image_editor_hint_curves">Dra linjen: opp gir lysere toner, ned gir mørkere toner</string>
+    <string name="image_editor_hint_area">Dra for å flytte, dra i et punkt for å endre størrelsen</string>
+    <string name="image_editor_hint_area_brush">Mal over området du vil endre</string>
+    <string name="image_editor_ai_quality_slow">Best kvalitet (tar lengre tid)</string>
+    <string name="image_editor_ai_finding">Finner motivet …</string>
+    <string name="image_editor_area_title">Hvilket område vil du endre?</string>
+    <string name="image_editor_area_gradient">Gradering</string>
+    <string name="image_editor_area_gradient_example">f.eks. himmelen</string>
+    <string name="image_editor_area_circle">Sirkel</string>
+    <string name="image_editor_area_circle_example">f.eks. et ansikt</string>
+    <string name="image_editor_area_brush_example">mal selv</string>
+    <string name="image_editor_area_more">Et annet område</string>
+    <string name="image_editor_area_show">Vis område</string>
+    <string name="image_editor_channel_all">Alle</string>
+    <string name="image_editor_turn">Roter</string>
+    <string name="image_editor_save_copy">Lagre en kopi</string>
+    <string name="legal_title">Juridisk informasjon og personvern</string>
+    <string name="legal_imprint_title">Juridisk informasjon</string>
+    <string name="legal_privacy_title">Personvernerklæring</string>
+    <string-array name="legal_imprint_titles">
+        <item>Tilbyder (§ 5 DDG, Tyskland)</item>
+        <item>Kontakt</item>
+        <item>Ansvarlig for innholdet</item>
+        <item>Åpen kildekode og ansvar</item>
+        <item>Tvisteløsning</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nTyskland</item>
+        <item>E-post: belkis.aslani@gmail.com\nTelefon: +49 176 81462526</item>
+        <item>Belkis Aslani, samme adresse som ovenfor.</item>
+        <item>Ordo er gratis og har åpen kildekode. Appen er lisensiert under GNU General Public License, versjon 3 eller nyere. Den leveres uten garanti i den grad loven tillater det.\n\nKildekode: https://github.com/BEKO2210/ordo\n\nOrdo er basert på «Material Files» av Hai Zhang.</item>
+        <item>Jeg deltar ikke i tvisteløsning ved en klagenemnd for forbrukere og har heller ingen plikt til det.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Kort fortalt</item>
+        <item>Behandlingsansvarlig</item>
+        <item>Tillatelser</item>
+        <item>Data på enheten din</item>
+        <item>Hvelv</item>
+        <item>Sikkerhetskopi</item>
+        <item>Dine egne servere</item>
+        <item>KI-kommandoer</item>
+        <item>Google Play</item>
+        <item>Nettsted</item>
+        <item>Kontakt via e-post</item>
+        <item>Dine rettigheter</item>
+        <item>Sist oppdatert</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordo har ingen reklame, sporing eller analyse av bruk, og sender ikke filene dine til meg. Filene dine blir på enheten din med mindre du spiller av en fil på en TV, sender den til en server du har konfigurert, eller lar den innebygde FTP-serveren være på. Ordo oppretter ingen nettverkstilkobling på egen hånd. Ordo kobler seg bare til nettverket når du ber om det, for eksempel for å koble til en server du har konfigurert. Mens den innebygde FTP-serveren er på, kan en annen enhet på nettverket ditt hente filer via den. Når du søker etter datamaskiner på Wi-Fi-nettverket ditt, sjekker Ordo hver adresse på hjemmenettverket for delte mapper. Når du åpner «Spill av på TV», ser Ordo etter en TV på Wi-Fi-nettverket ditt. Først når du velger en TV, sendes sangen eller videoen, omslagsbildet eller undertekstene og tittelen til TV-en. For sanger sendes også artist, album og spornummer hvis filen inneholder disse opplysningene. Hvis filen mangler tittel, brukes filnavnet. Ingen andre filer sendes. Filoverføringen er ukryptert og foregår bare på hjemmenettverket ditt. Hvis du konfigurerer KI-kommandoer, lastes språkmodellen ned én gang. Hvis du trykker på «Last ned» under «Dialogisolering pluss» i videospilleren, lastes også en liten talemodell ned én gang. Ved nedlasting av talemodellen sendes også tilkoblingsopplysningene som Android legger til, blant annet Android-versjonen og telefonmodellen, og serveren ser IP-adressen din. Hvis du velger å vurdere appen, dele den eller sende tilbakemelding, åpner Ordo appbutikken, delingsmenyen eller en GitHub-side. Tilbakemeldingen inneholder allerede appversjonen, telefonens produsent og modell samt Android-versjonen, men ingen filnavn. Hvis du trykker på «Vis adresse» for et bilde eller en video som inneholder stedsinformasjon, bruker Ordo enhetens adresseoppslagstjeneste.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nTyskland\nE-post: belkis.aslani@gmail.com</item>
+        <item>Ordo ber bare om tillatelsene en filbehandler trenger:\n\n• Tilgang til alle filer: vise, kopiere, flytte, gi nytt navn til og slette filer.\n• Se installerte apper: vise appoversikten og åpne filer med riktig app.\n• Installere og fjerne apper: bare når du starter handlingen i Ordo.\n• Internett og Wi-Fi-status: for servere du konfigurerer, den innebygde FTP-serveren, søk etter datamaskiner på Wi-Fi-nettverket ditt, avspilling på TV, engangsnedlasting av KI-modellen og den valgfrie talemodellen i videospilleren.\n• Varsler og bakgrunnstjeneste: langvarige oppgaver fortsetter å kjøre og viser fremdriften. Samme type tjeneste sørger for at musikken fortsetter å spille, at lyden fra en video fortsetter når du forlater videoen, og at FTP-serveren fortsetter å kjøre.\n• Lydinnstillinger: slik at musikk kan sendes uendret til en USB-lydenhet.\n• Fingeravtrykk eller skjermlås: Android utfører kontrollen. Ordo får bare vite om den lyktes.\n• Snarveier: bare når du legger til en snarvei på startskjermen.</item>
+        <item>Ordo lagrer data bare på enheten din: innstillingene dine, bokmerker og påloggingsopplysninger for servere du har konfigurert. Slettede filer blir liggende i mappen «.OrdoTrash» på samme lagringsenhet, vanligvis i 30 dager.\n\nOrdo sender ingen av disse opplysningene til meg eller andre. Ordo er utelatt fra Androids sikkerhetskopiering. Innstillinger, påloggingsopplysninger og hvelvet overføres aldri til Google-kontoen din eller ved bytte til en ny telefon.\n\nNår du avinstallerer Ordo, sletter Android appdataene på enheten.\n\nI egenskapene til et bilde eller en video som inneholder stedsinformasjon, viser Ordo først bare koordinatene. Adressen slås først opp når du trykker på «Vis adresse». Ordo bruker da enhetens adresseoppslagstjeneste, som vanligvis sender koordinatene til Google. Ordo selv lagrer eller sender dem ikke.</item>
+        <item>Ordo krypterer filer i hvelvet med AES-256 og oppbevarer dem i appens beskyttede lagring. Nøkkelen blir værende i enhetens nøkkellager og forlater det aldri.\n\nNår du flytter en fil til hvelvet, lagrer Ordo den opprinnelige plasseringen i kryptert form til sporene utenfor hvelvet er fjernet: avspillingshistorikk, oppføringer i spillelister og forhåndsvisninger i hurtigbufferen. Hvis appen lukkes i mellomtiden, fortsetter den ved neste oppstart.\n\nViktig: Hvis du avinstallerer Ordo eller sletter appdataene, går filene i hvelvet tapt. Flytt dem ut eller sikkerhetskopier dem først.</item>
+        <item>En sikkerhetskopi er en ZIP-fil på stedet du velger, for eksempel på en USB-enhet. Hvis du vil, krypterer Ordo den med passordet ditt (AES-256). Ordo lagrer ikke passordet.\n\nHvis du velger skylagring som Google Drive, overfører leverandørens app filen. Leverandørens personvernerklæring gjelder.</item>
+        <item>Når du konfigurerer en server (FTP, SFTP, SMB eller WebDAV), kobler Ordo seg direkte til den. Serverens operatør ser IP-adressen din og filene du overfører. FTP, en WebDAV-server du angir med en vanlig HTTP-adresse, og SMB kan brukes uten kryptering. Ingen andre er involvert.\n\nDen innebygde FTP-serveren kjører bare mens du har den på. Mens den er på, kan en annen enhet på nettverket ditt hente filer, og overføringen er ukryptert.\n\nHvis du søker etter datamaskiner på Wi-Fi-nettverket ditt, spør Ordo hver adresse på hjemmenettverket om det finnes en delt mappe der. Ingen filer sendes under søket. Ingenting fra søket sendes til meg.\n\nNår du åpner «Spill av på TV», søker Ordo etter en TV på Wi-Fi-nettverket ditt uten å koble seg til den. Når du velger en TV, mottar den sangen eller videoen som spilles av, omslagsbildet eller undertekstene og tittelen. For sanger mottar den også artist, album og spornummer hvis filen inneholder disse opplysningene. Hvis filen mangler tittel, brukes filnavnet. Ingen andre filer sendes. Overføringen skjer bare til den valgte TV-en og bare under avspilling. Når du endrer volumet, mottar TV-en også denne endringen. Filoverføringen foregår bare på hjemmenettverket ditt og er ukryptert. Ingenting av dette sendes til meg.</item>
+        <item>KI-kommandoer er slått av til du konfigurerer dem. Ordo ber da Androids nedlastingstjeneste om å laste ned språkmodellen Qwen3.5-4B (ca. 2,6 GB) eller, på telefoner med mindre minne, den mindre Qwen3.5-2B som Ordo selv har trent videre (ca. 1,2 GB) én gang fra Hugging Face (Hugging Face, Inc., USA). Hugging Face ser IP-adressen din for å kunne levere filen (GDPR art. 6 nr. 1 bokstav f): https://huggingface.co/privacy\n\nOrdo angir selv den bestemte filen, nedlastingstittelen «Ordo KI», om mobildata er tillatt, og mappen på enheten din. Ordo legger ikke til filnavnene dine, kommandoene dine eller noen konto. Androids nedlastingstjeneste legger til sine egne tilkoblingsopplysninger, som Ordo ikke styrer. Deretter kjører KI bare på enheten din. Kommandoene og filnavnene dine forlater aldri enheten. Du kan når som helst fjerne modellen i KI-panelet.\n\nKI-verktøyet i bilderedigeringen fungerer på samme måte og er også slått av til du bruker det. Hver av modellene lastes ned én gang fra Ordos eget modellarkiv på Hugging Face, første gang du bruker den aktuelle delen av verktøyet og bekrefter. Bildene dine lastes aldri opp. Modellene kjører bare på enheten din. Du kan når som helst fjerne dem i KI-verktøyet.\n\n«Dialogisolering pluss» i videospilleren er slått av til du trykker på «Last ned» og bekrefter. Ordo laster da ned en liten talemodell (ca. 8 MB) én gang fra GitHub (GitHub, Inc., USA). GitHub ser IP-adressen din for å kunne levere filen (GDPR art. 6 nr. 1 bokstav f): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo ber om den bestemte filen. Ordo legger ikke til filnavnene dine, kommandoene dine eller noen konto. Android legger til sine vanlige tilkoblingsopplysninger, blant annet Android-versjonen og telefonmodellen. GitHub kan videresende forespørselen, og Ordo følger videresendingen. Det er ikke undersøkt hvilken server som da svarer. Deretter kjører modellen bare på enheten din.</item>
+        <item>Når du laster ned Ordo fra Google Play, behandler Google data etter sine egne regler: https://policies.google.com/privacy\n\nGoogle gir meg bare sammenstilte opplysninger, som antall installasjoner og krasjrapporter hvis du har tillatt dette i Android. Jeg kan ikke identifisere noen ut fra disse opplysningene.</item>
+        <item>Ordos nettsted ligger hos GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA). Når du åpner nettstedet, behandler GitHub tekniske opplysninger som IP-adressen din for å levere og beskytte nettstedet. Behandlingsgrunnlaget er GDPR art. 6 nr. 1 bokstav f. GitHub behandler også data i USA og baserer seg på personvernrammeverket mellom EU og USA og standard personvernbestemmelser i avtaler.\n\nNettstedet bruker ingen informasjonskapsler og laster ikke inn noe fra andre leverandører.\n\nMer informasjon: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Når du sender meg en e-post, behandler jeg e-postadressen din og meldingen din for å kunne svare (GDPR art. 6 nr. 1 bokstav f). Jeg sletter dem når henvendelsen din er ferdigbehandlet. E-postleverandøren min er Proton AG i Sveits.\n\nHvis Ordo ble lukket uventet, spør appen én gang ved neste oppstart om du vil sende en krasjrapport. Først når du trykker på «Send», åpnes e-postappen din med rapporten: appversjonen, telefonmodellen, Android-versjonen, tidspunktet og tekniske feildetaljer, men ingen filer. Du kan lese rapporten først. Feilmeldinger, som kan inneholde filnavn, utelates, og Ordo sletter rapporten når du har tatt et valg. Hvis du slår av spørsmålet i innstillingene, sletter Ordo ventende rapporter og lagrer ingen nye.</item>
+        <item>Du har rett til innsyn (GDPR art. 15), retting (art. 16), sletting (art. 17), begrensning av behandling (art. 18), dataportabilitet (art. 20) og til å protestere mot behandlingen (art. 21). Send meg en e-post for å bruke disse rettighetene.\n\nDu kan også klage til en tilsynsmyndighet (GDPR art. 77). Tilsynsmyndigheten jeg er underlagt, er delstaten Baden-Württembergs tilsyn for personvern og informasjonsfrihet: https://www.baden-wuerttemberg.datenschutz.de\n\nSiden Ordo ikke sender data til meg, har jeg ingen opplysninger om deg fra appen.</item>
+        <item>6. desember 2026. Jeg oppdaterer denne teksten når appen endres. Den tyske versjonen er juridisk bindende.</item>
+    </string-array>
+    <string name="onboarding_skip">Hopp over</string>
+    <string name="onboarding_next">Neste</string>
+    <string name="onboarding_start">Kom i gang</string>
+    <string name="onboarding_allow">Gi tilgang</string>
+    <string name="onboarding_page">Side %1$d av %2$d</string>
+    <string name="onboarding_welcome_title">Velkommen til Ordo</string>
+    <string name="onboarding_access_title">Tilgang til filene dine</string>
+    <string name="onboarding_access_done">Tilgang gitt. Alt er klart.</string>
+    <string name="tour_welcome_text">Filene dine, pent organisert.</string>
+    <string name="tour_look_title">Velg utseende</string>
+    <string name="tour_look_text">Du kan endre det når som helst i Innstillinger.</string>
+    <string name="tour_pictures_title">Bilder som stråler</string>
+    <string name="tour_pictures_text">Juster lys, farger og filtre med ett trykk. Originalen forblir uendret.</string>
+    <string name="tour_before">Før</string>
+    <string name="tour_after">Etter</string>
+    <string name="tour_music_title">Din musikk, din lyd</string>
+    <string name="tour_music_text">Spill av musikken din med equalizer og sangtekster.</string>
+    <string name="tour_command_title">Bare si hva du vil gjøre</string>
+    <string name="tour_command_text">Ordo viser deg planen først og starter når du godkjenner den.</string>
+    <string name="tour_command_note">Krever en mobil med 12 GB minne og én nedlasting på 2,6 GB.</string>
+    <string name="tour_vault_title">Privat forblir privat</string>
+    <string name="tour_vault_text">Hvelvet krypterer filene dine og åpnes bare med skjermlåsen din.</string>
+    <string name="tour_access_why">Ordo trenger tilgang for å vise, sortere og beskytte filene dine.</string>
+    <string name="tour_access_private">Alt blir på mobilen din, uten konto, annonser eller sporing.</string>
+    <string name="tour_access_row">Gi tilgang til å administrere alle filer</string>
+    <string name="tour_access_switch">Android åpner en side. Slå på bryteren og gå tilbake.</string>
+    <string name="tour_access_dialog">Android spør deg én gang.</string>
+    <string name="tour_access_denied">Uten tilgang kan Ordo ikke vise noen filer. Du kan gi tilgang når som helst.</string>
+    <string name="tour_ready_title">Alt klart</string>
+    <string name="tour_ready_text">Kos deg med Ordo.</string>
+    <string name="settings_tour_title">Se omvisningen</string>
+    <string name="settings_tour_summary">Bli kjent med Ordo på et halvt minutt</string>
+    <string name="settings_group_general">Generelt</string>
+    <string name="settings_group_files">Filer</string>
+    <string name="settings_group_more">Mer</string>
+    <string name="settings_section_appearance">Utseende</string>
+    <string name="settings_section_appearance_summary">Aksentfarge, mørk modus, søkefelt, animasjoner, språk</string>
+    <string name="settings_section_ai">KI-assistent</string>
+    <string name="settings_section_ai_summary">Hastighet og lokal språkmodell</string>
+    <string name="settings_section_files">Filer og visning</string>
+    <string name="settings_section_files_summary">Startskjerm, filnavn, arkiver, APK-filer</string>
+    <string name="settings_section_storage">Lagring og mapper</string>
+    <string name="settings_section_storage_summary">Lagringsoversikt, standardmapper, bokmerker</string>
+    <string name="settings_section_trash_summary">Behold slettede filer en stund</string>
+    <string name="settings_link_ftp_server_summary">Del filer på Wi-Fi-nettverket ditt</string>
+    <string name="settings_link_legal_summary">Personvernerklæring og lisenser</string>
+    <string name="settings_about_summary">Versjon %1$s</string>
+    <string name="settings_wallpaper_colors_title">Farger fra bakgrunnsbildet</string>
+    <string name="settings_wallpaper_colors_summary">Bruk fargene fra bakgrunnsbildet i stedet for Ordos egne</string>
+    <string name="settings_accent_title">Aksentfarge</string>
+    <string-array name="settings_accent_entries">
+        <item>Nordlys</item>
+        <item>Azurblå</item>
+        <item>Blå</item>
+        <item>Fiolett</item>
+        <item>Fuksia</item>
+        <item>Rosa</item>
+        <item>Rubinrød</item>
+        <item>Oransje</item>
+        <item>Rav</item>
+        <item>Lime</item>
+        <item>Mint</item>
+        <item>Turkis</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Egendefinert farge</string>
+    <string name="settings_accent_custom_summary">Velg en valgfri\u00A0aksentfarge</string>
+    <string name="settings_accent_custom_note">Ordo justerer lysstyrken slik at teksten forblir\u00A0lesbar.</string>
+    <string name="settings_accent_custom_hex">Hekskode</string>
+    <string name="settings_accent_custom_hex_helper">Seks tegn, for eksempel\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Skriv inn seks tegn (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Bruk farge</string>
+    <string name="settings_accent_custom_swatch">%1$s, par %2$d av %3$d</string>
+    <string name="settings_accent_custom_source">Fargepar fra Combo\u00A0Studio</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Rød</item>
+        <item>Oransje</item>
+        <item>Gul</item>
+        <item>Lime</item>
+        <item>Grønn</item>
+        <item>Blågrønn</item>
+        <item>Cyan</item>
+        <item>Blå</item>
+        <item>Indigo</item>
+        <item>Fiolett</item>
+        <item>Magenta</item>
+        <item>Rosa</item>
+    </string-array>
+    <string name="settings_design_title">Design</string>
+    <string-array name="settings_design_entries">
+        <item>Ny: fargerik og tydelig</item>
+        <item>Klassisk: rolig og enkel</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Søkefelt på startskjermen</string>
+    <string name="settings_home_customize_summary">Endre rekkefølge, vis eller skjul seksjoner</string>
+    <string name="settings_home_tiles_title">Fliser på startskjermen</string>
+    <string name="settings_home_tiles_summary">%1$d av %2$d vises</string>
+    <string name="settings_home_tiles_keep_one">Minst én flis må vises på startskjermen</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Øverst</item>
+        <item>Nederst – lett å nå med tommelen</item>
+    </string-array>
+    <string name="settings_motion_title">Animasjoner</string>
+    <string-array name="settings_motion_entries">
+        <item>Full – alle effekter</item>
+        <item>Diskret – bare overganger</item>
+        <item>Av</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Hastighet</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – raskest, holder seg klar lenger</item>
+        <item>Balansert</item>
+        <item>Skånsom – langsommere, holder mobilen kjøligere</item>
+    </string-array>
+    <string name="settings_ai_model_title">Lokal språkmodell</string>
+    <string name="settings_ai_model_ready">Klar · %1$s på denne enheten</string>
+    <string name="settings_ai_model_missing">Ikke konfigurert ennå. Trykk for å konfigurere</string>
+    <string name="settings_ai_model_downloading">Laster ned … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Kontrollerer nedlastingen …</string>
+    <string name="settings_ai_model_failed">Oppsettet stoppet. Trykk for å prøve igjen</string>
+    <string name="settings_ai_privacy_summary">Ordo tolker kommandoene dine på denne enheten. De sendes aldri videre.</string>
+    <string name="settings_section_launcher_icons">Innebygde apper</string>
+    <string name="settings_section_launcher_icons_summary">Egne ikoner og ikonfarger for innebygde apper</string>
+    <string name="launcher_icons_info">Ordo aktiverer aldri et ikon automatisk.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Spiller og bibliotek</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Eget ikon i applisten som åpner musikkbiblioteket direkte</string>
+    <string name="launcher_video_summary">Eget ikon i applisten som åpner alle videoene dine direkte</string>
+    <string name="launcher_images_summary">Eget ikon i applisten som gir direkte tilgang til bildene dine og redigeringsverktøyet</string>
+    <string name="launcher_coming_soon">Kommer så snart appen er klar</string>
+    <string name="launcher_soon_title">Kommer snart</string>
+    <string name="launcher_icon_enabled_message">«%1$s» er aktivert. Det kan ta litt tid før ikonet vises i applisten.</string>
+    <string name="launcher_icon_disabled_message">«%1$s» er deaktivert. Ikonet forsvinner så snart applisten er oppdatert.</string>
+    <string name="launcher_icon_failed">Kunne ikke endre ikonet.</string>
+    <string name="launcher_colors_title">Ikonfarger</string>
+    <string name="launcher_color_description">Ikonfarge %1$s</string>
+    <string name="launcher_color_off_summary">Tas i bruk når du aktiverer ikonet</string>
+    <string name="launcher_color_pending_summary">Endres så snart du forlater Ordo</string>
+    <string name="launcher_color_changed_message">«%1$s» har nå ikonfargen %2$s. Det kan ta litt tid før startskjermen oppdateres. På enkelte startskjermer må du legge til ikonet på nytt.</string>
+    <string name="launcher_color_saved_message">Lagret. «%1$s» får ikonfargen %2$s når du aktiverer ikonet.</string>
+    <string name="launcher_color_blue">Blå</string>
+    <string name="launcher_color_teal">Blågrønn</string>
+    <string name="launcher_color_green">Grønn</string>
+    <string name="launcher_color_amber">Ravgul</string>
+    <string name="launcher_color_red">Rød</string>
+    <string name="launcher_color_pink">Rosa</string>
+    <string name="launcher_color_violet">Fiolett</string>
+    <string name="launcher_color_graphite">Grafittgrå</string>
+    <string name="launcher_music_start_title">Musikk</string>
+    <string name="music_tab_songs">Sanger</string>
+    <string name="music_tab_albums">Album</string>
+    <string name="music_tab_artists">Artister</string>
+    <string name="music_tab_folders">Mapper</string>
+    <string name="music_shuffle_all">Bland alle (%1$d)</string>
+    <string name="music_shuffle">Bland</string>
+    <string name="music_unknown_album">Ukjent album</string>
+    <string name="music_search_hint">Søk i musikk</string>
+    <string name="music_empty">Fant ingen musikk ennå. Legg sanger i en mappe som Music eller Download, så vises de her.</string>
+    <string name="music_no_results">Ingen treff på «%1$s»</string>
+    <string name="music_access_message">Gi Ordo tilgang til lagringen, slik at appen kan finne musikken din.</string>
+    <string name="music_play_next">Spill av som neste</string>
+    <string name="music_add_to_queue">Legg i kø</string>
+    <string name="music_show_file">Vis i mappe</string>
+    <string name="music_more_options">Flere alternativer for %1$s</string>
+    <string name="music_has_lyrics">Sangtekst tilgjengelig</string>
+    <string name="music_added_next">Spilles av som neste</string>
+    <string name="music_added_to_queue">Lagt i kø</string>
+    <string name="music_nav_library">Bibliotek</string>
+    <string name="music_nav_recent">Nylig spilt</string>
+    <string name="music_nav_most">Mest spilt</string>
+    <string name="music_nav_files">Gå til filbehandleren</string>
+    <string name="music_history_empty">Ingenting spilt ennå. Det du hører på, vises her.</string>
+    <string name="music_edit_tags">Rediger info</string>
+    <string name="music_edit_tags_all">Rediger alle</string>
+    <string name="music_tag_change_cover">Bytt omslag</string>
+    <string name="music_tag_remove_cover">Fjern</string>
+    <string name="music_tag_edit_copy">Rediger en kopi</string>
+    <string name="music_tag_save">Lagre</string>
+    <string name="music_tag_title">Tittel</string>
+    <string name="music_tag_artist">Artist</string>
+    <string name="music_tag_album">Album</string>
+    <string name="music_tag_album_artist">Albumartist</string>
+    <string name="music_tag_track">Spor</string>
+    <string name="music_tag_track_total">av</string>
+    <string name="music_tag_disc">Plate</string>
+    <string name="music_tag_year">År</string>
+    <string name="music_tag_genre">Sjanger</string>
+    <string name="music_tag_lyrics">Sangtekst</string>
+    <string name="music_tag_several">Flere verdier</string>
+    <string name="music_tag_error_year">Fire sifre, f.eks. 2026</string>
+    <string name="music_tag_error_number">Et tall fra 1 til 999</string>
+    <string name="music_tag_error_track">Høyere enn antall spor</string>
+    <string name="music_tag_readonly_format">Ordo kan ennå ikke endre info i %1$s-filer, så du kan bare se den her. Redigering støttes for MP3, FLAC, Ogg Vorbis og M4A.</string>
+    <string name="music_tag_readonly_storage">Ordo har ikke tillatelse til å endre filen der den ligger (for eksempel på et SD-kort uten tilgang eller i en beskyttet mappe). Du kan redigere en kopi i Music-mappen din i stedet.</string>
+    <string name="music_tag_readonly_android">Redigering av musikkinfo krever Android 8 eller nyere.</string>
+    <string name="music_tag_preview_title">Lagre endringene?</string>
+    <string name="music_tag_preview_files">I %1$d filer</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">tomt</string>
+    <string name="music_tag_preview_cover_new">Omslag: nytt bilde</string>
+    <string name="music_tag_preview_cover_removed">Omslag: fjernet</string>
+    <string name="music_tag_nothing_changed">Ingenting er endret.</string>
+    <string name="music_tag_saving">Lagrer…</string>
+    <string name="music_tag_saved">Info lagret</string>
+    <string name="music_tag_undo">Angre</string>
+    <string name="music_tag_undone">Tidligere info er gjenopprettet</string>
+    <string name="music_tag_failed">Kunne ikke lagre. Filen er uendret: %1$s</string>
+    <string name="music_tag_restore_error">Sikkerhetskopien kunne ikke gjenopprettes</string>
+    <string name="music_tag_cover_too_large">Bildet er større enn 10 MB. Velg et mindre bilde.</string>
+    <string name="music_tag_read_failed">Ordo kunne ikke lese filinformasjonen.</string>
+    <string name="music_nav_favorites">Favoritter</string>
+    <string name="music_nav_playlists">Spillelister</string>
+    <string name="music_favorite_add">Legg til i favoritter</string>
+    <string name="music_favorite_remove">Fjern fra favoritter</string>
+    <string name="music_favorite_added">Lagt til i favoritter</string>
+    <string name="music_favorite_removed">Fjernet fra favoritter</string>
+    <string name="music_playlist_add">Legg til i spilleliste…</string>
+    <string name="music_playlist_new">Ny spilleliste</string>
+    <string name="music_playlist_name">Navn</string>
+    <string name="music_playlist_added">Lagt til i «%1$s»</string>
+    <string name="music_playlist_remove">Fjern fra spillelisten</string>
+    <string name="music_playlist_delete">Slett spillelisten</string>
+    <string name="music_playlist_delete_confirm">Slette «%1$s»? Sangene beholdes.</string>
+    <string name="music_playlist_failed">Spillelisten kunne ikke lagres.</string>
+    <string name="music_playlists_empty">Ingen spillelister ennå. Bruk ⋮ ved en sang, eller trykk og hold på en sang for å velge flere og opprette en spilleliste.</string>
+    <string name="music_favorites_empty">Ingen favoritter ennå. Trykk på hjertet i spilleren eller bruk ⋮ ved en sang.</string>
+    <string name="music_selection_close">Avslutt markering</string>
+    <string name="music_now_playing">Spilles nå: %1$s, %2$s. Åpner spilleren</string>
+    <string name="music_mini_player_close">Stopp avspillingen</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Bibliotek</string>
+    <string name="settings_music_extra_folders_title">Ekstra musikkmapper</string>
+    <string name="settings_music_extra_folders_none">Ingen ekstra mapper</string>
+    <string name="settings_music_extra_folders_add">Legg til mappe</string>
+    <string name="settings_music_extra_folders_remove">Fjern</string>
+    <string name="settings_music_extra_folders_remove_named">Fjern %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Velg en mappe på denne enheten eller en tilkoblet lagringsenhet</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Samme som Ordo</string>
+    <string name="settings_app_accent_title">Farge</string>
+    <string name="settings_music_cover_colors_title">Farger fra omslaget</string>
+    <string name="settings_music_cover_colors_on">Spilleren og minispilleren bruker farger fra omslaget til musikken som spilles</string>
+    <string name="settings_music_cover_colors_off">Spilleren bruker aksentfargen du velger nedenfor</string>
+    <string name="settings_music_preview_cover">Minispilleren med farger fra det aktuelle omslaget</string>
+    <string name="settings_music_preview_accent">Minispilleren med valgt aksentfarge</string>
+    <string name="settings_music_icon_colors_title">Ikonfarge for Ordo Music</string>
+    <string name="settings_music_icon_colors_summary">Fargen på appens eget ikon på startskjermen</string>
+    <string name="settings_music_effects_title">Visuelle effekter</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Maksimal (litt høyere batteriforbruk)</item>
+        <item>Balansert</item>
+        <item>Strømsparing (lavt batteriforbruk)</item>
+    </string-array>
+    <string name="settings_rate_title">Vurder Ordo</string>
+    <string name="settings_rate_summary">På Google Play – det hjelper andre med å finne Ordo</string>
+    <string name="settings_share_title">Del Ordo</string>
+    <string name="settings_share_summary">Send lenken til venner</string>
+    <string name="settings_share_text">Jeg bruker Ordo, en gratis filbehandler uten reklame eller sporing: %1$s</string>
+    <string name="settings_feedback_title">Gi tilbakemelding eller meld fra om en feil</string>
+    <string name="settings_feedback_summary">Offentlig på GitHub, med kun appversjon og enhetstype</string>
+    <string name="settings_feedback_body">Hva skjedde, eller hva ønsker du deg?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Liker du Ordo? En vurdering hjelper andre med å finne appen.</string>
+    <string name="rate_hint_action">Vurder</string>
+    <string name="settings_search_hint">Søk i innstillinger</string>
+    <string name="settings_search_empty">Ingen innstillinger\u00A0funnet</string>
+    <string name="launcher_navigation_title">I sidemenyen</string>
+    <string name="launcher_navigation_summary">Hvilke innebygde apper som vises i sidemenyen</string>
+    <string name="launcher_navigation_none">Ingen</string>
+    <string name="navigation_images_subtitle">Galleri og bilderedigering</string>
+    <string name="settings_offer_crash_reports_title">Tilby å sende krasjrapporter</string>
+    <string name="settings_offer_crash_reports_summary">Hvis Ordo avsluttes uventet, får du spørsmål én gang om du vil sende en rapport på e-post. Ingenting sendes før du trykker.</string>
+    <string name="crash_report_title">Ordo ble avsluttet uventet</string>
+    <string name="crash_report_message">Sende en rapport? Den inneholder appversjonen, telefonmodellen, Android-versjonen og detaljer om feilen, men ingen filer. Du kan lese rapporten før den sendes på e-post.</string>
+    <string name="crash_report_show">Vis rapport</string>
+    <string name="crash_report_send">Send</string>
+    <string name="crash_report_not_now">Ikke nå</string>
+    <string name="crash_report_never">Ikke spør igjen</string>
+    <string name="crash_report_subject">Krasjrapport for Ordo</string>
+    <string name="settings_open_in_other_apps_title">Åpne med andre apper</string>
+    <string name="settings_open_in_other_apps_hint">Når du trykker på en fil av en avmerket type, åpnes den i appen du velger i Android. Ordo åpner alle andre filtyper selv. «Åpne med» i filmenyen gir deg alltid begge valgene.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Bilder</item>
+        <item>Musikk</item>
+        <item>Videoer</item>
+        <item>PDF-filer</item>
+        <item>Tekstfiler</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo åpner alt selv</string>
+    <string name="settings_open_in_other_apps_some">Åpnes i andre apper: %1$s</string>
+    <string name="playlist_reorder">Endre rekkefølgen i spillelisten</string>
+    <string name="playlist_saved">Spillelisten er lagret</string>
+    <string name="playlist_deleted">Spillelisten er slettet</string>
+    <string name="playlist_removed">Fjernet fra spillelisten</string>
+    <string name="playlist_delete_confirm">Slette «%1$s»? Filene beholdes.</string>
+    <string name="playlist_empty">Ingen spillelister ennå.</string>
+    <string name="video_play_as_music">Spill av som musikk</string>
+    <string name="video_add_to_music_playlist">Legg til i musikkspilleliste…</string>
+    <string name="video_no_audio">«%1$s» har ikke lydspor.</string>
+    <string name="too_many_files">For mange filer på én gang. Velg færre.</string>
+    <string name="file_open_unavailable">Denne filen er ikke lenger tilgjengelig</string>
+    <string name="file_list_pick_private">Ordos private filer kan ikke deles med andre apper</string>
+    <string name="file_list_folder_gone">Denne mappen finnes ikke lenger</string>
+    <string name="file_job_write_notification_title">Skriver</string>
+    <string name="file_job_cannot_replace_type_message">En fil kan ikke erstatte en mappe, og en mappe kan ikke erstatte en fil.</string>
+    <string name="file_job_read_error_message_format">«%1$s» kan ikke leses.\n%2$s</string>
+    <string name="file_job_write_changed_title">Filen er endret</string>
+    <string name="file_job_write_changed_message_format">En annen app endret eller fjernet «%1$s» etter at filen ble åpnet. Vil du erstatte den med den redigerte versjonen?</string>
+    <string name="file_share_from_background_title_format">«%1$s» er klar til deling</string>
+    <string name="file_share_from_background_text">Trykk for å dele</string>
+    <string name="file_list_action_create_link">Lenke</string>
+    <string name="file_create_link_title">Ny lenke</string>
+    <string name="file_list_title_link_target">Lenkemål</string>
+    <string name="link_target_not_allowed">En lenke kan ikke peke dit.</string>
+    <string name="link_missing_title">Fant ikke lenkemålet</string>
+    <string name="link_missing_message">Mappen eller filen som lenken peker til, finnes ikke der. Den kan ha blitt flyttet, fått nytt navn eller blitt slettet.</string>
+    <string name="link_unreachable_title">Kan ikke nå serveren</string>
+    <string name="link_unreachable_message">Serveren som lenken peker til, svarer ikke akkurat nå. Prøv igjen senere eller velg et nytt mål.</string>
+    <string name="link_broken_title">Lenken kan ikke åpnes</string>
+    <string name="link_broken_message">Lenken er skadet eller peker til et sted Ordo ikke kan åpne via lenker.</string>
+    <string name="link_choose_target">Velg nytt mål</string>
+    <string name="link_confirm_title">Åpne denne filen?</string>
+    <string name="link_confirm_message_format">Denne lenken peker til en fil som åpnes i en annen app eller i installasjonsprogrammet.\n\nFil: %1$s\nPlassering: %2$s</string>
+    <string name="file_list_empty_hidden_only">Bare skjulte elementer</string>
+    <string name="file_list_action_size_small">Liten</string>
+    <string name="file_list_action_size_medium">Middels</string>
+    <string name="file_list_action_size_large">Stor</string>
+    <string name="file_list_action_hide_from_view">Skjul fra listen</string>
+    <string name="file_list_action_unhide_from_view">Vis i listen igjen</string>
+    <string name="file_list_hide_from_view_limit_message">Listen over skjulte elementer er full (5 000 oppføringer). Ingen elementer ble skjult.</string>
+    <string name="colour_world_title">Fargeverden</string>
+    <string name="colour_world_ordo">Ordos farger</string>
+    <string name="colour_world_number">Nr. %1$s</string>
+    <string name="colour_world_text">Én av 1 000 000. Hvit tekst er lett å lese på alle.</string>
+    <string name="colour_world_shuffle">Tilfeldig</string>
+    <string name="colour_world_back">Tilbake til forrige</string>
+    <string name="colour_world_apply">Bruk denne</string>
+    <string name="colour_world_enter">Skriv inn et nummer</string>
+    <string name="colour_world_enter_hint">1 til 1 000 000, som i Combo Studio</string>
+    <string name="colour_world_number_description">Fargeverden %1$s. Trykk for å skrive inn et nummer</string>
+    <string name="file_list_view_title">Visning</string>
+    <string name="file_list_sort_title">Sorter etter</string>
+    <string name="file_list_sort_chip_format">Sortering: %1$s</string>
+    <string name="file_list_view_chip_format">Visning: %1$s</string>
+    <string name="file_list_error_title">Denne mappen kan ikke vises</string>
+    <string name="file_list_empty_title">Plass til noe nytt</string>
+    <string name="file_list_empty_text">Opprett noe her eller flytt filer til denne mappen.</string>
+    <string name="file_list_empty_create">Opprett fil eller mappe</string>
+    <string name="file_properties_media_address_show">Vis adresse</string>
+    <string name="file_properties_media_address_hint">Bruker enhetens adressetjeneste, vanligvis fra Google. Koordinatene sendes bare når du trykker.</string>
+    <string name="file_properties_media_address_loading">Søker etter adresse…</string>
+    <string name="file_properties_media_address_failed">Fant ingen adresse akkurat nå. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="file_properties_media_address_unavailable">Denne enheten har ingen adressetjeneste.</string>
+    <string name="storage_remove_title_format">Fjerne «%1$s»?</string>
+    <string name="storage_remove_server_message">Ordo glemmer adressen og påloggingsopplysningene. Ingenting slettes på serveren.</string>
+    <string name="storage_remove_folder_message">Ordo glemmer denne mappen. Mappen og filene blir liggende der de er.</string>
+    <string name="storage_removed_format">«%1$s» er fjernet</string>
+    <string name="storage_add_document_tree_permission_failed">Kunne ikke lagre tilgangen til denne mappen.</string>
+    <string name="extract_open_with_title">Pakk ut</string>
+    <string name="extract_open_with_error">Dette arkivet kan ikke leses</string>
+    <string name="extract_open_with_copying">Kopierer arkivet</string>
+    <string name="extract_open_with_no_space">Ikke nok ledig plass til å pakke ut dette arkivet</string>
+    <string name="text_editor_external_refused">Ordo åpner bare filer fra delt lagring eller innhold som er delt fra en annen app.</string>
+    <string name="music_tag_discard">Forkaste ulagrede endringer i sanginformasjonen?</string>
+    <string name="music_tag_changed">En sang er endret. Kopier endringene dine, åpne sangen på nytt og prøv igjen.</string>
+    <string name="text_editor_lossy_save_message">Noen tegn i denne filen kan ikke lagres med valgt tegnkoding. Hvis du lagrer, blir de erstattet, og filen kan bli skadet.</string>
+    <string name="text_editor_encode_failed">Teksten kan ikke lagres med denne tegnkodingen. Velg en annen tegnkoding og lagre på nytt.</string>
+    <string name="text_editor_save_anyway">Lagre likevel</string>
+    <string name="settings_show_home_on_start_title">Vis startskjermen ved oppstart</string>
+    <string name="home_title">Hjem</string>
+    <string name="home_recent">Nylig brukte filer</string>
+    <string name="documents_root_summary">Bokmerkene dine</string>
+    <string name="documents_recent_summary">Nylig brukt i Ordo</string>
+    <string name="home_recent_empty">Ingen nylig brukte filer</string>
+    <string name="home_recent_file_actions">Filhandlinger for %1$s</string>
+    <string name="file_action_show_in_folder">Vis i mappe</string>
+    <string name="home_recent_move">Flytt</string>
+    <string name="home_categories">Kategorier</string>
+    <string name="home_storage">Lagring</string>
+    <string name="home_quick_access">Hurtigtilgang</string>
+    <string name="home_quick_access_actions">Handlinger for %1$s i hurtigtilgang</string>
+    <string name="home_quick_access_remove">Fjern fra hurtigtilgang</string>
+    <string name="home_quick_access_removed">%1$s er fjernet fra hurtigtilgang. Mappen og filene er uendret.</string>
+    <string name="home_permission_message">Gi tilgang til lagring for å vise filer, kategorier og lagringsbruk.</string>
+    <string name="home_permission_action">Gi tilgang</string>
+    <string name="home_category_images">Bilder</string>
+    <string name="home_screenshots">Skjermbilder</string>
+    <string name="gallery_today">I dag</string>
+    <string name="gallery_yesterday">I går</string>
+    <string name="gallery_timeline">Tidslinje</string>
+    <string name="gallery_albums">Album</string>
+    <string name="gallery_memories">Minner</string>
+    <string name="gallery_search_hint">Navn eller dato</string>
+    <string name="gallery_no_results">Ingen bilder passer til søket</string>
+    <string name="gallery_show_as_list">Vis som liste</string>
+    <string name="gallery_empty">Ingen bilder ennå</string>
+    <string name="gallery_permission_message">Gi tilgang til lagring for å vise bildene dine.</string>
+    <string name="gallery_load_error">Kunne ikke laste inn bildene.</string>
+    <string name="gallery_selected">Valgt</string>
+    <string name="gallery_thumbnail_unavailable">Forhåndsvisning utilgjengelig</string>
+    <string name="home_category_videos">Videoer</string>
+    <string name="home_category_audio">Lyd</string>
+    <string name="home_category_documents">Dokumenter</string>
+    <string name="home_category_downloads">Nedlastinger</string>
+    <string name="home_category_apks">APK-filer</string>
+    <string name="home_category_archives">Arkiver</string>
+    <string name="home_storage_free">%1$s ledig</string>
+    <string name="home_storage_other">Annet</string>
+    <string name="home_storage_used">%1$s brukt</string>
+    <string name="home_storage_of">av %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s brukt av %2$s</string>
+    <string name="navigation_vault">Hvelv</string>
+    <string name="vault_title">Hvelv</string>
+    <string name="vault_locked_title">Hvelvet er låst</string>
+    <string name="vault_locked_message">Lås opp med fingeravtrykk eller skjermlås for å se filene dine.</string>
+    <string name="vault_unlock_action">Lås opp hvelvet</string>
+    <string name="vault_lock_action">Lås hvelvet</string>
+    <string name="vault_prompt_title">Lås opp hvelvet</string>
+    <string name="vault_no_screen_lock_title">Konfigurer skjermlås først</string>
+    <string name="vault_no_screen_lock_message">Hvelvet beskytter filene dine med skjermlåsen. Konfigurer en PIN-kode, et mønster eller et fingeravtrykk for å bruke hvelvet.</string>
+    <string name="vault_open_settings_action">Åpne sikkerhetsinnstillinger</string>
+    <string name="vault_empty">Ingen filer i hvelvet ennå.\nVelg filer og trykk på «Flytt til hvelvet» for å beskytte dem.</string>
+    <string name="vault_notice">Filene i hvelvet finnes bare på denne enheten. Gjenopprett dem før du avinstallerer Ordo eller sletter appdataene, ellers går de tapt.</string>
+    <string name="vault_item_description_format">Lagt til %1$s · %2$s\nFra %3$s</string>
+    <string name="vault_recovered_file_name">Gjenopprettet fil</string>
+    <string name="vault_item_recovered_description_format">Lagt til %1$s · %2$s\nNavn og mappe mangler. Filen legges i Download ved gjenoppretting.</string>
+    <string name="vault_damaged_file_name">Skadet fil</string>
+    <string name="vault_item_damaged_description_format">Lagt til %1$s · %2$s\nKan ikke gjenopprettes. Du kan bare slette denne filen.</string>
+    <string name="vault_restore_damaged_skipped">De andre filene gjenopprettes. Skadede filer blir liggende i hvelvet.</string>
+    <string name="vault_pdf_android7_unsupported">PDF-filer i hvelvet kan ikke åpnes på denne Android-versjonen.</string>
+    <string name="vault_move_action">Flytt til hvelvet</string>
+    <string name="vault_move_title">Flytte til hvelvet?</string>
+    <string name="vault_move_confirm_action">Flytt</string>
+    <string name="vault_error_message">Kunne ikke åpne hvelvet. Start enheten på nytt og prøv igjen.</string>
+    <string name="vault_key_lost_message">Nøkkelen til dette hvelvet er borte, for eksempel etter en ny installasjon eller tilbakestilling av enhetens sikre lagring. Filene i hvelvet kan ikke lenger åpnes. Filer som er lagret i en sikkerhetskopi, kan gjenopprettes derfra.</string>
+    <string name="file_job_vault_move_notification_title">Flytter til hvelvet</string>
+    <string name="file_job_vault_restore_notification_title">Gjenoppretter fra hvelvet</string>
+    <string name="file_job_vault_error_title">Feil ved flytting til hvelvet</string>
+    <string name="file_job_vault_error_message_format">Det oppsto en feil med «%1$s».\n%2$s</string>
+    <string name="home_vault_summary_short">Kryptert</string>
+    <string name="home_cloud">Sky</string>
+    <string name="home_cloud_summary_short">Åpne apper</string>
+    <string name="home_cloud_title">Skyapper</string>
+    <string name="home_cloud_note">Ordo åpner bare appen. Ordo kan ikke se filene dine i\u00A0skyen.</string>
+    <string name="home_cloud_empty">Ordo fant ingen skyapper på denne enheten. Ordo gjenkjenner Google\u00A0Drive, OneDrive, Dropbox, Nextcloud, ownCloud, MEGA, pCloud, Proton\u00A0Drive og Box. Når du installerer en av dem, vises den\u00A0her.</string>
+    <string name="home_vault_summary">Beskyttet av skjermlåsen</string>
+    <string name="navigation_backup">Sikkerhetskopi</string>
+    <string name="backup_title">Sikkerhetskopi</string>
+    <string name="home_backup_summary">Sikkerhetskopier til USB-stasjon eller skyen</string>
+    <string name="backup_target_title">Hvor vil du lagre?</string>
+    <string name="backup_target_usb">USB-stasjon</string>
+    <string name="backup_target_usb_waiting">Koble til en USB-stasjon. Den vises automatisk her.</string>
+    <string name="backup_target_usb_connected_format">Tilkoblet · %1$s ledig</string>
+    <string name="backup_target_usb_connected">Tilkoblet. Du velger den i neste trinn.</string>
+    <string name="backup_target_sd">SD-kort</string>
+    <string name="backup_target_sd_summary_format">I denne enheten · %1$s ledig. En USB-stasjon er sikrere fordi den oppbevares separat fra telefonen.</string>
+    <string name="backup_target_other">Google Drive eller et annet sted</string>
+    <string name="backup_target_other_summary">Du velger lagringssted i neste trinn</string>
+    <string name="backup_target_usb_missing_error">Fant ingen USB-stasjon ennå. Koble til en eller velg et annet lagringssted.</string>
+    <string name="backup_content_title">Hva vil du sikkerhetskopiere?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Legg til mappe</string>
+    <string name="backup_remove_folder_format">Fjern %1$s fra listen</string>
+    <string name="backup_folder_removed">Mappen er fjernet fra listen. Filene er uendret.</string>
+    <string name="backup_folder_unavailable">Ikke tilgjengelig</string>
+    <string name="backup_folder_unavailable_error">En valgt mappe er ikke tilgjengelig. Koble til lagringsenheten igjen eller fjern avmerkingen.</string>
+    <string name="backup_folder_removed_undo">Angre</string>
+    <string name="backup_add_folder_error">Denne mappen kan ikke sikkerhetskopieres. Velg en mappe på enheten din.</string>
+    <string name="backup_content_empty_error">Velg minst én mappe.</string>
+    <string name="backup_protection_title">Beskyttelse</string>
+    <string name="backup_encrypt">Krypter med passord</string>
+    <string name="backup_encrypt_summary">Bare du kan åpne sikkerhetskopien</string>
+    <string name="backup_encrypt_vault_summary">Kreves for å sikkerhetskopiere hvelvet: Hvelvets egen kryptering forblir på denne enheten. I sikkerhetskopien beskyttes hvelvet bare av dette passordet.</string>
+    <string name="backup_password_hint">Passord</string>
+    <string name="backup_password_repeat_hint">Gjenta passordet</string>
+    <string name="backup_password_short_error">Passordet må ha minst 8 tegn.</string>
+    <string name="backup_password_short_vault_error">Når du sikkerhetskopierer hvelvet, må passordet ha minst 12 tegn. Det gjør det mye vanskeligere å gjette.</string>
+    <string name="backup_password_mismatch_error">Passordene samsvarer ikke.</string>
+    <string name="backup_password_notice">Husk passordet godt. Uten det kan ingen åpne sikkerhetskopien, heller ikke du. Filnavnene er fortsatt lesbare.</string>
+    <string name="backup_start_action">Sikkerhetskopier nå</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Lås opp hvelvet for sikkerhetskopiering</string>
+    <string name="backup_notification_title">Sikkerhetskopiering pågår</string>
+    <string name="backup_running_title">Sikkerhetskopierer …</string>
+    <string name="backup_counting">Teller filer …</string>
+    <string name="backup_running_notice">Sikkerhetskopieringen fortsetter når du forlater Ordo. Vent til sikkerhetskopieringen er fullført før du kobler fra USB-stasjonen.</string>
+    <string name="backup_cancel_action">Avbryt sikkerhetskopiering</string>
+    <string name="backup_done_toast">Sikkerhetskopiering fullført</string>
+    <string name="backup_done_restore_hint">Du kan gjenopprette denne sikkerhetskopien fra denne skjermen når du trenger det.</string>
+    <string name="backup_done_action">Ferdig</string>
+    <string name="backup_failed_title">Sikkerhetskopiering ikke fullført</string>
+    <string name="backup_failed_empty">Det er ingen filer i de valgte mappene.</string>
+    <string name="backup_failed_large">Sikkerhetskopien er større enn 4 GB. Mange USB-stasjoner kan ikke lagre så store filer. Velg færre mapper eller et annet lagringssted.</string>
+    <string name="backup_failed_name_taken">Det finnes allerede en sikkerhetskopi eller en annen fil med dette navnet. Velg et nytt filnavn.</string>
+    <string name="backup_failed_message">Sjekk at USB-stasjonen fortsatt er tilkoblet og har nok ledig plass. Prøv deretter igjen.</string>
+    <string name="backup_failed_space_format">Ikke nok ledig plass. Sikkerhetskopien trenger %1$s, men bare %2$s er ledig. Velg færre mapper eller et annet lagringssted.</string>
+    <string name="backup_failed_read_format">Kunne ikke lese hele filen «%1$s», så sikkerhetskopieringen ble stoppet. Sjekk filen eller utelat mappen den ligger i, og prøv igjen.</string>
+    <string name="backup_failed_target_gone">Sikkerhetskopifilen mangler, er tom eller er endret. Sjekk lagringsstedet og prøv igjen.</string>
+    <string name="backup_retry_action">Prøv igjen</string>
+    <string name="file_job_timeout_title">Oppgaven er stoppet</string>
+    <string name="file_job_timeout_message">Android stoppet oppgaven etter 6 timer i bakgrunnen. Start den på nytt og hold Ordo åpen imens.</string>
+    <string name="restore_section_title">Gjenopprett en sikkerhetskopi</string>
+    <string name="restore_choose_title">Velg ZIP-fil med sikkerhetskopi</string>
+    <string name="restore_choose_summary">Ordo sjekker filen og viser hva som vil skje før noen filer skrives</string>
+    <string name="restore_checking_title">Sjekker sikkerhetskopien …</string>
+    <string name="restore_checking_message">Alle filer sjekkes før noe skrives.</string>
+    <string name="restore_password_title">Passord kreves</string>
+    <string name="restore_password_message">Denne sikkerhetskopien er kryptert. Skriv inn passordet slik at Ordo kan sjekke den.</string>
+    <string name="restore_password_action">Sjekk sikkerhetskopien</string>
+    <string name="restore_password_empty_error">Skriv inn passordet til sikkerhetskopien.</string>
+    <string name="restore_preview_title">Klar til gjenoppretting</string>
+    <string name="restore_preview_destination_format">Filene legges tilbake i de opprinnelige mappene under %1$s.</string>
+    <string name="restore_conflict_rule">Eksisterende filer erstattes aldri. En fil med samme filbane og innhold hoppes over. Hvis innholdet er forskjellig, får den gjenopprettede filen «(restored)» foran filendelsen.</string>
+    <string name="restore_without_vault_message">Gjenopprette de andre filene uten hvelvfilene?</string>
+    <string name="restore_without_vault_action">Gjenopprett uten hvelvfiler</string>
+    <string name="restore_vault_prompt_title">Lås opp hvelvet for gjenoppretting</string>
+    <string name="restore_confirm_action">Gjenopprett nå</string>
+    <string name="restore_choose_another_action">Velg en annen</string>
+    <string name="restore_cancel_action">Avbryt gjenoppretting</string>
+    <string name="restore_running_title">Gjenoppretter …</string>
+    <string name="restore_running_notice">Gjenopprettingen fortsetter når du forlater Ordo. Eksisterende filer erstattes ikke.</string>
+    <string name="restore_notification_title">Gjenoppretting pågår</string>
+    <string name="restore_done_title">Gjenoppretting fullført</string>
+    <string name="restore_done_with_problems_title">Gjenoppretting fullført med feil</string>
+    <string name="restore_counts_format">%1$d gjenopprettet · %2$d hoppet over · %3$d mislyktes</string>
+    <string name="restore_done_detail">Filene som ble hoppet over, fantes allerede på samme sted og hadde samme innhold.</string>
+    <string name="restore_done_failed_detail">Noen filer kunne ikke skrives. Sjekk ledig plass og prøv å gjenopprette på nytt.</string>
+    <string name="restore_failed_title">Gjenoppretting stoppet</string>
+    <string name="restore_retry_password_action">Skriv inn passordet på nytt</string>
+    <string name="restore_error_wrong_password">Passordet åpnet ikke sikkerhetskopien. Gjenopprettingen ble stoppet, og ingen flere filer ble skrevet.</string>
+    <string name="restore_error_corrupt_archive">Sikkerhetskopien er skadet eller ufullstendig. Gjenopprettingen ble stoppet, og ingen flere filer ble skrevet.</string>
+    <string name="restore_error_unsafe_archive">Ordo gjenopprettet ikke sikkerhetskopien fordi den inneholder en fil som kan være farlig.</string>
+    <string name="restore_error_read_archive">Ordo kunne ikke lese denne sikkerhetskopien. Sjekk at den fortsatt er tilgjengelig, og prøv igjen.</string>
+    <string name="restore_error_write">En fil kunne ikke gjenopprettes. Gjenopprettingen ble stoppet. Ferdig gjenopprettede filer blir liggende, og eksisterende filer ble ikke erstattet. Sjekk ledig plass og prøv igjen.</string>
+    <string name="restore_error_changed_archive">Sikkerhetskopien ble endret etter at Ordo sjekket den. Gjenopprettingen ble stoppet, og ingen flere filer ble skrevet.</string>
+    <string name="restore_error_empty">Denne sikkerhetskopien inneholder ingen filer som kan gjenopprettes.</string>
+    <string name="restore_error_vault_only">Denne sikkerhetskopien inneholder bare hvelvfiler. De kan ikke gjenopprettes på en sikker måte fordi sikkerhetskopien ikke inneholder nok informasjon til å bygge opp hvelvet på nytt.</string>
+    <string name="restore_error_cancelled">Gjenopprettingen ble avbrutt. Filer som allerede er skrevet, blir liggende.</string>
+    <string name="navigation_trash">Papirkurv</string>
+    <string name="trash_title">Papirkurv</string>
+    <string name="trash_empty">Papirkurven er tom</string>
+    <string name="trash_empty_retention_days">Slettede filer blir liggende her i %1$d dager før de slettes permanent.</string>
+    <string name="trash_empty_retention_never">Slettede filer blir liggende her til du tømmer papirkurven.</string>
+    <string name="trash_selected_format">%1$d valgt</string>
+    <string name="trash_item_description_format">Slettet %1$s · %2$s\nFra %3$s</string>
+    <string name="trash_restore_action">Gjenopprett</string>
+    <string name="trash_move_action">Flytt til papirkurven</string>
+    <string name="trash_delete_permanently_action">Slett permanent</string>
+    <string name="trash_empty_action">Tøm papirkurven</string>
+    <string name="trash_move_message_one_format">Flytte «%1$s» til papirkurven?</string>
+    <string name="trash_move_message_directory_format">Flytte mappen «%1$s» og innholdet til papirkurven?</string>
+    <string name="trash_move_message_directory_hidden_format">Flytte mappen «%1$s» til papirkurven, inkludert eventuelle skjulte filer?</string>
+    <string name="trash_move_hidden_contents">Skjulte filer i mappene flyttes også.</string>
+    <string name="trash_not_supported_message">Disse filene kan ikke flyttes til papirkurven og blir slettet permanent.</string>
+    <string name="file_job_trash_error_title">Feil ved flytting til papirkurven</string>
+    <string name="file_job_restore_trash_error_title">Feil ved gjenoppretting</string>
+    <string name="file_job_restore_error_message_format">Kunne ikke gjenopprette «%1$s».\n%2$s</string>
+    <string name="file_job_restore_renamed_format">«%1$s» finnes allerede her. Gjenopprettet som «%2$s».</string>
+    <string name="settings_trash_title">Papirkurv</string>
+    <string name="settings_trash_enabled_title">Flytt slettede filer til papirkurven</string>
+    <string name="settings_trash_enabled_summary">Filer på intern lagring og SD-kort kan gjenopprettes</string>
+    <string name="settings_trash_offer_permanent_title">Vis «Slett permanent»</string>
+    <string name="settings_trash_offer_permanent_summary">Vis en knapp for sletting uten å bruke papirkurven</string>
+    <string name="settings_trash_retention_title">Tøm papirkurven automatisk</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>Etter 7 dager</item>
+        <item>Etter 30 dager</item>
+        <item>Etter 90 dager</item>
+        <item>Aldri</item>
+    </string-array>
+    <string name="navigation_analysis">Analyser lagring</string>
+    <string name="analysis_title">Analyser lagring</string>
+    <string name="analysis_tab_folders">Mapper</string>
+    <string name="analysis_empty">Fant ingenting her</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d valgt · %2$s</string>
+    <string name="analysis_delete">Slett</string>
+    <string name="analysis_select_all_but_newest">Velg overflødige kopier</string>
+    <string name="duplicate_rule">Én kopi beholdes alltid.</string>
+    <string name="analysis_interrupted_deletion">Ordo ble lukket før resultatet av oppryddingen kunne vises. Noen filer kan ha blitt slettet permanent. Sjekk mappene og papirkurven. Du kan ikke lenger angre.</string>
+    <string name="duplicate_only">Eneste kopi, beholdes</string>
+    <string name="duplicate_kept">Behold</string>
+    <string name="analysis_installed_apks">APK-filer der samme eller nyere versjon er installert</string>
+    <string name="analysis_permanent">permanent</string>
+    <string name="analysis_removed">Slettet permanent: %1$d</string>
+    <string name="analysis_skipped">Hoppet over. Elementet er endret eller kunne ikke verifiseres. Skann på nytt.</string>
+    <string name="analysis_trash_space">Plass frigjøres først når du tømmer papirkurven. Åpne Oppryddingsmuligheter › Papirkurv.</string>
+    <string name="duplicate_in">%1$s i %2$s</string>
+    <string name="duplicate_away">Fjern: %1$s</string>
+    <string name="duplicate_stays">Behold: %1$s</string>
+    <string name="duplicate_unsafe">Gruppen ble hoppet over. En fil mangler, er endret eller kan ikke bekreftes som en separat, identisk kopi. Skann på nytt.</string>
+    <string name="duplicate_failed">Noen filer kunne ikke fjernes.</string>
+    <string name="duplicate_which">«Behold» viser hvilken kopi som beholdes.</string>
+    <string name="duplicate_remove">Fjern</string>
+    <string name="duplicate_permanent">Slette denne kopien permanent?</string>
+    <string name="duplicate_trash">Flytte denne kopien til papirkurven?</string>
+    <string name="duplicate_undo_brief">«Angre» er bare tilgjengelig en kort stund.</string>
+    <string name="duplicate_space">Plass frigjøres først når du tømmer papirkurven.</string>
+    <string name="duplicate_deleted">Kopien er slettet. %1$s beholdes i %2$s.</string>
+    <string name="analysis_trash_undo">Du kan bruke «Angre» en kort stund for å gjenopprette filer fra papirkurven.</string>
+    <string name="duplicate_last_warning">Du har valgt alle kjente kopier, også den siste. %1$s</string>
+    <string name="duplicate_checking">Sjekker duplikater…</string>
+    <string name="analysis_cancelled">Handlingen ble avbrutt.</string>
+    <string name="analysis_deleting">Fjerner filer…</string>
+    <string name="duplicate_undo_failed">Noen kopier kunne ikke gjenopprettes. Sjekk mappene.</string>
+    <string name="analysis_scan_failed">Analysen ble avbrutt: Lagringen kan ikke lenger leses.</string>
+    <string name="analysis_choose_storage">Velg lagring</string>
+    <string name="analysis_rescan">Skann på nytt</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s igjen</string>
+    <string name="file_list_action_search_content">Søk i filinnhold</string>
+    <string name="file_list_action_search_regex">Regulært uttrykk</string>
+    <string name="navigation_apps">Apper</string>
+    <string name="apps_title">Apper</string>
+    <string name="apps_empty">Fant ingen apper</string>
+    <string name="apps_search_hint">Søk etter apper</string>
+    <string name="apps_show_system">Vis systemapper</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Åpne</string>
+    <string name="apps_info">Appinfo</string>
+    <string name="apps_backup">Lagre APK</string>
+    <string name="apps_uninstall">Avinstaller</string>
+    <string name="apps_backup_done">APK lagret</string>
+    <string name="apps_backup_failed">Kunne ikke lagre APK-filen</string>
+    <string name="file_list_paste_action_move_here">Flytt hit</string>
+    <string name="file_list_paste_action_copy_here">Kopier hit</string>
+    <string name="home_storage_internal">Intern lagring</string>
+    <string name="storage_volume_usb">USB-stasjon</string>
+    <string name="storage_volume_sd">SD-kort</string>
+    <string name="storage_access_title">Gi tilgang til denne lagringen</string>
+    <string name="storage_access_message_format">Android beskytter «%1$s», så du må gi Ordo tilgang én gang. Velg «%1$s» på neste skjerm, og trykk på «Velg» eller «Tillat».</string>
+    <string name="storage_access_continue">Fortsett</string>
+    <string name="storage_access_wrong_format">Det var ikke «%1$s». Velg selve «%1$s» i menyen, ikke en mappe der.</string>
+    <string name="file_action_copy_to">Kopier til…</string>
+    <string name="file_action_move_to">Flytt til…</string>
+    <string name="file_list_selection_more">Mer</string>
+    <string name="batch_rename_title_format">Gi nytt navn til %1$d elementer</string>
+    <string name="batch_rename_pattern_hint">Nytt navn ({n} = nummer)</string>
+    <string name="batch_rename_default_pattern">Fil_{n}</string>
+    <string name="pdf_viewer_title">PDF-visning</string>
+    <string name="pdf_viewer_page_format">Side %1$d av %2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo kan ikke åpne PDF-filer på en sikker måte på denne enheten. Filen ble ikke åpnet.</string>
+    <string name="pdf_viewer_stopped">Ordo avbrøt åpningen av denne PDF-filen. Det kan kreve for mye minne eller tid.</string>
+    <string name="pdf_viewer_error">Denne PDF-filen kan ikke åpnes. Den kan være skadet eller passordbeskyttet.</string>
+    <string name="pdf_viewer_page_error_format">Side %1$d kan ikke vises. Den kan være skadet eller for stor.</string>
+    <string name="pdf_viewer_go_to_page">Gå til side</string>
+    <string name="pdf_viewer_page_label">Side</string>
+    <string name="pdf_viewer_page_count_format">av %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Skriv inn et sidenummer fra 1 til %1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Fortsetter på side %1$d</string>
+    <string name="pdf_viewer_dark">Mørk</string>
+    <string name="pdf_viewer_dark_pages">Mørke sider</string>
+    <string name="pdf_viewer_no_text">Denne siden har ingen tekst du kan markere. Den kan være skannet.</string>
+    <string name="pdf_viewer_text_error">Teksten på denne siden kan ikke leses.</string>
+    <string name="pdf_viewer_find_no_text">Ingen tekst i denne PDF-filen. Den kan være skannet.</string>
+    <string name="pdf_viewer_find_gaps">Ingen treff. Noen sider kan ikke søkes i.</string>
+    <string name="pdf_viewer_match_format">Treff %1$d av %2$d</string>
+    <string name="pdf_viewer_toggle_bars">vis eller skjul verktøylinjen</string>
+    <string name="pdf_viewer_continuous">Rull kontinuerlig</string>
+    <string name="pdf_viewer_outline">Innhold</string>
+    <string name="pdf_viewer_back_to_page_format">Tilbake til side %1$d</string>
+    <string name="pdf_viewer_link_title">Åpne denne lenken?</string>
+    <string name="pdf_viewer_link_message_format">Den fører til %1$s.\n\nFull adresse: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Den åpner e-postappen din med en melding til %1$s.</string>
+    <string name="pdf_viewer_password_message">Denne PDF-filen er passordbeskyttet. Ordo lagrer ikke passordet.</string>
+    <string name="pdf_viewer_password_wrong">Feil passord. Prøv igjen.</string>
+    <string name="pdf_viewer_find_gave_up">Søket ble avbrutt. Ordo kunne ikke lese flere sider.</string>
+    <string name="pdf_viewer_replaced">PDF-filen er endret. Laster den inn på nytt.</string>
+    <string name="pdf_viewer_limit">Bare de første %1$,d sidene er tilgjengelige.</string>
+    <string name="pdf_viewer_no_access">Ordo har ikke lenger lesetilgang til denne filen. Åpne den på nytt fra appen den kom fra.</string>
+    <string name="home_customize_recent">Nylig brukte filer</string>
+    <string name="home_recent_view_grid">Rutenett</string>
+    <string name="home_recent_view_row">Vannrett</string>
+    <string name="home_recent_view_hidden">Skjul</string>
+    <string name="home_customize_title">Tilpass startskjermen</string>
+    <string name="home_customize_hint">Bryterne viser eller skjuler seksjonene, og pilene endrer rekkefølgen. Endringene trer i kraft med én gang.</string>
+    <string name="home_customize_tiles_button">Velg kategorifliser</string>
+    <string name="home_customize_reset_done">Startskjermen er tilbakestilt</string>
+    <string name="home_customize_tiles">Kategorifliser</string>
+    <string name="home_customize_move_up">Flytt «%1$s» opp</string>
+    <string name="home_customize_move_down">Flytt «%1$s» ned</string>
+    <string name="home_customize_move">Flytt «%1$s»</string>
+    <string name="home_customize_moved">«%1$s» er nå nummer %2$d av %3$d</string>
+    <string name="home_customize_shown">vises</string>
+    <string name="home_customize_hidden">skjult</string>
+    <string name="home_tiles_hint">Valgte fliser vises på startskjermen.</string>
+    <string name="home_tile_analysis">Lagringsanalyse</string>
+    <string name="home_tile_analysis_short">Analyse</string>
+    <string name="home_search_hint">Søk etter filer</string>
+    <string name="home_show_quick_access">Vis hurtigtilgang</string>
+    <string name="drag_handle_description">Dra for å endre rekkefølgen</string>
+    <string name="audio_player_title">Musikkspiller</string>
+    <string name="audio_player_unknown_title">Ukjent tittel</string>
+    <string name="audio_player_unknown_artist">Ukjent artist</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Spill av</string>
+    <string name="audio_player_pause">Pause</string>
+    <string name="audio_player_previous">Forrige</string>
+    <string name="audio_player_next">Neste</string>
+    <string name="audio_player_shuffle">Tilfeldig rekkefølge</string>
+    <string name="audio_player_shuffle_on">Tilfeldig rekkefølge på</string>
+    <string name="audio_player_shuffle_off">Tilfeldig rekkefølge av</string>
+    <string name="audio_player_repeat">Gjenta</string>
+    <string name="audio_player_repeat_off">Gjentakelse er av</string>
+    <string name="audio_player_repeat_all">Gjenta alle</string>
+    <string name="audio_player_repeat_one">Gjenta denne sangen</string>
+    <string name="audio_player_position">Avspillingsposisjon</string>
+    <string name="music_queue">Avspillingskø</string>
+    <string name="music_queue_next">Neste i køen · %1$d</string>
+    <string name="music_queue_move_up">Flytt opp</string>
+    <string name="music_queue_move_down">Flytt ned</string>
+    <string name="music_queue_remove">Fjern fra køen</string>
+    <string name="music_queue_limit">Bare de første %1$d valgte sangene spilles av.</string>
+    <string name="music_queue_clear">Tøm køen</string>
+    <string name="music_queue_cleared">Køen er tømt</string>
+    <string name="music_lyrics">Sangtekst</string>
+    <string name="music_lyrics_close">Lukk sangteksten</string>
+    <string name="music_lyrics_jump">Hopp hit</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s av %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Tempojustering er av ved bitperfekt avspilling</string>
+    <string name="audio_player_external_refused">Ordo spiller bare av lyd som deles fra andre apper.</string>
+    <string name="audio_player_error">Kunne ikke spille av denne sangen.</string>
+    <string name="audio_player_connection_error">Kunne ikke åpne spilleren.</string>
+    <string name="music_resume_notice">Fortsetter ved %1$s</string>
+    <string name="music_resume_from_start">Fra begynnelsen</string>
+    <string name="audio_sound_title">Lyd</string>
+    <string name="audio_sound_checking">Sjekker lydeffekter…</string>
+    <string name="audio_sound_equalizer">Equalizer</string>
+    <string name="audio_sound_curve_hint">Hold inne et håndtak i 150 ms og dra det.</string>
+    <string name="audio_sound_fine_tune">Finjustering</string>
+    <string name="audio_sound_collapsed">Skjult</string>
+    <string name="audio_sound_expanded">Utvidet</string>
+    <string name="audio_sound_fine_tune_collapsed">Finjustering skjult</string>
+    <string name="audio_sound_fine_tune_expanded">Finjustering utvidet</string>
+    <string name="audio_sound_off">Av</string>
+    <string name="audio_sound_pre_gain">Forforsterkning</string>
+    <string name="audio_sound_bass_boost">Bassforsterkning</string>
+    <string name="audio_sound_effects_heading">Effekter</string>
+    <string name="audio_sound_bass_summary">Gir fyldigere bass</string>
+    <string name="audio_sound_strength">Styrke</string>
+    <string name="audio_sound_normalization_heading">Volum</string>
+    <string name="audio_sound_normalization">Utjevn volumet</string>
+    <string name="audio_sound_normalization_summary">Bruker ReplayGain- eller R128-tagger eller måler filer uten slike tagger én gang</string>
+    <string name="audio_sound_normalization_preamp">Forforsterkning</string>
+    <string name="audio_sound_playback_heading">Avspilling</string>
+    <string name="audio_output_title">Spill av på…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Hopp over stillhet</string>
+    <string name="audio_sound_skip_silence_summary">Hopper over stille partier</string>
+    <string name="audio_sound_mono">Monolyd</string>
+    <string name="audio_sound_mono_summary">Slår sammen begge kanalene</string>
+    <string name="audio_sound_balance">Balanse</string>
+    <string name="audio_sound_balance_recenter">Tilbakestill balansen</string>
+    <string name="audio_sound_balance_center">Midten</string>
+    <string name="audio_sound_balance_left">V %1$d %%</string>
+    <string name="audio_sound_balance_right">H %1$d %%</string>
+    <string name="audio_sound_focus_title">Når andre apper spiller av lyd</string>
+    <string name="audio_sound_focus_summary">Velg hva som skjer når en annen app spiller av lyd</string>
+    <string name="audio_sound_focus_duck">Senk volumet i Ordo</string>
+    <string name="audio_sound_focus_pause">Sett Ordo på pause</string>
+    <string name="audio_sound_resume_headphones">Fortsett når hodetelefoner kobles til</string>
+    <string name="audio_sound_headphones_summary">Gjenopptar avspillingen etter tilkobling</string>
+    <string name="audio_sound_bit_perfect">Bitperfekt til USB-DAC</string>
+    <string name="audio_sound_bit_perfect_summary">Sender hver sang uendret til en USB-DAC som støtter dette. Da er lydeffekter, volumutjevning og nivåbegrenser&#160;av.</string>
+    <string name="audio_sound_bypassed">Bitperfekt til USB-DAC – lydinnstillingene omgås for denne sangen</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC-en kan ikke spille av denne sangen uendret, så den spilles av som vanlig med alle lydinnstillingene.</string>
+    <string name="audio_output_bit_perfect_format">Bitperfekt · %1$s</string>
+    <string name="audio_output_offload">Maskinvareavspilling</string>
+    <string name="audio_sound_sleep_heading">Innsovningstimer</string>
+    <string name="audio_sound_sleep_summary">Sett på pause etter en valgt tid eller når sporet er ferdig</string>
+    <string name="audio_sleep_off">Av</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Når sporet er ferdig</string>
+    <string name="audio_sound_decrease">Reduser %1$s</string>
+    <string name="audio_sound_increase">Øk %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Equalizeren er ikke tilgjengelig på denne enheten</string>
+    <string name="audio_preset_flat">Flat</string>
+    <string name="audio_preset_bass">Bass</string>
+    <string name="audio_preset_treble">Diskant</string>
+    <string name="audio_preset_vocal">Vokal</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Klassisk</string>
+    <string name="audio_preset_night">Natt</string>
+    <string name="audio_preset_custom">Egendefinert</string>
+    <string name="audio_sound_presets">Forhåndsinnstillinger</string>
+    <string name="audio_sound_status_custom">Egendefinert innstilling</string>
+    <string name="audio_sound_curve_off">Equalizeren er av</string>
+    <string name="audio_sound_reset">Tilbakestill</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f desibel</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertz</string>
+    <string name="audio_frequency_khz_spoken">%1$d kilohertz</string>
+    <string name="audio_sound_unavailable_row">%1$s: ikke tilgjengelig på denne enheten</string>
+    <string name="audio_sound_speed_hint">Tonehøyden endres ikke</string>
+    <string name="audio_sound_speed_fine">Finjustering (0,05×)</string>
+    <string name="audio_sleep_remaining">%1$d min igjen</string>
+    <string name="audio_sleep_until_end">Til slutten av sporet</string>
+    <string name="audio_sleep_cancel">Avbryt innsovningstimer</string>
+    <string name="audio_sound_focus_pause_short">Sett på pause</string>
+    <string name="audio_sound_focus_duck_short">Lavere volum</string>
+    <string name="audio_sound_balance_picture">Balanse: fra venstre til høyre høyttaler</string>
+    <string name="audio_sound_crossfeed">Romfølelse i hodetelefoner</string>
+    <string name="audio_sound_crossfeed_summary">Gir følelsen av at musikken kommer forfra. Kun for hodetelefoner.</string>
+    <string name="audio_sound_width">Stereobredde</string>
+    <string name="audio_sound_width_summary">0 % er mono, 100 % er originalen, 150 % er bred stereo</string>
+    <string name="audio_sound_reverb">Romklang</string>
+    <string name="audio_sound_reverb_summary">Gir musikken naturlig romklang</string>
+    <string name="audio_sound_reverb_mix">Andel romklang</string>
+    <string name="audio_reverb_room">Rom</string>
+    <string name="audio_reverb_studio">Studio</string>
+    <string name="audio_reverb_club">Klubb</string>
+    <string name="audio_reverb_hall">Konsertsal</string>
+    <string name="audio_sound_warmth">Analog varme</string>
+    <string name="audio_sound_warmth_summary">Runder mykt av lydtopper, som lydbånd eller radiorør</string>
+    <string name="audio_sound_clarity">Klarhet</string>
+    <string name="audio_sound_clarity_summary">Fremhever svake detaljer uten overstyring</string>
+    <string name="audio_sound_level">Nivå</string>
+    <string name="audio_sound_level_light">Svak</string>
+    <string name="audio_sound_level_medium">Middels</string>
+    <string name="audio_sound_level_strong">Sterk</string>
+    <string name="audio_sound_on">På</string>
+    <string name="audio_sound_mono_greyed">Av når monolyd er aktivert</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Ved sporslutt</string>
+    <string name="audio_sound_highs">Gjenskap manglende diskant</string>
+    <string name="audio_sound_highs_summary">Tilfører forsiktig manglende diskant i kraftig komprimerte filer, kun over grensefrekvensen</string>
+    <string name="audio_sound_highs_found">Fant en grensefrekvens på %1$.1f kHz og la til diskant over den</string>
+    <string name="audio_sound_highs_none">Ingen manglende diskant oppdaget. Ingenting legges til.</string>
+    <string name="audio_sound_quiet">Fyldig lyd ved lavt volum</string>
+    <string name="audio_sound_quiet_summary">Forsterker bass og diskant forsiktig ved lavt volum</string>
+    <string name="audio_sound_quiet_value">opptil +%1$d dB bass ved dette volumet</string>
+    <string name="settings_folder_color_title">Mappefarge</string>
+    <string name="folder_color_theme">Temafarge</string>
+    <string name="folder_color_yellow">Gul</string>
+    <string name="folder_color_orange">Oransje</string>
+    <string name="folder_color_red">Rød</string>
+    <string name="folder_color_pink">Rosa</string>
+    <string name="folder_color_purple">Lilla</string>
+    <string name="folder_color_blue">Blå</string>
+    <string name="folder_color_teal">Blågrønn</string>
+    <string name="folder_color_green">Grønn</string>
+    <string name="folder_color_lime">Limegrønn</string>
+    <string name="folder_color_description">Mappefarge: %1$s</string>
+    <string name="folder_color_default">Standard</string>
+    <string name="image_editor_local">Lokal justering</string>
+    <string name="image_editor_local_number">Lokal justering %1$d</string>
+    <string name="image_editor_linear_gradient">Lineær gradering</string>
+    <string name="image_editor_radial_gradient">Radial gradering</string>
+    <string name="image_editor_brush">Pensel</string>
+    <string name="image_editor_brush_size">Penselstørrelse</string>
+    <string name="image_editor_softness">Mykhet</string>
+    <string name="image_editor_eraser">Viskelær</string>
+    <string name="image_editor_show_mask">Vis maske</string>
+    <string name="image_editor_invert">Inverter</string>
+    <string name="image_editor_delete_local">Slett lokal justering</string>
+    <string name="image_editor_add_local">Legg til lokal justering</string>
+    <string name="image_editor_add_local_hint">Legg til en lokal justering for å endre deler av bildet</string>
+    <string name="image_editor_local_deleted">Lokal justering slettet</string>
+    <string name="image_editor_more_local_options">Flere valg for lokal justering</string>
+    <string name="image_editor_paint">Mal</string>
+    <string name="image_editor_erase">Visk ut</string>
+    <string name="image_editor_state_on">På</string>
+    <string name="image_editor_state_off">Av</string>
+    <string name="image_editor_local_pin">Lokal justering %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Lokal justering %1$d, %2$s, valgt</string>
+    <string name="settings_terminal_app_title">Terminalapp</string>
+    <string name="terminal_app_ask">Spør hver gang</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Bruk alltid denne appen</string>
+    <string name="terminal_chooser_open">Åpne</string>
+    <string name="termux_permission_title">Tillat Termux-kommandoer</string>
+    <string name="termux_permission_message">Ordo trenger tillatelse til å starte en Termux-økt i denne mappen.</string>
+    <string name="termux_permission_settings_message">Gi Ordo tillatelse til å kjøre Termux-kommandoer i appinnstillingene, og gå deretter tilbake hit.</string>
+    <string name="termux_permission_required">Termux kan ikke åpnes uten tillatelse til å kjøre kommandoer.</string>
+    <string name="termux_error_external_apps_title">Termux blokkerer Ordo</string>
+    <string name="termux_error_external_apps_message">Termux godtar ennå ikke kommandoer fra andre apper. Lim inn denne linjen i Termux én gang, og prøv igjen.</string>
+    <string name="termux_error_storage_title">Termux kan ikke åpne denne mappen</string>
+    <string name="termux_error_storage_message">Termux har ennå ikke tilgang til filene dine. Lim inn denne kommandoen i Termux, gi tilgang og prøv igjen.</string>
+    <string name="termux_error_not_installed_title">Fant ikke Termux</string>
+    <string name="termux_error_not_installed_message">Installer Termux fra F-Droid eller GitHub. Versjonen i Play Store er for gammel til å fungere med Ordo.</string>
+    <string name="termux_error_other_title">Termux kunne ikke åpne denne mappen</string>
+    <string name="termux_error_copy_and_open">Kopier og åpne Termux</string>
+    <string name="termux_error_get_termux">Last ned Termux</string>
+    <string name="termux_error_copied">Kommando kopiert</string>
+    <string name="file_job_space_title">Ikke nok plass</string>
+    <string name="file_job_space_message_format">Dette krever %1$s, men bare %2$s er ledig. Slett noe først, eller velg et annet sted.</string>
+    <string name="file_job_space_try">Prøv likevel</string>
+    <string name="file_job_interrupted_title_format">Kopiering til «%1$s» ble avbrutt</string>
+    <string name="file_job_interrupted_message">Noen filer mangler der. Behold originalene og start på nytt.</string>
+    <string name="file_job_older_version_title_format">Det finnes en eldre versjon av «%1$s»</string>
+    <string name="file_job_older_version_message_format">Etter et avbrudd ligger den eldre versjonen i samme mappe med navnet «%1$s». Filer som begynner med punktum, vises bare når visning av skjulte filer er slått på. Sammenlign begge versjonene og slett den du ikke trenger.</string>
+    <string name="file_job_reason_root">Denne mappen tilhører selve Android-systemet. Den kan bare åpnes på en enhet med root-tilgang.</string>
+    <string name="file_job_reason_pending_replacement">Ordo kan ikke fullføre erstatningen av denne filen på en trygg måte. Kontroller begge versjonene før du flytter filen til hvelvet.</string>
+    <string name="vault_open_other_app">Vil du la en annen app lese denne filen fra hvelvet?</string>
+    <string name="file_job_reason_in_use">En annen app skriver fortsatt til denne filen. Vent til den er ferdig, og prøv igjen.</string>
+    <string name="file_job_reason_name">Dette navnet er ikke tillatt der. Gi filen nytt navn og prøv igjen.</string>
+    <string name="file_job_reason_full">Lagringen er full. Frigjør litt plass og prøv igjen.</string>
+    <string name="file_job_reason_too_big">Filen er større enn 4 GB. Lagringsenheten er formatert med FAT32 og støtter ikke så store filer.</string>
+    <string name="file_job_reason_drive">Lagringsenheten svarer ikke. Sjekk at den fortsatt er tilkoblet, og prøv igjen.</string>
+    <string name="file_job_reason_read_only">Du kan ikke lagre noe her fordi stedet er skrivebeskyttet. Velg et annet sted.</string>
+    <string name="file_job_reason_access">Du har ikke tilgang her. Velg et annet sted, eller sjekk tillatelsene til appen eller serveren.</string>
+    <string name="file_job_reason_gone">Filen eller mappen finnes ikke lenger her. Den ble flyttet eller slettet i mellomtiden.</string>
+    <string name="file_job_reason_server_removed">Denne serveren finnes ikke lenger i Ordo. Legg den til på nytt for å åpne den.</string>
+    <string name="file_job_reason_connection">Tilkoblingen ble brutt. Sjekk Wi-Fi og serveren, og prøv igjen.</string>
+    <string name="file_job_reason_unknown">Dette fungerte ikke. Prøv igjen.</string>
+    <string name="archive_open_text">Se innholdet uten å pakke det ut</string>
+    <string name="archive_extract">Pakk ut</string>
+    <string name="archive_extract_text">Legg filene i en mappe</string>
+    <string name="file_job_write_recovery_kept_format">Originalfilen er bevart i %1$s. Ordo kunne ikke fullføre gjenopprettingen. Åpne denne mappen for å hente kopien.</string>
+    <string name="image_unit_incomplete">Noen bilderedigeringer kunne ikke overføres eller fjernes. Kildefilene kan fortsatt finnes. Sjekk kilden og målet før du sletter noe.</string>
+    <string name="image_unit_replace_failed">Det eksisterende bildet og redigeringen kunne ikke bevares på en trygg måte. Erstatningen ble avbrutt.</string>
+    <string name="navigation_home">Hjem</string>
+    <string name="file_list_show_in_folder_hidden">Denne filen er skjult. Slå på «Vis skjulte filer» for å se den.</string>
+    <string name="ftp_password_copied">Passord kopiert</string>
+    <string name="ftp_password_unavailable">Kan ikke lese FTP-passordet. Prøv igjen senere eller angi et nytt passord.</string>
+    <string name="server_credentials_not_saved">Kunne ikke lagre serverinnstillingene på en sikker måte. Endringer kan gå tapt når du starter appen på nytt.</string>
+    <string name="text_editor_page_lost">Tekstredigereren sluttet å svare. Sjekk teksten nedenfor og lagre på nytt.</string>
+    <string name="text_editor_find">Søk og erstatt</string>
+    <string name="text_editor_find_hint">Søk</string>
+    <string name="text_editor_replace_hint">Erstatt med</string>
+    <string name="text_editor_replace_all">Erstatt alle</string>
+    <string name="text_editor_match_case">Skill mellom store og små bokstaver</string>
+    <string name="text_editor_whole_word">Hele ord</string>
+    <string name="text_editor_next_match">Neste treff</string>
+    <string name="text_editor_previous_match">Forrige treff</string>
+    <string name="text_editor_no_match">Ingen treff</string>
+    <string name="text_editor_bad_expression">Dette uttrykket er ugyldig</string>
+    <string name="text_editor_go_to_line">Gå til linje</string>
+    <string name="text_editor_line">Linje</string>
+    <string name="text_editor_line_numbers">Linjenumre</string>
+    <string name="text_editor_wrap">Automatisk linjeskift</string>
+    <string name="text_editor_text_size">Tekststørrelse</string>
+    <string name="text_editor_indent">Øk innrykk</string>
+    <string name="text_editor_outdent">Reduser innrykk</string>
+    <string name="text_editor_draft_lost">Den ulagrede teksten i dette vinduet er borte. Den ble lagret eller forkastet i et annet vindu, eller kunne ikke bevares. Sjekk filen før du fortsetter.</string>
+    <string name="text_editor_plain">Tekst</string>
+    <string name="text_editor_formatted">Formatert</string>
+    <string name="text_editor_beside">Tekst og formatert visning side om side</string>
+    <string name="text_editor_italic">Kursiv</string>
+    <string name="text_editor_quote">Sitat</string>
+    <string name="text_editor_rule">Skillelinje</string>
+    <string name="text_editor_code_block">Kodeblokk</string>
+    <string name="text_editor_brackets">Parenteser</string>
+    <string name="text_editor_comment">Kommentar</string>
+    <string name="text_editor_signs">Tegn</string>
+    <string name="text_editor_bigger">Større</string>
+    <string name="text_editor_smaller">Mindre</string>
+    <string name="text_editor_wrong">Noe stemmer ikke her</string>
+    <string name="text_editor_bracket_open">Avsluttende parentes mangler</string>
+    <string name="text_editor_bracket_close">Denne parentesen passer ikke her</string>
+    <string name="text_editor_tag_open">Sluttaggen &lt;/%1$s&gt; mangler</string>
+    <string name="text_editor_tag_close">&lt;/%1$s&gt; mangler starttagg</string>
+    <string name="text_editor_rows_more">Bare de første 2 000 radene vises her. Du finner alle under «Tekst».</string>
+    <string name="text_editor_bold">Fet</string>
+    <string name="text_editor_heading">Overskrift</string>
+    <string name="text_editor_list">Liste</string>
+    <string name="text_editor_task">Oppgave</string>
+    <string name="text_editor_link">Lenke</string>
+    <string name="text_editor_table">Tabell</string>
+    <string name="text_editor_open_link">Åpne denne lenken?</string>
+    <string name="text_editor_draft_back">De ulagrede endringene dine er tilbake</string>
+    <string name="text_editor_draft_ask">Det finnes ulagret tekst til denne filen, og filen kan ha blitt endret siden sist. Uansett hva du velger, slettes ingenting. Du finner teksten i Ordo Text under «Ikke lagret».</string>
+    <string name="text_editor_draft_show">Vis ulagret tekst</string>
+    <string name="text_editor_draft_file">Gjeldende fil</string>
+    <string name="text_editor_draft_more">Det finnes mer ulagret tekst til denne filen. Du finner den i Ordo Text under «Ikke lagret».</string>
+    <string name="text_editor_draft_failed">Den ulagrede teksten din kunne ikke sikres. Lagre filen før du går ut.</string>
+    <string name="text_editor_draft_older">Det siste du skrev, kunne ikke bevares. Dette er en eldre versjon av den ulagrede teksten din.</string>
+    <string name="text_editor_size_limit">Ordo Text lagrer tekster på opptil 1 MB. Denne teksten nærmer seg eller overskrider grensen. Ingenting er gått tapt. Forkort teksten eller flytt en del av den til en annen fil.</string>
+    <string name="text_editor_draft_not_its">Hører til et annet sted</string>
+    <string name="text_editor_drafts_left">Andre tekster du må ta stilling til: %1$d</string>
+    <string name="text_editor_draft_undeleted">Den ulagrede teksten kunne ikke slettes. Den blir værende under «Ikke lagret».</string>
+    <string name="text_home_notes">Notater</string>
+    <string name="text_home_code">Kode</string>
+    <string name="text_home_code_contents">Kode, data og logger</string>
+    <string name="text_open_ordo">Åpne Ordo</string>
+    <string name="text_home_no_notes">Ingen notater ennå</string>
+    <string name="text_home_no_code">Ingen kode, datafiler eller logger</string>
+    <string name="text_home_no_folders">Ingen mapper med tekster</string>
+    <string name="text_home_all">Alle</string>
+    <string name="text_home_all_texts">Alle tekster</string>
+    <string name="text_home_show_all">Vis alle</string>
+    <string name="text_home_less">Vis mindre</string>
+    <string name="text_home_descending">Synkende</string>
+    <string name="text_home_folders">Mapper</string>
+    <string name="text_home_edited">Sist redigert</string>
+    <string name="text_home_line">Linje %1$s</string>
+    <string name="text_home_access">Gi tilgang til lagring slik at Ordo kan finne tekstene dine.</string>
+    <string name="text_home_empty">Ingen tekster på denne enheten ennå. Trykk på plusstegnet for å skrive en.</string>
+    <string name="text_home_search_hint">Søk i navn og tekster</string>
+    <string name="text_home_new">Ny tekst</string>
+    <string name="text_home_new_name">Nytt notat</string>
+    <string name="text_home_discard_message">Det du har skrevet uten å lagre, går tapt. Selve filen forblir uendret.</string>
+    <string name="navigation_text_subtitle">Notater og kode</string>
+    <string name="launcher_text_summary">Eget ikon i applisten med direkte tilgang til tekstene dine</string>
+    <string name="settings_text_wrap_summary">Av: lange linjer fortsetter utenfor skjermen</string>
+    <string name="settings_text_remember">Husk redigerte tekster</string>
+    <string name="settings_text_remember_summary">«Sist redigert» tar deg tilbake til linjen der du slapp. Skjulte filer og filer i hvelvet vises aldri.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Text har ulagret tekst som tilhører eller kan tilhøre denne filen. Lagre eller forkast teksten, og prøv igjen.</string>
+    <string name="text_editor_link_unseen">Lenken åpnes ikke fordi adressen skjuler hvor den fører.</string>
+    <string name="text_editor_link_host">Fører til %1$s</string>
+    <string name="trash_undo_action">Angre</string>
+    <string name="video_settings_background">Fortsett avspillingen i bakgrunnen</string>
+    <string-array name="video_settings_background_entries">
+        <item>Av</item>
+        <item>Bare lyd</item>
+    </string-array>
+    <string name="video_settings_pip">Bilde-i-bilde</string>
+    <string name="video_settings_pip_summary">Videoen fortsetter i et lite vindu når du går til startskjermen</string>
+    <string name="video_settings_back_pip">Fortsett avspillingen i et lite vindu når du går tilbake</string>
+    <string name="video_settings_back_pip_summary">Videoen fortsetter i et lite vindu når du går tilbake</string>
+    <string name="video_settings_back_pip_unsupported">Utilgjengelig: enheten støtter ikke bilde-i-bilde</string>
+    <string name="video_settings_back_pip_denied">Utilgjengelig: bilde-i-bilde er slått av for Ordo i systeminnstillingene</string>
+    <string name="video_background_channel">Videoavspilling</string>
+    <string name="video_player_pip">Bilde-i-bilde</string>
+    <string name="video_player_sleep_timer">Innsovningstimer</string>
+    <string name="video_sleep_off">Av</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Ved slutten av videoen</string>
+    <string name="video_sleep_remaining_format">Stopper om %1$d min</string>
+    <string name="video_sleep_remaining_end">Stopper når denne videoen er ferdig</string>
+    <string name="video_sleep_set_format">Videoen stopper om %1$d min.</string>
+    <string name="video_sleep_set_end">Videoen stopper når den er ferdig.</string>
+    <string name="video_sleep_cancelled">Innsovningstimer slått av.</string>
+    <string name="video_library_series">Serier</string>
+    <string name="video_library_films">Filmer</string>
+    <string name="video_library_recent">Nylig lagt til</string>
+    <string name="video_library_season_format">Sesong %1$d</string>
+    <string name="video_library_episode_format">Episode %1$d</string>
+    <string name="video_library_next_episode_format">Neste · S%1$d E%2$d</string>
+    <string name="video_library_next_episode_description_format">Neste episode: sesong %1$d, episode %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Sett</string>
+    <string name="video_library_unwatched">Usett</string>
+    <string name="video_library_unwatched_only">Bare usette</string>
+    <string name="video_library_search">Søk</string>
+    <string name="video_library_search_hint">Videoer, mapper, serier</string>
+    <string name="video_library_results">Resultater</string>
+    <string name="video_library_no_results">Ingen videoer samsvarer med søket ditt.</string>
+    <string name="video_library_no_unwatched">Du har sett alt her.</string>
+    <string name="video_library_select">Velg</string>
+    <string name="video_library_vault_title">Video i hvelvet</string>
+    <string name="video_library_deselect">Fjern valg</string>
+    <string name="video_library_selected">Valgt</string>
+    <string name="video_library_close_selection">Avslutt valg</string>
+    <string name="video_library_play_selection">Spill av</string>
+    <string name="video_library_mark_watched">Merk som sett</string>
+    <string name="video_library_mark_unwatched">Merk som usett</string>
+    <string name="video_library_share">Del</string>
+    <string name="video_library_trash">Flytt til papirkurven</string>
+    <string name="video_library_delete">Slett</string>
+    <string name="video_library_trash_message">Du kan gjenopprette dem fra papirkurven i Ordo.</string>
+    <string name="video_library_delete_message">Papirkurven er deaktivert, så dette kan ikke angres.</string>
+    <string name="video_look_also_started">Også påbegynt</string>
+    <string name="video_look_lock">Lås</string>
+    <string name="video_look_rotate">Roter</string>
+    <string name="video_look_voices_summary">Forsterker stemmer i forhold til musikk og støy</string>
+    <string name="video_look_voices_state">Stemmene er lettere å høre nå</string>
+    <string name="video_look_understand_summary">Forsterker stemmer og demper scener med høy lyd. Undertekster hjelper også.</string>
+    <string name="video_look_level_measured">Lydnivået i denne filmen er målt og jevnet ut</string>
+    <string name="video_look_curve_hint">Hold inne et punkt og dra det opp eller ned</string>
+    <string name="video_look_isolate_summary">Skiller stemmer fra musikk og støy på telefonen og demper resten. For film, ikke musikk.</string>
+    <string name="video_network_buffering_format">Laster … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Tilkoblingen ble brutt. Kobler til på nytt …</string>
+    <string name="video_network_error_unreachable">Serveren er utilgjengelig. Ordo prøver igjen så snart nettverket er tilbake.</string>
+    <string name="video_network_error_missing">Denne videoen finnes ikke lenger på serveren.</string>
+    <string name="video_library_network">Nettverk</string>
+    <string name="video_library_network_empty">Ingen videoer i servermappene du har bokmerket.</string>
+    <string name="video_cast_privacy">Ordo sender denne videoen, eventuelle undertekster og tittelen til TV-en. Bare til denne TV-en og bare under avspilling.</string>
+    <string name="video_cast_no_screen">%1$s har ingen skjerm. Velg en TV.</string>
+    <string name="video_cast_format_unsupported">TV-er kan ikke spille av %1$s-videoer. MP4, WebM og MKV fungerer.</string>
+    <string name="video_cast_error_format">TV-en kan ikke spille av denne videoen. Prøv et annet format eller se den her.</string>
+    <string name="video_cast_error_lost">Mistet tilkoblingen til %1$s. Videoen er satt på pause her.</string>
+    <string name="video_cast_watch_here">Se på denne telefonen</string>
+    <string name="video_cast_loading">Laster på TV-en …</string>
+    <string name="video_cast_paused">På pause</string>
+    <string name="video_cast_subtitles">Undertekster</string>
+    <string name="video_cast_volume_format">Volum %1$d %%</string>
+    <string name="video_cast_volume_down">Lavere</string>
+    <string name="video_cast_volume_up">Høyere</string>
+    <string name="video_cast_continues_here">%1$s Videoen spilles videre her.</string>
+    <string name="video_settings_cat_picture">Bilde</string>
+    <string name="video_settings_frame_rate">Tilpass bildefrekvens</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Av</item>
+        <item>Bare ved sømløs overgang</item>
+        <item>Alltid (skjermen kan bli mørk et øyeblikk)</item>
+    </string-array>
+    <string name="video_settings_picture">Bildeforbedring</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Av</item>
+        <item>Balansert</item>
+        <item>Maksimal</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR-visning</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automatisk</item>
+        <item>Av (Android konverterer)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR konvertert av Ordo for denne skjermen: målt topplysstyrke %2$s nits, mål %3$s nits</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR konvertert av Ordo for denne skjermen: måler topplysstyrken, mål %2$s nits</string>
+    <string name="video_signal_stages_hdr">Bare HDR til SDR (kurve fra BT.2408, vedlegg 5, topplysstyrke målt per scene)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android konverterer til SDR: Ordos konvertering var for treg her (%2$s ms per bilde, grense %3$s ms)</string>
+    <string name="video_hdr_slow_notice">HDR-konverteringen er for treg på denne enheten. Android konverterer videoen i stedet.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Bildeforbedring</string>
+    <string name="video_picture_on">Bildeforbedring på</string>
+    <string name="video_picture_off">Bildeforbedring av</string>
+    <string name="video_picture_on_idle_format">Bildeforbedring på, men brukes ikke her: %1$s</string>
+    <string name="video_picture_too_slow_notice">Bildeforbedring satt på pause. Enheten klarer ikke å forbedre denne videoen raskt nok.</string>
+    <string name="video_software_slow_notice">Denne videoen dekodes med programvare og kan hakke på denne enheten.</string>
+    <string name="video_picture_off_no_video">ikke noe bilde ennå</string>
+    <string name="video_picture_off_hdr">HDR-video</string>
+    <string name="video_picture_off_drm">beskyttet video</string>
+    <string name="video_picture_off_software">programvaredekoding krever all prosessorkraft</string>
+    <string name="video_picture_off_setting">slått av i innstillingene</string>
+    <string name="video_picture_off_switched">slått av</string>
+    <string name="video_picture_off_too_slow">enheten klarte ikke å holde tritt</string>
+    <string name="video_picture_off_not_smaller">videoen er ikke mindre enn skjermen</string>
+    <string name="video_picture_off_failed">grafikkbrikken klarte ikke å kjøre bildeforbedringen</string>
+    <string name="video_signal_title">Signalvei</string>
+    <string name="video_signal_picture">Bilde</string>
+    <string name="video_signal_sound">Lyd</string>
+    <string name="video_signal_decoder">Dekoder</string>
+    <string name="video_signal_codec">Format</string>
+    <string name="video_signal_resolution">Oppløsning</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Bildefrekvens</string>
+    <string name="video_signal_enhancement">Forbedring</string>
+    <string name="video_signal_dropped">Tapte bilder</string>
+    <string name="video_signal_result">Resultat</string>
+    <string name="video_signal_sound_stages">Lydbehandlingstrinn</string>
+    <string name="video_signal_output">Utgang</string>
+    <string name="video_signal_sample_rate">Samplingsfrekvens</string>
+    <string name="video_signal_channels">Kanaler</string>
+    <string name="video_signal_hardware_format">Maskinvare · %1$s</string>
+    <string name="video_signal_software_format">Programvare, bruker mer batteri · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Programvaredekoding (FFmpeg), fordi brikken ikke støtter dette formatet · %1$s</string>
+    <string name="video_signal_passthrough">Ingen: strømmen sendes uendret til enheten</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, skalert av skjermen</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s med Lanczos 3</string>
+    <string name="video_signal_resolution_same_format">%1$s, piksel for piksel</string>
+    <string name="video_signal_sdr">Nei (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, vises direkte på skjermen</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android konverterer til SDR for denne skjermen (tonetilpasning)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · skjerm %2$s Hz · tilpasning: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">ukjent · skjerm %1$s Hz · tilpasning: %2$s</string>
+    <string name="video_signal_stages_balanced">Oppskalering (Lanczos 3), skarphetsforbedring (CAS), fjerning av fargebånd, dither · balansert</string>
+    <string name="video_signal_stages_max">Oppskalering (Lanczos 3), skarphetsforbedring (CAS), fjerning av fargebånd, dither · maksimal</string>
+    <string name="video_signal_off_format">Av: %1$s</string>
+    <string name="video_signal_untouched">Uendret</string>
+    <string name="video_signal_changed_format">Endret: %1$s</string>
+    <string name="video_signal_change_enhanced">bildeforbedring</string>
+    <string name="video_signal_change_tone_mapped">HDR konvertert til SDR</string>
+    <string name="video_signal_change_stages">lydbehandlingstrinn</string>
+    <string name="video_signal_change_speed">hastighet</string>
+    <string name="video_signal_change_resampled">endret samplingsfrekvens</string>
+    <string name="video_signal_change_downmixed">mikset ned</string>
+    <string name="video_signal_change_spatialized">romlig lyd</string>
+    <string name="video_signal_none">Ingen</string>
+    <string name="video_signal_speed_format">Hastighet %1$s, tonehøyden beholdes</string>
+    <string name="video_signal_rate_same_format">%1$s, uendret</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (konvertert)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → systemets romlige lyd</string>
+    <string name="video_signal_device_speaker">Telefonens høyttaler</string>
+    <string name="video_signal_device_wired">Kablede hodetelefoner</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-lyd</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Annen enhet</string>
+    <string name="video_signal_bit_perfect">bitperfekt</string>
+    <string name="video_signal_offload">offload (dekodes i lydbrikken)</string>
+    <string name="video_signal_waiting">Venter på avspilling</string>
+    <string name="video_info_signal_path">Signalvei</string>
+    <string name="video_settings_ambient_gamma">Tilpass gamma til romlyset (eksperimentelt)</string>
+    <string name="video_settings_ambient_gamma_summary">Lysner mellomtonene i lyse rom (ITU-R BT.2390), bare når bildeforbedring er aktiv</string>
+    <string name="video_signal_pacing">Bilderytme</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s ved %2$s Hz: %3$d:%4$d pulldown i %5$s av bildene, %6$s lange (forventet %7$s, %8$d bilder)</string>
+    <string name="video_signal_pacing_measuring">Måler …</string>
+    <string name="video_signal_ambient">Romlys</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (referanse %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, fungerer bare når bildeforbedring er aktiv</string>
+    <string name="video_picture_adjust_menu">Juster bildet</string>
+    <string name="video_picture_adjust_title">Bilde</string>
+    <string name="video_picture_adjust_brightness">Lysstyrke</string>
+    <string name="video_picture_adjust_contrast">Kontrast</string>
+    <string name="video_picture_adjust_saturation">Fargemetning</string>
+    <string name="video_picture_adjust_temperature">Fargetemperatur</string>
+    <string name="video_picture_adjust_sharpness">Skarphet</string>
+    <string name="video_picture_adjust_less_format">Reduser %1$s</string>
+    <string name="video_picture_adjust_more_format">Øk %1$s</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Tilbakestill</string>
+    <string name="video_picture_adjust_unavailable">Ikke mulig for HDR eller beskyttede videoer.</string>
+    <string name="video_picture_adjust_not_remembered">Endringene gjelder nå, men lagres ikke for denne videoen.</string>
+    <string name="video_picture_deinterlace">Fjern linjefletting</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automatisk</item>
+        <item>På</item>
+        <item>Av</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Denne videoen har linjefletting: automatisk modus fjerner den.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Denne videoen har hele bilder: automatisk modus lar dem være uendret.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Filen oppgir ikke om den har linjefletting. Slå på funksjonen hvis du ser kammønstre ved bevegelse.</string>
+    <string name="video_settings_upscaler">Oppskalering</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Standard (Lanczos)</item>
+        <item>Ekstra detaljer: film</item>
+        <item>Ekstra detaljer: tegnefilm</item>
+        <item>Automatisk</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Ekstra detaljer kjøres kun på enheten, fra 1,5× forstørrelse. Hvis det går for sakte, tar Lanczos over.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 gir skarp og rask oppskalering på alle enheter.</item>
+        <item>Et lite nevralt nettverk gjenskaper fine detaljer i filmer og serier. Bruker mer batteri.</item>
+        <item>Et nevralt nettverk for skarpe linjer og jevne fargeflater. Bruker mer batteri.</item>
+        <item>Velger for hver video: Ekstra detaljer hvis enheten er rask nok, tegnefilm for anime, ellers Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Ekstra detaljer er satt på pause: Enheten klarer ikke å holde tritt med videoen. Lanczos brukes til oppskalering i stedet.</string>
+    <string name="video_signal_upscaler">Oppskalering</string>
+    <string name="video_signal_upscaler_detail_format">Ekstra detaljer: %1$s, deretter Lanczos 3</string>
+    <string name="video_signal_upscaler_film">film (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">tegnefilm (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Ekstra detaljer fra 1,5× forstørrelse)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Ekstra detaljer gikk for sakte på denne enheten)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Ekstra detaljer krever OpenGL ES 3 med flyttallsteksturer)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms ledig</string>
+    <string name="video_signal_upscaler_auto_measuring">tiden måles</string>
+    <string name="video_signal_upscaler_auto_film_format">Automatisk: «Ekstra detaljer: film» fordi %1$s → %2$s og %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automatisk: «Ekstra detaljer: tegnefilm» fordi anime ble gjenkjent, %1$s → %2$s og %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automatisk: «Ekstra detaljer: film» fordi anime ble gjenkjent, men tegnefilmnettverket er for tregt her, %1$s → %2$s og %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automatisk: Lanczos 3 mens ytelsen til Ekstra detaljer måles i bakgrunnen</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automatisk: Lanczos 3, fordi Ekstra detaljer ville trengt %1$s ms her (mål: %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automatisk: Lanczos 3, fordi Ekstra detaljer gikk for sakte her</string>
+    <string name="video_signal_upscaler_auto_small_format">Automatisk: Lanczos 3, fordi bildet bare forstørres %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automatisk: Lanczos 3 fordi HDR eller kopibeskyttelse er aktivert, eller fordi bildeforbedring er slått av</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automatisk: Lanczos 3, fordi enheten mangler OpenGL ES 3 med flyttallsteksturer</string>
+    <string name="video_meter_title">Målinger</string>
+    <string name="video_meter_off">Av. Trykk for å starte målingen.</string>
+    <string name="video_meter_on">Måler. Trykk for å stoppe.</string>
+    <string name="video_meter_expanded">utvidet</string>
+    <string name="video_meter_collapsed">sammenfoldet</string>
+    <string name="video_meter_timer">Tidsmåling</string>
+    <string name="video_meter_timer_gpu">GPU-tidsmåler (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU-klokke med glFinish (ingen GPU-tidsmåler på denne enheten)</string>
+    <string name="video_meter_timer_none">Ingen bildebehandling pågår</string>
+    <string name="video_meter_gpu">GPU-tid per bilde (gjennomsnitt · maks)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Ekstra detaljer</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Bildeforbedring</string>
+    <string name="video_meter_no_gpu">Ingen verdier ennå</string>
+    <string name="video_meter_dropped">Tapte bilder siden start</string>
+    <string name="video_meter_headroom">Temperaturmargin</string>
+    <string name="video_meter_headroom_format">%1$s (enheten reduserer ytelsen ved 1,00)</string>
+    <string name="video_meter_headroom_unknown">Krever Android 11</string>
+    <string name="video_meter_audio">Lydbehandling per buffer (gjennomsnitt · maks)</string>
+    <string name="video_meter_audio_idle">Ingen buffere siste sekund</string>
+    <string name="video_meter_underruns">Lydavbrudd ved tom buffer</string>
+    <string name="video_meter_duration">Måletid</string>
+    <string name="video_meter_share">Del som CSV</string>
+    <string name="video_player_title">Videospiller</string>
+    <string name="video_player_back">Tilbake</string>
+    <string name="video_player_play">Spill av</string>
+    <string name="video_player_pause">Pause</string>
+    <string name="video_player_rewind">10 sekunder tilbake</string>
+    <string name="video_player_forward">10 sekunder frem</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Avspillingsposisjon</string>
+    <string name="video_player_progress_format">%1$s av %2$s</string>
+    <string name="video_player_show_remaining">Vis gjenværende tid</string>
+    <string name="video_player_show_elapsed">Vis avspilt tid</string>
+    <string name="video_player_show_controls">Vis avspillingskontroller</string>
+    <string name="video_player_previous">Forrige video</string>
+    <string name="video_player_next">Neste video</string>
+    <string name="video_player_speed">Hastighet</string>
+    <string name="video_player_speed_title">Avspillingshastighet</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Bildeformat</string>
+    <string name="video_player_resize_fit">Tilpass</string>
+    <string name="video_player_resize_fill">Fyll</string>
+    <string name="video_player_resize_stretch">Strekk</string>
+    <string name="video_player_rotate">Roter skjermen</string>
+    <string name="video_player_lock">Lås kontroller</string>
+    <string name="video_player_locked">Låst</string>
+    <string name="video_player_unlock">Lås opp</string>
+    <string name="video_player_unlock_hint">Hold inne for å låse opp</string>
+    <string name="video_player_resume_format">Fortsett fra %1$s</string>
+    <string name="video_player_open_with">Åpne med en annen app</string>
+    <string name="video_player_file_info">Videoinfo</string>
+    <string name="video_player_external_refused">Ordo spiller bare av videoer som deles fra andre apper.</string>
+    <string name="video_player_error_format">Ordo kan ikke spille av dette videoformatet.</string>
+    <string name="video_player_error_damaged">Filen ser ut til å være skadet eller ufullstendig.</string>
+    <string name="video_player_error_read">Ordo kan ikke lese denne filen.</string>
+    <string name="video_player_error">Kunne ikke spille av videoen.</string>
+    <string name="video_player_brightness_format">Lysstyrke %1$d %%</string>
+    <string name="video_player_volume_format">Volum %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Gjenta</string>
+    <string name="video_player_repeat_stop">Stopp når videoen er ferdig</string>
+    <string name="video_player_repeat_one">Gjenta denne videoen</string>
+    <string name="video_player_repeat_next">Spill av neste automatisk</string>
+    <string name="video_player_watch_again">Se på nytt</string>
+    <string name="video_player_error_device_format">Denne enheten kan ikke spille av dette videoformatet (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bit</string>
+    <string name="video_player_audio_unsupported_format">Lydsporet %1$s støttes ikke på denne enheten.</string>
+    <string name="video_player_audio_switched_format">Lydsporet %1$s støttes ikke på denne enheten. Et annet lydspor spilles av.</string>
+    <string name="video_settings_cat_playback">Avspilling</string>
+    <string name="video_settings_cat_gestures">Bevegelser</string>
+    <string name="video_settings_cat_sound">Lyd</string>
+    <string name="video_settings_cat_library">Bibliotek</string>
+    <string name="video_settings_cat_privacy">Personvern</string>
+    <string name="video_settings_end">Når videoen er ferdig</string>
+    <string name="video_settings_resume">Fortsett avspillingen</string>
+    <string name="video_settings_speed">Standardhastighet</string>
+    <string name="video_settings_jump">Hopplengde ved dobbelttrykk</string>
+    <string name="video_settings_resize">Bildeformat ved start</string>
+    <string name="video_settings_orientation">Skjermretning</string>
+    <string name="video_settings_keep_screen_on">Hold skjermen på</string>
+    <string name="video_settings_keep_screen_on_summary">Mens en video spilles av</string>
+    <string name="video_settings_g_brightness">Sveip for å justere lysstyrken</string>
+    <string name="video_settings_g_brightness_summary">Opp og ned på venstre halvdel</string>
+    <string name="video_settings_g_volume">Sveip for å justere volumet</string>
+    <string name="video_settings_g_volume_summary">Opp og ned på høyre halvdel</string>
+    <string name="video_settings_g_seek">Sveip for å spole</string>
+    <string name="video_settings_g_seek_summary">Sveip sideveis. Avspillingen hopper når du slipper.</string>
+    <string name="video_settings_g_double_tap">Dobbelttrykk for å hoppe</string>
+    <string name="video_settings_g_double_tap_summary">Venstre side bakover, høyre side fremover</string>
+    <string name="video_settings_g_hold">Hold inne for raskere avspilling</string>
+    <string name="video_settings_g_hold_summary">Raskere avspilling mens du holder en finger på bildet</string>
+    <string name="video_settings_hold_speed">Hastighet når du holder inne</string>
+    <string name="video_settings_remember_brightness">Husk lysstyrke</string>
+    <string name="video_settings_remember_brightness_summary">Neste video starter med lysstyrken du sist valgte ved å sveipe</string>
+    <string name="video_settings_audio_language">Foretrukket lydspråk</string>
+    <string name="video_settings_sort">Sorter etter</string>
+    <string name="video_settings_view">Visning</string>
+    <string name="video_settings_show_continue">Vis «Fortsett å se»</string>
+    <string name="video_settings_show_continue_summary">Øverst i biblioteket</string>
+    <string name="video_settings_camera_names">Lesbare kamerafilnavn</string>
+    <string name="video_settings_camera_names_summary">«VID_20261118_141941» vises som dato og klokkeslett</string>
+    <string name="video_settings_hidden_folders">Skjulte mapper</string>
+    <string name="video_settings_hidden_folders_none">Ingen</string>
+    <string name="video_settings_clear_history">Tøm «Fortsett å se»</string>
+    <string name="video_settings_clear_history_summary">Glem avspillingsposisjonen for alle videoer</string>
+    <string name="video_settings_clear_history_confirm">Glemme avspillingsposisjonen for alle videoer?</string>
+    <string name="video_settings_clear_history_action">Tøm</string>
+    <string name="video_settings_clear_history_done">«Fortsett å se» er tom.</string>
+    <string name="video_settings_no_history">Ikke husk avspillingsposisjon</string>
+    <string name="video_settings_no_history_summary">Videoer starter alltid fra begynnelsen</string>
+    <string-array name="video_settings_end_entries">
+        <item>Stopp når videoen er ferdig</item>
+        <item>Gjenta denne videoen</item>
+        <item>Spill av neste automatisk</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Spør</item>
+        <item>Alltid automatisk</item>
+        <item>Aldri</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normal)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Tilpass</item>
+        <item>Fyll</item>
+        <item>Strekk</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Følg videoen</item>
+        <item>Følg systemet</item>
+        <item>Alltid liggende</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Enhetens språk</item>
+        <item>Originalspråk</item>
+        <item>Tysk</item>
+        <item>Engelsk</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Nyeste</item>
+        <item>Navn</item>
+        <item>Størrelse</item>
+        <item>Lengde</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Rutenett</item>
+        <item>Liste</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d sekunder tilbake</string>
+    <string name="video_player_seek_ahead_n">%1$d sekunder frem</string>
+    <string name="video_info_title">Videoinfo</string>
+    <string name="video_info_name">Tittel</string>
+    <string name="video_info_file_name">Filnavn</string>
+    <string name="video_info_duration">Varighet</string>
+    <string name="video_info_resolution">Oppløsning</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Videokodek</string>
+    <string name="video_info_bitrate">Bitrate</string>
+    <string name="video_info_audio">Lydspor</string>
+    <string name="video_info_subtitles">Undertekster</string>
+    <string name="video_info_size">Størrelse</string>
+    <string name="video_info_folder">Mappe</string>
+    <string name="video_info_recorded">Innspilt</string>
+    <string name="video_info_yes">Ja</string>
+    <string name="video_info_no">Nei</string>
+    <string name="video_info_none">Ingen</string>
+    <string name="video_info_copied">Kopiert</string>
+    <string name="video_info_not_playable">kan ikke spilles av på denne enheten</string>
+    <string name="video_info_all_details">Alle fildetaljer</string>
+    <string name="video_library_continue">Fortsett å se</string>
+    <string name="video_library_all">Alle</string>
+    <string name="video_library_all_videos">Alle videoer</string>
+    <string name="video_library_folders">Mapper</string>
+    <string name="video_library_left_format">%1$s igjen</string>
+    <string name="video_library_empty">Ingen videoer funnet ennå. Legg videoer i en mappe som Movies, DCIM eller Download, så vises de her.</string>
+    <string name="video_library_access_message">Gi tilgang til lagring, slik at Ordo kan finne videoene dine.</string>
+    <string name="video_more_button">Flere alternativer</string>
+    <string name="video_more_title">Mer</string>
+    <string name="video_more_picture_sound">Bilde og lyd</string>
+    <string name="video_more_playback">Avspilling</string>
+    <string name="video_more_file">Fil</string>
+    <string name="video_seek_chapters">Kapitler</string>
+    <string name="video_seek_chapter_untitled">Kapittel %1$d</string>
+    <string name="video_seek_chapter_current">Spilles nå</string>
+    <string name="video_seek_frame_mode">Bilde for bilde</string>
+    <string name="video_seek_frame_back">Forrige bilde</string>
+    <string name="video_seek_frame_ahead">Neste bilde</string>
+    <string name="video_seek_frame_close">Avslutt bilde-for-bilde-modus</string>
+    <string name="video_seek_frame_format">Bilde %1$d</string>
+    <string name="video_seek_ab_set_a">Angi startpunkt for sløyfen (A)</string>
+    <string name="video_seek_ab_set_b">Angi sluttpunkt for sløyfen (B)</string>
+    <string name="video_seek_ab_clear">Avslutt A–B-sløyfe</string>
+    <string name="video_seek_ab_a_format">A ved %1$s. Angi B nå.</string>
+    <string name="video_seek_ab_looping_format">Gjentar %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">A–B-sløyfe avsluttet</string>
+    <string name="video_seek_ab_too_short">Plasser B litt lenger unna A</string>
+    <string name="video_seek_snapshot">Lagre bilde</string>
+    <string name="video_seek_snapshot_saved">Bildet er lagret i Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Åpne</string>
+    <string name="video_seek_snapshot_failed">Kunne ikke lagre bildet</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Zoom %1$s. Trykk for å tilbakestille.</string>
+    <string name="video_sound_menu">Lyd</string>
+    <string name="video_sound_own_settings">Gjelder bare videoer – lydinnstillingene for musikk endres ikke</string>
+    <string name="video_sound_dialog">Tydelig dialog</string>
+    <string name="video_sound_dialog_summary">Hever stemmene 10 LU (Lett) eller 15 LU (Kraftig) over musikk og støy</string>
+    <string name="video_sound_dialog_light">Lett · 10 LU</string>
+    <string name="video_sound_dialog_strong">Kraftig · 15 LU</string>
+    <string name="video_sound_dialog_state">Stemmene ligger nå %1$s LU over resten (før: %2$s LU)</string>
+    <string name="video_sound_understand">Hør dialogen bedre</string>
+    <string name="video_sound_understand_summary">Stemmer 15 LU over resten og nattmodus med ett trykk. Undertekster hjelper også.</string>
+    <string name="loudness_target_original">Original · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">På farten · −16 LUFS</string>
+    <string name="video_sound_level_measured">Målnivå %1$s LUFS · denne filmen %2$s LUFS</string>
+    <string name="video_sound_night">Nattmodus</string>
+    <string name="video_sound_night_summary">Demper høylytte scener og forsterker svak tale</string>
+    <string name="video_sound_bass_summary">Mer bass for små høyttalere</string>
+    <string name="video_sound_surround_format">Ordo-miks: %1$s-lyd mikses for to høyttalere med tydelige stemmer</string>
+    <string name="video_sound_spatial_held_back_format">Ordo-miks: %1$s-lyd mikses av Ordo i stedet for systemets romlyd når tydelig dialog, nattmodus eller mono er aktivert</string>
+    <string name="video_sound_spatial_format">Systemets romlyd: %1$s-lyd sendes uendret til Android</string>
+    <string name="video_sound_level">Jevn ut volumet</string>
+    <string name="video_sound_level_summary">Måler hver film én gang i bakgrunnen, slik at filmer med ulikt lydnivå spilles av med samme volum</string>
+    <string name="video_audio_track_menu">Lydspor</string>
+    <string name="video_audio_track_title">Lydspor</string>
+    <string name="video_audio_track_unknown_language">Spor %1$d</string>
+    <string name="video_audio_track_channels">%1$d kanaler</string>
+    <string name="video_audio_track_unplayable">kan ikke spilles av på denne enheten</string>
+    <string name="video_audio_track_none">Denne videoen har ikke lydspor.</string>
+    <string name="video_audio_sync">Lydsynkronisering</string>
+    <string name="video_audio_sync_summary">Hvis leppebevegelsene og stemmen ikke stemmer overens, kan du justere lyden i trinn på 50 ms. Ordo husker innstillingen for hver lydutgang, for eksempel Bluetooth-hodetelefonene dine.</string>
+    <string name="video_audio_sync_zero">Synkronisert (0 ms)</string>
+    <string name="video_audio_sync_later">Lyd %1$d ms senere</string>
+    <string name="video_audio_sync_earlier">Lyd %1$d ms tidligere</string>
+    <string name="video_audio_sync_earlier_button">Lyd tidligere</string>
+    <string name="video_audio_sync_later_button">Lyd senere</string>
+    <string name="video_audio_sync_device">Gjelder: %1$s</string>
+    <string name="video_audio_sync_speaker">enhetens høyttaler</string>
+    <string name="video_audio_sync_unknown_device">denne lydutgangen</string>
+    <string name="video_audio_sync_reset">Tilbakestill</string>
+    <string name="video_sound_balance_left_button">Mer mot venstre</string>
+    <string name="video_sound_balance_right_button">Mer mot høyre</string>
+    <string name="video_signal_stage_downmix">Ordo-miks til stereo</string>
+    <string name="video_sound_isolate">Dialogisolering pluss</string>
+    <string name="video_sound_isolate_summary">En talemodell på denne enheten skiller stemmer fra musikk og lydeffekter og demper resten med 9\u00A0dB. For filmer, ikke musikk.</string>
+    <string name="video_sound_isolate_downloading">Laster ned modellen … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Kunne ikke laste ned modellen. Sjekk tilkoblingen og prøv igjen.</string>
+    <string name="video_sound_isolate_idle">Fungerer bare med 48 kHz-lyd. Denne filmen spilles av uendret.</string>
+    <string name="video_sound_isolate_note">Av som standard. Første gang du slår på funksjonen, spør Ordo om tillatelse til å laste ned modellen én gang fra GitHub (8\u00A0MB, DeepFilterNet3, MIT eller Apache 2.0). Deretter fungerer den uten nett.</string>
+    <string name="video_sound_isolate_confirm_title">Laste ned talemodellen?</string>
+    <string name="video_sound_isolate_confirm_message">Dialogisolering pluss krever modellen DeepFilterNet3 (8\u00A0MB, MIT eller Apache 2.0). Ordo laster den ned én gang fra GitHub. Deretter fungerer den uten nett på denne enheten. Fungerer sammen med Tydelig dialog.</string>
+    <string name="video_sound_isolate_confirm_load">Last ned</string>
+    <string name="video_subtitles_title">Undertekster</string>
+    <string name="video_subtitles_off">Av</string>
+    <string name="video_subtitles_load">Last inn undertekster…</string>
+    <string name="video_subtitles_forced">tvungne</string>
+    <string name="video_subtitles_track_format">Spor %1$d</string>
+    <string name="video_subtitles_delay">Forsinkelse</string>
+    <string name="video_subtitles_earlier_format">Vis %1$s tidligere</string>
+    <string name="video_subtitles_later_format">Vis %1$s senere</string>
+    <string name="video_subtitles_delay_text_only">Tidsjustering fungerer bare med tekstbaserte undertekster.</string>
+    <string name="video_subtitles_charset">Tegnkoding</string>
+    <string name="video_subtitles_charset_auto_format">Automatisk (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Vesteuropeisk (Windows-1252)</item>
+        <item>Vesteuropeisk (ISO-8859-15)</item>
+        <item>Sentraleuropeisk (Windows-1250)</item>
+        <item>Kyrillisk (Windows-1251)</item>
+        <item>Gresk (Windows-1253)</item>
+        <item>Tyrkisk (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Størrelse</string>
+    <string name="video_subtitles_size_smaller">Mindre</string>
+    <string name="video_subtitles_size_larger">Større</string>
+    <string name="video_subtitles_style">Undertekststil</string>
+    <string name="video_subtitles_style_system">Som systemet</string>
+    <string name="video_subtitles_style_system_summary">Androids innstillinger for teksting (Tilgjengelighet › Teksting)</string>
+    <string name="video_subtitles_style_file">Filens stil</string>
+    <string name="video_subtitles_style_file_summary">ASS- og SSA-filer beholder sine egne farger, skrifttyper og størrelser</string>
+    <string name="video_subtitles_style_reset">Tilbakestill stil</string>
+    <string name="video_subtitles_preview_text">Hilsen fra Köln –\nslik ser undertekstene ut.</string>
+    <string name="video_subtitles_preview_description">Forhåndsvisning av undertekster på et lyst og et mørkt bilde</string>
+    <string name="video_subtitles_font">Skrifttype</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Standard</item>
+        <item>Medium</item>
+        <item>Smal</item>
+        <item>Serif</item>
+    </string-array>
+    <string name="video_subtitles_position">Høyde</string>
+    <string name="video_subtitles_position_summary">Avstand fra nedre bildekant</string>
+    <string name="video_subtitles_position_lower">Lavere</string>
+    <string name="video_subtitles_position_higher">Høyere</string>
+    <string name="video_subtitles_background">Kant</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Kontur</item>
+        <item>Skygge</item>
+        <item>Boks</item>
+    </string-array>
+    <string name="video_subtitles_color">Farge</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Hvit</item>
+        <item>Gul</item>
+        <item>Cyan</item>
+        <item>Grønn</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Dette sporet består av bilder og påvirkes derfor ikke av endringer i størrelse eller farge.</string>
+    <string name="video_subtitles_not_subtitle">Denne filen er ikke en undertekstfil (SRT, VTT, ASS, SSA eller TTML).</string>
+    <string name="video_subtitles_read_error">Kunne ikke lese undertekstene.</string>
+    <string name="video_subtitles_too_large">Undertekstfilen er for stor.</string>
+    <string name="video_settings_cat_subtitles">Undertekster</string>
+    <string name="video_settings_subtitle_language">Foretrukket undertekstspråk</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Enhetens språk</item>
+        <item>Tysk</item>
+        <item>Engelsk</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Vis undertekster automatisk</string>
+    <string name="video_settings_subtitles_auto_summary">Når lydsporet er på et annet språk, vises undertekster på ditt språk, helst fra en fil i samme mappe som videoen, ellers fra et spor i videoen.</string>
+    <string name="video_settings_subtitle_reading">Lesehjelp</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Av</item>
+        <item>Normal (17 tegn per sekund)</item>
+        <item>Sakte (13 tegn per sekund)</item>
+        <item>Rask (20 tegn per sekund)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Senk farten midlertidig ved raske undertekster</string>
+    <string name="video_settings_subtitle_slow_down_summary">Når en undertekstlinje krever høyere lesehastighet enn lesehjelpen tillater, spilles videoen av med 0,9× hastighet. Tonehøyden forblir den samme.</string>
+    <string name="video_settings_subtitle_sounds">Vis lydbeskrivelser</string>
+    <string name="video_settings_subtitle_sounds_summary">Merknader som [MUSIKK] eller (DØREN SMELLER) i undertekstfiler</string>
+    <string name="video_settings_subtitle_speaker_colors">Fargelegg navn på dem som snakker</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Navnet på hver person som snakker, for eksempel ANNA:, får sin egen farge: gul, cyan eller grønn.</string>
+</resources>

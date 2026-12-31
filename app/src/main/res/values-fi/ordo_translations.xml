@@ -1,0 +1,2292 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Machine-translated from English, see utils/translations. -->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string-array name="ai_examples">
+        <item>Move all MP3s from Download to Music</item>
+        <item>Delete videos older than 30 days in Download</item>
+        <item>Tidy up Download by type</item>
+        <item>Copy the PDFs from Download to Documents</item>
+    </string-array>
+    <string-array name="ai_examples_preview">
+        <item>Show me last week’s PDFs</item>
+        <item>Where is my phone bill?</item>
+    </string-array>
+    <string name="analysis_suggestion_old_downloads_command">Delete files older than 6 months in Download</string>
+    <string name="analysis_suggestion_download_apks_command">Delete the APK files in Download</string>
+    <string name="onboarding_ai_example">Move all MP3s from Download to Music</string>
+    <string name="tour_command_plan">Download → Music</string>
+    <string-array name="launcher_navigation_entries">
+        <item>@string/launcher_music_label</item>
+        <item>@string/launcher_video_label</item>
+        <item>@string/launcher_images_label</item>
+        <item>@string/ordo_text_title</item>
+    </string-array>
+    <string-array name="settings_terminal_app_entries">
+        <item>@string/terminal_app_ask</item>
+        <item>@string/terminal_app_termux</item>
+        <item>@string/terminal_app_term_here</item>
+    </string-array>
+    <string name="about_by_developer">Tekijä: %1$s</string>
+    <string name="about_developer_role">Kehittäjä · GitHub</string>
+    <string name="ai_open">Anna Ordolle komento</string>
+    <string name="ai_title">Mitä Ordon pitäisi tehdä?</string>
+    <string name="ai_subtitle">Kirjoita tai sanele komento. Ordo näyttää kaikki muutokset etukäteen.</string>
+    <string name="ai_hint">Esim. MP3s from Download to Music</string>
+    <string name="ai_send">Lähetä</string>
+    <string-array name="ai_thinking">
+        <item>Luetaan komentoa…</item>
+        <item>Suunnitellaan vaiheita…</item>
+        <item>Melkein valmista…</item>
+    </string-array>
+    <string name="ai_finding_files">Etsitään tiedostoja…</string>
+    <string name="ai_action_move">Siirrä</string>
+    <string name="ai_action_copy">Kopioi</string>
+    <string name="ai_action_delete">Siirrä roskakoriin</string>
+    <string name="ai_action_organize">Järjestä</string>
+    <string name="ai_route_from_to">Lähde: %1$s → Kohde: %2$s</string>
+    <string name="ai_route_from">Lähde: %1$s</string>
+    <string name="ai_route_by_type">Järjestä kansion %1$s tiedostot kansioihin tyypin mukaan</string>
+    <string name="ai_route_by_month">Järjestä kansion %1$s tiedostot kansioihin kuukauden mukaan</string>
+    <string name="ai_internal_storage">Sisäinen tallennustila</string>
+    <string name="ai_note_trash">Siirretään roskakoriin. Voit palauttaa tiedostot %d päivän ajan.</string>
+    <string name="ai_note_trash_never">Tiedostot siirretään roskakoriin, jossa ne säilyvät, kunnes tyhjennät sen.</string>
+    <string name="ai_note_new_folder">Luodaan kansio ”%s”.</string>
+    <string name="ai_edit">Muuta</string>
+    <string name="ai_confirm_format">%1$s (%2$d)</string>
+    <string name="ai_filter_name">Nimi sisältää ”%s”</string>
+    <string name="ai_filter_larger">Suurempi kuin %1$d %2$s</string>
+    <string name="ai_filter_duplicates">Vain ylimääräiset kopiot (alkuperäinen säilyy)</string>
+    <string name="ai_large_delete_text">Lähde: %1$s, yhteensä %2$s. Poistettavaa on paljon. Varmista, että tarkoitit tätä.</string>
+    <string name="ai_kind_audio">Ääni</string>
+    <string name="ai_kind_video">Videot</string>
+    <string name="ai_kind_image">Kuvat</string>
+    <string name="ai_kind_document">Asiakirjat</string>
+    <string name="ai_kind_archive">Arkistot</string>
+    <string name="ai_kind_other">Muut</string>
+    <string name="ai_ask_source">Mitä kansiota tarkoitat?</string>
+    <string name="ai_ask_destination">Mihin kansioon tiedostot tulevat?</string>
+    <string name="ai_ask_text">Valitse kansio tai lisää se komentoon.</string>
+    <string name="ai_refused_unsupported_title">Ordo ei vielä osaa tehdä tätä</string>
+    <string name="ai_refused_unsupported_text">Ordo voi siirtää, kopioida ja järjestää tiedostoja sekä siirtää niitä roskakoriin.</string>
+    <string name="ai_refused_delete_title">Varmistetaan ensin</string>
+    <string name="ai_refused_delete_text">Haluatko poistaa tiedostoja? Kerro se komennossa, esimerkiksi ”Delete …”.</string>
+    <string name="ai_refused_protected_title">Tämä kansio on suojattu</string>
+    <string name="ai_refused_protected_text">Ordo ei koske järjestelmäkansioihin, piilotettuihin kansioihin eikä kamerakuviin. Mainitse kamera erikseen, jos tarkoitat kamerakuvia.</string>
+    <string name="ai_refused_trash_off_title">Roskakori ei ole käytössä</string>
+    <string name="ai_refused_trash_off_text">Ordo poistaa tiedostoja vain siirtämällä ne roskakoriin. Ota roskakori ensin käyttöön asetuksissa.</string>
+    <string name="ai_no_files_title">Sopivia tiedostoja ei löytynyt</string>
+    <string name="ai_no_files_text">Kansiosta %s ei löytynyt komentoa vastaavia tiedostoja.</string>
+    <string name="ai_undo">Kumoa</string>
+    <string name="ai_setup_title">Ota Ordo AI käyttöön</string>
+    <string name="ai_setup_subtitle">Anna komentoja omin sanoin. Ordo laatii niistä suunnitelman, jonka vahvistat.</string>
+    <string name="ai_setup_privacy">Toimii kokonaan puhelimessa. Tiedostot ja komennot eivät koskaan poistu laitteelta.</string>
+    <string name="ai_check_ram">Muisti: %1$s (tarvitaan %2$s)</string>
+    <string name="ai_check_space">Vapaa tila: %1$s (tarvitaan %2$s)</string>
+    <string name="ai_needs_more_memory">Laitteessa on %1$s keskusmuistia (RAM). Tarvitaan vähintään %2$s.</string>
+    <string name="ai_needs_instead">Voit etsiä, järjestää ja siivota tiedostoja Ordolla myös ilman tekoälyä.</string>
+    <string name="ai_needs_free_memory">Vapaata muistia on nyt vain %1$s. Tekoäly tarvitsee noin %2$s. Sulje muita sovelluksia ja yritä uudelleen.</string>
+    <string name="ai_check_device_ok">64-bittinen suoritin</string>
+    <string name="ai_check_device_bad">Vaatii 64-bittisen suorittimen</string>
+    <string name="ai_check_device_old">Vaatii uudemman suorittimen</string>
+    <string name="ai_setup_download">Lataa tekoäly Wi-Fi-yhteydellä (%s)</string>
+    <string name="ai_setup_not_enough">Ordo AI ei toimi tässä puhelimessa</string>
+    <string name="ai_setup_retry">Yritä ladata uudelleen</string>
+    <string name="ai_download_progress">%1$s / %2$s · %3$d %% · jatkuu taustalla</string>
+    <string name="ai_download_paused">Keskeytetty – odotetaan yhteyttä</string>
+    <string name="ai_download_failed">Lataus keskeytyi. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="ai_verifying">Tarkistetaan latausta…</string>
+    <string name="ai_verify_failed">Ladattu tiedosto oli vioittunut ja poistettiin. Yritä uudelleen.</string>
+    <string name="ai_ready">Valmista. Anna ensimmäinen komento.</string>
+    <string name="ai_starting">Käynnistetään tekoälyä…</string>
+    <string name="ai_start_failed_title">Tekoälyn käynnistys epäonnistui</string>
+    <string name="ai_start_failed_text">Vapauta muistia sulkemalla muita sovelluksia ja yritä uudelleen.</string>
+    <string name="ai_retry">Yritä uudelleen</string>
+    <string name="ai_phase_download">Vaihe 2/3 · Lataus</string>
+    <string name="ai_phase_verify">Vaihe 3/3 · Turvallisuustarkistus</string>
+    <string name="ai_phase_ready">Valmis</string>
+    <string name="ai_download_progress_rate">%1$s / %2$s · %3$s/s · jäljellä %4$s</string>
+    <string name="ai_download_starting">Yhdistetään…</string>
+    <string name="ai_running">Ordo toteuttaa suunnitelmaa…</string>
+    <string name="ai_interrupted_title">Edellinen komento keskeytyi</string>
+    <string name="ai_interrupted_text">Osa tiedostoista on ehkä jo siirretty tai kopioitu. Tarkista kansiot ennen kuin suoritat komennon uudelleen.</string>
+    <string name="ai_ask_which">Usealla kansiolla on tämä nimi. Mikä niistä?</string>
+    <string name="ai_check_passed">täyttyi</string>
+    <string name="ai_check_failed">ei täyttynyt</string>
+    <string name="ai_download_no_space">Tallennustila ei riitä. Vapauta tilaa ja yritä uudelleen.</string>
+    <string name="ai_download_waiting_wifi">Odotetaan Wi-Fi-yhteyttä</string>
+    <string name="ai_mobile_data">Lataa mobiilidatalla</string>
+    <string name="ai_remove_title">Poista tekoälymalli</string>
+    <string name="ai_remove_text">Tämä vapauttaa %s tilaa. Voit ladata mallin uudelleen milloin tahansa.</string>
+    <string name="ai_remove_confirm">Poista</string>
+    <string name="ai_removed">Tekoälymalli poistettu</string>
+    <string name="ai_show_files">Tiedostot</string>
+    <string name="ai_show_extension">%s-tiedostot</string>
+    <string name="ai_show_larger">yli %1$d %2$s</string>
+    <string name="ai_show_today">tältä päivältä</string>
+    <string name="ai_show_named">nimeltään ”%s”</string>
+    <string name="ai_show_word">sisältävät ”%s”</string>
+    <string name="ai_show_in">kansiossa %s</string>
+    <string name="ai_show_largest_first">suurimmat ensin</string>
+    <string name="ai_show_newest_first">uusimmat ensin</string>
+    <string name="ai_show_text_note">PDF- ja Office-tiedostoja haetaan toistaiseksi vain nimen perusteella.</string>
+    <string name="ai_show_capped">Tiedostoja on paljon. Ordo keskeytti haun ja näyttää vain osan tuloksista.</string>
+    <string name="ai_hint_title">Ordo ei vielä tiedä sitä</string>
+    <string name="ai_hint_opened">En näe, milloin viimeksi avasit tiedoston. Voin näyttää tiedostot, jotka eivät ole muuttuneet kuukauteen.</string>
+    <string name="ai_hint_opened_action">Näytä muuttumattomat tiedostot</string>
+    <string name="ai_hint_work">En tiedä, mitkä tiedostot liittyvät työhön. Kerro jokin nimessä tai tekstissä esiintyvä sana, kuten yrityksen nimi.</string>
+    <string name="ai_hint_conversation">En vielä muista aiempia komentoja. Kerro tarkalleen, mitä tiedostoja tarkoitat.</string>
+    <string name="ai_hint_searched">En tallenna hakuhistoriaa. Kerro jokin tiedoston nimessä esiintyvä sana.</string>
+    <string name="ai_hint_habit">En vielä opi tapojasi. Kerro, miten tiedostot lajitellaan, esimerkiksi tyypin tai kuukauden mukaan.</string>
+    <string name="ai_hint_dismiss">Kirjoita uusi komento napauttamalla</string>
+    <string name="ai_filter_word">Sisältää ”%s”</string>
+    <string name="ai_filter_today">Muokattu tänään</string>
+    <string name="ai_net_ask_title">Tarkentava kysymys</string>
+    <string name="ai_net_ask_refine">Muokkaa yllä olevaa komentoa ja lähetä se uudelleen.</string>
+    <string name="ai_net_ask_model">Mitä tiedostoja tarkoitat? Kerro esimerkiksi kansio tai aikaväli.</string>
+    <string name="ai_net_ask_no_source">Mitä kansiota käytän? Kerro sen nimi, esimerkiksi ”from Download”.</string>
+    <string name="ai_net_ask_no_dest">Mihin tiedostot tulevat? Kerro kansio, esimerkiksi ”to Documents”.</string>
+    <string name="ai_net_ask_ambiguous_folder">Useita vastaavia kansioita: %1$s. Mitä niistä tarkoitat?</string>
+    <string name="ai_net_ask_unknown_folder">En löydä kansiota nimeltä ”%1$s”. Mikä sen tarkka nimi on?</string>
+    <string name="ai_net_ask_uncovered">Mitä tarkoitat ilmauksella ”%1$s”? Jos se on tiedoston nimessä, kirjoita ”with %1$s in the name”.</string>
+    <string name="ai_net_ask_no_reading">En löydä tiedostoja hakuehdolla ”%1$s”. Onko se tiedoston nimessä? Muussa tapauksessa kerro kansio tai aikaväli.</string>
+    <string name="ai_net_ask_without">Jatka ilman ehtoa %1$s</string>
+    <string name="ai_net_left_out">Jätin pois ehdon %1$s. Tarkista tiedostot.</string>
+    <string name="ai_net_ask_exception">Jätetäänkö jotkin tiedostot ennalleen? Ymmärrän poikkeukset vain sanalla ”except”, esimerkiksi ”Delete all PDFs in Download except Invoice”.</string>
+    <string name="ai_net_ask_vague_time">Mitä ”%1$s” tarkoittaa? Tarkenna esimerkiksi ilmauksella ”older than a year”.</string>
+    <string name="ai_net_ask_vague_size">Minkä kokoista tiedostoa tarkoitat ilmauksella ”%1$s”? Esimerkiksi ”larger than 100 MB”.</string>
+    <string name="ai_net_refuse_memory">En muista aiempia komentoja tai hakuja. Kerro tarkalleen, mitä tiedostoja tarkoitat.</string>
+    <string name="ai_net_refuse_archive">En vielä osaa luoda tai purkaa ZIP-tiedostoja.</string>
+    <string name="ai_net_refuse_convert">En osaa muuntaa tai yhdistää tiedostoja.</string>
+    <string name="ai_net_refuse_rename">En vielä osaa nimetä tiedostoja uudelleen komennolla. Paina tiedostoa pitkään ja valitse ”Nimeä uudelleen”.</string>
+    <string name="ai_net_refuse_share">En osaa jakaa tai lähettää tiedostoja komennolla. Paina tiedostoa pitkään ja valitse ”Jaa”.</string>
+    <string name="ai_net_refuse_open">En osaa avata, toistaa tai tulostaa tiedostoja komennolla. Voin näyttää tiedoston, jolloin voit avata sen napauttamalla.</string>
+    <string name="ai_net_refuse_restore">En osaa palauttaa tiedostoja komennolla. Poistamasi tiedostot ovat roskakorissa, josta voit palauttaa ne.</string>
+    <string name="ai_net_refuse_edit">En osaa muokata tiedostoja.</string>
+    <string name="ai_show_between">%1$s–%2$s</string>
+    <string name="ai_show_since">%1$s alkaen</string>
+    <string name="ai_show_until">%1$s asti</string>
+    <string name="ai_show_min_size">vähintään %1$s</string>
+    <string name="ai_show_max_size">enintään %1$s</string>
+    <string name="ai_show_terms">sisältävät ”%1$s”</string>
+    <string name="ai_show_without">ilman %1$s</string>
+    <string name="ai_show_oldest_first">vanhimmat ensin</string>
+    <string name="ai_show_smallest_first">pienimmät ensin</string>
+    <string name="ai_download_not_published">Tekoälykomentojen lisäosa ei ole vielä saatavilla. Se tulee myöhemmässä päivityksessä.</string>
+    <string name="ai_net_none">Ordo voi etsiä, näyttää, siirtää, kopioida ja järjestää tiedostoja sekä siirtää niitä roskakoriin.</string>
+    <string name="ai_net_quoted">”%1$s”</string>
+    <string name="ai_net_dropped">En löytänyt mitään yhdistelmällä %1$s, joten etsin vain hakuehdolla %2$s.</string>
+    <string name="ai_net_dropped_all">En löytänyt mitään hakuehdolla %1$s, joten näytän kaikki muut hakua vastaavat tiedostot.</string>
+    <string name="ai_net_count_warning">Ilmoitit määräksi %1$d, mutta löysin %2$d. Tarkista luettelo huolellisesti.</string>
+    <string name="ai_net_and">" ja "</string>
+    <string name="analysis_usage_title">Tallennustila</string>
+    <string name="analysis_usage_subtitle">%1$s / %2$s</string>
+    <string name="analysis_usage_center_label">käytössä</string>
+    <string name="analysis_kind_image">Kuvat</string>
+    <string name="analysis_kind_audio">Äänitiedostot</string>
+    <string name="analysis_kind_document">Asiakirjat</string>
+    <string name="analysis_kind_video">Videot</string>
+    <string name="analysis_kind_apps">APK-tiedostot</string>
+    <string name="analysis_kind_other">Muut tiedostot</string>
+    <string name="analysis_kind_system">Järjestelmä- ja sovellustiedot</string>
+    <string name="analysis_kind_free">Vapaana</string>
+    <string name="analysis_cleanup_title">Vapautettavissa oleva tila</string>
+    <string name="analysis_cleanup_headline">%s voi vapauttaa turvallisesti</string>
+    <string name="analysis_cleanup_none">Ei siivottavaa – kaikki kunnossa.</string>
+    <string name="analysis_cleanup_duplicates">Kaksoiskappaleet</string>
+    <string name="analysis_cleanup_large">Suuret tiedostot</string>
+    <string name="analysis_cleanup_old">Muuttumattomina 6 kuukautta</string>
+    <string name="analysis_cleanup_apks">APK-tiedostot</string>
+    <string name="analysis_cleanup_trash">Roskakori</string>
+    <string name="analysis_cleanup_thumbnails">Pienoiskuvien välimuisti</string>
+    <string name="analysis_cleanup_thumbnails_hint">Galleria luo ne tarvittaessa uudelleen</string>
+    <string name="analysis_cleanup_system_trash">Androidin roskakori</string>
+    <string name="analysis_cleanup_system_trash_hint">Muissa sovelluksissa poistetut tiedostot. Android tyhjentää roskakorin 30 päivän kuluttua.</string>
+    <string name="analysis_cleanup_empty_folders">Tyhjät kansiot</string>
+    <string name="analysis_view">Näytä</string>
+    <string name="analysis_suggestions_title">Ehdotukset</string>
+    <string name="analysis_suggestion_old_downloads">Yli 6 kuukautta vanhat lataukset</string>
+    <string name="analysis_suggestion_download_apks">APK-tiedostot kansiossa ”Download”</string>
+    <string name="analysis_preview">Esikatselu</string>
+    <string name="analysis_treemap_title">Mikä vie tilaa</string>
+    <string name="analysis_treemap_subtitle">Suurimmat kansiot – avaa napauttamalla</string>
+    <string name="analysis_growth_title">Uutta kuukausittain</string>
+    <string name="analysis_growth_subtitle">Keskimäärin %1$s kuukaudessa · tässä kuussa %2$s</string>
+    <string name="analysis_kind_mine">Omat tiedostot</string>
+    <string name="analysis_cleanup_safe_none">Tarkista nämä tiedostot ennen poistamista.</string>
+    <string name="analysis_cleanup_review">Kannattaa tarkistaa</string>
+    <string name="analysis_folder_apps">Sovellustiedostot (%s)</string>
+    <string name="analysis_folder_hidden">%s (piilotettu)</string>
+    <string name="analysis_usage_mine_hint">Kuvat, videot, musiikki, lataukset ja kaikki muut omat tiedostot</string>
+    <string name="analysis_usage_system_hint">Android, sovellukset ja niiden tiedot</string>
+    <string name="analysis_usage_free_hint">Tilaa uusille kuville, sovelluksille ja päivityksille</string>
+    <string name="analysis_open_folder">Avaa tiedostoluettelossa</string>
+    <string name="analysis_share_of_files">%s omista tiedostoista</string>
+    <string name="analysis_share_of_folder">%1$s / %2$s</string>
+    <string name="analysis_files_subtitle">Näytä tiedot napauttamalla rengasta ja tiedostot napauttamalla riviä</string>
+    <string name="analysis_scan_walking">Luetaan tallennustilaa</string>
+    <string name="analysis_scan_comparing">Etsitään kaksoiskappaleita</string>
+    <string name="analysis_chart_show_each">Näytä erikseen</string>
+    <string name="analysis_chart_all_types">Kaikki tyypit</string>
+    <string name="analysis_tile_loose">Irralliset tiedostot</string>
+    <string name="analysis_tile_direct">Tiedostot kansiossa %s</string>
+    <string name="analysis_map_hint">Näytä tiedot napauttamalla ruutua</string>
+    <string name="cast_title">Toista televisiossa</string>
+    <string name="cast_searching">Etsitään televisioita ja kaiuttimia tästä Wi-Fi-verkosta…</string>
+    <string name="cast_none_found">Televisiota ei vielä löytynyt. Puhelimen ja television on oltava samassa Wi-Fi-verkossa.</string>
+    <string name="cast_this_phone">Tämä puhelin</string>
+    <string name="cast_this_phone_summary">Toisto tällä laitteella</string>
+    <string name="cast_connecting">Yhdistetään…</string>
+    <string name="cast_playing_here">Toistetaan nyt</string>
+    <string name="cast_stop">Lopeta suoratoisto</string>
+    <string name="cast_chip">Toistetaan laitteella %1$s</string>
+    <string name="cast_chip_connecting">Yhdistetään laitteeseen %1$s…</string>
+    <string name="cast_privacy">Ordo lähettää tähän televisioon toistettavan kappaleen, sen mahdollisen kansikuvan ja nimen (tai tiedostonimen, jos kappaleella ei ole nimeä) sekä esittäjän, albumin ja raidan numeron, jos ne on tallennettu tiedostoon. Tiedot lähetetään vain tähän televisioon ja vain toiston aikana.</string>
+    <string name="cast_effects_note">Äänitehosteet toimivat vain tässä puhelimessa.</string>
+    <string name="cast_error_connect">Yhteyttä laitteeseen %1$s ei saatu.</string>
+    <string name="cast_error_identity">%1$s ei pystynyt vahvistamaan olevansa aito Cast-laite, joten Ordo ei muodostanut yhteyttä.</string>
+    <string name="cast_changed_title">Onko tämä varmasti %1$s?</string>
+    <string name="cast_changed_message">%1$s näkyy eri laitteena kuin viimeksi. Yhdistä vain, jos olet vaihtanut laitteen tai palauttanut sen tehdasasetukset.</string>
+    <string name="cast_changed_connect">Yhdistä silti</string>
+    <string name="cast_unfamiliar">Eri laite kuin aiemmin</string>
+    <string name="cast_error_lost">Yhteys laitteeseen %1$s katkesi. Musiikin toisto on keskeytetty tällä laitteella.</string>
+    <string name="music_recently_added">Äskettäin lisätyt</string>
+    <string name="music_playing_from">Lähde: ”%1$s”</string>
+    <string name="music_play_on">Toista laitteella</string>
+    <string name="music_output_system">Kuulokkeet, Bluetooth, kaiutin</string>
+    <string name="music_curve_hint">Paina pistettä hetki ja vedä</string>
+    <string name="music_tone_voices">Lauluäänet</string>
+    <string name="page_settings_appearance">Värit, tumma tila, kieli</string>
+    <string name="page_settings_launcher_icons">Sovelluskuvakkeet ja niiden värit</string>
+    <string name="page_settings_storage">Sijainnit ja kirjanmerkit</string>
+    <string name="page_settings_trash">Poistettujen tiedostojen säilytysaika</string>
+    <string name="page_form_address">Osoite</string>
+    <string name="page_form_host">Palvelimen osoite</string>
+    <string name="page_form_sign_in_with">Kirjautumistapa</string>
+    <string name="page_form_login">Kirjautuminen</string>
+    <string name="page_form_more">Lisää</string>
+    <string name="page_form_connect">Yhdistä</string>
+    <string name="page_form_save_unchecked">Tallenna tarkistamatta</string>
+    <string name="page_storages_hint">Kaikki Ordon käytettävissä olevat sijainnit: laite, SD-kortit ja palvelimet, kuten kodin NAS.</string>
+    <string name="page_bookmarks_hint">Usein tarvittavat kansiot, esimerkiksi Laskut. Ne näkyvät sivuvalikossa.</string>
+    <string name="text_editor_unsaved">Tallentamatta</string>
+    <string name="settings_pictures_start">Aloitusnäkymä</string>
+    <string name="settings_pictures_start_last">Viimeisin näkymä</string>
+    <string name="settings_pictures_size">Kuvien koko</string>
+    <string name="settings_pictures_size_small">Pieni</string>
+    <string name="settings_pictures_size_normal">Normaali</string>
+    <string name="settings_pictures_size_large">Suuri</string>
+    <string name="settings_pictures_hidden">Piilotetut albumit</string>
+    <string name="settings_pictures_hide">Piilota albumeita</string>
+    <string name="settings_pictures_hidden_none">Kaikki albumit näkyvät</string>
+    <string name="settings_pictures_hidden_count">Piilotettu: %1$d</string>
+    <string name="settings_pictures_show_again">Saat albumin taas näkyviin napauttamalla</string>
+    <string name="settings_pictures_hide_hint">Valitut albumit piilotetaan aikajanalta ja albumiluettelosta. Mitään ei poisteta: haku, tiedostonhallinta ja muut sovellukset löytävät kuvat edelleen.</string>
+    <string name="gallery_all_hidden">Kaikki albumit on piilotettu. Saat ne taas näkyviin asetuksista.</string>
+    <string name="settings_pictures_export">Viedyt kopiot</string>
+    <string name="settings_pictures_strip_on">Kopiosta ei käy ilmi kuvauspaikka tai käytetty kamera</string>
+    <string name="settings_pictures_strip_off">Kopio säilyttää sijainti- ja kameratiedot</string>
+    <string name="headphones_title">Kuulokkeet</string>
+    <string name="headphones_entry_summary">Pois käytöstä · virtuaalinen tilaääni, täyteläinen ääni pienellä äänenvoimakkuudella ja kuulokekorjaus</string>
+    <string name="headphones_open">Avaa kuulokeasetukset</string>
+    <string name="headphones_virtual_surround">Virtuaalinen tilaääni</string>
+    <string name="headphones_virtual_surround_summary">5.1- ja 7.1-ääni kuulostaa tulevan ympärillä olevista kaiuttimista eikä pään sisältä. Toimii vain kuulokkeilla, kun Androidin tilaääni ei ole käytössä. Musiikissa muutos tulee voimaan seuraavasta kappaleesta alkaen.</string>
+    <string name="headphones_virtual_surround_format">Virtuaalinen tilaääni: %1$s-ääni kuuluu kuin ympärillä olevista kaiuttimista</string>
+    <string name="headphones_calibration_title">Kuinka kovaa kuulokkeet soivat?</string>
+    <string name="headphones_calibration_summary">Sovittaa ”Täyteläinen ääni pienellä äänenvoimakkuudella” -toiminnon kuulokkeisiin. Valitse ”Voimakkaampi”, jos kuulokkeet soivat kovaa jo pienellä äänenvoimakkuudella.</string>
+    <string name="headphones_calibration_quieter">Hiljaisempi</string>
+    <string name="headphones_calibration_normal">Normaali</string>
+    <string name="headphones_calibration_louder">Voimakkaampi</string>
+    <string name="headphones_correction_title">Kuulokekorjaus</string>
+    <string name="headphones_correction_summary">Tasoittaa kuulokemallin taajuusvastetta AutoEq-mittausten perusteella. Toimii vain, kun kuulokkeet on yhdistetty.</string>
+    <string name="headphones_correction_search">Hae mallia, esim. HD 650</string>
+    <string name="headphones_correction_off">Poista korjaus käytöstä</string>
+    <string name="headphones_correction_state">Korjaus: %1$s</string>
+    <string name="headphones_correction_source">Mittaaja: %1$s</string>
+    <string name="headphones_correction_selected">%1$s, valittu</string>
+    <string name="headphones_correction_none">Mallia ei löytynyt</string>
+    <string name="headphones_correction_more">Näytetään %1$d/%2$d. Tarkenna hakua kirjoittamalla lisää.</string>
+    <string name="headphones_correction_count">%1$d mallia</string>
+    <string name="home_storage_open">Avaa</string>
+    <string name="home_storage_analyze">Analysoi</string>
+    <string name="image_editor_title">Muokkaa kuvaa</string>
+    <string name="image_editor_crop">Rajaa ja kierrä</string>
+    <string name="image_editor_crop_tool">Rajaa</string>
+    <string name="image_editor_light">Valo</string>
+    <string name="image_editor_color">Väri</string>
+    <string name="image_editor_heal">Korjaa</string>
+    <string name="image_editor_heal_description">Maalaa poistettavan kohdan päälle</string>
+    <string name="image_editor_heal_limit_reached">Voit korjata enintään 64 kohtaa.</string>
+    <string name="image_editor_curves">Käyrät</string>
+    <string name="image_editor_hsl">HSL</string>
+    <string name="image_editor_looks">Tyylit</string>
+    <string name="image_editor_strength">Voimakkuus</string>
+    <string name="image_editor_import_lut">Tuo</string>
+    <string name="image_editor_lut_import_error">Tämän .cube-tyylin tuonti epäonnistui.</string>
+    <string name="image_editor_brush_point_budget_reached">Tähän ei mahdu enää siveltimenvetoja.</string>
+    <string name="image_editor_look_warm">Lämmin</string>
+    <string name="image_editor_look_cool">Viileä</string>
+    <string name="image_editor_look_faded">Haalistunut</string>
+    <string name="image_editor_look_contrast">Kontrasti+</string>
+    <string name="image_editor_look_mono">Mustavalkoinen</string>
+    <string name="image_editor_look_film">Filmi</string>
+    <string name="image_editor_look_none">Ei mitään</string>
+    <string name="image_editor_save_look">Tallenna tyyli</string>
+    <string name="image_editor_look_name">Nimi</string>
+    <string name="image_editor_look_saved">Tyyli tallennettu</string>
+    <string name="image_editor_look_save_error">Tyyliä ei voitu tallentaa.</string>
+    <string name="image_editor_look_options">Nimeä uudelleen tai poista</string>
+    <string name="image_editor_look_delete_confirm">Poistetaanko tyyli ”%1$s”?</string>
+    <string name="image_editor_exposure">Valotus</string>
+    <string name="image_editor_contrast">Kontrasti</string>
+    <string name="image_editor_levels">Tasot</string>
+    <string name="image_editor_temperature">Värilämpötila</string>
+    <string name="image_editor_tint">Värisävy</string>
+    <string name="image_editor_saturation">Värikylläisyys</string>
+    <string name="image_editor_vibrance">Värikirkkaus</string>
+    <string name="image_editor_hue">Sävy</string>
+    <string name="image_editor_lightness">Vaaleus</string>
+    <string name="image_editor_straighten">Suorista</string>
+    <string name="image_editor_rotate">Kierrä 90°</string>
+    <string name="image_editor_flip">Peilaa</string>
+    <string name="image_editor_free">Vapaa</string>
+    <string name="image_editor_original">Alkuperäinen</string>
+    <string name="image_editor_compare">Vertaa alkuperäistä ja muokattua kuvaa</string>
+    <string name="image_editor_edited">Muokattu</string>
+    <string name="image_editor_undo">Kumoa</string>
+    <string name="image_editor_redo">Tee uudelleen</string>
+    <string name="image_editor_reset_all">Palauta kaikki</string>
+    <string name="image_editor_panel_bottom">Paneeli alareunassa</string>
+    <string name="image_editor_tools">Työkalut</string>
+    <string name="image_editor_export_copy">Vie kopio</string>
+    <string name="image_editor_leave_title">Tallennetaanko muutokset?</string>
+    <string name="image_editor_cancel">Peruuta</string>
+    <string name="image_editor_open">Avaa</string>
+    <string name="image_editor_exporting">Viedään kuvaa</string>
+    <string name="image_export_format">Muoto</string>
+    <string name="image_export_auto">Automaattinen (PNG PNG-kuville ja läpinäkyville kuville, muuten JPEG)</string>
+    <string name="image_export_jpeg">JPEG</string>
+    <string name="image_export_png">PNG</string>
+    <string name="image_export_webp">WebP</string>
+    <string name="image_export_size">Koko</string>
+    <string name="image_export_original_size">Alkuperäinen koko</string>
+    <string name="image_export_long_edge_4096">Pitkä sivu 4096 px</string>
+    <string name="image_export_long_edge_2048">Pitkä sivu 2048 px</string>
+    <string name="image_export_long_edge_1080">Pitkä sivu 1080 px</string>
+    <string name="image_export_strip_metadata">Poista sijainti- ja kameratiedot</string>
+    <string name="image_editor_exported">Kopio viety</string>
+    <string name="image_editor_error">Kuvaa ei voitu muokata.</string>
+    <string name="image_editor_source_missing">Kuvaa ei enää ole. Muokkaukset jäävät näkyviin, mutta niitä ei voi tallentaa.</string>
+    <string name="image_editor_decrease">Pienennä – %1$s</string>
+    <string name="image_editor_increase">Suurenna – %1$s</string>
+    <string name="image_editor_hsl_range">Sävyalue kohdassa %1$d°</string>
+    <string name="image_editor_value">%1$s: %2$s</string>
+    <string name="image_editor_unknown">Osaa tallennetuista muokkauksista ei voi näyttää.</string>
+    <string name="image_recipe_copy">Kopioi asetukset</string>
+    <string name="image_recipe_paste">Liitä asetukset</string>
+    <string name="image_recipe_include_crop_rotation">Käytä rajausta ja kiertoa</string>
+    <string name="image_recipe_export_copies">Vie myös kopioina</string>
+    <string name="image_recipe_paste_dialog_title">Liitä asetukset</string>
+    <string name="image_recipe_copied">Asetukset kopioitu</string>
+    <string name="image_recipe_copy_error">Asetuksia ei voitu kopioida</string>
+    <string name="image_recipe_batch_progress_title">Otetaan kuva-asetukset käyttöön</string>
+    <string name="image_recipe_batch_progress_format">%1$d/%2$d kuvaa</string>
+    <string name="image_recipe_batch_result_title">Kuva-asetukset otettu käyttöön</string>
+    <string name="image_recipe_batch_result_summary">Onnistui %1$d, ohitettiin %2$d, epäonnistui %3$d</string>
+    <string name="image_recipe_read_error">Kuvaa ei voi lukea</string>
+    <string name="image_recipe_decode_error">Kuvaa ei voi avata</string>
+    <string name="image_recipe_saved_unreadable">Tallennettua muokkausta ei voi lukea</string>
+    <string name="image_editor_draft_unreadable">Osaa tallentamattomista muutoksista ei voitu palauttaa.</string>
+    <string name="image_recipe_export_failed">Asetukset otettu käyttöön, kopion vienti epäonnistui: %1$s</string>
+    <string name="image_editor_highlights">Huippuvalot</string>
+    <string name="image_editor_shadows">Varjot</string>
+    <string name="image_editor_whites">Valkoiset</string>
+    <string name="image_editor_blacks">Mustat</string>
+    <string name="image_editor_effects">Tehosteet</string>
+    <string name="image_editor_vignette">Vinjetointi</string>
+    <string name="image_editor_grain">Rakeisuus</string>
+    <string name="image_editor_sharpen">Terävöitys</string>
+    <string name="image_editor_vignette_midpoint">Keskipiste</string>
+    <string name="image_editor_vignette_feather">Häivytys</string>
+    <string name="image_editor_grain_size">Raekoko</string>
+    <string name="image_editor_sharpen_radius">Säde</string>
+    <string name="image_editor_sharpen_masking">Maskaus</string>
+    <string name="image_editor_detail">Yksityiskohdat</string>
+    <string name="image_editor_noise_luminance">Kohinanpoisto</string>
+    <string name="image_editor_noise_color">Värikohinan poisto</string>
+    <string name="image_editor_grading">Värimäärittely</string>
+    <string name="image_editor_midtones">Keskisävyt</string>
+    <string name="image_editor_grading_balance">Tasapaino</string>
+    <string name="image_editor_grading_blend">Sekoitus</string>
+    <string name="image_editor_clarity">Selkeys</string>
+    <string name="image_editor_texture">Tekstuuri</string>
+    <string name="image_editor_dehaze">Utuisuuden poisto</string>
+    <string name="image_editor_whole_picture">Koko kuva</string>
+    <string name="image_editor_layer_opacity">Peittävyys</string>
+    <string name="image_editor_layer_hide">Piilota</string>
+    <string name="image_editor_layer_show">Näytä</string>
+    <string name="image_editor_layer_hidden">Piilotettu</string>
+    <string name="image_editor_layer_up">Siirrä ylös</string>
+    <string name="image_editor_layer_down">Siirrä alas</string>
+    <string name="image_editor_auto">Automaattinen</string>
+    <string name="image_editor_histogram">Histogrammi</string>
+    <string name="image_editor_highlights_clipped">Leikkautuneet vaaleat sävyt: %1$s</string>
+    <string name="image_editor_shadows_clipped">Leikkautuneet tummat sävyt: %1$s</string>
+    <string name="image_viewer_share_which">Minkä version haluat jakaa?</string>
+    <string name="image_viewer_share_preparing">Valmistellaan muokattua kuvaa</string>
+    <string name="image_viewer_share_edited_error">Muokatun kuvan jakaminen epäonnistui.</string>
+    <string name="image_editor_ai">Tekoäly</string>
+    <string name="image_editor_ai_tap">Valitse napauttamalla</string>
+    <string name="image_editor_ai_subject">Tunnista kohde</string>
+    <string name="image_editor_ai_erase">Poista kohde</string>
+    <string name="image_editor_ai_upscale">Suurenna ×4</string>
+    <string name="image_editor_ai_tap_hint">Napauta kohtia, jotka haluat säilyttää. Jokainen napautus laajentaa valintaa.</string>
+    <string name="image_editor_ai_subject_hint">Tunnistaa kuvan pääkohteen.</string>
+    <string name="image_editor_ai_quick_instead">Tällä laitteella käytetään pikaversiota.</string>
+    <string name="image_editor_ai_erase_hint">Maalaa poistettavan kohteen päälle.</string>
+    <string name="image_editor_ai_quality">Paras laatu</string>
+    <string name="image_editor_ai_upscale_hint">Suurentaa kuvan 4×, enintään 32 megapikseliin.</string>
+    <string name="image_editor_ai_save_cutout">Irrota kohde</string>
+    <string name="image_editor_ai_clear">Tyhjennä</string>
+    <string name="image_editor_ai_erase_run">Poista</string>
+    <string name="image_editor_ai_upscale_run">Suurenna</string>
+    <string name="image_editor_ai_saving_cutout">Irrotetaan kohdetta</string>
+    <string name="image_editor_ai_failed">Tekoälytoiminto epäonnistui. Kuva säilyi ennallaan.</string>
+    <string name="image_editor_object_removed">Kohde poistettu</string>
+    <string name="image_editor_background_removed">Tausta poistettu</string>
+    <string name="image_editor_cut_out">Kohde irrotettu</string>
+    <string name="image_editor_enlarged">Kuva suurennettu</string>
+    <string name="image_editor_save_new_picture">Tallentaa uuden kuvan. Alkuperäinen säilyy ennallaan.</string>
+    <string name="image_editor_picture_saved">Tallennettu uutena kuvana. Alkuperäinen säilyy ennallaan.</string>
+    <string name="image_editor_selection_empty">Mitään ei ole vielä valittu</string>
+    <string name="image_editor_selection_ready">Alue valittu</string>
+    <string name="image_editor_ai_erasing">Poistetaan kohdetta</string>
+    <string name="image_editor_ai_upscaling">Suurennetaan kuvaa</string>
+    <string name="image_editor_ai_unsupported">Kuvien tekoälytoiminnot vaativat 64-bittisen laitteen.</string>
+    <string name="image_editor_ai_download">Lataa (%1$s)</string>
+    <string name="image_editor_ai_download_text">Malli (%1$s) ladataan kerran, minkä jälkeen se toimii tällä laitteella. Kuva ei koskaan poistu laitteelta.</string>
+    <string name="image_editor_ai_download_progress">%1$s / %2$s</string>
+    <string name="image_editor_ai_download_not_found">Malli ei ole tällä hetkellä saatavilla. Yritä myöhemmin uudelleen.</string>
+    <string name="image_editor_ai_remove_models">Poista tekoälymallit (%1$s)</string>
+    <string name="image_viewer_details">Tiedot</string>
+    <string name="image_viewer_details_lens">Objektiivi</string>
+    <string name="image_viewer_details_exposure">Valotus</string>
+    <string name="image_viewer_details_show_on_map">Näytä kartalla</string>
+    <string name="image_export_too_large">Kuva on liian suuri vietäväksi alkuperäisessä koossa. Valitse pienempi koko.</string>
+    <string name="image_editor_ai_studio">Tekoälytyökalut</string>
+    <string name="image_editor_ai_studio_text">Kaikki tapahtuu omalla laitteellasi</string>
+    <string name="image_editor_ai_card_cutout">Poista tausta</string>
+    <string name="image_editor_ai_card_cutout_text">Vain kohde säilyy</string>
+    <string name="image_editor_ai_card_erase_text">Maalaa kohteen päälle</string>
+    <string name="image_editor_ai_card_upscale_text">Lisää pikseleitä ja yksityiskohtia</string>
+    <string name="image_editor_ai_card_auto">Paranna automaattisesti</string>
+    <string name="image_editor_ai_card_auto_text">Valo ja kontrasti</string>
+    <string name="image_editor_ai_card_heal_text">Yksi napautus riittää</string>
+    <string name="image_editor_ai_card_download">Kertalataus (%1$s)</string>
+    <string name="image_editor_reset_value">Palauta oletusarvo</string>
+    <string name="image_editor_ai_card_tap">Irrota kohde</string>
+    <string name="image_editor_ai_mobile_data">Lataa mobiilidatalla</string>
+    <string name="image_editor_ai_card_tap_text">Napauta säilytettäviä kohtia</string>
+    <string name="image_editor_show_clipping">Näytä sävyjen leikkautuminen</string>
+    <string name="image_editor_crop_corner_top_left">Rajauksen vasen yläkulma</string>
+    <string name="image_editor_crop_corner_top_right">Rajauksen oikea yläkulma</string>
+    <string name="image_editor_crop_corner_bottom_right">Rajauksen oikea alakulma</string>
+    <string name="image_editor_crop_corner_bottom_left">Rajauksen vasen alakulma</string>
+    <string name="image_editor_crop_edge_top">Rajauksen yläreuna</string>
+    <string name="image_editor_crop_edge_right">Rajauksen oikea reuna</string>
+    <string name="image_editor_crop_edge_bottom">Rajauksen alareuna</string>
+    <string name="image_editor_crop_edge_left">Rajauksen vasen reuna</string>
+    <string name="image_editor_crop_move">Siirrä rajauskehystä</string>
+    <string name="image_editor_before">Ennen</string>
+    <string name="image_editor_after">Jälkeen</string>
+    <string name="image_editor_hue_red">Punainen</string>
+    <string name="image_editor_hue_orange">Oranssi</string>
+    <string name="image_editor_hue_lime">Limenvihreä</string>
+    <string name="image_editor_hue_green">Vihreä</string>
+    <string name="image_editor_hue_cyan">Syaani</string>
+    <string name="image_editor_hue_blue">Sininen</string>
+    <string name="image_editor_hue_violet">Violetti</string>
+    <string name="image_editor_hue_pink">Pinkki</string>
+    <string name="image_editor_tool_filter">Suodattimet</string>
+    <string name="image_editor_tool_spots">Poista tahrat</string>
+    <string name="image_editor_tool_part">Vain osa kuvasta</string>
+    <string name="image_editor_tool_colors">Värit</string>
+    <string name="image_editor_tool_tint">Värisävy</string>
+    <string name="image_editor_hint_erase">Maalaa poistettava alue</string>
+    <string name="image_editor_hint_tap">Napauta säilytettävää kohdetta</string>
+    <string name="image_editor_hint_heal">Napauta tahraa</string>
+    <string name="image_editor_hint_curves">Vedä käyrää: ylös vaalentaa, alas tummentaa</string>
+    <string name="image_editor_hint_area">Siirrä vetämällä, muuta kokoa vetämällä pistettä</string>
+    <string name="image_editor_hint_area_brush">Maalaa muokattava alue</string>
+    <string name="image_editor_ai_quality_slow">Paras laatu (kestää kauemmin)</string>
+    <string name="image_editor_ai_finding">Etsitään kohdetta …</string>
+    <string name="image_editor_area_title">Mitä osaa haluat muokata?</string>
+    <string name="image_editor_area_gradient">Liukuväri</string>
+    <string name="image_editor_area_gradient_example">esim. taivas</string>
+    <string name="image_editor_area_circle">Ympyrä</string>
+    <string name="image_editor_area_circle_example">esim. kasvot</string>
+    <string name="image_editor_area_brush_example">maalaa itse</string>
+    <string name="image_editor_area_more">Toinen alue</string>
+    <string name="image_editor_area_show">Näytä alue</string>
+    <string name="image_editor_channel_all">Kaikki</string>
+    <string name="image_editor_turn">Kierrä</string>
+    <string name="image_editor_save_copy">Tallenna kopio</string>
+    <string name="legal_title">Oikeudelliset tiedot ja tietosuoja</string>
+    <string name="legal_imprint_title">Oikeudelliset tiedot</string>
+    <string name="legal_privacy_title">Tietosuojaseloste</string>
+    <string-array name="legal_imprint_titles">
+        <item>Palveluntarjoaja (Saksan DDG-lain 5 §)</item>
+        <item>Yhteystiedot</item>
+        <item>Sisällöstä vastaava henkilö</item>
+        <item>Avoin lähdekoodi ja vastuu</item>
+        <item>Riidanratkaisu</item>
+    </string-array>
+    <string-array name="legal_imprint_texts">
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nSaksa</item>
+        <item>Sähköposti: belkis.aslani@gmail.com\nPuhelin: +49 176 81462526</item>
+        <item>Belkis Aslani, osoite yllä.</item>
+        <item>Ordo on maksuton ja avoimen lähdekoodin sovellus. Sovellus on lisensoitu GNU General Public License -lisenssin versiolla 3 tai uudemmalla. Se tarjotaan ilman takuuta lain sallimissa rajoissa.\n\nLähdekoodi: https://github.com/BEKO2210/ordo\n\nOrdo perustuu Hai Zhangin sovellukseen ”Material Files”.</item>
+        <item>En osallistu riidanratkaisumenettelyihin kuluttajariitalautakunnassa, eikä minulla ole velvollisuutta osallistua niihin.</item>
+    </string-array>
+    <string-array name="legal_privacy_titles">
+        <item>Lyhyesti</item>
+        <item>Rekisterinpitäjä</item>
+        <item>Käyttöoikeudet</item>
+        <item>Laitteellasi olevat tiedot</item>
+        <item>Holvi</item>
+        <item>Varmuuskopio</item>
+        <item>Omat palvelimet</item>
+        <item>Tekoälykomennot</item>
+        <item>Google Play</item>
+        <item>Verkkosivusto</item>
+        <item>Yhteydenotto sähköpostitse</item>
+        <item>Oikeutesi</item>
+        <item>Viimeksi päivitetty</item>
+    </string-array>
+    <string-array name="legal_privacy_texts">
+        <item>Ordossa ei ole mainoksia, seurantaa tai analytiikkaa, eikä se lähetä tiedostojasi minulle. Tiedostosi pysyvät laitteellasi, ellet toista tiedostoa televisiossa, lähetä sitä määrittämällesi palvelimelle tai jätä sisäistä FTP-palvelinta päälle. Ordo ei muodosta verkkoyhteyttä oma-aloitteisesti. Ordo muodostaa yhteyden vain pyynnöstäsi, esimerkiksi määrittämääsi palvelimeen. Kun sisäinen FTP-palvelin on päällä, toinen verkossasi oleva laite voi noutaa tiedostoja sen kautta. Kun etsit tietokoneita Wi-Fi-verkostasi, Ordo tarkistaa kotiverkkosi jokaisesta osoitteesta, onko siellä jaettu kansio. Kun avaat toiminnon ”Toista televisiossa”, Ordo etsii televisiota Wi-Fi-verkostasi. Vasta kun valitset television, Ordo lähettää sille kappaleen tai videon, kansikuvan tai tekstitykset sekä nimen. Kappaleesta lähetetään myös esittäjä, albumi ja raidan numero, jos tiedosto sisältää nämä tiedot. Jos tiedostolla ei ole nimeketietoa, käytetään tiedostonimeä. Muita tiedostoja ei lähetetä. Tiedostonsiirto on salaamaton ja pysyy kotiverkossasi. Jos otat tekoälykomennot käyttöön, Ordo lataa kielimallin kerran. Jos napautat videosoittimen Tehostettu puheen erottelu -toiminnon Lataa-painiketta, Ordo lataa kerran myös pienen puhemallin. Puhemallin latauksen yhteydessä lähetetään myös Androidin lisäämät yhteyden tekniset tiedot, kuten Android-versio ja puhelimen malli, ja palvelin näkee IP-osoitteesi. Kun napautat sovelluksen arviointi- tai jakopainiketta tai palautepainiketta, Ordo avaa sovelluskaupan, jakovalikon tai GitHub-sivun. Palaute sisältää valmiiksi sovelluksen version, puhelimen valmistajan ja mallin sekä Android-version. Tiedostonimiä ei sisällytetä. Jos napautat sijaintitietoja sisältävän kuvan tai videon ”Näytä osoite” -painiketta, Ordo käyttää laitteesi osoitepalvelua.</item>
+        <item>Belkis Aslani\nVogelsangstraße 32\n71691 Freiberg am Neckar\nSaksa\nSähköposti: belkis.aslani@gmail.com</item>
+        <item>Ordo pyytää vain tiedostonhallinnan tarvitsemat käyttöoikeudet:\n\n• Kaikkien tiedostojen käyttöoikeus: tiedostojen näyttäminen, kopioiminen, siirtäminen, uudelleennimeäminen ja poistaminen.\n• Asennettujen sovellusten tarkastelu: sovellusluettelon näyttäminen ja tiedostojen avaaminen oikealla sovelluksella.\n• Sovellusten asentaminen ja poistaminen: vain käynnistäessäsi toiminnon Ordossa.\n• Internet-yhteys ja Wi-Fi-yhteyden tila: määrittämiäsi palvelimia, sisäistä FTP-palvelinta, Wi-Fi-verkossa olevien tietokoneiden etsimistä, televisiossa toistamista, tekoälymallin kertalatausta ja videosoittimen valinnaista puhemallia varten.\n• Ilmoitukset ja taustapalvelu: pitkät tehtävät jatkuvat ja niiden edistyminen näytetään. Samanlainen palvelu jatkaa musiikin toistoa, videon äänen toistoa poistuessasi videosta ja FTP-palvelimen toimintaa.\n• Ääniasetukset: musiikin siirtäminen muuttumattomana USB-äänilaitteeseen.\n• Sormenjälki tai näytön lukitus: Android tekee tarkistuksen. Ordo saa tietää vain, onnistuiko se.\n• Pikakuvakkeet: vain lisätessäsi sellaisen aloitusnäyttöön.</item>
+        <item>Ordo tallentaa tietoja vain laitteellesi: asetuksesi, kirjanmerkkisi sekä määrittämiesi palvelimien kirjautumistiedot. Poistetut tiedostot säilyvät saman tallennustilan ”.OrdoTrash”-kansiossa yleensä 30 päivää.\n\nOrdo ei lähetä näitä tietoja minulle eikä kenellekään muulle. Ordo ei kuulu Androidin varmuuskopioinnin piiriin. Asetuksia, kirjautumistietoja tai holvia ei siirretä Google-tilillesi eikä uuteen puhelimeen tiedonsiirron yhteydessä.\n\nKun poistat Ordon asennuksen, Android poistaa sovelluksen tiedot laitteelta.\n\nSijaintitietoja sisältävän kuvan tai videon ominaisuuksissa Ordo näyttää aluksi vain koordinaatit. Osoite haetaan vasta, kun napautat ”Näytä osoite”. Ordo käyttää tällöin laitteesi osoitepalvelua, joka yleensä lähettää koordinaatit Googlelle. Ordo itse ei tallenna eikä lähetä niitä.</item>
+        <item>Ordo salaa holvin tiedostot AES-256-salauksella ja säilyttää ne sovelluksen suojatussa tallennustilassa. Salausavain pysyy aina laitteesi avainsäilössä eikä koskaan poistu sieltä.\n\nKun siirrät tiedoston holviin, Ordo säilyttää tiedon sen aiemmasta sijainnista salattuna, kunnes holvin ulkopuoliset jäljet on poistettu toistohistoriasta, soittolistoilta ja välimuistissa olevista esikatselukuvista. Jos sovellus suljetaan sillä välin, toiminto jatkuu seuraavalla käynnistyskerralla.\n\nTärkeää: Jos poistat Ordon asennuksen tai tyhjennät sen sovellustiedot, holvin tiedostot menetetään. Siirrä ne ensin pois holvista tai varmuuskopioi ne.</item>
+        <item>Varmuuskopio on ZIP-tiedosto valitsemassasi sijainnissa, esimerkiksi USB-muistilla. Halutessasi Ordo salaa sen salasanallasi (AES-256). Ordo ei tallenna salasanaa.\n\nJos valitset pilvitallennustilan, kuten Google Driven, palveluntarjoajan sovellus siirtää tiedoston. Tällöin sovelletaan palveluntarjoajan tietosuojaselostetta.</item>
+        <item>Kun määrität palvelimen (FTP, SFTP, SMB tai WebDAV), Ordo muodostaa siihen suoran yhteyden. Palvelimen ylläpitäjä näkee IP-osoitteesi ja siirtämäsi tiedostot. FTP, HTTP-osoitteena määritetty WebDAV-palvelin ja SMB voivat toimia ilman salausta. Muita osapuolia ei ole mukana.\n\nSisäinen FTP-palvelin toimii vain, kun pidät sen päällä. Tällöin toinen verkossasi oleva laite voi noutaa tiedostoja, ja tiedostonsiirto on salaamaton.\n\nKun etsit tietokoneita Wi-Fi-verkostasi, Ordo kysyy kotiverkkosi jokaisesta osoitteesta, onko siellä jaettu kansio. Haun aikana ei lähetetä tiedostoja eikä minulle välitetä mitään tietoja.\n\nKun avaat toiminnon Toista televisiossa, Ordo etsii televisiota Wi-Fi-verkostasi muodostamatta vielä yhteyttä siihen. Kun valitset television, se vastaanottaa toistettavan kappaleen tai videon, kansikuvan tai tekstitykset sekä nimen. Kappaleesta lähetetään myös esittäjä, albumi ja raidan numero, jos tiedosto sisältää nämä tiedot. Jos tiedostolla ei ole nimeketietoa, käytetään tiedostonimeä. Tiedot lähetetään vain valitulle televisiolle ja vain toiston aikana. Muita tiedostoja ei lähetetä. Kun muutat äänenvoimakkuutta, myös tämä tieto välitetään televisiolle. Tiedostonsiirto pysyy kotiverkossasi ja on salaamaton. Mitään näistä tiedoista ei lähetetä minulle.</item>
+        <item>Tekoälykomennot ovat pois käytöstä, kunnes otat ne käyttöön. Ordo pyytää tällöin Androidin latauspalvelua lataamaan kielimallin Qwen3.5-4B (noin 2,6 GB) tai vähemmän muistia sisältäville puhelimille pienemmän, Ordon omalla koulutuksella mukautetun Qwen3.5-2B-mallin (noin 1,2 GB) kerran Hugging Facesta (Hugging Face, Inc., Yhdysvallat). Hugging Face näkee IP-osoitteesi tiedoston toimittamiseksi (yleisen tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta): https://huggingface.co/privacy\n\nOrdo määrittää vain ladattavan tiedoston, latauksen nimen ”Ordo KI”, sen, sallitaanko mobiilidatan käyttö, ja laitteesi kohdekansion. Se ei lisää tiedostonimiäsi, komentojasi eikä tilitietoja. Androidin latauspalvelu lisää yhteyden teknisiä tietoja, joita Ordo ei määritä. Latauksen jälkeen tekoäly toimii vain laitteellasi. Komentosi ja tiedostonimesi eivät koskaan poistu laitteelta. Voit poistaa mallin milloin tahansa tekoälypaneelissa.\n\nKuvankäsittelyohjelman tekoälytyökalu toimii samalla tavalla ja on myös pois käytöstä, kunnes käytät sitä. Kukin malli ladataan kerran Ordon omasta Hugging Face -mallivarastosta, kun käytät kyseistä toimintoa ensimmäisen kerran ja vahvistat latauksen. Kuviasi ei koskaan lähetetä palvelimelle. Mallit toimivat vain laitteellasi. Voit poistaa ne milloin tahansa tekoälytyökalussa.\n\nVideosoittimen Tehostettu puheen erottelu -toiminto on pois käytöstä, kunnes napautat Lataa ja vahvistat latauksen. Ordo lataa tällöin kerran pienen puhemallin (noin 8 MB) GitHubista (GitHub, Inc., Yhdysvallat). GitHub näkee IP-osoitteesi tiedoston toimittamiseksi (yleisen tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta): https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement\n\nOrdo pyytää vain ennalta määritettyä tiedostoa. Se ei lisää tiedostonimiäsi, komentojasi eikä tilitietoja. Android lisää yhteyden tavanomaiset tekniset tiedot, kuten Android-version ja puhelimen mallin. GitHub voi ohjata pyynnön eteenpäin, ja Ordo seuraa uudelleenohjausta. Ei ole selvitetty, mikä palvelin tällöin vastaa. Latauksen jälkeen malli toimii vain laitteellasi.</item>
+        <item>Kun lataat Ordon Google Playsta, Google käsittelee tietoja omien käytäntöjensä mukaisesti: https://policies.google.com/privacy\n\nGoogle antaa minulle vain yhteenvetotietoja, kuten asennustilastoja ja kaatumisraportteja, jos olet sallinut niiden lähettämisen Androidissa. Niiden perusteella ei voi tunnistaa yksittäisiä henkilöitä.</item>
+        <item>Ordon verkkosivustoa ylläpidetään GitHub Pages -palvelussa (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Yhdysvallat). Kun avaat sivuston, GitHub käsittelee teknisiä tietoja, kuten IP-osoitettasi, sivuston tarjoamiseksi ja suojaamiseksi. Oikeusperusteena on yleisen tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta. GitHub käsittelee tietoja myös Yhdysvalloissa ja tukeutuu EU:n ja Yhdysvaltojen tietosuojakehykseen sekä vakiosopimuslausekkeisiin.\n\nSivusto ei käytä evästeitä eikä lataa mitään muilta palveluntarjoajilta.\n\nLisätietoja: https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement</item>
+        <item>Kun lähetät minulle sähköpostia, käsittelen sähköpostiosoitettasi ja viestiäsi vastatakseni (yleisen tietosuoja-asetuksen 6 artiklan 1 kohdan f alakohta). Poistan ne, kun asiasi on käsitelty. Sähköpostipalveluntarjoajani on sveitsiläinen Proton AG.\n\nJos Ordo sulkeutuu odottamatta, se kysyy kerran seuraavalla käynnistyskerralla, haluatko lähettää kaatumisraportin. Vasta kun napautat Lähetä, sähköpostisovelluksesi avautuu ja sisältää raportin: sovelluksen version, puhelimen mallin, Android-version, ajankohdan ja tekniset virhetiedot. Tiedostoja ei sisällytetä. Voit lukea raportin ensin. Virheilmoitukset, jotka voivat sisältää tiedostonimiä, jätetään pois. Ordo poistaa raportin tehtyäsi päätöksen. Jos poistat kyselyn käytöstä asetuksissa, Ordo poistaa odottavat raportit eikä tallenna uusia.</item>
+        <item>Oikeuksiisi kuuluvat oikeus saada pääsy tietoihin (yleisen tietosuoja-asetuksen 15 artikla), oikeus tietojen oikaisemiseen (16 artikla), poistamiseen (17 artikla), käsittelyn rajoittamiseen (18 artikla), siirtämiseen järjestelmästä toiseen (20 artikla) sekä vastustamisoikeus (21 artikla). Voit käyttää oikeuksiasi ottamalla minuun yhteyttä sähköpostitse.\n\nVoit myös tehdä valituksen valvontaviranomaiselle (77 artikla). Toimintaani valvoo Baden-Württembergin osavaltion tietosuoja- ja tiedonvapausvaltuutettu: https://www.baden-wuerttemberg.datenschutz.de\n\nKoska Ordo ei lähetä minulle tietoja, minulla ei ole sovelluksesta saatuja tietoja sinusta.</item>
+        <item>6. joulukuuta 2026. Päivitän tätä tekstiä sovelluksen muuttuessa. Saksankielinen versio on oikeudellisesti sitova.</item>
+    </string-array>
+    <string name="file_type_name_contact">Sähköinen käyntikortti</string>
+    <string name="file_type_name_posix_character_device">Merkkilaite</string>
+    <string name="file_type_name_posix_block_device">Lohkolaite</string>
+    <string name="file_type_name_posix_fifo">Putki</string>
+    <string name="file_type_name_posix_symbolic_link">Linkki</string>
+    <string name="file_type_name_posix_socket">Pistoke</string>
+    <string name="file_type_name_posix_symbolic_link_broken">Linkki (rikkinäinen)</string>
+    <string name="onboarding_skip">Ohita</string>
+    <string name="onboarding_next">Seuraava</string>
+    <string name="onboarding_start">Aloita</string>
+    <string name="onboarding_allow">Salli pääsy</string>
+    <string name="onboarding_page">Sivu %1$d/%2$d</string>
+    <string name="onboarding_welcome_title">Tervetuloa Ordoon</string>
+    <string name="onboarding_access_title">Tiedostojen käyttö</string>
+    <string name="onboarding_access_done">Käyttöoikeus myönnetty. Kaikki on valmista.</string>
+    <string name="tour_welcome_text">Tiedostosi kauniisti järjestyksessä.</string>
+    <string name="tour_look_title">Valitse ulkoasu</string>
+    <string name="tour_look_text">Voit vaihtaa ulkoasua milloin tahansa asetuksissa.</string>
+    <string name="tour_pictures_title">Kuvat parhaimmillaan</string>
+    <string name="tour_pictures_text">Valo, värit ja tyylit yhdellä napautuksella. Alkuperäinen kuva säilyy ennallaan.</string>
+    <string name="tour_before">Ennen</string>
+    <string name="tour_after">Jälkeen</string>
+    <string name="tour_music_title">Musiikkisi, oma soundisi</string>
+    <string name="tour_music_text">Kuuntele musiikkia, säädä taajuuskorjainta ja seuraa sanoituksia.</string>
+    <string name="tour_command_title">Kerro vain, mitä haluat</string>
+    <string name="tour_command_text">Ordo näyttää ensin suunnitelman ja aloittaa, kun hyväksyt sen.</string>
+    <string name="tour_command_note">Vaatii puhelimen, jossa on 12 GB muistia, sekä yhden 2,6 GB:n latauksen.</string>
+    <string name="tour_vault_title">Yksityinen pysyy yksityisenä</string>
+    <string name="tour_vault_text">Holvi salaa tiedostosi ja avautuu vain näytön lukituksella.</string>
+    <string name="tour_access_why">Ordo tarvitsee käyttöoikeuden tiedostojen näyttämiseen, järjestämiseen ja suojaamiseen.</string>
+    <string name="tour_access_private">Kaikki pysyy puhelimessasi. Ei tiliä, mainoksia tai seurantaa.</string>
+    <string name="tour_access_row">Salli kaikkien tiedostojen hallinta</string>
+    <string name="tour_access_switch">Android avaa asetussivun. Kytke asetus päälle ja palaa takaisin.</string>
+    <string name="tour_access_dialog">Android kysyy lupaa kerran.</string>
+    <string name="tour_access_denied">Ilman käyttöoikeutta Ordo ei voi näyttää tiedostoja. Voit myöntää luvan milloin tahansa.</string>
+    <string name="tour_ready_title">Kaikki valmista</string>
+    <string name="tour_ready_text">Mukavia hetkiä Ordon parissa!</string>
+    <string name="settings_tour_title">Katso esittely</string>
+    <string name="settings_tour_summary">Tutustu Ordoon puolessa minuutissa</string>
+    <string name="settings_group_general">Yleiset</string>
+    <string name="settings_group_files">Tiedostot</string>
+    <string name="settings_group_more">Lisää</string>
+    <string name="settings_section_appearance">Ulkoasu</string>
+    <string name="settings_section_appearance_summary">Korostusväri, tumma tila, hakupalkki, animaatiot, kieli</string>
+    <string name="settings_section_ai">Tekoälyavustaja</string>
+    <string name="settings_section_ai_summary">Nopeus ja paikallinen kielimalli</string>
+    <string name="settings_section_files">Tiedostot ja näkymä</string>
+    <string name="settings_section_files_summary">Aloitusnäyttö, tiedostonimet, arkistot, APK:t</string>
+    <string name="settings_section_storage">Tallennustila ja kansiot</string>
+    <string name="settings_section_storage_summary">Tallennustilaluettelo, vakiokansiot, kirjanmerkit</string>
+    <string name="settings_section_trash_summary">Säilytä poistetut tiedostot jonkin aikaa</string>
+    <string name="settings_link_ftp_server_summary">Jaa tiedostoja Wi-Fi-verkossasi</string>
+    <string name="settings_link_legal_summary">Tietosuojaseloste ja lisenssit</string>
+    <string name="settings_about_summary">Versio %1$s</string>
+    <string name="settings_wallpaper_colors_title">Taustakuvan värit</string>
+    <string name="settings_wallpaper_colors_summary">Käytä taustakuvan värejä Ordon värien sijaan</string>
+    <string name="settings_accent_title">Korostusväri</string>
+    <string-array name="settings_accent_entries">
+        <item>Revontuli</item>
+        <item>Taivaansininen</item>
+        <item>Sininen</item>
+        <item>Violetti</item>
+        <item>Fuksia</item>
+        <item>Pinkki</item>
+        <item>Rubiini</item>
+        <item>Oranssi</item>
+        <item>Meripihka</item>
+        <item>Limetti</item>
+        <item>Minttu</item>
+        <item>Turkoosi</item>
+    </string-array>
+    <string name="settings_accent_custom_title">Oma väri</string>
+    <string name="settings_accent_custom_summary">Valitse mikä tahansa korostusväri</string>
+    <string name="settings_accent_custom_note">Ordo säätää kirkkautta niin, että teksti säilyy\u00A0luettavana.</string>
+    <string name="settings_accent_custom_hex">Heksakoodi</string>
+    <string name="settings_accent_custom_hex_helper">Kuusi merkkiä, esimerkiksi\u00A0#1D4ED8</string>
+    <string name="settings_accent_custom_hex_error">Anna kuusi merkkiä (0–9,\u00A0A–F)</string>
+    <string name="settings_accent_custom_apply">Käytä väriä</string>
+    <string name="settings_accent_custom_swatch">%1$s, väripari %2$d/%3$d</string>
+    <string name="settings_accent_custom_source">Väriparit Combo\u00A0Studiosta</string>
+    <string-array name="settings_accent_custom_hues">
+        <item>Punainen</item>
+        <item>Oranssi</item>
+        <item>Keltainen</item>
+        <item>Limetti</item>
+        <item>Vihreä</item>
+        <item>Sinivihreä</item>
+        <item>Syaani</item>
+        <item>Sininen</item>
+        <item>Indigo</item>
+        <item>Violetti</item>
+        <item>Magenta</item>
+        <item>Pinkki</item>
+    </string-array>
+    <string name="settings_design_title">Tyyli</string>
+    <string-array name="settings_design_entries">
+        <item>Uusi – värikäs ja selkeä</item>
+        <item>Klassinen – rauhallinen ja pelkistetty</item>
+    </string-array>
+    <string name="settings_home_header_position_title">Aloitusnäytön hakupalkki</string>
+    <string name="settings_home_customize_summary">Järjestä, näytä tai piilota osioita</string>
+    <string name="settings_home_tiles_title">Aloitusnäytön ruudut</string>
+    <string name="settings_home_tiles_summary">%1$d/%2$d näkyvissä</string>
+    <string name="settings_home_tiles_keep_one">Aloitusnäytössä on oltava vähintään yksi ruutu</string>
+    <string-array name="settings_home_header_position_entries">
+        <item>Ylhäällä</item>
+        <item>Alhaalla – peukalon ulottuvilla</item>
+    </string-array>
+    <string name="settings_motion_title">Animaatiot</string>
+    <string-array name="settings_motion_entries">
+        <item>Täydet – kaikki tehosteet</item>
+        <item>Hillityt – vain siirtymät</item>
+        <item>Pois</item>
+    </string-array>
+    <string name="settings_ai_speed_title">Nopeus</string>
+    <string-array name="settings_ai_speed_entries">
+        <item>Turbo – nopein, pysyy valmiina pidempään</item>
+        <item>Tasapainoinen</item>
+        <item>Kevyt – hitaampi, pitää puhelimen viileämpänä</item>
+    </string-array>
+    <string name="settings_ai_model_title">Paikallinen kielimalli</string>
+    <string name="settings_ai_model_ready">Valmis · %1$s tällä laitteella</string>
+    <string name="settings_ai_model_missing">Ei vielä käytössä. Ota käyttöön napauttamalla</string>
+    <string name="settings_ai_model_downloading">Ladataan … %1$d %%</string>
+    <string name="settings_ai_model_verifying">Tarkistetaan latausta …</string>
+    <string name="settings_ai_model_failed">Käyttöönotto keskeytyi. Yritä uudelleen napauttamalla</string>
+    <string name="settings_ai_privacy_summary">Ordo ymmärtää komentosi tällä laitteella. Niitä ei lähetetä minnekään.</string>
+    <string name="settings_section_launcher_icons">Sisäänrakennetut sovellukset</string>
+    <string name="settings_section_launcher_icons_summary">Sisäänrakennettujen sovellusten omat kuvakkeet ja niiden värit</string>
+    <string name="launcher_icons_info">Ordo ei koskaan ota kuvaketta käyttöön automaattisesti.</string>
+    <string name="launcher_music_label">Ordo Music</string>
+    <string name="launcher_video_label">Ordo Video</string>
+    <string name="navigation_app_subtitle">Soitin ja kirjasto</string>
+    <string name="launcher_images_label">Ordo Images</string>
+    <string name="launcher_pdf_label">PDF</string>
+    <string name="launcher_music_summary">Oma kuvake sovellusluettelossa, suoraan musiikkikirjastoon</string>
+    <string name="launcher_video_summary">Oma kuvake sovellusluettelossa, suoraan kaikkiin videoihin</string>
+    <string name="launcher_images_summary">Oma kuvake sovellusluettelossa, suoraan kuviin ja kuvankäsittelyyn</string>
+    <string name="launcher_coming_soon">Tulossa heti, kun sovellus on valmis</string>
+    <string name="launcher_soon_title">Tulossa pian</string>
+    <string name="launcher_icon_enabled_message">”%1$s” on käytössä. Kuvakkeen ilmestyminen voi kestää hetken.</string>
+    <string name="launcher_icon_disabled_message">”%1$s” on pois käytöstä. Kuvake katoaa, kun aloitusnäyttösovellus päivittyy.</string>
+    <string name="launcher_icon_failed">Kuvakkeen muuttaminen epäonnistui.</string>
+    <string name="launcher_colors_title">Kuvakkeiden värit</string>
+    <string name="launcher_color_description">Kuvakkeen väri: %1$s</string>
+    <string name="launcher_color_off_summary">Tulee voimaan, kun otat kuvakkeen käyttöön</string>
+    <string name="launcher_color_pending_summary">Vaihtuu heti, kun poistut Ordosta</string>
+    <string name="launcher_color_changed_message">Sovelluksen ”%1$s” kuvakkeen uusi väri on %2$s. Aloitusnäytön päivittyminen voi kestää hetken. Joillakin aloitusnäytöillä kuvake on lisättävä uudelleen.</string>
+    <string name="launcher_color_saved_message">Tallennettu. Sovelluksen ”%1$s” kuvakkeen väriksi tulee %2$s, kun otat kuvakkeen käyttöön.</string>
+    <string name="launcher_color_blue">Sininen</string>
+    <string name="launcher_color_teal">Sinivihreä</string>
+    <string name="launcher_color_green">Vihreä</string>
+    <string name="launcher_color_amber">Meripihka</string>
+    <string name="launcher_color_red">Punainen</string>
+    <string name="launcher_color_pink">Vaaleanpunainen</string>
+    <string name="launcher_color_violet">Violetti</string>
+    <string name="launcher_color_graphite">Grafiitinharmaa</string>
+    <string name="launcher_music_start_title">Musiikki</string>
+    <string name="music_tab_songs">Kappaleet</string>
+    <string name="music_tab_albums">Albumit</string>
+    <string name="music_tab_artists">Artistit</string>
+    <string name="music_tab_folders">Kansiot</string>
+    <string name="music_shuffle_all">Sekoita kaikki (%1$d)</string>
+    <string name="music_shuffle">Satunnaistoisto</string>
+    <string name="music_unknown_album">Tuntematon albumi</string>
+    <string name="music_search_hint">Hae musiikkia</string>
+    <string name="music_empty">Musiikkia ei vielä löytynyt. Lisää kappaleita esimerkiksi Music- tai Download-kansioon, niin ne näkyvät täällä.</string>
+    <string name="music_no_results">Haulla ”%1$s” ei löytynyt mitään</string>
+    <string name="music_access_message">Salli tallennustilan käyttö, jotta Ordo löytää musiikkisi.</string>
+    <string name="music_play_next">Toista seuraavaksi</string>
+    <string name="music_add_to_queue">Lisää toistojonoon</string>
+    <string name="music_show_file">Näytä kansiossa</string>
+    <string name="music_more_options">Lisää valintoja: %1$s</string>
+    <string name="music_has_lyrics">Sanoitus saatavilla</string>
+    <string name="music_added_next">Toistetaan seuraavaksi</string>
+    <string name="music_added_to_queue">Lisätty toistojonoon</string>
+    <string name="music_nav_library">Kirjasto</string>
+    <string name="music_nav_recent">Viimeksi toistetut</string>
+    <string name="music_nav_most">Eniten toistetut</string>
+    <string name="music_nav_files">Siirry tiedostonhallintaan</string>
+    <string name="music_history_empty">Et ole vielä toistanut mitään. Kuuntelemasi kappaleet näkyvät täällä.</string>
+    <string name="music_edit_tags">Muokkaa tietoja</string>
+    <string name="music_edit_tags_all">Muokkaa kaikkia</string>
+    <string name="music_tag_change_cover">Vaihda kansikuva</string>
+    <string name="music_tag_remove_cover">Poista</string>
+    <string name="music_tag_edit_copy">Muokkaa kopiota</string>
+    <string name="music_tag_save">Tallenna</string>
+    <string name="music_tag_title">Nimi</string>
+    <string name="music_tag_artist">Artisti</string>
+    <string name="music_tag_album">Albumi</string>
+    <string name="music_tag_album_artist">Albumin artisti</string>
+    <string name="music_tag_track">Raita</string>
+    <string name="music_tag_track_total">/</string>
+    <string name="music_tag_disc">Levy</string>
+    <string name="music_tag_year">Vuosi</string>
+    <string name="music_tag_genre">Musiikkilaji</string>
+    <string name="music_tag_lyrics">Sanoitus</string>
+    <string name="music_tag_several">Useita arvoja</string>
+    <string name="music_tag_error_year">Neljä numeroa, esim. 2026</string>
+    <string name="music_tag_error_number">Luku väliltä 1–999</string>
+    <string name="music_tag_error_track">Ylittää raitojen määrän</string>
+    <string name="music_tag_readonly_format">Ordo ei vielä voi tallentaa %1$s-tiedostojen tietoja, joten voit vain tarkastella niitä. Muokkaaminen onnistuu MP3-, FLAC-, Ogg Vorbis- ja M4A-tiedostoissa.</string>
+    <string name="music_tag_readonly_storage">Ordolla ei ole oikeutta muuttaa tiedostoa nykyisessä sijainnissaan (esim. SD-kortilla ilman käyttöoikeutta tai suojatussa kansiossa). Voit muokata kopiota Music-kansiossa.</string>
+    <string name="music_tag_readonly_android">Musiikkitietojen muokkaaminen vaatii Android 8:n tai uudemman.</string>
+    <string name="music_tag_preview_title">Tallennetaanko muutokset?</string>
+    <string name="music_tag_preview_files">%1$d tiedostossa</string>
+    <string name="music_tag_preview_change">%1$s: %2$s → %3$s</string>
+    <string name="music_tag_preview_empty">tyhjä</string>
+    <string name="music_tag_preview_cover_new">Kansikuva: uusi kuva</string>
+    <string name="music_tag_preview_cover_removed">Kansikuva poistettu</string>
+    <string name="music_tag_nothing_changed">Ei muutoksia.</string>
+    <string name="music_tag_saving">Tallennetaan…</string>
+    <string name="music_tag_saved">Tiedot tallennettu</string>
+    <string name="music_tag_undo">Kumoa</string>
+    <string name="music_tag_undone">Aiemmat tiedot palautettu</string>
+    <string name="music_tag_failed">Tallennus epäonnistui, tiedosto säilyi ennallaan: %1$s</string>
+    <string name="music_tag_restore_error">Varmuuskopiota ei voitu palauttaa</string>
+    <string name="music_tag_cover_too_large">Kuva on yli 10 MB. Valitse pienempi kuva.</string>
+    <string name="music_tag_read_failed">Ordo ei voinut lukea tiedoston tietoja.</string>
+    <string name="music_nav_favorites">Suosikit</string>
+    <string name="music_nav_playlists">Soittolistat</string>
+    <string name="music_favorite_add">Lisää suosikkeihin</string>
+    <string name="music_favorite_remove">Poista suosikeista</string>
+    <string name="music_favorite_added">Lisätty suosikkeihin</string>
+    <string name="music_favorite_removed">Poistettu suosikeista</string>
+    <string name="music_playlist_add">Lisää soittolistaan…</string>
+    <string name="music_playlist_new">Uusi soittolista</string>
+    <string name="music_playlist_name">Nimi</string>
+    <string name="music_playlist_added">Lisätty listaan ”%1$s”</string>
+    <string name="music_playlist_remove">Poista soittolistasta</string>
+    <string name="music_playlist_delete">Poista soittolista</string>
+    <string name="music_playlist_delete_confirm">Poistetaanko ”%1$s”? Kappaleet säilyvät.</string>
+    <string name="music_playlist_failed">Soittolistaa ei voitu tallentaa.</string>
+    <string name="music_playlists_empty">Ei vielä soittolistoja. Luo soittolista kappaleen ⋮-valikosta tai paina kappaletta pitkään ja valitse useita kappaleita.</string>
+    <string name="music_favorites_empty">Ei vielä suosikkeja. Napauta soittimen sydäntä tai käytä kappaleen ⋮-valikkoa.</string>
+    <string name="music_selection_close">Lopeta valinta</string>
+    <string name="music_now_playing">Nyt soi: %1$s, %2$s. Avaa soittimen</string>
+    <string name="music_mini_player_close">Lopeta toisto</string>
+    <string name="settings_music_title">Ordo Music</string>
+    <string name="settings_music_library_category">Kirjasto</string>
+    <string name="settings_music_extra_folders_title">Musiikin lisäkansiot</string>
+    <string name="settings_music_extra_folders_none">Ei lisäkansioita</string>
+    <string name="settings_music_extra_folders_add">Lisää kansio</string>
+    <string name="settings_music_extra_folders_remove">Poista</string>
+    <string name="settings_music_extra_folders_remove_named">Poista %1$s</string>
+    <string name="settings_music_extra_folders_local_only">Valitse kansio tästä laitteesta tai liitetystä tallennuslaitteesta</string>
+    <string name="settings_video_title">Ordo Video</string>
+    <string name="settings_accent_same_as_ordo">Sama kuin Ordossa</string>
+    <string name="settings_app_accent_title">Väri</string>
+    <string name="settings_music_cover_colors_title">Kansikuvan värit</string>
+    <string name="settings_music_cover_colors_on">Soitin ja minisoitin käyttävät soivan kappaleen kansikuvan värejä</string>
+    <string name="settings_music_cover_colors_off">Soitin käyttää alla valittua korostusväriä</string>
+    <string name="settings_music_preview_cover">Minisoitin soivan kappaleen kansikuvan väreissä</string>
+    <string name="settings_music_preview_accent">Minisoitin valitussa korostusvärissä</string>
+    <string name="settings_music_icon_colors_title">Ordo Musicin kuvakkeen väri</string>
+    <string name="settings_music_icon_colors_summary">Oman aloitusnäyttökuvakkeen väri</string>
+    <string name="settings_music_effects_title">Visuaaliset tehosteet</string>
+    <string-array name="settings_music_effects_entries">
+        <item>Täydet (kuluttaa hieman enemmän akkua)</item>
+        <item>Tasapainoinen</item>
+        <item>Virransäästö (säästää akkua)</item>
+    </string-array>
+    <string name="settings_rate_title">Arvioi Ordo</string>
+    <string name="settings_rate_summary">Google Playssa – auta muita löytämään Ordo</string>
+    <string name="settings_share_title">Jaa Ordo</string>
+    <string name="settings_share_summary">Lähetä linkki ystäville</string>
+    <string name="settings_share_text">Käytän Ordoa, ilmaista tiedostonhallintasovellusta ilman mainoksia tai seurantaa: %1$s</string>
+    <string name="settings_feedback_title">Lähetä palautetta tai ilmoita virheestä</string>
+    <string name="settings_feedback_summary">Julkisesti GitHubissa, mukana vain sovellusversio ja laitetyyppi</string>
+    <string name="settings_feedback_body">Mitä tapahtui tai mitä toivoisit?\n\n\n---\nOrdo %1$s · %2$s · Android %3$s</string>
+    <string name="rate_hint_text">Pidätkö Ordosta? Arviosi auttaa muita löytämään sen.</string>
+    <string name="rate_hint_action">Arvioi</string>
+    <string name="settings_search_hint">Hae asetuksista</string>
+    <string name="settings_search_empty">Asetuksia ei\u00A0löytynyt</string>
+    <string name="launcher_navigation_title">Sivuvalikossa</string>
+    <string name="launcher_navigation_summary">Sivuvalikossa näkyvät sisäiset sovellukset</string>
+    <string name="launcher_navigation_none">Ei mitään</string>
+    <string name="navigation_images_subtitle">Galleria ja kuvankäsittely</string>
+    <string name="settings_offer_crash_reports_title">Ehdota kaatumisraportin lähettämistä</string>
+    <string name="settings_offer_crash_reports_summary">Ordon kaaduttua kysytään kerran, haluatko lähettää raportin sähköpostitse. Mitään ei lähetetä ennen kuin napautat Lähetä.</string>
+    <string name="crash_report_title">Ordo sulkeutui odottamatta</string>
+    <string name="crash_report_message">Lähetetäänkö raportti? Se sisältää sovellusversion, puhelimen mallin, Android-version ja virheen tiedot, mutta ei tiedostoja. Voit lukea raportin ennen sähköpostitse lähettämistä.</string>
+    <string name="crash_report_show">Näytä raportti</string>
+    <string name="crash_report_send">Lähetä</string>
+    <string name="crash_report_not_now">Ei nyt</string>
+    <string name="crash_report_never">Älä kysy uudelleen</string>
+    <string name="crash_report_subject">Ordon kaatumisraportti</string>
+    <string name="settings_open_in_other_apps_title">Avaa muissa sovelluksissa</string>
+    <string name="settings_open_in_other_apps_hint">Kun napautat valitun tyypin tiedostoa, se avautuu Androidissa valitsemassasi sovelluksessa. Ordo avaa muut tiedostot itse. Tiedoston valikon ”Avaa sovelluksella” tarjoaa aina molemmat vaihtoehdot.</string>
+    <string-array name="settings_open_in_other_apps_entries">
+        <item>Kuvat</item>
+        <item>Musiikki</item>
+        <item>Videot</item>
+        <item>PDF-tiedostot</item>
+        <item>Tekstitiedostot</item>
+    </string-array>
+    <string name="settings_open_in_other_apps_none">Ordo avaa kaikki tiedostot itse</string>
+    <string name="settings_open_in_other_apps_some">Muut sovellukset avaavat: %1$s</string>
+    <string name="playlist_reorder">Järjestä soittolista uudelleen</string>
+    <string name="playlist_saved">Soittolista tallennettu</string>
+    <string name="playlist_deleted">Soittolista poistettu</string>
+    <string name="playlist_removed">Poistettu soittolistasta</string>
+    <string name="playlist_delete_confirm">Poistetaanko ”%1$s”? Tiedostot säilyvät.</string>
+    <string name="playlist_empty">Ei vielä soittolistoja.</string>
+    <string name="video_play_as_music">Toista musiikkina</string>
+    <string name="video_add_to_music_playlist">Lisää musiikkisoittolistalle…</string>
+    <string name="video_no_audio">Tiedostossa ”%1$s” ei ole ääniraitaa.</string>
+    <string name="view">Näytä</string>
+    <string name="too_many_files">Liian monta tiedostoa kerralla. Valitse vähemmän.</string>
+    <string name="file_open_unavailable">Tämä tiedosto ei ole enää käytettävissä</string>
+    <string name="file_list_pick_private">Ordon yksityisiä tiedostoja ei voi jakaa muihin sovelluksiin</string>
+    <string name="file_list_folder_gone">Tätä kansiota ei enää ole</string>
+    <string name="notification_permission_rationale_message">Sovellus tarvitsee luvan lähettää ilmoituksia tiedostotoiminnoista. Napauta seuraavassa järjestelmän valintaikkunassa ”Salli”.</string>
+    <string name="notification_permission_permanently_denied_message">Sovellus tarvitsee luvan lähettää ilmoituksia tiedostotoiminnoista. Salli ilmoitukset järjestelmän asetuksissa.</string>
+    <string name="file_action_archive_password_title">Salasana tarvitaan</string>
+    <string name="file_action_archive_password_message_format">”%1$s” on suojattu salasanalla.</string>
+    <string name="file_action_archive_password_error_empty">Salasana ei voi olla tyhjä</string>
+    <string name="file_job_write_notification_title">Kirjoitetaan</string>
+    <string name="file_job_cannot_replace_type_message">Tiedostolla ei voi korvata kansiota eikä kansiolla tiedostoa.</string>
+    <string name="file_job_merge_copy_message_format">Yhdistettäessä pyydetään vahvistus ennen kuin kansion samannimisiä tiedostoja korvataan kopioitavilla tiedostoilla.</string>
+    <string name="file_job_merge_extract_message_format">Yhdistettäessä pyydetään vahvistus ennen kuin kansion samannimisiä tiedostoja korvataan purettavilla tiedostoilla.</string>
+    <string name="file_job_merge_move_message_format">Yhdistettäessä pyydetään vahvistus ennen kuin kansion samannimisiä tiedostoja korvataan siirrettävillä tiedostoilla.</string>
+    <string name="file_job_read_error_message_format">Kohdetta ”%1$s” ei voi lukea.\n%2$s</string>
+    <string name="file_job_set_mode_error_title_format">Virhe muutettaessa kohteen ”%1$s” käyttöoikeuksia</string>
+    <string name="file_job_set_mode_error_message_format">Käyttöoikeuksien muuttaminen arvoon ”%1$s” epäonnistui.\n%2$s</string>
+    <string name="file_job_set_selinux_context_error_title_format">Virhe muutettaessa kohteen ”%1$s” SELinux-kontekstia</string>
+    <string name="file_job_set_selinux_context_error_message_format">SELinux-kontekstin muuttaminen arvoon ”%1$s” epäonnistui.\n%2$s</string>
+    <string name="file_job_write_changed_title">Tiedosto on muuttunut</string>
+    <string name="file_job_write_changed_message_format">Toinen sovellus muutti tai poisti tiedoston ”%1$s” avaamisen jälkeen. Korvataanko se muokatulla versiolla?</string>
+    <string name="file_job_remount_format">Liitä ”%1$s” uudelleen luku- ja kirjoitustilassa</string>
+    <string name="file_job_remount_loading_format">Liitetään ”%1$s” uudelleen luku- ja kirjoitustilassa…</string>
+    <string name="file_job_remount_success_format">”%1$s” on liitetty uudelleen luku- ja kirjoitustilassa</string>
+    <string name="file_share_from_background_title_format">”%1$s” on valmis jaettavaksi</string>
+    <string name="file_share_from_background_text">Jaa napauttamalla</string>
+    <string name="file_replace_message_format">Korvataanko ”%1$s”?</string>
+    <string name="file_create_archive_password">Salasana (valinnainen)</string>
+    <string name="file_list_action_create_link">Linkki</string>
+    <string name="file_create_link_title">Uusi linkki</string>
+    <string name="file_list_title_link_target">Linkin kohde</string>
+    <string name="link_target_not_allowed">Tähän kohteeseen ei voi luoda linkkiä.</string>
+    <string name="link_missing_title">Kohdetta ei löydy</string>
+    <string name="link_missing_message">Linkin kohdekansiota tai -tiedostoa ei löydy. Se on ehkä siirretty, nimetty uudelleen tai poistettu.</string>
+    <string name="link_unreachable_title">Palvelimeen ei saada yhteyttä</string>
+    <string name="link_unreachable_message">Linkin kohdepalvelin ei vastaa juuri nyt. Yritä myöhemmin uudelleen tai valitse uusi kohde.</string>
+    <string name="link_broken_title">Linkkiä ei voi avata</string>
+    <string name="link_broken_message">Linkki on vioittunut tai sen kohdetta ei voi avata Ordossa linkin kautta.</string>
+    <string name="link_choose_target">Valitse uusi kohde</string>
+    <string name="link_confirm_title">Avataanko tiedosto?</string>
+    <string name="link_confirm_message_format">Linkin kohteena on tiedosto, joka avautuu toisessa sovelluksessa tai asennusohjelmassa.\n\nTiedosto: %1$s\nSijainti: %2$s</string>
+    <string name="file_list_title_create_file">Tallenna tiedosto</string>
+    <string name="file_list_empty_hidden_only">Vain piilotettuja kohteita</string>
+    <string name="file_list_action_size_small">Pieni</string>
+    <string name="file_list_action_size_medium">Keskikokoinen</string>
+    <string name="file_list_action_size_large">Suuri</string>
+    <string name="file_list_action_hide_from_view">Piilota luettelosta</string>
+    <string name="file_list_action_unhide_from_view">Näytä taas luettelossa</string>
+    <string name="file_list_hide_from_view_limit_message">Piilotettujen kohteiden luettelo on täynnä (5 000 kohdetta). Mitään ei piilotettu.</string>
+    <string name="file_list_create_file_name_hint">Tiedoston nimi</string>
+    <string name="file_list_open_current_directory_format">Valitse ”%1$s”</string>
+    <string name="colour_world_title">Värimaailma</string>
+    <string name="colour_world_ordo">Ordon värit</string>
+    <string name="colour_world_number">Nro %1$s</string>
+    <string name="colour_world_text">Yksi miljoonasta. Valkoinen teksti erottuu kaikissa.</string>
+    <string name="colour_world_shuffle">Arvo uusi</string>
+    <string name="colour_world_back">Palaa edelliseen</string>
+    <string name="colour_world_apply">Käytä tätä</string>
+    <string name="colour_world_enter">Anna numero</string>
+    <string name="colour_world_enter_hint">1–1 000 000, kuten Combo Studiossa</string>
+    <string name="colour_world_number_description">Värimaailma %1$s, anna numero napauttamalla</string>
+    <string name="file_list_view_title">Näkymä</string>
+    <string name="file_list_sort_title">Lajitteluperuste</string>
+    <string name="file_list_sort_chip_format">Lajittelu: %1$s</string>
+    <string name="file_list_view_chip_format">Näkymä: %1$s</string>
+    <string name="file_list_error_title">Tätä kansiota ei voi näyttää</string>
+    <string name="file_list_empty_title">Tilaa uudelle</string>
+    <string name="file_list_empty_text">Luo tänne jotain uutta tai siirrä tiedostoja tähän kansioon.</string>
+    <string name="file_list_empty_create">Luo tiedosto tai kansio</string>
+    <string name="file_properties_basic_archive_file">Arkistotiedosto</string>
+    <string name="file_properties_basic_archive_entry">Arkiston kohde</string>
+    <string name="file_properties_permission">Käyttöoikeudet</string>
+    <string name="file_properties_permission_owner">Omistaja</string>
+    <string name="file_properties_permission_group">Ryhmä</string>
+    <string name="file_properties_permission_principal_format">%1$s (%2$d)</string>
+    <string name="file_properties_permission_set_owner_title">Vaihda omistajaa</string>
+    <string name="file_properties_permission_set_group_title">Vaihda ryhmää</string>
+    <string name="file_properties_permission_set_principal_filter_hint">Anna nimi tai tunnus</string>
+    <string name="file_properties_permission_set_principal_system">Järjestelmä</string>
+    <string name="file_properties_permission_mode">Käyttöoikeudet</string>
+    <string name="file_properties_permission_mode_format">%1$s (%2$04o)</string>
+    <string name="file_properties_permission_set_mode_title">Muuta käyttöoikeuksia</string>
+    <string name="file_properties_permission_set_mode_others">Muut</string>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_file">
+        <item>Luku</item>
+        <item>Kirjoitus</item>
+        <item>Suoritus</item>
+    </string-array>
+    <string-array name="file_properties_permission_set_mode_normal_mode_bits_directory">
+        <item>Luku</item>
+        <item>Kirjoitus</item>
+        <item>Haku</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_special">Erikoisoikeudet</string>
+    <string-array name="file_properties_permission_set_mode_special_mode_bits">
+        <item>Set UID</item>
+        <item>Set GID</item>
+        <item>Sticky-bitti</item>
+    </string-array>
+    <string name="file_properties_permission_set_mode_uppercase_x">Älä lisää ”Suoritus”-oikeutta kansion sisältämiin tiedostoihin</string>
+    <string name="file_properties_permission_selinux_context">SELinux-konteksti</string>
+    <string name="file_properties_permission_set_selinux_context_title">Muuta SELinux-kontekstia</string>
+    <string name="file_properties_permission_set_selinux_context_restore">Palauta</string>
+    <string name="file_properties_permission_recursive">Käytä myös kansion sisältämiin tiedostoihin</string>
+    <string name="file_properties_media_address_show">Näytä osoite</string>
+    <string name="file_properties_media_address_hint">Käyttää laitteen osoitepalvelua, yleensä Googlen palvelua. Koordinaatit lähetetään vain napautettaessa.</string>
+    <string name="file_properties_media_address_loading">Haetaan osoitetta…</string>
+    <string name="file_properties_media_address_failed">Osoitetta ei juuri nyt löydy. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="file_properties_media_address_unavailable">Laitteessa ei ole osoitepalvelua.</string>
+    <string name="file_properties_image_photographic_sensitivity">ISO-herkkyys</string>
+    <string name="file_properties_checksum">Tarkistussummat</string>
+    <string name="file_properties_checksum_compare">Vertaa</string>
+    <string name="file_properties_checksum_compare_placeholder">Mikä tahansa tarkistussumma</string>
+    <string name="file_properties_checksum_compare_match_format">Vastaa %1$s-tarkistussummaa</string>
+    <string name="file_properties_checksum_compare_prefix_match_format">Vastaa %1$s-tarkistussumman alkuosaa</string>
+    <string name="file_properties_checksum_compare_no_match">Vastaavaa tarkistussummaa ei löytynyt</string>
+    <string name="storage_remove_title_format">Poistetaanko ”%1$s”?</string>
+    <string name="storage_remove_server_message">Ordo unohtaa osoitteen ja kirjautumistiedot. Palvelimelta ei poisteta mitään.</string>
+    <string name="storage_remove_folder_message">Ordo unohtaa tämän kansion. Kansio ja sen tiedostot pysyvät paikoillaan.</string>
+    <string name="storage_removed_format">”%1$s” poistettu</string>
+    <string name="storage_add_storage_webdav_server">WebDAV-palvelin</string>
+    <string name="storage_add_external_storage_shortcut_title">Lisää ulkoisen tallennustilan pikakuvake</string>
+    <string name="storage_edit_external_storage_shortcut_title">Muokkaa ulkoisen tallennustilan pikakuvaketta</string>
+    <string name="storage_edit_external_storage_shortcut_root_id">Tallennustaltio</string>
+    <string name="storage_edit_external_storage_shortcut_root_id_error_empty">Anna tallennustaltio</string>
+    <string name="storage_edit_external_storage_shortcut_path">Polku</string>
+    <string name="storage_add_document_tree_permission_failed">Kansion käyttöoikeutta ei voitu tallentaa.</string>
+    <string name="storage_edit_webdav_server_title_edit">Muokkaa WebDAV-palvelinta</string>
+    <string name="storage_edit_webdav_server_title_add">Lisää WebDAV-palvelin</string>
+    <string name="storage_edit_webdav_server_host">Isäntänimi</string>
+    <string name="storage_edit_webdav_server_host_error_empty">Syötä isäntänimi</string>
+    <string name="storage_edit_webdav_server_host_error_invalid">Virheellinen isäntänimi</string>
+    <string name="storage_edit_webdav_server_port">Portti</string>
+    <string name="storage_edit_webdav_server_port_error_invalid">Virheellinen portti</string>
+    <string name="storage_edit_webdav_server_path">Polku</string>
+    <string name="storage_edit_webdav_server_path_placeholder">Voidaan jättää tyhjäksi</string>
+    <string name="storage_edit_webdav_server_name">Nimi</string>
+    <string name="storage_edit_webdav_server_name_placeholder">Käytä isäntänimeä</string>
+    <string name="storage_edit_webdav_server_protocol">Protokolla</string>
+    <string name="storage_edit_webdav_server_authentication_type">Tunnistautuminen</string>
+    <string-array name="storage_edit_webdav_server_authentication_type_entries">
+        <item>Salasana</item>
+        <item>Käyttöoikeustunnus</item>
+        <item>Ei todennusta</item>
+    </string-array>
+    <string name="storage_edit_webdav_server_username">Käyttäjänimi</string>
+    <string name="storage_edit_webdav_server_username_error_empty">Syötä käyttäjänimi</string>
+    <string name="storage_edit_webdav_server_password">Salasana</string>
+    <string name="storage_edit_webdav_server_access_token">Käyttöoikeustunnus</string>
+    <string name="storage_edit_webdav_server_access_token_error_empty">Anna käyttöoikeustunnus</string>
+    <string name="storage_edit_webdav_server_connect_and_add">Yhdistä ja lisää</string>
+    <string name="storage_edit_webdav_server_add">Lisää</string>
+    <string name="navigation_edit_bookmark_directory_title">Kansion kirjanmerkki</string>
+    <string name="archive_viewer_title">Arkiston katselu</string>
+    <string name="extract_open_with_title">Pura</string>
+    <string name="extract_open_with_error">Arkistoa ei voi lukea</string>
+    <string name="extract_open_with_copying">Kopioidaan arkistoa</string>
+    <string name="extract_open_with_no_space">Arkiston purkamiseen ei ole riittävästi vapaata tilaa</string>
+    <string name="save_as_title">Tallenna nimellä</string>
+    <string name="save_as_error">Virhe tiedoston tallentamisessa</string>
+    <string name="save_as_success_format">”%1$s” tallennettu kohteeseen ”%2$s”</string>
+    <string name="text_editor_external_refused">Ordo avaa vain jaetun tallennustilan tiedostoja tai toisen sovelluksen jakamaa sisältöä.</string>
+    <string name="music_tag_discard">Hylätäänkö kappaleen tietojen tallentamattomat muutokset?</string>
+    <string name="music_tag_changed">Kappale on muuttunut. Kopioi muutokset, avaa kappale uudelleen ja yritä uudelleen.</string>
+    <string name="text_editor_lossy_save_message">Joitakin tiedoston merkkejä ei voi tallentaa valitulla merkistökoodauksella. Tallentaminen korvaa ne ja voi vahingoittaa tiedostoa.</string>
+    <string name="text_editor_encode_failed">Tekstiä ei voi tallentaa tällä merkistökoodauksella. Valitse toinen ja tallenna uudelleen.</string>
+    <string name="text_editor_save_anyway">Tallenna silti</string>
+    <string name="ftp_server_add_tile_result_added">”FTP-palvelin” lisätty pika-asetuksiin</string>
+    <string name="ftp_server_add_tile_result_already_added">”FTP-palvelin” on jo pika-asetuksissa</string>
+    <string name="ftp_server_add_tile_result_error">Virhe lisättäessä ”FTP-palvelin”-ruutua pika-asetuksiin</string>
+    <string name="settings_show_home_on_start_title">Näytä aloitusnäyttö käynnistettäessä</string>
+    <string name="home_title">Aloitusnäyttö</string>
+    <string name="home_recent">Viimeisimmät tiedostot</string>
+    <string name="documents_root_summary">Kirjanmerkit</string>
+    <string name="documents_recent_summary">Ordossa viimeksi käytetyt</string>
+    <string name="home_recent_empty">Ei äskettäin käytettyjä tiedostoja</string>
+    <string name="home_recent_file_actions">Tiedoston %1$s toiminnot</string>
+    <string name="file_action_show_in_folder">Näytä kansiossa</string>
+    <string name="home_recent_move">Siirrä</string>
+    <string name="home_categories">Luokat</string>
+    <string name="home_storage">Tallennustila</string>
+    <string name="home_quick_access">Pikakäyttö</string>
+    <string name="home_quick_access_actions">Kohteen %1$s pikakäyttötoiminnot</string>
+    <string name="home_quick_access_remove">Poista pikakäytöstä</string>
+    <string name="home_quick_access_removed">%1$s poistettiin pikakäytöstä. Kansio ja sen tiedostot säilyvät ennallaan.</string>
+    <string name="home_permission_message">Salli tallennustilan käyttö, jotta näet tiedostot, luokat ja tallennustilan käytön.</string>
+    <string name="home_permission_action">Salli pääsy</string>
+    <string name="home_category_images">Kuvat</string>
+    <string name="home_screenshots">Kuvakaappaukset</string>
+    <string name="gallery_today">Tänään</string>
+    <string name="gallery_yesterday">Eilen</string>
+    <string name="gallery_timeline">Aikajana</string>
+    <string name="gallery_albums">Albumit</string>
+    <string name="gallery_memories">Muistot</string>
+    <string name="gallery_search_hint">Nimi tai päivämäärä</string>
+    <string name="gallery_no_results">Ei hakua vastaavia kuvia</string>
+    <string name="gallery_show_as_list">Näytä luettelona</string>
+    <string name="gallery_empty">Ei vielä kuvia</string>
+    <string name="gallery_permission_message">Salli tallennustilan käyttö, jotta näet kuvasi.</string>
+    <string name="gallery_load_error">Kuvia ei voitu ladata.</string>
+    <string name="gallery_selected">Valittu</string>
+    <string name="gallery_thumbnail_unavailable">Esikatselu ei ole käytettävissä</string>
+    <string name="home_category_videos">Videot</string>
+    <string name="home_category_audio">Äänitiedostot</string>
+    <string name="home_category_documents">Asiakirjat</string>
+    <string name="home_category_downloads">Lataukset</string>
+    <string name="home_category_apks">APK-tiedostot</string>
+    <string name="home_category_archives">Arkistot</string>
+    <string name="home_storage_free">%1$s vapaana</string>
+    <string name="home_storage_other">Muut</string>
+    <string name="home_storage_used">%1$s käytössä</string>
+    <string name="home_storage_of">/ %1$s · %2$s</string>
+    <string name="home_storage_summary">%1$s / %2$s käytössä</string>
+    <string name="navigation_vault">Holvi</string>
+    <string name="vault_title">Holvi</string>
+    <string name="vault_locked_title">Holvi on lukittu</string>
+    <string name="vault_locked_message">Avaa lukitus sormenjäljellä tai näytön lukituksella, jotta näet tiedostosi.</string>
+    <string name="vault_unlock_action">Avaa holvin lukitus</string>
+    <string name="vault_lock_action">Lukitse holvi</string>
+    <string name="vault_prompt_title">Avaa holvin lukitus</string>
+    <string name="vault_no_screen_lock_title">Ota ensin näytön lukitus käyttöön</string>
+    <string name="vault_no_screen_lock_message">Holvi suojaa tiedostosi näytön lukituksella. Ota käyttöön PIN-koodi, kuvio tai sormenjälki, jotta voit käyttää holvia.</string>
+    <string name="vault_open_settings_action">Avaa suojausasetukset</string>
+    <string name="vault_empty">Holvissa ei ole vielä tiedostoja.\nValitse tiedostot ja suojaa ne napauttamalla ”Siirrä holviin”.</string>
+    <string name="vault_notice">Holvin tiedostot ovat vain tässä laitteessa. Palauta ne ennen Ordon poistamista tai sen tietojen tyhjentämistä, muuten menetät ne.</string>
+    <string name="vault_item_description_format">Lisätty %1$s · %2$s\nAlkuperäinen sijainti: %3$s</string>
+    <string name="vault_recovered_file_name">Palautettu tiedosto</string>
+    <string name="vault_item_recovered_description_format">Lisätty %1$s · %2$s\nNimi ja kansio puuttuvat. Tiedosto palautetaan Download-kansioon.</string>
+    <string name="vault_damaged_file_name">Vioittunut tiedosto</string>
+    <string name="vault_item_damaged_description_format">Lisätty %1$s · %2$s\nEi voi palauttaa. Voit vain poistaa tämän tiedoston.</string>
+    <string name="vault_restore_damaged_skipped">Muita tiedostoja palautetaan. Vioittuneet tiedostot jäävät holviin.</string>
+    <string name="vault_pdf_android7_unsupported">Holvissa olevia PDF-tiedostoja ei voi avata tässä Android-versiossa.</string>
+    <string name="vault_move_action">Siirrä holviin</string>
+    <string name="vault_move_title">Siirretäänkö holviin?</string>
+    <string name="vault_move_confirm_action">Siirrä</string>
+    <string name="vault_error_message">Holvia ei voitu avata. Käynnistä laite uudelleen ja yritä uudestaan.</string>
+    <string name="vault_key_lost_message">Holvin salausavain on kadonnut esimerkiksi uudelleenasennuksen tai laitteen suojatun tallennustilan nollauksen yhteydessä. Holvin tiedostoja ei voi enää avata. Varmuuskopioon tallennetut tiedostot voi palauttaa sieltä.</string>
+    <string name="file_job_vault_move_notification_title">Siirretään holviin</string>
+    <string name="file_job_vault_restore_notification_title">Palautetaan holvista</string>
+    <string name="file_job_vault_error_title">Virhe holviin siirrettäessä</string>
+    <string name="file_job_vault_error_message_format">Virhe käsiteltäessä kohdetta ”%1$s”.\n%2$s</string>
+    <string name="home_vault_summary_short">Salattu</string>
+    <string name="home_cloud">Pilvi</string>
+    <string name="home_cloud_summary_short">Avaa sovellukset</string>
+    <string name="home_cloud_title">Pilvisovellukset</string>
+    <string name="home_cloud_note">Ordo vain avaa sovelluksen. Se ei näe pilvessä olevia\u00A0tiedostojasi.</string>
+    <string name="home_cloud_empty">Ordo ei löytänyt laitteelta pilvisovelluksia. Se tunnistaa Google\u00A0Driven, OneDriven, Dropboxin, Nextcloudin, ownCloudin, MEGAn, pCloudin, Proton\u00A0Driven ja Boxin. Kun asennat jonkin niistä, se näkyy\u00A0tässä.</string>
+    <string name="home_vault_summary">Suojattu näytön lukituksella</string>
+    <string name="navigation_backup">Varmuuskopio</string>
+    <string name="backup_title">Varmuuskopio</string>
+    <string name="home_backup_summary">Varmuuskopioi USB-asemaan tai pilveen</string>
+    <string name="backup_target_title">Minne tallennetaan?</string>
+    <string name="backup_target_usb">USB-asema</string>
+    <string name="backup_target_usb_waiting">Liitä USB-asema. Se ilmestyy tähän automaattisesti.</string>
+    <string name="backup_target_usb_connected_format">Yhdistetty · %1$s vapaana</string>
+    <string name="backup_target_usb_connected">Yhdistetty. Valitse se seuraavassa vaiheessa.</string>
+    <string name="backup_target_sd">SD-kortti</string>
+    <string name="backup_target_sd_summary_format">Tässä laitteessa · %1$s vapaana. USB-asema on turvallisempi, koska sitä säilytetään erillään puhelimesta.</string>
+    <string name="backup_target_other">Google Drive tai muu sijainti</string>
+    <string name="backup_target_other_summary">Valitse sijainti seuraavassa vaiheessa</string>
+    <string name="backup_target_usb_missing_error">USB-asemaa ei vielä löydy. Liitä se tai valitse muu sijainti.</string>
+    <string name="backup_content_title">Mitä varmuuskopioidaan?</string>
+    <string name="backup_android_media">Android/media</string>
+    <string name="backup_add_folder">Lisää kansio</string>
+    <string name="backup_remove_folder_format">Poista %1$s luettelosta</string>
+    <string name="backup_folder_removed">Kansio poistettu luettelosta. Sen tiedostot säilyvät ennallaan.</string>
+    <string name="backup_folder_unavailable">Ei käytettävissä</string>
+    <string name="backup_folder_unavailable_error">Valittu kansio ei ole käytettävissä. Liitä tallennuslaite uudelleen tai poista kansion valinta.</string>
+    <string name="backup_folder_removed_undo">Kumoa</string>
+    <string name="backup_add_folder_error">Tätä kansiota ei voi varmuuskopioida. Valitse kansio laitteeltasi.</string>
+    <string name="backup_content_empty_error">Valitse vähintään yksi kansio.</string>
+    <string name="backup_protection_title">Suojaus</string>
+    <string name="backup_encrypt">Salaa salasanalla</string>
+    <string name="backup_encrypt_summary">Vain sinä voit avata varmuuskopion</string>
+    <string name="backup_encrypt_vault_summary">Holvin varmuuskopiointi vaatii salasanan, koska holvin oma salaus pysyy tässä laitteessa. Varmuuskopiossa holvia suojaa vain tämä salasana.</string>
+    <string name="backup_password_hint">Salasana</string>
+    <string name="backup_password_repeat_hint">Toista salasana</string>
+    <string name="backup_password_short_error">Salasanassa on oltava vähintään 8 merkkiä.</string>
+    <string name="backup_password_short_vault_error">Holvin varmuuskopiointi vaatii vähintään 12 merkin salasanan. Näin salasana on paljon vaikeampi arvata.</string>
+    <string name="backup_password_mismatch_error">Salasanat eivät täsmää.</string>
+    <string name="backup_password_notice">Muista salasana hyvin. Ilman sitä kukaan ei voi avata varmuuskopiota, et edes itse. Tiedostojen nimet pysyvät luettavissa.</string>
+    <string name="backup_start_action">Varmuuskopioi nyt</string>
+    <string name="backup_file_name_format">Ordo-Backup-%1$s</string>
+    <string name="backup_vault_prompt_title">Avaa holvin lukitus varmuuskopiointia varten</string>
+    <string name="backup_notification_title">Varmuuskopiointi käynnissä</string>
+    <string name="backup_running_title">Varmuuskopioidaan …</string>
+    <string name="backup_counting">Lasketaan tiedostoja …</string>
+    <string name="backup_running_notice">Varmuuskopiointi jatkuu, vaikka poistut Ordosta. Irrota USB-asema vasta, kun varmuuskopiointi on valmis.</string>
+    <string name="backup_cancel_action">Peruuta varmuuskopiointi</string>
+    <string name="backup_done_toast">Varmuuskopiointi valmis</string>
+    <string name="backup_done_restore_hint">Voit palauttaa tämän varmuuskopion tältä näytöltä aina tarvittaessa.</string>
+    <string name="backup_done_action">Valmis</string>
+    <string name="backup_failed_title">Varmuuskopiointi jäi kesken</string>
+    <string name="backup_failed_empty">Valituissa kansioissa ei ole tiedostoja.</string>
+    <string name="backup_failed_large">Varmuuskopio on yli 4 GB:n kokoinen. Monet USB-asemat eivät tue näin suuria tiedostoja. Valitse vähemmän kansioita tai muu sijainti.</string>
+    <string name="backup_failed_name_taken">Samanniminen varmuuskopio tai muu tiedosto on jo olemassa. Valitse uusi tiedostonimi.</string>
+    <string name="backup_failed_message">Tarkista, että USB-asema on yhä liitettynä ja että siinä on riittävästi tilaa. Yritä sitten uudelleen.</string>
+    <string name="backup_failed_space_format">Tallennustila ei riitä. Varmuuskopio vaatii %1$s, mutta vapaana on vain %2$s. Valitse vähemmän kansioita tai muu sijainti.</string>
+    <string name="backup_failed_read_format">Tiedostoa ”%1$s” ei voitu lukea kokonaan, joten varmuuskopiointi keskeytettiin. Tarkista tiedosto tai jätä sen kansio pois ja yritä uudelleen.</string>
+    <string name="backup_failed_target_gone">Varmuuskopiotiedosto puuttuu, on tyhjä tai on muuttunut. Tarkista kohdesijainti ja yritä uudelleen.</string>
+    <string name="backup_retry_action">Yritä uudelleen</string>
+    <string name="file_job_timeout_title">Tehtävä keskeytetty</string>
+    <string name="file_job_timeout_message">Android keskeytti tehtävän, kun se oli ollut taustalla 6 tuntia. Käynnistä tehtävä uudelleen ja pidä Ordo auki sen ajan.</string>
+    <string name="restore_section_title">Palauta varmuuskopio</string>
+    <string name="restore_choose_title">Valitse varmuuskopion ZIP-tiedosto</string>
+    <string name="restore_choose_summary">Ordo tarkistaa varmuuskopion ja näyttää, mitä tapahtuu, ennen tiedostojen kirjoittamista</string>
+    <string name="restore_checking_title">Tarkistetaan varmuuskopiota …</string>
+    <string name="restore_checking_message">Kaikki tiedostot tarkistetaan ennen kirjoittamista.</string>
+    <string name="restore_password_title">Salasana tarvitaan</string>
+    <string name="restore_password_message">Tämä varmuuskopio on salattu. Anna sen salasana, jotta Ordo voi tarkistaa sen.</string>
+    <string name="restore_password_action">Tarkista varmuuskopio</string>
+    <string name="restore_password_empty_error">Anna varmuuskopion salasana.</string>
+    <string name="restore_preview_title">Valmis palautettavaksi</string>
+    <string name="restore_preview_destination_format">Tiedostot palautetaan alkuperäisiin kansioihinsa sijainnissa %1$s.</string>
+    <string name="restore_conflict_rule">Olemassa olevia tiedostoja ei koskaan korvata. Jos samassa polussa on samansisältöinen tiedosto, se ohitetaan. Jos sisältö eroaa, palautettavan tiedoston nimeen lisätään ”(restored)” ennen tiedostopäätettä.</string>
+    <string name="restore_without_vault_message">Palautetaanko muut tiedostot ilman holvin tiedostoja?</string>
+    <string name="restore_without_vault_action">Palauta ilman holvin tiedostoja</string>
+    <string name="restore_vault_prompt_title">Avaa holvin lukitus palautusta varten</string>
+    <string name="restore_confirm_action">Palauta nyt</string>
+    <string name="restore_choose_another_action">Valitse toinen</string>
+    <string name="restore_cancel_action">Peruuta palautus</string>
+    <string name="restore_running_title">Palautetaan …</string>
+    <string name="restore_running_notice">Palautus jatkuu, vaikka poistut Ordosta. Olemassa olevia tiedostoja ei korvata.</string>
+    <string name="restore_notification_title">Palautus käynnissä</string>
+    <string name="restore_done_title">Palautus valmis</string>
+    <string name="restore_done_with_problems_title">Palautus valmis, mutta ongelmia ilmeni</string>
+    <string name="restore_counts_format">%1$d palautettu · %2$d ohitettu · %3$d epäonnistui</string>
+    <string name="restore_done_detail">Jokainen ohitettu tiedosto oli jo olemassa samassa polussa ja samansisältöisenä.</string>
+    <string name="restore_done_failed_detail">Osaa tiedostoista ei voitu kirjoittaa. Tarkista vapaa tallennustila ja yritä palautusta uudelleen.</string>
+    <string name="restore_failed_title">Palautus keskeytetty</string>
+    <string name="restore_retry_password_action">Anna salasana uudelleen</string>
+    <string name="restore_error_wrong_password">Salasana ei avannut varmuuskopiota. Palautus keskeytettiin, eikä enempää tiedostoja kirjoitettu.</string>
+    <string name="restore_error_corrupt_archive">Varmuuskopio on vioittunut tai puutteellinen. Palautus keskeytettiin, eikä enempää tiedostoja kirjoitettu.</string>
+    <string name="restore_error_unsafe_archive">Ordo ei palauttanut varmuuskopiota, koska siinä on mahdollisesti vaarallinen tiedosto.</string>
+    <string name="restore_error_read_archive">Ordo ei voinut lukea tätä varmuuskopiota. Varmista, että se on edelleen saatavilla, ja yritä uudelleen.</string>
+    <string name="restore_error_write">Tiedoston palauttaminen epäonnistui. Palautus keskeytyi. Jo palautetut tiedostot säilyvät, eikä olemassa olevia tiedostoja korvattu. Tarkista vapaa tila ja yritä uudelleen.</string>
+    <string name="restore_error_changed_archive">Varmuuskopio muuttui Ordon tarkistuksen jälkeen. Palautus keskeytyi, eikä enempää tiedostoja kirjoitettu.</string>
+    <string name="restore_error_empty">Varmuuskopio ei sisällä palautettavia tiedostoja.</string>
+    <string name="restore_error_vault_only">Varmuuskopio sisältää vain holvin tiedostoja. Niitä ei voi palauttaa turvallisesti, koska varmuuskopiossa ei ole riittävästi tietoja holvin luomiseen uudelleen.</string>
+    <string name="restore_error_cancelled">Palautus peruutettiin. Jo kirjoitetut tiedostot säilyvät.</string>
+    <string name="navigation_trash">Roskakori</string>
+    <string name="trash_title">Roskakori</string>
+    <string name="trash_empty">Roskakori on tyhjä</string>
+    <string name="trash_empty_retention_days">Poistetut tiedostot säilyvät täällä %1$d päivää, minkä jälkeen ne poistetaan pysyvästi.</string>
+    <string name="trash_empty_retention_never">Poistetut tiedostot säilyvät täällä, kunnes tyhjennät roskakorin.</string>
+    <string name="trash_selected_format">%1$d valittu</string>
+    <string name="trash_item_description_format">Poistettu %1$s · %2$s\nSijainnista %3$s</string>
+    <string name="trash_restore_action">Palauta</string>
+    <string name="trash_move_action">Siirrä roskakoriin</string>
+    <string name="trash_delete_permanently_action">Poista pysyvästi</string>
+    <string name="trash_empty_action">Tyhjennä roskakori</string>
+    <string name="trash_move_message_one_format">Siirretäänkö ”%1$s” roskakoriin?</string>
+    <string name="trash_move_message_directory_format">Siirretäänkö kansio ”%1$s” sisältöineen roskakoriin?</string>
+    <string name="trash_move_message_directory_hidden_format">Siirretäänkö kansio ”%1$s” ja sen mahdolliset piilotetut tiedostot roskakoriin?</string>
+    <string name="trash_move_hidden_contents">Myös kansioiden piilotetut tiedostot siirretään.</string>
+    <string name="trash_not_supported_message">Näitä tiedostoja ei voi siirtää roskakoriin, joten ne poistetaan pysyvästi.</string>
+    <string name="file_job_trash_error_title">Virhe roskakoriin siirtämisessä</string>
+    <string name="file_job_restore_trash_error_title">Virhe palautuksessa</string>
+    <string name="file_job_restore_error_message_format">Kohteen ”%1$s” palauttaminen epäonnistui.\n%2$s</string>
+    <string name="file_job_restore_renamed_format">”%1$s” on jo tässä sijainnissa. Palautettu nimellä ”%2$s”.</string>
+    <string name="settings_trash_title">Roskakori</string>
+    <string name="settings_trash_enabled_title">Siirrä poistetut tiedostot roskakoriin</string>
+    <string name="settings_trash_enabled_summary">Sisäisen tallennustilan ja SD-korttien tiedostot voi palauttaa</string>
+    <string name="settings_trash_offer_permanent_title">Näytä ”Poista pysyvästi” -vaihtoehto</string>
+    <string name="settings_trash_offer_permanent_summary">Näytä painike, jolla tiedostot voi poistaa siirtämättä niitä roskakoriin</string>
+    <string name="settings_trash_retention_title">Tyhjennä roskakori automaattisesti</string>
+    <string-array name="settings_trash_retention_entries">
+        <item>7 päivän kuluttua</item>
+        <item>30 päivän kuluttua</item>
+        <item>90 päivän kuluttua</item>
+        <item>Ei koskaan</item>
+    </string-array>
+    <string name="navigation_analysis">Analysoi tallennustilaa</string>
+    <string name="analysis_title">Analysoi tallennustilaa</string>
+    <string name="analysis_tab_folders">Kansiot</string>
+    <string name="analysis_empty">Mitään ei löytynyt</string>
+    <string name="analysis_file_description_format">%1$s · %2$s\n%3$s</string>
+    <string name="analysis_selection_format">%1$d valittu · %2$s</string>
+    <string name="analysis_delete">Poista</string>
+    <string name="analysis_select_all_but_newest">Valitse ylimääräiset kopiot</string>
+    <string name="duplicate_rule">Yksi kopio säilytetään aina.</string>
+    <string name="analysis_interrupted_deletion">Ordo sulkeutui ennen siivouksen tulosten näyttämistä. Osa tiedostoista on saatettu poistaa pysyvästi. Tarkista kansiot ja roskakori. Kumoa-toiminto ei ole enää käytettävissä.</string>
+    <string name="duplicate_only">Ainoa kopio, säilytetään</string>
+    <string name="duplicate_kept">Säilytä</string>
+    <string name="analysis_installed_apks">APK-tiedostot, joiden sovelluksesta on asennettu sama tai uudempi versio</string>
+    <string name="analysis_permanent">pysyvästi</string>
+    <string name="analysis_removed">Poistettu pysyvästi: %1$d</string>
+    <string name="analysis_skipped">Ohitettu. Kohde muuttui tai sitä ei voitu tarkistaa. Skannaa uudelleen.</string>
+    <string name="analysis_trash_space">Tilaa vapautuu vasta, kun tyhjennät roskakorin. Avaa Vapautettavissa oleva tila › Roskakori.</string>
+    <string name="duplicate_in">%1$s sijainnissa %2$s</string>
+    <string name="duplicate_away">Poista: %1$s</string>
+    <string name="duplicate_stays">Säilytä: %1$s</string>
+    <string name="duplicate_unsafe">Ryhmä ohitettu. Tiedosto puuttuu, on muuttunut tai ei ole varmaa, että se on erillinen, samansisältöinen kopio. Skannaa uudelleen.</string>
+    <string name="duplicate_failed">Osaa tiedostoista ei voitu poistaa.</string>
+    <string name="duplicate_which">”Säilytä” osoittaa säilytettävän kopion.</string>
+    <string name="duplicate_remove">Poista</string>
+    <string name="duplicate_permanent">Poistetaanko tämä kopio pysyvästi?</string>
+    <string name="duplicate_trash">Siirretäänkö tämä kopio roskakoriin?</string>
+    <string name="duplicate_undo_brief">Kumoa-toiminto on käytettävissä vain hetken.</string>
+    <string name="duplicate_space">Tilaa vapautuu vasta, kun tyhjennät roskakorin.</string>
+    <string name="duplicate_deleted">Kopio poistettu. %1$s säilyy sijainnissa %2$s.</string>
+    <string name="analysis_trash_undo">Voit palauttaa tiedostot roskakorista hetken ajan Kumoa-painikkeella.</string>
+    <string name="duplicate_last_warning">Valitsit kaikki tunnetut kopiot, myös viimeisen. %1$s</string>
+    <string name="duplicate_checking">Tarkistetaan kaksoiskappaleita…</string>
+    <string name="analysis_cancelled">Toiminto peruutettu.</string>
+    <string name="analysis_deleting">Poistetaan tiedostoja…</string>
+    <string name="duplicate_undo_failed">Osaa kopioista ei voitu palauttaa. Tarkista kansiot.</string>
+    <string name="analysis_scan_failed">Analyysi keskeytyi: tallennustilaa ei voi enää lukea.</string>
+    <string name="analysis_choose_storage">Valitse tallennustila</string>
+    <string name="analysis_rescan">Skannaa uudelleen</string>
+    <string name="file_job_transfer_speed_format">%1$s · %2$s/s · %3$s jäljellä</string>
+    <string name="file_list_action_search_content">Hae tiedostojen sisällöstä</string>
+    <string name="file_list_action_search_regex">Säännöllinen lauseke</string>
+    <string name="navigation_apps">Sovellukset</string>
+    <string name="apps_title">Sovellukset</string>
+    <string name="apps_empty">Sovelluksia ei löytynyt</string>
+    <string name="apps_search_hint">Hae sovelluksia</string>
+    <string name="apps_show_system">Näytä järjestelmäsovellukset</string>
+    <string name="apps_item_description_format">%1$s\n%2$s</string>
+    <string name="apps_open">Avaa</string>
+    <string name="apps_info">Sovelluksen tiedot</string>
+    <string name="apps_backup">Tallenna APK</string>
+    <string name="apps_uninstall">Poista asennus</string>
+    <string name="apps_backup_done">APK tallennettu</string>
+    <string name="apps_backup_failed">APK:n tallentaminen epäonnistui</string>
+    <string name="file_list_paste_action_move_here">Siirrä tänne</string>
+    <string name="file_list_paste_action_copy_here">Kopioi tänne</string>
+    <string name="home_storage_internal">Sisäinen tallennustila</string>
+    <string name="storage_volume_usb">USB-asema</string>
+    <string name="storage_volume_sd">SD-kortti</string>
+    <string name="storage_access_title">Salli tämän tallennustilan käyttö</string>
+    <string name="storage_access_message_format">Android suojaa tallennustilaa ”%1$s”, joten Ordo tarvitsee käyttöluvan kerran. Valitse seuraavalla näytöllä ”%1$s” ja napauta ”Valitse” tai ”Salli”.</string>
+    <string name="storage_access_continue">Jatka</string>
+    <string name="file_action_copy_to">Kopioi kohteeseen…</string>
+    <string name="file_action_move_to">Siirrä kohteeseen…</string>
+    <string name="file_list_selection_more">Lisää</string>
+    <string name="batch_rename_title_format">Nimeä %1$d kohdetta uudelleen</string>
+    <string name="batch_rename_pattern_hint">Uusi nimi ({n} = numero)</string>
+    <string name="batch_rename_default_pattern">Tiedosto_{n}</string>
+    <string name="pdf_viewer_title">PDF-lukija</string>
+    <string name="pdf_viewer_page_format">Sivu %1$d/%2$d</string>
+    <string name="pdf_viewer_unavailable">Ordo ei voi avata PDF-tiedostoja turvallisesti tällä laitteella. Tiedostoa ei avattu.</string>
+    <string name="pdf_viewer_stopped">Ordo keskeytti PDF-tiedoston avaamisen. Se saattaa vaatia liikaa muistia tai aikaa.</string>
+    <string name="pdf_viewer_error">PDF-tiedostoa ei voi avata. Se voi olla vioittunut tai salasanasuojattu.</string>
+    <string name="pdf_viewer_page_error_format">Sivua %1$d ei voi näyttää. Se voi olla vioittunut tai liian suuri.</string>
+    <string name="pdf_viewer_go_to_page">Siirry sivulle</string>
+    <string name="pdf_viewer_page_label">Sivu</string>
+    <string name="pdf_viewer_page_count_format">/ %1$d</string>
+    <string name="pdf_viewer_page_range_error_format">Anna sivunumero väliltä 1–%1$d.</string>
+    <string name="pdf_viewer_resume_notice_format">Jatkuu sivulta %1$d</string>
+    <string name="pdf_viewer_dark">Tumma</string>
+    <string name="pdf_viewer_dark_pages">Tummat sivut</string>
+    <string name="pdf_viewer_no_text">Tällä sivulla ei ole valittavaa tekstiä. Se voi olla skannattu.</string>
+    <string name="pdf_viewer_text_error">Sivun tekstiä ei voi lukea.</string>
+    <string name="pdf_viewer_find_no_text">PDF-tiedostossa ei ole tekstiä. Se voi olla skannattu.</string>
+    <string name="pdf_viewer_find_gaps">Ei osumia. Haku ei onnistu kaikilta sivuilta.</string>
+    <string name="pdf_viewer_match_format">Osuma %1$d/%2$d</string>
+    <string name="pdf_viewer_toggle_bars">näytä tai piilota palkki</string>
+    <string name="pdf_viewer_continuous">Jatkuva vieritys</string>
+    <string name="pdf_viewer_outline">Sisällysluettelo</string>
+    <string name="pdf_viewer_back_to_page_format">Takaisin sivulle %1$d</string>
+    <string name="pdf_viewer_link_title">Avataanko tämä linkki?</string>
+    <string name="pdf_viewer_link_message_format">Linkki vie osoitteeseen %1$s.\n\nKoko osoite: %2$s</string>
+    <string name="pdf_viewer_link_mail_format">Linkki avaa sähköpostisovelluksessa viestin, jonka vastaanottaja on %1$s.</string>
+    <string name="pdf_viewer_password_message">PDF-tiedosto on salasanasuojattu. Ordo ei tallenna salasanaa.</string>
+    <string name="pdf_viewer_password_wrong">Väärä salasana. Yritä uudelleen.</string>
+    <string name="pdf_viewer_find_gave_up">Haku keskeytettiin. Ordo ei pystynyt lukemaan useita sivuja.</string>
+    <string name="pdf_viewer_replaced">PDF-tiedosto muuttui. Ladataan uudelleen.</string>
+    <string name="pdf_viewer_limit">Vain ensimmäiset %1$,d sivua ovat käytettävissä.</string>
+    <string name="pdf_viewer_no_access">Ordolla ei enää ole tiedoston lukuoikeutta. Avaa tiedosto uudelleen alkuperäisestä sovelluksesta.</string>
+    <string name="home_customize_recent">Viimeisimmät tiedostot</string>
+    <string name="home_recent_view_grid">Ruudukko</string>
+    <string name="home_recent_view_row">Vaakarivi</string>
+    <string name="home_recent_view_hidden">Piilota</string>
+    <string name="home_customize_title">Muokkaa aloitusnäyttöä</string>
+    <string name="home_customize_hint">Näytä tai piilota osioita kytkimillä. Muuta järjestystä nuolilla. Muutokset tulevat heti voimaan.</string>
+    <string name="home_customize_tiles_button">Valitse luokkaruudut</string>
+    <string name="home_customize_reset_done">Aloitusnäyttö palautettu</string>
+    <string name="home_customize_tiles">Luokkaruudut</string>
+    <string name="home_customize_move_up">Siirrä ”%1$s” ylöspäin</string>
+    <string name="home_customize_move_down">Siirrä ”%1$s” alaspäin</string>
+    <string name="home_customize_move">Siirrä ”%1$s”</string>
+    <string name="home_customize_moved">”%1$s” on nyt sijalla %2$d/%3$d</string>
+    <string name="home_customize_shown">näkyvissä</string>
+    <string name="home_customize_hidden">piilotettu</string>
+    <string name="home_tiles_hint">Valitut ruudut näkyvät aloitusnäytöllä.</string>
+    <string name="home_tile_analysis">Tallennustilan analyysi</string>
+    <string name="home_tile_analysis_short">Analyysi</string>
+    <string name="home_search_hint">Hae tiedostoja</string>
+    <string name="home_show_quick_access">Näytä pikakäyttö</string>
+    <string name="drag_handle_description">Muuta järjestystä vetämällä</string>
+    <string name="audio_player_title">Musiikkisoitin</string>
+    <string name="audio_player_unknown_title">Tuntematon kappale</string>
+    <string name="audio_player_unknown_artist">Tuntematon esittäjä</string>
+    <string name="audio_player_artist_album_format">%1$s · %2$s</string>
+    <string name="audio_player_play">Toista</string>
+    <string name="audio_player_pause">Keskeytä</string>
+    <string name="audio_player_previous">Edellinen</string>
+    <string name="audio_player_next">Seuraava</string>
+    <string name="storage_access_wrong_format">Valinta ei ollut ”%1$s”. Valitse valikosta itse ”%1$s”, älä sen kansiota.</string>
+    <string name="audio_player_shuffle">Satunnaistoisto</string>
+    <string name="audio_player_shuffle_on">Satunnaistoisto käytössä</string>
+    <string name="audio_player_shuffle_off">Satunnaistoisto pois käytöstä</string>
+    <string name="audio_player_repeat">Jatkuva toisto</string>
+    <string name="audio_player_repeat_off">Jatkuva toisto pois käytöstä</string>
+    <string name="audio_player_repeat_all">Toista kaikkia jatkuvasti</string>
+    <string name="audio_player_repeat_one">Toista tätä kappaletta jatkuvasti</string>
+    <string name="audio_player_position">Toistokohta</string>
+    <string name="music_queue">Toistojono</string>
+    <string name="music_queue_next">Seuraavaksi · %1$d</string>
+    <string name="music_queue_move_up">Siirrä ylös</string>
+    <string name="music_queue_move_down">Siirrä alas</string>
+    <string name="music_queue_remove">Poista jonosta</string>
+    <string name="music_queue_limit">Vain ensimmäiset %1$d valittua kappaletta toistetaan.</string>
+    <string name="music_queue_clear">Tyhjennä jono</string>
+    <string name="music_queue_cleared">Jono tyhjennetty</string>
+    <string name="music_lyrics">Sanoitus</string>
+    <string name="music_lyrics_close">Sulje sanoitus</string>
+    <string name="music_lyrics_jump">Siirry tähän</string>
+    <string name="audio_player_seek_back">−10 s</string>
+    <string name="audio_player_seek_forward">+10 s</string>
+    <string name="audio_player_progress_format">%1$s / %2$s</string>
+    <string name="audio_player_speed_bit_perfect_off">Nopeudensäätö ei ole käytössä bittitarkassa toistossa</string>
+    <string name="audio_player_external_refused">Ordo toistaa muista sovelluksista vain jaettua ääntä.</string>
+    <string name="audio_player_error">Kappaleen toisto ei onnistunut.</string>
+    <string name="audio_player_connection_error">Soittimen avaaminen ei onnistunut.</string>
+    <string name="music_resume_notice">Jatkuu kohdasta %1$s</string>
+    <string name="music_resume_from_start">Alusta</string>
+    <string name="audio_sound_title">Ääni</string>
+    <string name="audio_sound_checking">Tarkistetaan äänitehosteita…</string>
+    <string name="audio_sound_equalizer">Taajuuskorjain</string>
+    <string name="audio_sound_curve_hint">Pidä säädintä painettuna 150 ms ja vedä sitten.</string>
+    <string name="audio_sound_fine_tune">Hienosäätö</string>
+    <string name="audio_sound_collapsed">Supistettu</string>
+    <string name="audio_sound_expanded">Laajennettu</string>
+    <string name="audio_sound_fine_tune_collapsed">Hienosäätö supistettu</string>
+    <string name="audio_sound_fine_tune_expanded">Hienosäätö laajennettu</string>
+    <string name="audio_sound_off">Pois</string>
+    <string name="audio_sound_pre_gain">Esivahvistus</string>
+    <string name="audio_sound_bass_boost">Bassokorostus</string>
+    <string name="audio_sound_effects_heading">Tehosteet</string>
+    <string name="audio_sound_bass_summary">Korostaa matalia taajuuksia</string>
+    <string name="audio_sound_strength">Voimakkuus</string>
+    <string name="audio_sound_normalization_heading">Äänenvoimakkuus</string>
+    <string name="audio_sound_normalization">Tasaa äänenvoimakkuus</string>
+    <string name="audio_sound_normalization_summary">Käyttää ReplayGain- tai R128-tunnisteita tai mittaa äänenvoimakkuuden kerran, jos tunnisteita ei ole</string>
+    <string name="audio_sound_normalization_preamp">Esivahvistus</string>
+    <string name="audio_sound_playback_heading">Toisto</string>
+    <string name="audio_output_title">Toista laitteella…</string>
+    <string name="audio_sound_speed">Tempo</string>
+    <string name="audio_sound_speed_value">%1$.2f×</string>
+    <string name="audio_sound_skip_silence">Ohita hiljaisuus</string>
+    <string name="audio_sound_skip_silence_summary">Ohittaa hiljaiset kohdat</string>
+    <string name="audio_sound_mono">Monoääni</string>
+    <string name="audio_sound_mono_summary">Yhdistää molemmat kanavat</string>
+    <string name="audio_sound_balance">Kanavatasapaino</string>
+    <string name="audio_sound_balance_recenter">Palauta keskelle</string>
+    <string name="audio_sound_balance_center">Keskellä</string>
+    <string name="audio_sound_balance_left">V %1$d %%</string>
+    <string name="audio_sound_balance_right">O %1$d %%</string>
+    <string name="audio_sound_focus_title">Kun muut sovellukset toistavat ääntä</string>
+    <string name="audio_sound_focus_summary">Valitse, mitä tapahtuu, kun toinen sovellus toistaa ääntä</string>
+    <string name="audio_sound_focus_duck">Hiljennä Ordon ääntä</string>
+    <string name="audio_sound_focus_pause">Keskeytä Ordon toisto</string>
+    <string name="audio_sound_resume_headphones">Jatka toistoa, kun kuulokkeet yhdistetään</string>
+    <string name="audio_sound_headphones_summary">Jatkaa keskeytettyä toistoa yhdistämisen jälkeen</string>
+    <string name="audio_sound_bit_perfect">Bittitarkka toisto USB-DAC:iin</string>
+    <string name="audio_sound_bit_perfect_summary">Lähettää jokaisen kappaleen muuttamattomana yhteensopivaan USB-DAC:iin. Äänitehosteet, äänenvoimakkuuden tasaus ja rajoitin ovat tällöin pois&#160;käytöstä.</string>
+    <string name="audio_sound_bypassed">Bittitarkka toisto USB-DAC:iin – ääniasetukset ohitetaan tämän kappaleen ajaksi</string>
+    <string name="audio_sound_bit_perfect_song_not">DAC ei voi toistaa tätä kappaletta muuttamattomana, joten se toistetaan normaalisti kaikilla ääniasetuksilla.</string>
+    <string name="audio_output_bit_perfect_format">Bittitarkka · %1$s</string>
+    <string name="audio_output_offload">Laitteistopohjainen toisto</string>
+    <string name="audio_sound_sleep_heading">Uniajastin</string>
+    <string name="audio_sound_sleep_summary">Keskeyttää toiston valitun ajan kuluttua tai kappaleen lopussa</string>
+    <string name="audio_sleep_off">Pois</string>
+    <string name="audio_sleep_minutes">%1$d min</string>
+    <string name="audio_sleep_end_track">Kappaleen lopussa</string>
+    <string name="audio_sound_decrease">Pienennä arvoa %1$s</string>
+    <string name="audio_sound_increase">Suurenna arvoa %1$s</string>
+    <string name="audio_sound_db">%1$+.1f dB</string>
+    <string name="audio_frequency_hz">%1$d Hz</string>
+    <string name="audio_frequency_khz">%1$d kHz</string>
+    <string name="audio_sound_effect_unavailable">Taajuuskorjain ei ole käytettävissä tällä laitteella</string>
+    <string name="audio_preset_flat">Tasainen</string>
+    <string name="audio_preset_bass">Basso</string>
+    <string name="audio_preset_treble">Diskantti</string>
+    <string name="audio_preset_vocal">Laulu</string>
+    <string name="audio_preset_rock">Rock</string>
+    <string name="audio_preset_pop">Pop</string>
+    <string name="audio_preset_jazz">Jazz</string>
+    <string name="audio_preset_classical">Klassinen</string>
+    <string name="audio_preset_night">Yö</string>
+    <string name="audio_preset_custom">Mukautettu</string>
+    <string name="audio_sound_presets">Esiasetukset</string>
+    <string name="audio_sound_status_custom">Mukautettu asetus</string>
+    <string name="audio_sound_curve_off">Taajuuskorjain on pois käytöstä</string>
+    <string name="audio_sound_reset">Palauta</string>
+    <string name="audio_sound_bubble">%1$+.1f dB · %2$s</string>
+    <string name="audio_sound_db_spoken">%1$+.1f desibeliä</string>
+    <string name="audio_frequency_hz_spoken">%1$d hertsiä</string>
+    <string name="audio_frequency_khz_spoken">%1$d kilohertsiä</string>
+    <string name="audio_sound_unavailable_row">%1$s: ei käytettävissä tällä laitteella</string>
+    <string name="audio_sound_speed_hint">Äänenkorkeus säilyy</string>
+    <string name="audio_sound_speed_fine">Hienosäätö (0,05×)</string>
+    <string name="audio_sleep_remaining">%1$d min jäljellä</string>
+    <string name="audio_sleep_until_end">Kappaleen loppuun asti</string>
+    <string name="audio_sleep_cancel">Peruuta uniajastin</string>
+    <string name="audio_sound_focus_pause_short">Keskeytä</string>
+    <string name="audio_sound_focus_duck_short">Hiljennä</string>
+    <string name="audio_sound_balance_picture">Tasapaino: vasemmasta kaiuttimesta oikeaan</string>
+    <string name="audio_sound_crossfeed">Tilavaikutelma kuulokkeille</string>
+    <string name="audio_sound_crossfeed_summary">Musiikki kuulostaa tulevan edestäsi eikä pääsi sisältä. Vain kuulokkeille.</string>
+    <string name="audio_sound_width">Stereokuvan leveys</string>
+    <string name="audio_sound_width_summary">0 % mono, 100 % alkuperäinen, 150 % leveä</string>
+    <string name="audio_sound_reverb">Kaiku</string>
+    <string name="audio_sound_reverb_summary">Luo vaikutelman musiikin soimisesta huoneessa</string>
+    <string name="audio_sound_reverb_mix">Kaiun osuus</string>
+    <string name="audio_reverb_room">Huone</string>
+    <string name="audio_reverb_studio">Studio</string>
+    <string name="audio_reverb_club">Klubi</string>
+    <string name="audio_reverb_hall">Konserttisali</string>
+    <string name="audio_sound_warmth">Analoginen lämpö</string>
+    <string name="audio_sound_warmth_summary">Pehmentää äänen huippuja nauhurin tai putkivahvistimen tavoin</string>
+    <string name="audio_sound_clarity">Selkeys</string>
+    <string name="audio_sound_clarity_summary">Korostaa hiljaisia yksityiskohtia ilman yliohjausta</string>
+    <string name="audio_sound_level">Voimakkuus</string>
+    <string name="audio_sound_level_light">Kevyt</string>
+    <string name="audio_sound_level_medium">Keskitaso</string>
+    <string name="audio_sound_level_strong">Voimakas</string>
+    <string name="audio_sound_on">Käytössä</string>
+    <string name="audio_sound_mono_greyed">Pois käytöstä monoäänen aikana</string>
+    <string name="audio_sound_picture">%1$s: %2$s</string>
+    <string name="audio_sound_percent">%1$d %%</string>
+    <string name="audio_sleep_end_track_short">Kappaleen lopussa</string>
+    <string name="audio_sound_highs">Täydennä puuttuvat korkeat taajuudet</string>
+    <string name="audio_sound_highs_summary">Täydentää voimakkaasti pakattujen tiedostojen puuttuvia korkeita taajuuksia vaimeasti ja vain rajataajuuden yläpuolella</string>
+    <string name="audio_sound_highs_found">Rajataajuus %1$.1f kHz havaittu, sen yläpuoliset taajuudet täydennetty</string>
+    <string name="audio_sound_highs_none">Puuttuvia korkeita taajuuksia ei havaittu eikä mitään lisätty</string>
+    <string name="audio_sound_quiet">Täyteläinen ääni pienellä äänenvoimakkuudella</string>
+    <string name="audio_sound_quiet_summary">Korostaa bassoa ja diskanttia hieman pienellä äänenvoimakkuudella</string>
+    <string name="audio_sound_quiet_value">Basson korostus tällä äänenvoimakkuudella enintään +%1$d dB</string>
+    <string name="settings_folder_color_title">Kansion väri</string>
+    <string name="folder_color_theme">Teeman väri</string>
+    <string name="folder_color_yellow">Keltainen</string>
+    <string name="folder_color_orange">Oranssi</string>
+    <string name="folder_color_red">Punainen</string>
+    <string name="folder_color_pink">Vaaleanpunainen</string>
+    <string name="folder_color_purple">Violetti</string>
+    <string name="folder_color_blue">Sininen</string>
+    <string name="folder_color_teal">Sinivihreä</string>
+    <string name="folder_color_green">Vihreä</string>
+    <string name="folder_color_lime">Limenvihreä</string>
+    <string name="folder_color_description">Kansion väri: %1$s</string>
+    <string name="folder_color_default">Oletus</string>
+    <string name="image_editor_local">Paikallinen</string>
+    <string name="image_editor_local_number">Paikallinen säätö %1$d</string>
+    <string name="image_editor_linear_gradient">Lineaarinen liukuväri</string>
+    <string name="image_editor_radial_gradient">Säteittäinen liukuväri</string>
+    <string name="image_editor_brush">Sivellin</string>
+    <string name="image_editor_brush_size">Siveltimen koko</string>
+    <string name="image_editor_softness">Pehmeys</string>
+    <string name="image_editor_eraser">Pyyhekumi</string>
+    <string name="image_editor_show_mask">Näytä maski</string>
+    <string name="image_editor_invert">Käännä maski</string>
+    <string name="image_editor_delete_local">Poista paikallinen säätö</string>
+    <string name="image_editor_add_local">Lisää paikallinen säätö</string>
+    <string name="image_editor_add_local_hint">Lisää paikallinen säätö muokataksesi kuvan tiettyjä alueita</string>
+    <string name="image_editor_local_deleted">Paikallinen säätö poistettu</string>
+    <string name="image_editor_more_local_options">Lisää paikallisen säädön asetuksia</string>
+    <string name="image_editor_paint">Maalaa</string>
+    <string name="image_editor_erase">Pyyhi</string>
+    <string name="image_editor_state_on">Päällä</string>
+    <string name="image_editor_state_off">Pois</string>
+    <string name="image_editor_local_pin">Paikallinen säätö %1$d, %2$s</string>
+    <string name="image_editor_local_pin_selected">Paikallinen säätö %1$d, %2$s, valittu</string>
+    <string name="settings_terminal_app_title">Päätesovellus</string>
+    <string name="terminal_app_ask">Kysy aina</string>
+    <string name="terminal_app_termux">Termux</string>
+    <string name="terminal_app_term_here">TermHere</string>
+    <string name="terminal_chooser_always_use">Käytä aina tätä sovellusta</string>
+    <string name="terminal_chooser_open">Avaa</string>
+    <string name="termux_permission_title">Salli Termux-komennot</string>
+    <string name="termux_permission_message">Ordo tarvitsee luvan käynnistää Termux-istunto tässä kansiossa.</string>
+    <string name="termux_permission_settings_message">Salli Ordon suorittaa Termux-komentoja sovelluksen asetuksissa ja palaa tänne.</string>
+    <string name="termux_permission_required">Termuxia ei voi avata ilman komentojen suorituslupaa.</string>
+    <string name="termux_error_external_apps_title">Termux estää Ordon toiminnan</string>
+    <string name="termux_error_external_apps_message">Termux ei vielä hyväksy komentoja muilta sovelluksilta. Liitä tämä rivi kerran Termuxiin ja yritä uudelleen.</string>
+    <string name="termux_error_storage_title">Termux ei voi avata tätä kansiota</string>
+    <string name="termux_error_storage_message">Termuxilla ei vielä ole pääsyä tiedostoihisi. Liitä tämä komento Termuxiin, anna lupa käyttää tiedostoja ja yritä uudelleen.</string>
+    <string name="termux_error_not_installed_title">Termuxia ei löydy</string>
+    <string name="termux_error_not_installed_message">Asenna Termux F-Droidista tai GitHubista. Play Kaupan versio on liian vanha toimimaan Ordon kanssa.</string>
+    <string name="termux_error_other_title">Termux ei voinut avata tätä kansiota</string>
+    <string name="termux_error_copy_and_open">Kopioi ja avaa Termux</string>
+    <string name="termux_error_get_termux">Hanki Termux</string>
+    <string name="termux_error_copied">Komento kopioitu</string>
+    <string name="file_job_space_title">Tallennustila ei riitä</string>
+    <string name="file_job_space_message_format">Tarvitaan %1$s, mutta vapaana on vain %2$s. Poista ensin jotain tai valitse toinen sijainti.</string>
+    <string name="file_job_space_try">Yritä silti</string>
+    <string name="file_job_interrupted_title_format">Kopiointi kohteeseen ”%1$s” keskeytyi</string>
+    <string name="file_job_interrupted_message">Kohteesta puuttuu tiedostoja. Säilytä alkuperäiset ja aloita alusta.</string>
+    <string name="file_job_older_version_title_format">Kohteesta ”%1$s” on vanhempi versio</string>
+    <string name="file_job_older_version_message_format">Keskeytyksen vuoksi vanhempi versio jäi samaan kansioon nimellä ”%1$s”. Pisteellä alkavat tiedostonimet näkyvät vain, kun piilotettujen tiedostojen näyttö on käytössä. Vertaa versioita ja poista tarpeeton.</string>
+    <string name="file_job_reason_root">Tämä kansio kuuluu Android-järjestelmään. Sen voi avata vain laitteella, jossa on root-käyttöoikeudet.</string>
+    <string name="file_job_reason_pending_replacement">Ordo ei voi viimeistellä tiedoston korvaamista turvallisesti. Tarkista molemmat versiot ennen tiedoston siirtämistä holviin.</string>
+    <string name="vault_open_other_app">Sallitaanko toisen sovelluksen lukea tämä tiedosto holvista?</string>
+    <string name="file_job_reason_in_use">Toinen sovellus kirjoittaa vielä tähän tiedostoon. Odota, että se valmistuu, ja yritä uudelleen.</string>
+    <string name="file_job_reason_name">Tätä nimeä ei sallita kohteessa. Nimeä tiedosto uudelleen ja yritä uudelleen.</string>
+    <string name="file_job_reason_full">Tallennustila on täynnä. Vapauta tilaa ja yritä uudelleen.</string>
+    <string name="file_job_reason_too_big">Tiedosto on yli 4 GB. Näin suuria tiedostoja ei voi tallentaa FAT32-muotoon alustetulle asemalle.</string>
+    <string name="file_job_reason_drive">Asema ei vastaa. Tarkista, että se on edelleen kytkettynä, ja yritä uudelleen.</string>
+    <string name="file_job_reason_read_only">Tähän sijaintiin ei voi tallentaa, koska se on vain luku -tilassa. Valitse toinen sijainti.</string>
+    <string name="file_job_reason_access">Tämän sijainnin käyttö on estetty. Valitse toinen sijainti tai tarkista sovelluksen tai palvelimen käyttöoikeudet.</string>
+    <string name="file_job_reason_gone">Kohdetta ei enää ole tässä sijainnissa. Tiedosto tai kansio on tällä välin siirretty tai poistettu.</string>
+    <string name="file_job_reason_server_removed">Palvelinta ei enää ole Ordossa. Lisää se uudelleen, jotta voit avata sen.</string>
+    <string name="file_job_reason_connection">Yhteys katkesi. Tarkista Wi-Fi-yhteys ja palvelin ja yritä uudelleen.</string>
+    <string name="file_job_reason_unknown">Toiminto epäonnistui. Yritä uudelleen.</string>
+    <string name="archive_open_text">Tarkastele sisältöä purkamatta</string>
+    <string name="archive_extract">Pura</string>
+    <string name="archive_extract_text">Pura tiedostot kansioon</string>
+    <string name="file_job_write_recovery_kept_format">Alkuperäinen tiedosto on tallessa sijainnissa %1$s. Ordo ei voinut viimeistellä sen palauttamista. Avaa tämä kansio ja palauta kopio.</string>
+    <string name="image_unit_incomplete">Joitakin kuvamuokkauksia ei voitu siirtää tai poistaa. Lähdetiedostoja on saattanut jäädä jäljelle. Tarkista lähde ja kohde ennen poistamista.</string>
+    <string name="image_unit_replace_failed">Nykyistä kuvaa ja sen muokkausta ei voitu säilyttää turvallisesti. Korvaaminen keskeytettiin.</string>
+    <string name="navigation_home">Aloitusnäyttö</string>
+    <string name="file_list_show_in_folder_hidden">Tämä tiedosto on piilotettu. Ota käyttöön ”Näytä piilotetut tiedostot”, jotta näet sen.</string>
+    <string name="ftp_password_copied">Salasana kopioitu</string>
+    <string name="ftp_password_unavailable">FTP-salasanaa ei voi lukea. Yritä myöhemmin uudelleen tai aseta uusi salasana.</string>
+    <string name="server_credentials_not_saved">Palvelimen asetuksia ei voitu tallentaa turvallisesti. Muutokset voivat kadota, kun käynnistät sovelluksen uudelleen.</string>
+    <string name="text_editor_page_lost">Muokkain lakkasi vastaamasta. Tarkista alla oleva teksti ja tallenna uudelleen.</string>
+    <string name="text_editor_find">Etsi ja korvaa</string>
+    <string name="text_editor_find_hint">Etsi</string>
+    <string name="text_editor_replace_hint">Korvaava teksti</string>
+    <string name="text_editor_replace_all">Korvaa kaikki</string>
+    <string name="text_editor_match_case">Huomioi kirjainkoko</string>
+    <string name="text_editor_whole_word">Koko sana</string>
+    <string name="text_editor_next_match">Seuraava osuma</string>
+    <string name="text_editor_previous_match">Edellinen osuma</string>
+    <string name="text_editor_no_match">Ei osumia</string>
+    <string name="text_editor_bad_expression">Virheellinen lauseke</string>
+    <string name="text_editor_go_to_line">Siirry riville</string>
+    <string name="text_editor_line">Rivi</string>
+    <string name="text_editor_line_numbers">Rivinumerot</string>
+    <string name="text_editor_wrap">Rivitä teksti</string>
+    <string name="text_editor_text_size">Tekstin koko</string>
+    <string name="text_editor_indent">Sisennä</string>
+    <string name="text_editor_outdent">Vähennä sisennystä</string>
+    <string name="text_editor_draft_lost">Tämän ikkunan tallentamaton teksti on kadonnut. Se tallennettiin tai hylättiin toisessa ikkunassa tai sitä ei voitu säilyttää. Tarkista tiedosto ennen jatkamista.</string>
+    <string name="text_editor_plain">Teksti</string>
+    <string name="text_editor_formatted">Muotoiltu</string>
+    <string name="text_editor_beside">Teksti ja muotoiltu näkymä rinnakkain</string>
+    <string name="text_editor_italic">Kursivoi</string>
+    <string name="text_editor_quote">Lainaus</string>
+    <string name="text_editor_rule">Erotinviiva</string>
+    <string name="text_editor_code_block">Koodilohko</string>
+    <string name="text_editor_brackets">Sulkeet</string>
+    <string name="text_editor_comment">Kommentti</string>
+    <string name="text_editor_signs">Merkit</string>
+    <string name="text_editor_bigger">Suurempi</string>
+    <string name="text_editor_smaller">Pienempi</string>
+    <string name="text_editor_wrong">Tässä on jokin virhe</string>
+    <string name="text_editor_bracket_open">Tätä suljetta vastaava loppusulje puuttuu</string>
+    <string name="text_editor_bracket_close">Tämä sulje ei kuulu tähän</string>
+    <string name="text_editor_tag_open">Lopputunniste &lt;/%1$s&gt; puuttuu</string>
+    <string name="text_editor_tag_close">Tunnisteelta &lt;/%1$s&gt; puuttuu alkutunniste</string>
+    <string name="text_editor_rows_more">Tässä näkyvät vain ensimmäiset 2 000 riviä. Kaikki rivit löytyvät kohdasta ”Teksti”.</string>
+    <string name="text_editor_bold">Lihavoi</string>
+    <string name="text_editor_heading">Otsikko</string>
+    <string name="text_editor_list">Luettelo</string>
+    <string name="text_editor_task">Tehtävä</string>
+    <string name="text_editor_link">Linkki</string>
+    <string name="text_editor_table">Taulukko</string>
+    <string name="text_editor_open_link">Avataanko tämä linkki?</string>
+    <string name="text_editor_draft_back">Tallentamattomat muutokset on palautettu</string>
+    <string name="text_editor_draft_ask">Tiedostoon liittyy tallentamatonta tekstiä. Tiedosto on saattanut muuttua sen jälkeen. Valinnasta riippumatta mitään ei poisteta. Teksti löytyy Ordo Textin kohdasta ”Tallentamatta”.</string>
+    <string name="text_editor_draft_show">Näytä tallentamaton teksti</string>
+    <string name="text_editor_draft_file">Nykyinen tiedosto</string>
+    <string name="text_editor_draft_more">Tiedostoon liittyy lisää tallentamatonta tekstiä. Se löytyy Ordo Textin kohdasta ”Tallentamatta”.</string>
+    <string name="text_editor_draft_failed">Tallentamatonta tekstiä ei voitu säilyttää turvallisesti. Tallenna tiedosto ennen poistumista.</string>
+    <string name="text_editor_draft_older">Viimeisimpiä muutoksia ei voitu säilyttää. Tämä on tallentamattoman tekstin vanhempi versio.</string>
+    <string name="text_editor_size_limit">Ordo Text tallentaa enintään 1 MB:n tekstejä. Tämän tekstin koko on lähellä rajaa tai ylittää sen. Mitään ei ole kadonnut. Lyhennä tekstiä tai siirrä osa siitä toiseen tiedostoon.</string>
+    <string name="text_editor_draft_not_its">Kuuluu muualle</string>
+    <string name="text_editor_drafts_left">Muita valintaa odottavia tekstejä: %1$d</string>
+    <string name="text_editor_draft_undeleted">Tallentamatonta tekstiä ei voitu poistaa. Se jää kohtaan ”Tallentamatta”.</string>
+    <string name="text_home_notes">Muistiinpanot</string>
+    <string name="text_home_code">Koodi</string>
+    <string name="text_home_code_contents">Koodi, data ja lokit</string>
+    <string name="text_open_ordo">Avaa Ordo</string>
+    <string name="text_home_no_notes">Ei vielä muistiinpanoja</string>
+    <string name="text_home_no_code">Ei koodia, datatiedostoja tai lokeja</string>
+    <string name="text_home_no_folders">Ei tekstejä sisältäviä kansioita</string>
+    <string name="text_home_all">Kaikki</string>
+    <string name="text_home_all_texts">Kaikki tekstit</string>
+    <string name="text_home_show_all">Näytä kaikki</string>
+    <string name="text_home_less">Näytä vähemmän</string>
+    <string name="text_home_descending">Laskeva</string>
+    <string name="text_home_folders">Kansiot</string>
+    <string name="text_home_edited">Viimeksi muokattu</string>
+    <string name="text_home_line">Rivi %1$s</string>
+    <string name="text_home_access">Salli tallennustilan käyttö, jotta Ordo löytää tekstisi.</string>
+    <string name="text_home_empty">Laitteella ei ole vielä tekstejä. Kirjoita uusi teksti napauttamalla plusmerkkiä.</string>
+    <string name="text_home_search_hint">Hae nimistä ja teksteistä</string>
+    <string name="text_home_new">Uusi teksti</string>
+    <string name="text_home_new_name">Uusi muistiinpano</string>
+    <string name="text_home_discard_message">Tallentamaton teksti menetetään. Itse tiedosto säilyy ennallaan.</string>
+    <string name="navigation_text_subtitle">Muistiinpanot ja koodi</string>
+    <string name="launcher_text_summary">Oma kuvake sovellusluettelossa, josta pääset suoraan teksteihin</string>
+    <string name="settings_text_wrap_summary">Pois käytöstä: pitkät rivit jatkuvat näytön reunan yli</string>
+    <string name="settings_text_remember">Muista muokatut tekstit</string>
+    <string name="settings_text_remember_summary">Kohdasta ”Viimeksi muokattu” pääset takaisin riville, jolle jäit. Piilotettuja ja holvissa olevia tiedostoja ei koskaan näytetä luettelossa.</string>
+    <string name="file_job_reason_unsaved_text">Ordo Textissä on tallentamatonta tekstiä, joka kuuluu tai saattaa kuulua tähän tiedostoon. Tallenna tai hylkää teksti ja yritä uudelleen.</string>
+    <string name="text_editor_link_unseen">Linkkiä ei avata, koska sen osoite kätkee kohteen.</string>
+    <string name="text_editor_link_host">Johtaa osoitteeseen %1$s</string>
+    <string name="trash_undo_action">Kumoa</string>
+    <string name="video_settings_background">Jatka toistoa taustalla</string>
+    <string-array name="video_settings_background_entries">
+        <item>Pois käytöstä</item>
+        <item>Vain ääni</item>
+    </string-array>
+    <string name="video_settings_pip">Kuva kuvassa</string>
+    <string name="video_settings_pip_summary">Videon toisto jatkuu pienessä ikkunassa, kun siirryt aloitusnäyttöön</string>
+    <string name="video_settings_back_pip">Jatka toistoa pienessä ikkunassa Takaisin-toiminnolla</string>
+    <string name="video_settings_back_pip_summary">Videon toisto jatkuu pienessä ikkunassa, kun käytät Takaisin-toimintoa</string>
+    <string name="video_settings_back_pip_unsupported">Ei käytettävissä: laite ei tue kuva kuvassa -toimintoa</string>
+    <string name="video_settings_back_pip_denied">Ei käytettävissä: Ordon kuva kuvassa -toiminto on poistettu käytöstä järjestelmän asetuksissa</string>
+    <string name="video_background_channel">Videon toisto</string>
+    <string name="video_player_pip">Kuva kuvassa</string>
+    <string name="video_player_sleep_timer">Uniajastin</string>
+    <string name="video_sleep_off">Pois käytöstä</string>
+    <string name="video_sleep_minutes_format">%1$d min</string>
+    <string name="video_sleep_end_of_video">Videon lopussa</string>
+    <string name="video_sleep_remaining_format">Pysähtyy %1$d min kuluttua</string>
+    <string name="video_sleep_remaining_end">Pysähtyy tämän videon lopussa</string>
+    <string name="video_sleep_set_format">Video pysähtyy %1$d min kuluttua.</string>
+    <string name="video_sleep_set_end">Video pysähtyy lopussa.</string>
+    <string name="video_sleep_cancelled">Uniajastin pois käytöstä.</string>
+    <string name="video_library_series">Sarjat</string>
+    <string name="video_library_films">Elokuvat</string>
+    <string name="video_library_recent">Äskettäin lisätyt</string>
+    <string name="video_library_season_format">Kausi %1$d</string>
+    <string name="video_library_episode_format">Jakso %1$d</string>
+    <string name="video_library_next_episode_format">Seuraavaksi · K%1$d J%2$d</string>
+    <string name="video_library_next_episode_description_format">Seuraava jakso: kausi %1$d, jakso %2$d</string>
+    <string name="video_library_series_info_format">%1$s · %2$s</string>
+    <string name="video_library_watched">Katsotut</string>
+    <string name="video_library_unwatched">Katsomattomat</string>
+    <string name="video_library_unwatched_only">Vain katsomattomat</string>
+    <string name="video_library_search">Hae</string>
+    <string name="video_library_search_hint">Videot, kansiot, sarjat</string>
+    <string name="video_library_results">Tulokset</string>
+    <string name="video_library_no_results">Haku ei löytänyt videoita.</string>
+    <string name="video_library_no_unwatched">Olet katsonut kaikki täällä olevat videot.</string>
+    <string name="video_library_select">Valitse</string>
+    <string name="video_library_vault_title">Holvin video</string>
+    <string name="video_library_deselect">Poista valinta</string>
+    <string name="video_library_selected">Valittu</string>
+    <string name="video_library_close_selection">Sulje valintatila</string>
+    <string name="video_library_play_selection">Toista</string>
+    <string name="video_library_mark_watched">Merkitse katsotuksi</string>
+    <string name="video_library_mark_unwatched">Merkitse katsomattomaksi</string>
+    <string name="video_library_share">Jaa</string>
+    <string name="video_library_trash">Siirrä roskakoriin</string>
+    <string name="video_library_delete">Poista</string>
+    <string name="video_library_trash_message">Voit palauttaa videot Ordon roskakorista.</string>
+    <string name="video_library_delete_message">Roskakori ei ole käytössä, joten poistoa ei voi kumota.</string>
+    <string name="video_look_also_started">Muut aloitetut videot</string>
+    <string name="video_look_lock">Lukitse</string>
+    <string name="video_look_rotate">Kierrä</string>
+    <string name="video_look_voices_summary">Saa puheen kuulumaan musiikkia ja taustamelua voimakkaammin</string>
+    <string name="video_look_voices_state">Puhe kuuluu nyt selkeämmin</string>
+    <string name="video_look_understand_summary">Korostaa puhetta ja vaimentaa äänekkäitä kohtauksia. Myös tekstitys auttaa.</string>
+    <string name="video_look_level_measured">Elokuvan äänenvoimakkuus on mitattu ja tasattu</string>
+    <string name="video_look_curve_hint">Pidä pistettä painettuna ja vedä sitä ylös tai alas</string>
+    <string name="video_look_isolate_summary">Erottaa puhelimessa puheen musiikista ja taustamelusta ja vaimentaa muut äänet. Sopii elokuville, ei musiikille.</string>
+    <string name="video_network_buffering_format">Ladataan … %1$d %% · %2$s</string>
+    <string name="video_network_reconnecting">Yhteys katkesi. Yhdistetään uudelleen …</string>
+    <string name="video_network_error_unreachable">Palvelinta ei tavoiteta. Ordo yrittää uudelleen heti, kun verkkoyhteys palautuu.</string>
+    <string name="video_network_error_missing">Tämä video ei ole enää palvelimella.</string>
+    <string name="video_library_network">Verkko</string>
+    <string name="video_library_network_empty">Kirjanmerkkeihin lisätyissä palvelinkansioissa ei ole videoita.</string>
+    <string name="video_cast_privacy">Ordo lähettää tälle televisiolle videon, sen nimen ja mahdolliset tekstitykset. Tiedot lähetetään vain tälle televisiolle ja vain toiston aikana.</string>
+    <string name="video_cast_no_screen">Laitteessa %1$s ei ole näyttöä. Valitse televisio.</string>
+    <string name="video_cast_format_unsupported">Televisiot eivät toista videoita muodossa %1$s. MP4, WebM ja MKV toimivat.</string>
+    <string name="video_cast_error_format">Televisio ei voi toistaa tätä videota. Kokeile toista tiedostomuotoa tai katso video täällä.</string>
+    <string name="video_cast_error_lost">Yhteys laitteeseen %1$s katkesi. Video on tauolla tällä laitteella.</string>
+    <string name="video_cast_watch_here">Katso tällä puhelimella</string>
+    <string name="video_cast_loading">Ladataan televisiossa …</string>
+    <string name="video_cast_paused">Tauolla</string>
+    <string name="video_cast_subtitles">Tekstitys</string>
+    <string name="video_cast_volume_format">Äänenvoimakkuus %1$d %%</string>
+    <string name="video_cast_volume_down">Hiljempaa</string>
+    <string name="video_cast_volume_up">Kovempaa</string>
+    <string name="video_cast_continues_here">%1$s Videon toisto jatkuu täällä.</string>
+    <string name="video_settings_cat_picture">Kuva</string>
+    <string name="video_settings_frame_rate">Sovita virkistystaajuus</string>
+    <string-array name="video_settings_frame_rate_entries">
+        <item>Pois käytöstä</item>
+        <item>Vain saumattomat vaihdot</item>
+        <item>Aina (näyttö voi pimentyä hetkeksi)</item>
+    </string-array>
+    <string name="video_settings_picture">Kuvanparannus</string>
+    <string-array name="video_settings_picture_entries">
+        <item>Pois</item>
+        <item>Tasapainoinen</item>
+        <item>Maksimi</item>
+    </string-array>
+    <string name="video_settings_hdr">HDR-toisto</string>
+    <string-array name="video_settings_hdr_entries">
+        <item>Automaattinen</item>
+        <item>Pois (Android muuntaa)</item>
+    </string-array>
+    <string name="video_signal_hdr_ordo_format">%1$s → SDR, Ordon muunnos tälle näytölle: mitattu huippukirkkaus %2$s nittiä, tavoite %3$s nittiä</string>
+    <string name="video_signal_hdr_ordo_waiting_format">%1$s → SDR, Ordon muunnos tälle näytölle: mitataan huippukirkkautta, tavoite %2$s nittiä</string>
+    <string name="video_signal_stages_hdr">Vain HDR–SDR-muunnos (BT.2408:n liitteen 5 käyrä, huippukirkkaus mitataan kohtauksittain)</string>
+    <string name="video_signal_hdr_slow_format">%1$s, Android muuntaa SDR-muotoon: Ordon muunnos oli liian hidas (%2$s ms/kuva, raja %3$s ms)</string>
+    <string name="video_hdr_slow_notice">HDR-muunnos on liian hidas tällä laitteella. Android muuntaa videon.</string>
+    <string name="video_meter_pass_hdr">HDR → SDR</string>
+    <string name="video_picture_toggle">Kuvanparannus</string>
+    <string name="video_picture_on">Kuvanparannus käytössä</string>
+    <string name="video_picture_off">Kuvanparannus pois käytöstä</string>
+    <string name="video_picture_on_idle_format">Kuvanparannus käytössä, ei aktiivinen tässä: %1$s</string>
+    <string name="video_picture_too_slow_notice">Kuvanparannus keskeytetty: laitteen teho ei riitä sen käyttöön tässä videossa.</string>
+    <string name="video_software_slow_notice">Tämä video puretaan ohjelmallisesti, joten toisto voi nykiä tällä laitteella.</string>
+    <string name="video_picture_off_no_video">ei vielä kuvaa</string>
+    <string name="video_picture_off_hdr">HDR-video</string>
+    <string name="video_picture_off_drm">suojattu video</string>
+    <string name="video_picture_off_software">ohjelmistopurku vie kaiken tehon</string>
+    <string name="video_picture_off_setting">poistettu käytöstä asetuksissa</string>
+    <string name="video_picture_off_switched">pois käytöstä</string>
+    <string name="video_picture_off_too_slow">laitteen teho ei riittänyt</string>
+    <string name="video_picture_off_not_smaller">video ei ole näyttöä pienempi</string>
+    <string name="video_picture_off_failed">grafiikkapiiri ei pystynyt suorittamaan kuvanparannusta</string>
+    <string name="video_signal_title">Signaaliketju</string>
+    <string name="video_signal_picture">Kuva</string>
+    <string name="video_signal_sound">Ääni</string>
+    <string name="video_signal_decoder">Dekooderi</string>
+    <string name="video_signal_codec">Muoto</string>
+    <string name="video_signal_resolution">Resoluutio</string>
+    <string name="video_signal_hdr">HDR</string>
+    <string name="video_signal_frame_rate">Kuvataajuus</string>
+    <string name="video_signal_enhancement">Kuvanparannus</string>
+    <string name="video_signal_dropped">Ohitetut kuvaruudut</string>
+    <string name="video_signal_result">Tulos</string>
+    <string name="video_signal_sound_stages">Äänen käsittelyvaiheet</string>
+    <string name="video_signal_output">Ulostulo</string>
+    <string name="video_signal_sample_rate">Näytteenottotaajuus</string>
+    <string name="video_signal_channels">Kanavat</string>
+    <string name="video_signal_hardware_format">Laitteistopurku · %1$s</string>
+    <string name="video_signal_software_format">Ohjelmistopurku, kuluttaa enemmän virtaa · %1$s</string>
+    <string name="video_signal_ffmpeg_format">Ohjelmistopurku (FFmpeg), koska piiri ei tue tätä muotoa · %1$s</string>
+    <string name="video_signal_passthrough">Ei käsittelyä: signaali siirtyy laitteelle muuttumattomana</string>
+    <string name="video_signal_resolution_scaled_format">%1$s → %2$s, näytön skaalaama</string>
+    <string name="video_signal_resolution_lanczos_format">%1$s → %2$s (Lanczos 3)</string>
+    <string name="video_signal_resolution_same_format">%1$s, pikseli pikseliltä</string>
+    <string name="video_signal_sdr">Ei (SDR)</string>
+    <string name="video_signal_hdr_direct_format">%1$s, näytetään suoraan näytöllä</string>
+    <string name="video_signal_hdr_mapped_format">%1$s, Android muuntaa SDR-muotoon tälle näytölle (sävykartoitus)</string>
+    <string name="video_signal_frame_rate_format">%1$s fps · näyttö %2$s Hz · sovitus: %3$s</string>
+    <string name="video_signal_frame_rate_unknown_format">tuntematon · näyttö %1$s Hz · sovitus: %2$s</string>
+    <string name="video_signal_stages_balanced">Kuvan suurennus (Lanczos 3), terävöitys (CAS), sävyraitojen vähennys, ditheröinti · tasapainoinen</string>
+    <string name="video_signal_stages_max">Kuvan suurennus (Lanczos 3), terävöitys (CAS), sävyraitojen vähennys, ditheröinti · maksimi</string>
+    <string name="video_signal_off_format">Pois käytöstä: %1$s</string>
+    <string name="video_signal_untouched">Muuttumaton</string>
+    <string name="video_signal_changed_format">Muutettu: %1$s</string>
+    <string name="video_signal_change_enhanced">kuvanparannus</string>
+    <string name="video_signal_change_tone_mapped">HDR muunnettu SDR-muotoon</string>
+    <string name="video_signal_change_stages">äänen käsittelyvaiheet</string>
+    <string name="video_signal_change_speed">nopeus</string>
+    <string name="video_signal_change_resampled">näytteenottotaajuus muunnettu</string>
+    <string name="video_signal_change_downmixed">kanavia yhdistetty</string>
+    <string name="video_signal_change_spatialized">tilaääni</string>
+    <string name="video_signal_none">Ei mitään</string>
+    <string name="video_signal_speed_format">Nopeus %1$s, sävelkorkeus ennallaan</string>
+    <string name="video_signal_rate_same_format">%1$s, muuttumaton</string>
+    <string name="video_signal_rate_converted_format">%1$s → Android %2$s (muunnettu)</string>
+    <string name="video_signal_channels_spatial_format">%1$s → järjestelmän tilaääni</string>
+    <string name="video_signal_device_speaker">Puhelimen kaiutin</string>
+    <string name="video_signal_device_wired">Langalliset kuulokkeet</string>
+    <string name="video_signal_device_bluetooth">Bluetooth</string>
+    <string name="video_signal_device_usb">USB-ääni</string>
+    <string name="video_signal_device_hdmi">HDMI</string>
+    <string name="video_signal_device_other">Muu laite</string>
+    <string name="video_signal_bit_perfect">bittitarkka</string>
+    <string name="video_signal_offload">laitteistopurku (äänipiirillä)</string>
+    <string name="video_signal_waiting">Odotetaan toiston alkua</string>
+    <string name="video_info_signal_path">Signaaliketju</string>
+    <string name="video_settings_ambient_gamma">Mukauta gammaa huoneen valaistukseen (kokeellinen)</string>
+    <string name="video_settings_ambient_gamma_summary">Kirkastaa keskisävyjä valoisissa huoneissa (ITU-R BT.2390), vain kuvanparannuksen aikana</string>
+    <string name="video_signal_pacing">Kuvaruutujen ajoitus</string>
+    <string name="video_signal_pacing_pulldown_format">%1$s / %2$s Hz: %3$d:%4$d-kuvataajuussovitus, %5$s kuvaruuduista, pitkiä kuvaruutuja %6$s (odotettu osuus %7$s, %8$d kuvaruutua)</string>
+    <string name="video_signal_pacing_measuring">Mitataan…</string>
+    <string name="video_signal_ambient">Huoneen valaistus</string>
+    <string name="video_signal_ambient_format">%1$s lx → gamma %2$s (viitearvo %3$s)</string>
+    <string name="video_signal_ambient_idle_format">%1$s lx, toimii vain kuvanparannuksen aikana</string>
+    <string name="video_picture_adjust_menu">Säädä kuvaa</string>
+    <string name="video_picture_adjust_title">Kuva</string>
+    <string name="video_picture_adjust_brightness">Kirkkaus</string>
+    <string name="video_picture_adjust_contrast">Kontrasti</string>
+    <string name="video_picture_adjust_saturation">Värikylläisyys</string>
+    <string name="video_picture_adjust_temperature">Värilämpötila</string>
+    <string name="video_picture_adjust_sharpness">Terävyys</string>
+    <string name="video_picture_adjust_less_format">%1$s −</string>
+    <string name="video_picture_adjust_more_format">%1$s +</string>
+    <string name="video_picture_adjust_value_format">%1$s: %2$d</string>
+    <string name="video_picture_adjust_reset">Palauta</string>
+    <string name="video_picture_adjust_unavailable">Ei käytettävissä HDR-videoille tai suojatuille videoille.</string>
+    <string name="video_picture_adjust_not_remembered">Muutokset tulevat heti voimaan, mutta niitä ei tallenneta tälle videolle.</string>
+    <string name="video_picture_deinterlace">Lomituksen poisto</string>
+    <string-array name="video_picture_deinterlace_names">
+        <item>Automaattinen</item>
+        <item>Käytössä</item>
+        <item>Pois käytöstä</item>
+    </string-array>
+    <string name="video_picture_deinterlace_detected_interlaced">Video on lomitettu. Automaattinen asetus poistaa lomituksen.</string>
+    <string name="video_picture_deinterlace_detected_progressive">Videossa on kokonaiset kuvaruudut. Automaattinen asetus säilyttää ne ennallaan.</string>
+    <string name="video_picture_deinterlace_detected_unknown">Tiedosto ei kerro, onko video lomitettu. Ota lomituksen poisto käyttöön, jos liikkeessä näkyy kampamaisia viivoja.</string>
+    <string name="video_settings_upscaler">Kuvan suurennus</string>
+    <string-array name="video_settings_upscaler_entries">
+        <item>Vakio (Lanczos)</item>
+        <item>Lisäterävyys: elokuva</item>
+        <item>Lisäterävyys: animaatio</item>
+        <item>Automaattinen</item>
+    </string-array>
+    <string name="video_settings_upscaler_info">Lisäterävyys toimii vain laitteessa vähintään 1,5× suurennuksella. Jos käsittely hidastuu liikaa, Lanczos otetaan käyttöön.</string>
+    <string-array name="video_settings_upscaler_summaries">
+        <item>Lanczos 3 suurentaa kuvan terävästi ja nopeasti kaikilla laitteilla.</item>
+        <item>Pieni neuroverkko palauttaa elokuvien ja sarjojen hienoja yksityiskohtia. Kuluttaa enemmän akkua.</item>
+        <item>Neuroverkko selkeitä viivoja ja tasaisia väripintoja varten. Kuluttaa enemmän akkua.</item>
+        <item>Valitsee menetelmän videokohtaisesti. Riittävän nopealla laitteella Lisäterävyys, animelle animaatiotila ja muulloin Lanczos.</item>
+    </string-array>
+    <string name="video_detail_plus_slow_notice">Lisäterävyys keskeytetty: laitteen suorituskyky ei riitä tälle videolle. Lanczos hoitaa suurennuksen.</string>
+    <string name="video_signal_upscaler">Kuvan suurennus</string>
+    <string name="video_signal_upscaler_detail_format">Lisäterävyys %1$s, sitten Lanczos 3</string>
+    <string name="video_signal_upscaler_film">elokuva (FSRCNNX x2)</string>
+    <string name="video_signal_upscaler_cartoon">animaatio (Anime4K CNN x2 M)</string>
+    <string name="video_signal_upscaler_lanczos">Lanczos 3</string>
+    <string name="video_signal_upscaler_small">Lanczos 3 (Lisäterävyys vähintään 1,5× suurennuksella)</string>
+    <string name="video_signal_upscaler_fell_back">Lanczos 3 (Lisäterävyys oli liian hidas tällä laitteella)</string>
+    <string name="video_signal_upscaler_unsupported">Lanczos 3 (Lisäterävyys vaatii OpenGL ES 3:n ja liukulukutekstuurit)</string>
+    <string name="video_signal_upscaler_auto_free_format">%1$s ms vapaana</string>
+    <string name="video_signal_upscaler_auto_measuring">käsittelyaikaa mitataan</string>
+    <string name="video_signal_upscaler_auto_film_format">Automaattinen: Lisäterävyys (elokuva), koska %1$s → %2$s ja %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_format">Automaattinen: Lisäterävyys (animaatio), koska anime tunnistettiin, %1$s → %2$s ja %3$s</string>
+    <string name="video_signal_upscaler_auto_anime_film_format">Automaattinen: Lisäterävyys (elokuva), koska anime tunnistettiin, mutta animaatioiden neuroverkko on liian hidas tällä laitteella, %1$s → %2$s ja %3$s</string>
+    <string name="video_signal_upscaler_auto_measuring_offscreen">Automaattinen: Lanczos 3, kun Lisäterävyyden suorituskykyä mitataan taustalla</string>
+    <string name="video_signal_upscaler_auto_slow_format">Automaattinen: Lanczos 3, koska Lisäterävyys vaatisi %1$s ms (tavoite %2$s ms)</string>
+    <string name="video_signal_upscaler_auto_slow_unknown">Automaattinen: Lanczos 3, koska Lisäterävyys oli liian hidas tällä laitteella</string>
+    <string name="video_signal_upscaler_auto_small_format">Automaattinen: Lanczos 3, koska suurennus on vain %1$s×</string>
+    <string name="video_signal_upscaler_auto_not_enhanced">Automaattinen: Lanczos 3, koska HDR tai kopiosuojaus on käytössä tai kuvanparannus on pois käytöstä</string>
+    <string name="video_signal_upscaler_auto_unsupported">Automaattinen: Lanczos 3, koska laite ei tue OpenGL ES 3:a liukulukutekstuureilla</string>
+    <string name="video_meter_title">Mittaukset</string>
+    <string name="video_meter_off">Pois käytöstä. Aloita mittaus napauttamalla.</string>
+    <string name="video_meter_on">Mittaus käynnissä. Lopeta napauttamalla.</string>
+    <string name="video_meter_expanded">laajennettu</string>
+    <string name="video_meter_collapsed">supistettu</string>
+    <string name="video_meter_timer">Ajanmittaus</string>
+    <string name="video_meter_timer_gpu">GPU-ajastin (EXT_disjoint_timer_query)</string>
+    <string name="video_meter_timer_cpu">CPU-kello ja glFinish (laitteessa ei ole GPU-ajastinta)</string>
+    <string name="video_meter_timer_none">Kuvankäsittely ei ole käynnissä</string>
+    <string name="video_meter_gpu">GPU-aika kuvaruutua kohti (keskiarvo · enimmäisarvo)</string>
+    <string name="video_meter_pass_format">%1$s: %2$s ms · %3$s ms</string>
+    <string name="video_meter_pass_detail">Lisäterävyys</string>
+    <string name="video_meter_pass_lanczos">Lanczos</string>
+    <string name="video_meter_pass_enhance">Kuvanparannus</string>
+    <string name="video_meter_no_gpu">Ei vielä mittaustuloksia</string>
+    <string name="video_meter_dropped">Ohitetut kuvaruudut alusta lähtien</string>
+    <string name="video_meter_headroom">Lämpökuormitus</string>
+    <string name="video_meter_headroom_format">%1$s (laite rajoittaa suorituskykyä arvossa 1,00)</string>
+    <string name="video_meter_headroom_unknown">Vaatii Android 11:n</string>
+    <string name="video_meter_audio">Äänen käsittelyaika puskuria kohti (keskiarvo · enimmäisarvo)</string>
+    <string name="video_meter_audio_idle">Ei puskureita viime sekunnin aikana</string>
+    <string name="video_meter_underruns">Äänipuskurin alivuodot</string>
+    <string name="video_meter_duration">Mittauksen kesto</string>
+    <string name="video_meter_share">Jaa CSV-tiedostona</string>
+    <string name="video_player_title">Videosoitin</string>
+    <string name="video_player_back">Takaisin</string>
+    <string name="video_player_play">Toista</string>
+    <string name="video_player_pause">Keskeytä</string>
+    <string name="video_player_rewind">10 sekuntia taaksepäin</string>
+    <string name="video_player_forward">10 sekuntia eteenpäin</string>
+    <string name="video_player_seek_back_format">−%1$d s</string>
+    <string name="video_player_seek_forward_format">+%1$d s</string>
+    <string name="video_player_position">Toistokohta</string>
+    <string name="video_player_progress_format">%1$s / %2$s</string>
+    <string name="video_player_show_remaining">Näytä jäljellä oleva aika</string>
+    <string name="video_player_show_elapsed">Näytä kulunut aika</string>
+    <string name="video_player_show_controls">Näytä säätimet</string>
+    <string name="video_player_previous">Edellinen video</string>
+    <string name="video_player_next">Seuraava video</string>
+    <string name="video_player_speed">Nopeus</string>
+    <string name="video_player_speed_title">Toistonopeus</string>
+    <string name="video_player_speed_format">%1$s×</string>
+    <string name="video_player_resize">Kuvan sovitus</string>
+    <string name="video_player_resize_fit">Sovita</string>
+    <string name="video_player_resize_fill">Täytä</string>
+    <string name="video_player_resize_stretch">Venytä</string>
+    <string name="video_player_rotate">Kierrä näyttöä</string>
+    <string name="video_player_lock">Lukitse säätimet</string>
+    <string name="video_player_locked">Lukittu</string>
+    <string name="video_player_unlock">Avaa lukitus</string>
+    <string name="video_player_unlock_hint">Avaa lukitus painamalla pitkään</string>
+    <string name="video_player_resume_format">Jatka kohdasta %1$s</string>
+    <string name="video_player_open_with">Avaa toisella sovelluksella</string>
+    <string name="video_player_file_info">Videon tiedot</string>
+    <string name="video_player_external_refused">Ordo toistaa vain muista sovelluksista jaettuja videoita.</string>
+    <string name="video_player_error_format">Ordo ei voi toistaa tätä videomuotoa.</string>
+    <string name="video_player_error_damaged">Tiedosto vaikuttaa vioittuneelta tai keskeneräiseltä.</string>
+    <string name="video_player_error_read">Ordo ei voi lukea tätä tiedostoa.</string>
+    <string name="video_player_error">Videon toisto epäonnistui.</string>
+    <string name="video_player_brightness_format">Kirkkaus %1$d %%</string>
+    <string name="video_player_volume_format">Äänenvoimakkuus %1$d %%</string>
+    <string name="video_player_seek_preview_format">%1$s · %2$s</string>
+    <string name="video_library_camera_title_format">%1$s · %2$s</string>
+    <string name="video_player_repeat">Toistotapa</string>
+    <string name="video_player_repeat_stop">Pysäytä lopussa</string>
+    <string name="video_player_repeat_one">Toista sama video uudelleen</string>
+    <string name="video_player_repeat_next">Toista seuraava automaattisesti</string>
+    <string name="video_player_watch_again">Katso uudelleen</string>
+    <string name="video_player_error_device_format">Tämä laite ei voi toistaa tätä videomuotoa (%1$s).</string>
+    <string name="video_player_ten_bit_format">%1$s 10-bittinen</string>
+    <string name="video_player_audio_unsupported_format">Tämä laite ei tue ääniraitaa %1$s.</string>
+    <string name="video_player_audio_switched_format">Tämä laite ei tue ääniraitaa %1$s. Toistetaan toista ääniraitaa.</string>
+    <string name="video_settings_cat_playback">Toisto</string>
+    <string name="video_settings_cat_gestures">Eleet</string>
+    <string name="video_settings_cat_sound">Ääni</string>
+    <string name="video_settings_cat_library">Kirjasto</string>
+    <string name="video_settings_cat_privacy">Yksityisyys</string>
+    <string name="video_settings_end">Videon lopussa</string>
+    <string name="video_settings_resume">Jatka toistoa</string>
+    <string name="video_settings_speed">Oletusnopeus</string>
+    <string name="video_settings_jump">Siirtymä kaksoisnapautuksella</string>
+    <string name="video_settings_resize">Kuvan sovitus alussa</string>
+    <string name="video_settings_orientation">Näytön suunta</string>
+    <string name="video_settings_keep_screen_on">Pidä näyttö päällä</string>
+    <string name="video_settings_keep_screen_on_summary">Videon toiston aikana</string>
+    <string name="video_settings_g_brightness">Säädä kirkkautta pyyhkäisemällä</string>
+    <string name="video_settings_g_brightness_summary">Ylös ja alas vasemmalla puoliskolla</string>
+    <string name="video_settings_g_volume">Säädä äänenvoimakkuutta pyyhkäisemällä</string>
+    <string name="video_settings_g_volume_summary">Ylös ja alas oikealla puoliskolla</string>
+    <string name="video_settings_g_seek">Siirry videossa pyyhkäisemällä</string>
+    <string name="video_settings_g_seek_summary">Pyyhkäise sivulle ja nosta sormi siirtyäksesi</string>
+    <string name="video_settings_g_double_tap">Siirry kaksoisnapauttamalla</string>
+    <string name="video_settings_g_double_tap_summary">Vasemmalla taaksepäin, oikealla eteenpäin</string>
+    <string name="video_settings_g_hold">Nopeuta toistoa painamalla pitkään</string>
+    <string name="video_settings_g_hold_summary">Toisto nopeutuu, kun pidät sormea kuvan päällä</string>
+    <string name="video_settings_hold_speed">Nopeus pitkän painalluksen aikana</string>
+    <string name="video_settings_remember_brightness">Muista kirkkaus</string>
+    <string name="video_settings_remember_brightness_summary">Seuraava video alkaa viimeksi pyyhkäisemällä säädetyllä kirkkaudella</string>
+    <string name="video_settings_audio_language">Ensisijainen ääniraidan kieli</string>
+    <string name="video_settings_sort">Lajitteluperuste</string>
+    <string name="video_settings_view">Näkymä</string>
+    <string name="video_settings_show_continue">Näytä ”Jatka katselua”</string>
+    <string name="video_settings_show_continue_summary">Kirjaston yläosassa</string>
+    <string name="video_settings_camera_names">Selkeät kameratiedostojen nimet</string>
+    <string name="video_settings_camera_names_summary">”VID_20261118_141941” näkyy päivämääränä ja kellonaikana</string>
+    <string name="video_settings_hidden_folders">Piilotetut kansiot</string>
+    <string name="video_settings_hidden_folders_none">Ei yhtään</string>
+    <string name="video_settings_clear_history">Tyhjennä ”Jatka katselua”</string>
+    <string name="video_settings_clear_history_summary">Unohda kaikkien videoiden katselukohdat</string>
+    <string name="video_settings_clear_history_confirm">Unohdetaanko kaikkien videoiden katselukohdat?</string>
+    <string name="video_settings_clear_history_action">Tyhjennä</string>
+    <string name="video_settings_clear_history_done">”Jatka katselua” on tyhjä.</string>
+    <string name="video_settings_no_history">Älä tallenna katselukohtia</string>
+    <string name="video_settings_no_history_summary">Videot alkavat aina alusta</string>
+    <string-array name="video_settings_end_entries">
+        <item>Pysäytä lopussa</item>
+        <item>Toista sama video uudelleen</item>
+        <item>Toista seuraava automaattisesti</item>
+    </string-array>
+    <string-array name="video_settings_resume_entries">
+        <item>Kysy</item>
+        <item>Aina automaattisesti</item>
+        <item>Ei koskaan</item>
+    </string-array>
+    <string-array name="video_settings_speed_entries">
+        <item>0,5×</item>
+        <item>0,75×</item>
+        <item>1× (normaali)</item>
+        <item>1,25×</item>
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>2,5×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_jump_entries">
+        <item>5 s</item>
+        <item>10 s</item>
+        <item>15 s</item>
+        <item>30 s</item>
+    </string-array>
+    <string-array name="video_settings_resize_entries">
+        <item>Sovita</item>
+        <item>Täytä</item>
+        <item>Venytä</item>
+    </string-array>
+    <string-array name="video_settings_orientation_entries">
+        <item>Videon mukaan</item>
+        <item>Järjestelmän mukaan</item>
+        <item>Aina vaakasuunnassa</item>
+    </string-array>
+    <string-array name="video_settings_hold_speed_entries">
+        <item>1,5×</item>
+        <item>2×</item>
+        <item>3×</item>
+    </string-array>
+    <string-array name="video_settings_audio_language_entries">
+        <item>Laitteen kieli</item>
+        <item>Alkuperäinen</item>
+        <item>Saksa</item>
+        <item>Englanti</item>
+    </string-array>
+    <string-array name="video_settings_sort_entries">
+        <item>Uusimmat</item>
+        <item>Nimi</item>
+        <item>Koko</item>
+        <item>Kesto</item>
+    </string-array>
+    <string-array name="video_settings_view_entries">
+        <item>Ruudukko</item>
+        <item>Luettelo</item>
+    </string-array>
+    <string name="video_player_seek_back_n">%1$d s taaksepäin</string>
+    <string name="video_player_seek_ahead_n">%1$d s eteenpäin</string>
+    <string name="video_info_title">Videon tiedot</string>
+    <string name="video_info_name">Otsikko</string>
+    <string name="video_info_file_name">Tiedostonimi</string>
+    <string name="video_info_duration">Kesto</string>
+    <string name="video_info_resolution">Tarkkuus</string>
+    <string name="video_info_hdr">HDR</string>
+    <string name="video_info_codec">Videokoodekki</string>
+    <string name="video_info_bitrate">Bittinopeus</string>
+    <string name="video_info_audio">Ääniraidat</string>
+    <string name="video_info_subtitles">Tekstitykset</string>
+    <string name="video_info_size">Koko</string>
+    <string name="video_info_folder">Kansio</string>
+    <string name="video_info_recorded">Tallennettu</string>
+    <string name="video_info_yes">Kyllä</string>
+    <string name="video_info_no">Ei</string>
+    <string name="video_info_none">Ei mitään</string>
+    <string name="video_info_copied">Kopioitu</string>
+    <string name="video_info_not_playable">ei toistettavissa tällä laitteella</string>
+    <string name="video_info_all_details">Kaikki tiedoston tiedot</string>
+    <string name="video_library_continue">Jatka katselua</string>
+    <string name="video_library_all">Kaikki</string>
+    <string name="video_library_all_videos">Kaikki videot</string>
+    <string name="video_library_folders">Kansiot</string>
+    <string name="video_library_left_format">%1$s jäljellä</string>
+    <string name="video_library_empty">Videoita ei vielä löydy. Siirrä videoita esimerkiksi Movies-, DCIM- tai Download-kansioon, niin ne näkyvät täällä.</string>
+    <string name="video_library_access_message">Salli tallennustilan käyttö, jotta Ordo löytää videosi.</string>
+    <string name="video_more_button">Lisää vaihtoehtoja</string>
+    <string name="video_more_title">Lisää</string>
+    <string name="video_more_picture_sound">Kuva ja ääni</string>
+    <string name="video_more_playback">Toisto</string>
+    <string name="video_more_file">Tiedosto</string>
+    <string name="video_seek_chapters">Luvut</string>
+    <string name="video_seek_chapter_untitled">Luku %1$d</string>
+    <string name="video_seek_chapter_current">Toistetaan nyt</string>
+    <string name="video_seek_frame_mode">Kuva kuvalta</string>
+    <string name="video_seek_frame_back">Edellinen kuva</string>
+    <string name="video_seek_frame_ahead">Seuraava kuva</string>
+    <string name="video_seek_frame_close">Lopeta kuva kuvalta eteneminen</string>
+    <string name="video_seek_frame_format">Kuva %1$d</string>
+    <string name="video_seek_ab_set_a">Aseta toistosilmukan alku (A)</string>
+    <string name="video_seek_ab_set_b">Aseta toistosilmukan loppu (B)</string>
+    <string name="video_seek_ab_clear">Lopeta A–B-toisto</string>
+    <string name="video_seek_ab_a_format">A kohdassa %1$s. Aseta nyt B.</string>
+    <string name="video_seek_ab_looping_format">Toistetaan silmukassa %1$s – %2$s</string>
+    <string name="video_seek_ab_cleared">A–B-toisto päättyi</string>
+    <string name="video_seek_ab_too_short">Aseta B hieman kauemmas A:sta</string>
+    <string name="video_seek_snapshot">Tallenna kuva</string>
+    <string name="video_seek_snapshot_saved">Kuva tallennettu kansioon Pictures/Ordo</string>
+    <string name="video_seek_snapshot_open">Avaa</string>
+    <string name="video_seek_snapshot_failed">Kuvan tallennus epäonnistui</string>
+    <string name="video_seek_zoom_format">%1$s×</string>
+    <string name="video_seek_zoom_reset_format">Suurennus %1$s. Palauta napauttamalla.</string>
+    <string name="video_sound_menu">Ääni</string>
+    <string name="video_sound_own_settings">Koskee vain videoita – musiikin ääni pysyy ennallaan</string>
+    <string name="video_sound_dialog">Selkeä puhe</string>
+    <string name="video_sound_dialog_summary">Korostaa puhetta musiikkiin ja meluun nähden 10 LU (Kevyt) tai 15 LU (Voimakas)</string>
+    <string name="video_sound_dialog_light">Kevyt · 10 LU</string>
+    <string name="video_sound_dialog_strong">Voimakas · 15 LU</string>
+    <string name="video_sound_dialog_state">Puhe nyt %1$s LU muuta ääntä voimakkaampaa (aiemmin: %2$s LU)</string>
+    <string name="video_sound_understand">Kuule puhe paremmin</string>
+    <string name="video_sound_understand_summary">Korosta puhe 15 LU muuta ääntä voimakkaammaksi ja ota yötila käyttöön yhdellä napautuksella. Tekstityksetkin auttavat.</string>
+    <string name="loudness_target_original">Alkuperäinen · −23 LUFS</string>
+    <string name="loudness_target_on_the_go">Liikkeellä · −16 LUFS</string>
+    <string name="video_sound_level_measured">Tavoite %1$s LUFS · tämä elokuva %2$s LUFS</string>
+    <string name="video_sound_night">Yötila</string>
+    <string name="video_sound_night_summary">Vaimentaa äänekkäitä kohtauksia ja vahvistaa hiljaista puhetta</string>
+    <string name="video_sound_bass_summary">Enemmän bassoa pienille kaiuttimille</string>
+    <string name="video_sound_surround_format">Ordon miksaus: %1$s-ääni miksataan kahdelle kaiuttimelle ja puhe pysyy selkeänä</string>
+    <string name="video_sound_spatial_held_back_format">Ordon miksaus: Ordo miksaa %1$s-äänen järjestelmän tilaäänen sijaan, kun selkeä puhe, yötila tai monoääni on käytössä</string>
+    <string name="video_sound_spatial_format">Järjestelmän tilaääni: %1$s-ääni välitetään Androidille muuttumattomana</string>
+    <string name="video_sound_level">Tasaa äänenvoimakkuus</string>
+    <string name="video_sound_level_summary">Mittaa jokaisen elokuvan äänenvoimakkuuden kerran taustalla, jotta hiljaiset ja äänekkäät elokuvat toistuvat samalla voimakkuudella</string>
+    <string name="video_audio_track_menu">Ääniraita</string>
+    <string name="video_audio_track_title">Ääniraita</string>
+    <string name="video_audio_track_unknown_language">Raita %1$d</string>
+    <string name="video_audio_track_channels">%1$d kanavaa</string>
+    <string name="video_audio_track_unplayable">ei toistettavissa tällä laitteella</string>
+    <string name="video_audio_track_none">Tässä videossa ei ole ääniraitaa.</string>
+    <string name="video_audio_sync">Äänen synkronointi</string>
+    <string name="video_audio_sync_summary">Jos suun liikkeet ja puhe eivät täsmää, siirrä ääntä 50 ms:n askelin. Ordo muistaa asetuksen kullekin äänilähdölle, kuten Bluetooth-kuulokkeille.</string>
+    <string name="video_audio_sync_zero">Synkronoitu (0 ms)</string>
+    <string name="video_audio_sync_later">Ääni %1$d ms myöhemmin</string>
+    <string name="video_audio_sync_earlier">Ääni %1$d ms aiemmin</string>
+    <string name="video_audio_sync_earlier_button">Ääni aiemmin</string>
+    <string name="video_audio_sync_later_button">Ääni myöhemmin</string>
+    <string name="video_audio_sync_device">Koskee: %1$s</string>
+    <string name="video_audio_sync_speaker">laitteen kaiutin</string>
+    <string name="video_audio_sync_unknown_device">tämä äänilähtö</string>
+    <string name="video_audio_sync_reset">Palauta</string>
+    <string name="video_sound_balance_left_button">Enemmän vasemmalle</string>
+    <string name="video_sound_balance_right_button">Enemmän oikealle</string>
+    <string name="video_signal_stage_downmix">Ordon stereomiksaus</string>
+    <string name="video_sound_isolate">Tehostettu puheen erottelu</string>
+    <string name="video_sound_isolate_summary">Laitteessa toimiva puhemalli erottaa puheen musiikista ja äänitehosteista ja vaimentaa muuta ääntä 9\u00A0dB. Tarkoitettu elokuville, ei musiikille.</string>
+    <string name="video_sound_isolate_downloading">Ladataan mallia … %1$d %%</string>
+    <string name="video_sound_isolate_failed">Mallin lataus epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
+    <string name="video_sound_isolate_idle">Toimii vain 48 kHz:n äänellä. Tämä elokuva toistetaan muuttumattomana.</string>
+    <string name="video_sound_isolate_note">Oletuksena pois käytöstä. Kun otat toiminnon käyttöön ensimmäisen kerran, Ordo pyytää luvan mallin kertaluonteiseen lataamiseen GitHubista (8\u00A0MB, DeepFilterNet3, MIT tai Apache 2.0). Sen jälkeen mallia käytetään ilman verkkoyhteyttä.</string>
+    <string name="video_sound_isolate_confirm_title">Ladataanko puhemalli?</string>
+    <string name="video_sound_isolate_confirm_message">Tehostettu puheen erottelu tarvitsee DeepFilterNet3-mallin (8\u00A0MB, MIT tai Apache 2.0). Ordo lataa sen kerran GitHubista. Sen jälkeen mallia käytetään tällä laitteella ilman verkkoyhteyttä. Toimii myös yhdessä Selkeä puhe -toiminnon kanssa.</string>
+    <string name="video_sound_isolate_confirm_load">Lataa</string>
+    <string name="video_subtitles_title">Tekstitykset</string>
+    <string name="video_subtitles_off">Pois</string>
+    <string name="video_subtitles_load">Lataa tekstitys…</string>
+    <string name="video_subtitles_forced">pakotettu</string>
+    <string name="video_subtitles_track_format">Raita %1$d</string>
+    <string name="video_subtitles_delay">Viive</string>
+    <string name="video_subtitles_earlier_format">Näytä %1$s aiemmin</string>
+    <string name="video_subtitles_later_format">Näytä %1$s myöhemmin</string>
+    <string name="video_subtitles_delay_text_only">Ajoitusta voi muuttaa vain tekstimuotoisissa tekstityksissä.</string>
+    <string name="video_subtitles_charset">Merkistökoodaus</string>
+    <string name="video_subtitles_charset_auto_format">Automaattinen (%1$s)</string>
+    <string-array name="video_subtitles_charset_names">
+        <item>UTF-8</item>
+        <item>Länsieurooppalainen (Windows-1252)</item>
+        <item>Länsieurooppalainen (ISO-8859-15)</item>
+        <item>Keskieurooppalainen (Windows-1250)</item>
+        <item>Kyrillinen (Windows-1251)</item>
+        <item>Kreikkalainen (Windows-1253)</item>
+        <item>Turkkilainen (Windows-1254)</item>
+    </string-array>
+    <string name="video_subtitles_size">Koko</string>
+    <string name="video_subtitles_size_smaller">Pienempi</string>
+    <string name="video_subtitles_size_larger">Suurempi</string>
+    <string name="video_subtitles_style">Tekstityksen tyyli</string>
+    <string name="video_subtitles_style_system">Järjestelmän mukainen</string>
+    <string name="video_subtitles_style_system_summary">Androidin tekstitysasetukset (Esteettömyys › Tekstitykset)</string>
+    <string name="video_subtitles_style_file">Tiedoston tyylit</string>
+    <string name="video_subtitles_style_file_summary">ASS- ja SSA-tiedostojen omat värit, fontit ja koot säilyvät</string>
+    <string name="video_subtitles_style_reset">Palauta tyyli</string>
+    <string name="video_subtitles_preview_text">Terveisiä Kölnistä –\ntältä tekstitys näyttää.</string>
+    <string name="video_subtitles_preview_description">Tekstityksen esikatselu vaaleassa ja tummassa kuvassa</string>
+    <string name="video_subtitles_font">Fontti</string>
+    <string-array name="video_subtitles_font_names">
+        <item>Vakio</item>
+        <item>Keskivahva</item>
+        <item>Kapea</item>
+        <item>Päätteellinen</item>
+    </string-array>
+    <string name="video_subtitles_position">Korkeus</string>
+    <string name="video_subtitles_position_summary">Etäisyys kuvan alareunasta</string>
+    <string name="video_subtitles_position_lower">Alemmas</string>
+    <string name="video_subtitles_position_higher">Ylemmäs</string>
+    <string name="video_subtitles_background">Reunus</string>
+    <string-array name="video_subtitles_background_names">
+        <item>Ääriviiva</item>
+        <item>Varjo</item>
+        <item>Laatikko</item>
+    </string-array>
+    <string name="video_subtitles_color">Väri</string>
+    <string-array name="video_subtitles_color_names">
+        <item>Valkoinen</item>
+        <item>Keltainen</item>
+        <item>Syaani</item>
+        <item>Vihreä</item>
+    </string-array>
+    <string name="video_subtitles_bitmap_note">Tämä tekstitysraita koostuu kuvista, joten koon ja värin asetukset eivät vaikuta siihen.</string>
+    <string name="video_subtitles_not_subtitle">Tämä ei ole tekstitystiedosto (SRT, VTT, ASS, SSA tai TTML).</string>
+    <string name="video_subtitles_read_error">Tekstitystä ei voitu lukea.</string>
+    <string name="video_subtitles_too_large">Tekstitystiedosto on liian suuri.</string>
+    <string name="video_settings_cat_subtitles">Tekstitykset</string>
+    <string name="video_settings_subtitle_language">Ensisijainen tekstityskieli</string>
+    <string-array name="video_settings_subtitle_language_entries">
+        <item>Laitteen kieli</item>
+        <item>Saksa</item>
+        <item>Englanti</item>
+    </string-array>
+    <string name="video_settings_subtitles_auto">Automaattinen tekstitys</string>
+    <string name="video_settings_subtitles_auto_summary">Kun ääniraita on eri kielellä, omankielinen tekstitys tulee käyttöön. Ensin etsitään tiedosto videon kansiosta, sitten tekstitysraita videosta.</string>
+    <string name="video_settings_subtitle_reading">Lukuapu</string>
+    <string-array name="video_settings_subtitle_reading_entries">
+        <item>Pois</item>
+        <item>Normaali (17 merkkiä sekunnissa)</item>
+        <item>Hidas (13 merkkiä sekunnissa)</item>
+        <item>Nopea (20 merkkiä sekunnissa)</item>
+    </string-array>
+    <string name="video_settings_subtitle_slow_down">Hidasta hetkeksi, jos tekstitys vaihtuu liian nopeasti</string>
+    <string name="video_settings_subtitle_slow_down_summary">Kun tekstitysrivi ylittää lukuavun nopeusrajan, video toistuu nopeudella 0,9×. Äänenkorkeus säilyy.</string>
+    <string name="video_settings_subtitle_sounds">Näytä äänten kuvaukset</string>
+    <string name="video_settings_subtitle_sounds_summary">Merkinnät kuten [MUSIIKKIA] tai (OVI PAUKAHTAA) tekstitystiedostoissa</string>
+    <string name="video_settings_subtitle_speaker_colors">Väritä puhujien nimet</string>
+    <string name="video_settings_subtitle_speaker_colors_summary">Jokainen puhujan nimi, kuten ANNA:, saa oman värinsä: keltaisen, syaanin tai vihreän</string>
+</resources>
