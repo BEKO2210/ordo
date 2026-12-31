@@ -1394,6 +1394,7 @@
     <string name="vault_open_other_app">Darf eine andere App diese Datei aus dem Tresor lesen?</string>
     <string name="file_job_reason_in_use">Eine andere App schreibt noch in diese Datei. Warte, bis sie fertig ist, und versuche es dann erneut.</string>
     <string name="file_job_reason_name">Dieser Name ist dort nicht erlaubt. Benenne die Datei um und versuche es dann erneut.</string>
+    <string name="file_job_vault_damaged_name">Nichts in den Tresor verschoben. Eine Datei hat ein beschädigtes Zeichen im Namen. Benenne sie zuerst um.</string>
     <string name="file_job_reason_full">Der Speicher ist voll. Schaffe etwas Platz und versuche es dann erneut.</string>
     <string name="file_job_reason_too_big">Die Datei ist größer als 4 GB. So große Dateien passen nicht auf dieses Laufwerk, weil es mit FAT32 formatiert ist.</string>
     <string name="file_job_reason_drive">Das Laufwerk antwortet nicht. Prüfe, ob es noch eingesteckt ist, und versuche es dann erneut.</string>

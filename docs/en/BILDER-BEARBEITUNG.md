@@ -57,6 +57,10 @@ For a writable local file `bild.jpg`, the recipe is stored as `bild.jpg.ordo-edi
 
 **Vault:** When a picture goes into the vault, its recipe goes along encrypted and the file beside it disappears, provided it can be deleted; restored from the vault, it lies beside the picture again. In the vault, the viewer shows the original without the edit. A vault backup contains the recipe as a file of its own; restoring the backup puts it back with its picture. Every file keeps its modification date on the way through the vault, where the drive accepts it.
 
+If Ordo cannot read a name without losing information, the viewer and thumbnail show the original. Rename the picture before editing it or pasting image settings. If any selected path has this problem, Ordo stops the entire vault move before copying the first file. When renaming in the same local folder, Ordo uses the original filename bytes to identify adjacent `.ordo-edit.json` and `.ordo-edit.json.bak` files. If Ordo cannot read a sidecar, it keeps that file under its old name and warns you. A correctly encoded `U+FFFD` is a valid character.
+
+When restoring a picture from the vault, Ordo saves the temporary path for cleanup before writing each file, both the picture and its edit recipe. This also works with line breaks and `U+FFFD` in folder names. Ordo restores the original modification date only after renaming the picture, where the storage device supports it. Cleanup leaves active copies alone.
+
 While replacing a picture, Ordo blocks renaming, moving, trashing or deleting the local destination folder and its parents. If the transfer fails, Ordo can restore the original picture’s recipe. Once a move has replaced the picture, Ordo cleans up the old sidecars even if the operation is cancelled.
 
 ## Pixel and operation model

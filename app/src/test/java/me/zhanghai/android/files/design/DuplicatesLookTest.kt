@@ -9,6 +9,8 @@ import java.io.File
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.analysis.AnalysisActivity
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.idleMainUntil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -16,8 +18,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class DuplicatesLookTest : NewDesignScreens() {
     @get:Rule val folder = TemporaryFolder()
 

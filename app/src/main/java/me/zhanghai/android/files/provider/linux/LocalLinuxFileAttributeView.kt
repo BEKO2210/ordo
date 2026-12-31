@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.provider.linux
 
 import android.system.OsConstants
+import android.util.Log
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.provider.common.ByteString
 import me.zhanghai.android.files.provider.common.PosixFileAttributeView
@@ -17,6 +18,7 @@ import me.zhanghai.android.files.provider.linux.syscall.Constants
 import me.zhanghai.android.files.provider.linux.syscall.StructTimespec
 import me.zhanghai.android.files.provider.linux.syscall.Syscall
 import me.zhanghai.android.files.provider.linux.syscall.SyscallException
+import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import java.io.IOException
 
 internal class LocalLinuxFileAttributeView(
@@ -40,14 +42,14 @@ internal class LocalLinuxFileAttributeView(
             LinuxUserPrincipalLookupService.getUserById(stat.st_uid)
         } catch (e: SyscallException) {
             // It's okay to have a non-existent UID.
-            e.toFileSystemException(path.toString()).printStackTrace()
+            Log.w(TAG, "User lookup failed (${e.errno})\n${e.stackTraceWithoutMessages()}")
             PosixUser(stat.st_uid, null)
         }
         val group = try {
             LinuxUserPrincipalLookupService.getGroupById(stat.st_gid)
         } catch (e: SyscallException) {
             // It's okay to have a non-existent GID.
-            e.toFileSystemException(path.toString()).printStackTrace()
+            Log.w(TAG, "Group lookup failed (${e.errno})\n${e.stackTraceWithoutMessages()}")
             PosixGroup(stat.st_gid, null)
         }
         val seLinuxContext = try {
@@ -58,7 +60,7 @@ internal class LocalLinuxFileAttributeView(
             }
         } catch (e: SyscallException) {
             // SELinux calls may fail with ENODATA or ENOTSUP, and there may be other errors.
-            e.toFileSystemException(path.toString()).printStackTrace()
+            Log.w(TAG, "SELinux context lookup failed (${e.errno})\n${e.stackTraceWithoutMessages()}")
             if (e.errno == OsConstants.ENODATA) ByteString.EMPTY else null
         }
         return LinuxFileAttributes.from(stat, owner, group, seLinuxContext)
@@ -171,6 +173,7 @@ internal class LocalLinuxFileAttributeView(
     }
 
     companion object {
+        private const val TAG = "LinuxFileAttributes"
         private val NAME = LinuxFileSystemProvider.scheme
 
         val SUPPORTED_NAMES = setOf("basic", "posix", NAME)

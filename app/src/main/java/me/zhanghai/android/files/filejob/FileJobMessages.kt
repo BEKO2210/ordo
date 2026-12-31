@@ -41,6 +41,7 @@ internal fun Throwable.userMessageRes(): Int? {
     val causes = generateSequence(this) { it.cause }.take(10).toList()
     val errno = causes.firstNotNullOfOrNull { (it as? SyscallException)?.errno ?: (it as? ErrnoException)?.errno }
     return when {
+        causes.any { it is DamagedVaultNameException } -> R.string.file_job_vault_damaged_name
         causes.any { it is PendingReplacementException } -> R.string.file_job_reason_pending_replacement
         causes.any { it is UnsavedTextException } -> R.string.file_job_reason_unsaved_text
         causes.any { it is FileInUseException } -> R.string.file_job_reason_in_use

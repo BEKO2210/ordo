@@ -32,6 +32,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.ExportTooLargeException
 import me.zhanghai.android.files.editor.image.ImageExportOptions
 import me.zhanghai.android.files.editor.image.ImageExportOptionsStore
@@ -98,7 +99,7 @@ class EditedShareViewModel(application: Application) : AndroidViewModel(applicat
                     if (step != null) {
                         check(!app.isAppPrivatePath(item.path))
                         step.recipe
-                    } else if (item.path.isLinuxPath && !item.path.isArchivePath &&
+                    } else if (item.path.isLinuxPath && !item.path.isArchivePath && exactName(item.path) &&
                         (item.mimeType.isImage || MimeType.guessFromPath(item.path.toString()).isImage) &&
                         !app.isAppPrivatePath(item.path)) {
                         store.load(item.path.toFile().toPath())?.let { loaded ->

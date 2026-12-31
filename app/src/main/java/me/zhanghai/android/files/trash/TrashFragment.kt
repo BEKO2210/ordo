@@ -38,6 +38,7 @@ import coil.transform.RoundedCornersTransformation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java8.nio.file.Path
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.home.HomeNavigationGuard
@@ -208,7 +209,7 @@ class TrashFragment : Fragment(), HomeNavigationGuard, ConfirmDeleteTrashEntries
         val entries = adapter.items.map { it.entry }
         viewLifecycleOwner.lifecycleScope.launch {
             // Lists every volume's trash folders, up to thousands of entries on an SD card or USB drive.
-            val orphans = withContext(Dispatchers.IO) { Trash.orphans().map { it.path } }
+            val orphans = withContext(Dispatchers.IO) { Trash.orphans() }
             viewLifecycleOwner.withStarted {
                 confirmDelete(entries, R.plurals.trash_empty_message_format, orphans)
             }
@@ -223,11 +224,11 @@ class TrashFragment : Fragment(), HomeNavigationGuard, ConfirmDeleteTrashEntries
     private fun selectedEntries(): List<TrashEntry> =
         adapter.items.map { it.entry }.filter { it.id in viewModel.selectedIds }
 
-    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, orphans: List<String> = emptyList()) {
+    private fun confirmDelete(entries: List<TrashEntry>, messageRes: Int, orphans: List<Path> = emptyList()) {
         if (entries.isEmpty() && orphans.isEmpty()) {
             return
         }
-        viewModel.pendingDeletePaths = entries.flatMap { listOf(it.file.path, it.infoFile.path) } + orphans
+        viewModel.pendingDeletePaths = entries.flatMap { listOf(Paths.get(it.file.path), Paths.get(it.infoFile.path)) } + orphans
         // Orphans count too: the question names everything that is about to go.
         ConfirmDeleteTrashEntriesDialogFragment.show(entries.size + orphans.size, messageRes, this)
     }
@@ -238,7 +239,7 @@ class TrashFragment : Fragment(), HomeNavigationGuard, ConfirmDeleteTrashEntries
         if (paths.isEmpty()) {
             return
         }
-        FileJobService.delete(paths.map { Paths.get(it) }, requireContext(), true)
+        FileJobService.delete(paths, requireContext(), true)
         clearSelectionAndReloadLater()
     }
 

@@ -11,6 +11,8 @@ import androidx.lifecycle.SavedStateHandle
 import java.io.File
 import java.io.RandomAccessFile
 import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.provider.linux.SYSCALL_PACKAGE
+import me.zhanghai.android.files.provider.linux.ShadowSyscall
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
@@ -24,10 +26,12 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.Shadows.shadowOf
 
 /** Scan lifecycle of [AnalysisViewModel]: progress, results, cancel, failure, and removing deleted paths. */
 @RunWith(RobolectricTestRunner::class)
+@Config(shadows = [ShadowSyscall::class], instrumentedPackages = [SYSCALL_PACKAGE])
 class AnalysisViewModelTest {
     @get:Rule
     val folder = TemporaryFolder()
