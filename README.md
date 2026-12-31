@@ -302,7 +302,7 @@ When folders share a name, the one closest to the storage root takes precedence.
 | After setup | Model plus reserve: about 3.1 GB free space budget (smaller model: 1.7 GB); the temporary download is removed |
 | Speed setting | **Turbo**, **Balanced** or **Gentle** in Settings › AI assistant |
 
-AI commands are optional and work offline after setup. Remove the model from the AI sheet when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
+AI commands are optional and work offline after setup. In the AI sheet, long commands wrap before the send arrow. You can also remove the model there when you no longer need it. [How commands, requirements and tests work](docs/en/KI-BEFEHLE.md).
 
 The picture editor also offers on-device AI for subject cut-out, object removal and ×4 upscaling on 64-bit devices. These tools download their own models on first use. The photo stays the same size as you switch between selection and object removal. Use − and + to adjust the brush. In the classic editor, the info button opens quality details and model management. The same button explains AI commands. After an AI edit, Save immediately creates a copy and shows its thumbnail, name and folder. You can share it, return to your place in the list or view the copy. In the new design they open from an AI studio whose cards show your own picture before and after. [Image AI details](docs/en/BILDER-BEARBEITUNG.md).
 
