@@ -167,7 +167,7 @@ Beim Herausholen aus dem Tresor merkt sich Ordo, welche Teildateien es nach eine
 
 Ordo hat zwei Stile: **Neu**, farbig und klar, mit einer Million Farbwelten, und **Klassisch**, ruhig und schlicht. Beide gibt es hell, dunkel oder tiefschwarz. Du wählst einen beim ersten Start (vorgeschlagen ist **Neu**, nach einem Update bleibt dein Stil), in einer Tour aus fünf kurzen Schritten, die **Einstellungen › Aussehen › Tour ansehen** wieder öffnet. Dazu wählst du Akzentfarben und zehn Ordnerfarben (einschließlich Designfarbe und Limette), Animationen **Voll**, **Dezent** oder **Aus** und die Suchleiste **Oben** oder **Unten**. Musik, Video, Bilder, Text und PDF können eigene App-Symbole erhalten: Takt ist der Standard, Intarsien und Faltwerk sind blaue Alternativen. Die Akzentfarben aller fünf Apps beginnen auch auf schmalen Bildschirmen am selben linken Rand.
 
-Auf schmalen Bildschirmen können Beschriftungen auf den Startkacheln, in den Leisten und auf den Blättern unter **Mehr** eine zweite Zeile nutzen. Braucht ein Wort noch mehr Platz, kann Ordo die Schrift in der ganzen Reihe gemeinsam verkleinern.
+Im neuen Design behalten kurze Kacheltitel auf der Startseite ihre einzeilige Höhe. Auf schmalen Bildschirmen können längere Beschriftungen auf den Startkacheln, in den Leisten und auf den Blättern unter **Mehr** eine zweite Zeile nutzen. Braucht ein Wort noch mehr Platz, kann Ordo die Schrift in der ganzen Reihe gemeinsam verkleinern.
 
 Auf Ordos Startseite öffnet **Mehr** in beiden Designs ein Blatt. Dort kannst du die [Startseite anpassen](docs/HOME-SCHNELLZUGRIFF.md), den Schnellzugriff einblenden und für **Zuletzt verwendet** zwischen **Raster**, **Reihe** und **Aus** wählen.
 

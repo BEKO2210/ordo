@@ -220,7 +220,14 @@ class WordLabel @JvmOverloads constructor(
         if (words != null && !fitted && autoFits()) {
             val minimum = TextViewCompat.getAutoSizeMinTextSize(this)
             val probe = TextPaint(paint).apply { textSize = minimum.toFloat() }
-            if (words.all { Layout.getDesiredWidth(it, probe) <= room - 1 }) return
+            if (words.all { Layout.getDesiredWidth(it, probe) <= room - 1 }) {
+                // Auto-size needs the original one-line slot as its height constraint.
+                // Only a row that actually needs a second line should grow beyond it.
+                if (minHeight in 1 until measuredHeight && MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+                    super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(minHeight, MeasureSpec.EXACTLY))
+                }
+                return
+            }
         }
         val lines = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) 1 else 2
         if (fitWordsTogether(listOf(this), size, lines, words, room)) {
@@ -244,10 +251,14 @@ internal fun androidx.appcompat.widget.Toolbar.fitLibraryHeader() {
         if (titleSize == 0f) titleSize = heading.textSize
         val reserve = context.dpToDimension(84).toInt()
         if (heading.width < reserve) {
+            // Preserve the buttons' type and optical centres if the horizontal
+            // padding alone gives the title its reserved width.
             val size = minOf(actions.minOf { it.textSize }, context.dpToDimension(13))
             val pad = context.dpToDimension(4).toInt()
+            val recovered = actions.sumOf { (it.paddingLeft + it.paddingRight - 2 * pad).coerceAtLeast(0) }
+            val shrink = heading.width + recovered < reserve
             for (action in actions) {
-                if (action.textSize > size) action.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+                if (shrink && action.textSize > size) action.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
                 if (action.paddingLeft > pad) action.setPadding(pad, action.paddingTop, pad, action.paddingBottom)
             }
         }

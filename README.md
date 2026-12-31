@@ -167,7 +167,7 @@ When you take a file out of the vault, Ordo records which temporary files to rem
 
 Ordo has two styles: **New**, colourful and clear, with a million colour worlds, and **Classic**, calm and plain. Both come in light, dark or true black. You pick one on the first start (**New** is suggested; after an update your style stays), in a tour of five short steps that **Settings › Appearance › Watch the tour** opens again. Choose accent colours and ten folder colour options (including Theme colour and Lime), motion **Full**, **Subtle** or **Off**, and the search bar at the **Top** or **Bottom**. Music, Video, Images, Text and PDF can each have their own launcher icon, with Takt/Pulse as the default style and Inlay or Fold as blue alternatives. The accent colour rows in all five apps start at the same left edge, even on narrow screens.
 
-On narrow screens, labels on home tiles, toolbars and **More** sheets can wrap onto a second line. When a word still needs more room, labels in the same row can shrink together.
+In the new design, short home tile titles keep their single-line height. On narrow screens, longer labels on home tiles, toolbars and **More** sheets can wrap onto a second line. When a word still needs more room, labels in the same row can shrink together.
 
 On Ordo’s home screen, **More** opens a sheet in both designs. You can [customise the home screen](docs/en/HOME-QUICK-ACCESS.md), show Quick access and choose **Grid**, **Row** or **Off** for **Recent files**.
 
