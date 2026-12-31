@@ -8,6 +8,7 @@ package me.zhanghai.android.files.viewer.audio
 import java.io.File
 import java.io.IOException
 import java.nio.CharBuffer
+import java.nio.file.Files
 import me.zhanghai.android.files.provider.common.sync
 import me.zhanghai.android.files.provider.common.withPartFile
 import me.zhanghai.android.files.util.TextCharset
@@ -97,13 +98,16 @@ class PlaylistStore(val dir: File) {
         save(name, M3u.write(paths, dir).toByteArray())
     }
 
-    private fun save(name: String, bytes: ByteArray) {
+    private fun save(name: String, bytes: ByteArray, expected: ByteArray? = null) {
         dir.mkdirs()
         val file = File(dir, name)
         // A copy first, then a rename: a failed write never leaves half a playlist.
         withPartFile(dir) { temp ->
             temp.writeBytes(bytes)
             temp.sync()
+            if (expected != null && (Files.isSymbolicLink(file.toPath()) || !bytesOf(name).contentEquals(expected))) {
+                throw IOException("Playlist changed meanwhile")
+            }
             if (!temp.renameTo(file)) throw IOException("Could not save $file")
         }
     }
@@ -198,6 +202,23 @@ class PlaylistStore(val dir: File) {
         if (!file.delete() && file.exists()) throw IOException("Could not delete $name")
     }
 
+    /** One pass over each playlist, so A → B and B → A do not collapse into one track. */
+    internal fun follow(paths: Map<String, String>): List<Exception> = synchronized(READ_MODIFY_WRITE_LOCK) {
+        buildList {
+            val renamed = paths.values.toHashSet()
+            for (name in names()) try {
+                val file = File(dir, name)
+                // Never replace a symlink, or change the bytes of a file in the user's batch.
+                if (Files.isSymbolicLink(file.toPath()) || file.path in renamed) continue
+                val before = bytesOf(name)
+                val after = transform(before) { M3u.follow(it, dir, paths) }
+                if (!before.contentEquals(after)) save(name, after, before)
+            } catch (e: IOException) {
+                add(e)
+            }
+        }
+    }
+
     fun isFavorite(path: String): Boolean = path in read(FAVORITES_FILE)
 
     /** Turns the heart on or off; returns whether the song is a favourite now. */
@@ -266,6 +287,22 @@ object M3u {
             if (index < order.lastIndex || pending.isNotEmpty()) block.withLineEnd() else block
         }.joinToString("") + pending.joinToString("")
     }
+
+    internal fun follow(text: String, baseDir: File, paths: Map<String, String>): String =
+        lines(text).joinToString("") { raw ->
+            val old = parse(raw, baseDir).singleOrNull() ?: return@joinToString raw
+            val source = generateSequence(old) { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) }
+                .firstOrNull(paths::containsKey) ?: return@joinToString raw
+            val target = paths.getValue(source) + old.removePrefix(source)
+            if ('\r' in target || '\n' in target) throw IOException("A playlist entry must fit on one line")
+            val name = raw.trimEnd('\r', '\n')
+            val next = when {
+                name.startsWith("file://") -> "file://$target"
+                name.startsWith('/') -> target
+                else -> line(target, baseDir)
+            }
+            next + raw.drop(name.length)
+        }
 
     fun parse(text: String, baseDir: File): List<String> =
         text.removePrefix("\uFEFF").lineSequence()

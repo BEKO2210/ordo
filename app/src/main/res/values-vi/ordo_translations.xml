@@ -2352,4 +2352,24 @@
     <string name="text_tool_start">Trang chủ văn bản</string>
     <string name="home_action_customize">Tuỳ chỉnh</string>
     <string name="home_action_legal">Pháp lý</string>
+    <string name="batch_number">Tên + số</string>
+    <string name="batch_extension">Đổi phần mở rộng</string>
+    <string name="batch_add">Thêm chữ</string>
+    <string name="batch_replace">Thay chữ</string>
+    <string name="batch_start">Bắt đầu từ</string>
+    <string name="batch_digits">Số chữ số</string>
+    <string name="batch_front">Số ở đầu</string>
+    <string name="batch_back">Số ở cuối</string>
+    <string name="batch_before">Chữ phía trước</string>
+    <string name="batch_after">Chữ phía sau</string>
+    <string name="batch_content">Chỉ đổi tên. Nội dung vẫn giữ nguyên.</string>
+    <string name="batch_unchanged">Giữ nguyên</string>
+    <string name="batch_duplicate">Trùng tên</string>
+    <string name="batch_long">Tên quá dài</string>
+    <string name="batch_issues">Xem vấn đề (%1$d)</string>
+    <string name="batch_confirm">Đổi tên (%1$d)</string>
+    <string name="batch_done">Đã đổi tên (%1$d)</string>
+    <string name="batch_limited">Chỉ đánh số. Ở đây mỗi tệp được đổi tên riêng.</string>
+    <string name="batch_unsupported">Không thể đổi tên nhiều tệp cùng lúc một cách an toàn ở đây.</string>
+    <string name="batch_ambiguous">Có nhiều kết quả khớp</string>
 </resources>

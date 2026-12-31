@@ -2093,4 +2093,24 @@
     <string name="document_add_icon">追加</string>
     <string name="pdf_empty_message">この端末に保存した PDF がここに表示されます。</string>
     <string name="pdf_pages_badge">%1$d ページ</string>
+    <string name="batch_number">名前＋番号</string>
+    <string name="batch_extension">拡張子を変更</string>
+    <string name="batch_add">文字を追加</string>
+    <string name="batch_replace">文字を置換</string>
+    <string name="batch_start">開始番号</string>
+    <string name="batch_digits">桁数</string>
+    <string name="batch_front">番号を先頭に</string>
+    <string name="batch_back">番号を末尾に</string>
+    <string name="batch_before">前に追加</string>
+    <string name="batch_after">後ろに追加</string>
+    <string name="batch_content">名前だけが変わり、内容は変わりません。</string>
+    <string name="batch_unchanged">変更なし</string>
+    <string name="batch_duplicate">名前が重複しています</string>
+    <string name="batch_long">名前が長すぎます</string>
+    <string name="batch_issues">問題を表示（%1$d 件）</string>
+    <string name="batch_confirm">%1$d 件の名前を変更</string>
+    <string name="batch_done">%1$d 件の名前を変更しました</string>
+    <string name="batch_limited">連番のみ。ここではファイル名を1つずつ変更します。</string>
+    <string name="batch_unsupported">ここでは複数のファイル名を安全に変更できません。</string>
+    <string name="batch_ambiguous">候補が複数あります</string>
 </resources>

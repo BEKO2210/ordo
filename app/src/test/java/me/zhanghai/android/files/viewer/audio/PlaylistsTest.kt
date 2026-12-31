@@ -179,4 +179,27 @@ class PlaylistsTest {
         assertEquals("../Rock/a.mp3", M3u.relative("/m/Rock/a.mp3", "/m/Playlists"))
         assertEquals("a.mp3", M3u.relative("/m/Playlists/a.mp3", "/m/Playlists"))
     }
+
+    @Test
+    fun aBatchNeverRewritesALinkOrAPlaylistThatIsItselfBeingRenamed() {
+        val old = song("old.mp3")
+        val original = "#EXTM3U\n$old\n"
+        store.dir.mkdirs()
+        val target = File(music, "original.txt").apply { writeText(original) }
+        val link = File(store.dir, "link.m3u8")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), target.toPath())
+        val moved = File(store.dir, "new.m3u8").apply { writeText(original) }
+        val before = File(store.dir, "old.m3u8")
+        store.follow(mapOf(old to song("new.mp3"), before.path to moved.path))
+        assertTrue(java.nio.file.Files.isSymbolicLink(link.toPath()))
+        assertEquals(original, target.readText())
+        assertEquals(original, moved.readText())
+    }
+
+    @Test
+    fun folderMovesInListsKeepRelativePathsAndTheBoundaryAfterTheName() {
+        val before = "#EXTM3U\r\n../AB/a.mp3\r\n../A/b.mp3\r\nfile://${song("A/c.mp3")}"
+        val after = "#EXTM3U\r\n../AB/a.mp3\r\n../Z/b.mp3\r\nfile://${song("Z/c.mp3")}"
+        assertEquals(after, M3u.follow(before, store.dir, mapOf(song("A") to song("Z"))))
+    }
 }

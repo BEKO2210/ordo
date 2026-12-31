@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Home testi</string>
     <string name="home_action_customize">Personalizza</string>
     <string name="home_action_legal">Note legali</string>
+    <string name="batch_number">Nome + numero</string>
+    <string name="batch_extension">Cambia estensione</string>
+    <string name="batch_add">Aggiungi testo</string>
+    <string name="batch_replace">Sostituisci testo</string>
+    <string name="batch_start">Inizio</string>
+    <string name="batch_digits">Cifre</string>
+    <string name="batch_front">Numero prima</string>
+    <string name="batch_back">Numero dopo</string>
+    <string name="batch_before">Testo prima</string>
+    <string name="batch_after">Testo dopo</string>
+    <string name="batch_content">Cambia solo il nome. Il contenuto resta uguale.</string>
+    <string name="batch_unchanged">Nessuna modifica</string>
+    <string name="batch_duplicate">Nome duplicato</string>
+    <string name="batch_long">Nome troppo lungo</string>
+    <string name="batch_issues">Mostra problemi (%1$d)</string>
+    <string name="batch_confirm">Rinomina (%1$d)</string>
+    <string name="batch_done">Elementi rinominati (%1$d)</string>
+    <string name="batch_limited">Solo numerazione. Qui i file si rinominano uno alla volta.</string>
+    <string name="batch_unsupported">Qui non è sicuro rinominare più file insieme.</string>
+    <string name="batch_ambiguous">Più corrispondenze</string>
 </resources>

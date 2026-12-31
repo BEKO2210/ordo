@@ -2372,4 +2372,24 @@
     <string name="text_tool_start">Tekstien etusivu</string>
     <string name="home_action_customize">Mukauta</string>
     <string name="home_action_legal">Lakiasiat</string>
+    <string name="batch_number">Nimi + numero</string>
+    <string name="batch_extension">Vaihda pääte</string>
+    <string name="batch_add">Lisää tekstiä</string>
+    <string name="batch_replace">Korvaa teksti</string>
+    <string name="batch_start">Alkunumero</string>
+    <string name="batch_digits">Numeroita</string>
+    <string name="batch_front">Numero alussa</string>
+    <string name="batch_back">Numero lopussa</string>
+    <string name="batch_before">Teksti ennen</string>
+    <string name="batch_after">Teksti jälkeen</string>
+    <string name="batch_content">Vain nimi vaihtuu. Sisältö ei muutu.</string>
+    <string name="batch_unchanged">Ei muutosta</string>
+    <string name="batch_duplicate">Sama nimi kahdesti</string>
+    <string name="batch_long">Liian pitkä nimi</string>
+    <string name="batch_issues">Näytä ongelmat (%1$d)</string>
+    <string name="batch_confirm">Nimeä uudelleen (%1$d)</string>
+    <string name="batch_done">Nimetty uudelleen (%1$d)</string>
+    <string name="batch_limited">Vain numerointi. Täällä tiedostot nimetään uudelleen yksitellen.</string>
+    <string name="batch_unsupported">Täällä ei voi nimetä useita tiedostoja turvallisesti kerralla.</string>
+    <string name="batch_ambiguous">Useita osumia</string>
 </resources>

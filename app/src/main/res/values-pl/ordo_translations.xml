@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Strona tekstów</string>
     <string name="home_action_customize">Dostosuj</string>
     <string name="home_action_legal">Informacje prawne</string>
+    <string name="batch_number">Nazwa + numer</string>
+    <string name="batch_extension">Zmień rozszerzenie</string>
+    <string name="batch_add">Dodaj tekst</string>
+    <string name="batch_replace">Zastąp tekst</string>
+    <string name="batch_start">Początek</string>
+    <string name="batch_digits">Cyfry</string>
+    <string name="batch_front">Numer z przodu</string>
+    <string name="batch_back">Numer na końcu</string>
+    <string name="batch_before">Tekst przed</string>
+    <string name="batch_after">Tekst po</string>
+    <string name="batch_content">Zmieni się tylko nazwa. Zawartość pozostanie taka sama.</string>
+    <string name="batch_unchanged">Bez zmian</string>
+    <string name="batch_duplicate">Powtórzona nazwa</string>
+    <string name="batch_long">Za długa nazwa</string>
+    <string name="batch_issues">Pokaż problemy (%1$d)</string>
+    <string name="batch_confirm">Zmień nazwy (%1$d)</string>
+    <string name="batch_done">Zmieniono nazwy (%1$d)</string>
+    <string name="batch_limited">Tylko numerowanie. Tutaj nazwa każdego pliku zmienia się osobno.</string>
+    <string name="batch_unsupported">Tutaj nie można bezpiecznie zmieniać nazw wielu plików naraz.</string>
+    <string name="batch_ambiguous">Wiele dopasowań</string>
 </resources>

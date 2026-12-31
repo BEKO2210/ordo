@@ -2269,4 +2269,24 @@
     <string name="text_tool_start">Úvod editoru</string>
     <string name="home_action_customize">Přizpůsobit</string>
     <string name="home_action_legal">Právní informace</string>
+    <string name="batch_number">Název + číslo</string>
+    <string name="batch_extension">Změnit příponu</string>
+    <string name="batch_add">Přidat text</string>
+    <string name="batch_replace">Nahradit text</string>
+    <string name="batch_start">Začít od</string>
+    <string name="batch_digits">Číslice</string>
+    <string name="batch_front">Číslo na začátku</string>
+    <string name="batch_back">Číslo na konci</string>
+    <string name="batch_before">Text před</string>
+    <string name="batch_after">Text za</string>
+    <string name="batch_content">Změní se jen název. Obsah zůstane stejný.</string>
+    <string name="batch_unchanged">Beze změny</string>
+    <string name="batch_duplicate">Duplicitní název</string>
+    <string name="batch_long">Příliš dlouhý název</string>
+    <string name="batch_issues">Zobrazit problémy (%1$d)</string>
+    <string name="batch_confirm">Přejmenovat (%1$d)</string>
+    <string name="batch_done">Přejmenováno (%1$d)</string>
+    <string name="batch_limited">Pouze číslování. Zde se soubory přejmenovávají po jednom.</string>
+    <string name="batch_unsupported">Zde nelze bezpečně přejmenovat více souborů najednou.</string>
+    <string name="batch_ambiguous">Více shod</string>
 </resources>

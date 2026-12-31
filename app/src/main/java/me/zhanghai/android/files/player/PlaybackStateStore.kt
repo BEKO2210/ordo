@@ -9,6 +9,7 @@ import android.content.Context
 import androidx.annotation.MainThread
 import androidx.core.content.edit
 import androidx.media3.common.Player
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 import org.json.JSONArray
 import org.json.JSONObject
@@ -35,11 +36,11 @@ class PlaybackStateStore(context: Context) {
 
     /** Return the paths written, so the player's last-save check compares against the renamed queue. */
     @MainThread
-    internal fun follow(from: String, to: String): List<String>? {
+    internal fun follow(changes: PathChanges): List<String>? {
         val raw = preferences.getString(KEY_QUEUE, null) ?: return null
-        if (from.substringAfterLast('/') !in raw) return null
+        if (changes.single != null && changes.single.substringAfterLast('/') !in raw) return null
         val paths = decodeQueue(raw) ?: return null
-        val renamed = paths.map { (Renamed.of(it, from, to) as? Renamed.To)?.name ?: it }
+        val renamed = paths.map { (changes(it) as? Renamed.To)?.name ?: it }
         if (paths == renamed) return null
         writeQueue(renamed)
         return renamed

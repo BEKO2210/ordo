@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Головна текстів</string>
     <string name="home_action_customize">Змінити</string>
     <string name="home_action_legal">Правова інформація</string>
+    <string name="batch_number">Назва + номер</string>
+    <string name="batch_extension">Змінити розширення</string>
+    <string name="batch_add">Додати текст</string>
+    <string name="batch_replace">Замінити текст</string>
+    <string name="batch_start">Почати з</string>
+    <string name="batch_digits">Цифри</string>
+    <string name="batch_front">Номер на початку</string>
+    <string name="batch_back">Номер у кінці</string>
+    <string name="batch_before">Текст перед</string>
+    <string name="batch_after">Текст після</string>
+    <string name="batch_content">Змінюється лише назва. Вміст залишається тим самим.</string>
+    <string name="batch_unchanged">Без змін</string>
+    <string name="batch_duplicate">Назва повторюється</string>
+    <string name="batch_long">Назва задовга</string>
+    <string name="batch_issues">Показати проблеми (%1$d)</string>
+    <string name="batch_confirm">Перейменувати (%1$d)</string>
+    <string name="batch_done">Перейменовано (%1$d)</string>
+    <string name="batch_limited">Лише нумерація. Тут файли перейменовуються по одному.</string>
+    <string name="batch_unsupported">Тут неможливо безпечно перейменувати кілька файлів одразу.</string>
+    <string name="batch_ambiguous">Кілька збігів</string>
 </resources>

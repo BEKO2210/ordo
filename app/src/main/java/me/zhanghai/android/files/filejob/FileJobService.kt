@@ -490,6 +490,17 @@ class FileJobService : Service() {
             startJob(RenameFileJob(path, newName), context)
         }
 
+        internal fun renameBatch(
+            plan: RenameBatch.Plan, context: Context, offerUndo: ((RenameBatch.Plan, Int) -> Unit)? = null
+        ) {
+            startJob(object : FileJob() {
+                override fun run() {
+                    val reverse = RenameBatch.apply(plan)
+                    if (offerUndo != null) service.mainHandler.post { offerUndo(reverse, plan.count) }
+                }
+            }, context)
+        }
+
         fun restoreSeLinuxContext(path: Path, recursive: Boolean, context: Context) {
             startJob(RestoreFileSeLinuxContextJob(path, recursive), context)
         }

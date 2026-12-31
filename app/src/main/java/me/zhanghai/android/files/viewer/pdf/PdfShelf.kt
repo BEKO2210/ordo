@@ -15,7 +15,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.FilePlaceStore
-import me.zhanghai.android.files.viewer.Renamed
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.document.DocumentFile
 
 /** Always checked on IO, including on a preview hit. The file list's "show hidden" never applies here. */
@@ -85,9 +85,9 @@ internal class PdfShelf(private val context: Context) {
         FilePlaceStore.enqueue { changed() }
     }
 
-    fun moved(from: String, to: String) {
+    fun moved(changes: PathChanges) {
         PdfPreviews.clear()
-        for (store in listOf(pages, recent, pins)) store.scheduleRename { Renamed.of(it, from, to) }
+        for (store in listOf(pages, recent, pins)) store.scheduleRename(changes)
         FilePlaceStore.enqueue { changed() }
     }
 

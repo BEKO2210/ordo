@@ -739,6 +739,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         viewModel.trashUndo.bind(viewLifecycleOwner, binding.contentLayout, binding.speedDialView)
+        bindRenameUndo(binding.contentLayout, binding.speedDialView) { viewModel.reload() }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
@@ -2042,7 +2043,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             // Only plain local files: a symbolic link would leave its target unprotected.
             menu.findItem(R.id.action_move_to_vault).isVisible = !isAnyFileReadOnly &&
                 files.all { it.path.isLinuxPath && it.attributesNoFollowLinks.isRegularFile }
-            menu.findItem(R.id.action_rename).isVisible = !isAnyFileReadOnly && !isAnyFileArchivePath
+            menu.findItem(R.id.action_rename).isVisible =
+                files.size > 1 || !isAnyFileReadOnly && !isAnyFileArchivePath
             menu.findItem(R.id.action_copy)
                 .setIcon(
                     if (areAllFilesArchivePaths) {
@@ -2218,8 +2220,22 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 if (files.size == 1) {
                     showRenameFileDialog(files.single())
                 } else {
-                    val inListOrder = files.sortedWith(viewModel.sortOptions.createComparator())
-                    BatchRenameDialogFragment.show(fileItemSetOf(*inListOrder.toTypedArray()), this)
+                    if (files.any { it.path.isArchivePath || VaultProvider.isVault(it.path) || it.path.fileSystem.isReadOnly }) {
+                        showToast(R.string.batch_unsupported)
+                        return true
+                    }
+                    // Search results and grouped lists need not follow the folder's comparator.
+                    val selected = files.mapTo(hashSetOf()) { it.path }
+                    val inListOrder = FileItemSet()
+                    for (i in 0 until adapter.itemCount) {
+                        val file = adapter.getItem(i)
+                        if (file.path in selected) inListOrder.add(file)
+                    }
+                    if (inListOrder.size != files.size) {
+                        showToast(R.string.file_job_reason_gone)
+                        return true
+                    }
+                    BatchRenameDialogFragment.show(inListOrder, this)
                 }
                 viewModel.selectFiles(files, false)
                 true

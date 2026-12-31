@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Начало – текст</string>
     <string name="home_action_customize">Персонализиране</string>
     <string name="home_action_legal">Правна информация</string>
+    <string name="batch_number">Име + номер</string>
+    <string name="batch_extension">Смяна на разширение</string>
+    <string name="batch_add">Добавяне на текст</string>
+    <string name="batch_replace">Замяна на текст</string>
+    <string name="batch_start">Начало</string>
+    <string name="batch_digits">Цифри</string>
+    <string name="batch_front">Номер отпред</string>
+    <string name="batch_back">Номер отзад</string>
+    <string name="batch_before">Текст преди</string>
+    <string name="batch_after">Текст след</string>
+    <string name="batch_content">Променя се само името. Съдържанието остава същото.</string>
+    <string name="batch_unchanged">Без промяна</string>
+    <string name="batch_duplicate">Повторено име</string>
+    <string name="batch_long">Името е твърде дълго</string>
+    <string name="batch_issues">Показване на проблеми (%1$d)</string>
+    <string name="batch_confirm">Преименуване (%1$d)</string>
+    <string name="batch_done">Преименувани (%1$d)</string>
+    <string name="batch_limited">Само номериране. Тук файловете се преименуват един по един.</string>
+    <string name="batch_unsupported">Тук не е безопасно да преименуваш няколко файла наведнъж.</string>
+    <string name="batch_ambiguous">Няколко съвпадения</string>
 </resources>

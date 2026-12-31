@@ -10,6 +10,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java8.nio.file.Path
 import java8.nio.file.Paths
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 
 /**
@@ -38,10 +39,10 @@ object AudioQueueRequests {
     }
 
     /** The path list may still be waiting for a controller. Running video queues maintain their own URI lists. */
-    internal fun follow(from: String, to: String) {
+    internal fun follow(changes: PathChanges) {
         for (token in pending.keys) update(token) { request ->
             val paths = request.paths.map { path ->
-                val moved = Renamed.of(path.toUri().toString(), from, to) as? Renamed.To
+                val moved = changes(path.toUri().toString()) as? Renamed.To
                 if (moved == null) path else Paths.get(URI.create(moved.name))
             }
             if (paths == request.paths) request else Request(paths, request.startIndex, request.uris,

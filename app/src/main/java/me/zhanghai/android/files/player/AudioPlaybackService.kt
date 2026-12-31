@@ -68,6 +68,7 @@ import me.zhanghai.android.files.player.headphones.HeadphoneOutput
 import me.zhanghai.android.files.player.output.HiResOutput
 import me.zhanghai.android.files.player.output.OutputPlan
 import me.zhanghai.android.files.player.output.OutputPolicy
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.viewer.audio.MusicCatalog
 import me.zhanghai.android.files.viewer.audio.MusicFilter
@@ -1461,7 +1462,7 @@ class AudioPlaybackService : MediaSessionService() {
         private val queueNames = MediaNames<MediaItem>(IdentityHashMap()) { it.mediaId }
 
         /** Keep the persisted paths usable across a restart. Leave the live decoder and its position alone. */
-        internal fun follow(context: Context, from: String, to: String) {
+        internal fun follow(context: Context, changes: PathChanges) {
             val items = sequence {
                 running?.let { service ->
                     for (queue in setOf(service.player, service.mediaSession.player)) {
@@ -1470,8 +1471,8 @@ class AudioPlaybackService : MediaSessionService() {
                 }
                 yieldAll(clearedQueue?.state?.mediaItems.orEmpty())
             }
-            queueNames.follow(items, from, to)
-            PlaybackStateStore(context).follow(from, to)?.let { running?.lastQueue = it }
+            queueNames.follow(items, changes)
+            PlaybackStateStore(context).follow(changes)?.let { running?.lastQueue = it }
         }
 
         internal fun forgetOpen(paths: Set<String>, fromPlayer: Boolean = false) {

@@ -2647,4 +2647,24 @@
     <string name="document_add_icon">जोड़ें</string>
     <string name="pdf_empty_message">इस डिवाइस पर सेव की गई PDF यहाँ दिखेंगी।</string>
     <string name="pdf_pages_badge">%1$d पेज</string>
+    <string name="batch_number">नाम + नंबर</string>
+    <string name="batch_extension">एक्सटेंशन बदलें</string>
+    <string name="batch_add">टेक्स्ट जोड़ें</string>
+    <string name="batch_replace">टेक्स्ट बदलें</string>
+    <string name="batch_start">शुरुआती नंबर</string>
+    <string name="batch_digits">अंक</string>
+    <string name="batch_front">नंबर पहले</string>
+    <string name="batch_back">नंबर बाद में</string>
+    <string name="batch_before">पहले का टेक्स्ट</string>
+    <string name="batch_after">बाद का टेक्स्ट</string>
+    <string name="batch_content">सिर्फ़ नाम बदलेगा। सामग्री वही रहेगी।</string>
+    <string name="batch_unchanged">कोई बदलाव नहीं</string>
+    <string name="batch_duplicate">नाम दोहराया गया</string>
+    <string name="batch_long">नाम बहुत लंबा है</string>
+    <string name="batch_issues">समस्याएँ देखें (%1$d)</string>
+    <string name="batch_confirm">%1$d के नाम बदलें</string>
+    <string name="batch_done">%1$d के नाम बदले गए</string>
+    <string name="batch_limited">सिर्फ़ नंबर जोड़ें। यहाँ एक बार में एक फ़ाइल का नाम बदलता है।</string>
+    <string name="batch_unsupported">यहाँ कई फ़ाइलों के नाम एक साथ बदलना सुरक्षित नहीं है।</string>
+    <string name="batch_ambiguous">कई मिलान मिले</string>
 </resources>

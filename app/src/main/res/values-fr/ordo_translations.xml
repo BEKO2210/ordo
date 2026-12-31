@@ -2098,4 +2098,24 @@
     <string name="document_add_icon">Ajouter</string>
     <string name="pdf_empty_message">Les PDF enregistrés sur cet appareil apparaîtront ici.</string>
     <string name="pdf_pages_badge">%1$d p.</string>
+    <string name="batch_number">Nom + numéro</string>
+    <string name="batch_extension">Changer l’extension</string>
+    <string name="batch_add">Ajouter du texte</string>
+    <string name="batch_replace">Remplacer du texte</string>
+    <string name="batch_start">Départ</string>
+    <string name="batch_digits">Chiffres</string>
+    <string name="batch_front">Numéro au début</string>
+    <string name="batch_back">Numéro à la fin</string>
+    <string name="batch_before">Texte avant</string>
+    <string name="batch_after">Texte après</string>
+    <string name="batch_content">Seul le nom change. Le contenu reste identique.</string>
+    <string name="batch_unchanged">Sans changement</string>
+    <string name="batch_duplicate">Nom en double</string>
+    <string name="batch_long">Nom trop long</string>
+    <string name="batch_issues">Voir les problèmes (%1$d)</string>
+    <string name="batch_confirm">Renommer (%1$d)</string>
+    <string name="batch_done">Éléments renommés (%1$d)</string>
+    <string name="batch_limited">Numérotation uniquement. Ici, les fichiers sont renommés un à un.</string>
+    <string name="batch_unsupported">Ce stockage ne permet pas de renommer plusieurs fichiers en toute sécurité.</string>
+    <string name="batch_ambiguous">Plusieurs correspondances</string>
 </resources>

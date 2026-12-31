@@ -2279,4 +2279,24 @@
     <string name="text_tool_start">Tekst-start</string>
     <string name="home_action_customize">Tilpas</string>
     <string name="home_action_legal">Juridisk</string>
+    <string name="batch_number">Navn + nummer</string>
+    <string name="batch_extension">Skift filtype</string>
+    <string name="batch_add">Tilføj tekst</string>
+    <string name="batch_replace">Erstat tekst</string>
+    <string name="batch_start">Start ved</string>
+    <string name="batch_digits">Cifre</string>
+    <string name="batch_front">Nummer først</string>
+    <string name="batch_back">Nummer sidst</string>
+    <string name="batch_before">Tekst før</string>
+    <string name="batch_after">Tekst efter</string>
+    <string name="batch_content">Kun navnet ændres. Indholdet er det samme.</string>
+    <string name="batch_unchanged">Uændret</string>
+    <string name="batch_duplicate">Navnet er brugt to gange</string>
+    <string name="batch_long">Navnet er for langt</string>
+    <string name="batch_issues">Vis problemer (%1$d)</string>
+    <string name="batch_confirm">Omdøb (%1$d)</string>
+    <string name="batch_done">Omdøbt (%1$d)</string>
+    <string name="batch_limited">Kun nummerering. Her omdøbes én fil ad gangen.</string>
+    <string name="batch_unsupported">Her kan du ikke omdøbe flere filer på én gang på en sikker måde.</string>
+    <string name="batch_ambiguous">Flere match</string>
 </resources>

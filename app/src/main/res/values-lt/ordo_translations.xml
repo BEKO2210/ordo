@@ -2349,4 +2349,24 @@
     <string name="text_tool_start">Tekstų pradžia</string>
     <string name="home_action_customize">Tinkinti</string>
     <string name="home_action_legal">Teisinė informacija</string>
+    <string name="batch_number">Vardas + numeris</string>
+    <string name="batch_extension">Keisti plėtinį</string>
+    <string name="batch_add">Pridėti tekstą</string>
+    <string name="batch_replace">Pakeisti tekstą</string>
+    <string name="batch_start">Pradėti nuo</string>
+    <string name="batch_digits">Skaitmenys</string>
+    <string name="batch_front">Numeris pradžioje</string>
+    <string name="batch_back">Numeris pabaigoje</string>
+    <string name="batch_before">Tekstas prieš</string>
+    <string name="batch_after">Tekstas po</string>
+    <string name="batch_content">Keičiasi tik vardas. Turinys lieka toks pat.</string>
+    <string name="batch_unchanged">Nesikeičia</string>
+    <string name="batch_duplicate">Vardas kartojasi</string>
+    <string name="batch_long">Per ilgas vardas</string>
+    <string name="batch_issues">Rodyti problemas (%1$d)</string>
+    <string name="batch_confirm">Pervadinti (%1$d)</string>
+    <string name="batch_done">Pervadinta (%1$d)</string>
+    <string name="batch_limited">Tik numeravimas. Čia failai pervadinami po vieną.</string>
+    <string name="batch_unsupported">Čia negalima saugiai pervadinti kelių failų vienu metu.</string>
+    <string name="batch_ambiguous">Keli atitikmenys</string>
 </resources>

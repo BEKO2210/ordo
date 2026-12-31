@@ -2647,4 +2647,24 @@
     <string name="document_add_icon">যোগ করুন</string>
     <string name="pdf_empty_message">এই ডিভাইসে সেভ করা PDF এখানে দেখা যাবে।</string>
     <string name="pdf_pages_badge">%1$d পৃষ্ঠা</string>
+    <string name="batch_number">নাম + নম্বর</string>
+    <string name="batch_extension">এক্সটেনশন বদলান</string>
+    <string name="batch_add">লেখা যোগ করুন</string>
+    <string name="batch_replace">লেখা বদলান</string>
+    <string name="batch_start">শুরুর সংখ্যা</string>
+    <string name="batch_digits">অঙ্ক</string>
+    <string name="batch_front">আগে নম্বর</string>
+    <string name="batch_back">পরে নম্বর</string>
+    <string name="batch_before">আগের লেখা</string>
+    <string name="batch_after">পরের লেখা</string>
+    <string name="batch_content">শুধু নাম বদলাবে। ভেতরের বিষয়বস্তু একই থাকবে।</string>
+    <string name="batch_unchanged">একই থাকবে</string>
+    <string name="batch_duplicate">একই নাম দুবার</string>
+    <string name="batch_long">নাম খুব বড়</string>
+    <string name="batch_issues">সমস্যা দেখুন (%1$d)</string>
+    <string name="batch_confirm">%1$dটির নাম বদলান</string>
+    <string name="batch_done">%1$dটির নাম বদলেছে</string>
+    <string name="batch_limited">শুধু নম্বর দেওয়া যায়। এখানে একবারে একটি ফাইলের নাম বদলায়।</string>
+    <string name="batch_unsupported">এখানে একসঙ্গে একাধিক ফাইলের নাম নিরাপদে বদলানো যায় না।</string>
+    <string name="batch_ambiguous">একাধিক মিল</string>
 </resources>

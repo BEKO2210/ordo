@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Start van Tekst</string>
     <string name="home_action_customize">Aanpassen</string>
     <string name="home_action_legal">Juridisch</string>
+    <string name="batch_number">Naam + nummer</string>
+    <string name="batch_extension">Extensie wijzigen</string>
+    <string name="batch_add">Tekst toevoegen</string>
+    <string name="batch_replace">Tekst vervangen</string>
+    <string name="batch_start">Begin bij</string>
+    <string name="batch_digits">Cijfers</string>
+    <string name="batch_front">Nummer vooraan</string>
+    <string name="batch_back">Nummer achteraan</string>
+    <string name="batch_before">Tekst ervoor</string>
+    <string name="batch_after">Tekst erna</string>
+    <string name="batch_content">Alleen de naam verandert. De inhoud blijft gelijk.</string>
+    <string name="batch_unchanged">Blijft gelijk</string>
+    <string name="batch_duplicate">Dubbele naam</string>
+    <string name="batch_long">Naam te lang</string>
+    <string name="batch_issues">Problemen tonen (%1$d)</string>
+    <string name="batch_confirm">Hernoemen (%1$d)</string>
+    <string name="batch_done">Hernoemd (%1$d)</string>
+    <string name="batch_limited">Alleen nummeren. Bestanden krijgen hier een voor een een nieuwe naam.</string>
+    <string name="batch_unsupported">Hier kun je niet veilig meerdere bestanden tegelijk hernoemen.</string>
+    <string name="batch_ambiguous">Meerdere matches</string>
 </resources>

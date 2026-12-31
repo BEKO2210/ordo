@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">텍스트 홈</string>
     <string name="home_action_customize">맞춤 설정</string>
     <string name="home_action_legal">법적 정보</string>
+    <string name="batch_number">이름 + 번호</string>
+    <string name="batch_extension">확장자 변경</string>
+    <string name="batch_add">텍스트 추가</string>
+    <string name="batch_replace">텍스트 바꾸기</string>
+    <string name="batch_start">시작 번호</string>
+    <string name="batch_digits">자릿수</string>
+    <string name="batch_front">앞에 번호</string>
+    <string name="batch_back">뒤에 번호</string>
+    <string name="batch_before">앞에 붙일 텍스트</string>
+    <string name="batch_after">뒤에 붙일 텍스트</string>
+    <string name="batch_content">이름만 바뀌고 내용은 그대로 유지됩니다.</string>
+    <string name="batch_unchanged">변경 없음</string>
+    <string name="batch_duplicate">중복된 이름</string>
+    <string name="batch_long">이름이 너무 김</string>
+    <string name="batch_issues">문제 보기(%1$d개)</string>
+    <string name="batch_confirm">%1$d개 이름 변경</string>
+    <string name="batch_done">%1$d개 이름 변경됨</string>
+    <string name="batch_limited">번호만 붙일 수 있습니다. 여기서는 파일 이름을 하나씩 바꿉니다.</string>
+    <string name="batch_unsupported">여기서는 여러 파일의 이름을 안전하게 변경할 수 없습니다.</string>
+    <string name="batch_ambiguous">일치하는 항목이 여러 개임</string>
 </resources>

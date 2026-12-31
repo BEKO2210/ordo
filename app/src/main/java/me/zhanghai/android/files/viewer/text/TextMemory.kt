@@ -26,6 +26,7 @@ import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.viewer.pdf.PdfShelf
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 
 /**
@@ -40,36 +41,47 @@ internal fun mayRemember(file: Path, externalRoots: List<String>?): Boolean =
  * with a folder they are in. The order of the calls is kept. Should the process end in between, a draft stays under its last name.
  */
 internal object TextMemory {
-    fun moved(source: Path, target: Path) = renamed(source, target)
+    fun moved(source: Path, target: Path) {
+        val from = nameOf(source)
+        val to = nameOf(target)
+        // On Android 7–10, even a local card may have been renamed through its document tree.
+        val local = VolumeAccess.directPath(target).isLinuxPath
+        follow(PathChanges(mapOf(from to to)), "/${Trash.DIRECTORY_NAME}/" !in to, local)
+        if (!local) forgetPlaces(from)
+    }
+
+    /** Local names only. A window, draft or saved queue never sees a staging path. */
+    fun moved(changes: Map<Path, Path>) {
+        follow(PathChanges(changes.entries.associate { nameOf(it.key) to nameOf(it.value) }), true)
+    }
 
     /** For good. What was typed and not saved was not in the file: it stays under "Not saved". */
-    fun deleted(path: Path) = renamed(path, null)
+    fun deleted(path: Path) = forgetPlaces(nameOf(path))
+
+    private fun forgetPlaces(from: String) = places { Renamed.of(it, from, null) }
+
+    private fun places(renamed: (String) -> Renamed) {
+        for (store in listOf(TextPlaceStore(application), TextViewStore(application), TextPins())) {
+            store.scheduleRename(renamed)
+        }
+    }
 
     @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-    private fun renamed(source: Path, target: Path?) {
-        val from = nameOf(source)
-        val to = target?.let(::nameOf)
+    private fun follow(changes: PathChanges, mediaMove: Boolean, local: Boolean = true) {
         // Windows first: what they keep from now on is kept under the new name.
-        if (to != null) {
-            val mediaMove = "/${Trash.DIRECTORY_NAME}/" !in to
-            if (mediaMove) ImageViewerPathsViewModel.follow(from, to)
-            TextEditorViewModel.windows.forEach { it.follow(from, to) }
-            TextEditorActivity.followPdfs(from, to)
-            // Trash is reversible. Never replace a saved song by the trash payload.
-            if (mediaMove) MediaWindow.dispatch {
-                AudioQueueRequests.follow(from, to)
-                VideoPlayerActivity.follow(from, to)
-                AudioPlaybackService.follow(application, from, to)
-            }
-            TextDrafts.rename { Renamed.of(it, from, to) }
-            PdfShelf(application).moved(from, to)
+        if (mediaMove) ImageViewerPathsViewModel.follow(changes)
+        TextEditorViewModel.windows.forEach { it.follow(changes) }
+        TextEditorActivity.followPdfs(changes)
+        // Trash is reversible. Never replace a saved song by the trash payload.
+        if (mediaMove) MediaWindow.dispatch {
+            AudioQueueRequests.follow(changes)
+            VideoPlayerActivity.follow(changes)
+            AudioPlaybackService.follow(application, changes)
         }
-        // On Android 7–10, even a local card may have been renamed through its document tree.
-        val local = to?.takeIf { VolumeAccess.directPath(target).isLinuxPath }
-        for (store in listOf(TextPlaceStore(application), TextViewStore(application), TextPins())) {
-            store.scheduleRename { Renamed.of(it, from, local) }
-        }
-        if (to != null) inPlaceWrites.renameKept { (Renamed.of(nameOf(it), from, to) as? Renamed.To)?.let { moved -> Paths.get(URI(moved.name)) } }
+        TextDrafts.rename(changes)
+        PdfShelf(application).moved(changes)
+        if (local) places(changes)
+        inPlaceWrites.renameKept { (changes(nameOf(it)) as? Renamed.To)?.let { moved -> Paths.get(URI(moved.name)) } }
     }
 }
 

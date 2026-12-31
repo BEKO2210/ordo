@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="batch_number">Name + Nummer</string>
+    <string name="batch_extension">Endung ändern</string>
+    <string name="batch_add">Text ergänzen</string>
+    <string name="batch_replace">Text ersetzen</string>
+    <string name="batch_start">Startzahl</string>
+    <string name="batch_digits">Stellen</string>
+    <string name="batch_front">Nummer vorn</string>
+    <string name="batch_back">Nummer hinten</string>
+    <string name="batch_before">Text davor</string>
+    <string name="batch_after">Text dahinter</string>
+    <string name="batch_content">Nur der Name ändert sich. Der Inhalt bleibt gleich.</string>
+    <string name="batch_unchanged">Bleibt gleich</string>
+    <string name="batch_duplicate">Name doppelt</string>
+    <string name="batch_long">Name zu lang</string>
+    <string name="batch_issues">Probleme anzeigen (%1$d)</string>
+    <string name="batch_confirm">%1$d umbenennen</string>
+    <string name="batch_done">%1$d umbenannt</string>
+    <string name="batch_limited">Nur Nummerieren. Hier wird jede Datei einzeln umbenannt.</string>
+    <string name="batch_unsupported">Hier lassen sich mehrere Dateien nicht sicher umbenennen.</string>
+    <string name="batch_ambiguous">Zuordnung unklar</string>
+</resources>

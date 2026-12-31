@@ -20,6 +20,7 @@ import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.storage.VolumeAccess
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.FileJobService
+import me.zhanghai.android.files.filejob.RenameTransaction
 import me.zhanghai.android.files.provider.document.isDocumentPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
 import me.zhanghai.android.files.provider.linux.isLinuxPath
@@ -244,12 +245,17 @@ internal class PartFileJournal(
     internal fun recordVaultPart(part: Path): String =
         (VAULT_PART + part.toJournalString()).also(::recordRequired)
 
-    /** Save the chosen destination before moving the first file of an image and its edits. */
+    /** Change the phase of a claimed operation before making any change in the next phase. */
     @Synchronized
-    internal fun redirectImage(record: String, updated: String) {
+    internal fun updateRequired(record: String, updated: String, installed: (() -> Unit)? = null) {
         val index = live.indexOf(record)
-        if (index < 0) throw IOException("Image replacement no longer claimed")
-        write(withoutRecord(record) + updated)
+        if (index < 0) throw IOException("Journal entry no longer claimed")
+        write(withoutRecord(record) + updated) {
+            if (installed != null) {
+                live[index] = updated
+                installed()
+            }
+        }
         live[index] = updated
     }
 
@@ -363,6 +369,7 @@ internal class PartFileJournal(
     ) {
         for (record in pending()) {
             if (record.startsWith(SHORT_DOCUMENT) || record.startsWith(REPORTED) ||
+                record.startsWith(RenameTransaction.PREFIX) ||
                 record.startsWith(me.zhanghai.android.files.editor.image.ImageFileUnits.JOURNAL_PREFIX)) continue
             val (target, backup) = record.removePrefix(KEPT).split(SEPARATOR).takeIf { it.size == 2 } ?: listOf(null, null)
             val isBackup = target != null && backup != null && ForeignCopyMove.isBackupFileName(backup)
@@ -434,7 +441,7 @@ internal class PartFileJournal(
     // Ordinary copies alone do not need a flush per file. While even one vault part is on
     // the list, every replacement of the journal must preserve it across power loss.
     @Throws(IOException::class)
-    private fun write(paths: Set<String>) {
+    private fun write(paths: Set<String>, installed: () -> Unit = {}) {
         val vault = paths.any { it.startsWith(VAULT_PART) }
         val sync = vault || isSynced && paths.isNotEmpty()
         val temp = File(file.path + ".new")
@@ -445,7 +452,8 @@ internal class PartFileJournal(
         if (!temp.renameTo(file)) {
             throw IOException("Cannot rename $temp to $file")
         }
-        if (sync) LinuxCopyMove.syncDirectoryOf(file.path, requireSync = vault)
+        installed()
+        if (sync) LinuxCopyMove.syncDirectoryOf(file.path, requireSync = vault || paths.any { it.startsWith(RenameTransaction.PREFIX) })
     }
 
     companion object {
@@ -582,6 +590,7 @@ private fun isThereOrNull(path: String): Boolean? =
 /** Puts back the files whose replace an earlier, killed process or a lost connection cut off. May block on I/O. */
 internal fun putBackReplacedFiles() {
     try {
+        RenameTransaction.recover()
         me.zhanghai.android.files.editor.image.ImageFileUnits.recoverReplacements()
         inPlaceWrites.recover()
     } finally {

@@ -2365,4 +2365,24 @@
     <string name="text_tool_start">Metin ana ekranı</string>
     <string name="home_action_customize">Özelleştir</string>
     <string name="home_action_legal">Yasal bilgiler</string>
+    <string name="batch_number">Ad + numara</string>
+    <string name="batch_extension">Uzantıyı değiştir</string>
+    <string name="batch_add">Metin ekle</string>
+    <string name="batch_replace">Metni değiştir</string>
+    <string name="batch_start">Başlangıç</string>
+    <string name="batch_digits">Basamak</string>
+    <string name="batch_front">Numara başta</string>
+    <string name="batch_back">Numara sonda</string>
+    <string name="batch_before">Önceki metin</string>
+    <string name="batch_after">Sonraki metin</string>
+    <string name="batch_content">Yalnızca ad değişir. İçerik aynı kalır.</string>
+    <string name="batch_unchanged">Aynı kalır</string>
+    <string name="batch_duplicate">Yinelenen ad</string>
+    <string name="batch_long">Ad çok uzun</string>
+    <string name="batch_issues">Sorunları göster (%1$d)</string>
+    <string name="batch_confirm">Yeniden adlandır (%1$d)</string>
+    <string name="batch_done">Yeniden adlandırıldı (%1$d)</string>
+    <string name="batch_limited">Yalnızca numaralandırma. Burada dosyalar tek tek yeniden adlandırılır.</string>
+    <string name="batch_unsupported">Burada birden çok dosya güvenle yeniden adlandırılamaz.</string>
+    <string name="batch_ambiguous">Birden çok eşleşme</string>
 </resources>

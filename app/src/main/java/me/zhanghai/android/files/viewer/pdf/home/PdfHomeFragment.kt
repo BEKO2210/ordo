@@ -48,6 +48,7 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.loadFileItem
 import me.zhanghai.android.files.filejob.FileJobService
 import me.zhanghai.android.files.filelist.BatchRenameDialogFragment
+import me.zhanghai.android.files.filelist.bindRenameUndo
 import me.zhanghai.android.files.filelist.ConfirmDeleteFilesDialogFragment
 import me.zhanghai.android.files.filelist.FileItemSet
 import me.zhanghai.android.files.filelist.FileListActivity
@@ -174,6 +175,7 @@ class PdfHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcce
         binding.recyclerView.addItemDecoration(adapter.spacing())
         setUpSelectionBar()
         state.trashUndo.bind(viewLifecycleOwner, binding.root)
+        bindRenameUndo(binding.root) { load() }
         HiddenFromView.changes.observe(viewLifecycleOwner) { load() }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

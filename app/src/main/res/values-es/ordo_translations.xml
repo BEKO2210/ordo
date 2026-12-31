@@ -2098,4 +2098,24 @@
     <string name="document_add_icon">Añadir</string>
     <string name="pdf_empty_message">Aquí verás los PDF que guardes en este dispositivo.</string>
     <string name="pdf_pages_badge">%1$d pág.</string>
+    <string name="batch_number">Nombre + número</string>
+    <string name="batch_extension">Cambiar extensión</string>
+    <string name="batch_add">Añadir texto</string>
+    <string name="batch_replace">Reemplazar texto</string>
+    <string name="batch_start">Inicio</string>
+    <string name="batch_digits">Cifras</string>
+    <string name="batch_front">Número al inicio</string>
+    <string name="batch_back">Número al final</string>
+    <string name="batch_before">Texto antes</string>
+    <string name="batch_after">Texto después</string>
+    <string name="batch_content">Solo cambia el nombre. El contenido sigue igual.</string>
+    <string name="batch_unchanged">Sin cambios</string>
+    <string name="batch_duplicate">Nombre duplicado</string>
+    <string name="batch_long">Nombre demasiado largo</string>
+    <string name="batch_issues">Ver problemas (%1$d)</string>
+    <string name="batch_confirm">Renombrar %1$d</string>
+    <string name="batch_done">Se cambió el nombre de %1$d</string>
+    <string name="batch_limited">Solo numeración. Aquí se cambia el nombre de cada archivo por separado.</string>
+    <string name="batch_unsupported">Aquí no es seguro cambiar varios nombres a la vez.</string>
+    <string name="batch_ambiguous">Varias coincidencias</string>
 </resources>

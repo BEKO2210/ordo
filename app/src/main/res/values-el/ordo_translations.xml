@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Αρχική κειμένων</string>
     <string name="home_action_customize">Προσαρμογή</string>
     <string name="home_action_legal">Νομικά</string>
+    <string name="batch_number">Όνομα + αριθμός</string>
+    <string name="batch_extension">Αλλαγή επέκτασης</string>
+    <string name="batch_add">Προσθήκη κειμένου</string>
+    <string name="batch_replace">Αλλαγή κειμένου</string>
+    <string name="batch_start">Αρχή από</string>
+    <string name="batch_digits">Ψηφία</string>
+    <string name="batch_front">Αριθμός στην αρχή</string>
+    <string name="batch_back">Αριθμός στο τέλος</string>
+    <string name="batch_before">Κείμενο πριν</string>
+    <string name="batch_after">Κείμενο μετά</string>
+    <string name="batch_content">Αλλάζει μόνο το όνομα. Το περιεχόμενο μένει ίδιο.</string>
+    <string name="batch_unchanged">Χωρίς αλλαγή</string>
+    <string name="batch_duplicate">Διπλό όνομα</string>
+    <string name="batch_long">Πολύ μεγάλο όνομα</string>
+    <string name="batch_issues">Προβολή προβλημάτων (%1$d)</string>
+    <string name="batch_confirm">Μετονομασία (%1$d)</string>
+    <string name="batch_done">Μετονομάστηκαν (%1$d)</string>
+    <string name="batch_limited">Μόνο αρίθμηση. Εδώ τα αρχεία μετονομάζονται ένα ένα.</string>
+    <string name="batch_unsupported">Εδώ δεν είναι ασφαλής η μαζική μετονομασία αρχείων.</string>
+    <string name="batch_ambiguous">Πολλαπλές αντιστοιχίες</string>
 </resources>

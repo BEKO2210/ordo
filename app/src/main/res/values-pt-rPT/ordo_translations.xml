@@ -2270,4 +2270,24 @@
     <string name="text_tool_start">Início dos textos</string>
     <string name="home_action_customize">Personalizar</string>
     <string name="home_action_legal">Informação legal</string>
+    <string name="batch_number">Nome + número</string>
+    <string name="batch_extension">Mudar extensão</string>
+    <string name="batch_add">Adicionar texto</string>
+    <string name="batch_replace">Substituir texto</string>
+    <string name="batch_start">Início</string>
+    <string name="batch_digits">Dígitos</string>
+    <string name="batch_front">Número no início</string>
+    <string name="batch_back">Número no fim</string>
+    <string name="batch_before">Texto antes</string>
+    <string name="batch_after">Texto depois</string>
+    <string name="batch_content">Só muda o nome. O conteúdo mantém-se.</string>
+    <string name="batch_unchanged">Sem alterações</string>
+    <string name="batch_duplicate">Nome duplicado</string>
+    <string name="batch_long">Nome demasiado longo</string>
+    <string name="batch_issues">Ver problemas (%1$d)</string>
+    <string name="batch_confirm">Mudar nome (%1$d)</string>
+    <string name="batch_done">Nomes alterados (%1$d)</string>
+    <string name="batch_limited">Apenas numeração. Aqui os ficheiros mudam de nome um de cada vez.</string>
+    <string name="batch_unsupported">Aqui não é seguro mudar o nome de vários ficheiros em simultâneo.</string>
+    <string name="batch_ambiguous">Várias correspondências</string>
 </resources>

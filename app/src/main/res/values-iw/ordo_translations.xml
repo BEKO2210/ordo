@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">דף הבית של העורך</string>
     <string name="home_action_customize">התאמה אישית</string>
     <string name="home_action_legal">מידע משפטי</string>
+    <string name="batch_number">שם ומספר</string>
+    <string name="batch_extension">שינוי סיומת</string>
+    <string name="batch_add">הוספת טקסט</string>
+    <string name="batch_replace">החלפת טקסט</string>
+    <string name="batch_start">מספר התחלתי</string>
+    <string name="batch_digits">ספרות</string>
+    <string name="batch_front">מספר בהתחלה</string>
+    <string name="batch_back">מספר בסוף</string>
+    <string name="batch_before">טקסט לפני</string>
+    <string name="batch_after">טקסט אחרי</string>
+    <string name="batch_content">רק השם ישתנה. התוכן יישאר זהה.</string>
+    <string name="batch_unchanged">ללא שינוי</string>
+    <string name="batch_duplicate">שם כפול</string>
+    <string name="batch_long">השם ארוך מדי</string>
+    <string name="batch_issues">הצגת בעיות (%1$d)</string>
+    <string name="batch_confirm">שינוי שם (%1$d)</string>
+    <string name="batch_done">השם שונה (%1$d)</string>
+    <string name="batch_limited">מספור בלבד. כאן השם של כל קובץ משתנה בנפרד.</string>
+    <string name="batch_unsupported">כאן אי אפשר לשנות שמות של כמה קבצים יחד בבטחה.</string>
+    <string name="batch_ambiguous">כמה התאמות</string>
 </resources>

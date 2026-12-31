@@ -2358,4 +2358,24 @@
     <string name="text_tool_start">صفحهٔ اصلی متن</string>
     <string name="home_action_customize">شخصی‌سازی</string>
     <string name="home_action_legal">اطلاعات حقوقی</string>
+    <string name="batch_number">نام و شماره</string>
+    <string name="batch_extension">تغییر پسوند</string>
+    <string name="batch_add">افزودن متن</string>
+    <string name="batch_replace">جایگزینی متن</string>
+    <string name="batch_start">شروع از</string>
+    <string name="batch_digits">تعداد رقم</string>
+    <string name="batch_front">شماره در ابتدا</string>
+    <string name="batch_back">شماره در انتها</string>
+    <string name="batch_before">متن پیش از نام</string>
+    <string name="batch_after">متن پس از نام</string>
+    <string name="batch_content">فقط نام تغییر می‌کند. محتوا همان می‌ماند.</string>
+    <string name="batch_unchanged">بدون تغییر</string>
+    <string name="batch_duplicate">نام تکراری</string>
+    <string name="batch_long">نام خیلی بلند است</string>
+    <string name="batch_issues">نمایش مشکلات (%1$d)</string>
+    <string name="batch_confirm">تغییر نام (%1$d)</string>
+    <string name="batch_done">تغییر نام یافت (%1$d)</string>
+    <string name="batch_limited">فقط شماره‌گذاری. اینجا نام هر فایل جداگانه عوض می‌شود.</string>
+    <string name="batch_unsupported">اینجا تغییر نام هم‌زمان چند فایل ایمن نیست.</string>
+    <string name="batch_ambiguous">چند مورد منطبق است</string>
 </resources>

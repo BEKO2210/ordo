@@ -14,9 +14,9 @@ import kotlinx.coroutines.asExecutor
 internal class MediaNames<T>(private val moved: MutableMap<T, String>, private val id: (T) -> String) {
     fun current(item: T): String = moved[item] ?: id(item)
 
-    fun follow(items: Sequence<T>, from: String, to: String) {
+    fun follow(items: Sequence<T>, changes: PathChanges) {
         for (item in items) {
-            val next = Renamed.of(current(item), from, to) as? Renamed.To ?: continue
+            val next = changes(current(item)) as? Renamed.To ?: continue
             if (next.name == id(item)) moved.remove(item) else moved[item] = next.name
         }
     }

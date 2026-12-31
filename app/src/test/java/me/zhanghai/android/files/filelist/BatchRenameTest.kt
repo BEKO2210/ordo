@@ -76,4 +76,23 @@ class BatchRenameTest {
             BatchRename.conflict(listOf("a" to "ä".repeat(128)), taken)
         )
     }
+
+    @Test
+    fun namesReleasedByThisBatchAllowChainsAndSwaps() {
+        assertEquals(null, BatchRename.conflict(listOf("01" to "02", "02" to "03"), setOf("01", "02")))
+        assertEquals(null, BatchRename.conflict(listOf("a" to "b", "b" to "a"), setOf("a", "b")))
+    }
+
+    @Test
+    fun twoDestinationsCannotShareANameEvenIfTheFolderWasEmpty() {
+        assertEquals(BatchRename.Conflict.EXISTS, BatchRename.conflict(
+            listOf("a" to "Foto", "b" to "FOTO"), emptyList()))
+        assertEquals(BatchRename.Conflict.EXISTS, BatchRename.conflict(
+            listOf("a" to "b", "b" to "b"), listOf("a", "b")))
+    }
+
+    @Test
+    fun blankNamesAreUnsafeEvenWhenTheFileSystemAcceptsSpaces() {
+        assertEquals(BatchRename.Conflict.INVALID, BatchRename.conflict(listOf("a" to "  "), emptyList()))
+    }
 }

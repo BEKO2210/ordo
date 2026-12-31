@@ -52,6 +52,7 @@ import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.activity.viewModels
 import me.zhanghai.android.files.viewer.MediaWindow
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
@@ -1861,12 +1862,12 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Only used on the main thread, from onCreate to onDestroy.
         private val openPlayers = mutableSetOf<VideoPlayerActivity>()
 
-        internal fun follow(from: String, to: String) {
+        internal fun follow(changes: PathChanges) {
             for (screen in openPlayers) {
                 val ids = screen.player?.let { player ->
                     (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
                 } ?: screen.pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
-                screen.mediaWindow.names.follow(ids, from, to)
+                screen.mediaWindow.names.follow(ids, changes)
             }
         }
 

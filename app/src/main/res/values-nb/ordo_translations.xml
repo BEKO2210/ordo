@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Tekstoversikt</string>
     <string name="home_action_customize">Tilpass</string>
     <string name="home_action_legal">Juridisk</string>
+    <string name="batch_number">Navn + nummer</string>
+    <string name="batch_extension">Endre filendelse</string>
+    <string name="batch_add">Legg til tekst</string>
+    <string name="batch_replace">Erstatt tekst</string>
+    <string name="batch_start">Start på</string>
+    <string name="batch_digits">Sifre</string>
+    <string name="batch_front">Nummer først</string>
+    <string name="batch_back">Nummer sist</string>
+    <string name="batch_before">Tekst før</string>
+    <string name="batch_after">Tekst etter</string>
+    <string name="batch_content">Bare navnet endres. Innholdet er det samme.</string>
+    <string name="batch_unchanged">Uendret</string>
+    <string name="batch_duplicate">Duplikatnavn</string>
+    <string name="batch_long">Navnet er for langt</string>
+    <string name="batch_issues">Vis problemer (%1$d)</string>
+    <string name="batch_confirm">Gi nytt navn (%1$d)</string>
+    <string name="batch_done">Nytt navn gitt (%1$d)</string>
+    <string name="batch_limited">Bare nummerering. Her får én fil om gangen nytt navn.</string>
+    <string name="batch_unsupported">Her er det ikke trygt å endre flere filnavn samtidig.</string>
+    <string name="batch_ambiguous">Flere treff</string>
 </resources>

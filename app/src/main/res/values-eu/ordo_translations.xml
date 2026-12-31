@@ -2527,4 +2527,24 @@
     <string name="text_tool_start">Testuen hasiera</string>
     <string name="home_action_customize">Pertsonalizatu</string>
     <string name="home_action_legal">Lege-oharra</string>
+    <string name="batch_number">Izena + zenbakia</string>
+    <string name="batch_extension">Luzapena aldatu</string>
+    <string name="batch_add">Testua gehitu</string>
+    <string name="batch_replace">Testua ordeztu</string>
+    <string name="batch_start">Hasiera</string>
+    <string name="batch_digits">Digituak</string>
+    <string name="batch_front">Zenbakia aurrean</string>
+    <string name="batch_back">Zenbakia atzean</string>
+    <string name="batch_before">Aurreko testua</string>
+    <string name="batch_after">Ondoko testua</string>
+    <string name="batch_content">Izena soilik aldatzen da. Edukia berdin geratzen da.</string>
+    <string name="batch_unchanged">Aldaketarik ez</string>
+    <string name="batch_duplicate">Izena errepikatuta</string>
+    <string name="batch_long">Izen luzeegia</string>
+    <string name="batch_issues">Arazoak erakutsi (%1$d)</string>
+    <string name="batch_confirm">Izena aldatu (%1$d)</string>
+    <string name="batch_done">Izena aldatuta (%1$d)</string>
+    <string name="batch_limited">Zenbakiak soilik. Hemen fitxategiak banan-banan berrizendatzen dira.</string>
+    <string name="batch_unsupported">Hemen ezin zaie hainbat fitxategiri izena batera segurtasunez aldatu.</string>
+    <string name="batch_ambiguous">Bat-etortze bat baino gehiago</string>
 </resources>

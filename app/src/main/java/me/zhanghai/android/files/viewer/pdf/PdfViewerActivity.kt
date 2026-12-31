@@ -93,6 +93,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
 import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.IconLabelButton
@@ -148,9 +149,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPa
     private val movedTitle get() = movedPath?.let { URI.create(it).path?.substringAfterLast('/') }
 
     /** Called with the text windows on the file worker, before a following vault move can start. */
-    internal fun follow(from: String, to: String) {
+    internal fun follow(changes: PathChanges) {
         val old = rememberedPath ?: return
-        val moved = Renamed.of(old, from, to) as? Renamed.To ?: return
+        val moved = changes(old) as? Renamed.To ?: return
         rememberedPath = moved.name
         runOnUiThread {
             if (!isDestroyed && rememberedPath == moved.name) movedTitle?.let { supportActionBar?.title = it }

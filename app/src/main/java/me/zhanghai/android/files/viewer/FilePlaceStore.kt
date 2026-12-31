@@ -39,13 +39,15 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
 
     /** Takes the entries of a file or folder that was moved along, or away with it when it has no place here any more. */
     fun scheduleRename(renamed: (pathUri: String) -> Renamed) = executor.execute {
-        for ((uri, value) in preferences.all) when (val to = renamed(uri)) {
-            Renamed.Same -> {}
-            Renamed.Gone -> preferences.edit { remove(uri) }
-            is Renamed.To -> preferences.edit {
-                remove(uri)
-                putString(to.name, value as? String)
-            }
+        val entries = preferences.all
+        val changed = entries.keys.mapNotNull { uri ->
+            val to = renamed(uri)
+            if (to == Renamed.Same) null else uri to to
+        }
+        // Remove all sources before writing any destination, in one edit even for a cycle.
+        if (changed.isNotEmpty()) preferences.edit {
+            for ((uri, _) in changed) remove(uri)
+            for ((uri, to) in changed) if (to is Renamed.To) putString(to.name, entries[uri] as? String)
         }
     }
 
@@ -145,5 +147,22 @@ internal sealed interface Renamed {
             target == null -> Gone
             else -> To(target + name.substring(source.length))
         }
+    }
+}
+
+/** A single lookup in the original names. A → B, B → C must leave the first item at B.
+ * URI segments are separated by literal slashes, including for descendants of renamed folders. */
+internal class PathChanges(private val paths: Map<String, String>) : (String) -> Renamed {
+    val single = paths.keys.singleOrNull()
+
+    override fun invoke(name: String): Renamed {
+        if (single != null) return Renamed.of(name, single, paths.getValue(single))
+        var source = name
+        while (source.isNotEmpty()) {
+            val to = paths[source]
+            if (to != null) return Renamed.To(to + name.substring(source.length))
+            source = source.substringBeforeLast('/', "")
+        }
+        return Renamed.Same
     }
 }

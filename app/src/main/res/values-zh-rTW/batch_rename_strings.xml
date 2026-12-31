@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="batch_number">名稱 + 編號</string>
+    <string name="batch_extension">變更副檔名</string>
+    <string name="batch_add">加入文字</string>
+    <string name="batch_replace">取代文字</string>
+    <string name="batch_start">起始編號</string>
+    <string name="batch_digits">位數</string>
+    <string name="batch_front">編號在前</string>
+    <string name="batch_back">編號在後</string>
+    <string name="batch_before">前置文字</string>
+    <string name="batch_after">後置文字</string>
+    <string name="batch_content">只變更名稱，內容不變。</string>
+    <string name="batch_unchanged">維持不變</string>
+    <string name="batch_duplicate">名稱重複</string>
+    <string name="batch_long">名稱過長</string>
+    <string name="batch_issues">查看問題（%1$d）</string>
+    <string name="batch_confirm">重新命名 %1$d 個項目</string>
+    <string name="batch_done">已重新命名 %1$d 個項目</string>
+    <string name="batch_limited">僅支援編號。這裡只能逐一重新命名檔案。</string>
+    <string name="batch_unsupported">這個儲存位置無法安全地批次重新命名。</string>
+    <string name="batch_ambiguous">符合多個檔案</string>
+</resources>

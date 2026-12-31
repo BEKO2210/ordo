@@ -43,6 +43,7 @@ import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.toError
 import me.zhanghai.android.files.util.toLoading
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 import java.io.IOException
 import java.io.File
@@ -147,9 +148,9 @@ class TextEditorViewModel(
     // Where the file lies in the trash. The window keeps the name it had: that one says nothing.
     private var trashedAs: String? = null
 
-    /** The file went from [source] to [target], or a folder it is in. */
-    internal fun follow(source: String, target: String) {
-        val to = (Renamed.of(trashedAs ?: nameOf(_file.value), source, target) as? Renamed.To)?.name ?: return
+    /** The file or one of its parent folders moved. */
+    internal fun follow(changes: PathChanges) {
+        val to = (changes(trashedAs ?: nameOf(_file.value)) as? Renamed.To)?.name ?: return
         trashedAs = to.takeIf { "/${Trash.DIRECTORY_NAME}/" in it }
         if (trashedAs == null) _file.value = Paths.get(URI(to))
     }

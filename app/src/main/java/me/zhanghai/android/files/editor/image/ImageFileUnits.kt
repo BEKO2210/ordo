@@ -1054,7 +1054,7 @@ internal object ImageFileUnits {
             if (free != name) {
                 // A restart between two renames must use the same number even though an edit now has that name.
                 val updated = JOURNAL_PREFIX + record.put("restore", free).toString()
-                checkNotNull(replaceJournal).redirectImage(journalRecord, updated)
+                checkNotNull(replaceJournal).updateRequired(journalRecord, updated)
                 journalRecord = updated
             }
             for ((ending, saved) in edits) {

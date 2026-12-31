@@ -2263,4 +2263,24 @@
     <string name="text_tool_start">Textayfirlit</string>
     <string name="home_action_customize">Sérsníða</string>
     <string name="home_action_legal">Lagalegt efni</string>
+    <string name="batch_number">Heiti + númer</string>
+    <string name="batch_extension">Breyta endingu</string>
+    <string name="batch_add">Bæta við texta</string>
+    <string name="batch_replace">Skipta út texta</string>
+    <string name="batch_start">Byrja á</string>
+    <string name="batch_digits">Tölustafir</string>
+    <string name="batch_front">Númer fremst</string>
+    <string name="batch_back">Númer aftast</string>
+    <string name="batch_before">Texti á undan</string>
+    <string name="batch_after">Texti á eftir</string>
+    <string name="batch_content">Aðeins heitið breytist. Innihaldið er óbreytt.</string>
+    <string name="batch_unchanged">Óbreytt</string>
+    <string name="batch_duplicate">Tvöfalt heiti</string>
+    <string name="batch_long">Heitið er of langt</string>
+    <string name="batch_issues">Sýna vandamál (%1$d)</string>
+    <string name="batch_confirm">Endurnefna (%1$d)</string>
+    <string name="batch_done">Endurnefnt (%1$d)</string>
+    <string name="batch_limited">Aðeins númerun. Hér fær ein skrá í einu nýtt heiti.</string>
+    <string name="batch_unsupported">Hér er ekki hægt að endurnefna margar skrár í einu á öruggan hátt.</string>
+    <string name="batch_ambiguous">Margar samsvaranir</string>
 </resources>
