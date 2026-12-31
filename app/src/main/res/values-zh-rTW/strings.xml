@@ -1323,6 +1323,7 @@
     <string name="vault_open_other_app">允許其他應用程式讀取保險庫中的此檔案嗎？</string>
     <string name="file_job_reason_in_use">另一個應用程式仍在寫入此檔案。請等待完成後再試一次。</string>
     <string name="file_job_reason_name">該位置不允許使用此名稱。請重新命名檔案後再試一次。</string>
+    <string name="file_job_vault_damaged_name">未將任何檔案移入保險庫。有一個檔案的名稱中含有損壞的字元。請先重新命名該檔案。</string>
     <string name="file_job_reason_full">儲存空間已滿。請釋出一些空間後再試一次。</string>
     <string name="file_job_reason_too_big">檔案大於 4 GB。此磁碟機格式為 FAT32，無法存放這麼大的檔案。</string>
     <string name="file_job_reason_drive">磁碟機沒有回應。請檢查其是否仍已插入，然後再試一次。</string>

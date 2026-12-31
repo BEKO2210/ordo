@@ -16,6 +16,7 @@ import java8.nio.file.Paths
 import me.zhanghai.android.files.coil.RecipeThumbnailInfo
 import me.zhanghai.android.files.coil.readRecipeThumbnail
 import me.zhanghai.android.files.editor.image.EditRecipeStore
+import me.zhanghai.android.files.provider.common.exactName
 import me.zhanghai.android.files.editor.image.ImageSize
 import me.zhanghai.android.files.editor.image.RecipeRenderer
 import me.zhanghai.android.files.editor.image.UnknownOperation
@@ -164,7 +165,7 @@ internal class GalleryFolderIndex(
     private val folders = HashMap<String, Folder>()
 
     fun row(data: String?): GalleryRowFile {
-        if (data.isNullOrBlank()) return GalleryRowFile(null, false, null)
+        if (data.isNullOrBlank() || !exactName(data)) return GalleryRowFile(null, false, null)
         val file = File(data)
         val folder = file.parent?.let { folders.getOrPut(it) { readFolder(File(it)) } }
         val listed = folder != null && folder.names != null && file.name in folder.names
@@ -198,7 +199,7 @@ internal class GalleryFolderIndex(
  * the content URI.
  */
 internal fun sharedStoragePath(data: String?): String? {
-    if (data.isNullOrBlank()) return null
+    if (data.isNullOrBlank() || !exactName(data)) return null
     val file = runCatching { java.io.File(data).canonicalFile }.getOrNull() ?: return null
     if (!isSharedStoragePath(file.path)) return null
     return file.path.takeIf { file.isFile && file.canRead() }

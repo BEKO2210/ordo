@@ -380,10 +380,11 @@ internal class InPlaceWriteJournal(private val directory: File) {
             }
         }
 
-        fun hasWriterUnder(folder: java.nio.file.Path) = writing.keys.any {
-            it.isLinuxPath && it.toFile().toPath().normalize().let { file ->
-                file.startsWith(folder) && (file != folder || writing[it] != Thread.currentThread())
-            }
+        fun hasWriterUnder(folder: java.nio.file.Path) =
+            writing.isNotEmpty() && hasWriterUnder(Paths.get(folder.toString()))
+
+        fun hasWriterUnder(folder: Path) = writing.keys.any {
+            it.isLinuxPath && it.startsWith(folder) && (it != folder || writing[it] != Thread.currentThread())
         }
 
         fun requireAvailable(path: Path) {

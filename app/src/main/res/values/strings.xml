@@ -1534,6 +1534,7 @@
     <string name="vault_open_other_app">Allow another app to read this file from the vault?</string>
     <string name="file_job_reason_in_use">Another app is still writing to this file. Wait until it is done, then try again.</string>
     <string name="file_job_reason_name">This name isn’t allowed there. Rename the file, then try again.</string>
+    <string name="file_job_vault_damaged_name">Nothing moved to the vault. A file has a damaged character in its name. Rename it first.</string>
     <string name="file_job_reason_full">The storage is full. Free up some space, then try again.</string>
     <string name="file_job_reason_too_big">The file is larger than 4 GB. This drive can’t hold files that big, because it is formatted as FAT32.</string>
     <string name="file_job_reason_drive">The drive doesn’t respond. Check that it is still plugged in, then try again.</string>

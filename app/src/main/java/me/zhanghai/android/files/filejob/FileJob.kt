@@ -65,21 +65,15 @@ abstract class FileJob {
             }
             ImageFileUnits.reporting({ _, error ->
                 recipeWarning = true
-                if (namesVaultFiles) android.util.Log.w("FileJob", error.stackTraceWithoutMessages())
-                else error.printStackTrace()
+                logFailure(error)
             }) { run() }
             me.zhanghai.android.files.about.RateOrdo.recordSuccess(service)
             if (!recipeWarning) summary()?.let { service.showFinished(id, it, false) }
-        } catch (e: InterruptedIOException) {
-            // A cancel stays silent; a network timeout is an InterruptedIOException too and must be told.
-            e.printStackTrace()
-            cancelled = e.isJobCancel()
-            if (!cancelled) {
-                service.showFinished(id, e.toUserMessage(service), true)
-            }
         } catch (e: Exception) {
-            e.printStackTrace()
-            service.showFinished(id, e.toUserMessage(service), true)
+            // A cancel stays silent; a network timeout is an InterruptedIOException too and must be told.
+            logFailure(e)
+            cancelled = e is InterruptedIOException && e.isJobCancel()
+            if (!cancelled) service.showFinished(id, failureMessage(e), true)
         } finally {
             if (target != null) runningJobs.ended(id)
             service.notificationManager.cancel(id)
@@ -97,6 +91,16 @@ abstract class FileJob {
 
     /** Its questions name files of the vault, so their dialogs stay out of screenshots, see [hideVaultNames]. */
     internal open val namesVaultFiles: Boolean = false
+
+    // Both the exception and its causes may contain a private path. Only a protected dialog can name it.
+    internal fun logFailure(error: Exception) {
+        if (namesVaultFiles) android.util.Log.w("FileJob", error.stackTraceWithoutMessages())
+        else error.printStackTrace()
+    }
+
+    internal fun failureMessage(error: Exception): String =
+        if (namesVaultFiles) service.getString(error.userMessageRes() ?: R.string.file_job_reason_unknown)
+        else error.toUserMessage(service)
 
     /** What this job did, for the user who waited for it; null when the result is plain to see. */
     internal open fun summary(): String? = null
