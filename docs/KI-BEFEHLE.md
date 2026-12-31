@@ -100,6 +100,7 @@ Einbau in der App (`llm/`, `app/.../ai/`):
   nachfragen, auch „nicht die Originale“ oder „keine Fotos“), nur in den Papierkorb; geschützt sind
   System-, versteckte und Kamera-Ordner (kanonischer Pfad, ohne Groß-/Kleinschreibung); unbekannter Ordner =
   Rückfrage; Rückgängig fasst nur Dateien an, die der Befehl angelegt hat.
+- Bei einem einfachen Ordnernamen hat der oberste gleichnamige Ordner Vorrang. Der Ordner `Android` im Hauptverzeichnis, seine Unterordner und versteckte Ordner bleiben bei der Zuordnung und in der Auswahl außen vor. In „Verschiebe alle Fotos aus Reisefotos nach Pictures“ ist `Reisefotos` die Quelle. „Reise“ wird dabei kein Suchwort für Dateinamen oder Inhalte.
 - Ordnerpfade werden komponentenweise relativ zum Primärspeicher aufgelöst, auch mit führendem `/` oder den
   Präfixen `sdcard/` und `Interner Speicher/`; Namen der Pfadkomponenten sind nicht von Groß-/Kleinschreibung
   abhängig. Das gilt auch für Pfade, die im Befehlstext stehen: ihre Komponenten werden nicht als zusammengesetzte

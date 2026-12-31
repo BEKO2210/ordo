@@ -100,6 +100,7 @@ Integration into the app (`llm/`, `app/.../ai/`):
   this continuation does not; any other negation = ask a follow-up question, including “not the originals” or
   “no photos”), only into the trash; system, hidden, and camera folders are protected (canonical path,
   case-insensitive); unknown folder = follow-up question; Undo only touches files that the command created.
+- For a simple folder name, the matching folder closest to the storage root takes precedence. Ordo excludes the top-level `Android` folder, its subfolders and hidden folders from name matching and folder choices. In “Move all photos from Reisefotos to Pictures”, `Reisefotos` is the source. Ordo does not search for “Reise” in file names or contents.
 - Folder paths are resolved component by component relative to primary storage, including with a leading `/` or the
   prefixes `sdcard/` and `Interner Speicher/`; path-component names are case-insensitive. This also applies to paths
   in the command text: their components are not split into compound words. Canonical path boundaries prevent

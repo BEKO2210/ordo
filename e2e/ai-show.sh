@@ -117,6 +117,19 @@ check "duplicates open the analysis" wait_on analysis.AnalysisActivity 8
 check "on its duplicates" ui wait "Duplikate|Duplicates" 120
 back; back
 
+# Galaxy A15: a compound folder name became a filter and Android/Pictures won over Pictures.
+# Stay inside the suite's tree. Never create or touch anything in Android/ or confirm the move.
+a shell "mkdir -p $DIR/OrdoReisefotos $DIR/.hidden/Pictures &&
+    echo a > $DIR/OrdoReisefotos/eins.jpg && echo b > $DIR/OrdoReisefotos/zwei.png &&
+    echo c > $DIR/OrdoReisefotos/drei.mp4"
+for design in guarded small kr; do
+    a shell am start -W -n "$PKG/$DEBUG" --es design "$design" >/dev/null
+    ask "Verschiebe alle Fotos aus OrdoReisefotos nach Pictures" \
+        '{"action":"move","source":"OrdoReisefotos","destination":"Pictures","kinds":["image"]}'
+    check "$design previews the top-level target" ui wait "(Aus|From) ordo-e2e-ai/OrdoReisefotos (nach|to) Pictures" 8
+    check "$design includes both pictures" on_screen "2 (Dateien|files) ·"
+done
+
 # --- delete keeps preview + confirm, and a file replaced since the preview is left alone
 ask "lösche die ordozeig videos im ordner ordo-e2e-ai" \
     '{"action":"delete","source":"ordo-e2e-ai","kinds":["video"],"name_contains":"ordozeig"}'
