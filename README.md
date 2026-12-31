@@ -151,6 +151,8 @@ The vault protects files with **AES-256-GCM** and your device screen lock. Back 
 
 If a selected file has a damaged character in its name, the entire selection stays outside the vault. Rename the affected file and try again. Until then, Ordo shows the original picture.
 
+When you take a file out of the vault, Ordo records which temporary files to remove after an interruption. If Ordo cannot save that record safely, it keeps the vault copy.
+
 <p align="center">
   <img src="docs/screenshots/en/pairs/vault.webp" width="49%" alt="Unlocked vault, new and classic">
   <img src="docs/screenshots/en/pairs/backup.webp" width="49%" alt="Backup sources and destination, new and classic">

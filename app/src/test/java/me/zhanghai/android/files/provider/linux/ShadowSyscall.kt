@@ -51,6 +51,7 @@ object SyscallLog {
     /** Files opened for writing get a descriptor whose content cannot be written to disk: sync() fails. */
     var unsyncable = false
     var noReplaceSupported = true
+    var fileContext: (ByteString) -> ByteString = { ByteString.EMPTY }
     val xattrs = mutableMapOf<String, MutableMap<String, ByteArray>>()
     /** Folders that are volumes of their own: a rename from one to another, or to the rest of the disk, is refused. */
     var volumes = listOf<String>()
@@ -68,6 +69,7 @@ object SyscallLog {
         before = {}
         unsyncable = false
         noReplaceSupported = true
+        fileContext = { ByteString.EMPTY }
         xattrs.clear()
     }
 
@@ -292,10 +294,10 @@ class ShadowSyscall {
     fun getgrgid(gid: Int): StructGroup? = null
 
     @Implementation
-    fun getfilecon(path: ByteString): ByteString = ByteString.EMPTY
+    fun getfilecon(path: ByteString): ByteString = SyscallLog.fileContext(path)
 
     @Implementation
-    fun lgetfilecon(path: ByteString): ByteString = ByteString.EMPTY
+    fun lgetfilecon(path: ByteString): ByteString = SyscallLog.fileContext(path)
 
     @Implementation
     fun strerror(errno: Int): String = "errno $errno"

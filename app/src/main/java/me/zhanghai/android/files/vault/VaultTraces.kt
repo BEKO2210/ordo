@@ -37,7 +37,9 @@ import androidx.media3.common.util.UnstableApi
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java8.nio.file.LinkOption
 import java8.nio.file.Path
+import java8.nio.file.attribute.BasicFileAttributeView
 import java8.nio.file.attribute.FileTime
 import me.zhanghai.android.files.analysis.DuplicateStamp
 import me.zhanghai.android.files.app.application
@@ -55,10 +57,11 @@ import me.zhanghai.android.files.player.PlaybackStateStore
 import me.zhanghai.android.files.provider.common.delete
 import me.zhanghai.android.files.provider.common.FileInUseException
 import me.zhanghai.android.files.provider.common.getLastModifiedTime
-import me.zhanghai.android.files.provider.common.setLastModifiedTime
-import me.zhanghai.android.files.provider.common.withPartFile
+import me.zhanghai.android.files.provider.common.getFileAttributeView
+import me.zhanghai.android.files.provider.common.withVaultPartFile
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.provider.linux.LinuxCopyMove
+import me.zhanghai.android.files.provider.linux.media.MediaScanner
 import me.zhanghai.android.files.util.stackTraceWithoutMessages
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.viewer.audio.M3u
@@ -500,6 +503,11 @@ internal fun keptEditBytes(kept: Map<String, String>, key: String): ByteArray? =
 /** Whether an edit already lies where the one in [kept] would go with its picture at [picturePath]. */
 internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String, content: File? = null): Boolean {
     val picture = File(picturePath)
+    // The part still has today's date. A private edit is keyed by path, size AND date.
+    // Check the future key too, even if the vault contains only the unedited picture.
+    val modified = kept[KEPT_TIME]?.toLongOrNull()
+    if (content != null && modified != null && ImageFileUnits.isPicture(picture.name) &&
+        ImageFileUnits.store.privateFilesFor(picture.toPath(), content.length(), modified).isNotEmpty()) return true
     // Before a restored picture exists its private sidecar name cannot be computed yet.
     val files = try {
         editFiles(kept, picture, content ?: picture)
@@ -510,10 +518,16 @@ internal fun isEditPlaceTaken(kept: Map<String, String>, picturePath: String, co
     return files.any { (key, file) -> keptEditBytes(kept, key)?.let { file.exists() && !file.holds(it) } == true }
 }
 
-/** The file's own date, for [part] on its way out of the vault. A drive that takes no dates still gets the file. */
-internal fun putBackTime(kept: Map<String, String>, part: Path) {
+/** Only the published file gets its old date. A drive that takes no dates still gets the file. */
+internal fun putBackTime(kept: Map<String, String>, file: Path) {
     val time = kept[KEPT_TIME]?.toLongOrNull() ?: return
-    attempt { part.setLastModifiedTime(FileTime.fromMillis(time)) }
+    attempt {
+        val view = file.getFileAttributeView(BasicFileAttributeView::class.java, LinkOption.NOFOLLOW_LINKS)
+            ?: return@attempt
+        view.setTimes(FileTime.fromMillis(time), null, null)
+        // The rename may already have queued a gallery scan with the temporary date.
+        if (file.isLinuxPath && exactName(file)) MediaScanner.scan(file.toFile())
+    }
 }
 
 /** After [file] came out of the vault; may run again after a failure. The vault's copy must stay until this is through. */
@@ -524,7 +538,7 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
             val bytes = keptEditBytes(kept, key) ?: continue
             if (edit.holds(bytes)) continue
             edit.parentFile!!.mkdirs()
-            withPartFile(edit.parentFile!!) { part ->
+            withVaultPartFile(edit) { part ->
                 FileOutputStream(part).use {
                     it.write(bytes)
                     it.fd.sync()
@@ -536,7 +550,6 @@ internal fun putBackTraces(kept: Map<String, String>, originalPath: String, file
                     EditRecipeStore.invalidateLookup()
                 }
             }
-            LinuxCopyMove.syncDirectoryOf(edit.path)
             LinuxCopyMove.syncDirectoryOf(edit.parentFile!!.path)
         }
         // File lists and the gallery may have shown the picture before its edit was there.

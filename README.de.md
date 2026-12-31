@@ -151,6 +151,8 @@ Der Tresor schützt Dateien mit **AES-256-GCM** und deiner Gerätesperre. Sicher
 
 Hat eine ausgewählte Datei ein beschädigtes Zeichen im Namen, bleibt die ganze Auswahl außerhalb des Tresors. Benenne die betroffene Datei um und starte den Auftrag erneut. Bis dahin zeigt Ordo bei Bildern das Original.
 
+Beim Herausholen aus dem Tresor merkt sich Ordo, welche Teildateien es nach einem Abbruch entfernen muss. Kann Ordo diesen Eintrag nicht sicher speichern, bleibt die Kopie im Tresor.
+
 <p align="center">
   <img src="docs/screenshots/de/pairs/vault.webp" width="49%" alt="Entsperrter Tresor, neu und klassisch">
   <img src="docs/screenshots/de/pairs/backup.webp" width="49%" alt="Quellen und Ziel einer Sicherung, neu und klassisch">

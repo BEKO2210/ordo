@@ -159,6 +159,7 @@ import me.zhanghai.android.files.provider.common.newOutputStream
 import me.zhanghai.android.files.provider.common.open
 import me.zhanghai.android.files.provider.common.forgetIfGone
 import me.zhanghai.android.files.provider.common.partFileJournal
+import me.zhanghai.android.files.provider.common.PartFileJournal
 import me.zhanghai.android.files.provider.common.CopyPublication
 import me.zhanghai.android.files.provider.common.FileSnapshot
 import me.zhanghai.android.files.provider.common.FreshFileAttributes
@@ -3903,16 +3904,21 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
         // A retry after the copy goes on from there instead of restoring a second one, as long as the file is untouched.
         var restored: Pair<Path, Any>? = null
         while (true) {
+            var pendingPart: Pair<PartFileJournal, String>? = null
             try {
                 val kept = Vault.store.kept(entry)
                 val (target, state) = restored?.takeIf { fileState(it.first) == it.second }
-                    ?: copyOut(entry, kept).also { restored = it }
+                    ?: copyOut(entry, kept) { journal, record -> pendingPart = journal to record }
+                        .also { restored = it }
                 fun checkTarget() {
                     if (fileState(target) != state) throw FileInUseException(target.toString())
                 }
                 checkTarget()
                 putBackTraces(kept, entry.originalPath, File(target.toString()), ::checkTarget)
                 LinuxCopyMove.syncDirectoryOf(target.toString())
+                // Until the directory is synced, a power cut can bring the old part name back.
+                pendingPart?.let { (journal, record) -> journal.forget(record) }
+                pendingPart = null
                 LinuxCopyMove.withNameLock {
                     checkTarget()
                     published[entry.originalPath] = target
@@ -3942,6 +3948,8 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                     FileJobErrorAction.NEUTRAL -> throw InterruptedIOException()
                     else -> throw AssertionError(result.action)
                 }
+            } finally {
+                pendingPart?.let { (journal, record) -> journal.release(record) }
             }
         }
     }
@@ -3956,7 +3964,9 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
 
     /** Copies the file out of the vault, to its old name when that is free. */
     @Throws(IOException::class)
-    private fun copyOut(entry: VaultEntry, kept: Map<String, String>): Pair<Path, Any> {
+    private fun copyOut(
+        entry: VaultEntry, kept: Map<String, String>, onRename: (PartFileJournal, String) -> Unit
+    ): Pair<Path, Any> {
         var target = Paths.get(
             Trash.restoreTarget(entry.originalPath) { File(it).exists() || isEditPlaceTaken(kept, it) }
         )
@@ -3968,12 +3978,12 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
         if (part.exists(LinkOption.NOFOLLOW_LINKS)) {
             throw FileAlreadyExistsException(part.toString())
         }
-        val journalPath = part.toJournalString()
         Vault.store.open(entry).use { input ->
             // Do not write plaintext if a restart could not find it after an interrupted restore.
             val journal = partFileJournal ?: throw IOException("No part file journal")
-            journal.recordRequired(journalPath)
+            val journalPath = journal.recordVaultPart(part)
             var created = false
+            var renamed = false
             try {
                 part.newByteChannel(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE).use {
                     created = true
@@ -3981,20 +3991,24 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                     // The vault copy is deleted next, so the restored file must be on disk.
                     (it as? FileChannel)?.force(true)
                 }
-                // Before it gets its name, with which Android reads the date for the gallery.
-                putBackTime(kept, part)
                 target = Paths.get(Trash.restoreTarget(entry.originalPath) {
                     File(it).exists() || isEditPlaceTaken(kept, it, File(VolumeAccess.directPath(part).toString()))
                 })
                 return LinuxCopyMove.withNameLock {
-                    part.moveTo(VolumeAccess.writablePath(target), StandardCopyOption.ATOMIC_MOVE)
+                    val published = VolumeAccess.writablePath(target)
+                    part.moveTo(published, StandardCopyOption.ATOMIC_MOVE)
                     created = false
+                    renamed = true
+                    onRename(journal, journalPath)
+                    // A future timestamp on a part would protect abandoned plaintext from cleanup.
+                    putBackTime(kept, published)
                     target to (fileState(target) ?: throw NoSuchFileException(target.toString()))
                 }
             } catch (e: Throwable) {
                 if (created) LinuxCopyMove.duringCleanup {
                     try {
                         part.deleteIfExists()
+                        LinuxCopyMove.syncDirectoryOf(VolumeAccess.directPath(part).toString())
                         created = false
                     } catch (e2: Exception) {
                         e.addSuppressed(e2)
@@ -4002,8 +4016,10 @@ class RestoreVaultJob internal constructor(private val entries: List<VaultEntry>
                 }
                 throw e
             } finally {
-                // If even cleanup failed, leave the record for the next start.
-                if (created) journal.release(journalPath) else journal.forget(journalPath)
+                // After a rename the caller owns the record until the directory is synced.
+                if (!renamed) {
+                    if (created) journal.release(journalPath) else journal.forget(journalPath)
+                }
             }
         }
     }

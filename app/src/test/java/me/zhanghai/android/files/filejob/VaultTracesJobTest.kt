@@ -412,7 +412,7 @@ class VaultTracesJobTest : FileJobTestBase() {
             val part = checkNotNull(left)
             assertTrue(ForeignCopyMove.isPartFileName(part.name))
             assertEquals("picture", part.readText())
-            assertEquals(listOf(part.path), journalFile.readLines())
+            assertEquals(listOf("vault-part:${part.path}"), journalFile.readLines())
             fs.beforeDelete = {}
             journal.cleanUp(
                 part.lastModified() + 2001,

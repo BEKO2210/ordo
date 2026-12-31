@@ -59,6 +59,8 @@ Für eine beschreibbare lokale Datei `bild.jpg` liegt das Rezept als `bild.jpg.o
 
 Kann Ordo einen Namen nicht verlustfrei lesen, zeigen Bildansicht und Vorschau das Original. Bearbeiten und Einfügen von Bildeinstellungen sind erst nach dem Umbenennen möglich. Enthält die Auswahl einen solchen Pfad, stoppt Ordo den gesamten Tresorauftrag vor der ersten Kopie. Beim Umbenennen im selben lokalen Ordner erkennt Ordo benachbarte `.ordo-edit.json`- und `.ordo-edit.json.bak`-Dateien an den ursprünglichen Namensbytes. Kann Ordo eine Begleitdatei nicht lesen, bleibt sie unter ihrem bisherigen Namen erhalten und Ordo warnt dich. Ein korrekt gespeichertes `U+FFFD` ist ein gültiges Zeichen.
 
+Beim Herausholen aus dem Tresor speichert Ordo für Bild und Bearbeitungsrezept jeweils vor dem ersten Schreibzugriff den Pfad der Teildatei für die spätere Bereinigung. Das funktioniert auch bei Zeilenumbrüchen und `U+FFFD` im Ordnernamen. Das ursprüngliche Änderungsdatum erhält das Bild erst nach dem Umbenennen, sofern der Speicher das unterstützt. Laufende Kopien bleiben beim Aufräumen unangetastet.
+
 Während Ordo ein Bild ersetzt, kannst du den lokalen Zielordner und seine übergeordneten Ordner weder umbenennen noch verschieben oder löschen. Das gilt auch für den Papierkorb. Scheitert die Übertragung, kann Ordo das bisherige Rezept wieder dem alten Bild zuordnen. Nach erfolgreichem Ersetzen durch Verschieben räumt Ordo die alten Begleitdateien auch bei Abbruch auf.
 
 ## Pixel- und Operationsmodell

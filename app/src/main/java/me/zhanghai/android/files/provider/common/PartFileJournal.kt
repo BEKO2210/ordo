@@ -37,7 +37,8 @@ import org.json.JSONObject
 /**
  * Remembers the part files of copies in progress, so the ones a killed process left behind can be
  * deleted later. A copy records its part file before creating it and forgets it when it ends.
- * One record per line in [file]: an absolute Linux path, or the URI of a path elsewhere.
+ * One record per line in [file]: an absolute Linux path or a URI. [VAULT_PART] marks records
+ * whose loss could leave decrypted data behind, including on subsequent rewrites of this file.
  */
 internal class PartFileJournal(
     private val file: File,
@@ -221,9 +222,27 @@ internal class PartFileJournal(
     internal fun recordRequired(record: String) {
         checkVault(record)
         require(record.none { it == '\n' || it == '\r' })
-        write(read() + record)
+        val previous = read()
+        try {
+            write(previous + record)
+        } catch (e: IOException) {
+            // Directory sync may fail after rename. No part will be created, so don't leave a
+            // cleanup instruction for a name that somebody else could use later.
+            if (record.startsWith(VAULT_PART) && record !in previous) {
+                try {
+                    if (record in read()) write(previous)
+                } catch (rollback: IOException) {
+                    e.addSuppressed(rollback)
+                }
+            }
+            throw e
+        }
         live += record
     }
+
+    /** Returns the key to forget or release. A failed sync must stop the restore before creation. */
+    internal fun recordVaultPart(part: Path): String =
+        (VAULT_PART + part.toJournalString()).also(::recordRequired)
 
     /** Save the chosen destination before moving the first file of an image and its edits. */
     @Synchronized
@@ -260,7 +279,7 @@ internal class PartFileJournal(
 
     private fun finish(path: String, keep: Boolean) {
         // Outside the lock: this may ask the root process.
-        val isFolderGone = isFolderGone(path.substringAfter(SEPARATOR))
+        val isFolderGone = isFolderGone(path.substringAfter(SEPARATOR).removePrefix(VAULT_PART))
         synchronized(this) {
             if (!live.remove(path) || path in live || isFolderGone) {
                 return
@@ -302,14 +321,16 @@ internal class PartFileJournal(
         lastModified: (String) -> Long?,
         delete: (String) -> Unit
     ) {
-        for (path in pending()) {
+        for (record in pending()) {
+            val path = record.removePrefix(VAULT_PART)
             val isPartFile = fileName(path)?.let { ForeignCopyMove.isPartFileName(it) } ?: false
             // Outside the lock: this may wait for a network timeout.
             val exists = if (isPartFile) exists(path) else false
             synchronized(this) {
                 // A copy may have recorded the same path since; record() runs before the file is
                 // created, so under this lock the file is either not live or not ours to delete.
-                if (path !in pending() || exists == null) {
+                // A normal copy and a restore can use the same part name. Check both kinds of claim.
+                if (record !in pending() || path in live || VAULT_PART + path in live || exists == null) {
                     return@synchronized
                 }
                 try {
@@ -321,7 +342,7 @@ internal class PartFileJournal(
                         }
                         delete(path)
                     }
-                    write(read() - path)
+                    write(read() - record)
                 } catch (e: Exception) {
                     // This may be a restore from the vault. Keep its record and never log its name.
                     System.err.println(e.stackTraceWithoutMessages())
@@ -410,13 +431,12 @@ internal class PartFileJournal(
     @Synchronized
     private fun claim(record: String): Boolean = (record in pending()).also { if (it) live += record }
 
-    // Written whole and renamed, so a kill in between cannot leave half a path as a record. No fsync for part files: a
-    // killed process loses nothing the system already holds, and after a power cut the worst case is one part file that
-    // stays, which is cheaper than a disk flush for every file of a large copy.
+    // Ordinary copies alone do not need a flush per file. While even one vault part is on
+    // the list, every replacement of the journal must preserve it across power loss.
     @Throws(IOException::class)
     private fun write(paths: Set<String>) {
-        // Without a record left nothing can be lost.
-        val sync = isSynced && paths.isNotEmpty()
+        val vault = paths.any { it.startsWith(VAULT_PART) }
+        val sync = vault || isSynced && paths.isNotEmpty()
         val temp = File(file.path + ".new")
         FileOutputStream(temp).use {
             it.write(paths.joinToString("") { path -> "$path\n" }.toByteArray())
@@ -425,10 +445,11 @@ internal class PartFileJournal(
         if (!temp.renameTo(file)) {
             throw IOException("Cannot rename $temp to $file")
         }
-        if (sync) LinuxCopyMove.syncDirectoryOf(file.path)
+        if (sync) LinuxCopyMove.syncDirectoryOf(file.path, requireSync = vault)
     }
 
     companion object {
+        private const val VAULT_PART = "vault-part:"
         private const val KEPT = "kept-backup:"
         private const val SHORT_DOCUMENT = "short-document:"
         private const val REPORTED = "reported:"
@@ -460,17 +481,50 @@ internal val replaceJournal: PartFileJournal? by lazy {
     }
 }
 
+private fun newPartFile(directory: File, extension: String) =
+    File(directory, "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}.$extension")
+
+/** [publish] writes the decrypted recipe and renames it to [target]. Only then sync its directory. */
+internal fun withVaultPartFile(target: File, publish: (File) -> Unit) {
+    val part = newPartFile(target.parentFile!!, "tmp")
+    val journal = partFileJournal ?: throw IOException("No part file journal")
+    val record = journal.recordVaultPart(Paths.get(part.path))
+    var synced = false
+    try {
+        try {
+            publish(part)
+        } catch (e: Throwable) {
+            try {
+                if (part.delete() || deleteThroughSystem(part)) {
+                    LinuxCopyMove.syncDirectoryOf(part.path)
+                    synced = true
+                }
+            } catch (cleanup: Exception) {
+                e.addSuppressed(cleanup)
+            }
+            throw e
+        }
+        LinuxCopyMove.syncDirectoryOf(target.path)
+        synced = true
+    } finally {
+        // A failed sync after a rename can bring the old part name back after a power cut.
+        if (synced) journal.forget(record) else journal.release(record)
+    }
+}
+
 /**
  * Lets [write] make a file under a name of its own in [directory] and give it its real name once it is whole. What is
  * left of it goes: at the end, or with the next start when the process is killed.
  */
 internal inline fun <T> withPartFile(directory: File, extension: String = "tmp", write: (File) -> T): T {
-    val part = File(directory, "${ForeignCopyMove.PART_PREFIX}${UUID.randomUUID()}.$extension")
-    partFileJournal?.record(part.path)
+    val part = newPartFile(directory, extension)
+    val journal = partFileJournal
+    journal?.record(part.path)
     try {
         return write(part)
     } finally {
-        if (part.delete() || !part.exists() || deleteThroughSystem(part)) partFileJournal?.forget(part.path) else partFileJournal?.release(part.path)
+        if (part.delete() || !part.exists() || deleteThroughSystem(part)) journal?.forget(part.path)
+        else journal?.release(part.path)
     }
 }
 
