@@ -7,7 +7,7 @@
     ui.py SERIAL has TARGET [ID]   exit 0 if a node matches
     ui.py SERIAL see TARGET [ID]   like has, but waits up to E2E_SEE seconds (default 5) for the node: the check right
                                    after an action, instead of a fixed sleep before `has`. Never negate it.
-    ui.py SERIAL checked TEXT      exit 0 if the check box after the node with that text is ticked
+    ui.py SERIAL checked TEXT [ID] exit 0 if the check box after the node with that text (and resource id) is ticked
     ui.py SERIAL disabled TEXT     exit 0 if the node with that text is disabled
     ui.py SERIAL summary TITLE TEXT exit 0 if a preference row has that summary
     ui.py SERIAL visible ID        exit 0 if that view of the front activity's window is shown (fast; no popups/dialogs)
@@ -313,6 +313,8 @@ elif command == "checked":
         found = attributes(f.read())
     wanted = sys.argv[3].split("|")
     matches = [i for i, node in enumerate(found) if node.get("text") in wanted or node.get("content-desc") in wanted]
+    if len(sys.argv) > 4:
+        matches = [i for i in matches if found[i].get("resource-id", "").endswith("/" + sys.argv[4])]
     if not matches:
         sys.exit(f"not found: {sys.argv[3]}")
     # A node that is itself checkable wins: a summary showing the same word (the accent row names the chosen

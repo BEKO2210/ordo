@@ -66,7 +66,13 @@ tap_colour() { local xy; xy=$(swatch "$1" "$2") || return 1; a shell input tap $
 ordo_checked() { swatch "$ORDO" "$1" >/dev/null && ui checked "${LABEL[$1]}"; }
 # Ordo's own icon changes once Ordo is in the background (One UI would otherwise close Ordo's task).
 leave() { a shell input keyevent KEYCODE_HOME; sleep 3; }
-tap_music_switch() { to_switches; ui tap "$MUSIC" title >/dev/null; to_colours; }
+# The colour row further down has the same title: tapped only once the switch's own line under it is on screen.
+MUSIC_SWITCH="App-Symbol direkt zu Musik|Its own icon in your app list, straight to your music library"
+tap_music_switch() {
+    local try
+    for try in 1 2 3 4; do to_switches; ui has "$MUSIC_SWITCH" && break; done
+    ui tap "$MUSIC_SWITCH" >/dev/null; sleep 1; to_colours
+}
 
 initial_home=$(entries Home)
 initial_music=$(entries Music)
