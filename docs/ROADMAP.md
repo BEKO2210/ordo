@@ -4,11 +4,11 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2026-12-31**.
+Stand der neuesten Quelldaten: **2027-01-01**.
 
 ## Aktuelle Version
 
-[v1\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.6.0) – Ordo 1\.6\.0 (2026-12-30)
+[v1\.7\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.7.0) – Ordo 1\.7\.0 (2027-01-01)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.7\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.7.0) (2027-01-01) – Ordo 1\.7\.0: \*\*On Google Play for everyone\.\*\*
 - [v1\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.6.0) (2026-12-30) – Ordo 1\.6\.0: \*\*On Google Play for everyone since December 30, 2026\.\*\* This release also brings everything from 1\.5\.0 and 1\.5\.1\.
 - [v1\.4\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) (2026-12-29) – Ordo 1\.4\.0: Ordo 1\.4\.0:
 - [v1\.3\.10](https://github.com/BEKO2210/ordo/releases/tag/v1.3.10) (2026-12-28) – Ordo 1\.3\.10: Ordo 1\.3\.10:
@@ -287,29 +288,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.6\.0
+## Änderungen seit v1\.7\.0
 
-- [\#667 Ordo 1\.7\.0](https://github.com/BEKO2210/ordo/pull/667)
-- [\#666 PDF search works in Arabic, Hebrew and Persian](https://github.com/BEKO2210/ordo/pull/666)
-- [\#664 24 more languages](https://github.com/BEKO2210/ordo/pull/664)
-- [\#665 Words no longer disappear behind the send button](https://github.com/BEKO2210/ordo/pull/665)
-- [\#662 AI commands find the folder you name](https://github.com/BEKO2210/ordo/pull/662)
-- [\#663 One menu system for all five apps](https://github.com/BEKO2210/ordo/pull/663)
-- [\#661 Files with broken characters in their name](https://github.com/BEKO2210/ordo/pull/661)
-- [\#660 Open files in a window of their own](https://github.com/BEKO2210/ordo/pull/660)
-- [\#656 Ordo Video: see where you land while seeking](https://github.com/BEKO2210/ordo/pull/656)
-- [\#659 New app icons](https://github.com/BEKO2210/ordo/pull/659)
-- [\#658 Ordo Text: the same system as Ordo PDF](https://github.com/BEKO2210/ordo/pull/658)
-- [\#657 Storage analysis: odd file names no longer crash the scan](https://github.com/BEKO2210/ordo/pull/657)
-- [\#653 Ordo PDF header and menu, shorter hints](https://github.com/BEKO2210/ordo/pull/653)
-- [\#650 Ordo PDF: an app of its own](https://github.com/BEKO2210/ordo/pull/650)
-- [\#655 Vault: closing no longer depends on timing](https://github.com/BEKO2210/ordo/pull/655)
-- [\#654 Play Store: new pictures in twelve languages](https://github.com/BEKO2210/ordo/pull/654)
-- [\#652 Vault: a rename reaches every window before the new path is shown](https://github.com/BEKO2210/ordo/pull/652)
-- [\#651 Translations: a second look at eight languages](https://github.com/BEKO2210/ordo/pull/651)
-- [\#647 Website: Ordo 1\.6\.0](https://github.com/BEKO2210/ordo/pull/647)
-- [\#649 AccentPageTest: no drawing left over from the night run](https://github.com/BEKO2210/ordo/pull/649)
-- [\#646 Ordo 1\.6\.1](https://github.com/BEKO2210/ordo/pull/646)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
