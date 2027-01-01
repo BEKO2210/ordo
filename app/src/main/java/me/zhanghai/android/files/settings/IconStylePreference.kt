@@ -7,11 +7,13 @@ package me.zhanghai.android.files.settings
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -58,7 +60,6 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
         row.removeAllViews()
         cards.clear()
         val cardRadius = dp(12, viewContext).toFloat()
-        val surface = MaterialColors.getColor(viewContext, com.google.android.material.R.attr.colorSurface, Color.WHITE)
         for (style in IconStyle.entries) {
             val card = MaterialCardView(viewContext).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
@@ -67,13 +68,16 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
                 }
                 radius = cardRadius
                 cardElevation = 0f
-                setCardBackgroundColor(surface)
                 isCheckable = true
+                // The corner check would cover the name and the icons; fill, border and bold name show the choice.
+                checkedIcon = null
                 minimumHeight = dp(60, viewContext)
                 contentDescription = viewContext.getString(style.labelRes)
                 addView(
                     cardContent(style, viewContext),
-                    ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
+                    )
                 )
                 ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
                     override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
@@ -102,10 +106,16 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
         setPadding(dp(3, context), dp(6, context), dp(3, context), dp(6, context))
 
         addView(TextView(context).apply {
+            id = android.R.id.text1
             text = context.getString(style.labelRes)
             gravity = Gravity.CENTER
             maxLines = 1
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption)
+            setTextAppearance(
+                if (Settings.isNewDesign) R.style.TextAppearance_Ordo_Page_Info
+                else com.google.android.material.R.style.TextAppearance_MaterialComponents_Caption
+            )
+            // Keeps dressTexts() from setting it again when the page shows the row, which would undo the bold name.
+            setTag(R.id.pageText, true)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val icons = LinearLayout(context).apply {
@@ -128,12 +138,19 @@ class IconStylePreference @JvmOverloads constructor(context: Context, attrs: Att
     private fun updateCards(context: Context = cards.firstOrNull()?.second?.context ?: this.context) {
         val outline = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutline, Color.GRAY)
         val selected = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, Color.BLUE)
+        val surface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorSurface, Color.WHITE)
+        val onSurface = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnSurface, Color.BLACK)
         cards.forEach { (style, card) ->
             val checked = style == selectedStyle
             card.isChecked = checked
             card.isSelected = checked
             card.strokeWidth = dp(if (checked) 2 else 1)
             card.strokeColor = if (checked) selected else outline
+            card.setCardBackgroundColor(if (checked) MaterialColors.layer(surface, selected, 0.12f) else surface)
+            card.findViewById<TextView>(android.R.id.text1).apply {
+                typeface = if (checked) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                setTextColor(onSurface)
+            }
         }
     }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- One preset, 89 × 55 dp (φ : 1): its curve as a small picture above its name. Selected: container colours and rounder corners. -->
+<!-- One preset, 89 × 55 dp (φ : 1): its curve as a small picture above its name. Selected: container colours, a bold name and rounder corners. -->
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -35,13 +35,4 @@
             android:textAppearance="@style/TextAppearance.Ordo.Klang.Label"
             android:textSize="12sp" />
     </LinearLayout>
-    <ImageView
-        android:id="@+id/check"
-        android:layout_width="@dimen/klang_tile_check"
-        android:layout_height="@dimen/klang_tile_check"
-        android:layout_gravity="top|end"
-        android:layout_margin="@dimen/klang_space_xs"
-        android:importantForAccessibility="no"
-        android:src="@drawable/check_icon_control_normal_24dp"
-        android:visibility="gone" />
 </com.google.android.material.card.MaterialCardView>
