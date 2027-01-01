@@ -46,8 +46,10 @@ import org.robolectric.shadows.ShadowEnvironment
 /** What is selected in the gallery is what the grid shows: Delete never covers a picture that left it. */
 @RunWith(RobolectricTestRunner::class)
 open class GallerySelectionScreenTest {
+    // Recent, not 1970: on January 1 the memories row would push the last picture off the screen.
+    private val now = System.currentTimeMillis()
     private val images = listOf("alpha", "beta", "gamma").mapIndexed { i, name ->
-        GalleryImage("content://media/external/images/media/$i", "$name.jpg", "image/jpeg", 3000L - i, 0,
+        GalleryImage("content://media/external/images/media/$i", "$name.jpg", "image/jpeg", now - i, 0,
             bucketId = "1", bucketDisplayName = "Camera", filePath = "/storage/emulated/0/DCIM/$name.jpg")
     }
     private val controller by lazy { Robolectric.buildActivity(GalleryActivity::class.java) }

@@ -19,12 +19,19 @@ import java.time.Duration
 import java8.nio.file.Path
 import java8.nio.file.Paths
 import java8.nio.file.spi.FileSystemProvider
+import kotlinx.coroutines.runBlocking
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.about.rateHintSuccesses
 import me.zhanghai.android.files.filejob.NioTestFileSystem
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.vault.DeletedFiles
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleChoice
+import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
+import me.zhanghai.android.files.viewer.video.subtitles.VideoSubtitles
+import me.zhanghai.android.files.viewer.text.TextMemory
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.testing.busyWorkers
@@ -116,6 +123,94 @@ class VideoPlayerFileTest {
         val activity = launch(urlaub, resume = true)
         waitFor("the saved place") { activity.player()!!.currentPosition == 45_000L }
         assertFalse(activity.findViewById<View>(R.id.resumePill).isShown)
+    }
+
+    @Test
+    fun aPlayingVideoSavesUnderItsNewNameWithTheNewFileTime() {
+        val original = film("old.mp4")
+        val moved = File(temp.newFolder("card"), "new.mp4")
+        val oldKey = VideoResumeStore.key(nio(original).toUri().toString(), original.length(), original.lastModified())
+        remember(original, 45_000)
+        val activity = launch(original, resume = true)
+        waitFor("the saved place") { activity.player()!!.currentPosition == 45_000L }
+        assertTrue(original.renameTo(moved))
+        assertTrue(moved.setLastModified(1_700_000_000_000))
+        TextMemory.moved(nio(original), nio(moved))
+        // The dummy file has no real duration. Supply the progress normally reported by the decoder.
+        val type = VideoPlayerActivity::class.java
+        assertEquals(nio(moved), type.getDeclaredMethod("currentPath").apply { isAccessible = true }.invoke(activity))
+        type.getDeclaredField("trackedDuration").apply { isAccessible = true }.setLong(activity, 120_000)
+        type.getDeclaredField("trackedPosition").apply { isAccessible = true }.setLong(activity, 65_000)
+        type.getDeclaredMethod("saveResume").apply { isAccessible = true }.invoke(activity)
+        FilePlaceStore.drain()
+        val store = VideoResumeStore(RuntimeEnvironment.getApplication())
+        assertEquals(null, store.read(oldKey))
+        assertEquals(65_000L, store.read(VideoResumeStore.key(nio(moved).toUri().toString(), moved.length(), moved.lastModified())))
+        // After unlink the rounded time cannot be recovered from either the decoder or the file.
+        assertTrue(moved.delete())
+        VideoPlayerActivity.forget(setOf(nio(moved).toUri().toString()))
+        FilePlaceStore.drain()
+        assertTrue(store.readAll().isEmpty())
+    }
+
+    @Test
+    fun theOpenFilmCannotResaveAVaultedSubtitle() = removeOpenSubtitle(vaulted = true)
+
+    @Test
+    fun aBatchDeletionAlsoClearsTheOpenPlayersSubtitleChoice() = removeOpenSubtitle(vaulted = false)
+
+    @Test
+    fun removingTheCurrentFilmAndTheNextFilmsSubtitleTogetherDoesNotReloadTheChoice() {
+        val first = film("first.mp4")
+        val next = film("next.mp4")
+        val sub = film("private.srt")
+        val id = nio(next).toUri().toString()
+        val store = runBlocking { SubtitleStore.load(RuntimeEnvironment.getApplication()) }
+        store.write(id, SubtitleStore.Entry(SubtitleChoice.File(nio(sub).toUri().toString()), 100))
+        val activity = launch(first, next)
+        DeletedFiles().use { batch ->
+            for (file in listOf(first, sub)) {
+                assertTrue(file.delete())
+                batch.deleted(nio(file), file == first)
+            }
+        }
+        assertEquals(id, activity.player()?.currentMediaItem?.mediaId)
+        assertEquals(SubtitleStore.Entry(null, 100), store.read(id))
+        val subtitles = VideoPlayerActivity::class.java.getDeclaredField("subtitles")
+            .apply { isAccessible = true }.get(activity) as VideoSubtitles
+        subtitles.changeDelay(200)
+        FilePlaceStore.drain()
+        assertEquals(SubtitleStore.Entry(null, 300), store.read(id))
+    }
+
+    private fun removeOpenSubtitle(vaulted: Boolean) {
+        val film = film("film.mp4")
+        val sub = File(temp.root, "private.srt").apply { writeText("1\n00:00:00,000 --> 00:00:01,000\nHello\n") }
+        val id = nio(film).toUri().toString()
+        val store = runBlocking { SubtitleStore.load(RuntimeEnvironment.getApplication()) }
+        val choice = SubtitleChoice.File(nio(sub).toUri().toString())
+        store.write(id, SubtitleStore.Entry(choice, 100))
+        val activity = launch(film)
+        val subtitles = VideoPlayerActivity::class.java.getDeclaredField("subtitles")
+            .apply { isAccessible = true }.get(activity) as VideoSubtitles
+        // The dummy movie has no tracks, so select the remembered file explicitly.
+        waitFor("the list of subtitle files") { subtitles.file(choice) != null }
+        subtitles.choose(choice)
+        waitFor("the external subtitle") { subtitles.activeFile?.uri == choice.uri }
+        assertTrue(sub.delete())
+        val batch = DeletedFiles(fromPlayer = !vaulted)
+        if (vaulted) {
+            batch.vaulted(nio(sub), false)
+            assertTrue(batch.cleanVaultFiles())
+        } else {
+            batch.deleted(nio(sub), false)
+            batch.close()
+        }
+        assertEquals(null, store.read(id)?.choice)
+        subtitles.changeDelay(200)
+        FilePlaceStore.drain()
+        assertEquals(SubtitleStore.Entry(null, 300), store.read(id))
+        assertEquals(null, subtitles.activeFile)
     }
 
     @Test

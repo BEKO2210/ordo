@@ -236,7 +236,10 @@ class ToolbarGeometryTest : NewDesignScreens() {
             screen<TextEditorActivity>(Intent(app, TextEditorActivity::class.java).apply {
                 extraPath = nio(note)
                 TextEditorActivity.markInternal(this)
-            })
+            }) {
+                // Loading hides Save again when it ends; only then expose it for measurement (CI, 31.12.2026).
+                idleMainUntil { findViewById<EditText>(R.id.textEdit)?.text?.toString() == "Milch" }
+            }
             screen<ImageViewerActivity>(Intent(app, ImageViewerActivity::class.java).apply {
                 ImageViewerActivity.putExtras(this, listOf(nio(picture)), 0)
             })

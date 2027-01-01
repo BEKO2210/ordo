@@ -6,8 +6,6 @@
 package me.zhanghai.android.files.viewer.video.seek
 
 import android.content.ContentResolver
-import android.content.ContentValues
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -17,10 +15,9 @@ import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.provider.MediaStore
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.Menu
@@ -39,7 +36,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.OptIn
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.getSystemService
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -50,14 +46,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
-import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.extractor.metadata.Chapter
-import com.google.android.material.snackbar.Snackbar
 import java.io.File
 import java.net.URI
 import java.util.Formatter
@@ -67,14 +61,13 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.zhanghai.android.files.provider.linux.media.MediaScanner
+import me.zhanghai.android.files.viewer.video.VideoPlayerActivity
 import me.zhanghai.android.files.viewer.video.vault.VaultVideos
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.databinding.VideoPlayerActivityBinding
 import me.zhanghai.android.files.provider.linux.isLinuxPath
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.showToast
-import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.design.clipToRoundRect
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.video.showVideoSheet
@@ -89,7 +82,8 @@ import me.zhanghai.android.files.viewer.video.videoTone
  */
 @OptIn(UnstableApi::class)
 internal class VideoSeekPro(
-    private val activity: AppCompatActivity,
+    private val activity: VideoPlayerActivity,
+    private val vault: Boolean,
     private val binding: VideoPlayerActivityBinding,
     /** The entries of ⋮ › More (VideoMoreSheet), where chapters, frame by frame, A-B and save frame go. */
     private val moreMenu: Menu,
@@ -119,7 +113,11 @@ internal class VideoSeekPro(
     private var wantedThumbMs = -1L
     val isPreviewing get() = wantedThumbMs >= 0
     private var lastFraction = 0f
-    private var frameSaveInFlight = false
+    private var requests = SnapshotRequests()
+    private var casting = false
+    private var inPip = activity.isInPictureInPictureMode
+    private var snapshotAllowed = false
+    @Volatile private var exportGeneration = 0L
     private var released = false
 
     // Preview card: frame on top, chapter name below; neutral like the hint pill.
@@ -229,6 +227,10 @@ internal class VideoSeekPro(
         setOnClickListener { resetZoom() }
     }
 
+    internal val snapshotUi = SnapshotControls(
+        binding, frameBar, zoomPill, ::saveFrame, activity::openSnapshot, activity::scheduleHideAfterSnapshot
+    )
+    private val snapshotItem: MenuItem
     private val chaptersItem: MenuItem
     private val abItem: MenuItem
     private val audioManager by lazy { context.getSystemService<AudioManager>() }
@@ -236,11 +238,14 @@ internal class VideoSeekPro(
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             marks.durationMs = duration()
+            if (events.contains(Player.EVENT_POSITION_DISCONTINUITY) && snapshotUi.showing) snapshotUi.clear()
+            refreshSnapshot()
         }
 
         override fun onTracksChanged(tracks: Tracks) = readChapters(tracks)
 
         override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+            invalidateSnapshot()
             // A loop, a zoom and a frame mode belong to the video they were made on.
             setAb(SeekLogic.AbRepeat())
             resetZoom()
@@ -274,7 +279,7 @@ internal class VideoSeekPro(
         binding.root.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or_, ob ->
             if (r - l != or_ - ol || b - t != ob - ot) applyZoom()
         }
-        // Playback: after the speed (40), before the sleep timer (44); save frame after the video info (60).
+        // Playback: after the speed (40), before the sleep timer (44); save frame before the video info (60).
         val menu = moreMenu
         chaptersItem = menu.add(R.id.groupVideoPlayback, R.id.actionVideoChapters, 41, R.string.video_seek_chapters).apply {
             setIcon(R.drawable.video_chapters_icon_24dp)
@@ -288,12 +293,10 @@ internal class VideoSeekPro(
             setIcon(R.drawable.repeat_icon_24dp)
             setOnMenuItemClickListener { pressAb(); true }
         }
-        // Never for a Tresor video (#101): the frame would land in the public Pictures folder.
-        if (!VaultVideos.isVault(player.currentMediaItem?.mediaId)) {
-            menu.add(R.id.groupVideoFile, View.generateViewId(), 61, R.string.video_seek_snapshot)
-                .setIcon(R.drawable.camera_icon_white_24dp)
-                .setOnMenuItemClickListener { saveFrame(); true }
-        }
+        snapshotItem = menu.add(R.id.groupVideoFile, R.id.actionVideoSnapshot, 59, R.string.video_seek_snapshot)
+            .setIcon(R.drawable.camera_icon_white_24dp)
+            .setOnMenuItemClickListener { saveFrame(); true }
+        refreshSnapshot()
 
         player.addListener(listener)
         thumbnails.setSource(thumbnailSource())
@@ -302,6 +305,8 @@ internal class VideoSeekPro(
 
     fun release() {
         released = true
+        exportGeneration++
+        snapshotUi.release()
         hidePreview()
         player.removeListener(listener)
         abMessage?.cancel()
@@ -563,166 +568,154 @@ internal class VideoSeekPro(
 
     // ---- Save frame ----
 
-    /**
-     * What the screen shows, copied from the SurfaceView (PixelCopy, API 24) at the video's size, as JPEG into
-     * Pictures/Ordo. HDR films come out as SDR (PixelCopy's documented limit).
-     */
-    private fun saveFrame() {
-        if (released || frameSaveInFlight || VaultVideos.isVault(player.currentMediaItem?.mediaId)) return
-        val surface = binding.playerView.videoSurfaceView as? SurfaceView
-        // With Ordo's picture enhancement on, the effects pipeline reports the size as unknown (0 × 0, Tab S9):
-        // then the decoder's input format gives it.
-        val isPipeline = player.videoSize.let { it.width <= 0 || it.height <= 0 }
-        val format = player.videoFormat
-        val size = if (isPipeline && format != null) {
-            VideoSize(format.width, format.height, format.pixelWidthHeightRatio)
-        } else player.videoSize
-        if (surface == null || !surface.holder.surface.isValid || size.width <= 0 || size.height <= 0) {
-            android.util.Log.w(FRAME_TAG, "no picture to copy: surface=${surface != null} size=${size.width}x${size.height}")
-            context.showToast(R.string.video_seek_snapshot_failed)
-            return
-        }
-        frameSaveInFlight = true
-        val copy = snapshotCopy(
-            surface.width, surface.height, size.width, size.height, size.pixelWidthHeightRatio,
-            // The size the player reports is turned already, the decoder's is not.
-            if (isPipeline) format?.rotationDegrees ?: 0 else 0, binding.playerView.resizeMode, isPipeline
-        )
-        // With bars around the picture the whole surface is copied and cut out of (a part of it only from API 26 on).
-        val copied = try {
-            if (copy.srcRect == null) {
-                Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888)
-            } else {
-                // Zoomed in, the surface is several screens large: copied no larger than a saved frame may be.
-                val longest = maxOf(surface.width, surface.height)
-                val shrink = minOf(1f, MAX_SNAPSHOT_PX.toFloat() / longest)
-                Bitmap.createBitmap(
-                    (surface.width * shrink).roundToInt().coerceAtLeast(1),
-                    (surface.height * shrink).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888
-                )
+    private fun canExport(): Boolean {
+        if (released || vault || casting || inPip || activity.isFinishing) return false
+        val item = player.currentMediaItem ?: return false
+        if (VaultVideos.isVault(item.mediaId) || item.localConfiguration?.drmConfiguration != null ||
+            player.videoFormat?.drmInitData != null) return false
+        return player.currentTracks.groups.none { group ->
+            group.isSelected && (0 until group.length).any {
+                group.isTrackSelected(it) && group.getTrackFormat(it).drmInitData != null
             }
-        } catch (_: OutOfMemoryError) {
-            frameSaveInFlight = false
-            context.showToast(R.string.video_seek_snapshot_failed)
-            return
-        }
-        val surfaceWidth = surface.width
-        val name = snapshotName()
-        try {
-            PixelCopy.request(surface, copied, { result ->
-                if (released) {
-                    copied.recycle()
-                    frameSaveInFlight = false
-                    return@request
-                }
-                if (result != PixelCopy.SUCCESS) {
-                    android.util.Log.w(FRAME_TAG, "PixelCopy failed: $result")
-                    copied.recycle()
-                    frameSaveInFlight = false
-                    context.showToast(R.string.video_seek_snapshot_failed)
-                    return@request
-                }
-                val bitmap = try {
-                    if (copy.srcRect == null) copied else {
-                        Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888).also {
-                            val scale = copied.width.toFloat() / surfaceWidth
-                            val picture = copy.srcRect.let { rect ->
-                                Rect(
-                                    (rect.left * scale).roundToInt(), (rect.top * scale).roundToInt(),
-                                    (rect.right * scale).roundToInt(), (rect.bottom * scale).roundToInt()
-                                )
-                            }
-                            Canvas(it).drawBitmap(
-                                copied, picture, Rect(0, 0, it.width, it.height), Paint(Paint.FILTER_BITMAP_FLAG)
-                            )
-                            copied.recycle()
-                        }
-                    }
-                } catch (_: OutOfMemoryError) {
-                    copied.recycle()
-                    frameSaveInFlight = false
-                    context.showToast(R.string.video_seek_snapshot_failed)
-                    return@request
-                }
-                activity.lifecycleScope.launch {
-                    val uri = try {
-                        withContext(Dispatchers.IO) { runCatching { writeJpeg(bitmap, name) }
-                            .onFailure { android.util.Log.w(FRAME_TAG, "writing $name failed", it) }.getOrNull() }
-                    } finally {
-                        bitmap.recycle()
-                        frameSaveInFlight = false
-                    }
-                    if (uri == null) {
-                        context.showToast(R.string.video_seek_snapshot_failed)
-                    } else {
-                        Snackbar.make(binding.root, R.string.video_seek_snapshot_saved, Snackbar.LENGTH_LONG)
-                            .setAction(R.string.video_seek_snapshot_open) {
-                                context.startActivitySafe(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/jpeg")
-                                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-                            }
-                            .show()
-                    }
-                }
-            }, handler)
-        } catch (e: Exception) {
-            copied.recycle()
-            frameSaveInFlight = false
-            android.util.Log.w(FRAME_TAG, "PixelCopy could not start", e)
-            context.showToast(R.string.video_seek_snapshot_failed)
         }
     }
 
-    internal fun snapshotName(): String {
+    private fun refreshSnapshot() {
+        val allowed = canExport()
+        snapshotItem.isVisible = allowed
+        if (!allowed && snapshotAllowed) invalidateSnapshot()
+        snapshotAllowed = allowed
+        snapshotUi.update(allowed && !player.playWhenReady && player.playbackState == Player.STATE_READY &&
+            (player.videoSize.width > 0 || player.videoFormat != null))
+    }
+
+    fun setCasting(active: Boolean) {
+        casting = active
+        refreshSnapshot()
+    }
+
+    fun setPip(active: Boolean) {
+        inPip = active
+        refreshSnapshot()
+    }
+
+    private fun invalidateSnapshot() {
+        exportGeneration++
+        requests = SnapshotRequests()
+        snapshotUi.clear()
+    }
+
+    /** The decoder's latest buffer includes the player's colour conversion, without subtitle or control overlays.
+     * Never seek for a nearby sync frame or reopen a network source. Android converts to the SDR bitmap. */
+    internal fun saveFrame() {
+        if (!canExport() || isLocked()) return
+        val surface = binding.playerView.videoSurfaceView as? SurfaceView
+        val format = player.videoFormat ?: selectedVideoFormat()
+        val size = player.videoSize
+        val pipeline = size.width <= 0 || size.height <= 0
+        val width = if (pipeline) format?.width ?: 0 else size.width
+        val height = if (pipeline) format?.height ?: 0 else size.height
+        if (surface == null || !surface.holder.surface.isValid || width <= 0 || height <= 0 ||
+            surface.width <= 0 || surface.height <= 0) {
+            context.showToast(R.string.video_seek_snapshot_failed)
+            return
+        }
+        if (!activity.ensureSnapshotAccess()) return
+        val copy = snapshotCopy(surface.width, surface.height, width, height,
+            if (pipeline) format!!.pixelWidthHeightRatio else size.pixelWidthHeightRatio,
+            if (pipeline) format!!.rotationDegrees else 0, binding.playerView.resizeMode, pipeline)
+        val stamp = player.currentPosition.coerceAtLeast(0)
+        val name = snapshotName(stamp)
+        val generation = exportGeneration
+        val batch = requests
+        if (!batch.start(stamp, SystemClock.elapsedRealtime())) return
+        fun failed() {
+            batch.failed(stamp)
+            if (generation == exportGeneration && canExport()) context.showToast(R.string.video_seek_snapshot_failed)
+        }
+        // Only API 24/25 need an intermediate bitmap for letterboxed output.
+        val crop = copy.srcRect.takeIf { Build.VERSION.SDK_INT < 26 }
+        // A pinched surface can be many screens across. Keep enough pixels for the source frame.
+        val shrink = if (crop == null) 1f else minOf(1f, copy.bitmapWidth.toFloat() / crop.width(),
+            copy.bitmapHeight.toFloat() / crop.height())
+        val copied = try {
+            val w = if (crop != null) (surface.width * shrink).roundToInt() else copy.bitmapWidth
+            val h = if (crop != null) (surface.height * shrink).roundToInt() else copy.bitmapHeight
+            if (w.toLong() * h > Int.MAX_VALUE / 4) return failed()
+            Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        } catch (_: OutOfMemoryError) {
+            return failed()
+        } catch (_: IllegalArgumentException) {
+            return failed()
+        }
+        val callback = PixelCopy.OnPixelCopyFinishedListener { result ->
+            if (generation != exportGeneration || !canExport() || result != PixelCopy.SUCCESS) {
+                copied.recycle()
+                failed()
+                return@OnPixelCopyFinishedListener
+            }
+            activity.lifecycleScope.launch {
+                val saved = try {
+                    withContext(Dispatchers.IO) {
+                        val frame = if (crop == null) copied else {
+                            Bitmap.createBitmap(copy.bitmapWidth, copy.bitmapHeight, Bitmap.Config.ARGB_8888).also {
+                                val source = Rect((crop.left * shrink).roundToInt(), (crop.top * shrink).roundToInt(),
+                                    (crop.right * shrink).roundToInt(), (crop.bottom * shrink).roundToInt())
+                                Canvas(it).drawBitmap(copied, source, Rect(0, 0, it.width, it.height),
+                                    Paint(Paint.FILTER_BITMAP_FLAG))
+                            }
+                        }
+                        try {
+                            // Make a separate thumbnail even for tiny videos. The source is always recycled.
+                            val scale = 192f / maxOf(frame.width, frame.height)
+                            val thumbnail = Bitmap.createBitmap(
+                                (frame.width * scale).roundToInt().coerceAtLeast(1),
+                                (frame.height * scale).roundToInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888
+                            )
+                            Canvas(thumbnail).drawBitmap(frame, null, Rect(0, 0, thumbnail.width, thumbnail.height),
+                                Paint(Paint.FILTER_BITMAP_FLAG))
+                            SnapshotStore.write(context.contentResolver, frame, name) {
+                                generation == exportGeneration
+                            }?.let { it to thumbnail }
+                        } finally {
+                            if (frame !== copied) frame.recycle()
+                        }
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: OutOfMemoryError) {
+                    null
+                } catch (_: Exception) {
+                    null
+                } finally {
+                    copied.recycle()
+                }
+                if (saved == null) failed()
+                else if (batch.finish(stamp) && generation == exportGeneration && canExport() && !isLocked()) {
+                    snapshotUi.show(saved.first, saved.second)
+                    activity.showSavedControls()
+                }
+            }
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && copy.srcRect != null) {
+                PixelCopy.request(surface, copy.srcRect, copied, callback, handler)
+            } else PixelCopy.request(surface, copied, callback, handler)
+        } catch (_: Exception) {
+            copied.recycle()
+            failed()
+        }
+    }
+
+    internal fun snapshotName(ms: Long = player.currentPosition.coerceAtLeast(0)): String {
         val title = player.currentMediaItem?.mediaMetadata?.displayTitle?.toString()
-            ?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: "Ordo"
-        val safe = title.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(80)
-        val ms = player.currentPosition.coerceAtLeast(0L)
+            ?.substringBeforeLast('.')?.trim(' ', '.')?.takeIf { it.isNotBlank() } ?: "Ordo"
+        // Leave room for the timestamp and collision suffix even for UTF-8 titles.
+        val safe = title.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").take(72).trimEnd { it.isHighSurrogate() }
         val stamp = String.format(
             java.util.Locale.ROOT, "%02d-%02d-%02d.%03d", ms / 3_600_000, ms / 60_000 % 60, ms / 1_000 % 60, ms % 1_000
         )
         return "${safe}_$stamp.jpg"
-    }
-
-    // IO thread. Below Android 10 Ordo, a file manager, already holds storage access.
-    private suspend fun writeJpeg(bitmap: Bitmap, name: String): Uri? {
-        val resolver = context.contentResolver
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Ordo")
-                put(MediaStore.Images.Media.IS_PENDING, 1)
-            }
-            val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return null
-            val written = runCatching {
-                resolver.openOutputStream(uri)!!.use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-            }.getOrDefault(false)
-            if (!written) {
-                resolver.delete(uri, null, null)
-                return null
-            }
-            values.clear()
-            values.put(MediaStore.Images.Media.IS_PENDING, 0)
-            if (resolver.update(uri, values, null, null) <= 0) {
-                runCatching { resolver.delete(uri, null, null) }
-                return null
-            }
-            return uri
-        }
-        @Suppress("DEPRECATION")
-        val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Ordo")
-        dir.mkdirs()
-        val file = uniqueJpegFile(dir, name)
-        val written = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-        if (!written) {
-            file.delete()
-            return null
-        }
-        return kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-            MediaScanner.scanPaths(listOf(file.path)) { _, uri ->
-                if (continuation.isActive) continuation.resumeWith(Result.success(uri))
-            }
-        }
     }
 
     // ---- Zoom ----
@@ -903,9 +896,6 @@ internal class VideoSeekPro(
     companion object {
         private const val STATE_AB = "seekPro.ab"
         private const val STATE_ZOOM = "seekPro.zoom"
-        private const val MAX_SNAPSHOT_PX = 3840
-        private const val JPEG_QUALITY = 95
-        private const val FRAME_TAG = "OrdoVideoFrame"
         private const val TWO_FINGER_TAP_MS = 300L
 
         internal data class SnapshotCopy(val srcRect: Rect?, val bitmapWidth: Int, val bitmapHeight: Int)
@@ -925,7 +915,8 @@ internal class VideoSeekPro(
             resizeMode: Int,
             pipelineReportsNoSize: Boolean
         ): SnapshotCopy {
-            var displayWidth = (codedWidth * pixelAspectRatio).roundToInt().coerceAtLeast(1)
+            val ratio = pixelAspectRatio.takeIf { it.isFinite() && it > 0 } ?: 1f
+            var displayWidth = (codedWidth * ratio).roundToInt().coerceAtLeast(1)
             var displayHeight = codedHeight.coerceAtLeast(1)
             if (rotationDegrees == 90 || rotationDegrees == 270) {
                 val swap = displayWidth
@@ -936,15 +927,8 @@ internal class VideoSeekPro(
             val isWholeSurface = pipelineReportsNoSize && surfaceWidth > 0 && surfaceHeight > 0 &&
                 (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_ZOOM ||
                     resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FILL)
-            var bitmapWidth = if (isWholeSurface) surfaceWidth else displayWidth
-            var bitmapHeight = if (isWholeSurface) surfaceHeight else displayHeight
-            val longest = maxOf(bitmapWidth, bitmapHeight)
-            if (longest > MAX_SNAPSHOT_PX) {
-                bitmapWidth = bitmapWidth * MAX_SNAPSHOT_PX / longest
-                bitmapHeight = bitmapHeight * MAX_SNAPSHOT_PX / longest
-            }
-            bitmapWidth = bitmapWidth.coerceAtLeast(1)
-            bitmapHeight = bitmapHeight.coerceAtLeast(1)
+            val bitmapWidth = if (isWholeSurface) surfaceWidth else displayWidth
+            val bitmapHeight = if (isWholeSurface) surfaceHeight else displayHeight
             if (isWholeSurface || !pipelineReportsNoSize || surfaceWidth <= 0 || surfaceHeight <= 0) {
                 return SnapshotCopy(null, bitmapWidth, bitmapHeight)
             }
@@ -958,12 +942,12 @@ internal class VideoSeekPro(
 
         internal fun uniqueJpegFile(dir: File, name: String): File {
             var candidate = File(dir, name)
-            if (!candidate.exists()) return candidate
+            if (candidate.createNewFile()) return candidate
             val stem = name.removeSuffix(".jpg")
             var suffix = 2
             while (true) {
                 candidate = File(dir, "$stem ($suffix).jpg")
-                if (!candidate.exists()) return candidate
+                if (candidate.createNewFile()) return candidate
                 suffix++
             }
         }

@@ -29,7 +29,10 @@ import me.zhanghai.android.files.util.extraPathUri
 import me.zhanghai.android.files.viewer.image.EditedShareViewModel
 import me.zhanghai.android.files.viewer.image.ImageViewerActivity
 import me.zhanghai.android.files.viewer.image.ImageViewerPathsViewModel
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.viewer.MediaWindow
+import me.zhanghai.android.files.viewer.PathChanges
 import android.util.Log
 import android.util.Base64
 import androidx.annotation.OptIn
@@ -178,6 +181,8 @@ internal class VaultTraceSnapshot(paths: List<Path>) {
     private val playlists = mutableMapOf<Path, MutableMap<String, M3u.Positions>>()
 
     init {
+        // Capture the most recent names even if a player save or rename was still queued.
+        FilePlaceStore.drain()
         val local = paths.filter { it.isLinuxPath }.associateBy { M3u.normalize(it.toString()) }
         if (local.isNotEmpty()) {
             attempt { collectPlaylists(PlaylistStore.music(), KEPT_PLAYLIST, local) }
@@ -276,13 +281,21 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
         false
     }
 
+    @OptIn(UnstableApi::class)
     private fun clean(journaled: Boolean): Boolean = with(TraceCleanup()) {
         if (gone.isEmpty() && trashed.isEmpty()) return true
         val interrupted = Thread.interrupted()
         try {
+            val uris = gone.mapTo(hashSetOf()) { it.toUri().toString() }
+            if (uris.isNotEmpty()) {
+                // Stop late saves first. Removing an item can itself trigger one last position event.
+                attempt { AudioQueueRequests.forget(uris) }
+                attempt { VideoPlayerActivity.forget(uris, fromPlayer) }
+                attempt { AudioPlaybackService.forget(application, uris, fromPlayer, waitForQueue = journaled) }
+            }
             val local = gone.filter { it.isLinuxPath }.mapTo(hashSetOf()) { it.toString() }
             if (local.isNotEmpty()) {
-                attempt { PlaylistStore.forgetUndo(local) }
+                attempt { MediaMemory.followFolders(PathChanges(local.associateWith { null })) }
                 fun removeFrom(store: PlaylistStore) {
                     store.removeFromAll(local).forEach { error -> attempt { throw error } }
                 }
@@ -291,7 +304,7 @@ internal class DeletedFiles(private val fromPlayer: Boolean = false) : java.io.C
             }
             if (gone.isNotEmpty()) {
                 disableShortcuts(gone)
-                attempt { forgetPreferences(gone, fromPlayer, journaled) }
+                attempt { forgetPreferences(gone, uris, journaled) }
             }
             // Trash can be undone. Only remove cached copies until the payload is permanently gone.
             for (entry in trashed) attempt {
@@ -397,26 +410,34 @@ private fun TraceCleanup.forEachFilePreference(visit: (String, String, String, A
     }
 }
 
-@OptIn(UnstableApi::class)
-private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean, journaled: Boolean) {
-    val uris = paths.mapTo(hashSetOf()) { it.toUri().toString() }
+private fun TraceCleanup.forgetFileEntries(paths: Set<Path>, uris: Set<String>, journaled: Boolean) {
     val names = paths.mapTo(hashSetOf()) { it.toString() }
-    val keys = mutableMapOf<String, MutableList<String>>()
-    forEachFilePreference { name, key, file, _ ->
-        if (file in uris || file in names) keys.getOrPut(name) { mutableListOf() }.add(key)
+    val removed = PathChanges(uris.associateWith { null })
+    val edits = mutableMapOf<String, android.content.SharedPreferences.Editor>()
+    fun edit(name: String) = edits.getOrPut(name) { application.getSharedPreferences(name, Context.MODE_PRIVATE).edit() }
+    forEachFilePreference { name, key, file, value ->
+        if (file in uris || file in names) {
+            edit(name).remove(key)
+        } else if (name == SubtitleStore.PREFERENCES_NAME && key.startsWith("film|") && value is String) {
+            // A film that stays can refer to an external subtitle that went away.
+            val updated = SubtitleStore.follow(value, removed)
+            if (updated != value) edit(name).putString(key, updated)
+        }
     }
-    for ((name, matches) in keys) attempt {
-        val edit = application.getSharedPreferences(name, Context.MODE_PRIVATE).edit()
-        matches.forEach { edit.remove(it) }
+    for (edit in edits.values) attempt {
         if (journaled) {
             if (!edit.commit()) throw IOException("Cannot remove file preferences")
         } else edit.apply()
     }
-    if (journaled) attempt { OwnWindow.forget(application, uris) }
     attempt { PlayHistoryStore(application).forget(uris) }
     attempt { LongFormPositionStore(application).forget(uris) }
-    attempt { AudioPlaybackService.forget(application, uris, fromPlayer, waitForQueue = journaled) }
-    if (!fromPlayer) attempt { VideoPlayerActivity.forget(uris) }
+}
+
+private fun TraceCleanup.forgetPreferences(paths: Set<Path>, uris: Set<String>, journaled: Boolean) {
+    // Same worker as player saves, including the final ones queued on release. The vault journal
+    // must not be retired until the removal has completed and the relevant stores have flushed.
+    attempt { FilePlaceStore.onStoreThread { forgetFileEntries(paths, uris, journaled) } }
+    if (journaled) attempt { OwnWindow.forget(application, uris) }
     // A PDF open beside the file list can queue another page save during the move.
     PdfPreviews.clear()
     attempt { PdfPageStore(application).forget(uris) }
@@ -427,6 +448,7 @@ private fun TraceCleanup.forgetPreferences(paths: Set<Path>, fromPlayer: Boolean
     attempt { TextPins().forget(uris) }
     // A commit waits for the stores' pending apply() writes. A kill before this point must replay the batch.
     if (journaled) for (name in listOf(
+        VideoResumeStore.PREFERENCES_NAME, VideoWatchedStore.PREFERENCES_NAME,
         PlayHistoryStore.PREFERENCES_NAME, LongFormPositionStore.PREFERENCES_NAME,
         PlaybackStateStore.PREFERENCES_NAME, PdfPageStore.PREFERENCES_NAME, PdfShelf.RECENT, PdfShelf.PINS,
         TextPlaceStore.PREFERENCES_NAME, TextPins.NAME,

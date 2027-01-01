@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">इस फ़ाइल का और भी बिना सेव किया टेक्स्ट है। वह Ordo Text में “सेव नहीं हुआ” के अंदर मिलेगा।</string>
     <string name="text_editor_draft_failed">आपका बिना सेव किया टेक्स्ट सुरक्षित नहीं रखा जा सका। बाहर निकलने से पहले फ़ाइल सेव करें।</string>
     <string name="text_editor_draft_older">आपने आख़िर में जो लिखा, वह सुरक्षित नहीं रखा जा सका: यह आपके बिना सेव किए टेक्स्ट का पुराना वर्ज़न है।</string>
+    <string name="text_large_read_only">सिर्फ़ पढ़ सकते हैं: फ़ाइल 1 MB से बड़ी है।</string>
+    <string name="text_large_limit">Ordo Text में 16 MB तक की फ़ाइलें खुलती हैं।</string>
     <string name="text_editor_size_limit">Ordo Text में 1 MB तक का टेक्स्ट सेव किया जा सकता है। इस टेक्स्ट का आकार उस सीमा के करीब है या उससे ज़्यादा है। कुछ भी नहीं खोया है। टेक्स्ट छोटा करें या उसका कुछ हिस्सा दूसरी फ़ाइल में ले जाएँ।</string>
     <string name="text_editor_draft_not_its">इस फ़ाइल का नहीं</string>
     <string name="text_editor_drafts_left">पूछने के लिए बाकी टेक्स्ट: %1$d</string>

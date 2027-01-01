@@ -9,8 +9,9 @@ mit Limiter und TPDF-Dither, knackfreies Ein- und Ausblenden je Stufe über 30 m
 
 `DownmixProcessor` (mit virtuellem Raumklang für Kopfhörer) → `KlangAudioProcessor(Mono, Dialog, Nacht, Leise-Hören,
 Kopfhörer-Korrektur)` → `TruePeakLimiter` → `AvDelayProcessor`, als
-Media3-`AudioProcessor`s vor dem AudioTrack (`AudioRenderersFactory`); danach im Audio-Server Equalizer, Bass, Balance
-und Lautstärke angleichen.
+Media3-`AudioProcessor`s vor dem AudioTrack (`AudioRenderersFactory`). Danach folgen im Audio-Server Equalizer,
+Bass und Balance. Die Lautstärkeangleichung und die manuelle Anhebung für leise Aufnahmen wirken vor
+der Spitzenerkennung im selben `TruePeakLimiter`. [Bedienung und Wischgeste](VIDEO-PLAYER.md#bedienung).
 
 - **Kopfhörer-Paket** (Klang › Kopfhörer, gemeinsam mit Ordo Musik): virtueller Raumklang für 5.1/7.1 (HRIR-Faltung,
   2,7 ms Latenz, nur mit Kopfhörer und ohne System-Spatializer), Leise hören nach ISO 226, AutoEq-Korrektur; siehe
@@ -50,11 +51,17 @@ und Lautstärke angleichen.
   ~−0,6 dBTP durch). Gerechnet wird nur, solange scharf und wo das Fenster laut genug ist, dass ein Zwischenwert die
   Decke überhaupt erreichen kann (|Zwischenwert| ≤ Fensterspitze · Σ|Kern|). Verstärkung als Minimum über 16 Frames
   Vorschau, über 16 Frames gemittelt (Rampe statt Sprung, ein Sprung macht neue Zwischenspitzen), Erholung 80 ms,
-  Erkennungsziel −1,6 dB. Feste Latenz 47 Frames (1 ms bei 48 kHz). Bei Ordo Musik scharf, solange die Klang-Kette den
-  Puffer davor bearbeitet hat (auch während eine Stufe ausblendet): ganz ohne Effekte bleibt es bitgenau.
+  Erkennungsziel −1,6 dB. Feste Latenz 47 Frames (1 ms bei 48 kHz). Bei Ordo Musik aktiv, wenn die Klang-Kette den
+  Puffer bearbeitet, die Angleichung den Pegel ändert oder die manuelle Anhebung läuft. Ohne Bearbeitung
+  bleibt der Ton bitgenau.
   Gemessen (`TruePeakLimiterTest`, 4×-Referenz mit 64 Taps, Eingang voll ausgesteuert, 19.11.2026): fs/4 bei 45°
   +3,00 → −1,60 dBTP; 0,3/0,45 fs → −1,60; Rechteck +2,08 → −1,60; bandbegrenztes Rauschen +0,83 → −1,59; geclipptes
   bandbegrenztes Rauschen +5,89 → −1,58; geclipptes Vollband-Rauschen +7,13 → −1,52 dBTP.
+- **Lauter als 100 %** (Musik und Video). Die zusätzliche Verstärkung steigt linear von 100 auf 200 % in 300 ms.
+  Gemessen am 31.12.2026 auf einem HP ZBook 15 G3 (Linux, OpenJDK 21, `TruePeakLimiterTest`, 48 kHz, Stereo,
+  16 Bit, vierfache Überabtastung). Bei 200 % und +12 dB im Kopfhörer-EQ bei 1 kHz erreichten Sinus, Impulse
+  und ein synthetischer Akkord mit abklingenden Tönen jeweils rund −1,60 dBTP. Bei 100 % ohne Bearbeitung
+  blieben alle drei Signale bitgleich. Gemessen wurde das PCM vor den Android-Effekten.
 - **Lautheitsziele nach EBU R 128 s2-2023** (Musik und Video, Schalter „Lautstärke angleichen“ mit zwei Segmenten):
   „Original“ −23 LUFS (Bezugspegel, Empfehlung e) und „Unterwegs“ −16 LUFS (oberes Ende der Übergangsspanne −20 bis
   −16 LUFS; das Gerät darf das Ziel bei wenig Reserve oder lauter Umgebung anheben, j, mit True-Peak-Limiter, k)
@@ -69,13 +76,13 @@ und Lautstärke angleichen.
   20.11.2026): 5.1 −27,58 → −23,00 / −16,11 LUFS, 7.1 −27,05 → −23,00 / −16,03 LUFS, jeder Kanal ≤ −1,60 dBTP; eine
   Zwischenspitze nur im Center senkt alle Kanäle um denselben Wert ±0,3 dB, ohne Verstärkung bitgenau
   (`surroundIntersamplePeakInOneChannelPullsAllDownTogether`).
-  Filme haben selten ReplayGain-Tags. `LoudnessAnalysis` (die
-  BS.1770-Messung von Ordo Musik) misst eine Datei auf diesem Gerät einmal im Hintergrund und merkt sich das Ergebnis
-  (gleicher Cache wie Musik); für Filme mit bis zu 10 min statt 30 s Rechenzeit, auf eigenem Thread, ein Filmwechsel
-  bricht die Messung ab. Nur Dateien auf dem Gerät (`file:`), nie Tresor-Einträge (`ordo-vault:`) oder Netzwerk;
+  Für Filme verwendet Ordo dieselbe [Lautheitsmessung](AUDIO-PLAYER.md) und denselben Cache wie für Musik.
+  Bei längeren Dateien misst Ordo nach Möglichkeit verteilte Abschnitte. Das Zeitlimit für Filme liegt bei
+  10 min. Ein Filmwechsel oder Ausschalten der Angleichung bricht die Messung ab. Nach einem Abbruch
+  oder einer Zeitüberschreitung kann Ordo erneut messen. Nur Dateien auf dem Gerät (`file:`), nie Tresor-Einträge (`ordo-vault:`) oder Netzwerk;
   mit „Orte nicht merken“ bleibt das Ergebnis nur im Speicher des offenen Players (`loudnessPolicy`, getestet). Im Log
-  steht kein Dateiname (nur Debug-Builds, nur der Wert). Das Ergebnis geht als Verstärkung zum
-  Bezug −18 LUFS in `SoundEffectController`. Netzwerkdateien werden nicht gemessen. Gating geprüft gegen EBU Tech 3341,
+  steht kein Dateiname (nur Debug-Builds, nur der Wert). Der `TruePeakLimiter` übernimmt die Verstärkung
+  zum gewählten Zielpegel. Netzwerkdateien werden nicht gemessen. Gating geprüft gegen EBU Tech 3341,
   Fälle 1–5 (`tech3341GatingCases`, je ±0,1 LU).
 - **Raumklang vom System** (`VideoSpatial`, API 32+): Ist der `Spatializer` verfügbar, eingeschaltet, kann er räumlich
   rendern und meldet `canBeSpatialized` für 5.1 bzw. 7.1 (Medien/Film, 48 kHz), geht diese Spur unverändert an Android;

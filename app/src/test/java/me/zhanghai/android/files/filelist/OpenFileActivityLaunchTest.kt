@@ -213,6 +213,17 @@ class OpenFileActivityLaunchTest {
     }
 
     @Test
+    fun audioOnlyWebmFromRecentFilesOpensInMusic() {
+        val file = shared("Download/music.webm")
+        val format = android.media.MediaFormat.createAudioFormat("audio/opus", 48000, 2)
+        org.robolectric.shadows.ShadowMediaExtractor.addTrack(
+            org.robolectric.shadows.util.DataSource.toDataSource(file.canonicalPath), format, byteArrayOf()
+        )
+        openAndWait(file, own = true)
+        assertEquals(AudioPlayerActivity::class.java.name, started()!!.component?.className)
+    }
+
+    @Test
     fun eachMediaTypeOpensInOrdosOwnViewer() {
         val cases = listOf(
             "photo.jpg" to ImageViewerActivity::class.java,

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="batch_number">Name + number</string>
+    <string name="batch_extension">Change extension</string>
+    <string name="batch_add">Add text</string>
+    <string name="batch_replace">Replace text</string>
+    <string name="batch_start">Start at</string>
+    <string name="batch_digits">Digits</string>
+    <string name="batch_front">Number first</string>
+    <string name="batch_back">Number last</string>
+    <string name="batch_before">Text before</string>
+    <string name="batch_after">Text after</string>
+    <string name="batch_content">Only the name changes. The contents stay the same.</string>
+    <string name="batch_unchanged">Unchanged</string>
+    <string name="batch_duplicate">Duplicate name</string>
+    <string name="batch_long">Name too long</string>
+    <string name="batch_issues">Show issues (%1$d)</string>
+    <string name="batch_confirm">Rename %1$d</string>
+    <string name="batch_done">Renamed %1$d</string>
+    <string name="batch_limited">Numbering only. Files here are renamed one at a time.</string>
+    <string name="batch_unsupported">This storage cannot rename several files safely.</string>
+    <string name="batch_ambiguous">More than one match</string>
+    <string name="batch_recovered">Please check “%1$s”. Ordo could not safely restore the original name.</string>
+    <string name="batch_same_folder">With folders or links, select items from one folder only.</string>
+    <string name="batch_uncertain">Please check “%1$s” and “%2$s”. Ordo could not match the names safely.</string>
+    <string name="batch_cleanup">Ordo could not clear the rename log. Please reopen Ordo.</string>
+    <string name="batch_same_storage">Select items from internal storage or from a single card.</string>
+</resources>

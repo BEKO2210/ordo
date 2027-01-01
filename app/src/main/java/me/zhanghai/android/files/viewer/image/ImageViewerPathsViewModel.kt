@@ -35,6 +35,7 @@ import me.zhanghai.android.files.trash.TrashUndo
 import me.zhanghai.android.files.ai.CommandRunner
 import me.zhanghai.android.files.app.application
 import me.zhanghai.android.files.filejob.toUserMessage
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 import java.io.File
 import java.util.concurrent.CopyOnWriteArraySet
@@ -61,8 +62,8 @@ class ImageViewerPathsViewModel : ViewModel() {
     internal companion object {
         private val open = CopyOnWriteArraySet<ImageViewerPathsViewModel>()
 
-        @Synchronized fun follow(from: String, to: String) {
-            for (model in open) model.record(from, to)
+        @Synchronized fun follow(changes: PathChanges) {
+            for (model in open) model.record(changes)
         }
 
         @Synchronized fun markVaulted(paths: Set<String>) {
@@ -73,8 +74,8 @@ class ImageViewerPathsViewModel : ViewModel() {
     @Synchronized internal fun containsAny(paths: Set<String>): Boolean =
         vaulted || ids.any { id -> id in paths || aliases[id]?.any { it in paths } == true }
 
-    @Synchronized private fun record(from: String, to: String) {
-        fun next(id: String) = (Renamed.of(id, from, to) as? Renamed.To)?.name
+    @Synchronized private fun record(changes: PathChanges) {
+        fun next(id: String) = (changes(id) as? Renamed.To)?.name
         for (id in ids.distinct()) {
             // The decoder may still hold B while the page can reload a new A.
             val direct = next(id)

@@ -43,6 +43,7 @@ import me.zhanghai.android.files.util.isReady
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.toError
 import me.zhanghai.android.files.util.toLoading
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 import java.io.IOException
 import java.io.File
@@ -125,12 +126,30 @@ class TextEditorViewModel(
 
     private class TextSource(
         val bytes: ByteArray, val savedText: String? = null, val charset: Charset? = null,
-        val decodedLossy: Boolean = false
+        val decodedLossy: Boolean = false, val large: LargeText? = null
     )
 
     private val _bytesState = MutableStateFlow<DataState<TextSource>>(DataState.Loading())
 
+    internal val largeText get() = _bytesState.value.data?.large
+    internal var readingOffset = 0
+
     private var loadJob: Job? = null
+    private var stopped = false
+    private var readAgain = false
+
+    /** A task in Recents can live for hours. Keep its offset, not a document per stopped task. */
+    internal fun readerStopped(value: Boolean) {
+        stopped = value
+        if (stopped && largeText != null && !isTaking.value) {
+            readAgain = true
+            _textState.value = DataState.Loading()
+            _bytesState.value = DataState.Loading()
+        } else if (!stopped && readAgain) {
+            readAgain = false
+            reload()
+        }
+    }
 
     fun reload() {
         loadJob?.cancel()
@@ -147,15 +166,15 @@ class TextEditorViewModel(
     // Where the file lies in the trash. The window keeps the name it had: that one says nothing.
     private var trashedAs: String? = null
 
-    /** The file went from [source] to [target], or a folder it is in. */
-    internal fun follow(source: String, target: String) {
-        val to = (Renamed.of(trashedAs ?: nameOf(_file.value), source, target) as? Renamed.To)?.name ?: return
+    /** The file or one of its parent folders moved. */
+    internal fun follow(changes: PathChanges) {
+        val to = (changes(trashedAs ?: nameOf(_file.value)) as? Renamed.To)?.name ?: return
         trashedAs = to.takeIf { "/${Trash.DIRECTORY_NAME}/" in it }
         if (trashedAs == null) _file.value = Paths.get(URI(to))
     }
 
     private suspend fun load() {
-        _bytesState.value = _bytesState.value.toLoading()
+        _bytesState.value = DataState.Loading()
         val drafts = if (keepsDrafts && !hasLooked) runInterruptible(Dispatchers.IO) { lookForDrafts() } else emptyList()
         hasLooked = true
         findDraft = null
@@ -170,12 +189,13 @@ class TextEditorViewModel(
                     readExternalFile(file, roots)
                 } else {
                     val size = file.size()
-                    if (size > MAX_FILE_SIZE) {
-                        throw IOException("File size $size is too large")
-                    }
+                    if (size > MAX_READ_BYTES) throw ReadLimitExceeded()
                     file.newInputStream().use { readTextBytes(it) }
                 }
-                Result.success(data to TextOrigin(nameOf(file), node, stamp, data.size.toLong(), sha256(data)))
+                val origin = if (data.large == null) {
+                    TextOrigin(nameOf(file), node, stamp, data.bytes.size.toLong(), sha256(data.bytes))
+                } else null
+                Result.success(data to origin)
             }
         } catch (e: CancellationException) {
             throw e
@@ -184,8 +204,14 @@ class TextEditorViewModel(
         }
         currentCoroutineContext().ensureActive()
         origin = result.getOrNull()?.second
-        offer(drafts, result.getOrNull()?.first)
-        _bytesState.value = result.fold({ DataState.Success(TextSource(it.first)) }, { _bytesState.value.toError(it) })
+        val source = result.getOrNull()?.first
+        offer(drafts, source?.bytes)
+        _bytesState.value = when {
+            source == null -> DataState.Error(null, result.exceptionOrNull()!!)
+            source.large != null && takenDraft.value != null -> DataState.Error(null, TextTooLargeException())
+            else -> DataState.Success(source)
+        }
+        if (stopped) readerStopped(true)
     }
 
     private fun lookForDrafts(): List<TextDrafts.Entry> {
@@ -201,6 +227,7 @@ class TextEditorViewModel(
         if (mayRemember(file, externalFileStorageRoots)) {
             place = TextPlaceStore(application).read(nameOf(file))
             lastView = TextViewStore.viewOf(nameOf(file))
+            readingOffset = TextViewStore.readingOffset(nameOf(file))
         }
         if (own != null && own.savedAtMs < wanted!!.askedAtMs) draftNotice.value = R.string.text_editor_draft_older
         else if (wanted != null && found.none { it.id == wanted.id }) {
@@ -218,7 +245,7 @@ class TextEditorViewModel(
         val own = drafts.find { it.id == draftId }
         val draft = own ?: drafts.singleOrNull()?.takeIf { !hasLostDraft && it.origin.name == nameOf(_file.value) }
         // Without the file there is nothing that its own draft would hide.
-        if (draft != null && (if (bytes == null) draft === own else draft.origin.digest == origin?.digest)) {
+        if (draft != null && (if (bytes == null || origin == null) draft === own else draft.origin.digest == origin?.digest)) {
             take(draft)
             if (drafts.size > 1) draftNotice.value = R.string.text_editor_draft_more
         } else offeredDrafts.value = withContext(Dispatchers.IO) {
@@ -245,6 +272,8 @@ class TextEditorViewModel(
             isTaking.value = false
             return
         }
+        // An older draft can still be rescued via Save as. It must never replace a file now opened for reading only.
+        if (largeText != null) _bytesState.value = DataState.Error(null, TextTooLargeException())
         draftId = ownDraft
         // Else it is written again before long, with the name the file has now.
         askedText = draft.text.takeIf { draft.origin.name == nameOf(_file.value) && isWritten }
@@ -337,6 +366,11 @@ class TextEditorViewModel(
                         is DataState.Loading -> _textState.value = _textState.value.toLoading()
                         is DataState.Success -> {
                             val source = bytesState.data
+                            if (source.large != null) {
+                                if (source.charset != encoding) reload()
+                                else _textState.value = DataState.Success("")
+                                return@collectLatest
+                            }
                             if (source.savedText != null && source.charset == encoding) {
                                 // The save already computed what these bytes represent.
                                 isDecodedLossy = source.decodedLossy
@@ -390,6 +424,7 @@ class TextEditorViewModel(
 
     private fun writeFile(path: Path, text: String, context: Context, saveAs: Boolean, chosen: WriteVersion? = null) {
         viewModelScope.launch {
+            if (largeText != null || _bytesState.value is DataState.Loading) return@launch
             check(_writeFileState.value.isReady)
             val argument = path to text
             _writeFileState.value = ActionState.Running(argument)
@@ -524,7 +559,7 @@ class TextEditorViewModel(
         internal fun isOpen(id: String) = windows.any { it.ownDraft == id }
     }
 
-    private fun readExternalFile(file: Path, storageRoots: List<String>): ByteArray {
+    private fun readExternalFile(file: Path, storageRoots: List<String>): TextSource {
         val descriptor = ParcelFileDescriptor.open(
             File(file.toString()), ParcelFileDescriptor.MODE_READ_ONLY
         )
@@ -540,24 +575,16 @@ class TextEditorViewModel(
                 throw SecurityException("Opened text file left shared storage")
             }
             val size = descriptor.statSize
-            if (size < 0 || size > MAX_FILE_SIZE) {
-                throw IOException("File size $size is too large")
-            }
+            if (size < 0) throw IOException("Unknown file size")
+            if (size > MAX_READ_BYTES) throw ReadLimitExceeded()
             return ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { readTextBytes(it) }
         }
     }
 
-    private fun readTextBytes(input: java.io.InputStream): ByteArray {
-        val buffer = ByteArray(8192)
-        val output = java.io.ByteArrayOutputStream()
-        while (true) {
-            val count = input.read(buffer, 0, minOf(buffer.size, MAX_FILE_SIZE.toInt() + 1 - output.size()))
-            if (count < 0) return output.toByteArray()
-            if (output.size() + count > MAX_FILE_SIZE) {
-                throw IOException("File grew beyond $MAX_FILE_SIZE bytes while reading")
-            }
-            output.write(buffer, 0, count)
-        }
+    private fun readTextBytes(input: java.io.InputStream): TextSource {
+        val charset = encoding.value
+        val (bytes, large) = readTextInput(input, charset)
+        return TextSource(bytes, charset = charset, large = large)
     }
 }
 

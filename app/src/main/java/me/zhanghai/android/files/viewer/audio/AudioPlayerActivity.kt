@@ -54,6 +54,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.ImageViewCompat
 import androidx.activity.viewModels
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
@@ -308,6 +309,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // Down, not away: the music plays on in the mini player of the list below.
         binding.toolbar.setNavigationOnClickListener { finish() }
         if (studio != null) binding.toolbar.roundButtons(labelsOnly = true)
+        AudioPlaybackService.volumeBoost.observe(this) { showBoost(it?.state?.percent ?: 100) }
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.actionCast) {
                 showCastChooser()
@@ -321,10 +323,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
                 }
                 true
             } else if (item.itemId == R.id.actionFavorite) {
-                val path = favoritePath
+                val path = currentFilePath()
                 if (path != null) {
                     lifecycleScope.launch {
-                        val now = withContext(Dispatchers.IO) { runCatching { playlists.toggleFavorite(path) }.getOrNull() }
+                        val now = withContext(Dispatchers.IO) {
+                            FilePlaceStore.drain()
+                            runCatching { playlists.toggleFavorite(path) }.getOrNull()
+                        }
                         if (now == null) {
                             Snackbar.make(binding.root, R.string.music_playlist_failed, Snackbar.LENGTH_LONG).show()
                             return@launch
@@ -601,6 +606,27 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         }, ContextCompat.getMainExecutor(this))
     }
 
+    /** A visible level beside Sound in either player layout, only while above the normal level. */
+    private fun showBoost(percent: Int) {
+        val label = soundLabel(R.string.audio_sound_title, percent)
+        val item = binding.toolbar.menu.findItem(R.id.actionSound) ?: return
+        item.title = label
+        if (studio != null) {
+            binding.root.findViewById<TextView>(R.id.actionSound).text = label
+        } else if (percent > 100) {
+            val button = item.actionView as? TextView ?: me.zhanghai.android.files.ui.WordLabel(this).apply {
+                id = R.id.actionSound
+                gravity = Gravity.CENTER
+                minWidth = resources.getDimensionPixelSize(R.dimen.klang_touch_target)
+                minHeight = minWidth
+                textSize = 12f
+                setOnClickListener { binding.toolbar.menu.performIdentifierAction(R.id.actionSound, 0) }
+                item.actionView = this
+            }
+            button.text = getString(R.string.audio_sound_title) + "\n" + getString(R.string.audio_sound_percent, percent)
+        } else if (item.actionView != null) item.actionView = null
+    }
+
     /** The output badge: bit-perfect with bits and rate, or offload; hidden otherwise. */
     private fun showOutput(extras: Bundle) {
         val label = extras.getString(AudioPlayerCommands.EXTRA_OUTPUT)
@@ -662,7 +688,13 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         // A file may have gone into the vault while Media3 was connecting.
         val queue = resolveLaunchQueue() ?: return finish()
         queueStarted = true
-        AudioQueueRequests.release(intent.getStringExtra(EXTRA_QUEUE_TOKEN))
+        val token = intent.getStringExtra(EXTRA_QUEUE_TOKEN)
+        // A selection from the file list plays through in display order, whatever the previous song used.
+        if (AudioQueueRequests.from(token)?.playlist == true) {
+            player.shuffleModeEnabled = false
+            if (player.repeatMode == Player.REPEAT_MODE_ONE) player.repeatMode = Player.REPEAT_MODE_OFF
+        }
+        AudioQueueRequests.release(token)
         player.setMediaItems(queue.items, queue.startIndex, 0L)
         player.prepare()
         player.play()
@@ -718,7 +750,7 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
 
     /** The playing song as a local file of Ordo's own; null for a content:// song of another app. */
     private fun currentFilePath(): String? =
-        controller?.currentMediaItem?.mediaId
+        controller?.currentMediaItem?.mediaId?.let(AudioPlaybackService::currentName)
             ?.let { runCatching { java.net.URI.create(it) }.getOrNull() }
             ?.takeIf { it.scheme == "file" }?.path
 
@@ -1500,10 +1532,10 @@ class AudioPlayerActivity : AppActivity(), AppAccentActivity {
         private const val ARTWORK_LAYOUT_SPLIT = "split"
 
         /** The queue stays in this process; the intent only carries the token to take it over. */
-        fun putExtras(intent: Intent, paths: List<Path>, position: Int) {
+        fun putExtras(intent: Intent, paths: List<Path>, position: Int, playlist: Boolean = false) {
             intent.putExtra(
                 EXTRA_QUEUE_TOKEN,
-                AudioQueueRequests.register(AudioQueueRequests.Request(paths, position))
+                AudioQueueRequests.register(AudioQueueRequests.Request(paths, position, playlist = playlist))
             )
         }
 

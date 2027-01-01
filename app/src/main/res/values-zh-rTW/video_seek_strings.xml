@@ -16,8 +16,8 @@
     <string name="video_seek_ab_cleared">A-B 循環已結束</string>
     <string name="video_seek_ab_too_short">請將 B 點設定得離 A 點遠一些</string>
     <string name="video_seek_snapshot">儲存目前畫格</string>
-    <string name="video_seek_snapshot_saved">畫格已儲存到 Pictures/Ordo</string>
-    <string name="video_seek_snapshot_open">開啟</string>
+    <string name="video_seek_snapshot_saved">已儲存畫格</string>
+    <string name="video_seek_snapshot_open">檢視</string>
     <string name="video_seek_snapshot_failed">無法儲存該畫格</string>
     <string name="video_seek_zoom_format">%1$s×</string>
     <string name="video_seek_zoom_reset_format">縮放 %1$s。輕觸即可重設。</string>

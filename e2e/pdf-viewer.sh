@@ -41,6 +41,8 @@ for number in (1, 2, 3):
     links = b"/Annots [<< /Type /Annot /Subtype /Link /Rect [60 200 535 300] /Dest [5 0 R /Fit] >> << /Type /Annot /Subtype /Link " \
         b"/Rect [60 60 535 160] /A << /S /URI /URI (https://ordo.example/a) >> >>]" if number == 1 else b""
     words = b"BT /F 60 Tf 165 400 Td (wonderful) Tj ET BT /F 20 Tf 60 780 Td (Ordo page %d) Tj ET" % number
+    if number == 1:
+        words += b" 0 0.333 0.686 rg BT /F 48 Tf 170 665 Td (E18) Tj 165 0 Td (E18) Tj ET"
     objects += [
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents %d 0 R %s /Resources << /Font << /F << /Type /Font "
         b"/Subtype /Type1 /BaseFont /Helvetica >> >> >> >>" % (2 + 2 * number, links),
@@ -127,11 +129,22 @@ if not reference.exists():
     im.save(reference)
 PY
 }
+# A page turned by a swipe may sit a little higher or lower (the bars leave, Galaxy S21): only ask for white paper here.
+drawn() {
+    screenshot "$tmp/d.png" && python3 -I - "$tmp/d.png" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("L"); w, h = im.size
+p = im.crop((w // 5, h // 4, w * 4 // 5, h * 3 // 4)).histogram()
+sys.exit(0 if sum(p[236:]) / sum(p) > 0.4 else 1)
+PY
+}
 swipe_page() {
-    eventually 6 white_share || return 1
+    eventually 6 drawn || return 1
     a shell input swipe $((W * ${1} / 10)) $((H / 2)) $((W * ${2} / 10)) $((H / 2)) 300 || return 1
-    ui wait "Seite $3 von 3|Page $3 of 3" 5 || return 1
-    eventually 6 white_share
+    # The page number is on the page and in the header; a slow screen read can miss the first look.
+    ui wait "Seite $3 von 3|Page $3 of 3" 12 || return 1
+    eventually 6 drawn
 }
 
 a shell am start -W -a android.intent.action.VIEW -d "file://$DIR" -t inode/directory \
@@ -298,6 +311,34 @@ for _ in 1 2 3 4 5 6; do a shell input swipe $((W / 2)) $((H * 4 / 10)) $((W / 2
 check "scrolling up reaches page 1" ui wait "Seite 1 von 3|Page 1 of 3" 5
 reader_menu "Seitenweise|Page by page"
 check "and back to one page at a time" ui wait "Seite 1 von 3|Page 1 of 3" 5
+# The current mark moves between two blue labels. Sample the glyphs inside the frame.
+blue_labels() {
+    screenshot "$tmp/labels.png" || return 1
+    python3 -I - "$tmp/labels.png" $(at_page 665 170) $(at_page 700 335) <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+x, bottom, other, top = map(int, sys.argv[2:])
+for left in (x, other):
+    label = im.crop((left, top, left + (other - x) // 2, bottom))
+    if sum(b - r > 60 and b > g for r, g, b in label.getdata()) < 30:
+        sys.exit(1)
+PY
+}
+ui tap searchButton >/dev/null
+check_or_abort "search again on the first page" ui wait findEdit 4
+type_text E18
+check_or_abort "two E18 matches" ui wait "1/2" 6
+if a shell dumpsys input_method | grep -q 'mInputShown=true'; then back 1; fi
+ui wait darkButton 4 >/dev/null
+check "both E18 labels stay blue on white paper" eventually 5 blue_labels
+ui tap darkButton >/dev/null
+ui tap findNextButton >/dev/null
+check "advance on dark paper" ui wait "2/2" 4
+check "both labels stay blue on dark paper" eventually 5 blue_labels
+ui tap darkButton >/dev/null
+ui tap findCloseButton >/dev/null
+ui wait darkButton 4 >/dev/null
 tap_page; eventually 4 bar_gone; sleep 1
 a shell input tap $(at_page 250)
 check "a link leads to page 2 with a way back" ui wait "Zurück zu Seite 1|Back to page 1" 4

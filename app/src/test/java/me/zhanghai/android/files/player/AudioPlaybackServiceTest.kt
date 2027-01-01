@@ -27,6 +27,7 @@ import io.mockk.every
 import io.mockk.mockk
 import java.io.File
 import java.time.Duration
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
@@ -40,6 +41,7 @@ import me.zhanghai.android.files.player.cast.CastProtocol
 import me.zhanghai.android.files.player.output.MixerOption
 import me.zhanghai.android.files.player.output.OutputPlan
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.FilePlaceStore
 import me.zhanghai.android.files.viewer.text.TextMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -435,6 +437,26 @@ class AudioPlaybackServiceTest {
     }
 
     @Test
+    fun aDelayedResumptionCannotRestoreASongThatWasForgottenMeanwhile() {
+        val session = startService()
+        val io = AudioPlaybackService::class.java.getDeclaredField("ioExecutor")
+            .apply { isAccessible = true }.get(controller.get()) as java.util.concurrent.ExecutorService
+        val song = tempFile().mediaId()
+        val kept = "smb://nas/kept.mp3"
+        store.writeQueue(listOf(song, "content://expired", kept))
+        val release = java.util.concurrent.CountDownLatch(1)
+        io.execute { check(release.await(10, java.util.concurrent.TimeUnit.SECONDS)) }
+        val result = try {
+            session.callback().onPlaybackResumption(session, own, true).also { store.forget(song) }
+        } finally {
+            release.countDown()
+        }
+        val resumed = result.await()
+        assertEquals(listOf(kept), store.read()?.paths)
+        assertEquals(listOf(kept), resumed.mediaItems.map { it.mediaId })
+    }
+
+    @Test
     fun resumingRestoresOnlyWhatIsStillThere() {
         val session = startService()
         val callback = session.callback()
@@ -463,6 +485,56 @@ class AudioPlaybackServiceTest {
     }
 
     private fun File.mediaId() = Paths.get(path).toUri().toString()
+
+    @Test
+    fun aViewerDeletionStopsTheOpenBookFromResavingWhileItWaitsForTheResult() {
+        val player = startService().player
+        val book = tempFile()
+        val positions = LongFormPositionStore(context)
+        @Suppress("UNCHECKED_CAST")
+        val marked = AudioPlaybackService::class.java.getDeclaredField("markedLongForm")
+            .apply { isAccessible = true }.get(controller.get()) as MutableMap<String, Boolean>
+        marked[book.mediaId()] = true
+        val ready = AudioPlaybackService::class.java.getDeclaredField("longFormEntries").apply { isAccessible = true }
+        until { ready.get(controller.get()) != null }
+        player.setMediaItems(listOf(item(book.mediaId())), 0, 60_000L)
+        until { positions.read().any { it.positionMs == 60_000L } }
+        assertTrue(book.delete())
+        me.zhanghai.android.files.vault.DeletedFiles(fromPlayer = true).use {
+            it.deleted(Paths.get(book.path), false)
+        }
+        idle()
+        player.seekTo(120_000L)
+        idle()
+        FilePlaceStore.drain()
+        assertTrue(positions.read().isEmpty())
+        assertNull(store.read())
+    }
+
+    @Test
+    fun aRunningBookSavesOnlyAtItsNewNameAndTheVaultCanStillForgetIt() {
+        val player = startService().player
+        val old = tempFile()
+        val renamed = tempFile()
+        val positions = LongFormPositionStore(context)
+        @Suppress("UNCHECKED_CAST")
+        val marked = AudioPlaybackService::class.java.getDeclaredField("markedLongForm")
+            .apply { isAccessible = true }.get(controller.get()) as MutableMap<String, Boolean>
+        marked[old.mediaId()] = true
+        val ready = AudioPlaybackService::class.java.getDeclaredField("longFormEntries").apply { isAccessible = true }
+        until { ready.get(controller.get()) != null }
+        player.setMediaItems(listOf(item(old.mediaId())), 0, 60_000L)
+        until { positions.read().any { it.positionMs == 60_000L } }
+        assertTrue(old.renameTo(renamed))
+        TextMemory.moved(Paths.get(old.path), Paths.get(renamed.path))
+        player.seekTo(120_000L)
+        until { positions.read().any { it.positionMs == 120_000L } }
+        FilePlaceStore.drain()
+        assertEquals(renamed.mediaId(), positions.read().single().pathUri)
+        goIntoTheVault(renamed)
+        FilePlaceStore.drain()
+        assertTrue(positions.read().isEmpty())
+    }
 
     @Test
     fun vaultRenameBackRemovesTheSongFromLiveAndSavedQueues() {
@@ -522,6 +594,7 @@ class AudioPlaybackServiceTest {
         player.setMediaItem(item(a.mediaId()))
         idle()
         TextMemory.moved(Paths.get(a.path), Paths.get(b.path))
+        FilePlaceStore.drain()
         assertEquals(listOf(b.mediaId()), store.read()!!.paths)
         // The new item has the same ID, even the list of IDs is unchanged.
         player.setMediaItem(item(a.mediaId()))
@@ -787,6 +860,62 @@ class AudioPlaybackServiceTest {
             .apply { isAccessible = true }.get(service) as Set<*>
         assertTrue(marked.size <= 512)
         assertTrue(lookups.isEmpty())
+    }
+
+    @Test
+    fun loudnessWaitsForTheMeasurementAndRetriesOnReenableWithoutRestartingOnEveryTap() {
+        val saved = AudioSettingsStore.read()
+        val release = CountDownLatch(1)
+        try {
+            AudioSettingsStore.write(AudioSettings())
+            val session = startService()
+            val service = controller.get()
+            val player = session.player
+            val chain = AudioPlaybackService::class.java.getDeclaredField("klang")
+                .apply { isAccessible = true }.get(service) as KlangProcessors
+            val attempts = AtomicInteger()
+            val analysis = mockk<LoudnessAnalysis>()
+            every { analysis.cachedOrMeasure(any()) } answers {
+                when (attempts.incrementAndGet()) {
+                    1 -> { release.await(); null }
+                    2 -> ReplayGainInfo(2f)
+                    else -> error("unexpected new measurement")
+                }
+            }
+            AudioPlaybackService::class.java.getDeclaredField("loudness\$delegate")
+                .apply { isAccessible = true }.set(service, lazyOf(analysis))
+            fun apply(enabled: Boolean, db: Float) {
+                AudioSettingsStore.write(AudioSettings(normalizationEnabled = enabled, normalizationPreampDb = db))
+                command(session, AudioPlayerCommands.ACTION_APPLY_SETTINGS)
+                idle()
+            }
+
+            player.setMediaItem(item(Uri.fromFile(tempFile()).toString()))
+            idle()
+            apply(true, 6f)
+            until { attempts.get() == 1 }
+            assertEquals(AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED,
+                player.trackSelectionParameters.audioOffloadPreferences.audioOffloadMode)
+            assertEquals(0f, chain.truePeak.gainDb, 0f)
+            apply(true, 7f)
+            assertEquals(0f, chain.truePeak.gainDb, 0f)
+            release.countDown()
+            until { chain.truePeak.gainDb == 7f }
+            apply(true, 6f)
+            assertEquals(6f, chain.truePeak.gainDb, 0f)
+            assertEquals(1, attempts.get())
+            apply(false, 6f)
+            assertEquals(0f, chain.truePeak.gainDb, 0f)
+            apply(true, 6f)
+            until { chain.truePeak.gainDb == 3f }
+            player.setMediaItem(item("content://other/song"))
+            idle()
+            assertEquals(6f, chain.truePeak.gainDb, 0f)
+            assertEquals(2, attempts.get())
+        } finally {
+            release.countDown()
+            AudioSettingsStore.write(saved)
+        }
     }
 
     @Test

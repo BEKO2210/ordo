@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="boost_title">音量超过%1$s</string>
+    <string name="boost_hint">用于音量较低的录音</string>
+    <string name="boost_lower">调低</string>
+    <string name="boost_raise">调高</string>
+    <string name="boost_target">设为%1$s</string>
+    <string name="boost_tracks">也用于接下来的曲目</string>
+    <string name="boost_videos">也用于接下来的视频</string>
+    <string name="boost_warning">音量过高可能损害听力。请先调低耳机音量。</string>
+    <string name="boost_unavailable">使用%1$s时不可用</string>
+</resources>

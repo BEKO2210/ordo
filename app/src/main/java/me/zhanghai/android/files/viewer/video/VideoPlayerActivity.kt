@@ -11,7 +11,10 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
 import me.zhanghai.android.files.settings.SettingLiveData
 import me.zhanghai.android.files.settings.Settings
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
 import android.content.ComponentName
 import android.content.ContentResolver
 import android.content.Intent
@@ -51,7 +54,11 @@ import androidx.core.view.isVisible
 import androidx.core.view.marginTop
 import androidx.core.view.updateLayoutParams
 import androidx.activity.viewModels
+import me.zhanghai.android.files.player.pathUriExists
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.viewer.MediaWindow
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.ViewerDeleteViewModel
 import me.zhanghai.android.files.viewer.ViewerDeleteResult
 import androidx.lifecycle.lifecycleScope
@@ -103,6 +110,8 @@ import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
 import me.zhanghai.android.files.viewer.audio.KlangSheet
+import me.zhanghai.android.files.viewer.audio.soundLabel
+import me.zhanghai.android.files.player.VolumeBoost
 import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkPlayback
@@ -124,6 +133,7 @@ import me.zhanghai.android.files.viewer.video.subtitles.SubtitleStore
 import me.zhanghai.android.files.viewer.video.subtitles.VideoSubtitles
 import me.zhanghai.android.files.viewer.video.subtitles.showSubtitleSheet
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundController
+import me.zhanghai.android.files.viewer.video.seek.SnapshotStore
 import me.zhanghai.android.files.viewer.video.seek.VideoSeekPro
 import me.zhanghai.android.files.viewer.video.picture.PictureAdjustStore
 import me.zhanghai.android.files.viewer.video.picture.VideoPicture
@@ -459,6 +469,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         this.player = player
         network.attach(player, binding.root)
         look?.attach(player)
+        sound.onBoostChanged = { percent ->
+            moreMenu.findItem(R.id.actionSound)?.title = soundLabel(R.string.video_sound_menu, percent)
+        }
         sound.attach(player)
         // Its own ID: the music service's session lives in the same process.
         // Unique per screen (two can overlap while one closes). Controllers (media keys, the system) may play and seek
@@ -479,7 +492,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         binding.playerView.player = player
         picture = VideoPicture(
             this, binding.playerView, ::showPictureNotice, { videoSound?.signalStages().orEmpty() },
-            { meter -> videoSound?.setMeter(meter?.let { it::addAudio }) }, hdrGraph, pictureAdjustStore
+            { meter -> videoSound?.setMeter(meter?.let { it::addAudio }) }, hdrGraph, pictureAdjustStore, mediaWindow.names::current
         ).also {
             it.attach(player)
             moreMenu.findItem(R.id.actionPictureEnhance)?.isChecked = it.switchedOn
@@ -501,7 +514,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         player.shuffleModeEnabled = savedInstanceState?.getBoolean("shuffle")
             ?: (AudioQueueRequests.from(intent.getStringExtra(EXTRA_QUEUE_TOKEN))?.shuffle == true)
         // Before the items: it hears the first one start (files next to it, the remembered choice).
-        subtitles = VideoSubtitles(this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore)
+        subtitles = VideoSubtitles(
+            this, player, binding.playerView, binding.bottomBar, subtitleLead, subtitleStore, mediaWindow.names::current
+        )
             .apply { holdActive = { speedBeforeHold > 0f } }
         // "Besser verstehen" (#98) also switches subtitles on (#99); without any, the sheet's hint says they help.
         sound.onUnderstandBetter = { on ->
@@ -534,7 +549,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // After setMediaItems, so the first item is not announced twice; a recreated screen offers no pill.
         player.addListener(playerListener)
         seekPro = VideoSeekPro(
-            this, binding, moreMenu, player, ::playPause, ::seekBy, { jumpMs }, controls::toggle, { controls.isLocked }
+            this, isVault, binding, moreMenu, player, ::playPause, ::seekBy, { jumpMs }, controls::toggle, { controls.isLocked }
         ) { showHint(it, Gravity.CENTER) }
         seekPro?.restoreState(savedInstanceState)
         savedInstanceState?.getLongArray(STATE_SLEEP)?.takeIf { it.size == 3 }?.let {
@@ -585,6 +600,60 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
+    private var resumeAfterSnapshot: String? = null
+    private var permissionFor: String? = null
+    private val snapshotPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val id = permissionFor
+        permissionFor = null
+        if (id != null && id == player?.currentMediaItem?.mediaId) {
+            if (granted) seekPro?.saveFrame()
+            else Toast.makeText(this, R.string.video_seek_snapshot_failed, Toast.LENGTH_SHORT).show()
+        }
+        resumeSnapshotPlayback()
+    }
+    private val snapshotViewer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        resumeSnapshotPlayback()
+    }
+
+    /** An external launch on legacy storage may have permission to read the film but none to write a JPEG. */
+    internal fun ensureSnapshotAccess(): Boolean {
+        // The manifest still opts into legacy storage on Q.
+        val legacy = Build.VERSION.SDK_INT == Build.VERSION_CODES.Q && android.os.Environment.isExternalStorageLegacy()
+        if (!SnapshotStore.needsGrant(Build.VERSION.SDK_INT, legacy) ||
+            checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) return true
+        if (permissionFor == null) {
+            permissionFor = player?.currentMediaItem?.mediaId
+            pauseForSnapshot()
+            snapshotPermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+        return false
+    }
+
+    internal fun openSnapshot(intent: Intent) {
+        pauseForSnapshot()
+        try {
+            snapshotViewer.launch(intent)
+        } catch (_: RuntimeException) {
+            resumeSnapshotPlayback()
+            Toast.makeText(this, R.string.video_seek_snapshot_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun pauseForSnapshot() {
+        val player = player ?: return
+        resumeAfterSnapshot = player.currentMediaItem?.mediaId?.takeIf { player.playWhenReady }
+        player.pause()
+    }
+
+    private fun resumeSnapshotPlayback() {
+        val id = resumeAfterSnapshot ?: return
+        resumeAfterSnapshot = null
+        if (id == player?.currentMediaItem?.mediaId && castSession?.isCasting != true) player?.play()
+    }
+
+    internal fun showSavedControls() = controls.setShown(true)
+    internal fun scheduleHideAfterSnapshot() = controls.scheduleHide()
+
     override fun onStart() {
         super.onStart()
         subtitles?.setVisible(true)
@@ -619,7 +688,6 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     override fun onDestroy() {
-        openPlayers -= this
         handler.removeCallbacksAndMessages(null)
         network?.release()
         // The film may have gone on on the TV since onStop.
@@ -639,6 +707,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         videoSound = null
         player?.release()
         player = null
+        openPlayers -= this
         if (isFinishing) AudioQueueRequests.release(intent.getStringExtra(EXTRA_QUEUE_TOKEN))
         // Last: releasing the player still shows the controls (paused), which posts their hide again (heap dump rc1d).
         if (::controls.isInitialized) controls.release()
@@ -682,12 +751,16 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastStarted() {
+            seekPro?.setCasting(true)
+            videoSound?.boost?.cast(true)
             seekPro?.hidePreview()
             player?.pause()
             controls.setShown(true)
         }
 
         override fun onCastEnded(positionMs: Long?) {
+            seekPro?.setCasting(false)
+            videoSound?.boost?.cast(false)
             val player = player ?: return
             if (positionMs != null) {
                 player.seekTo(positionMs)
@@ -699,6 +772,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun onCastFailed(play: Boolean) {
+            seekPro?.setCasting(false)
+            videoSound?.boost?.cast(false)
             val player = player ?: return
             prepareAfterError(player)
             if (play) player.play()
@@ -713,6 +788,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         background?.onPictureInPictureModeChanged(isInPictureInPictureMode)
+        seekPro?.setPip(isInPictureInPictureMode)
         // The small window shows the whole picture: no swipe preview, no pinch zoom (the frame row is clipped
         // with the other controls).
         if (isInPictureInPictureMode) {
@@ -865,7 +941,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         controls = VideoControls(
             binding.controls, binding.unlock,
             stayVisible = {
-                touchExploration || userSeeking || seekPro?.isPreviewing == true ||
+                touchExploration || userSeeking || seekPro?.isPreviewing == true || seekPro?.snapshotUi?.showing == true ||
                     player.let { it == null || Util.shouldShowPlayButton(it) } || binding.errorPanel.isVisible
             },
             onShownChanged = { shown ->
@@ -1107,6 +1183,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
      */
     private val gestureHandler = object : VideoControls.GestureHandler {
         private var startLevel = 0f
+        private var startBoost = VolumeBoost.NORMAL
         private var startIndex = 0
         private var lastIndex = 0
         private var lastLevel = -1f
@@ -1127,6 +1204,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val audio = audioManager ?: return
                     startIndex = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
                     lastIndex = startIndex
+                    videoSound?.boost?.checkRoute?.invoke()
+                    startBoost = videoSound?.boost?.state?.percent ?: VolumeBoost.NORMAL
                 }
                 VideoGestures.Mode.SEEK -> {
                     startPositionMs = player?.currentPosition ?: 0L
@@ -1155,7 +1234,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val audio = audioManager ?: return
                     if (audio.isVolumeFixed) return
                     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                    val index = VideoGestures.volumeIndex(startIndex, max, dy, binding.root.height)
+                    val (index, percent) = VideoGestures.volume(startIndex, max, startBoost, dy, binding.root.height)
                     // Device check: setprop log.tag.OrdoVideoGesture DEBUG, logcat -s OrdoVideoGesture.
                     if (android.util.Log.isLoggable(GESTURE_TAG, android.util.Log.DEBUG)) {
                         android.util.Log.d(
@@ -1164,9 +1243,16 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                         )
                     }
                     if (index != lastIndex) setVolume(audio, index)
-                    showLevel(
-                        index.toFloat() / max.coerceAtLeast(1), R.string.video_player_volume_format, R.drawable.audio_volume_icon_24dp
-                    )
+                    val boost = videoSound?.boost
+                    // Android may refuse a volume increase. Never compensate for a system limit with extra gain.
+                    if (boost != null && startBoost > VolumeBoost.NORMAL && boost.state.percent != percent &&
+                        (percent < boost.state.percent || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == max)) {
+                        boost.checkRoute?.invoke()
+                        boost.swipe(percent)
+                    }
+                    val level = if (index == max && max > 0) (boost?.state?.percent ?: 100) / 100f
+                        else index.toFloat() / max.coerceAtLeast(1)
+                    showLevel(level, R.string.video_player_volume_format, R.drawable.audio_volume_icon_24dp)
                 }
                 VideoGestures.Mode.SEEK -> {
                     val target = target(dx)
@@ -1245,13 +1331,13 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         private fun showLevel(level: Float, @StringRes format: Int, @DrawableRes icon: Int) {
-            val atEnd = level <= 0f || level >= 1f
+            val atEnd = level <= 0f || level == 1f || level == 2f
             if (atEnd && lastLevel != level) {
                 binding.root.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             }
             lastLevel = level
             hinted = true
-            showHint(getString(format, kotlin.math.round(level * 100).toInt()), GESTURE_PILL, sticky = true, level, icon)
+            showHint(getString(format, kotlin.math.round(level * 100).toInt()), GESTURE_PILL, sticky = true, level.coerceAtMost(1f), icon)
         }
     }
 
@@ -1374,7 +1460,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         Util.getStringForTime(timeBuilder, timeFormatter, milliseconds.coerceAtLeast(0L))
 
     /** The current video as an Ordo path; null for a content:// video of another app. */
-    private fun currentPath(): Path? = player?.currentMediaItem?.mediaId?.let(::ordoPath)
+    private fun currentPath(): Path? = player?.currentMediaItem?.mediaId
+        ?.let(mediaWindow.names::current)?.let(MediaMemory::current)?.let(::ordoPath)
 
     private fun ordoPath(mediaId: String): Path? =
         mediaId.takeIf { !it.startsWith("${ContentResolver.SCHEME_CONTENT}:") }
@@ -1410,22 +1497,50 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         // Looping one video passes its end again and again: that never makes it "watched".
         if (repeatMode == VideoRepeatMode.ONE &&
             !VideoResumeStore.isWorthKeeping(trackedPosition, trackedDuration)) return
-        val key = trackedMediaId?.let { resumeKeys[it] } ?: return
-        resumeStore.write(key, trackedPosition, trackedDuration)
-        watchedStore.onProgress(key, trackedPosition, trackedDuration)
+        val id = trackedMediaId ?: return
+        val oldKey = resumeKeys[id] ?: return
+        val name = mediaWindow.names.current(id) ?: return
+        val position = trackedPosition
+        val duration = trackedDuration
+        MediaMemory.save(name) { uri ->
+            val key = MediaMemory.resumeKey(uri, oldKey) ?: return@save
+            resumeStore.write(key, position, duration)
+            watchedStore.onProgress(key, position, duration)
+            if (!pathUriExists(uri)) forgetProgress(key)
+        }
+    }
+
+    private fun forgetProgress(key: String, currentName: String? = null) {
+        resumeStore.forget(key)
+        fun unwatch(resumeKey: String) {
+            VideoShelves.watchedKeyFromResumeKey(resumeKey)?.let { watchedStore.set(listOf(it), false) }
+        }
+        unwatch(key)
+        val original = VideoResumeStore.parseKey(key)?.first ?: return
+        if (currentName != null && currentName != original) {
+            resumeStore.forgetPath(currentName)
+            // A watched mark only uses the path and size.
+            unwatch(currentName + key.substring(original.length))
+        }
     }
 
     /** Finds the video's key in the background; a saved place shows as a pill for 5 s, a tap goes there. */
     private fun offerResume(item: MediaItem, showPill: Boolean) {
         val mediaId = item.mediaId
-        val path = ordoPath(mediaId) ?: return
+        val name = mediaWindow.names.current(mediaId) ?: return
+        val path = ordoPath(name) ?: return
         val offer = lifecycleScope.launch {
             val key = withContext(Dispatchers.IO) {
                 runCatching {
                     val attributes = path.readAttributes(BasicFileAttributes::class.java)
-                    VideoResumeStore.key(mediaId, attributes.size(), attributes.lastModifiedTime().toMillis())
+                    VideoResumeStore.key(name, attributes.size(), attributes.lastModifiedTime().toMillis())
                 }.getOrNull()
-            } ?: return@launch
+            }
+            if (mediaWindow.names.current(mediaId) != name) {
+                if (player?.currentMediaItem?.mediaId == mediaId) offerResume(item, showPill)
+                return@launch
+            }
+            if (key == null) return@launch
             resumeKeys[mediaId] = key
             if (!showPill || startsAtBeginning()) return@launch
             val resume = VideoPrefs.resume(Settings.VIDEO_RESUME.valueCompat)
@@ -1779,25 +1894,31 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
     }
 
     /** The file went into the vault: its place is not saved again, and the player goes on as after a delete. */
-    private fun letGo(paths: Set<String>) {
+    private fun letGo(paths: Set<String>, fromPlayer: Boolean) {
+        // A subtitle may belong to a film that stays open, even when no queue item matches.
+        val removed = PathChanges(paths.associateWith { null })
+        subtitles?.follow(removed)
         val mediaIds = mediaWindow.names.matching(paths)
+        for (id in resumeKeys.keys.filter { it in mediaIds }) {
+            val key = resumeKeys.remove(id) ?: continue
+            val name = mediaWindow.names.current(id)?.takeIf { it in paths }
+            FilePlaceStore.enqueue { forgetProgress(key, name) }
+        }
+        mediaWindow.names.follow(openIds(), removed)
+        // The deleting player advances its own queue when it receives the result.
+        if (fromPlayer) return
         pendingQueue?.let { queue ->
             val left = queue.items.filterNot { it.mediaId in mediaIds }
             if (left.size == queue.items.size) return
             mediaWindow.names.forget(mediaIds)
             dropFromQueueRequest(mediaIds)
             val index = queue.items.take(queue.startIndex).count { it.mediaId !in mediaIds }
-            val removed = queue.items[queue.startIndex].mediaId in mediaIds
-            pendingQueue = if (index in left.indices) LaunchQueue(left, index, if (removed) 0L else queue.positionMs) else null
+            val currentGone = queue.items[queue.startIndex].mediaId in mediaIds
+            pendingQueue = if (index in left.indices) LaunchQueue(left, index, if (currentGone) 0L else queue.positionMs) else null
             if (pendingQueue == null) finish()
             return
         }
         castSession?.forget(mediaIds)
-        for (id in resumeKeys.keys.filter { it in mediaIds }) {
-            val key = resumeKeys.remove(id) ?: continue
-            resumeStore.forget(key)
-            VideoShelves.watchedKeyFromResumeKey(key)?.let { watchedStore.set(listOf(it), false) }
-        }
         val player = player ?: return
         if ((0 until player.mediaItemCount).none { player.getMediaItemAt(it).mediaId in mediaIds }) return
         val currentRemoved = player.currentMediaItem?.mediaId in mediaIds
@@ -1815,6 +1936,8 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         for (index in player.mediaItemCount - 1 downTo 0) {
             if (player.getMediaItemAt(index).mediaId in mediaIds) player.removeMediaItem(index)
         }
+        // The transition reads the next film's choice before this batch reaches the preferences.
+        if (currentRemoved) subtitles?.follow(removed)
         if (close || player.mediaItemCount == 0) finish()
     }
 
@@ -1857,22 +1980,25 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
     }
 
-    companion object {
-        // Only used on the main thread, from onCreate to onDestroy.
-        private val openPlayers = mutableSetOf<VideoPlayerActivity>()
+    private fun openIds() = player?.let { player ->
+        (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
+    } ?: pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
 
-        internal fun follow(from: String, to: String) {
+    companion object {
+        // A file job with no open screens need not wait for the UI thread.
+        private val openPlayers = java.util.concurrent.CopyOnWriteArraySet<VideoPlayerActivity>()
+
+        internal fun follow(changes: PathChanges) {
             for (screen in openPlayers) {
-                val ids = screen.player?.let { player ->
-                    (0 until player.mediaItemCount).asSequence().map { player.getMediaItemAt(it).mediaId }
-                } ?: screen.pendingQueue?.items.orEmpty().asSequence().map { it.mediaId }
-                screen.mediaWindow.names.follow(ids, from, to)
+                screen.mediaWindow.names.follow(screen.openIds(), changes)
+                screen.subtitles?.follow(changes)
             }
         }
 
         /** Takes the film with this path URI, which went into the vault, out of every open player. */
-        fun forget(pathUris: Set<String>) {
-            MediaWindow.dispatch { openPlayers.toList().forEach { it.letGo(pathUris) } }
+        fun forget(pathUris: Set<String>, fromPlayer: Boolean = false) {
+            if (openPlayers.isEmpty()) return
+            MediaWindow.dispatchAndWait { openPlayers.forEach { it.letGo(pathUris, fromPlayer) } }
         }
 
         private const val EXTRA_QUEUE_TOKEN = "me.zhanghai.android.files.viewer.video.extra.QUEUE_TOKEN"

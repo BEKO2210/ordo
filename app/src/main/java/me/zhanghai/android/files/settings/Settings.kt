@@ -92,6 +92,10 @@ object Settings {
     val HOME_EXTRA_TILES: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(R.string.pref_key_home_extra_tiles, R.array.pref_default_value_empty_set)
 
+    // A built-in app's name or a bookmark's stable ID, in the order chosen for home.
+    val HOME_QUICK_ACCESS_ORDER: SettingLiveData<String> =
+        StringSettingLiveData(R.string.pref_key_home_quick_access_order, R.string.pref_default_value_empty)
+
     // Built-in apps (BuiltInApp names) listed at the top of the side menu.
     val NAVIGATION_APPS: SettingLiveData<Set<String>> =
         StringSetSettingLiveData(R.string.pref_key_navigation_apps, R.array.pref_default_value_navigation_apps)

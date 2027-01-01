@@ -53,6 +53,7 @@ class PlaylistsTest {
         )
         store.write("Mix.m3u8", songs)
         assertEquals(songs, store.read("Mix.m3u8"))
+        File(songs[0]).apply { parentFile!!.mkdirs(); createNewFile() }
         assertTrue(store.toggleFavorite(songs[0]))
         assertFalse(store.toggleFavorite(songs[0]))
     }
@@ -134,7 +135,30 @@ class PlaylistsTest {
     }
 
     @Test
+    fun aDelayedFavouriteClickCannotAddADeletedSong() {
+        val song = folder.newFile("gone.mp3")
+        assertTrue(song.delete())
+        assertThrows(IOException::class.java) { store.toggleFavorite(song.path) }
+        assertFalse(store.isFavorite(song.path))
+    }
+
+    @Test
+    fun anUndoCreatedDuringCleanupCannotRestoreTheVaultedSong() {
+        val gone = song("private.mp3")
+        val name = "Mix.m3u8"
+        store.write(name, listOf(gone, song("kept.mp3")))
+        PlaylistStore.forgetUndo(gone)
+        // A user action between the cleanup of the existing undos and that of the playlist.
+        val undo = store.removeWithUndo(name, listOf(gone))
+        assertTrue(store.removeFromAll(setOf(gone)).isEmpty())
+        undo.restore()
+        assertEquals(listOf(song("kept.mp3")), store.read(name))
+    }
+
+    @Test
     fun favoritesToggleAndComeFirst() {
+        music.mkdirs()
+        File(song("a.mp3")).createNewFile()
         assertTrue(store.toggleFavorite(song("a.mp3")))
         assertTrue(store.isFavorite(song("a.mp3")))
         store.write("Abend.m3u8", emptyList())
@@ -178,5 +202,28 @@ class PlaylistsTest {
         assertEquals("/a/c/d", M3u.normalize("/a/b/../c/./d"))
         assertEquals("../Rock/a.mp3", M3u.relative("/m/Rock/a.mp3", "/m/Playlists"))
         assertEquals("a.mp3", M3u.relative("/m/Playlists/a.mp3", "/m/Playlists"))
+    }
+
+    @Test
+    fun aBatchNeverRewritesALinkOrAPlaylistThatIsItselfBeingRenamed() {
+        val old = song("old.mp3")
+        val original = "#EXTM3U\n$old\n"
+        store.dir.mkdirs()
+        val target = File(music, "original.txt").apply { writeText(original) }
+        val link = File(store.dir, "link.m3u8")
+        java.nio.file.Files.createSymbolicLink(link.toPath(), target.toPath())
+        val moved = File(store.dir, "new.m3u8").apply { writeText(original) }
+        val before = File(store.dir, "old.m3u8")
+        store.follow(mapOf(old to song("new.mp3"), before.path to moved.path))
+        assertTrue(java.nio.file.Files.isSymbolicLink(link.toPath()))
+        assertEquals(original, target.readText())
+        assertEquals(original, moved.readText())
+    }
+
+    @Test
+    fun folderMovesInListsKeepRelativePathsAndTheBoundaryAfterTheName() {
+        val before = "#EXTM3U\r\n../AB/a.mp3\r\n../A/b.mp3\r\nfile://${song("A/c.mp3")}"
+        val after = "#EXTM3U\r\n../AB/a.mp3\r\n../Z/b.mp3\r\nfile://${song("Z/c.mp3")}"
+        assertEquals(after, M3u.follow(before, store.dir, mapOf(song("A") to song("Z"))))
     }
 }

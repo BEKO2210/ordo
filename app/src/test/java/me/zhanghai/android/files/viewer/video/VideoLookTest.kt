@@ -446,6 +446,95 @@ class VideoLookTest {
     }
 
     @Test
+    @Config(qualifiers = "de-w320dp-h640dp-port-night-xhdpi")
+    fun snapshotDark() = snapshotPictures("dunkel")
+
+    @Test
+    @Config(qualifiers = "de-w360dp-h780dp-port-notnight-xhdpi")
+    fun snapshotLight() = snapshotPictures("hell")
+
+    @Test
+    @Config(qualifiers = "de-w640dp-h320dp-land-night-xhdpi")
+    fun snapshotAcross() = snapshotPictures("quer", short = true)
+
+    private fun snapshotPictures(mode: String, short: Boolean = false) {
+        for (design in listOf("golden", "classic")) {
+            Settings.DESIGN.putValue(design)
+            val activity = seekPlayer()
+            val player = activity.findViewById<PlayerView>(R.id.playerView).player!!
+            waitFor("paused") { player.playbackState == androidx.media3.common.Player.STATE_READY }
+            val frame = activity.film() ?: Bitmap.createBitmap(32, 18, Bitmap.Config.ARGB_8888)
+            val controls = activity.findViewById<ViewGroup>(R.id.controls)
+            val pro = activity.seekPro!!
+            val ui = pro.snapshotUi
+            player.seekTo(23000)
+            waitFor("seek finished") { player.playbackState == androidx.media3.common.Player.STATE_READY }
+            // The test source is audio-only. Supply the frame size after preparation and refresh as on PiP exit.
+            ReflectionHelpers.setField(player, "videoSize", VideoSize(1280, 720))
+            pro.setPip(false)
+            activity.findViewById<Toolbar>(R.id.toolbar).title = "Urlaub"
+            settleLayout(activity)
+            val name = "standbild-$design-$mode"
+            fun checkClear() {
+                controls.viewTreeObserver.dispatchOnPreDraw()
+                if (!short) assertTrue("$name ${ui.button.visibility} y=${ui.button.y} h=${ui.button.height} " +
+                    "state=${player.playbackState} play=${player.playWhenReady} size=${player.videoSize.width} " +
+                    "centre=${activity.findViewById<View>(R.id.centerControls).y} " +
+                    "bar=${activity.findViewById<View>(R.id.bottomBar).y}", ui.button.isShown)
+                if (ui.button.isShown) {
+                    assertTrue(ui.button.y > activity.findViewById<View>(R.id.toolbar).bottom)
+                    assertTrue(ui.button.y + ui.button.height < activity.findViewById<View>(R.id.centerControls).y)
+                    assertTrue(ui.button.compoundDrawablesRelative[0] != null)
+                    assertEquals(activity.getString(R.string.video_seek_snapshot), ui.button.text.toString())
+                }
+            }
+            shoot("$name-pause", activity.window)
+            checkClear()
+            controls.isVisible = false
+            assertFalse(ui.button.isShown)
+            controls.isVisible = true
+            val menu = activity.moreMenu
+            val step = (0 until menu.size()).map(menu::getItem).first {
+                it.title.toString() == activity.getString(R.string.video_seek_frame_mode)
+            }
+            menu.performIdentifierAction(step.itemId, 0)
+            settleLayout(activity)
+            checkClear()
+            shoot("$name-einzelbild", activity.window)
+            activity.onBackPressedDispatcher.onBackPressed()
+            val uri = android.net.Uri.parse("content://media/external_primary/images/media/17")
+            ui.show(me.zhanghai.android.files.viewer.video.seek.SavedFrame(uri), frame)
+            settleLayout(activity)
+            shoot("$name-vorschau", activity.window)
+            assertFalse(ui.button.isShown)
+            assertTrue(ui.preview.isShown)
+            assertTrue(name, ui.preview.y + ui.preview.height <= activity.findViewById<View>(R.id.centerControls).y)
+            assertEquals(emptyList<String>(), layoutProblems(ui.preview))
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(9))
+            assertFalse(ui.showing)
+            pro.setCasting(true)
+            assertFalse(menu.findItem(R.id.actionVideoSnapshot).isVisible)
+            assertFalse(ui.button.isShown)
+            pro.setCasting(false)
+            pro.setPip(true)
+            assertFalse(ui.button.isShown)
+            pro.setPip(false)
+            if (shots != null) {
+                activity.findViewById<Toolbar>(R.id.toolbar).menu.performIdentifierAction(R.id.actionMore, 0)
+                val more = dialog()
+                val sheet = more.findViewById<ViewGroup>(com.google.android.material.R.id.design_bottom_sheet)
+                val label = sheet.tree().filterIsInstance<TextView>().first {
+                    it.text.toString() == activity.getString(R.string.video_seek_snapshot)
+                }
+                label.requestRectangleOnScreen(android.graphics.Rect(0, 0, label.width,
+                    label.height + sheet.height / 3), true)
+                shoot("$name-datei", activity.window, more)
+                more.dismiss()
+            }
+        }
+    }
+
+    @Test
     fun seekUpright() = seekPictures("hoch")
 
     @Test

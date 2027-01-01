@@ -5,19 +5,28 @@
 
 package me.zhanghai.android.files.viewer
 
+import android.os.Looper
 import androidx.lifecycle.ViewModel
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 
 /** A decoder can still be reading the old ID after a rename. Keep only the names of open items,
  * local to their window or queue, so opening another file at the old name is independent. Main thread only. */
-internal class MediaNames<T>(private val moved: MutableMap<T, String>, private val id: (T) -> String) {
-    fun current(item: T): String = moved[item] ?: id(item)
+internal class MediaNames<T>(private val moved: MutableMap<T, String?>, private val id: (T) -> String) {
+    // A null entry belongs to a decoder whose file was deleted or overwritten.
+    fun current(item: T): String? = moved.getOrDefault(item, id(item))
 
-    fun follow(items: Sequence<T>, from: String, to: String) {
-        for (item in items) {
-            val next = Renamed.of(current(item), from, to) as? Renamed.To ?: continue
-            if (next.name == id(item)) moved.remove(item) else moved[item] = next.name
+    fun follow(items: Sequence<T>, changes: PathChanges) {
+        // The same item can occur more than once, including on both the phone and the TV.
+        val updates = items.mapNotNull { item ->
+            val old = current(item) ?: return@mapNotNull null
+            val next = changes.after(old)
+            if (old == next) null else item to next
+        }.toList()
+        for ((item, next) in updates) {
+            if (next == id(item)) moved.remove(item) else moved[item] = next
         }
     }
 
@@ -29,7 +38,7 @@ internal class MediaNames<T>(private val moved: MutableMap<T, String>, private v
 
     fun retain(items: Sequence<T>) {
         if (moved.isEmpty()) return
-        val kept = items.mapNotNull { item -> moved[item]?.let { item to it } }.toList()
+        val kept = items.filter { it in moved }.map { it to moved[it] }.toList()
         moved.clear()
         moved.putAll(kept)
     }
@@ -49,6 +58,14 @@ internal class MediaWindow : ViewModel() {
         // renames and vault matches on the file worker before this hand-off.
         fun dispatch(action: () -> Unit) {
             Dispatchers.Main.immediate.asExecutor().execute(action)
+        }
+
+        /** The file job must see the player's last saves before it cleans the stores. */
+        fun dispatchAndWait(action: () -> Unit) {
+            if (Looper.myLooper() == Looper.getMainLooper()) return action()
+            val task = FutureTask(action, Unit)
+            dispatch { task.run() }
+            task.get(10, TimeUnit.SECONDS)
         }
     }
 }

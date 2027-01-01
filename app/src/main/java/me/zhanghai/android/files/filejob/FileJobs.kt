@@ -121,6 +121,8 @@ import me.zhanghai.android.files.filelist.OrdoLink
 import me.zhanghai.android.files.filelist.OwnWindow
 import me.zhanghai.android.files.filelist.putPlayerQueue
 import me.zhanghai.android.files.filelist.name
+import me.zhanghai.android.files.player.hasOnlyAudioTracks
+import me.zhanghai.android.files.player.isLocalWebm
 import me.zhanghai.android.files.player.isPlayableAudio
 import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.archiver.ArchiveWriter
@@ -1616,6 +1618,7 @@ class DeleteFileJob(
             val original = if (entry == null) item else entry.originalForDeletion(file)
             val video = regularFile && original != null && hasVideoThumbnail(original, if (entry == null) null else file)
             if (!delete(item, transferInfo, actionAllInfo, checkEmpty = checkEmpty)) return false
+            if (entry != null) deletedFiles.deleted(item, video)
             if (original != null) deletedFiles.deleted(original, video)
             return true
         }
@@ -1698,7 +1701,8 @@ private fun FileJob.delete(
                     FolderColors.delete(path)
                     HiddenFromView.delete(path)
                 }
-                if (movedTo != null) TextMemory.moved(path, movedTo) else TextMemory.deleted(path)
+                if (movedTo != null) TextMemory.moved(path, movedTo, finishingDirectory = true)
+                else TextMemory.deleted(path, batched = true)
             }
             if (transferInfo != null) {
                 transferInfo.incrementTransferredFileCount()
@@ -2332,7 +2336,8 @@ class OpenFileJob(
                     if (own && mimeType.isImage) {
                         setClass(service, ImageViewerActivity::class.java)
                         ImageViewerActivity.putExtras(this, listOf(file), 0)
-                    } else if (own && mimeType.isPlayableAudio) {
+                    } else if (own && (mimeType.isPlayableAudio ||
+                            mimeType.isVideo && file.isLocalWebm && file.hasOnlyAudioTracks())) {
                         setClass(service, AudioPlayerActivity::class.java)
                     } else if (own && mimeType.isVideo) {
                         setClass(service, VideoPlayerActivity::class.java)
@@ -2355,6 +2360,7 @@ class OpenFileJob(
                             initialIntents += Intent(it).apply { extraPath = file }
                                 .setClass(service, TextEditorInternalActivity::class.java)
                         }
+                        OpenWith.remember(file, mimeType, it.data)
                         it.withChooser(*initialIntents.toTypedArray()).withoutExportedTextEditor(service)
                     } else {
                         it

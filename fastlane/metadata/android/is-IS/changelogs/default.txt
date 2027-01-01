@@ -1,9 +1,8 @@
-Ordo 1.7.0
-• 24 ný tungumál, nú 36 alls.
-• Ordo Text sýnir forskoðun á heimaskjánum. Veldu lit á pappír og línubil.
-• Ordo PDF er sérstakt forrit með nýrri valmynd.
-• Sameiginleg valmynd, ný tákn og tveir stílar til viðbótar.
-• Þú sérð hvar þú lendir þegar þú spólar í myndbandi.
-• Þú getur opnað skrár í sérgluggum.
-• Ordo lokar skrám sem þú flytur í öryggishólfið og eyðir ófullgerðum afritum ef flutningur rofnar.
-• Þú getur endurnefnt og eytt skrám með skemmdum nöfnum.
+Ordo 1.8.0
+• Endurnefndu margar skrár í einu, með forskoðun og afturköllun.
+• Hljóðstyrkur allt að 200% í tónlist og myndskeiðum.
+• Vistaðu mynd úr myndskeiði í bið.
+• Spilaðu aðeins valin lög eða myndskeið.
+• Tónlist og myndskeið halda stað og spilunarlistum þegar þú endurnefnir eða flytur þau.
+• Bættu forritum Ordo við flýtiaðgang.
+• Lagað: deiling af heimaskjá Ordo PDF og Ordo Text.

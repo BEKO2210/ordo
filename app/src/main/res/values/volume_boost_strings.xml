@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="boost_title">Louder than %1$s</string>
+    <string name="boost_hint">For quiet recordings</string>
+    <string name="boost_lower">Quieter</string>
+    <string name="boost_raise">Louder</string>
+    <string name="boost_target">Set to %1$s</string>
+    <string name="boost_tracks">Also for the next tracks</string>
+    <string name="boost_videos">Also for the next videos</string>
+    <string name="boost_warning">High volume can damage your hearing. Turn your headphones down first.</string>
+    <string name="boost_unavailable">Unavailable with %1$s</string>
+</resources>

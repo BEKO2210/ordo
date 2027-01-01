@@ -67,6 +67,7 @@ import me.zhanghai.android.files.viewer.audio.PlaylistStore
 import me.zhanghai.android.files.viewer.audio.PlaylistUi
 import me.zhanghai.android.files.viewer.audio.stylePlaylistRow
 import me.zhanghai.android.files.viewer.audio.stylePlaylistActions
+import me.zhanghai.android.files.player.isAudioOnlyWebm
 import me.zhanghai.android.files.viewer.audio.AudioPlayerActivity
 import me.zhanghai.android.files.databinding.MusicLibraryRowBinding
 import me.zhanghai.android.files.databinding.MusicLibraryActionsBinding
@@ -529,11 +530,18 @@ class VideoLauncherActivity : AppActivity(), AppAccentActivity, me.zhanghai.andr
         asList: Boolean = playlistName != null
     ) {
         val index = queue.indexOf(video).coerceAtLeast(0)
-        val intent = Intent(this, VideoPlayerActivity::class.java)
         // Network videos carry their path's URI (smb://…); MediaStore's are plain file paths.
         val paths = queue.map { if (VideoBuffering.isNetwork(it.path)) Paths.get(URI.create(it.path)) else Paths.get(it.path) }
-        VideoPlayerActivity.putExtras(intent, paths, index, resume, asList, shuffle)
-        startActivitySafe(intent)
+        lifecycleScope.launch {
+            // A tap on an audio recording must not send its neighbouring films to Music.
+            if (!asList && paths.getOrNull(index)?.isAudioOnlyWebm() == true) {
+                playAsMusic(listOf(video))
+                return@launch
+            }
+            val intent = Intent(this@VideoLauncherActivity, VideoPlayerActivity::class.java)
+            VideoPlayerActivity.putExtras(intent, paths, index, resume, asList, shuffle)
+            startActivitySafe(intent)
+        }
     }
 
     private fun playlistVideos(name: String): List<VideoItem> {

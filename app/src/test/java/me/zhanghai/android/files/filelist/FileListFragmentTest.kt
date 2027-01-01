@@ -9,6 +9,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Intent
+import android.media.MediaFormat
 import me.zhanghai.android.files.util.extraPathUri
 import android.net.Uri
 import android.os.Bundle
@@ -23,6 +24,7 @@ import me.zhanghai.android.files.editor.image.EditRecipe
 import me.zhanghai.android.files.editor.image.EditRecipeStore
 import me.zhanghai.android.files.editor.image.ExposureOperation
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import androidx.appcompat.widget.SearchView
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.isVisible
@@ -55,6 +57,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.trash.Trash
 import me.zhanghai.android.files.trash.TrashEntry
+import me.zhanghai.android.files.vault.VaultProvider
 import me.zhanghai.android.files.testing.idleMainUntil
 import me.zhanghai.android.files.testing.resetFileJobService
 import me.zhanghai.android.files.testing.resetSnackbarManager
@@ -95,7 +98,9 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.fakes.RoboMenuItem
 import org.robolectric.shadows.ShadowEnvironment
+import org.robolectric.shadows.ShadowMediaExtractor
 import org.robolectric.shadows.ShadowToast
+import org.robolectric.shadows.util.DataSource
 
 /**
  * The file list on real folders: FileListActivity hosts the fragment, the folders live in a temporary directory and
@@ -1139,6 +1144,107 @@ class FileListFragmentTest {
     // Selection
 
     @Test
+    fun playSelectionAcceptsOnlyOnePlayableKind() {
+        folder("folder.mp4")
+        for (name in listOf("song.mp3", "clip.webm", "other.mp4", "list.m3u", "notes.txt", "pack.zip")) file(name)
+        launch()
+        fun offered(vararg names: String): Boolean {
+            viewModel.replaceSelectedFiles(fileItemSetOf(*names.map(::item).toTypedArray()))
+            val play = overlayToolbar.menu.findItem(R.id.actionPlaySelection)
+            assertNotNull(play)
+            return play.isVisible
+        }
+        assertTrue(offered("song.mp3"))
+        assertTrue(offered("clip.webm", "other.mp4"))
+        assertFalse(offered("song.mp3", "clip.webm"))
+        assertFalse(offered("song.mp3", "notes.txt"))
+        assertFalse(offered("folder.mp4"))
+        assertFalse(offered("list.m3u"))
+        assertFalse(offered("pack.zip"))
+        val song = item("song.mp3")
+        val entry = song.copy(path = item("pack.zip").path.createArchiveRootPath().resolve("inside.mp3"))
+        val rows = viewModel.fileListLiveData as MutableLiveData<Stateful<List<FileItem>>>
+        rows.value = Success(listOf(song, entry))
+        assertFalse(offered("inside.mp3"))
+        mockkObject(VaultProvider.Companion)
+        try {
+            every { VaultProvider.isVault(song.path) } returns true
+            assertFalse(offered("song.mp3"))
+        } finally {
+            unmockkObject(VaultProvider.Companion)
+        }
+    }
+
+    private fun playerQueue(viewer: Class<*>): AudioQueueRequests.Request {
+        val intent = startedActivity()
+        assertEquals(viewer.name, intent.component?.className)
+        val token = intent.extras!!.keySet().mapNotNull { intent.extras!!.get(it) as? String }
+            .single { AudioQueueRequests.from(it) != null }
+        return AudioQueueRequests.from(token)!!.also { AudioQueueRequests.release(token) }
+    }
+
+    private fun assertPlayerQueue(viewer: Class<*>, vararg names: String) {
+        val request = playerQueue(viewer)
+        assertEquals(names.map { item(it).path }, request.paths)
+        assertEquals(0, request.startIndex)
+        if (names.size > 1) assertTrue(request.playlist)
+    }
+
+    @Test
+    fun playSelectionKeepsTheFirstThousandAcrossFoldersAndGivesNotice() {
+        launch()
+        val files = List(1001) { fakeFileItem("/storage/emulated/0/${it % 2}/$it.mp3", "audio/mpeg") }
+        val rows = viewModel.fileListLiveData as MutableLiveData<Stateful<List<FileItem>>>
+        rows.value = Success(files)
+        val expected = List(1000) { adapter.getItem(it).path }
+        viewModel.replaceSelectedFiles(fileItemSetOf(*files.reversed().toTypedArray()))
+        overlayAction(R.id.actionPlaySelection)
+        assertEquals(expected, playerQueue(AudioPlayerActivity::class.java).paths)
+        assertEquals(string(R.string.music_queue_limit, 1000), ShadowToast.getTextOfLatestToast())
+    }
+
+    @Test
+    fun playSelectionUsesJustCheckedRowsInDisplayOrder() {
+        for (ext in listOf("mp3", "mp4")) for (stem in listOf("a", "b", "c")) file("$stem.$ext")
+        launch()
+        for ((ext, viewer) in listOf("mp3" to AudioPlayerActivity::class.java, "mp4" to VideoPlayerActivity::class.java)) {
+            fragment.selectFile(item("c.$ext"), true)
+            fragment.selectFile(item("a.$ext"), true)
+            overlayAction(R.id.actionPlaySelection)
+            assertPlayerQueue(viewer, "a.$ext", "c.$ext")
+            assertTrue(selectedNames().isEmpty())
+        }
+    }
+
+    @Test
+    fun webmUsesMusicOnlyForKnownAudioOnlyLocalFiles() {
+        for (name in listOf("a.webm", "b.WEBM", "film.webm", "unknown.webm", "movie.mp4")) file(name)
+        launch()
+        fun track(name: String, type: String) {
+            ShadowMediaExtractor.addTrack(DataSource.toDataSource(item(name).path.toString()),
+                MediaFormat().apply { setString(MediaFormat.KEY_MIME, type) }, byteArrayOf())
+        }
+        for (name in listOf("a.webm", "b.WEBM", "film.webm", "movie.mp4")) track(name, "audio/opus")
+        track("film.webm", "video/x-vnd.on2.vp9")
+        fragment.openFile(item("a.webm"))
+        playerQueue(VideoPlayerActivity::class.java)
+        mockkStatic("me.zhanghai.android.files.provider.linux.LinuxPathKt")
+        every { any<Path>().isLinuxPath } returns true
+        fragment.openFile(item("a.webm"))
+        assertPlayerQueue(AudioPlayerActivity::class.java, "a.webm")
+        fun play(vararg names: String) {
+            for (name in names) fragment.selectFile(item(name), true)
+            overlayAction(R.id.actionPlaySelection)
+        }
+        play("b.WEBM", "a.webm")
+        assertPlayerQueue(AudioPlayerActivity::class.java, "a.webm", "b.WEBM")
+        for (other in listOf("film.webm", "unknown.webm", "movie.mp4")) {
+            play("a.webm", other)
+            assertPlayerQueue(VideoPlayerActivity::class.java, "a.webm", other)
+        }
+    }
+
+    @Test
     fun longPressSelectsAndTheSelectionBarTakesTheMainActions() {
         file("a.txt")
         file("b.txt")
@@ -1459,6 +1565,68 @@ class FileListFragmentTest {
                 assertTrue(view.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
                 assertTrue(view.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION != 0)
             }
+        }
+    }
+
+    private fun withPickedViewer(file: FileItem, check: (Activity) -> Unit) {
+        fragment.openFileWith(file)
+        val viewer = Robolectric.buildActivity(Activity::class.java, startedActivity().target()).create()
+        try {
+            check(viewer.get())
+        } finally {
+            viewer.destroy()
+        }
+    }
+
+    @Test
+    fun openWithLetsOnlyOrdosStampedReturnReadAnArchiveCopy() {
+        launch()
+        val copy = file("clip.mp4", dir = folder("open_cache/open-test", activity.cacheDir))
+        val entry = fakeFileItem(copy.path, "video/mp4")
+        val forged = OpenFileActivity.createIntent(entry.path, entry.mimeType).putExtra(OpenWith.EXTRA_IN_ORDO, true)
+        fun reopen(intent: Intent): Intent? {
+            val opener = Robolectric.buildActivity(OpenFileActivity::class.java, intent).setup()
+            try {
+                idleMainUntil { opener.get().isFinishing }
+                return shadowOf(opener.get()).nextStartedActivity
+            } finally {
+                opener.pause().stop().destroy()
+            }
+        }
+        assertEquals(null, reopen(forged))
+        withPickedViewer(entry) { picked ->
+            assertTrue(OpenWith.takeBack(picked))
+            val opened = reopen(shadowOf(picked).nextStartedActivity)!!
+            assertEquals(VideoPlayerActivity::class.java.name, opened.component?.className)
+            assertEquals(0, opened.flags and Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
+    }
+
+    @Test
+    fun openWithLetsNoMessengerMediaBackThroughTheProvider() {
+        launch()
+        val shared = fakeFileItem("/storage/emulated/0/Android/media/example/shared.mp4", "video/mp4")
+        withPickedViewer(shared) { assertFalse(OpenWith.takeBack(it)) }
+    }
+
+    @Test
+    fun openWithLetsOrdoTakeBackOnlyTheExactProviderUriOnce() {
+        file("clip.mp4")
+        launch()
+        val clip = item("clip.mp4")
+        withPickedViewer(clip) { picked ->
+            val view = picked.intent
+            picked.intent = Intent(view).apply { data = view.data!!.buildUpon().authority("other.provider").build() }
+            assertFalse(OpenWith.takeBack(picked))
+            picked.intent = Intent(view).apply { extraPath = clip.path }
+            assertFalse(OpenWith.takeBack(picked))
+            picked.intent = view
+            assertTrue(OpenWith.takeBack(picked))
+            val back = shadowOf(picked).nextStartedActivity
+            assertEquals(OpenFileActivity::class.java.name, back.component?.className)
+            assertEquals(clip.path, back.extraPath)
+            assertTrue(back.getBooleanExtra(OpenWith.EXTRA_IN_ORDO, false))
+            assertFalse(OpenWith.takeBack(picked))
         }
     }
 

@@ -19,6 +19,8 @@ import androidx.media3.ui.PlayerView
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import io.mockk.verify
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.cast.CastManager
@@ -28,6 +30,8 @@ import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
 import me.zhanghai.android.files.vault.VaultTraces
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.video.library.VideoWatchedStore
 import me.zhanghai.android.files.viewer.video.background.VideoBackgroundPrefs
 import me.zhanghai.android.files.viewer.video.background.VideoBackground
 import me.zhanghai.android.files.viewer.video.background.VideoPlaybackService
@@ -171,6 +175,45 @@ class VideoPlayerScreenTest {
         activity.click(R.id.previous)
         activity.click(R.id.previous)
         assertEquals(0, player.currentMediaItemIndex)
+    }
+
+    @Test
+    fun aQueuedSaveCannotBringBackTheRenamedFilmAfterLetGo() = delayedProgress(removedByPlayer = true)
+
+    @Test
+    fun savingProgressForAFileThatDisappearedLeavesNeitherMark() = delayedProgress(removedByPlayer = false)
+
+    private fun delayedProgress(removedByPlayer: Boolean) {
+        val activity = launchFilms("before.mp4")
+        val original = java.io.File(temp.root, "before.mp4")
+        val renamed = java.io.File(temp.root, "after.mp4")
+        val id = Paths.get(original.path).toUri().toString()
+        val type = VideoPlayerActivity::class.java
+        @Suppress("UNCHECKED_CAST")
+        val keys = type.getDeclaredField("resumeKeys").apply { isAccessible = true }
+            .get(activity) as MutableMap<String, String>
+        keys[id] = VideoResumeStore.key(id, original.length(), original.lastModified())
+        assertTrue(original.renameTo(renamed))
+        TextMemory.moved(Paths.get(original.path), Paths.get(renamed.path))
+        FilePlaceStore.drain()
+        val release = CountDownLatch(1)
+        FilePlaceStore.enqueue { check(release.await(10, TimeUnit.SECONDS)) }
+        try {
+            type.getDeclaredField("trackedMediaId").apply { isAccessible = true }.set(activity, id)
+            type.getDeclaredField("trackedDuration").apply { isAccessible = true }.setLong(activity, 120_000L)
+            for (position in listOf(119_000L, 65_000L)) {
+                type.getDeclaredField("trackedPosition").apply { isAccessible = true }.setLong(activity, position)
+                type.getDeclaredMethod("saveResume").apply { isAccessible = true }.invoke(activity)
+            }
+            // Either the player is told first (the path may already exist again), or the file goes first.
+            if (removedByPlayer) VideoPlayerActivity.forget(setOf(Paths.get(renamed.path).toUri().toString()))
+            else assertTrue(renamed.delete())
+        } finally {
+            release.countDown()
+        }
+        FilePlaceStore.drain()
+        assertEquals(emptyList<VideoResumeStore.Entry>(), VideoResumeStore(activity).readAll())
+        assertTrue(VideoWatchedStore(activity).all().isEmpty())
     }
 
     /** Behind the file list the film plays on: in the vault it must neither show its name nor save its place again. */
@@ -328,6 +371,17 @@ class VideoPlayerScreenTest {
             val controller = Robolectric.buildActivity(VideoPlayerActivity::class.java, intent).create()
             assertTrue(data.toString(), controller.get().isFinishing)
         }
+    }
+
+    @Test
+    fun aMixedVaultQueueCannotExportFramesEvenWhenTheFirstItemIsPublic() {
+        VaultSession.unlock {}
+        val films = listOf(temp.newFile("first.mp4").toURI().toString(), VaultVideos.uri("v1"))
+        val activity = launch(intent().also { VideoPlayerActivity.putVaultExtras(it, films, 0) })
+        val menu = activity.moreMenu()
+        assertFalse((0 until menu.size()).map(menu::getItem).any {
+            it.isVisible && it.title == activity.getString(R.string.video_seek_snapshot)
+        })
     }
 
     @Test

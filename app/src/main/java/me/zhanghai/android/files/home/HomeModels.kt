@@ -6,6 +6,7 @@
 package me.zhanghai.android.files.home
 
 import android.net.Uri
+import me.zhanghai.android.files.launcher.BuiltInApp
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -15,6 +16,8 @@ import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.file.asMimeTypeOrNull
 import me.zhanghai.android.files.file.guessFromPath
 import me.zhanghai.android.files.navigation.BookmarkDirectory
+import me.zhanghai.android.files.settings.Settings
+import me.zhanghai.android.files.util.valueCompat
 
 data class RecentFile(
     val path: Path,
@@ -42,17 +45,30 @@ data class StorageSummary(
     @DrawableRes val iconRes: Int
 )
 sealed class QuickAccessKind {
+    data class App(val app: BuiltInApp) : QuickAccessKind()
     data class Standard(val relativePath: String) : QuickAccessKind()
     data class Bookmark(val directory: BookmarkDirectory) : QuickAccessKind()
 }
 
 data class QuickAccessItem(
     val name: String,
-    val path: Path,
+    val path: Path?,
     val iconRes: Int,
     val kind: QuickAccessKind,
     val hideIfEmpty: Boolean = false
 )
+
+internal val QuickAccessItem.key: String
+    get() = when (kind) {
+        is QuickAccessKind.App -> kind.app.name
+        is QuickAccessKind.Bookmark -> kind.directory.id.toString()
+        is QuickAccessKind.Standard -> kind.relativePath
+    }
+
+internal var quickAccessOrder: List<String>
+    get() = Settings.HOME_QUICK_ACCESS_ORDER.valueCompat.split(',').filter { it.isNotEmpty() }.distinct()
+    set(value) = Settings.HOME_QUICK_ACCESS_ORDER.putValue(value.joinToString(","))
+
 data class HomeState(
     val recentFiles: List<RecentFile> = emptyList(),
     val categories: List<CategorySummary> = HomeCategory.entries.map { CategorySummary(it, 0, 0) },

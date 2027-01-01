@@ -85,10 +85,19 @@ class VaultTracesJobTest : FileJobTestBase() {
     // Count at the backing stores, including reads a store makes inside another method.
     class CountingApplication : Application() {
         val reads = java.util.concurrent.ConcurrentHashMap<String, Int>()
+        var failFlushOf: String? = null
 
         override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
             val prefs = super.getSharedPreferences(name, mode)
             return object : SharedPreferences by prefs {
+                override fun edit(): SharedPreferences.Editor {
+                    val edit = prefs.edit()
+                    if (name != failFlushOf) return edit
+                    return object : SharedPreferences.Editor by edit {
+                        override fun commit() = false
+                    }
+                }
+
                 override fun getString(key: String?, defValue: String?): String? {
                     val id = "$name/$key"
                     reads[id] = reads.getOrDefault(id, 0) + 1
@@ -507,6 +516,27 @@ class VaultTracesJobTest : FileJobTestBase() {
         "video_resume", "video_watched", "video_subtitles", "video_picture_adjust", "audio_loudness",
         "music_play_history", "audio_long_form_positions", "pdf_pages", "text_places", "text_views"
     ).associateWith { preferences(it).all.toMap() }
+
+    @Test
+    fun copyLeavesMediaAloneAndMovingTheOriginalThenVaultingItLeavesNoTrace() {
+        val song = file("old/book.m4b").also(::remember)
+        val list = File(playlists, "books.m3u8").apply { writeText(song.path + "\n") }
+        val before = remembered()
+        CopyFileJob(listOf(song.path()), dir("copies").path()).runJobOk()
+        assertEquals(before, remembered())
+        assertEquals(song.path, list.readLines().single())
+        val target = dir("new")
+        fs.beforeMove = { from, _ -> if (from == song.parentFile!!.path()) throw IOException("walk the folder") }
+        MoveFileJob(listOf(song.parentFile!!.path()), target.path()).runJobOk()
+        val moved = File(target, "old/book.m4b")
+        assertTrue(moved.isFile)
+        me.zhanghai.android.files.viewer.FilePlaceStore.drain()
+        assertEquals(moved.path, list.readLines().single())
+        assertEquals(moved.path().toUri().toString(), LongFormPositionStore(context).read().single().pathUri)
+        moveToVault(moved)
+        assertTrue(remembered().values.none { "book.m4b" in it.toString() })
+        assertEquals("", list.readText())
+    }
 
     @Test
     @Config(application = CountingApplication::class)
@@ -1207,6 +1237,25 @@ class VaultTracesJobTest : FileJobTestBase() {
         moveToVault(song)
         assertTrue(checked)
         assertTrue(PlayHistoryStore(context).read().isEmpty())
+        assertTrue(traceDirectory.list().isNullOrEmpty())
+    }
+
+    @Test
+    @Config(application = CountingApplication::class)
+    fun theJournalWaitsForVideoRemovalEvenWhenThePlayerAlreadyClearedTheKeyInMemory() {
+        val app = context as CountingApplication
+        val film = file("private.mp4").also(::remember)
+        fs.beforeDelete = {
+            // letGo's apply() has already removed both keys by the time the batch reads the stores.
+            preferences("video_resume").edit().clear().apply()
+            preferences("video_watched").edit().clear().apply()
+            app.failFlushOf = "video_watched"
+        }
+        moveToVault(film)
+        assertFalse(film.exists())
+        assertEquals(1, traceDirectory.listFiles().orEmpty().size)
+        app.failFlushOf = null
+        Vault.cleanUp()
         assertTrue(traceDirectory.list().isNullOrEmpty())
     }
 

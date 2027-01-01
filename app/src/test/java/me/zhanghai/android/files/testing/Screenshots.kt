@@ -54,7 +54,7 @@ fun saveScreenshot(activity: Activity, name: String, sheet: Window? = null) {
 }
 
 /** Through the renderer of a device where it runs, as the software canvas knows neither round clips nor blurs. */
-private fun picture(window: Window): Bitmap {
+internal fun picture(window: Window): Bitmap {
     val view = window.decorView
     val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
     var copied = false

@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">Há mais texto não salvo deste arquivo. Você o encontra no Ordo Text em “Não salvo”.</string>
     <string name="text_editor_draft_failed">Não foi possível guardar seu texto não salvo. Salve o arquivo antes de sair.</string>
     <string name="text_editor_draft_older">O que você escreveu por último não pôde ser guardado: esta é uma versão mais antiga do seu texto não salvo.</string>
+    <string name="text_large_read_only">Somente leitura: o arquivo tem mais de 1 MB.</string>
+    <string name="text_large_limit">O Ordo Text abre arquivos de até 16 MB.</string>
     <string name="text_editor_size_limit">O Ordo Text salva textos de até 1 MB, e este está próximo desse limite ou já o ultrapassou. Nada será perdido: reduza o texto ou mova uma parte para outro arquivo.</string>
     <string name="text_editor_draft_not_its">Não é deste arquivo</string>
     <string name="text_editor_drafts_left">Outros textos a verificar: %1$d</string>

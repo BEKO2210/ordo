@@ -283,6 +283,34 @@ class HomeCustomizeDialogFragmentTest {
     }
 
     @Test
+    fun appChoiceOrdersAppsWithBookmarksAndResetRestoresTheOriginalList() {
+        val folder = me.zhanghai.android.files.navigation.BookmarkDirectory("Projects", java8.nio.file.Paths.get("/Projects"))
+        val previous = Settings.BOOKMARK_DIRECTORIES.valueCompat
+        try {
+            Settings.BOOKMARK_DIRECTORIES.putValue(listOf(folder))
+            val parent = HomeCustomizeDialogFragment()
+            show(parent)
+            val dialog = dialog<HomeCustomizeDialogFragment>()
+            dialog.findViewById<View>(R.id.quickAccessButton)!!.performClick()
+            idle()
+            val choices = (parent.childFragmentManager.fragments.single() as DialogFragment).requireDialog()
+            val entries = choices.findViewById<LinearLayout>(R.id.rows).children.map(HomeCustomizeRowBinding::bind).toList()
+            val pdf = entries.single { it.title.text == string(R.string.launcher_pdf_label) }
+            pdf.toggleRow.performClick()
+            assertEquals(listOf("PDF", folder.id.toString()), quickAccessOrder)
+            pdf.downButton.performClick()
+            assertEquals(listOf(folder.id.toString(), "PDF"), quickAccessOrder)
+            choices.dismiss()
+            idle()
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick()
+            assertTrue(quickAccessOrder.isEmpty())
+            assertEquals(listOf(folder), Settings.BOOKMARK_DIRECTORIES.valueCompat)
+        } finally {
+            Settings.BOOKMARK_DIRECTORIES.putValue(previous)
+        }
+    }
+
+    @Test
     fun theButtonBelowOpensTheTileChoiceOnce() {
         show(HomeCustomizeDialogFragment())
         val button = dialog<HomeCustomizeDialogFragment>().findViewById<View>(R.id.tilesButton)!!

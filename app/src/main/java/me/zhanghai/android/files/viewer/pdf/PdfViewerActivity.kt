@@ -11,8 +11,6 @@ import me.zhanghai.android.files.design.LibrarySheet
 import me.zhanghai.android.files.design.LibrarySheet.Action
 import me.zhanghai.android.files.file.MimeType
 import me.zhanghai.android.files.filejob.FileJobService
-import me.zhanghai.android.files.util.createOpenIntent
-import me.zhanghai.android.files.util.withChooser
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ContentResolver
@@ -93,6 +91,7 @@ import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.SettingsActivity
 import me.zhanghai.android.files.home.goHome
 import me.zhanghai.android.files.theme.custom.AppAccentActivity
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.pdf.home.PdfLauncherActivity
 import me.zhanghai.android.files.ui.BarPadding
 import me.zhanghai.android.files.ui.IconLabelButton
@@ -148,9 +147,9 @@ class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPa
     private val movedTitle get() = movedPath?.let { URI.create(it).path?.substringAfterLast('/') }
 
     /** Called with the text windows on the file worker, before a following vault move can start. */
-    internal fun follow(from: String, to: String) {
+    internal fun follow(changes: PathChanges) {
         val old = rememberedPath ?: return
-        val moved = Renamed.of(old, from, to) as? Renamed.To ?: return
+        val moved = changes(old) as? Renamed.To ?: return
         rememberedPath = moved.name
         runOnUiThread {
             if (!isDestroyed && rememberedPath == moved.name) movedTitle?.let { supportActionBar?.title = it }
@@ -1029,7 +1028,7 @@ class PdfViewerActivity : AppActivity(), PageActivity, AppAccentActivity, GoToPa
             })
             sheet.group(R.string.apps_open, R.drawable.open_with_line_icon_24dp, buildList {
                 if (local) add(Action(R.string.pdf_tool_open_with, R.drawable.open_with_line_icon_24dp) {
-                    withPublicFile { startActivitySafe(it.createOpenIntent(MimeType.PDF).withChooser()) }
+                    withPublicFile { startActivitySafe(OpenWith.chooser(it, MimeType.PDF)) }
                 })
                 add(Action(R.string.pdf_tool_start, R.drawable.settings_home_icon_white_24dp) {
                     startActivitySafe(Intent(this@PdfViewerActivity, PdfLauncherActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

@@ -8,6 +8,8 @@
 
 Ordo 会在自带的播放器中打开普通文件列表里的音频，只要 ExoPlayer 能播放该格式（MP3、AAC/M4A、Ogg/Opus/Vorbis、FLAC、WAV、Matroska/WebM-Audio、3GP/AMR）。播放列表（`.m3u`）、MIDI 和 WMA 仍会交给其他应用。播放队列包含同一文件夹中当前可见顺序下的音频文件，并从你点选的那首开始；若文件夹内超过 1000 个文件，则以点选曲目为中心取 1000 个文件的窗口。压缩包内的曲目仍像以前一样通过 `FileJobService.open`：解压到缓存后作为单首播放。快捷方式会打开只含这一首的队列；如果该类文件在“用其他应用打开”中已勾选，则打开那个应用（#629）。保险库中的文件仍故意保持以前的打开方式（由其他应用打开）：后台播放不应在保险库锁定后仍然存在。
 
+在文件列表中，只选择可播放的音乐或只选择视频时，才会显示**更多 › 播放**。队列按列表显示的顺序排列，仅包含勾选的文件，即使它们来自不同文件夹。选中超过 1000 个文件时，Ordo 会提示只播放前 1000 个。文件夹、压缩包、压缩包内的文件和保险库里的文件均不支持此操作。播放多首选中的歌曲时，Ordo 会关闭随机播放和单曲循环。
+
 在 Android 8 及更高版本中，快捷方式会授予所选应用读取权限。旧快捷方式在 Android 更新前仍像 Android 7 一样在 Ordo 中打开。
 
 `AudioPlaybackService` 是一个带 ExoPlayer 的 Media3 `MediaSessionService`。它管理音频焦点、响应耳机拔出，并用 `WAKE_MODE_NETWORK` 保持 CPU 和 WLAN 唤醒，使 SFTP、SMB、WebDAV 和 FTP 上的播放熄屏后仍可继续，同时使用 Media3 的标准媒体通知。会话接收媒体按键。队列、位置和模式（随机、重复）分别存放在三个 SharedPreferences 条目中：队列仅在列表变化时写入，位置每 5 秒单独写入一次。外部调用带来的 `content://` 曲目不会保存，其权限随调用结束而失效。`onPlaybackResumption` 会恢复队列，并先在后台检查哪些文件仍然存在；若某文件缺失则跳到下一首仍存在的，若无一剩余则清除状态。
@@ -73,9 +75,22 @@ Ordo 会在自带的播放器中打开普通文件列表里的音频，只要 Ex
 
 自 API 28 起，`DynamicsProcessing` 挂在 Media3 报告的 audio session ID 上。Media3 更换 AudioTrack 从而更换 session 时，`Player.Listener.onAudioSessionIdChanged` 拆掉旧效果并为新 ID 重建。Pre-EQ 有十段（31、62、125、250、500 Hz 及 1、2、4、8、16 kHz），各 −12 至 +12 dB；另有前置增益、限幅器与每声道平衡。API 24–27 上将十个目标值对数映射到设备提供的 `Equalizer` 频段；`LoudnessEnhancer` 在那里承担前置增益。这些版本上平衡禁用，因旧 Equalizer 无每声道增益。Flat、Bass、Treble、Vocal、Rock、Pop、Jazz、Classical、Loudness-at-night 与 Custom 在代码与单元测试中定为固定表。`BassBoost` 仅在设备效果支持 0–1000 强度时出现。平台 `Virtualizer`（API 35 起弃用，AOSP 仅耳机）Ordo 不再使用；由自研房间音效取代，读取时迁移已存 Virtualizer 开关（强度 0–333 → 轻，334–667 → 中，668–1000 → 强）。设备拒绝某效果时仍可播放，面板平静说明不支持并禁用相关滑块。
 
+### 音量超过 100%
+
+录音音量较低时，打开**声音**，点按 **+ 调高**。每次调整 10 个百分点。
+设为 200% 时，Ordo 在限幅前将振幅加倍。点按**设为 100%** 即可恢复原值。这些按钮不会改变 Android 系统音量。
+
+默认只对当前曲目生效，暂停和跳转时保留。开启**也用于接下来的曲目**后，设置持续到当前队列结束，
+每首曲目开始时都会逐渐提高音量。新建队列、更换输出设备、投放或重启后恢复到 100%。
+音乐和视频的设置相互独立。每次启动应用后，每个耳机输出首次提高音量时都会要求确认。请先调低耳机音量。
+
+只能在本地 PCM 混音时调整。直通、位完美高解析度 USB 输出、硬件卸载或 Cast 模式下，面板会显示原因。
+耳机校正后，现有的 `TruePeakLimiter` 将额外增益与响度均衡一起应用。限幅针对 Ordo 的数字信号，
+实际听到的音量还取决于设备和耳机。
+
 ### 自研音效
 
-依据 `../KLANG-EFFEKTE-RECHERCHE.md`（一手来源、许可证）。四种效果由 Ordo 自算，作为单一声音链上的阶段（`KlangAudioProcessor`，AudioTrack 前的 Media3 `AudioProcessor`），顺序为：单声道 → 房间音效 → 立体声宽度 → 温暖感 → 混响（`KlangProcessors`）。链路仅处理 16 位立体声（无 `setEnableFloatOutput` 时 `DefaultAudioSink` 始终 16 位）；单声道源与其他格式原样旁路。一次转 float，各激活阶段运算，一次软限幅（自 −0,9 dBFS 起），一次 TPDF 抖动（2 LSB 峰峰值，Lipshitz/Wannamaker/Vanderkooy 1992）写回 16 位；此前五个处理器各自四舍五入、无抖动（`../AUDIO-QUALITAET-RECHERCHE.md` 第 4 节）。无阶段激活时缓冲区按位复制、无抖动。随后 `TruePeakLimiter` 将响度匹配到所选目标（EBU R 128 s2：“原始” −23 LUFS 或“外出” −16 LUFS；此前在 `DynamicsProcessing` 中作输入增益）并将输出限制在最多 −1 dBTP，以 4 倍过采样测量（细节与测量见 `../VIDEO-SOUND.md`）；仅当声音链已处理过该缓冲区时生效，固定延迟 47 帧（48 kHz 下 1 ms）。设置为 `@Volatile` 字段，下一缓冲区生效，无需重启播放；跳转与格式切换（`flush`）及每次开启都从空滤波与混响状态开始。任何阶段不在音频路径上分配内存；混响在 `flush` 时若采样率变化才预留延迟线。
+依据 `../KLANG-EFFEKTE-RECHERCHE.md`（一手来源、许可证）。四种效果由 Ordo 自算，作为单一声音链上的阶段（`KlangAudioProcessor`，AudioTrack 前的 Media3 `AudioProcessor`），顺序为：单声道 → 房间音效 → 立体声宽度 → 温暖感 → 混响（`KlangProcessors`）。链路仅处理 16 位立体声（无 `setEnableFloatOutput` 时 `DefaultAudioSink` 始终 16 位）；单声道源与其他格式原样旁路。一次转 float，各激活阶段运算，一次软限幅（自 −0,9 dBFS 起），一次 TPDF 抖动（2 LSB 峰峰值，Lipshitz/Wannamaker/Vanderkooy 1992）写回 16 位；此前五个处理器各自四舍五入、无抖动（`../AUDIO-QUALITAET-RECHERCHE.md` 第 4 节）。无阶段激活时缓冲区按位复制、无抖动。随后 `TruePeakLimiter` 将响度匹配到所选目标（EBU R 128 s2：“原始” −23 LUFS 或“外出” −16 LUFS；此前在 `DynamicsProcessing` 中作输入增益）并将输出限制在最多 −1 dBTP，以 4 倍过采样测量（细节与测量见 `../VIDEO-SOUND.md`）。启用声音处理、响度调整或手动提升音量时，限幅器会生效，固定延迟 47 帧（48 kHz 下 1 ms）。设置为 `@Volatile` 字段，下一缓冲区生效，无需重启播放；跳转与格式切换（`flush`）及每次开启都从空滤波与混响状态开始。任何阶段不在音频路径上分配内存；混响在 `flush` 时若采样率变化才预留延迟线。
 
 - **耳机房间音效**（`CrossfeedStage`）：Bauer 交叉馈送，移植自 libbs2b（MIT，© 2005 Boris Mikhaylov；文件头与关于 › 许可证中注明）。三档按 bs2b 预设：轻 650 Hz / 9,5 dB，中 700 Hz / 4,5 dB，强 700 Hz / 3 dB。仅在有耳机连接时运行（有线、USB、蓝牙、助听器、BLE），随输出切换自行开关。
 - **立体声宽度**（`WidthStage`）：中/侧，`L' = M + w·S`，`R' = M − w·S`，0 %（单声道）至 150 %，步进 10 %。
@@ -128,7 +143,15 @@ Ordo 会在自带的播放器中打开普通文件列表里的音频，只要 Ex
 
 默认关闭。音量低时人耳先丢低频与部分极高频（等响曲线）。自耳机包起，Ordo 在自研链中按 ISO 226:2003 计算（真峰值限幅器前两个搁架滤波器，`QuietLoudnessStage`），不再用均衡器频段；听感级来自设备音量曲线与“你的耳机声音有多大？”（−10/0/+10 dB）；80 phon 起按位关闭。细节、测量与来源：[../KOPFHOERER.md](../KOPFHOERER.md)。开关仅在“耳机”面板（与视频共用）；音乐声音面板一行链到该处，开启时显示当前音量下的低音提升（最多 +10 dB）。仍存同一键（`quietFull`），此前开启的保持开启。
 
-响度标准化仅读 Media3 1.11.1 实际提供的元数据：LAME MP3 Info ReplayGain、Vorbis 注释与 ID3 `TXXX` 的 ReplayGain 或 R128。曲目值优先于专辑值。R128（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）指 EBU R 128，即 −23 LUFS（RFC 7845 5.2；EBU R 128 (2014) h），ReplayGain 2.0 指 −18 LUFS；Ordo 将 R128 加 +5 dB 换算到 ReplayGain 参考，否则 R128 标记的 Opus 会低 5 dB 播放（`ReplayGainMetadataTest`）。−18 LUFS 在 hydrogenaudio 的 ReplayGain 2.0 规范中，自动抓取被 Cloudflare 挡；此处经 rsgain RG2 扫描器文档佐证。一旦有抬升可能（响度匹配、EQ 抬升、前置增益、低音），`DynamicsProcessing` 限幅器用 −1 dB 而非 −0,1 dB（EBU R 128：最多 −1 dBTP）；未处理音乐保持 −0,1 dB。无标签的本地文件 Ordo 后台按 ITU-R BS.1770 测一次（`LoudnessAnalysis` 用 `MediaExtractor`/`MediaCodec` 解码，`LoudnessMeter` 算 K 加权、400 ms 块 75 % 重叠、绝对门 −70 LKFS、相对门 −10 LU），按路径、大小与修改时间缓存增益至 −18 LUFS 参考与峰值；增益如其他变化一样渐入。`LoudnessMeterTest` 对照规范表（48 kHz）验滤波系数、校准（997 Hz，0 dBFS，单声道：−3,01 LKFS，44,1 与 48 kHz）、EBU Tech 3341 例 1（立体声 −23 dBFS：−23,0 LUFS）与门限。媒体文件不可信，解码受限：开头与每次格式切换 plausible（1–8 声道，8–384 kHz，16 位或 float），最长超声明时长 10 %（最多 4 h），最多跑 30 s，解码器 5 s 无输出则中止；错误与 OOM 捕获，失败文件记入缓存且不再解码。测量在独立低优先级后台线程，换曲中止（`LoudnessAnalysisTest`）。各声道权重 1（多声道与规范不同）；不测网络文件。与 `ffmpeg -af ebur128` 的真文件对比待定。可调标准化前置增益加到标签增益；有峰值标签时 `−20 log10(peak)` 限制增益至多 0 dBFS。Media3 未覆盖所有容器/标签变体；代码有明确 `TODO(TagLib)`，无自造解析器。
+响度标准化仅读 Media3 1.11.1 实际提供的元数据：LAME MP3 Info ReplayGain、Vorbis 注释与 ID3 `TXXX` 的 ReplayGain 或 R128。曲目值优先于专辑值。R128（`R128_TRACK_GAIN`、`R128_ALBUM_GAIN`）指 EBU R 128，即 −23 LUFS（RFC 7845 5.2；EBU R 128 (2014) h），ReplayGain 2.0 指 −18 LUFS；Ordo 将 R128 加 +5 dB 换算到 ReplayGain 参考，否则 R128 标记的 Opus 会低 5 dB 播放（`ReplayGainMetadataTest`）。−18 LUFS 在 hydrogenaudio 的 ReplayGain 2.0 规范中，自动抓取被 Cloudflare 挡；此处经 rsgain RG2 扫描器文档佐证。一旦有抬升可能（手动提升音量、响度匹配、EQ 抬升、前置增益、低音），`DynamicsProcessing` 限幅器用 −1 dB 而非 −0,1 dB（EBU R 128：最多 −1 dBTP）；未处理音乐保持 −0,1 dB。
+
+开启**均衡音量**后，前置放大会加到计算出的目标电平上。测量期间暂不应用前置放大。测量没有结果或无法测量时（例如无标签的网络文件），前置放大单独生效。与“音量超过 100%”同时使用时，`TruePeakLimiter` 也会限制峰值。
+
+Ordo 在后台按 ITU-R BS.1770 测量无标签的本地文件。已知时长至少为 90 秒且可跳转时，Ordo 均匀选取 12 段，每段 4 秒。每段的前 200 毫秒用于稳定滤波器，不计入测量。测量块不跨越片段边界。`LoudnessAnalysis` 按路径、大小和修改时间缓存相对 −18 LUFS 的增益。只有完整测量才提供峰值。
+
+`LoudnessMeterTest` 对照规范表（48 kHz）验滤波系数、校准（997 Hz，0 dBFS，单声道：−3,01 LKFS，44,1 与 48 kHz）、EBU Tech 3341 例 1（立体声 −23 dBFS：−23,0 LUFS）与门限。媒体文件不可信，解码受限：开头与每次格式切换 需使用合理的格式（1–8 声道，8–384 kHz，16 位或 float），最长超声明时长 10 %（最多 4 h），最多跑 30 s，解码器 5 s 无输出则中止。超时、解码器停滞或测量中断后，下次播放或重新开启均衡音量时可重试。旧的失败记录会重新检查，已有的有效测量值会保留。
+
+Media3 未覆盖所有容器/标签变体；代码有明确 `TODO(TagLib)`，无自造解析器。
 
 其余可存且即时生效的设置：速度 0,5–2,0 音高 1,0（`PlaybackParameters`）、跳过静音、单声道混合、音频焦点暂停或压低、“连接耳机时继续播放”（默认关）。自研焦点控制器 Android 8 起用 `AudioFocusRequest`；更早版本压低时 Ordo 自行降音量。睡眠定时器 15/30/45/60 分钟与曲目结束，最后十秒线性淡出后暂停。Media3 常规范无缝播放保持启用。
 
@@ -180,6 +203,7 @@ Ordo 会在自带的播放器中打开普通文件列表里的音频，只要 Ex
 - **子页：** 专辑/艺术家/文件夹页无大标题区；名称在顶栏仅当自有头部滚出后出现。≥600 dp 宽时封面、名称、信息与“播放”/“随机播放”固定左侧（38,2%），曲目右侧滚动（61,8%）。标签栏边距 13 dp，药丸不贴屏边。
 - **侧边菜单：** Ordo 侧边菜单（`NavigationListAdapter`，行、药丸与层级同文件管理器），顶栏菜单键或滑动打开；≥840 dp（平板横屏）常显旁侧（`layout-w840dp`，`PersistentDrawerLayout`），否则媒体库仅暗三分之一。头：图标与“Ordo Music”，其下若有播放或可恢复则小封面标题艺术家（开播放器）。带图标项：媒体库、最近播放、播放最多、收藏、播放列表、声音、睡眠定时器（打开声音面板至定时器）、设置（内置应用）、前往文件管理器。每行稳定 ID，含分隔线（`MusicNavigation`，`MusicNavigationTest`）：重复 ID 曾使 Galaxy Tab S9 Ultra 上菜单崩溃。
 - **播放历史：** `PlayHistoryStore` 在 Ordo 设置记每曲播放次数与上次时间（最多 500，仅 Ordo 路径，永不 `content://` 他应用，不出设备）。服务在曲目开始播放时计数；同曲暂停再继续不计。最近播放与播放最多显示仍在媒体库中的曲目，带“播放”与“随机播放”。
+- 在 Ordo 中重命名或移动文件或其所在的文件夹时，收听进度、播放记录、播放列表和收藏夹中的条目都会保留。从回收站还原文件后，也可以从上次的位置继续收听。
 - **有声书与播客位置（#271）：** `LongFormPositionStore` 在 Ordo 设置（`audio_long_form_positions`，同 `PlaybackStateStore` 非备份一部分）按文件记位置、时长与上次播放时间，键为队列 media ID；最多 300，最旧先删。曲目视为长内容若 Android 标为有声书或播客（`IS_AUDIOBOOK`、`IS_PODCAST`，`isMarkedLongFormBlocking` 在与媒体库同卷逐文件读，`MusicSong.markedLongForm`）或时长 ≥20 分钟（`isLongForm`）；否则为歌曲从 0 开始。服务每 5 s `persistPosition`、暂停、停止、换曲与 `onDestroy` 写位置。条目保留至位置 ≤10 s 及文件结束后（记为听完，不再续播、不显示进度）；仅当超 300、文件缺失（查询时、无全盘搜索）或“从头开始”删除。仅明确开始时续播：新队列（`onSetMediaItems`，起点 0）或用户跳队列（下一首、上一首、点按；服务在切换后设位），且仅当已存位置 >10 s 且不在结尾。队列自动前进时下一文件总从 0，不查找；旧文件记为听完。已存队列（`PlaybackResume`）保留自有位置。服务仅在播放器将续播文件报为当前曲时经 session extras 报告续播；播放器与迷你播放器连接时也读 extras，显示六秒“从 1:23:45 继续播放”与“从头开始”（跳到 0 并丢弃位置）。专辑或文件夹页上超半数文件为长内容时，“播放”从上次保存的文件开始（若已听完则下一首，若其为最后一首则第一首；`bookStartIndex`）；点章节则按该章节自身位置播放。可续播行在常规行前显示“1:23:45 / 5:02:11”。测试：`LongFormPositionStoreTest`、`../../e2e/music-audiobook-position.sh`。
 - **正在播放曲目：** 点会话中当前曲目只开播放器；在原位继续播或暂停，不建新队列、不跳开头，即使来自其他列表（`MusicLibrary.isSameSong`，`MusicLibraryTest`）。
 - **播放：** 点曲目从所在列表（搜索后为过滤列表）该曲起通过 `AudioQueueRequests` 如文件列表并开播放器；“随机播放”打乱列表一次（每曲恰一次）。超 1000 首队列仍为点选周围 1000 窗口（`queueWindow`，同文件夹限制）。

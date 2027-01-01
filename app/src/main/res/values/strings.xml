@@ -1290,6 +1290,7 @@
     <string name="home_recent_view_hidden">Off</string>
     <string name="home_customize_title">Customise home screen</string>
     <string name="home_customize_hint">The switches show or hide a section, the arrows change the order. Changes apply at once.</string>
+    <string name="home_quick_access_apps">Add apps to Quick access</string>
     <string name="home_customize_tiles_button">Choose category tiles</string>
     <string name="home_customize_reset_done">Home screen reset</string>
     <string name="home_customize_tiles">Category tiles</string>

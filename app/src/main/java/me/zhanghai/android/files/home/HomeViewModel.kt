@@ -32,6 +32,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = HomeRepository(application)
     // An observer is told the present value at once, which is no change.
     private var observesSettings = false
+    private val orderObserver = Observer<String> { if (observesSettings) reload() }
     private val bookmarkObserver = Observer<List<BookmarkDirectory>> { if (observesSettings) reload() }
     private val standardDirectoryObserver = Observer<List<StandardDirectorySettings>> { if (observesSettings) reload() }
     // The last reload's numbers right away; the reload below replaces them.
@@ -76,6 +77,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         PendingDeletes.addListener(pendingDeletesListener)
         PendingDeletes.addFinishListener(jobFinishedListener)
+        Settings.HOME_QUICK_ACCESS_ORDER.observeForever(orderObserver)
         Settings.BOOKMARK_DIRECTORIES.observeForever(bookmarkObserver)
         Settings.STANDARD_DIRECTORY_SETTINGS.observeForever(standardDirectoryObserver)
         observesSettings = true
@@ -115,6 +117,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        Settings.HOME_QUICK_ACCESS_ORDER.removeObserver(orderObserver)
         Settings.BOOKMARK_DIRECTORIES.removeObserver(bookmarkObserver)
         Settings.STANDARD_DIRECTORY_SETTINGS.removeObserver(standardDirectoryObserver)
         PendingDeletes.removeListener(pendingDeletesListener)

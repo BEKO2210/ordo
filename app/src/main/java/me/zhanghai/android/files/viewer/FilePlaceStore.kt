@@ -39,13 +39,15 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
 
     /** Takes the entries of a file or folder that was moved along, or away with it when it has no place here any more. */
     fun scheduleRename(renamed: (pathUri: String) -> Renamed) = executor.execute {
-        for ((uri, value) in preferences.all) when (val to = renamed(uri)) {
-            Renamed.Same -> {}
-            Renamed.Gone -> preferences.edit { remove(uri) }
-            is Renamed.To -> preferences.edit {
-                remove(uri)
-                putString(to.name, value as? String)
-            }
+        val entries = preferences.all
+        val changed = entries.keys.mapNotNull { uri ->
+            val to = renamed(uri)
+            if (to == Renamed.Same) null else uri to to
+        }
+        // Remove all sources before writing any destination, in one edit even for a cycle.
+        if (changed.isNotEmpty()) preferences.edit {
+            for ((uri, _) in changed) remove(uri)
+            for ((uri, to) in changed) if (to is Renamed.To) putString(to.name, entries[uri] as? String)
         }
     }
 
@@ -106,11 +108,6 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         if (!pathUriExists(pathUri)) preferences.edit { remove(pathUri) }
     }
 
-    private fun <T> onStoreThread(block: () -> T): T {
-        if (Thread.currentThread() === workerThread) return block()
-        return executor.submit(Callable { block() }).get()
-    }
-
     companion object {
         @Volatile
         private var workerThread: Thread? = null
@@ -125,10 +122,13 @@ internal open class FilePlaceStore(context: Context, name: String, private val k
         /** Coordinate related writes with moves and the vault's synchronous removal. */
         fun enqueue(action: () -> Unit) = executor.execute(action)
 
-        /** Waits until every queued save has finished; for tests that then read the preferences. */
-        fun drain() {
-            executor.submit<Unit> { }.get()
+        fun <T> onStoreThread(block: () -> T): T {
+            if (Thread.currentThread() === workerThread) return block()
+            return executor.submit(Callable { block() }).get()
         }
+
+        /** Wait for previous moves and saves before taking a vault snapshot or inspecting the stores. */
+        fun drain() = onStoreThread { }
     }
 }
 
@@ -145,5 +145,32 @@ internal sealed interface Renamed {
             target == null -> Gone
             else -> To(target + name.substring(source.length))
         }
+    }
+}
+
+/** A single lookup in the original names. A → B, B → C must leave the first item at B.
+ * URI segments are separated by literal slashes, including for descendants of renamed folders. */
+internal class PathChanges(val paths: Map<String, String?>) : (String) -> Renamed {
+    val single = paths.keys.singleOrNull()
+
+    /** A destination used to belong to a different file. In a swap both names are sources first. */
+    fun replacingTargets(): PathChanges = PathChanges(paths.values.filterNotNull().associateWith { null } + paths)
+
+    fun after(name: String): String? = when (val next = invoke(name)) {
+        Renamed.Same -> name
+        Renamed.Gone -> null
+        is Renamed.To -> next.name
+    }
+
+    override fun invoke(name: String): Renamed {
+        if (single != null) return Renamed.of(name, single, paths.getValue(single))
+        var source = name
+        while (source.isNotEmpty()) {
+            val to = paths[source]
+            if (to != null) return Renamed.To(to + name.substring(source.length))
+            if (source in paths) return Renamed.Gone
+            source = source.substringBeforeLast('/', "")
+        }
+        return Renamed.Same
     }
 }

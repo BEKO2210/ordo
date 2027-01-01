@@ -12,7 +12,7 @@ DIR=/storage/emulated/0/Documents/ordo-e2e-textapp
 WORD=5318008
 EDITOR=viewer.text.TextEditorActivity
 tmp=$(mktemp -d)
-FILES="e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt e2e-neu.txt"
+FILES="e2e-notiz.md e2e-programm.kt e2e-geraet.log .e2e-geheim.txt e2e-neu.txt e2e-long.txt"
 scan() { a shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$1" >/dev/null 2>&1; }
 cleanup() {
     [ "${hidden0:-off}" = on ] && hidden_files on
@@ -60,7 +60,8 @@ begin=$(date +%s%3N); start
 check_or_abort "Ordo Text opens its first page" eventually 8 on_home
 guard
 # In a full phone the new files are the newest texts: they stand at the top.
-check_or_abort "the note is listed" eventually 15 ui has e2e-notiz.md
+eventually 15 ui has "Alle Texte.*|All texts.*|e2e-notiz.md" >/dev/null
+check_or_abort "the note is listed" scroll_to e2e-notiz.md 6
 echo "INFO the texts of this phone were listed after $(($(date +%s%3N) - begin)) ms, screen reading included"
 not_listed() { ! ui has "$1"; }
 check "a hidden text is not" not_listed .e2e-geheim.txt
@@ -96,7 +97,8 @@ check "nor the hidden one that has the word" not_listed .e2e-geheim.txt
 ime_off
 # Back closes the search, unless it only took the keyboard away. Without the search it would leave the app (Tab S9 Ultra, 30.12.2026).
 for _ in 1 2 3; do ui has search_src_text || break; back; sleep 1; done
-check_or_abort "the list is back after the search" eventually 8 ui has e2e-programm.kt
+# Unsaved texts of earlier runs stand above it.
+check_or_abort "the list is back after the search" scroll_to e2e-programm.kt 6
 
 open_row() {
     scroll_to "$1" 4 && ui tap "$1" nameText >/dev/null
@@ -152,4 +154,31 @@ if ! ui has "Ordo öffnen|Open Ordo"; then swipe_up; fi
 check "the first page has no ambiguous Home item" not_listed "Startseite|Home"
 check_or_abort "the menu leads to Ordo" ui tap "Ordo öffnen|Open Ordo"
 check "and Ordo opens" eventually 8 on home.HomeActivity
+
+# One 16 MiB line. The final marker must be reachable without exposing an editable field.
+python3 - "$tmp/e2e-long.txt" <<'PYTEXT'
+import sys
+with open(sys.argv[1], "wb") as stream:
+    for _ in range(2047):
+        stream.write(b"a" * 8192)
+    stream.write(b"a" * 8184 + b"END24186")
+PYTEXT
+push_checked "$tmp/e2e-long.txt" "$DIR/e2e-long.txt" || exit 3
+scan "$DIR/e2e-long.txt"
+before=$(a shell md5sum "$DIR/e2e-long.txt")
+a shell am force-stop "$PKG"; start
+eventually 15 ui has "Alle Texte.*|All texts.*" >/dev/null
+check_or_abort "large text appears in Ordo Text" scroll_to e2e-long.txt 6
+ui tap e2e-long.txt nameText >/dev/null
+check_or_abort "16 MiB opens read-only" ui wait readOnlyHint 20
+check "no save action or editor" eval '! ui has action_save && ! ui has textEdit'
+ui tap action_find >/dev/null
+check_or_abort "find opens in reader" ui wait findEdit 5
+type_text 24186
+ime_off
+check "one hit in the last block" eventually 20 ui has "1/1"
+at_end() { ui texts | grep -q END24186; }
+check "search scrolls to the end of the line" eventually 8 at_end
+ui tap findCloseButton >/dev/null; back; sleep 1
+check "large text unchanged" test "$before" = "$(a shell md5sum "$DIR/e2e-long.txt")"
 finish

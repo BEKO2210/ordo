@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Ordo contributors; SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="batch_number">名称 + 编号</string>
+    <string name="batch_extension">更改扩展名</string>
+    <string name="batch_add">添加文字</string>
+    <string name="batch_replace">替换文字</string>
+    <string name="batch_start">起始编号</string>
+    <string name="batch_digits">位数</string>
+    <string name="batch_front">编号在前</string>
+    <string name="batch_back">编号在后</string>
+    <string name="batch_before">前缀</string>
+    <string name="batch_after">后缀</string>
+    <string name="batch_content">只更改名称，内容不变。</string>
+    <string name="batch_unchanged">保持不变</string>
+    <string name="batch_duplicate">名称重复</string>
+    <string name="batch_long">名称过长</string>
+    <string name="batch_issues">查看问题（%1$d）</string>
+    <string name="batch_confirm">重命名 %1$d 项</string>
+    <string name="batch_done">已重命名 %1$d 项</string>
+    <string name="batch_limited">仅支持编号。此处只能逐个重命名文件。</string>
+    <string name="batch_unsupported">此存储位置不支持安全批量重命名。</string>
+    <string name="batch_ambiguous">匹配到多个文件</string>
+    <string name="batch_recovered">请检查“%1$s”。无法安全恢复原名称。</string>
+    <string name="batch_same_folder">选择文件夹或链接时，请仅选择同一文件夹内的项目。</string>
+    <string name="batch_uncertain">请检查“%1$s”和“%2$s”。Ordo 无法确定名称的对应关系。</string>
+    <string name="batch_cleanup">Ordo 无法清理重命名记录。请重新打开 Ordo。</string>
+    <string name="batch_same_storage">请仅选择来自手机存储或同一张存储卡的项目。</string>
+</resources>

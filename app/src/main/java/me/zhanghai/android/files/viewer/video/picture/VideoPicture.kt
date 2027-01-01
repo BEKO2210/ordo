@@ -65,6 +65,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.zhanghai.android.files.BuildConfig
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.viewer.MediaMemory
 import me.zhanghai.android.files.file.AppPrivateStorage
 import me.zhanghai.android.files.file.asMimeType
 import me.zhanghai.android.files.file.fileProviderUri
@@ -109,7 +110,8 @@ class VideoPicture(
     private val onMeter: (PictureMeter?) -> Unit = {},
     /** The player's video graph (the renderer's): set to HDR mode before the pipeline is built for HDR to SDR. */
     private val hdrGraph: HdrGraph? = null,
-    private val adjustStore: PictureAdjustStore
+    private val adjustStore: PictureAdjustStore,
+    private val currentName: (String) -> String? = { it }
 ) : AnalyticsListener, DefaultLifecycleObserver {
     private val handler = Handler(Looper.getMainLooper())
     private val surfaceView = playerView.videoSurfaceView as? SurfaceView
@@ -304,7 +306,7 @@ class VideoPicture(
         // Before the first evaluate with tracks: this video's, so evaluate does not read the store over it.
         if (adjustId == null) adjustId = player?.currentMediaItem?.mediaId
         adjustments = value
-        adjustId?.let { adjustStore.write(it, value) }
+        adjustId?.let(currentName)?.let { name -> MediaMemory.save(name) { adjustStore.write(it, value) } }
         applyLive()
         evaluate()
         player?.let(::redrawIfPaused)
@@ -347,7 +349,7 @@ class VideoPicture(
         val mediaId = player.currentMediaItem?.mediaId
         if (mediaId != adjustId) {
             adjustId = mediaId
-            adjustments = mediaId?.let(adjustStore::read) ?: PictureAdjustments()
+            adjustments = mediaId?.let(currentName)?.let(adjustStore::read) ?: PictureAdjustments()
             applyLive()
         }
         deinterlaceDetected = Deinterlace.detect(format.sampleMimeType, format.initializationData, format.frameRate)

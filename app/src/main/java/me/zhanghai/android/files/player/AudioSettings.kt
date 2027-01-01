@@ -112,11 +112,12 @@ object LoudnessTargets {
     fun gainDb(info: ReplayGainInfo, target: LoudnessTarget, preampDb: Float): Float =
         info.gainDb + (target.lufs - LoudnessMeter.REFERENCE_LUFS.toFloat()) + preampDb
 
-    /** The chain's loudness gain for [settings]: 0 while levelling is off or the file's level is unknown. */
-    fun gainDb(settings: AudioSettings, info: ReplayGainInfo?): Float =
-        if (settings.normalizationEnabled && info != null) {
-            gainDb(info, settings.loudnessTarget, settings.normalizationPreampDb)
-        } else 0f
+    /** Wait for a pending measurement. If no level is available, only the user's pre-amp applies. */
+    fun gainDb(settings: AudioSettings, info: ReplayGainInfo?, measuring: Boolean = false): Float = when {
+        !settings.normalizationEnabled || measuring -> 0f
+        info == null -> settings.normalizationPreampDb
+        else -> gainDb(info, settings.loudnessTarget, settings.normalizationPreampDb)
+    }
 }
 
 /** Freeverb room size and damping (0..1 each, the original's user scale); bigger rooms ring longer and darker. */

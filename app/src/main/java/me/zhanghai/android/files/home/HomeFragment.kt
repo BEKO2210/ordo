@@ -5,6 +5,9 @@
 
 package me.zhanghai.android.files.home
 
+import androidx.core.text.buildSpannedString
+import androidx.core.text.color
+import me.zhanghai.android.files.util.showOnce
 import kotlin.math.roundToInt
 import androidx.annotation.ColorInt
 import android.content.Intent
@@ -66,6 +69,7 @@ import me.zhanghai.android.files.filelist.FileListActivity
 import me.zhanghai.android.files.filelist.RenameFileDialogFragment
 import me.zhanghai.android.files.filelist.fileItemSetOf
 import me.zhanghai.android.files.filelist.OpenFileActivity
+import me.zhanghai.android.files.filelist.OpenWith
 import me.zhanghai.android.files.fileproperties.FilePropertiesDialogFragment
 import me.zhanghai.android.files.gallery.GalleryActivity
 import me.zhanghai.android.files.filelist.ShowRequestAllFilesAccessRationaleDialogFragment
@@ -77,7 +81,6 @@ import me.zhanghai.android.files.trash.TrashActivity
 import me.zhanghai.android.files.ui.DrawerLayoutOnBackPressedCallback
 import me.zhanghai.android.files.util.addOnBackPressedCallback
 import me.zhanghai.android.files.util.createIntent
-import me.zhanghai.android.files.util.createOpenIntent
 import me.zhanghai.android.files.util.createManageAppAllFilesAccessPermissionIntent
 import me.zhanghai.android.files.ui.setGlassAmount
 import me.zhanghai.android.files.ui.setUpGlass
@@ -86,7 +89,6 @@ import me.zhanghai.android.files.util.getDimensionPixelSizeByAttr
 import me.zhanghai.android.files.util.getQuantityString
 import me.zhanghai.android.files.util.showToast
 import me.zhanghai.android.files.util.startActivitySafe
-import me.zhanghai.android.files.util.withChooser
 import me.zhanghai.android.files.storage.StorageVolumeListLiveData
 import me.zhanghai.android.files.util.supportsExternalStorageManager
 import me.zhanghai.android.files.util.valueCompat
@@ -194,9 +196,20 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
         }
         binding.storageList.apply { adapter = storageAdapter; isNestedScrollingEnabled = false }
         quickAccessAdapter = QuickAccessAdapter(
-            onClick = { startActivity(FileListActivity.createViewIntent(it.path)) },
+            onClick = { startActivity(it.openIntent()) },
             onLongClick = ::showQuickAccessMenu
         )
+        binding.quickAccessTitle.apply {
+            text = buildSpannedString {
+                append(getString(R.string.home_quick_access))
+                append("   ")
+                color(context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)) {
+                    append("+ ")
+                    append(getString(R.string.navigation_apps))
+                }
+            }
+            setOnClickListener { HomeCustomizeDialogFragment.quickAccess().showOnce(this@HomeFragment) }
+        }
         binding.quickAccessList.apply { adapter = quickAccessAdapter; isNestedScrollingEnabled = false }
         applyHomeLayout()
         binding.searchCard.setOnClickListener { startActivity(FileListActivity.createSearchIntent()) }
@@ -290,7 +303,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
 
     private fun showQuickAccessMenu(anchor: View, item: QuickAccessItem) {
         val position = binding.quickAccessList.getChildAdapterPosition(anchor)
-        if (quickAccessAdapter.items.getOrNull(position)?.path != item.path) return
+        if (quickAccessAdapter.items.getOrNull(position)?.kind != item.kind) return
         if (!QuickAccessRemoval.isThere(item)) return
         item.showFolderMenu(anchor, { startActivitySafe(it) }) { viewModel.removeQuickAccess(item) }
     }
@@ -298,7 +311,10 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private fun showQuickAccessRemoved(offer: HomeViewModel.QuickAccessRemovalOffer) {
         quickAccessRemovalMessage?.dismiss()
         quickAccessRemovalMessage = Snackbar.make(
-            binding.root, getString(R.string.home_quick_access_removed, offer.name), QUICK_ACCESS_REMOVAL_MILLIS
+            binding.root, getString(
+                if (offer.undo is QuickAccessRemoval.Undo.App) R.string.storage_removed_format else R.string.home_quick_access_removed,
+                offer.name
+            ), QUICK_ACCESS_REMOVAL_MILLIS
         ).setAction(R.string.trash_undo_action) { viewModel.undoQuickAccessRemoval(offer.undo) }
             // That the folder stays is the important half: it must not end in dots.
             .setTextMaxLines(5)
@@ -338,10 +354,7 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
     private fun onRecentFileAction(action: Int, file: FileItem): Boolean {
         when (action) {
             R.id.action_show_in_folder -> showInFolder(file.path)
-            R.id.action_open_with -> startActivitySafe(
-                file.path.createOpenIntent(file.mimeType)
-                    .withChooser()
-            )
+            R.id.action_open_with -> startActivitySafe(OpenWith.chooser(file.path, file.mimeType))
             R.id.action_share -> shareFiles(listOf(file.path), listOf(file.mimeType))
             R.id.action_copy_to, R.id.action_move_to -> {
                 pendingTransfer = (action == R.id.action_copy_to) to file.path
@@ -591,10 +604,9 @@ class HomeFragment : Fragment(), ShowRequestAllFilesAccessRationaleDialogFragmen
             }
         }
         binding.storageList.setColumns(homeStorageColumns(widthDp, storageAdapter.itemCount))
-        binding.quickAccessList.setColumns(
-            if (goldenHome != null) homeGoldenColumns(quickAccessAdapter.itemCount, widthDp, fontScale)
+        val columns = if (goldenHome != null) homeGoldenColumns(quickAccessAdapter.itemCount, widthDp, fontScale)
             else homeQuickAccessColumns(widthDp)
-        )
+        binding.quickAccessList.setColumns(quickAccessAdapter.columns(binding.quickAccessList, columns, widthDp))
     }
 
     // The sections in the order the user chose, without the hidden ones (#491); the note about missing access

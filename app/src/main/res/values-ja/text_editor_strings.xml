@@ -53,6 +53,8 @@
     <string name="text_editor_draft_more">このファイルには、保存していないテキストがほかにもあります。Ordo Text の「未保存」にあります。</string>
     <string name="text_editor_draft_failed">未保存のテキストを保持できませんでした。閉じる前にファイルを保存してください。</string>
     <string name="text_editor_draft_older">最後に入力した内容を保持できませんでした。これは保存していないテキストの古いバージョンです。</string>
+    <string name="text_large_read_only">読み取り専用：ファイルが 1 MB を超えています。</string>
+    <string name="text_large_limit">Ordo Text で開けるファイルは 16 MB までです。</string>
     <string name="text_editor_size_limit">Ordo Text が保存できるテキストは 1 MB までです。このテキストはそれに近いか、すでに超えています。失われたものはありません。短くするか、一部を別のファイルに移してください。</string>
     <string name="text_editor_draft_not_its">別のファイルのもの</string>
     <string name="text_editor_drafts_left">このほかに確認するテキスト：%1$d</string>

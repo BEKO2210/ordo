@@ -25,9 +25,10 @@ import kotlin.math.sin
  * noise lands at about −1.5 dBTP, docs/VIDEO-SOUND.md). Constant latency [LATENCY] frames (1 ms at 48 kHz).
  *
  * Before the detection it applies the loudness gain ([gainDb], EBU R 128 s2 targets, [LoudnessTargets]), gliding with a
- * 50 ms time constant, so a raised level is caught by the same limiter (R 128 s2 k).
+ * 50 ms time constant. The manual [boost] multiplies that gain and ramps from unity on each stream.
+ * Both are caught by the same limiter (R 128 s2 k).
  *
- * While nothing processes the sound ([armed] false, [armedBy] answering false, no loudness gain) no new reduction
+ * While nothing processes the sound ([armed] false, [armedBy] answering false, no gain) no new reduction
  * starts; once the gain is back at 1 every sample passes bit for bit, so "everything off" stays bit-perfect (delayed by
  * [LATENCY] frames). 16-bit PCM with 1 to [MAX_CHANNELS] channels (mono to 7.1): every channel is checked on its own,
  * all share one gain, so the mix keeps its balance. Other formats pass by.
@@ -40,7 +41,14 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
     @Volatile
     var gainDb: Float = 0f
 
-    /** [armed] or [armedBy] or a loudness gain, read once per buffer on the audio thread. */
+    internal val boost = VolumeBoost()
+    private var stream = 0L
+    private var boostGain = 1f
+    private var boostTarget = 1f
+    private var boostStep = 0f
+    private var boostTail = 0
+
+    /** [armed] or [armedBy] or an active gain, read once per buffer on the audio thread. */
     private var armedNow = false
     private var channels = 2
     private var inputGain = 1f
@@ -86,7 +94,10 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
         lastHeld = 1f
         release = (1.0 - exp(-1.0 / (inputAudioFormat.sampleRate * RELEASE_SECONDS))).toFloat()
         inputGlide = (1.0 - exp(-1.0 / (inputAudioFormat.sampleRate * GAIN_SECONDS))).toFloat()
-        // A stream starts at its level; only changes while it plays glide.
+        // Levelling starts at the file's level. Extra gain always starts at unity, even after a seek.
+        boostStep = 1f / (inputAudioFormat.sampleRate * BOOST_SECONDS)
+        boostGain = 1f
+        boostTail = 0
         inputGain = Math.pow(10.0, gainDb / 20.0).toFloat()
     }
 
@@ -95,7 +106,16 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
         val frameBytes = 2 * channels
         val frames = inputBuffer.remaining() / frameBytes
         inputGainTarget = Math.pow(10.0, gainDb / 20.0).toFloat()
-        armedNow = armed || armedBy?.invoke() == true || inputGainTarget != 1f || inputGain != 1f
+        val setting = boost.state
+        if (stream != setting.stream) {
+            stream = setting.stream
+            boostGain = 1f
+        }
+        boostTarget = setting.percent / 100f
+        // Keep checking the last boosted samples still in the look-ahead ring after a reset.
+        if (boostGain != 1f || boostTarget != 1f) boostTail = LATENCY + frames
+        armedNow = armed || armedBy?.invoke() == true || inputGainTarget != 1f || inputGain != 1f || boostTail > 0
+        boostTail = (boostTail - frames).coerceAtLeast(0)
         val output = replaceOutputBuffer(frames * frameBytes)
         repeat(frames) {
             for (c in 0 until channels) incoming[c] = inputBuffer.getShort()
@@ -125,12 +145,15 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
             inputGain += (inputGainTarget - inputGain) * inputGlide
             if (abs(inputGain - inputGainTarget) < 1e-5f) inputGain = inputGainTarget
         }
-        unity[i] = inputGain == 1f
+        if (boostGain < boostTarget) boostGain = minOf(boostTarget, boostGain + boostStep)
+        else if (boostGain > boostTarget) boostGain = maxOf(boostTarget, boostGain - boostStep)
+        val combined = inputGain * boostGain
+        unity[i] = combined == 1f
         val block = i / BLOCK
         val blockStart = i % BLOCK == 0
         for (c in 0 until channels) {
             raw[c][i] = incoming[c]
-            val sample = incoming[c] / PCM_SCALE * inputGain
+            val sample = incoming[c] / PCM_SCALE * combined
             samples[c][i] = sample
             blockMax[c][block] = if (blockStart) abs(sample) else maxOf(blockMax[c][block], abs(sample))
         }
@@ -215,6 +238,7 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
         private const val BLOCK = 16
         private const val MASK = (RING - 1).toLong()
         private const val RELEASE_SECONDS = 0.08
+        private const val BOOST_SECONDS = 0.3f
         private const val GAIN_SECONDS = 0.05
         internal const val CEILING_DB = -1.6f
         internal val CEILING = Math.pow(10.0, CEILING_DB / 20.0).toFloat()

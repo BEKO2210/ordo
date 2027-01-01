@@ -7,6 +7,8 @@ As of 19.11.2026. This document describes the code, not a device test. Plan and 
 
 ## Opening
 
+The icon, category and selection menu treat `.webm` as video. Ordo checks the tracks of local WebM files in the background only when you open them. Ordo Music opens a file if all tracks are audio. A video track or an uncertain result keeps it in Ordo Video. **More › Play** sends the entire selection to Music if every selected video contains only audio. Otherwise Video plays the selection. Selecting WebM alongside music files such as MP3 hides Play.
+
 A video from the file list (`MimeType.isVideo`) opens `viewer/video/VideoPlayerActivity`. The queue is
 the videos in the same folder in visible order, starting from the one you tapped; with more than 1000, a window around it
 (`audioQueue`, like the music player). It does not travel in the Intent: `AudioQueueRequests` holds it in-process; the Intent
@@ -16,7 +18,8 @@ the video from the instance state remains. Shortcuts (`OpenFileLaunchActivity`) 
 or the other app if videos are ticked under “Open with other apps” (#629).
 
 On Android 8 and later a shortcut gives the chosen app read access. Until Android updates older shortcuts, they still open in Ordo as on Android 7. After the process ends, only the current video from the selection remains. “Repeat all” then repeats just that video. Saved playlists are unaffected.
-Videos in archives still go to other apps via `FileJobService.open` as before; “Open with” still lists all apps.
+
+**Open with** also offers Ordo’s own viewers. Ordo remembers the exact file provider URI for 120 seconds and accepts it back once. Vault files and files under `Android/media` are excluded. For an archive entry, Ordo opens the read-only copy from `FileJobService.open`.
 
 The Activity is exported for `video/*`. From other apps it plays only a `content://` URI with a read grant, never
 one from Ordo’s own providers; `file://` and path extras are rejected (message and close). A `content://` video starts
@@ -43,10 +46,16 @@ such button.
 
 ## Controls
 
+Open **More › Sound › Louder than 100%**. **− Quieter** and **+ Louder** change gain in ten-point
+steps from 100% to 200%. **Set to 100%** resets it. **Also for the next videos** lasts only for this queue.
+Video has its own level and shares Music’s [output restrictions and headphone prompt](AUDIO-PLAYER.md#louder-than-100).
+After raising the level in Sound, swipe on the right at maximum Android volume to adjust the extra gain.
+Returning to 100% disables this gesture extension.
+
 - Top: Back, file name, Play on a TV, Subtitles, and ⋮. ⋮ opens the More sheet (`VideoMoreSheet`): Sound-style cards like the
   music player, grouped under Picture and sound (Sound, Audio track, Subtitles, Adjust picture, Picture enhancement with switch,
   Signal path), Playback (Playback speed, Chapters, Frame by frame, A-B loop, Sleep timer, Picture-in-picture), and File
-  (Video info, Save frame, Open with another app, Delete for your own files, with the same question as in
+  (Save frame, Video info, Open with another app, Delete for your own files, with the same question as in
   the file list: Move to trash or permanent delete); on wide sheets (tablet) the cards sit in two
   columns (`MasonryLayout`, from 320 dp per card). What does not exist (no chapters, no picture-in-picture, vault video)
   is missing there too. All player sheets use the same `KlangSheet` scaffold (handle, header with accent icon
@@ -110,6 +119,8 @@ state; the slider says “x of y”. The picture area has 10 seconds back/ahead 
 **Motion:** Fade and hints only when `Motion.any`, otherwise immediate.
 
 ## Continue where you left off
+
+When you rename or move a video or its folder in Ordo, it keeps its playback position, watched status, subtitle and picture settings, and playlist entries. You can also resume after restoring it from the trash. A copy starts at the beginning.
 
 `VideoResumeStore` (own SharedPreferences `video_resume`): key path + size + modification time, value position and
 save time. At most 300 entries, oldest dropped; under 10 s, over 95 %, or with less than 10 s left the
@@ -213,6 +224,8 @@ encrypted and comes back with the film to its old place. If the film is playing,
 sound in the background, the next one follows; after the last one the player closes.
 
 Moving a film to the vault removes it from open queues even after a rename in Ordo. This also applies to picture-in-picture and casting to a TV. If the original path has been reused, Ordo checks both that path and the film’s new name when moving a file to the vault.
+
+If you move an external subtitle file into the vault or delete it permanently, Ordo stops displaying those subtitles and forgets the selection. The video keeps its subtitle delay.
 
 ## Device test
 
@@ -837,9 +850,16 @@ tested in `SeekLogicTest`). The player screen only passes through touches, keys,
   skip or repeat a frame. Backward costs one keyframe spacing decode time. Play ends the mode.
 - **A-B loop:** ⋮ › Set loop start (A) → Set loop end (B) → End A-B loop. B before A swaps, under 0.5 s apart it still waits for B. One `PlayerMessage` at B (`deleteAfterDelivery = false`)
   seeks frame-accurate to A, every time. Marks and band in the bar in accent colour. Video change clears the loop.
-- **Save frame:** ⋮ › Save frame: `PixelCopy` from the `SurfaceView` at video size (at most
-  3840 px), JPEG 95 to `Pictures/Ordo` (from Android 10 via MediaStore, below that file + media scan), snackbar with
-  Open. HDR comes out as SDR (PixelCopy limit).
+- **Save frame** comes first under **More › File**. When paused or stepping through frames, a camera button
+  with the same label appears below the title if space permits. The brief preview offers **View** in Ordo Images
+  and **Share** through Android. It stays longer with TalkBack.
+  Ordo copies the current video picture directly from the `SurfaceView` using `PixelCopy`, without subtitle or
+  control overlays. This includes network video playing on this device. Export is unavailable during casting,
+  for protected content and for vault videos. JPEG output accounts for rotation and pixel aspect ratio.
+  With effects, detail depends on the output surface. HDR to SDR colour depends on the player and device.
+  Even for SD card sources, Ordo saves to `Pictures/Ordo` on primary storage. Names include the film title and
+  time down to milliseconds. Existing images are kept. Android 10 and later use MediaStore. Android 7–9 require
+  write access and a media scan. Android 10 in legacy storage mode can also require write access.
 - **Zoom:** Two-finger zoom (1–5×) and pan; one-finger gestures get a cancel then, so nothing seeks
   along. Short two-finger tap or the “1.8×” pill top right resets; video change too. Zoom is via
   `PlayerView` size (not view scale, which `SurfaceView` does not reliably follow),

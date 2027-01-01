@@ -67,6 +67,7 @@ import me.zhanghai.android.files.util.extraPathUriStrings
 import me.zhanghai.android.files.util.putArgs
 import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.vault.VaultProvider
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.image.shouldSecureViewer
 import me.zhanghai.android.files.viewer.image.isVaultContentUri
 import me.zhanghai.android.files.viewer.image.vaultLeaveOnStop
@@ -368,8 +369,8 @@ class TextEditorActivity : AppActivity(), PageActivity, AppAccentActivity {
             if (viewer.documentUri?.let(moving::contains) == true) viewer.coverForVault()
         }
 
-        internal fun followPdfs(from: String, to: String) {
-            for (viewer in pdfs) viewer.follow(from, to)
+        internal fun followPdfs(changes: PathChanges) {
+            for (viewer in pdfs) viewer.follow(changes)
         }
 
         private fun hasPdf(uri: URI) = pdfs.any { it.documentUri == uri }

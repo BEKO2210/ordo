@@ -106,6 +106,14 @@ for part in 1 2 3; do
     ffmpeg -v error -ss $start -t 4 -i "$tmp/tone.wav" -c:a flac "$tmp/gapless-flac/gap$part.flac"
     ffmpeg -v error -ss $start -t 4 -i "$tmp/tone.wav" -c:a libmp3lame -b:a 256k "$tmp/gapless-mp3/gap$part.mp3"
 done
+# #671: a four-minute local MP3 used to time out on the A15 and leave a permanent "2;x".
+# A fresh name ensures an earlier successful scan cannot make this pass.
+long_name="level-${tmp##*.}.mp3"
+if [ -z "${ONLY:-}" ] || [[ ,$ONLY, == *,loudness,* ]]; then
+    mkdir -p "$tmp/loudness"
+    ffmpeg -v error -f lavfi -i 'aevalsrc=0.03*sin(2*PI*1000*t)|0.03*sin(2*PI*1000*t):s=44100:d=240:c=stereo' \
+        -c:a libmp3lame -b:a 256k -write_xing 0 "$tmp/loudness/$long_name" || exit 1
+fi
 rm "$tmp/tone.wav"
 a push "$tmp/." "$DIR/" >/dev/null
 
@@ -253,10 +261,33 @@ gapless() { # folder first label
 }
 exec 3>&1 # INFO lines reach the log past check's redirection
 
+# With normalization enabled the untagged MP3 should get a numeric gain while it keeps playing.
+long_song_level() {
+    open_song loudness "$long_name" && wait_playing || return 1
+    local start now entry
+    start=$(date +%s%3N)
+    while true; do
+        entry=$(a shell "run-as $PKG grep -F '$long_name' shared_prefs/audio_loudness.xml" 2>/dev/null)
+        now=$(date +%s%3N)
+        if [ -n "$entry" ]; then
+            [ "$((now - start))" -le 5000 ] || return 1
+            echo "INFO   4 min MP3, cache visible $((now - start)) ms after PLAYING" >&3
+            grep -Eq '\|2;[0-9]+([.][0-9]+)?;' <<<"$entry" && playing
+            return
+        fi
+        [ "$((now - start))" -lt 5000 ] || return 1
+        sleep 0.15
+    done
+}
+
 errors_before=$(playback_errors)
 # ONLY=name1,name2 runs just those formats (and the existing gapless pairs).
 for effects in off on; do
     set_effects $effects
+    if [ "$effects" = on ] && [ -f "$tmp/loudness/$long_name" ]; then
+        check "4 min MP3 gets a measured gain within 5 s of playback" long_song_level
+        pause_playback; back 1
+    fi
     for entry in "${FORMATS[@]}"; do
         IFS='|' read -r name ext _ <<<"$entry"
         made_format "$name" || continue

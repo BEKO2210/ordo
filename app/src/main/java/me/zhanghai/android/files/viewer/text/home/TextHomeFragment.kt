@@ -63,6 +63,7 @@ import me.zhanghai.android.files.util.startActivitySafe
 import me.zhanghai.android.files.viewer.document.bindDocumentSearch
 import me.zhanghai.android.files.viewer.document.setUpDocuments
 import me.zhanghai.android.files.viewer.document.showDocumentSort
+import me.zhanghai.android.files.viewer.image.bindFileSharing
 import me.zhanghai.android.files.viewer.image.shareFiles
 import me.zhanghai.android.files.viewer.pdf.PdfChoice
 import me.zhanghai.android.files.viewer.pdf.PdfExample
@@ -147,6 +148,7 @@ class TextHomeFragment : Fragment(), HomeNavigationGuard, ShowRequestAllFilesAcc
 
         val activity = requireActivity() as AppCompatActivity
         activity.onBackPressedDispatcher.addCallback(viewLifecycleOwner, closeOnBack)
+        bindFileSharing()
         val palette = TextPalette(activity, activity.getColorByAttr(android.R.attr.colorBackground))
         val choices: List<Pair<Any?, Int>> = listOf(null to R.string.text_home_all) + TextKind.entries.map { it to it.labelRes } +
             (TextHomeViewModel.FOLDERS to R.string.text_home_folders)

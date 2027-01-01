@@ -75,7 +75,8 @@ Datei in den Tresor, verschwindet ihr Eintrag; gibt es nicht gespeicherten Text,
 Verschieben, Papierkorb und Wiederherstellen in Ordo nehmen beides mit, auch offene Fenster. Endgültiges Löschen löscht den Eintrag; der nicht gespeicherte Text bleibt unter „Nicht gespeichert“. Was die Dateiliste nicht zeigt, zeigt auch Ordo Text nicht
 (`TextLibrary.isShown`).
 
-**Größe:** Ordo Text öffnet und speichert Texte bis 1 MB und warnt vorher. Ein größerer wird nicht gekürzt, sondern bleibt unter „Nicht gespeichert“.
+**Größe:** Bis 1 MB kannst du Texte bearbeiten und speichern. Ordo warnt, wenn du dich dieser Grenze näherst. Wächst ein Entwurf darüber hinaus, bleibt er vollständig unter „Nicht gespeichert“.
+Größere Dateien bis 16 MB öffnet Ordo zum Lesen. Du kannst durch den Text scrollen, im sichtbaren Abschnitt Text markieren und kopieren und mit **Suchen** in der ganzen Datei vor- und zurückspringen. Für lokale, sichtbare Dateien merkt sich Ordo die Lesestelle, wenn der Verlauf eingeschaltet ist.
 
 **Mehrere Texte:** Jeder Text aus Ordo Text bekommt eine eigene Karte in der App-Übersicht; derselbe Text kommt auf seine Karte zurück. „Zurück“ führt zur
 Startseite von Ordo Text. Dorthin führt auch „Text-Start“ im Editor. „Ordo öffnen“ führt im Editor und auf der Startseite von Ordo Text zu Ordo.

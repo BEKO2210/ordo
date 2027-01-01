@@ -7,6 +7,8 @@ Stand: 19.11.2026. Dieser Stand beschreibt den Code, nicht einen Gerätetest. Pl
 
 ## Öffnen
 
+Für Symbol, Kategorie und Auswahl zählt `.webm` als Video. Erst beim Öffnen prüft Ordo die Spuren lokaler WebM-Dateien im Hintergrund. Erkennt Ordo ausschließlich Ton, öffnet Ordo Musik die Datei. Bei einer Bildspur oder unklarem Ergebnis bleibt es bei Ordo Video. **Mehr › Abspielen** übergibt die gesamte Auswahl an Musik, wenn alle gewählten Videos reine Tondateien sind. Sonst übernimmt Video die Auswahl. Zusammen mit Musikdateien wie MP3 ist WebM eine gemischte Auswahl ohne „Abspielen“.
+
 Ein Video aus der Dateiliste (`MimeType.isVideo`) öffnet `viewer/video/VideoPlayerActivity`. Die Warteschlange sind
 die Videos desselben Ordners in der sichtbaren Reihenfolge, ab dem angetippten; bei mehr als 1000 ein Fenster um ihn
 (`audioQueue`, wie beim Musik-Player). Sie reist nicht im Intent: `AudioQueueRequests` hält sie im Prozess, der Intent
@@ -16,7 +18,8 @@ das Video aus dem Instanzzustand. Verknüpfungen (`OpenFileLaunchActivity`) öff
 oder die andere App, wenn Videos unter „Mit anderen Apps öffnen“ angehakt sind (#629).
 
 Ab Android 8 öffnet eine Verknüpfung die gewählte App mit Leserecht. Bis Android alte Verknüpfungen aktualisiert, öffnen sie wie auf Android 7 weiter in Ordo. Nach einem Prozessende bleibt auch von einer Auswahl nur das aktuelle Video. „Alle wiederholen“ wiederholt dann nur dieses Video. Gespeicherte Wiedergabelisten bleiben erhalten.
-Videos in Archiven gehen wie bisher über `FileJobService.open` an andere Apps; „Öffnen mit“ bietet weiter alle Apps an.
+
+**Öffnen mit** bietet auch Ordos eigene Betrachter an. Ordo erkennt die genaue Adresse seines Dateianbieters für 120 Sekunden und nimmt sie einmal zurück. Tresordateien und Dateien in `Android/media` bleiben ausgeschlossen. Bei einem Archiveintrag öffnet Ordo die schreibgeschützte Kopie aus `FileJobService.open`.
 
 Die Activity ist für `video/*` exportiert. Von anderen Apps spielt sie nur eine `content://`-URI mit Lese-Grant, nie
 eine von Ordos eigenen Providern; `file://` und Pfad-Extras werden abgelehnt (Hinweis und Schließen). Ein `content://`-Video startet
@@ -43,10 +46,17 @@ Knopf nicht.
 
 ## Bedienung
 
+Unter **Mehr › Klang › Lauter als 100 %** stellst du die Verstärkung mit **− Leiser** und **+ Lauter**
+in Zehnerschritten zwischen 100 und 200 % ein. **Auf 100 %** setzt sie zurück.
+**Auch für die nächsten Videos** gilt nur für die aktuelle Warteschlange. Die Wahl ist unabhängig von
+Ordo Musik. Es gelten dieselben [Ausgänge und Kopfhörerhinweise](AUDIO-PLAYER.md#lauter-als-100-).
+Erst nach dem Anheben im Blatt kann ein Wisch rechts am oberen Ende der Android-Lautstärke die
+Verstärkung regeln. Bei 100 % endet diese Möglichkeit.
+
 - Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
   Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,
   Signalweg), „Wiedergabe“ (Wiedergabetempo, Kapitel, Einzelbild, A-B-Schleife, Schlaf-Timer, Bild-in-Bild) und „Datei“
-  (Videoinfos, Standbild speichern, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
+  (Bild speichern, Videoinfos, „Mit anderer App öffnen“, „Löschen“ für eigene Dateien, mit derselben Frage wie in
   der Dateiliste: Papierkorb oder endgültig); auf breiten Blättern (Tablet) stehen die Karten in zwei
   Spalten (`MasonryLayout`, ab 320 dp je Karte). Was es nicht gibt (keine Kapitel, kein Bild-in-Bild, Tresor-Video),
   fehlt auch dort. Alle Blätter des Players nutzen dasselbe Gerüst `KlangSheet` (Griff, Kopfzeile mit Akzent-Symbol
@@ -112,6 +122,8 @@ Zustand, der Regler sagt „x von y“. Die Bildfläche hat die Aktionen „10 S
 **Bewegung:** Ein-/Ausblenden und Hinweise nur bei `Motion.any`, sonst sofort.
 
 ## Weiter, wo du warst
+
+Wenn du in Ordo ein Video oder seinen Ordner umbenennst oder verschiebst, bleiben die Wiedergabeposition, die Gesehen-Marke, die Untertitel- und Bildeinstellungen sowie die Einträge in Wiedergabelisten erhalten. Auch nach dem Wiederherstellen aus dem Papierkorb kannst du an der gemerkten Stelle weiterschauen. Eine Kopie beginnt von vorn.
 
 `VideoResumeStore` (eigene SharedPreferences `video_resume`): Schlüssel Pfad + Größe + Änderungszeit, Wert Position und
 Speicherzeit. Höchstens 300 Einträge, die ältesten fliegen; unter 10 s, über 95 % oder mit weniger als 10 s Rest wird
@@ -216,6 +228,8 @@ in den Tresor und kommt mit dem Film an seinen alten Platz zurück. Läuft der F
 spielt der nächste; nach dem letzten schließt sich der Player.
 
 Beim Verschieben in den Tresor entfernt Ordo den Film auch nach einer Umbenennung aus offenen Warteschlangen. Das gilt auch für Bild-in-Bild und die Wiedergabe auf dem Fernseher. Ist der ursprüngliche Pfad inzwischen neu belegt, prüft Ordo beim Verschieben in den Tresor sowohl diesen Pfad als auch den neuen Namen des Films.
+
+Verschiebst du eine externe Untertiteldatei in den Tresor oder löschst sie endgültig, entfernt Ordo sie aus dem laufenden Video und vergisst die Auswahl. Der eingestellte Untertitelversatz bleibt erhalten.
 
 ## Gerätetest
 
@@ -856,9 +870,16 @@ die neuen Einträge hängt `VideoSeekPro` selbst ins ⋮-Menü und in die Ansich
 - **A-B-Wiederholung:** ⋮ › „Schleifenstart A setzen“ → „Schleifenende B setzen“ → „A-B-Schleife beenden“. B vor A
   tauscht, unter 0,5 s Abstand wartet sie weiter auf B. Ein `PlayerMessage` an B (`deleteAfterDelivery = false`)
   springt bildgenau zu A, jedes Mal. Marken und Band im Balken in der Akzentfarbe. Videowechsel löscht die Schleife.
-- **Standbild speichern:** ⋮ › „Standbild speichern“: `PixelCopy` aus der `SurfaceView` in Videogröße (höchstens
-  3840 px), JPEG 95 nach `Pictures/Ordo` (ab Android 10 über MediaStore, darunter Datei + Medienscan), Snackbar mit
-  „Öffnen“. HDR kommt als SDR heraus (PixelCopy-Grenze).
+- **Bild speichern** steht in „Mehr“ an erster Stelle unter „Datei“. Bei Pause und im Einzelbildmodus erscheint
+  die Taste mit der Kamera auch unter dem Titel, wenn Platz ist. Die kurze Vorschau öffnet mit „Ansehen“ Ordo Bilder
+  und mit „Teilen“ die Android-Auswahl. Mit TalkBack bleibt sie länger sichtbar.
+  Ordo kopiert das aktuelle Videobild direkt von der `SurfaceView` (`PixelCopy`), ohne zusätzliche Untertitel oder
+  Bedienelemente. Das funktioniert auch bei Netzwerkvideos, die das Gerät selbst abspielt. Bei Cast, Kopierschutz
+  und Tresorvideos gibt es keinen Export. Das JPEG übernimmt die Drehung und das Pixelseitenverhältnis.
+  Bei Bildeffekten hängen Details von der Ausgabefläche ab, bei HDR die SDR-Farben von Player und Gerät.
+  Ziel ist immer `Pictures/Ordo` im Hauptspeicher, auch bei einer SD-Karte als Quelle. Der Name enthält Filmtitel
+  und Zeit mit Millisekunden. Vorhandene Bilder bleiben erhalten. Ab Android 10 schreibt Ordo über MediaStore,
+  auf Android 7–9 mit Schreibrecht und anschließendem Medienscan. Auch Android 10 kann im alten Speichermodus ein Schreibrecht verlangen.
 - **Zoom:** Zwei Finger zoomen (1–5×) und verschieben; die Ein-Finger-Gesten bekommen dabei ein Abbrechen, es spult
   also nichts mit. Kurzer Zwei-Finger-Tipp oder die Pille „1,8×“ oben rechts setzen zurück; Videowechsel auch. Gezoomt
   wird über die Größe von `PlayerView` (nicht über eine View-Skalierung, der die SurfaceView nicht sicher folgt),

@@ -10,11 +10,18 @@ import android.widget.TextView
 import androidx.media3.ui.PlayerView
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.Chip
+import io.mockk.every
+import io.mockk.mockk
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
 import me.zhanghai.android.files.player.EqualizerPreset
+import me.zhanghai.android.files.player.LoudnessAnalysis
 import me.zhanghai.android.files.player.LoudnessTarget
+import me.zhanghai.android.files.player.ReplayGainInfo
+import me.zhanghai.android.files.player.TruePeakLimiter
+import me.zhanghai.android.files.player.VolumeBoost
+import me.zhanghai.android.files.viewer.audio.soundLabel
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
@@ -97,6 +104,25 @@ class VideoSoundSheetTest {
     }
 
     @Test
+    fun boostInTheSoundMenuFollowsTheLocalEngineAndDisappearsOnCast() {
+        val item = activity.moreMenu.findItem(R.id.actionSound)
+        engine.boost.path(VolumeBoost.Path.PCM)
+        idle()
+        click(R.id.boostPlus)
+        assertEquals(activity.soundLabel(R.string.video_sound_menu, 110), item.title)
+        assertEquals(activity.getString(R.string.audio_sound_percent, 110), find<TextView>(R.id.boostValue).text)
+        engine.boost.cast(true)
+        idle()
+        assertFalse(find<View>(R.id.boostSteps).isVisible())
+        assertTrue(find<TextView>(R.id.boostHint).text.contains("Cast"))
+        assertEquals(activity.getString(R.string.video_sound_menu), item.title)
+        engine.boost.cast(false)
+        idle()
+        assertTrue(find<View>(R.id.boostSteps).isVisible())
+        assertEquals(100, engine.boost.state.percent)
+    }
+
+    @Test
     fun aPresetSwitchesTheEqualizerOnAndResetFlattensIt() {
         chip(R.string.audio_preset_bass).performClick()
         idle()
@@ -117,6 +143,31 @@ class VideoSoundSheetTest {
     }
 
     private fun View.isVisible() = visibility == View.VISIBLE
+
+    @Test
+    fun loudnessRetriesOnReenableInsteadOfRememberingATimeoutForTheWholeFilm() {
+        val analysis = mockk<LoudnessAnalysis>()
+        every { analysis.cached(any()) } returns null
+        every { analysis.measure(any<java.io.File>(), any()) } returnsMany listOf(null, ReplayGainInfo(2f))
+        VideoSoundEngine::class.java.getDeclaredField("loudness\$delegate")
+            .apply { isAccessible = true }.set(engine, lazyOf(analysis))
+        val peak = VideoSoundEngine::class.java.getDeclaredField("truePeak")
+            .apply { isAccessible = true }.get(engine) as TruePeakLimiter
+        val before = engine.settings
+        try {
+            val enabled = before.copy(klang = before.klang.copy(normalizationEnabled = true, normalizationPreampDb = 6f))
+            engine.update(enabled)
+            assertEquals(0f, peak.gainDb, 0f)
+            waitFor("the fallback pre-amp") { peak.gainDb == 6f }
+            engine.update(before)
+            assertEquals(0f, peak.gainDb, 0f)
+            engine.update(enabled)
+            waitFor("the measured film level") { engine.levelled }
+            assertEquals(3f, peak.gainDb, 0f)
+        } finally {
+            engine.update(before)
+        }
+    }
 
     @Test
     fun dialogNightAndLevellingGoIntoTheEngine() {

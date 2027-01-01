@@ -20,6 +20,7 @@ import me.zhanghai.android.files.navigation.EditBookmarkDirectoryDialogFragment
 import me.zhanghai.android.files.navigation.BookmarkDirectories
 import me.zhanghai.android.files.navigation.BookmarkDirectory
 import me.zhanghai.android.files.navigation.standardDirectories
+import me.zhanghai.android.files.navigation.homeIntent
 import me.zhanghai.android.files.navigation.StandardDirectorySettings
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.settings.StandardDirectoryListActivity
@@ -30,28 +31,36 @@ import me.zhanghai.android.files.util.valueCompat
 /** Taking a tile off the home screen without touching the folder on disk, and putting it back for undo. */
 object QuickAccessRemoval {
     sealed class Undo {
+        data class App(val key: String, val index: Int) : Undo()
         data class Bookmark(val directory: BookmarkDirectory, val index: Int) : Undo()
         data class Standard(val settings: StandardDirectorySettings) : Undo()
     }
 
     fun configureMenu(menu: Menu, item: QuickAccessItem) {
+        menu.findItem(R.id.action_open_in_new_task).isVisible = item.kind !is QuickAccessKind.App
         menu.findItem(R.id.action_rename).isVisible = item.kind is QuickAccessKind.Bookmark
     }
 
     fun visibleActionIds(item: QuickAccessItem): List<Int> = buildList {
         add(R.id.action_open)
-        add(R.id.action_open_in_new_task)
+        if (item.kind !is QuickAccessKind.App) add(R.id.action_open_in_new_task)
         if (item.kind is QuickAccessKind.Bookmark) add(R.id.action_rename)
         add(R.id.action_remove_from_quick_access)
     }
 
     /** False for a tile that is still on screen while home reloads, after it was removed. */
     fun isThere(item: QuickAccessItem): Boolean = when (val kind = item.kind) {
+        is QuickAccessKind.App -> item.key in quickAccessOrder
         is QuickAccessKind.Bookmark -> Settings.BOOKMARK_DIRECTORIES.valueCompat.any { it.id == kind.directory.id }
         is QuickAccessKind.Standard -> standardDirectories.any { it.key == kind.relativePath && it.isEnabled }
     }
 
     fun remove(item: QuickAccessItem): Undo = when (val kind = item.kind) {
+        is QuickAccessKind.App -> {
+            val order = quickAccessOrder
+            quickAccessOrder = order - item.key
+            Undo.App(item.key, order.indexOf(item.key))
+        }
         is QuickAccessKind.Bookmark -> {
             val index = Settings.BOOKMARK_DIRECTORIES.valueCompat.indexOfFirst { it.id == kind.directory.id }
             BookmarkDirectories.remove(kind.directory)
@@ -75,6 +84,12 @@ object QuickAccessRemoval {
 
     fun undo(undo: Undo) {
         when (undo) {
+            is Undo.App -> {
+                val order = quickAccessOrder.toMutableList()
+                if (undo.key in order) return
+                order.add(undo.index.coerceIn(0, order.size), undo.key)
+                quickAccessOrder = order
+            }
             is Undo.Bookmark -> {
                 val list = Settings.BOOKMARK_DIRECTORIES.valueCompat.toMutableList()
                 val insertAt = undo.index.coerceIn(0, list.size)
@@ -90,6 +105,9 @@ object QuickAccessRemoval {
         }
     }
 }
+
+internal fun QuickAccessItem.openIntent(): Intent =
+    (kind as? QuickAccessKind.App)?.app?.homeIntent() ?: FileListActivity.createViewIntent(requireNotNull(path))
 
 /** Home offers removal with undo. The drawer keeps the previous long-press action beside the new window. */
 internal fun QuickAccessItem.showFolderMenu(anchor: View, launch: (Intent) -> Unit, remove: (() -> Unit)? = null) {
@@ -108,8 +126,8 @@ internal fun QuickAccessItem.showFolderMenu(anchor: View, launch: (Intent) -> Un
         }
         setOnMenuItemClickListener {
             when (it.itemId) {
-                R.id.action_open -> launch(FileListActivity.createViewIntent(path))
-                R.id.action_open_in_new_task -> launch(FileListActivity.createNewTaskIntent(path))
+                R.id.action_open -> launch(openIntent())
+                R.id.action_open_in_new_task -> launch(FileListActivity.createNewTaskIntent(requireNotNull(path)))
                 R.id.action_rename -> launch(
                     if (bookmark != null) EditBookmarkDirectoryDialogActivity::class.createIntent()
                         .putArgs(EditBookmarkDirectoryDialogFragment.Args(bookmark))
@@ -122,14 +140,17 @@ internal fun QuickAccessItem.showFolderMenu(anchor: View, launch: (Intent) -> Un
         }
         if (Settings.isNewDesign) {
             FileActionSheet.show(
-                context, name, path.toString(), menu,
+                context, name, path?.toString().orEmpty(), menu,
                 bindPreview = {
-                    it.setTintedCircleIcon(iconRes, quickAccessColor(iconRes))
-                    it.bindFolderIcon(path, true, it.imageTintList)
+                    if (kind is QuickAccessKind.App) it.setAppIcon(kind.app)
+                    else {
+                        it.setTintedCircleIcon(iconRes, quickAccessColor(iconRes))
+                        it.bindFolderIcon(path, true, it.imageTintList)
+                    }
                 },
                 actionIcon = {
                     when (it.itemId) {
-                        R.id.action_open -> R.drawable.directory_line_icon_24dp
+                        R.id.action_open -> if (kind is QuickAccessKind.App) iconRes else R.drawable.directory_line_icon_24dp
                         R.id.action_open_in_new_task -> R.drawable.open_with_line_icon_24dp
                         else -> fileActionIcon(it)
                     }

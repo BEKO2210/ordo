@@ -45,6 +45,7 @@ import me.zhanghai.android.files.databinding.KlangReverbRoomsBinding
 import me.zhanghai.android.files.databinding.KlangValueStepperBinding
 import me.zhanghai.android.files.databinding.KlangStepperRowBinding
 import me.zhanghai.android.files.databinding.KlangSwitchRowBinding
+import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioFocusBehavior
 import me.zhanghai.android.files.player.AudioSettings
 import me.zhanghai.android.files.player.AudioSettingsStore
@@ -276,6 +277,8 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
             // Beside the cards there is room for the curve from the start.
             if (isSplit()) setFineTuneExpanded(true, false)
         }
+        val boost = VolumeBoostCard(binding.boostCard, video = false)
+        AudioPlaybackService.volumeBoost.observe(viewLifecycleOwner, boost::render)
         binding.equalizerCurve.ringColor = palette.stage
         // The curve area keeps the golden ratio, width : height = φ : 1, within its bounds.
         binding.equalizerCurve.addOnLayoutChangeListener { curve, left, _, right, _, _, _, _, _ ->
@@ -369,7 +372,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
     private fun applyPalette() {
         binding.equalizerStage.setCardBackgroundColor(palette.stage)
         listOf(
-            binding.fineTuneCard, binding.bassCard.root, binding.crossfeedCard.root, binding.widthCard.root,
+            binding.fineTuneCard, binding.boostCard.root, binding.bassCard.root, binding.crossfeedCard.root, binding.widthCard.root,
             binding.reverbCard.root, binding.warmthCard.root, binding.clarityCard.root, binding.highsCard.root,
             binding.normalizationCard, binding.balanceCard, binding.monoCard, binding.headphonePackCard,
             binding.speedCard, binding.sleepCard, binding.skipCard, binding.focusCard, binding.headphonesCard
@@ -382,7 +385,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         )
         listOf(
             binding.bassCard.root, binding.crossfeedCard.root, binding.widthCard.root, binding.reverbCard.root,
-            binding.warmthCard.root, binding.clarityCard.root, binding.highsCard.root, binding.normalizationCard,
+            binding.warmthCard.root, binding.clarityCard.root, binding.highsCard.root, binding.boostCard.root, binding.normalizationCard,
             binding.balanceCard,
             binding.monoCard, binding.headphonePackCard, binding.speedCard, binding.sleepCard, binding.skipCard, binding.focusCard,
             binding.headphonesCard

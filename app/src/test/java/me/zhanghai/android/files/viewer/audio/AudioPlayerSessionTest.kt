@@ -30,9 +30,11 @@ import java.io.File
 import java.lang.reflect.Proxy
 import java.time.Duration
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.filelist.putPlayerQueue
 import me.zhanghai.android.files.player.AudioPlayerCommands
 import me.zhanghai.android.files.player.AudioPlaybackService
 import me.zhanghai.android.files.player.AudioPlaybackServicePlayingTest
+import me.zhanghai.android.files.provider.content.ContentFileSystemProvider
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.assertActions
 import me.zhanghai.android.files.testing.busyWorkers
@@ -42,6 +44,8 @@ import me.zhanghai.android.files.testing.tapAction
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import me.zhanghai.android.files.theme.night.NightModeHelper
 import me.zhanghai.android.files.util.valueCompat
+import me.zhanghai.android.files.viewer.FilePlaceStore
+import me.zhanghai.android.files.viewer.text.TextMemory
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -139,6 +143,25 @@ class AudioPlayerSessionTest {
     }
 
     private fun AudioPlayerActivity.player(): Player = queuePlayer()!!
+
+    @Test
+    fun fileListSelectionPlaysInOrderAfterShuffleAndRepeatOne() {
+        if (FileSystemProvider.installedProviders().none { it.scheme == "content" }) {
+            FileSystemProvider.installProvider(ContentFileSystemProvider)
+        }
+        val player = launchShared().player()
+        player.shuffleModeEnabled = true
+        player.repeatMode = Player.REPEAT_MODE_ONE
+        waitFor("the old modes") { player.shuffleModeEnabled && player.repeatMode == Player.REPEAT_MODE_ONE }
+        val paths = listOf("first", "second").map { java8.nio.file.Paths.get(java.net.URI.create(song(it).toString())) }
+        val intent = Intent(context, AudioPlayerActivity::class.java)
+        intent.putPlayerQueue(paths, 0, playlist = true)
+        controllers += Robolectric.buildActivity(AudioPlayerActivity::class.java, intent).setup()
+        waitFor("the selection") { player.mediaItemCount == 2 }
+        assertFalse(player.shuffleModeEnabled)
+        assertEquals(Player.REPEAT_MODE_OFF, player.repeatMode)
+        assertEquals(1, player.nextMediaItemIndex)
+    }
 
     private fun AudioPlayerActivity.lyricsView(): PlayerLyricsView {
         fun find(view: View): PlayerLyricsView? {
@@ -433,6 +456,28 @@ class AudioPlayerSessionTest {
     }
 
     @Test
+    fun favouritingAnOpenSongAfterARenameUsesItsNewName() {
+        val activity = launchShared()
+        val old = java8.nio.file.Paths.get(wav.path)
+        val renamed = File(wav.parent, "renamed-${wav.name}")
+        val lists = PlaylistStore.music()
+        try {
+            val menu = activity.findViewById<Toolbar>(R.id.toolbar).menu
+            activity.player().setMediaItem(AudioPlaybackService.mediaItem(old.toUri().toString()))
+            waitFor("the favourite button") { menu.findItem(R.id.actionFavorite).isVisible }
+            assertTrue(wav.renameTo(renamed))
+            TextMemory.moved(old, java8.nio.file.Paths.get(renamed.path))
+            FilePlaceStore.drain()
+            menu.performIdentifierAction(R.id.actionFavorite, 0)
+            waitFor("a favourite") { lists.read(PlaylistStore.FAVORITES_FILE).isNotEmpty() }
+            assertEquals(listOf(renamed.path), lists.read(PlaylistStore.FAVORITES_FILE))
+        } finally {
+            lists.delete(PlaylistStore.FAVORITES_FILE)
+            renamed.delete()
+        }
+    }
+
+    @Test
     fun aSidecarLrcOffersTheLyricsAndBackClosesThem() {
         if (FileSystemProvider.installedProviders().none { it.scheme == "nio-test" }) {
             FileSystemProvider.installProvider(NioTestFileSystem().provider())
@@ -621,6 +666,42 @@ class AudioPlayerSessionTest {
         waitFor("the song playing") { activity.queuePlayer()?.isPlaying == true }
         val sheet = activity.supportFragmentManager.findFragmentByTag(AudioSoundSettingsSheet.TAG) as AudioSoundSettingsSheet
         return activity to sheet.requireView()
+    }
+
+    @Test
+    fun volumeBoostFollowsTheLocalPlayerAndOnlyOptedInTracks() {
+        val (activity, sheet) = soundSheet()
+        val player = activity.player()
+        activity.addSongs("Morgen", "Mittag")
+        val plus = sheet.findViewById<View>(R.id.boostPlus)
+        val label = sheet.findViewById<TextView>(R.id.boostValue)
+        fun checkPercent(value: Int) {
+            val text = activity.getString(R.string.audio_sound_percent, value)
+            waitFor("volume $text") {
+                label.text == text && activity.findViewById<Toolbar>(R.id.toolbar)
+                    .menu.findItem(R.id.actionSound).title == activity.soundLabel(R.string.audio_sound_title, value)
+            }
+        }
+        waitFor("the player's PCM output") { plus.isShown && plus.isEnabled }
+        checkPercent(100)
+        plus.performClick()
+        checkPercent(110)
+        player.pause()
+        waitFor("paused") { !player.isPlaying }
+        player.seekTo(500L)
+        idle()
+        checkPercent(110)
+        player.seekToNextMediaItem()
+        checkPercent(100)
+        plus.performClick()
+        checkPercent(110)
+        sheet.findViewById<View>(R.id.boostFollowing).performClick()
+        player.seekToNextMediaItem()
+        waitFor("third song") { player.currentMediaItemIndex == 2 }
+        idle()
+        checkPercent(110)
+        player.setMediaItem(AudioPlaybackService.mediaItem(song("Neu").toString(), "Neu.wav"))
+        checkPercent(100)
     }
 
     @Test

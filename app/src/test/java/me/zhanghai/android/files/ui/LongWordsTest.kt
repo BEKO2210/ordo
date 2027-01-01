@@ -461,7 +461,7 @@ class LongWordsTest {
         for (name in listOf(R.string.video_seek_chapters, R.string.video_seek_frame_mode, R.string.video_seek_ab_set_a)) {
             menu.add(R.id.groupVideoPlayback, View.generateViewId(), 42, name)
         }
-        menu.add(R.id.groupVideoFile, View.generateViewId(), 61, R.string.video_seek_snapshot)
+        menu.add(R.id.groupVideoFile, R.id.actionVideoSnapshot, 59, R.string.video_seek_snapshot)
         val items = List(menu.size()) { menu.getItem(it) }
         val groups = listOf(R.string.video_more_picture_sound, R.string.video_more_playback, R.string.video_more_file)
         items.groupBy { it.groupId }.values.forEachIndexed { index, entries ->

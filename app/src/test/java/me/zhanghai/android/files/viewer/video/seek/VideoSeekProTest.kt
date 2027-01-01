@@ -313,6 +313,51 @@ class VideoSeekProTest {
     }
 
     @Test
+    fun aDrmItemOffersNeitherSavePath() {
+        val protected = androidx.media3.common.MediaItem.Builder().setUri("content://movie/123")
+            .setDrmConfiguration(androidx.media3.common.MediaItem.DrmConfiguration.Builder(
+                androidx.media3.common.C.WIDEVINE_UUID
+            ).build()).build()
+        mockkObject(player)
+        try {
+            every { player.currentMediaItem } returns protected
+            seekPro.setPip(false)
+            assertFalse(moreItem(R.string.video_seek_snapshot).isVisible)
+            assertFalse(seekPro.snapshotUi.button.isShown)
+        } finally {
+            unmockkObject(player)
+        }
+    }
+
+    @Test
+    fun nonSquarePixelsAndRotationDetermineTheSavedShape() {
+        val copy = VideoSeekPro.snapshotCopy(720, 1280, 720, 576, 16f / 15, 270, 0, true)
+        assertEquals(576 to 768, copy.bitmapWidth to copy.bitmapHeight)
+        assertEquals(android.graphics.Rect(0, 160, 720, 1120), copy.srcRect)
+        assertEquals("Urlaub_01-02-03.004.jpg", seekPro.snapshotName(3_723_004))
+    }
+
+    @Test
+    fun saveFrameComesFirstUnderFile() {
+        val file = (0 until moreMenu().size()).map(moreMenu()::getItem).first { it.groupId == R.id.groupVideoFile }
+        assertEquals(moreItem(R.string.video_seek_snapshot), file)
+    }
+
+    @Test
+    fun aRotatedHighResolutionFrameKeepsAllItsPixels() {
+        val copy = VideoSeekPro.snapshotCopy(1080, 1920, 7680, 4320, 1f, 90, 0, true)
+        assertEquals(4320 to 7680, copy.bitmapWidth to copy.bitmapHeight)
+    }
+
+    @Test
+    fun twoConcurrentExportsReserveDifferentFilesBeforeWriting() {
+        val directory = temp.newFolder()
+        val first = VideoSeekPro.uniqueJpegFile(directory, "film.jpg")
+        val second = VideoSeekPro.uniqueJpegFile(directory, "film.jpg")
+        assertTrue(first != second)
+    }
+
+    @Test
     fun aSnapshotIsNamedAfterTheFilmAndItsPlace() {
         assertEquals("Urlaub_00-00-00.000.jpg", seekPro.snapshotName())
     }

@@ -2,7 +2,7 @@
 
 > Ordo is a free, open-source Android file manager with optional on-device AI, a picture editor, music and video players, storage analysis, a vault and backup. It has no ads, no tracking and no analytics.
 
-## Ordo 1.6.0 on Google Play
+## Ordo 1.7.0 on Google Play
 
 - Developer: Belkis Aslani. Ordo is based on Material Files by Hai Zhang.
 - Licence: GPL-3.0-or-later.
@@ -10,7 +10,7 @@
 - Android: Android 7.0 and later. AI commands need a 64-bit Arm phone with Armv8.2 dot-product support and at least 8 GB RAM.
 - Platform: Android app, distributed through Google Play; source code on GitHub.
 
-## Available in 1.6.0
+## Available in 1.7.0
 
 - **Navigation.** Home shows recent files, categories and storage. Show in folder opens the folder containing a file.
 - **Files.** Search by name or text inside files. Copy, move, rename, share and batch rename. Create and extract ZIP, TAR and 7z archives. Links open other files or folders. Ordo has an app manager and storage analysis for large files, duplicates, old APKs and long-unused files. The trash keeps files for 30 days by default.
@@ -23,18 +23,20 @@
 - **Ordo Video.** Play selected videos in sequence and repeat one, all or none. Save video playlists in Movies/Playlists or choose Play as music to hear just the audio. Play local and network videos, resume, group episodes and cast to Chromecast or Google TV. The player supports adjustable subtitles, multiple audio tracks, chapters, adjustable speed up to 3×, picture-in-picture, A-B repeat, a sleep timer, gestures, HDR conversion and software decoding of DivX, MPEG-2, VC-1 and 10-bit HEVC.
 - **Vault and backup:** AES-256-GCM vault opened with the device screen lock; backups as ZIP to USB or another chosen destination; password required for vault backups and optional for ordinary folders; restore never replaces existing files.
 - **Optional AI:** commands by typing or dictation in English or German; move, copy, tidy into subfolders, move to trash, find and show files; review the file list and confirm; undo afterwards. The model is Qwen3.5-4B, 4-bit Q4_0, about 2.6 GB with about 5.7 GB of free space needed for setup; phones with less than 10 GB RAM get Qwen3.5-2B with Ordo's own training, about 1.2 GB with about 3 GB of free space. It is downloaded once through Android's download service, with a pinned revision and SHA-256 check. After setup it works offline. Picture-editor AI (subject cut-out, object removal, ×4 upscaling) and video Dialogue isolation plus download their own optional models on first use.
-- **Appearance:** new and classic styles, light, dark and true black, accent and folder colours, motion settings, optional separate launcher icons for Music, Video, Images, Text and PDF. Their default icon style is Takt/Pulse; Inlay and Fold are blue alternatives.
+- **Appearance:** new and classic styles, light, dark and true black, accent and folder colours, motion settings, optional separate launcher icons for Music, Video, Images, Text and PDF. The default style is Pulse (Takt in German). Inlay and Fold are blue alternatives.
 
-## New in 1.6.0
+## New in 1.7.0
 
-Copy a passage from Ordo PDF into a note in Ordo Text. Play just the songs you pick or watch several videos in a row.
+Ordo now supports 36 languages. Find PDFs by their first page and drafts in Ordo Text by their opening lines.
 
-- PDFs: copy text, search, full screen, contents, links and passwords
-- Ordo Text: a tidier home, “Text | Formatted”, code in colour with mistakes marked, a colour of its own
-- Music: play only the songs you selected, clear the queue
-- Several videos in a row, with repeat
-- On Android 8 and later, new shortcuts open the app you chose
-- After an interruption on SD cards (Android 7–10) or servers, Ordo keeps both files when in doubt
+- 24 new languages, 36 in all.
+- Ordo Text shows previews on its home screen. Choose paper color and line spacing.
+- Ordo PDF is now a built-in app with a new menu.
+- All apps share a menu layout. New icons and two more styles.
+- See where you’ll land as you scrub through a video.
+- Open files in separate windows if you like.
+- Ordo closes files you move to the vault and removes partial files after interruptions.
+- You can rename and delete files with damaged names.
 
 ## Privacy
 
@@ -48,7 +50,7 @@ Copy a passage from Ordo PDF into a note in Ordo Text. Play just the songs you p
 
 ## Languages
 
-Ordo has 12 interface options including English, German, Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian, Spanish, Simplified Chinese and Traditional Chinese. AI commands understand English and German.
+Ordo has 36 interface options including English, German, Bengali, French, Hindi, Indonesian, Japanese, Portuguese, Russian, Spanish, Simplified Chinese and Traditional Chinese. AI commands understand English and German.
 
 ## Links
 

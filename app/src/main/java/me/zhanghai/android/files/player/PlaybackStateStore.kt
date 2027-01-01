@@ -6,9 +6,9 @@
 package me.zhanghai.android.files.player
 
 import android.content.Context
-import androidx.annotation.MainThread
 import androidx.core.content.edit
 import androidx.media3.common.Player
+import me.zhanghai.android.files.viewer.PathChanges
 import me.zhanghai.android.files.viewer.Renamed
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,23 +29,35 @@ class PlaybackStateStore(context: Context) {
 
     fun readModes(): Modes = decodeModes(preferences.getString(KEY_MODES, null))
 
+    private inline fun <T> withQueue(action: () -> T): T {
+        // A cold SharedPreferences instance waits for its file on first access. Never hold the
+        // player's lock over that wait. All edits below publish to memory with apply().
+        preferences.contains(KEY_QUEUE)
+        return synchronized(QUEUE_LOCK, action)
+    }
+
     fun writeQueue(paths: List<String>) {
-        preferences.edit { putString(KEY_QUEUE, encodeQueue(paths)) }
+        val queue = encodeQueue(paths)
+        withQueue {
+            lastReplacement = ++revision
+            preferences.edit { putString(KEY_QUEUE, queue) }
+        }
     }
 
-    /** Return the paths written, so the player's last-save check compares against the renamed queue. */
-    @MainThread
-    internal fun follow(from: String, to: String): List<String>? {
-        val raw = preferences.getString(KEY_QUEUE, null) ?: return null
-        if (from.substringAfterLast('/') !in raw) return null
-        val paths = decodeQueue(raw) ?: return null
-        val renamed = paths.map { (Renamed.of(it, from, to) as? Renamed.To)?.name ?: it }
-        if (paths == renamed) return null
-        writeQueue(renamed)
-        return renamed
+    /** The file worker handles saved queues, including those without a running service. A new queue
+     * from the player already has current names and must not go through the same swap again. */
+    internal fun follow(changes: PathChanges, expected: Long): Unit = withQueue {
+        // Earlier moves and removals edit this same queue. Only a replacement invalidates the move.
+        if (lastReplacement > expected) return
+        val state = read() ?: return
+        val paths = state.paths.mapNotNull(changes::after)
+        if (paths == state.paths) return
+        val shortened = paths.size != state.paths.size
+        val kept = if (shortened) restorableState(state) { changes(it) != Renamed.Gone } else state
+        updateQueue(kept?.copy(paths = paths), shortened)
     }
 
-    fun writePosition(index: Int, positionMs: Long) {
+    fun writePosition(index: Int, positionMs: Long) = withQueue {
         preferences.edit { putString(KEY_POSITION, encodePosition(index, positionMs)) }
     }
 
@@ -54,28 +66,43 @@ class PlaybackStateStore(context: Context) {
     }
 
     /** Forgets the queue and the position; the modes are a preference and stay. */
-    fun clearQueue() {
-        preferences.edit {
-            remove(KEY_QUEUE)
-            remove(KEY_POSITION)
+    fun clearQueue() = withQueue {
+        updateQueue(null)
+        lastReplacement = revision
+    }
+
+    fun forget(path: String) = forget(setOf(path))
+
+    internal fun forget(paths: Set<String>): Unit = withQueue {
+        val state = read() ?: return
+        if (state.paths.none { it in paths }) return
+        updateQueue(restorableState(state) { it !in paths })
+    }
+
+    /** Check files outside the lock. A move or deletion during the check needs a fresh snapshot. */
+    internal fun restore(): State? {
+        while (true) {
+            val (state, before) = withQueue { (read() ?: return null) to revision }
+            val kept = restorableState(state, ::pathUriExists)
+            withQueue {
+                if (before == revision) {
+                    if (kept != state) updateQueue(kept)
+                    return kept
+                }
+            }
         }
     }
 
-    /**
-     * Takes [paths] out of the saved queue; when it was the current one, the place moves on as for a missing file. On the
-     * main thread like the player's own saves, which must not come between the reading and the writing.
-     */
-    @MainThread
-    fun forget(path: String) = forget(setOf(path))
-
-    @MainThread
-    internal fun forget(paths: Set<String>) {
-        val state = read() ?: return
-        if (state.paths.none { it in paths }) return
-        val left = restorableState(state) { it !in paths } ?: return clearQueue()
+    private fun updateQueue(state: State?, updatePosition: Boolean = true) {
+        ++revision
         preferences.edit {
-            putString(KEY_QUEUE, encodeQueue(left.paths))
-            putString(KEY_POSITION, encodePosition(left.currentIndex, left.positionMs))
+            if (state == null) {
+                remove(KEY_QUEUE)
+                remove(KEY_POSITION)
+            } else {
+                putString(KEY_QUEUE, encodeQueue(state.paths))
+                if (updatePosition) putString(KEY_POSITION, encodePosition(state.currentIndex, state.positionMs))
+            }
         }
     }
 
@@ -93,6 +120,10 @@ class PlaybackStateStore(context: Context) {
     )
 
     companion object {
+        private val QUEUE_LOCK = Any()
+        private var lastReplacement = 0L
+        @Volatile internal var revision = 0L
+            private set
         internal const val PREFERENCES_NAME = "audio_playback_state"
         internal const val KEY_QUEUE = "queue"
         private const val KEY_POSITION = "position"

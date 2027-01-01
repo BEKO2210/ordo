@@ -172,9 +172,13 @@ import me.zhanghai.android.files.provider.archive.archiveFile
 import me.zhanghai.android.files.provider.archive.createArchiveRootPath
 import me.zhanghai.android.files.provider.archive.isArchivePath
 import me.zhanghai.android.files.provider.linux.isLinuxPath
+import me.zhanghai.android.files.player.AUDIO_QUEUE_SIZE_MAX
 import me.zhanghai.android.files.player.AudioQueue
+import me.zhanghai.android.files.player.areAudioOnlyWebms
 import me.zhanghai.android.files.player.audioQueue
+import me.zhanghai.android.files.player.isAudioOnlyWebm
 import me.zhanghai.android.files.player.isPlayableAudio
+import me.zhanghai.android.files.player.queueWindow
 import me.zhanghai.android.files.settings.HiddenFromView
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.terminal.Terminal
@@ -739,6 +743,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         }
         viewModel.pasteStateLiveData.observe(viewLifecycleOwner) { onPasteStateChanged(it) }
         viewModel.trashUndo.bind(viewLifecycleOwner, binding.contentLayout, binding.speedDialView)
+        bindRenameUndo(binding.contentLayout, binding.speedDialView) { viewModel.reload() }
         Settings.FILE_NAME_ELLIPSIZE.observe(viewLifecycleOwner) { onFileNameEllipsizeChanged(it) }
         viewModel.fileListLiveData.observe(viewLifecycleOwner) { onFileListChanged(it) }
         Settings.FILE_LIST_SHOW_HIDDEN_FILES.observe(viewLifecycleOwner) {
@@ -2032,6 +2037,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             // The selection bar hid these last time; start from visible, the rules below decide.
             SELECTION_BAR_ACTIONS.forEach { (_, itemId) -> menu.findItem(itemId).isVisible = true }
             menu.findItem(R.id.action_folder_color).isVisible = files.all { it.canSetFolderColor }
+            menu.findItem(R.id.actionPlaySelection).isVisible = canPlaySelection(files)
             val isAnyFileReadOnly = files.any { it.path.fileSystem.isReadOnly }
             menu.findItem(R.id.action_cut).isVisible = !isAnyFileReadOnly
             val areAllFilesArchivePaths = files.all { it.path.isArchivePath }
@@ -2042,7 +2048,8 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             // Only plain local files: a symbolic link would leave its target unprotected.
             menu.findItem(R.id.action_move_to_vault).isVisible = !isAnyFileReadOnly &&
                 files.all { it.path.isLinuxPath && it.attributesNoFollowLinks.isRegularFile }
-            menu.findItem(R.id.action_rename).isVisible = !isAnyFileReadOnly && !isAnyFileArchivePath
+            menu.findItem(R.id.action_rename).isVisible =
+                files.size > 1 || !isAnyFileReadOnly && !isAnyFileArchivePath
             menu.findItem(R.id.action_copy)
                 .setIcon(
                     if (areAllFilesArchivePaths) {
@@ -2193,6 +2200,10 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
         // A popup can outlive the last selected row during a refresh.
         if (visibleSelection.isEmpty()) return false
         return when (item.itemId) {
+            R.id.actionPlaySelection -> {
+                playSelection(visibleSelection)
+                true
+            }
             R.id.action_open -> {
                 pickFiles(visibleSelection)
                 true
@@ -2218,8 +2229,22 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                 if (files.size == 1) {
                     showRenameFileDialog(files.single())
                 } else {
-                    val inListOrder = files.sortedWith(viewModel.sortOptions.createComparator())
-                    BatchRenameDialogFragment.show(fileItemSetOf(*inListOrder.toTypedArray()), this)
+                    if (files.any { it.path.isArchivePath || VaultProvider.isVault(it.path) || it.path.fileSystem.isReadOnly }) {
+                        showToast(R.string.batch_unsupported)
+                        return true
+                    }
+                    // Search results and grouped lists need not follow the folder's comparator.
+                    val selected = files.mapTo(hashSetOf()) { it.path }
+                    val inListOrder = FileItemSet()
+                    for (i in 0 until adapter.itemCount) {
+                        val file = adapter.getItem(i)
+                        if (file.path in selected) inListOrder.add(file)
+                    }
+                    if (inListOrder.size != files.size) {
+                        showToast(R.string.file_job_reason_gone)
+                        return true
+                    }
+                    BatchRenameDialogFragment.show(inListOrder, this)
                 }
                 viewModel.selectFiles(files, false)
                 true
@@ -2788,6 +2813,7 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
                                 Intent(it).apply { extraPath = path }
                                     .setClass(requireContext(), TextEditorInternalActivity::class.java)
                         }
+                        OpenWith.remember(path, mimeType, it.data)
                         it.withChooser(*initialIntents.toTypedArray())
                             .withoutExportedTextEditor(requireContext())
                     } else {
@@ -2798,8 +2824,11 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             // player needs a queue token.
             val queue = if (own) playerQueue(path, mimeType) else null
             viewLifecycleOwner.lifecycleScope.launch {
+                val audioOnly = own && mimeType.isVideo && path.isAudioOnlyWebm()
+                if (audioOnly) intent.setClass(requireContext(), AudioPlayerActivity::class.java)
                 OwnWindow.launch(requireActivity(), path, intent, file.name) { target ->
-                    if (queue != null) target.putPlayerQueue(queue.paths, queue.startIndex)
+                    if (audioOnly) target.putPlayerQueue(listOf(path), 0)
+                    else if (queue != null) target.putPlayerQueue(queue.paths, queue.startIndex)
                     startActivitySafe(target)
                 }
             }
@@ -2831,6 +2860,37 @@ class FileListFragment : Fragment(), HomeNavigationGuard, BreadcrumbLayout.Liste
             position -= start
         }
         ImageViewerActivity.putExtras(intent, paths, position)
+    }
+
+    private fun canPlaySelection(files: FileItemSet): Boolean =
+        files.isNotEmpty() && files.none { it.isListable || it.path.isArchivePath || VaultProvider.isVault(it.path) } &&
+            (files.all { it.mimeType.isPlayableAudio } || files.all { it.mimeType.isVideo })
+
+    private fun playSelection(files: FileItemSet) {
+        if (!canPlaySelection(files)) return
+        // The checks are in tap order. Search results can span folders and have their own order.
+        val paths = buildList {
+            for (index in 0 until adapter.itemCount) {
+                val file = adapter.getItem(index)
+                if (file in files) add(file.path)
+            }
+        }
+        if (paths.isEmpty()) return
+        val audio = files.first().mimeType.isPlayableAudio
+        if (paths.size > AUDIO_QUEUE_SIZE_MAX) showToast(getString(R.string.music_queue_limit, AUDIO_QUEUE_SIZE_MAX))
+        val queue = paths.slice(queueWindow(paths.size, 0))
+        clearSelectedFiles()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val player = if (audio || queue.areAudioOnlyWebms()) {
+                AudioPlayerActivity::class.java
+            } else {
+                VideoPlayerActivity::class.java
+            }
+            // A selection always starts a new queue, even if the first file already has a window.
+            val intent = Intent(requireContext(), player)
+            intent.putPlayerQueue(queue, 0, playlist = queue.size > 1)
+            startActivitySafe(intent)
+        }
     }
 
     private fun playerQueue(path: Path, mimeType: MimeType): AudioQueue? {

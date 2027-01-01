@@ -2,6 +2,11 @@
 package me.zhanghai.android.files.viewer.text
 
 import android.content.Intent
+import android.view.View
+import android.widget.FrameLayout
+import androidx.recyclerview.widget.RecyclerView
+import me.zhanghai.android.files.testing.saveScreenshot
+import org.robolectric.annotation.GraphicsMode
 import android.net.Uri
 import android.os.Looper
 import android.view.WindowManager
@@ -132,6 +137,124 @@ class TextEditorScreenTest {
         idleMainUntil { FileJobService.runningJobCount == 0 && done() }
         service.destroy()
         idle()
+    }
+
+    @Test
+    fun sixteenMiBInOneLineCanBeReadAndSearchedWithoutEnteringTheEditor() {
+        val file = temp.newFile("long.json")
+        val block = ByteArray(8192) { 'a'.code.toByte() }
+        file.outputStream().use { out ->
+            repeat(2047) { out.write(block) }
+            out.write(block, 0, block.size - 6)
+            out.write("FINISH".toByteArray())
+        }
+        val intent = Intent(RuntimeEnvironment.getApplication(), TextEditorActivity::class.java)
+        intent.extraPath = nio(file)
+        TextEditorActivity.markInternal(intent)
+        val activity = launch(intent).get()
+        val fragment = activity.supportFragmentManager.fragments.filterIsInstance<TextEditorFragment>().single()
+        val model = ViewModelProvider(fragment)[TextEditorViewModel::class.java]
+        waitFor("large file") { model.textState.value !is DataState.Loading }
+        val frame = activity.findViewById<FrameLayout>(R.id.pageFrame)
+        val list = frame.getChildAt(0) as? RecyclerView
+        assertTrue("16 MiB must open for reading", list != null && list.isShown)
+        assertFalse(activity.menu().findItem(R.id.action_save).isEnabled)
+        assertFalse(activity.textEdit()!!.isShown)
+        assertEquals(0, activity.textEdit()!!.length())
+        activity.action(R.id.action_find)
+        activity.findViewById<EditText>(R.id.findEdit).setText("finish")
+        waitFor("last block") {
+            (0 until list!!.childCount).any {
+                val row = list.getChildAt(it) as TextView
+                row.isTextSelectable && row.text.endsWith("FINISH")
+            }
+        }
+        assertFalse(model.isTextChanged.value)
+        assertEquals(16L shl 20, file.length())
+        activity.action(R.id.action_save)
+        model.writeFile("must not replace", activity)
+        idle()
+        assertTrue(model.writeFileState.value is me.zhanghai.android.files.util.ActionState.Ready)
+        assertEquals(16L shl 20, file.length())
+        activity.findViewById<View>(R.id.findCloseButton).performClick()
+        idle()
+        val window = controllers.last()
+        window.pause().stop()
+        assertNull("an off-screen card must release its blocks", model.largeText)
+        assertEquals(0, frame.childCount)
+        window.restart().resume()
+        waitFor("reading position after returning") {
+            val rows = frame.getChildAt(0) as? RecyclerView
+            rows != null && (0 until rows.childCount).any { (rows.getChildAt(it) as TextView).text.endsWith("FINISH") }
+        }
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun readingAndFindingInBothDesigns() {
+        val file = temp.newFile("Reisebericht.txt")
+        file.bufferedWriter().use { out ->
+            repeat(14000) { i ->
+                out.write("Tag ${i + 1} am See\nWir gehen am Ufer entlang. Auf der anderen Seite des Sees liegt noch Schnee.\n\n")
+            }
+        }
+        try {
+            for (design in listOf("classic", "golden")) for (mode in listOf("night", "notnight")) {
+                RuntimeEnvironment.setQualifiers("de-w360dp-h740dp-port-$mode-xhdpi")
+                Settings.DESIGN.putValue(design)
+                val intent = Intent(RuntimeEnvironment.getApplication(), TextEditorActivity::class.java)
+                intent.extraPath = nio(file)
+                TextEditorActivity.markInternal(intent)
+                val controller = launch(intent)
+                val activity = controller.get()
+                waitFor("reader") { activity.findViewById<View>(R.id.readOnlyHint)?.isShown == true }
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+                saveScreenshot(activity, "B-$design-$mode")
+                assertTrue(activity.findViewById<View>(R.id.action_find).performClick())
+                activity.findViewById<EditText>(R.id.findEdit).setText("Tag 13999")
+                waitFor("one hit") { activity.findViewById<TextView>(R.id.findCountText).text == "1/1" }
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(500))
+                saveScreenshot(activity, "B-$design-$mode-Suche")
+                controller.pause().stop().destroy()
+            }
+        } finally {
+            Settings.DESIGN.putValue("classic")
+        }
+    }
+
+    @Test
+    fun aBlankLineBeforeAWindowsLineBreakSurvivesTheBlockBoundary() {
+        val first = "x".repeat(LargeText.BLOCK - 3) + "\n"
+        val file = temp.newFile("lines.txt")
+        file.bufferedWriter().use {
+            it.write(first + "\r\n")
+            it.write("y".repeat(1 shl 20))
+        }
+        val intent = Intent(RuntimeEnvironment.getApplication(), TextEditorActivity::class.java)
+        intent.extraPath = nio(file)
+        TextEditorActivity.markInternal(intent)
+        val activity = launch(intent).get()
+        val frame = activity.findViewById<FrameLayout>(R.id.pageFrame)
+        fun firstRow() = (frame.getChildAt(0) as? RecyclerView)?.getChildAt(0) as? TextView
+        waitFor("the first block") { firstRow() != null }
+        assertEquals(first, firstRow()!!.text.toString())
+    }
+
+    @Test
+    fun aDraftSurvivesItsFileGrowingBeyondTheEditLimit() {
+        val file = textFile("draft.txt", "old".toByteArray())
+        val activity = open(file)
+        activity.textEdit()!!.setText("keep this")
+        idle()
+        val state = android.os.Bundle()
+        controllers.last().pause().stop().saveInstanceState(state).destroy()
+        TextDrafts.drain()
+        file.writeText("a".repeat((1 shl 20) + 1))
+        val next = Robolectric.buildActivity(TextEditorActivity::class.java, activity.intent)
+            .also { controllers += it }.setup(state).get()
+        waitFor("the recovered draft") { next.textEdit()?.isShown == true && next.textEdit()?.text.toString() == "keep this" }
+        assertEquals(next.getString(R.string.save_as_title), next.menu().findItem(R.id.action_save).title)
+        assertEquals((1L shl 20) + 1, file.length())
     }
 
     @Test

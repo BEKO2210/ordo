@@ -102,6 +102,8 @@ check_or_abort() {
 # A permission question in front names what is missing and the command the owner can run himself.
 guard() {
     local t; t=$(top)
+    # Between two screens no activity is resumed for a moment: ask again before giving up.
+    [ -n "$t" ] || { sleep 1.5; t=$(top); }
     case "$t" in
         "$PKG"/*) return ;;
         *permissioncontroller*) echo "ABORT: $t is in front (Ordo asks for notifications). If you agree, run:" \
@@ -472,7 +474,7 @@ ime_off() {
     a shell dumpsys input_method | grep -q "mInputShown=true" || return 0
     ! ime_window_hidden || return 0
     a shell input keyevent KEYCODE_BACK; sleep 0.7
-    ui has "button1|button2" || echo "ime_off: no dialog button after Back; the dialog is gone" >&2
+    ui has "button1|button2|renameAccept" || echo "ime_off: no dialog button after Back; the dialog is gone" >&2
     return 0
 }
 # open_dir PATH: Ordo cold, straight into that folder (a dialog or selection left by an earlier step is gone too).
@@ -585,14 +587,14 @@ rot_restore() {
     a shell settings put system user_rotation "$ROT0" >/dev/null 2>&1; a shell settings put system accelerometer_rotation "${AUTO0:-1}" >/dev/null 2>&1
 }
 # batch_expect PATTERN [FOLDERNAME...]: reads the old names (one per line, in list order) and prints "new<TAB>old" for each
-# (a folder as "new/<TAB>old"), sorted, the way BatchRename.newNames builds them: numbers from 1, at least two digits,
+# (a folder as "new/<TAB>old"), sorted, the way the local numbering sheet builds them: numbers from 1, at least two digits,
 # the extension kept (a folder has none; a double extension such as .tar.gz stays whole), "{n}" appended when missing.
 batch_expect() {
     python3 -c '
 import sys
 pattern, dirs = sys.argv[1].strip(), set(sys.argv[2:])
 if "{n}" not in pattern:
-    pattern += " {n}"
+    pattern += "{n}"
 names = [l.rstrip("\n") for l in sys.stdin if l.strip()]
 width = max(2, len(str(len(names))))
 for i, name in enumerate(names, 1):

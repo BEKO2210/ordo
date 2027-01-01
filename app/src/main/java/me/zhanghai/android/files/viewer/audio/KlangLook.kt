@@ -71,7 +71,7 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
         binding.equalizerStage.strokeWidth = 0
         (binding.equalizerStage.getChildAt(0)).setPadding(0, 0, 0, context.dpToDimensionPixelSize(8))
         for (card in listOf(
-            binding.fineTuneCard, binding.normalizationCard, binding.balanceCard, binding.monoCard, binding.headphonePackCard,
+            binding.fineTuneCard, binding.boostCard.root, binding.normalizationCard, binding.balanceCard, binding.monoCard, binding.headphonePackCard,
             binding.speedCard, binding.sleepCard, binding.skipCard, binding.focusCard, binding.headphonesCard,
             binding.bitPerfectCard
         )) card(card)

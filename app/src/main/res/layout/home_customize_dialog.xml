@@ -41,5 +41,16 @@
             android:minHeight="48dp"
             android:text="@string/home_customize_tiles_button"
             app:icon="@drawable/design_grid_icon_24dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/quickAccessButton"
+            style="?materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/phi_13"
+            android:layout_marginTop="@dimen/phi_8"
+            android:minHeight="48dp"
+            android:visibility="gone"
+            android:text="@string/home_quick_access_apps" />
     </LinearLayout>
 </ScrollView>

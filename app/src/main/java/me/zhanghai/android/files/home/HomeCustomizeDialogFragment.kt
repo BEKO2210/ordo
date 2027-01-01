@@ -39,13 +39,45 @@ import me.zhanghai.android.files.util.valueCompat
  */
 class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
     private lateinit var rows: LinearLayout
+    private val isQuickAccess get() = arguments?.getBoolean("quickAccess") == true
+
+    companion object {
+        fun quickAccess() = HomeCustomizeDialogFragment().apply {
+            arguments = Bundle().apply { putBoolean("quickAccess", true) }
+        }
+    }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val builder = MaterialAlertDialogBuilder(requireContext(), theme)
-        val binding = HomeCustomizeDialogBinding.inflate(LayoutInflater.from(builder.context))
+        val inflater = LayoutInflater.from(builder.context)
+        val binding = HomeCustomizeDialogBinding.inflate(inflater)
         binding.hint.showHint(R.string.home_customize_short, getString(R.string.home_customize_hint))
         rows = binding.rows
+        if (isQuickAccess) {
+            binding.hint.root.isVisible = false
+            binding.tilesButton.isVisible = false
+            val order = quickAccessOrder.toSet()
+            for (item in HomeRepository(requireContext()).personalQuickAccess(includeAvailable = true)) {
+                val row = HomeCustomizeRowBinding.inflate(inflater, rows, true)
+                row.root.tag = item.key
+                row.title.text = item.name
+                if (item.kind is QuickAccessKind.App) {
+                    row.icon.setAppIcon(item.kind.app)
+                    row.toggleRow.contentDescription = item.name
+                    bindSwitch(row, item.key in order) { storeQuickAccess() }
+                } else {
+                    row.icon.setTintedCircleIcon(item.iconRes, quickAccessColor(item.iconRes))
+                    row.toggleRow.isFocusable = false
+                }
+                bindMove(row, item.name)
+            }
+            updateMoveButtons()
+            return builder.setTitle(R.string.home_quick_access).setView(binding.root)
+                .setPositiveButton(R.string.close, null).create()
+        }
         addRows()
+        binding.quickAccessButton.isVisible = true
+        binding.quickAccessButton.setOnClickListener { quickAccess().showOnce(this) }
         binding.tilesButton.setOnClickListener { HomeTilesDialogFragment().showOnce(this) }
         return builder
             .setTitle(R.string.home_customize_title)
@@ -58,7 +90,7 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
     override fun onStart() {
         super.onStart()
         // Not in the builder: a button set there closes the dialog, and the rows should show what the reset did.
-        (requireDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { reset() }
+        if (!isQuickAccess) (requireDialog() as AlertDialog).getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener { reset() }
         // A phone needs the width the dialog would leave beside itself, or the names break inside a word.
         if (resources.configuration.screenWidthDp < 600) {
             requireDialog().window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -67,6 +99,7 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
 
     /** The home screen as it was before anyone customised it: order, sections and tiles. */
     private fun reset() {
+        Settings.HOME_QUICK_ACCESS_ORDER.putValue("")
         Settings.HOME_SECTION_ORDER.putValue(getString(R.string.pref_default_value_home_section_order))
         HomeSection.entries.forEach { if (!it.isShown) setShown(it, true) }
         Settings.HOME_HIDDEN_TILES.putValue(emptySet())
@@ -91,7 +124,19 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
             section.iconRes, context.getColorByAttr(androidx.appcompat.R.attr.colorPrimary)
         )
         row.title.text = title
-        inflater.inflate(
+        bindSwitch(row, section.isShown) { setShown(section, it) }
+        bindMove(row, title)
+    }
+
+    private fun storeQuickAccess() {
+        quickAccessOrder = rows.children.filter {
+            it.findViewById<CompoundButton>(R.id.switchWidget)?.isChecked != false
+        }.map { it.tag as String }.toList()
+    }
+
+    private fun bindSwitch(row: HomeCustomizeRowBinding, shown: Boolean, change: (Boolean) -> Unit) {
+        val context = row.root.context
+        LayoutInflater.from(context).inflate(
             if (context.isMaterial3Theme) {
                 R.layout.switch_preference_compat_widget_material3
             } else {
@@ -102,7 +147,7 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         val switch = row.switchFrame.findViewById<CompoundButton>(R.id.switchWidget)
         // The four switches share one id: restored after a rotation, all would show the last one's state.
         switch.isSaveEnabled = false
-        switch.isChecked = section.isShown
+        switch.isChecked = shown
         // Reads as "Storage, shown".
         row.toggleRow.reportChecked(switch) {
             getString(if (switch.isChecked) R.string.home_customize_shown else R.string.home_customize_hidden)
@@ -117,8 +162,11 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         row.toggleRow.setOnClickListener {
             switch.toggle()
             dim()
-            setShown(section, switch.isChecked)
+            change(switch.isChecked)
         }
+    }
+
+    private fun bindMove(row: HomeCustomizeRowBinding, title: String) {
         row.upButton.contentDescription = getString(R.string.home_customize_move_up, title)
         row.downButton.contentDescription = getString(R.string.home_customize_move_down, title)
         row.upButton.setOnClickListener { move(row, -1) }
@@ -158,7 +206,8 @@ class HomeCustomizeDialogFragment : AppCompatDialogFragment() {
         val to = rows.indexOfChild(row.root) + by
         rows.removeView(row.root)
         rows.addView(row.root, to)
-        Settings.HOME_SECTION_ORDER.putValue(rows.children.joinToString(",") { (it.tag as HomeSection).id })
+        if (isQuickAccess) storeQuickAccess()
+        else Settings.HOME_SECTION_ORDER.putValue(rows.children.joinToString(",") { (it.tag as HomeSection).id })
         updateMoveButtons()
         // Taking the row out dropped the focus: back to the button that was pressed, at an end to the other one.
         val pressed = if (by < 0) row.upButton else row.downButton

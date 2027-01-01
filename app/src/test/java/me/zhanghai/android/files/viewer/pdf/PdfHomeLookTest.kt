@@ -277,6 +277,24 @@ class PdfHomeLookTest : NewDesignScreens() {
         assertFalse(open().findViewById<View>(R.id.iconOffer).isShown)
     }
 
+    /** Nothing happened: the page never listened for the prepared files (01.01.2027). */
+    @Test fun shareOpensTheChooserWithEveryChosenPdf() {
+        RuntimeEnvironment.setQualifiers(Look.DARK.qualifiers)
+        val activity = open()
+        fun row(name: String) = activity.list.children.first { it.findViewById<TextView>(R.id.nameText)?.text == name }
+        row("Handbuch.pdf").performLongClick()
+        row("Fahrplan.pdf").performClick()
+        settle(activity)
+        activity.findViewById<View>(R.id.selectionShareButton).performClick()
+        idleMainUntil { shadowOf(activity).peekNextStartedActivity() != null }
+        val chooser = shadowOf(activity).nextStartedActivity
+        assertEquals(android.content.Intent.ACTION_CHOOSER, chooser.action)
+        @Suppress("DEPRECATION")
+        val send = chooser.getParcelableExtra<android.content.Intent>(android.content.Intent.EXTRA_INTENT)!!
+        assertEquals("application/pdf", send.type)
+        assertEquals(2, send.clipData!!.itemCount)
+    }
+
     @Test fun theOfferTurnsOnTheRealAliasAndDoesNotReturn() {
         RuntimeEnvironment.setQualifiers(Look.PHONE_360.qualifiers)
         val activity = open()
