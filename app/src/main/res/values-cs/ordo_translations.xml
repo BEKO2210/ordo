@@ -2227,8 +2227,7 @@
     <string name="pdf_tool_paper">Barva stránky</string>
     <string name="pdf_tool_turn">Listování</string>
     <string name="launcher_icon_style_title">Styl ikon</string>
-    <string name="launcher_icon_style_summary">Pulse používá zvolenou barvu každé aplikace. Inlay a Fold používají modrou.</string>
-    <string name="launcher_color_style_summary">Barvy platí pro Pulse. Inlay a Fold zůstávají modré.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay a Fold používají zvolenou barvu každé aplikace.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

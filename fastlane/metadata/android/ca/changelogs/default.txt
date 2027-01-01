@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Canvia el nom de molts fitxers alhora, amb previsualització i desfer.
-• Volum fins al 200 % en música i vídeo.
-• Desa una imatge d’un vídeo en pausa.
-• Reprodueix només les cançons o els vídeos triats.
-• La música i els vídeos conserven la posició i les llistes si els mous o en canvies el nom.
-• Afegeix les apps d’Ordo a l’accés ràpid.
-• Corregit: compartir des de l’inici d’Ordo PDF i Ordo Text.
+Ordo 1.8.1
+• Els tres estils d’icona ara tenen els vuit colors.
+• Ordo recorda l’augment de volum. Als vídeos, continua lliscant per passar del 100 %.
+• Corregit: la quadrícula escurça els noms llargs com has triat.
+• Corregit: els ajustos de so dels vídeos es llegeixen bé en mode clar.

@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Цвят на страницата</string>
     <string name="pdf_tool_turn">Разлистване</string>
     <string name="launcher_icon_style_title">Стил на иконите</string>
-    <string name="launcher_icon_style_summary">Pulse използва избрания цвят на всяко приложение. Inlay и Fold са сини.</string>
-    <string name="launcher_color_style_summary">Цветовете важат за Pulse, а Inlay и Fold остават сини.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay и Fold използват избрания цвят на всяко приложение.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Hernoem veel bestanden tegelijk, met voorbeeld en ongedaan maken.
-• Volume tot 200% bij muziek en video.
-• Bewaar een beeld uit een gepauzeerde video.
-• Speel alleen de gekozen nummers of video’s af.
-• Muziek en video’s behouden hun positie en afspeellijsten als je ze hernoemt of verplaatst.
-• Zet de apps van Ordo in snelle toegang.
-• Opgelost: delen vanaf het startscherm van Ordo PDF en Ordo Text.
+Ordo 1.8.1
+• Alle drie de pictogramstijlen zijn er nu in acht kleuren.
+• Ordo onthoudt de volumeversterking. Veeg in video’s door om boven 100% te komen.
+• Opgelost: het raster kort lange bestandsnamen in zoals je hebt gekozen.
+• Opgelost: de geluidsinstellingen van video’s zijn goed leesbaar in de lichte modus.

@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Đổi tên nhiều tệp cùng lúc, có xem trước và hoàn tác.
-• Âm lượng tới 200% cho nhạc và video.
-• Lưu ảnh từ video đang tạm dừng.
-• Chỉ phát những bài hát hoặc video đã chọn.
-• Nhạc và video giữ nguyên vị trí và danh sách phát khi đổi tên hoặc di chuyển.
-• Thêm các ứng dụng của Ordo vào truy cập nhanh.
-• Đã sửa: chia sẻ từ màn hình chính của Ordo PDF và Ordo Text.
+Ordo 1.8.1
+• Cả ba kiểu biểu tượng nay đều có đủ tám màu.
+• Ordo ghi nhớ mức tăng âm lượng. Trong video, hãy vuốt tiếp để vượt 100%.
+• Đã sửa: lưới rút gọn tên tệp dài theo cách bạn chọn.
+• Đã sửa: cài đặt âm thanh của video dễ đọc ở chế độ sáng.

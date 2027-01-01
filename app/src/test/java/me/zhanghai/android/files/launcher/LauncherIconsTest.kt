@@ -72,8 +72,7 @@ class LauncherIconsTest {
     }
 
     private fun enabledAliases(prefix: String): List<String> =
-        (IconColor.entries.map { IconAliases.name(prefix, it) } +
-            IconStyle.entries.drop(1).map { IconAliases.name(prefix, IconColor.BLUE, it) }).filter {
+        IconAliases.all(prefix).filter {
             BuiltInApp.isEnabled(
                 context.packageManager.getComponentEnabledSetting(ComponentName(context, it)),
                 IconAliases.enabledByDefault(it)
@@ -109,7 +108,7 @@ class LauncherIconsTest {
     }
 
     @Test
-    fun changingStyleKeepsOneAliasPerActiveAppAndRemembersItsColour() {
+    fun everyStyleShowsTheColourOfEachApp() {
         assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.MUSIC, true))
         assertTrue(LauncherIcons.setColor(context, music, IconColor.AMBER))
         assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.VIDEO, true))
@@ -118,20 +117,37 @@ class LauncherIconsTest {
         assertTrue(LauncherIcons.setStyle(context, IconStyle.INLAY))
         assertEquals(IconStyle.INLAY, LauncherIcons.chosenStyle(context))
         assertTrue(LauncherIcons.isEnabled(context, BuiltInApp.MUSIC))
-        assertNull(LauncherIcons.color(context, music))
-        assertEquals(IconColor.AMBER, LauncherIcons.chosenColor(context, music))
-        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.INLAY)), enabledAliases(music))
-        assertEquals(listOf(IconAliases.name(video, IconColor.BLUE, IconStyle.INLAY)), enabledAliases(video))
+        assertEquals(IconColor.AMBER, LauncherIcons.color(context, music))
+        assertEquals(listOf(IconAliases.name(music, IconColor.AMBER, IconStyle.INLAY)), enabledAliases(music))
+        assertEquals(listOf(IconAliases.name(video, IconColor.VIOLET, IconStyle.INLAY)), enabledAliases(video))
         assertEquals(listOf(IconAliases.name(home, IconColor.BLUE)), enabledAliases(home))
 
-        // Colours remain saved while these fixed-blue style aliases are on.
+        // A colour chosen in this style shows at once, keeps the style, and goes along to the next one.
         assertTrue(LauncherIcons.setColor(context, music, IconColor.TEAL))
-        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.INLAY)), enabledAliases(music))
+        assertEquals(listOf(IconAliases.name(music, IconColor.TEAL, IconStyle.INLAY)), enabledAliases(music))
         assertTrue(LauncherIcons.setStyle(context, IconStyle.FOLD))
-        assertEquals(listOf(IconAliases.name(music, IconColor.BLUE, IconStyle.FOLD)), enabledAliases(music))
+        assertEquals(listOf(IconAliases.name(music, IconColor.TEAL, IconStyle.FOLD)), enabledAliases(music))
         assertTrue(LauncherIcons.setStyle(context, IconStyle.PULSE))
         assertEquals(listOf(IconAliases.name(music, IconColor.TEAL)), enabledAliases(music))
         assertEquals(listOf(IconAliases.name(video, IconColor.VIOLET)), enabledAliases(video))
+    }
+
+    @Test
+    fun afterTheUpdateABlueStyleIconStaysAndTakesTheColourOnTheNextTap() {
+        // As 1.8.0 left it: Inlay on the home screen in blue, violet only remembered.
+        defaultSharedPreferences.edit {
+            putString("launcher_icon_style", IconStyle.INLAY.name)
+            putString("launcher_color_Music", IconColor.VIOLET.name)
+        }
+        context.packageManager.setComponentEnabledSetting(
+            ComponentName(context, "${music}Inlay"),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
+        )
+        assertTrue(LauncherIcons.isEnabled(context, BuiltInApp.MUSIC))
+        // The page marks what the home screen shows, so violet can be tapped.
+        assertEquals(IconColor.BLUE, LauncherIcons.chosenColor(context, music))
+        assertTrue(LauncherIcons.setColor(context, music, IconColor.VIOLET))
+        assertEquals(listOf("${music}InlayViolet"), enabledAliases(music))
     }
 
     @Test
@@ -259,7 +275,11 @@ class LauncherIconsTest {
         }
         for (app in BuiltInApp.available) {
             for (style in IconStyle.entries) {
-                assertNotNull("${app.name} $style", LauncherIcons.icon(context, app.aliasPrefix!!, IconColor.BLUE, style))
+                for (color in IconColor.entries) {
+                    assertNotNull(
+                        "${app.name} $style $color", LauncherIcons.icon(context, app.aliasPrefix!!, color, style)
+                    )
+                }
             }
         }
         assertNull(LauncherIcons.icon(context, "me.zhanghai.android.files.launcher.Unknown", IconColor.BLUE))

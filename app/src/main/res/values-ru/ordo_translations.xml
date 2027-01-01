@@ -596,8 +596,7 @@
     <string name="settings_section_launcher_icons_summary">Значки приложений и их цвета</string>
     <string name="launcher_icons_info">Только вы включаете значки</string>
     <string name="launcher_icon_style_title">Стиль значков</string>
-    <string name="launcher_icon_style_summary">Пульс использует выбранный цвет каждого приложения. Инкрустация и Складка — синие.</string>
-    <string name="launcher_color_style_summary">Цвета применяются к стилю «Пульс»; «Инкрустация» и «Складка» остаются синими.</string>
+    <string name="launcher_icon_style_summary">Пульс, Инкрустация и Складка используют выбранный цвет каждого приложения.</string>
     <string name="launcher_icon_style_pulse">Пульс</string>
     <string name="launcher_icon_style_inlay">Инкрустация</string>
     <string name="launcher_icon_style_fold">Складка</string>
@@ -620,7 +619,7 @@
     <string name="launcher_color_off_summary">Применится, как только вы включите значок</string>
     <string name="launcher_color_pending_summary">Изменится, как только вы выйдете из Ordo</string>
     <string name="launcher_color_changed_message">Для «%1$s» установлен цвет значка «%2$s». Обновление главного экрана может занять немного времени, а иногда значок нужно добавить заново.</string>
-    <string name="launcher_color_saved_message">Сохранено. В стиле «Пульс» значок «%1$s» будет цвета «%2$s».</string>
+    <string name="launcher_color_saved_message">Сохранено. После включения значок «%1$s» будет цвета «%2$s».</string>
     <string name="launcher_color_blue">Синий</string>
     <string name="launcher_color_teal">Бирюзовый</string>
     <string name="launcher_color_green">Зелёный</string>

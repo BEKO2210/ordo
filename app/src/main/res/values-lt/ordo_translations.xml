@@ -2307,8 +2307,7 @@
     <string name="pdf_tool_paper">Puslapio spalva</string>
     <string name="pdf_tool_turn">Puslapių vartymas</string>
     <string name="launcher_icon_style_title">Piktogramų stilius</string>
-    <string name="launcher_icon_style_summary">„Pulse“ naudoja kiekvienai programai parinktą spalvą. „Inlay“ ir „Fold“ naudoja mėlyną.</string>
-    <string name="launcher_color_style_summary">Spalvos taikomos „Pulse“, o „Inlay“ ir „Fold“ lieka mėlynos.</string>
+    <string name="launcher_icon_style_summary">„Pulse“, „Inlay“ ir „Fold“ naudoja kiekvienai programai parinktą spalvą.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

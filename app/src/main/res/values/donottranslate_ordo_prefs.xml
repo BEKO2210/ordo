@@ -215,6 +215,8 @@
     <string name="pref_default_value_design">classic</string>
     <string name="pref_key_colour_world">key_colour_world</string>
     <integer name="pref_default_value_colour_world">0</integer>
+    <string name="pref_key_speaker_boost">key_speaker_boost</string>
+    <integer name="pref_default_value_speaker_boost">100</integer>
     <string-array name="pref_entry_values_design">
         <item>golden</item>
         <item>classic</item>

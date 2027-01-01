@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Nimeä monta tiedostoa kerralla: mukana esikatselu ja kumoaminen.
-• Äänenvoimakkuus jopa 200 % musiikissa ja videoissa.
-• Tallenna kuva pysäytetystä videosta.
-• Toista vain valitut kappaleet tai videot.
-• Musiikki ja videot säilyttävät kohtansa ja soittolistansa, kun nimeät tai siirrät niitä.
-• Lisää Ordon sovellukset pikakäyttöön.
-• Korjattu: jakaminen Ordo PDF:n ja Ordo Textin aloitusnäytöstä.
+Ordo 1.8.1
+• Kaikki kolme kuvaketyyliä ovat nyt saatavilla kahdeksassa värissä.
+• Ordo muistaa äänen vahvistuksen. Jatka videossa pyyhkäisyä yli 100 prosentin.
+• Korjattu: ruudukko lyhentää pitkät tiedostonimet valitsemallasi tavalla.
+• Korjattu: videon ääniasetukset on helppo lukea vaaleassa tilassa.

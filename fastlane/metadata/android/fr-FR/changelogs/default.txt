@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Renommez de nombreux fichiers à la fois, avec aperçu et annulation.
-• Volume jusqu’à 200 % pour la musique et la vidéo.
-• Enregistrez une image d’une vidéo en pause.
-• Lisez seulement les titres ou vidéos choisis.
-• Musique et vidéos gardent leur position et leurs playlists si vous les renommez ou déplacez.
-• Ajoutez les applis d’Ordo à l’accès rapide.
-• Corrigé : le partage depuis l’accueil d’Ordo PDF et d’Ordo Text.
+Ordo 1.8.1
+• Les trois styles d’icônes existent désormais dans les huit couleurs.
+• Ordo retient l’amplification du volume. En vidéo, continuez à glisser pour dépasser 100 %.
+• Corrigé : la grille raccourcit les noms longs comme vous l’avez choisi.
+• Corrigé : les réglages du son des vidéos sont bien lisibles en mode clair.

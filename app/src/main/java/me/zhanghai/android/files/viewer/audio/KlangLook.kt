@@ -10,6 +10,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -23,8 +24,8 @@ import androidx.appcompat.view.ContextThemeWrapper
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.children
-import androidx.core.view.isVisible
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import me.zhanghai.android.files.R
@@ -266,11 +267,14 @@ internal class KlangLook(private val context: Context, accent: Int? = null) {
         if (selected) {
             tile.root.strokeColor = accent
             tile.root.strokeWidth = context.dpToDimensionPixelSize(2)
+            tile.root.getChildAt(0).background = GradientDrawable().apply {
+                cornerRadius = tile.root.radius
+                setColor(ColorUtils.setAlphaComponent(accent, 0x38))
+            }
         }
         curve.setColor(if (selected) accent else MaterialColors.getColor(tile.root, com.google.android.material.R.attr.colorOnSurfaceVariant))
         tile.name.setTextColor(MaterialColors.getColor(tile.root, com.google.android.material.R.attr.colorOnSurface))
-        tile.check.imageTintList = ColorStateList.valueOf(accent)
-        tile.check.isVisible = selected
+        tile.name.typeface = Typeface.create(tile.name.typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
         if (selected && animate && Motion.any) {
             tile.root.scaleX = 0.94f
             tile.root.scaleY = 0.94f

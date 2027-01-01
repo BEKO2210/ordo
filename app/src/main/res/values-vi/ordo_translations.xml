@@ -2310,8 +2310,7 @@
     <string name="pdf_tool_paper">Màu trang</string>
     <string name="pdf_tool_turn">Lật trang</string>
     <string name="launcher_icon_style_title">Kiểu biểu tượng</string>
-    <string name="launcher_icon_style_summary">Pulse dùng màu đã chọn của từng ứng dụng. Inlay và Fold dùng màu xanh dương.</string>
-    <string name="launcher_color_style_summary">Màu đã chọn áp dụng cho Pulse. Inlay và Fold vẫn dùng màu xanh dương.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay và Fold dùng màu đã chọn của từng ứng dụng.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

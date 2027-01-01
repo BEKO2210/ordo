@@ -35,6 +35,10 @@ internal fun draws(
             run(input)
         } catch (failure: Throwable) {
             if (failure is VirtualMachineError && failure !is StackOverflowError) throw failure
+            // Not the input's fault if it passes now: a time limit that struck. Every smaller input would be tried in vain.
+            if (runCatching { run(input) }.isSuccess) {
+                throw AssertionError("seed=$seed draw=$index failed once and passed when repeated", failure)
+            }
             fun Throwable.site() = stackTrace.firstOrNull { it.className.startsWith("me.zhanghai.") }
             var chunk = Integer.highestOneBit(input.size)
             while (chunk > 0) {

@@ -2330,8 +2330,7 @@
     <string name="pdf_tool_paper">Sivun väri</string>
     <string name="pdf_tool_turn">Sivunvaihto</string>
     <string name="launcher_icon_style_title">Kuvaketyyli</string>
-    <string name="launcher_icon_style_summary">Pulse käyttää kullekin sovellukselle valittua väriä. Inlay ja Fold ovat sinisiä.</string>
-    <string name="launcher_color_style_summary">Värivalinnat koskevat Pulsea. Inlay ja Fold pysyvät sinisinä.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay ja Fold käyttävät kullekin sovellukselle valittua väriä.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Oldalszín</string>
     <string name="pdf_tool_turn">Lapozás</string>
     <string name="launcher_icon_style_title">Ikonstílus</string>
-    <string name="launcher_icon_style_summary">A Pulse az egyes alkalmazásokhoz választott színt használja. Az Inlay és a Fold kék.</string>
-    <string name="launcher_color_style_summary">A színek a Pulse stílusra érvényesek. Az Inlay és a Fold kék marad.</string>
+    <string name="launcher_icon_style_summary">A Pulse, az Inlay és a Fold az egyes alkalmazásokhoz választott színt használja.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

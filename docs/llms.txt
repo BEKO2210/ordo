@@ -2,7 +2,7 @@
 
 > Ordo is a free, open-source Android file manager with optional on-device AI, a picture editor, music and video players, storage analysis, a vault and backup. It has no ads, no tracking and no analytics.
 
-## Ordo 1.7.0 on Google Play
+## Ordo 1.8.0 on Google Play
 
 - Developer: Belkis Aslani. Ordo is based on Material Files by Hai Zhang.
 - Licence: GPL-3.0-or-later.
@@ -10,7 +10,7 @@
 - Android: Android 7.0 and later. AI commands need a 64-bit Arm phone with Armv8.2 dot-product support and at least 8 GB RAM.
 - Platform: Android app, distributed through Google Play; source code on GitHub.
 
-## Available in 1.7.0
+## Available in 1.8.0
 
 - **Navigation.** Home shows recent files, categories and storage. Show in folder opens the folder containing a file.
 - **Files.** Search by name or text inside files. Copy, move, rename, share and batch rename. Create and extract ZIP, TAR and 7z archives. Links open other files or folders. Ordo has an app manager and storage analysis for large files, duplicates, old APKs and long-unused files. The trash keeps files for 30 days by default.
@@ -25,18 +25,17 @@
 - **Optional AI:** commands by typing or dictation in English or German; move, copy, tidy into subfolders, move to trash, find and show files; review the file list and confirm; undo afterwards. The model is Qwen3.5-4B, 4-bit Q4_0, about 2.6 GB with about 5.7 GB of free space needed for setup; phones with less than 10 GB RAM get Qwen3.5-2B with Ordo's own training, about 1.2 GB with about 3 GB of free space. It is downloaded once through Android's download service, with a pinned revision and SHA-256 check. After setup it works offline. Picture-editor AI (subject cut-out, object removal, ×4 upscaling) and video Dialogue isolation plus download their own optional models on first use.
 - **Appearance:** new and classic styles, light, dark and true black, accent and folder colours, motion settings, optional separate launcher icons for Music, Video, Images, Text and PDF. The default style is Pulse (Takt in German). Inlay and Fold are blue alternatives.
 
-## New in 1.7.0
+## New in 1.8.0
 
-Ordo now supports 36 languages. Find PDFs by their first page and drafts in Ordo Text by their opening lines.
+Rename many files in one go and play exactly the songs or videos you select.
 
-- 24 new languages, 36 in all.
-- Ordo Text shows previews on its home screen. Choose paper color and line spacing.
-- Ordo PDF is now a built-in app with a new menu.
-- All apps share a menu layout. New icons and two more styles.
-- See where you’ll land as you scrub through a video.
-- Open files in separate windows if you like.
-- Ordo closes files you move to the vault and removes partial files after interruptions.
-- You can rename and delete files with damaged names.
+- Rename many files at once, with a preview and undo.
+- Volume up to 200% in music and video.
+- Save a picture from a paused video.
+- Play just the songs or videos you select.
+- Music and videos keep their place and playlists when you rename or move them.
+- Add Ordo’s apps to Quick access on the home screen.
+- Fixed: sharing from the home screens of Ordo PDF and Ordo Text.
 
 ## Privacy
 

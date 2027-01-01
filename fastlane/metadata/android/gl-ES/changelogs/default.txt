@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Renomea moitos ficheiros á vez, con vista previa e desfacer.
-• Volume ata o 200 % en música e vídeo.
-• Garda unha imaxe dun vídeo en pausa.
-• Reproduce só as cancións ou os vídeos escollidos.
-• A música e os vídeos conservan a posición e as listas ao renomealos ou movelos.
-• Engade as aplicacións de Ordo ao acceso rápido.
-• Corrixido: compartir desde o inicio de Ordo PDF e Ordo Text.
+Ordo 1.8.1
+• Os tres estilos de icona xa están nas oito cores.
+• Ordo lembra o aumento de volume. Nos vídeos, segue pasando o dedo para superar o 100 %.
+• Corrixido: a grade acurta os nomes longos como escolliches.
+• Corrixido: os axustes de son dos vídeos lense ben no modo claro.

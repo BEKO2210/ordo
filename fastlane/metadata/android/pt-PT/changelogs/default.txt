@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Mude o nome de muitos ficheiros de uma vez, com pré-visualização e anulação.
-• Volume até 200% em música e vídeo.
-• Guarde uma imagem de um vídeo em pausa.
-• Reproduza só as músicas ou os vídeos escolhidos.
-• Músicas e vídeos mantêm a posição e as playlists ao mudar o nome ou mover.
-• Adicione as apps do Ordo ao acesso rápido.
-• Corrigido: partilhar a partir do ecrã inicial do Ordo PDF e do Ordo Text.
+Ordo 1.8.1
+• Os três estilos de ícones estão agora disponíveis em oito cores.
+• O Ordo memoriza o reforço do volume. Nos vídeos, continue a deslizar para passar os 100%.
+• Corrigido: a grelha encurta os nomes longos como escolheu.
+• Corrigido: as definições de som dos vídeos leem-se bem no modo claro.

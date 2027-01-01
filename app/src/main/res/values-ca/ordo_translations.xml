@@ -2272,8 +2272,7 @@
     <string name="pdf_tool_paper">Color de la pàgina</string>
     <string name="pdf_tool_turn">Pas de pàgina</string>
     <string name="launcher_icon_style_title">Estil de les icones</string>
-    <string name="launcher_icon_style_summary">Pulse fa servir el color triat per a cada aplicació. Inlay i Fold fan servir el blau.</string>
-    <string name="launcher_color_style_summary">Els colors s’apliquen a Pulse. Inlay i Fold es mantenen en blau.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay i Fold fan servir el color triat per a cada aplicació.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

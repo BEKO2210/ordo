@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Ganti nama banyak berkas sekaligus, dengan pratinjau dan urungkan.
-• Volume hingga 200% untuk musik dan video.
-• Simpan gambar dari video yang dijeda.
-• Putar hanya lagu atau video yang dipilih.
-• Musik dan video tetap menyimpan posisi dan daftar putar saat diganti nama atau dipindah.
-• Tambahkan aplikasi Ordo ke akses cepat.
-• Diperbaiki: berbagi dari layar beranda Ordo PDF dan Ordo Text.
+Ordo 1.8.1
+• Ketiga gaya ikon kini tersedia dalam delapan warna.
+• Ordo mengingat penguatan volume. Di video, terus usap untuk melewati 100%.
+• Diperbaiki: kisi memendekkan nama file panjang sesuai pilihan Anda.
+• Diperbaiki: setelan suara video mudah dibaca dalam mode terang.

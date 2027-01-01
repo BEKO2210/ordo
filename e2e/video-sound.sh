@@ -60,7 +60,7 @@ part() { ui texts | grep -E -- "$1" >/dev/null; }
 open_clip 01-surround.mp4
 check "the surround clip plays" wait_playing
 menu "Klang|Sound"
-check "the sound sheet opens with its own settings" part "^(Nur für Videos|Only for videos)"
+check "the sound sheet opens with its own settings" part "^(Gilt nur für Videos|Only affects videos)"
 # Before changing effects, their saved state may already hold back the system's spatializer.
 # Full English/German resource texts only; once Clear dialogue is on, system pass-through is not valid.
 surround_note() {

@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Колір сторінки</string>
     <string name="pdf_tool_turn">Гортання сторінок</string>
     <string name="launcher_icon_style_title">Стиль піктограм</string>
-    <string name="launcher_icon_style_summary">Pulse використовує вибраний для кожного застосунку колір. Inlay і Fold використовують синій.</string>
-    <string name="launcher_color_style_summary">Кольори застосовуються до Pulse. Inlay і Fold залишаються синіми.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay і Fold використовують вибраний для кожного застосунку колір.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

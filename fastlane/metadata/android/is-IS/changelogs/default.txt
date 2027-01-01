@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Endurnefndu margar skrár í einu, með forskoðun og afturköllun.
-• Hljóðstyrkur allt að 200% í tónlist og myndskeiðum.
-• Vistaðu mynd úr myndskeiði í bið.
-• Spilaðu aðeins valin lög eða myndskeið.
-• Tónlist og myndskeið halda stað og spilunarlistum þegar þú endurnefnir eða flytur þau.
-• Bættu forritum Ordo við flýtiaðgang.
-• Lagað: deiling af heimaskjá Ordo PDF og Ordo Text.
+Ordo 1.8.1
+• Allir þrír táknstílarnir fást nú í öllum átta litunum.
+• Ordo man hljóðmögnunina. Strjúktu áfram í myndskeiðum til að fara yfir 100%.
+• Lagað: hnitanetið styttir löng skráaheiti eins og þú valdir.
+• Lagað: hljóðstillingar myndskeiða eru vel læsilegar í ljósri stillingu.

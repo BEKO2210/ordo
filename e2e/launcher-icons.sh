@@ -71,7 +71,7 @@ check "the icon is off before the switch is used" wait_alias off
 open_page
 check "the page lists Ordo Musik" ui has "$MUSIC"
 # Ordo Bilder ships with 1.1.0: a switch of its own now, no longer under "Coming soon".
-check "the Ordo Musik switch starts off" not ui checked "$MUSIC"
+check "the Ordo Musik switch starts off" not ui checked "$MUSIC" title
 check "the page lists Ordo Bilder" scroll_to "Ordo Bilder|Ordo Images"
 check "Ordo PDF has its own switch" scroll_to "Ordo PDF"
 # Back to the switch row, known by its summary: the icon colours further down have a row titled "Ordo Musik" too,
@@ -83,18 +83,18 @@ for _ in 1 2 3 4 5 6 7 8; do ui has "$MUSIC_SUMMARY" summary && ui has "$MUSIC" 
 check "tapping the switch works" ui tap "$MUSIC" title
 check "a calm explanation is shown" ui wait "$ON_MESSAGE" 5
 check "the launcher alias is enabled in the system" wait_alias on
-check "the switch is on" ui checked "$MUSIC"
+check "the switch is on" ui checked "$MUSIC" title
 
 # Leaving and returning: the switch reads the system state, not a stored value.
 back; sleep 1
 open_page
-check "after reopening the switch still shows the real state (on)" ui checked "$MUSIC"
+check "after reopening the switch still shows the real state (on)" ui checked "$MUSIC" title
 # Whether the shell may switch it shows only afterwards: refused, it either throws or quietly changes nothing.
 a shell "pm disable $PKG/$ALIAS" >/dev/null 2>&1
 if wait_alias off; then
     back; sleep 1
     open_page
-    check "a change made from outside shows up when the page opens (off)" not ui checked "$MUSIC"
+    check "a change made from outside shows up when the page opens (off)" not ui checked "$MUSIC" title
     check "tapping the switch again works" ui tap "$MUSIC" title
     check "the launcher alias is enabled again" wait_alias on
 else

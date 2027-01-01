@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Zmieniaj nazwy wielu plików naraz, z podglądem i cofaniem.
-• Głośność do 200% w muzyce i wideo.
-• Zapisz obraz ze wstrzymanego filmu.
-• Odtwarzaj tylko wybrane utwory lub filmy.
-• Muzyka i filmy zachowują pozycję i playlisty po zmianie nazwy lub przeniesieniu.
-• Dodaj aplikacje Ordo do szybkiego dostępu.
-• Naprawiono udostępnianie z ekranu głównego Ordo PDF i Ordo Text.
+Ordo 1.8.1
+• Wszystkie trzy style ikon są teraz dostępne w ośmiu kolorach.
+• Ordo pamięta wzmocnienie głośności. W wideo przesuwaj dalej, aby przekroczyć 100%.
+• Poprawiono: siatka skraca długie nazwy plików tak, jak wybrano.
+• Poprawiono: ustawienia dźwięku w wideo są czytelne w jasnym trybie.

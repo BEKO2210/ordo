@@ -626,8 +626,7 @@
     <string name="settings_section_launcher_icons_summary">बिल्ट-इन ऐप्स के लिए अलग आइकन और आइकन के रंग</string>
     <string name="launcher_icons_info">सिर्फ़ आप आइकन चालू करते हैं</string>
     <string name="launcher_icon_style_title">आइकॉन शैली</string>
-    <string name="launcher_icon_style_summary">पल्स हर ऐप के लिए चुना रंग इस्तेमाल करता है। इनले और फोल्ड नीले हैं।</string>
-    <string name="launcher_color_style_summary">रंग पल्स पर लागू होते हैं; इनले और फोल्ड नीले ही रहते हैं।</string>
+    <string name="launcher_icon_style_summary">पल्स, इनले और फोल्ड हर ऐप के लिए चुना रंग इस्तेमाल करते हैं।</string>
     <string name="launcher_icon_style_pulse">पल्स</string>
     <string name="launcher_icon_style_inlay">इनले</string>
     <string name="launcher_icon_style_fold">फोल्ड</string>
@@ -650,7 +649,7 @@
     <string name="launcher_color_off_summary">आइकन चालू करते ही लागू होगा</string>
     <string name="launcher_color_pending_summary">Ordo से बाहर निकलते ही बदल जाएगा</string>
     <string name="launcher_color_changed_message">“%1$s” के आइकन का रंग अब %2$s है। आपकी होम स्क्रीन को थोड़ा समय लग सकता है, और कुछ पर आपको आइकन फिर से रखना पड़ सकता है।</string>
-    <string name="launcher_color_saved_message">सेव हो गया। पल्स चुनने पर “%1$s” के आइकन का रंग %2$s होगा।</string>
+    <string name="launcher_color_saved_message">सेव हो गया। “%1$s” चालू करने पर उसके आइकन का रंग %2$s होगा।</string>
     <string name="launcher_color_blue">नीला</string>
     <string name="launcher_color_teal">टील</string>
     <string name="launcher_color_green">हरा</string>

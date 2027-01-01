@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Colore pagina</string>
     <string name="pdf_tool_turn">Cambio pagina</string>
     <string name="launcher_icon_style_title">Stile delle icone</string>
-    <string name="launcher_icon_style_summary">Pulse usa il colore scelto per ogni app. Inlay e Fold usano il blu.</string>
-    <string name="launcher_color_style_summary">I colori si applicano a Pulse. Inlay e Fold restano blu.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay e Fold usano il colore scelto per ogni app.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

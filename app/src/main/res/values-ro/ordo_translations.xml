@@ -2301,8 +2301,7 @@
     <string name="pdf_tool_paper">Culoarea paginii</string>
     <string name="pdf_tool_turn">Schimbare pagină</string>
     <string name="launcher_icon_style_title">Stil pictograme</string>
-    <string name="launcher_icon_style_summary">Pulse folosește culoarea aleasă pentru fiecare aplicație. Inlay și Fold folosesc albastru.</string>
-    <string name="launcher_color_style_summary">Culorile se aplică stilului Pulse. Inlay și Fold rămân albastre.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay și Fold folosesc culoarea aleasă pentru fiecare aplicație.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

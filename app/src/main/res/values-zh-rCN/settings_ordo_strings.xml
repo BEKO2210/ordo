@@ -92,8 +92,7 @@
     <string name="settings_section_launcher_icons_summary">内置应用的独立图标和图标颜色</string>
     <string name="launcher_icons_info">Ordo 绝不会自动启用图标。</string>
     <string name="launcher_icon_style_title">图标样式</string>
-    <string name="launcher_icon_style_summary">节拍使用各应用选定的颜色。嵌饰和折叠为蓝色。</string>
-    <string name="launcher_color_style_summary">颜色适用于节拍；嵌饰和折叠保持蓝色。</string>
+    <string name="launcher_icon_style_summary">节拍、嵌饰和折叠使用各应用选定的颜色。</string>
     <string name="launcher_icon_style_pulse">节拍</string>
     <string name="launcher_icon_style_inlay">嵌饰</string>
     <string name="launcher_icon_style_fold">折叠</string>
@@ -116,7 +115,7 @@
     <string name="launcher_color_off_summary">开启图标后立即生效</string>
     <string name="launcher_color_pending_summary">退出 Ordo 后更改</string>
     <string name="launcher_color_changed_message">“%1$s”的图标颜色现为%2$s。主屏幕可能需要片刻才会更新，部分主屏幕需要重新放置图标。</string>
-    <string name="launcher_color_saved_message">已保存。“%1$s”在使用节拍样式时采用%2$s图标颜色。</string>
+    <string name="launcher_color_saved_message">已保存。开启“%1$s”后，图标颜色将为%2$s。</string>
     <string name="launcher_color_blue">蓝色</string>
     <string name="launcher_color_teal">青色</string>
     <string name="launcher_color_green">绿色</string>

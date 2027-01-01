@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Přejmenujte mnoho souborů najednou, s náhledem a možností vrátit změny.
-• Hlasitost až 200 % u hudby a videa.
-• Uložte snímek z pozastaveného videa.
-• Přehrajte jen vybrané skladby nebo videa.
-• Hudba a videa si při přejmenování či přesunu zachovají pozici i playlisty.
-• Přidejte aplikace Ordo do rychlého přístupu.
-• Opraveno: sdílení z úvodních obrazovek Ordo PDF a Ordo Text.
+Ordo 1.8.1
+• Všechny tři styly ikon jsou teď v osmi barvách.
+• Ordo si pamatuje zesílení zvuku. U videa táhněte dál a překročíte 100 %.
+• Opraveno: mřížka zkracuje dlouhé názvy souborů tak, jak jste zvolili.
+• Opraveno: nastavení zvuku u videa je ve světlém režimu dobře čitelné.

@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Omdøb mange filer på én gang med forhåndsvisning og fortryd.
-• Lydstyrke op til 200 % for musik og video.
-• Gem et billede fra en video på pause.
-• Afspil kun de valgte sange eller videoer.
-• Musik og videoer beholder position og playlister, når du omdøber eller flytter dem.
-• Føj Ordos apps til hurtig adgang.
-• Rettet: deling fra startskærmene i Ordo PDF og Ordo Text.
+Ordo 1.8.1
+• Alle tre ikonstile findes nu i alle otte farver.
+• Ordo husker lydforstærkningen. Stryg videre i videoer for at komme over 100 %.
+• Rettet: Gitteret forkorter lange filnavne, som du har valgt.
+• Rettet: Lydindstillingerne i videoer er lette at læse i lyst tema.

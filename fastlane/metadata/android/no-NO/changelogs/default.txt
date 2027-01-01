@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Gi mange filer nytt navn samtidig, med forhåndsvisning og angre.
-• Volum opptil 200 % for musikk og video.
-• Lagre et bilde fra en video på pause.
-• Spill bare de valgte sangene eller videoene.
-• Musikk og videoer beholder posisjon og spillelister når du gir dem nytt navn eller flytter dem.
-• Legg Ordos apper i hurtigtilgang.
-• Rettet: deling fra startskjermen i Ordo PDF og Ordo Text.
+Ordo 1.8.1
+• Alle tre ikonstilene finnes nå i alle åtte farger.
+• Ordo husker lydforsterkningen. Sveip videre i videoer for å komme over 100 %.
+• Rettet: Rutenettet forkorter lange filnavn slik du har valgt.
+• Rettet: Lydinnstillingene i videoer er lette å lese i lys modus.

@@ -596,8 +596,7 @@
     <string name="settings_section_launcher_icons_summary">Ikon tersendiri untuk aplikasi bawaan dan warna ikon</string>
     <string name="launcher_icons_info">Hanya Anda yang mengaktifkan ikon</string>
     <string name="launcher_icon_style_title">Gaya ikon</string>
-    <string name="launcher_icon_style_summary">Pulse memakai warna pilihan tiap aplikasi. Inlay dan Lipat berwarna biru.</string>
-    <string name="launcher_color_style_summary">Warna berlaku untuk Pulse; Inlay dan Lipat tetap biru.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay, dan Lipat memakai warna pilihan tiap aplikasi.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Lipat</string>
@@ -620,7 +619,7 @@
     <string name="launcher_color_off_summary">Berlaku segera setelah Anda mengaktifkan ikon</string>
     <string name="launcher_color_pending_summary">Berubah segera setelah Anda keluar dari Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” sekarang menggunakan warna ikon %2$s. Layar beranda Anda mungkin perlu beberapa saat, dan pada beberapa perangkat Anda perlu menempatkan ikon lagi.</string>
-    <string name="launcher_color_saved_message">Disimpan. “%1$s” memakai warna ikon %2$s saat menggunakan gaya Pulse.</string>
+    <string name="launcher_color_saved_message">Disimpan. “%1$s” memakai warna ikon %2$s saat Anda mengaktifkannya.</string>
     <string name="launcher_color_blue">Biru</string>
     <string name="launcher_color_teal">Toska</string>
     <string name="launcher_color_green">Hijau</string>

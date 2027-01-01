@@ -35,7 +35,7 @@ Ungespeicherte Rezepte bleiben bei einem Prozessneustart erhalten; große Rezept
 
 „Einstellungen kopieren“ im Betrachter und im Editor legt das Rezept in einer app-internen Zwischenablage ab. Sie bleibt über einen Prozessneustart erhalten und verwendet nicht die Android-Zwischenablage. „Einstellungen einfügen“ übernimmt das Rezept für ein Bild oder eine Auswahl in Dateiliste und Galerie; in der Galerie startet langes Drücken die Mehrfachauswahl. Zuschnitt und Drehung werden nur auf Wunsch übernommen, Heilstriche nie; bei einer Auswahl können zusätzlich bearbeitete Kopien exportiert werden. Dafür erscheint derselbe Exportdialog wie im Editor. Der Datei-Auftrag zeigt Fortschritt und Abbruch in einer Benachrichtigung, verarbeitet Bilder einzeln, überspringt nicht unterstützte Dateien und meldet Fehler pro Bild.
 
-„Ordo Bilder“ als eigene App: Einstellungen › Eingebaute Apps schaltet ein Startbildschirm-Symbol für die Galerie ein (`launcher.ImagesAlias` und sieben Farb-Aliase, Ziel `gallery.ImagesLauncherActivity` mit eigener Aufgabe `me.zhanghai.android.files.images`). Takt ist der Standard; Intarsien und Faltwerk sind wählbare blaue Alternativen. Die vorhandenen Alias-Namen bleiben erhalten, nichts wird von selbst eingeschaltet.
+„Ordo Bilder“ als eigene App: Einstellungen › Eingebaute Apps schaltet ein Startbildschirm-Symbol für die Galerie ein (`launcher.ImagesAlias` und sieben Farb-Aliase, Ziel `gallery.ImagesLauncherActivity` mit eigener Aufgabe `me.zhanghai.android.files.images`). Takt ist der Standard; Intarsien und Faltwerk sind wählbare Alternativen in denselben acht Farben. Die vorhandenen Alias-Namen bleiben erhalten, nichts wird von selbst eingeschaltet.
 
 ## Rezept und Ablage
 

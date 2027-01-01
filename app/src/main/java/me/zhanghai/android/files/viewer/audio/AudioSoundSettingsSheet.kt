@@ -7,7 +7,7 @@ package me.zhanghai.android.files.viewer.audio
 
 import me.zhanghai.android.files.player.output.OutputPolicy
 import android.app.Dialog
-import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
@@ -468,7 +468,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         }
     }
 
-    // The selected tile gets container colours and rounder corners; the corner change is a spring.
+    // The selected tile gets container colours, a bold name and rounder corners; the corner change is a spring.
     private fun applyTile(tile: PresetTile, animate: Boolean) {
         val selected = tile.selected
         look?.let { return it.showTile(tile.binding, tile.curve, selected, animate) }
@@ -476,8 +476,7 @@ class AudioSoundSettingsSheet : BottomSheetDialogFragment(),
         card.setCardBackgroundColor(if (selected) palette.selected else palette.card)
         tile.binding.name.setTextColor(if (selected) palette.onSelected else palette.onSurface)
         tile.curve.setColor(if (selected) palette.onSelected else palette.primary)
-        tile.binding.check.imageTintList = ColorStateList.valueOf(palette.onSelected)
-        tile.binding.check.isVisible = selected
+        tile.binding.name.typeface = Typeface.create(tile.binding.name.typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
         val target = resources.getDimension(if (selected) R.dimen.klang_space_xl else R.dimen.klang_space_md)
         tile.spring?.cancel()
         if (animate && Motion.any && card.isLaidOut) {

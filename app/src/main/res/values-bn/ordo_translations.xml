@@ -626,8 +626,7 @@
     <string name="settings_section_launcher_icons_summary">বিল্ট-ইন অ্যাপের নিজস্ব আইকন এবং আইকনের রঙ</string>
     <string name="launcher_icons_info">শুধু আপনিই আইকন চালু করেন</string>
     <string name="launcher_icon_style_title">আইকনের ধরন</string>
-    <string name="launcher_icon_style_summary">পালস প্রতিটি অ্যাপের বেছে নেওয়া রং ব্যবহার করে। ইনলে ও ভাঁজ নীল।</string>
-    <string name="launcher_color_style_summary">রং পালসের ক্ষেত্রে প্রযোজ্য; ইনলে ও ভাঁজ নীলই থাকে।</string>
+    <string name="launcher_icon_style_summary">পালস, ইনলে ও ভাঁজ প্রতিটি অ্যাপের বেছে নেওয়া রং ব্যবহার করে।</string>
     <string name="launcher_icon_style_pulse">পালস</string>
     <string name="launcher_icon_style_inlay">ইনলে</string>
     <string name="launcher_icon_style_fold">ভাঁজ</string>
@@ -650,7 +649,7 @@
     <string name="launcher_color_off_summary">আইকনটি চালু করলেই এটি প্রয়োগ হবে</string>
     <string name="launcher_color_pending_summary">আপনি Ordo থেকে বের হলেই পরিবর্তিত হবে</string>
     <string name="launcher_color_changed_message">“%1$s”-এর আইকনের রঙ এখন %2$s। আপনার হোম স্ক্রীনে আপডেট হতে কিছুক্ষণ সময় লাগতে পারে, আর কিছু ডিভাইসে আইকনটি আবার বসাতে হতে পারে।</string>
-    <string name="launcher_color_saved_message">সেভ করা হয়েছে। পালস বেছে নিলে “%1$s” আইকনের রঙ %2$s হবে।</string>
+    <string name="launcher_color_saved_message">সেভ করা হয়েছে। “%1$s” চালু করলে আইকনের রঙ %2$s হবে।</string>
     <string name="launcher_color_blue">নীল</string>
     <string name="launcher_color_teal">টিল</string>
     <string name="launcher_color_green">সবুজ</string>

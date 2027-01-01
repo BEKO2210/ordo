@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Pervadinkite daug failų iškart, su peržiūra ir anuliavimu.
-• Muzikos ir vaizdo įrašų garsas iki 200 %.
-• Įrašykite vaizdą iš pristabdyto vaizdo įrašo.
-• Leiskite tik pasirinktas dainas ar vaizdo įrašus.
-• Pervadinus ar perkėlus, muzika ir vaizdo įrašai išlaiko vietą ir grojaraščius.
-• Pridėkite „Ordo“ programas prie sparčiosios prieigos.
-• Pataisyta: bendrinimas iš „Ordo PDF“ ir „Ordo Text“ pradžios ekranų.
+Ordo 1.8.1
+• Visi trys piktogramų stiliai dabar yra aštuonių spalvų.
+• „Ordo“ prisimena garso stiprinimą. Vaizdo įraše braukite toliau, kad viršytumėte 100 %.
+• Pataisyta: tinklelis trumpina ilgus failų pavadinimus taip, kaip pasirinkote.
+• Pataisyta: vaizdo įrašų garso nuostatos gerai įskaitomos šviesiuoju režimu.
