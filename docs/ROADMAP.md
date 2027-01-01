@@ -291,7 +291,11 @@ Issues:
 
 ## Änderungen seit v1\.8\.0
 
-- Keine zusammengeführten Pull Requests.
+- [\#676 App icons: Inlay and Fold in all eight colours](https://github.com/BEKO2210/ordo/pull/676)
+- [\#680 Show Ordo Video's Sound sheet in the player's dark colours when Ordo is light](https://github.com/BEKO2210/ordo/pull/680)
+- [\#679 Remember the speaker's volume boost and let the volume swipe go beyond 100 %](https://github.com/BEKO2210/ordo/pull/679)
+- [\#678 Shorten file names in the grid where the user chose](https://github.com/BEKO2210/ordo/pull/678)
+- [\#682 Ordo 1\.8\.1](https://github.com/BEKO2210/ordo/pull/682)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
