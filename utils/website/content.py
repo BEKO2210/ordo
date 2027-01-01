@@ -85,7 +85,7 @@ SHORT = {
         ("The person behind Ordo – Belkis Aslani", ABOUT_INTRO[1], "I’m Belkis.")),
     "graph": (
         ("Ordo als Graph – Der Quellcode als Karte",
-         "Alle Dateien der App und ihre Verbindungen auf einen Blick. Jeden Tag geprüft, zum Suchen, Vergrößern und Antippen.",
+         "Alle verbundenen Dateien der App auf einen Blick. Jeden Tag geprüft, zum Suchen, Vergrößern und Antippen.",
          LABELS["graph"][0]),
         ("Ordo as a graph – A map of the source code",
          "Every connected file in the app at a glance. Checked every day. Search, zoom in and tap a dot to explore.",

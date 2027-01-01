@@ -32,10 +32,13 @@ AREAS = {
     "servers": ("provider", "storage", "ftpserver", "documents"),
     "base": ("",),
 }
-DECLARED = re.compile(r"^(?:(?:@\S+|public|internal|private|abstract|open|sealed|data|enum|annotation|value|inline|"
+# Private declarations are left out: another file cannot use them.
+DECLARED = re.compile(r"^(?:(?:@\S+|public|internal|abstract|open|sealed|data|enum|annotation|value|inline|"
                       r"final|static|suspend|operator|infix|const|lateinit|tailrec|expect|actual|external|fun(?= interface))\s+)*"
                       r"(?:class|interface|object|fun|val|var|typealias|enum)\s+(?:<[^>]*>\s*)?"
                       r"(?:[\w<>?*, ]+\.)?`?(\w+)", re.M)
+# Strings are matched first, so that a URL in a string does not count as a comment.
+COMMENT = re.compile(r'("""[\s\S]*?"""|"(?:\\.|[^"\\\n])*")|//[^\n]*|/\*[\s\S]*?\*/')
 PACKAGE = re.compile(r"^package\s+([\w.]+)", re.M)
 IMPORT = re.compile(r"^import\s+(?:static\s+)?([\w.]+?)(\.\*)?(?:\s+as\s+\w+)?\s*;?\s*$", re.M)
 
@@ -51,6 +54,7 @@ def area(path):
 
 class Source:
     def __init__(self, text):
+        text = COMMENT.sub(lambda match: match[1] or " ", text)
         found = PACKAGE.search(text)
         self.package = found[1] if found else ""
         self.declared = set(DECLARED.findall(text))
@@ -146,8 +150,10 @@ def main():
         print("Graph is current")
         return
     # A broken scan must not replace a good graph.
-    if len(data["files"]) < 500 or old and len(data["files"]) < .7 * len(old["files"]):
-        raise SystemExit(f"Only {len(data['files'])} files: refusing to replace the graph")
+    shrunk = old and any(len(data[key]) < .7 * len(old[key]) for key in ("files", "edges"))
+    if len(data["files"]) < 500 or shrunk:
+        raise SystemExit(f"Only {len(data['files'])} files and {len(data['edges'])} connections: keeping the old graph. "
+                         "If the code really shrank that much, delete the old file first.")
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(data['files'])} files, {len(data['edges'])} connections")

@@ -17,6 +17,10 @@ export default async function codeGraph(root) {
   for (const [a, b] of edges) { near[a].push(b); near[b].push(a); }
   const radius = near.map(n => 1.6 + Math.sqrt(n.length) * .7);
   const label = i => files[i][0].split('/').pop().replace(/\.(kt|java)$/, '');
+  const names = new Map();
+  files.forEach((_, i) => names.set(label(i), (names.get(label(i)) || 0) + 1));
+  // Files with the same name also show their folder.
+  const title = i => names.get(label(i)) > 1 ? label(i) + ' (' + files[i][0].split('/').slice(-4, -1).join('/') + ')' : label(i);
   const count = n => n.toLocaleString(document.documentElement.lang);
   const day = new Date(data.changed + 'T12:00').toLocaleDateString(document.documentElement.lang, {dateStyle: 'long'});
   q('.graph-count').textContent = q('.graph-count').dataset.count.replace('{files}', count(files.length))
@@ -100,7 +104,7 @@ export default async function codeGraph(root) {
   function list(items) {
     const ul = document.createElement('ul');
     for (const i of items) {
-      const li = document.createElement('li'), button = element('button', label(i));
+      const li = document.createElement('li'), button = element('button', title(i));
       button.type = 'button';
       button.onclick = () => { choose(i, true); info.querySelector('h2').focus({preventScroll: true}); };
       li.append(button);
@@ -114,10 +118,10 @@ export default async function codeGraph(root) {
     if (i < 0) {
       info.replaceChildren(element('p', text.hint));
     } else {
-      const title = element('h2', label(i)), link = element('a', text.open);
-      title.tabIndex = -1;
+      const heading = element('h2', title(i)), link = element('a', text.open);
+      heading.tabIndex = -1;
       link.href = root.dataset.source + files[i][0];
-      info.replaceChildren(title, element('p', chips[files[i][1]].textContent + ' · ' +
+      info.replaceChildren(heading, element('p', chips[files[i][1]].textContent + ' · ' +
         text.links.replace('{n}', count(near[i].length))), link, list(bySize(near[i])));
       if (move && zoom > 1) [x, y] = [files[i][2] * fit, files[i][3] * fit];
     }

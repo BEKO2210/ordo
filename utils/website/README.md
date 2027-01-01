@@ -124,9 +124,10 @@ Der Generator schreibt HTML, Sitemap und Linkliste. Bei `--check` beendet er sic
 [graph.py](graph.py) erzeugt die Seite, die Bedienung steht in [graph.js](../../docs/graph/graph.js) und wird nur dort geladen. Die Daten liegen getrennt davon in [data.json](../../docs/graph/data.json). Der Workflow [graph.yml](../../.github/workflows/graph.yml) prüft sie jeden Tag und nach jeder Änderung am App-Code und schreibt sie neu, wenn sich Dateien oder Verbindungen geändert haben. Dafür liest Graphify den Code ohne KI und [build.py](../graph/build.py) behält nur Verbindungen, die der Quelltext bestätigt. Von Hand:
 
 ```sh
+python3 -m venv /tmp/graphify && /tmp/graphify/bin/pip install --require-hashes -r utils/graph/requirements.txt
 mkdir -p /tmp/scan/app/src/main && cp -r app/src/main/java /tmp/scan/app/src/main/
-(cd /tmp/scan && graphify update .)
-python3 utils/graph/build.py /tmp/scan/graphify-out/graph.json
+(cd /tmp/scan && /tmp/graphify/bin/graphify update .)
+/tmp/graphify/bin/python utils/graph/build.py /tmp/scan/graphify-out/graph.json
 ```
 
 ### Bilder und Bedienung
