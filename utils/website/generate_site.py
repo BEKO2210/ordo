@@ -15,7 +15,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(HERE.parent))
     __package__ = "website"
 
-from . import about, legal, pictures, quality, releases
+from . import about, graph, legal, pictures, quality, releases
 from .areas import AREAS
 from .content import (ALT, BASE, FEATURES, FRAGMENTS, GITHUB, HOME_FAQ, INTERFACE_LANGUAGES, LABELS,
                       LANGS, PLAY, PORTRAIT_ALT, READING, ROUTES, SHORT, SHOTS)
@@ -35,7 +35,7 @@ PATH_NAMES = {
     "ai": ("KI-Befehle", "AI commands"), "vault": ("Tresor", "Vault"), "media": ("Dateien", "Files"),
     "offline": ("Offline-KI", "Offline AI"), "private": ("Datenschutz", "Privacy"), "alternative": ("Vergleich", "Compare"),
     "privacy": ("Datenschutz", "Privacy"), "imprint": ("Impressum", "Legal"), "tests": ("Tests", "Tests"),
-    "about": ("Über mich", "About me"), "news": ("Was ist neu?", "What’s new"), "proof": ("In Aktion", "In action"),
+    "about": ("Über mich", "About me"), "graph": ("Graph", "Graph"), "news": ("Was ist neu?", "What’s new"), "proof": ("In Aktion", "In action"),
 }
 # Both files must also exist for an entry to appear.
 SHOW_PROOF_VIDEOS = True
@@ -349,7 +349,7 @@ class Page:
 {self.link(PLAY, t("Herunterladen", "Get Ordo"), "btn top-btn", after=icon("out"))}
 <details class="mobile"><summary aria-label="{t("Menü", "Menu")}">{icon("menu")}</summary>
 <nav class="tray" aria-label="{t("Navigation", "Navigation")}"><strong>{features}</strong>{feature_links}
-<strong>{guides}</strong>{guides_links}<div>{extra}{faq}{self.link("about")}</div></nav></details>
+<strong>{guides}</strong>{guides_links}<div>{extra}{faq}{self.link("graph")}{self.link("about")}</div></nav></details>
 </div></header>'''
 
     def footer(self):
@@ -359,7 +359,7 @@ class Page:
 {self.link(GITHUB + "/blob/main/docs/screenshots/CREDITS.md", t("Bild- und Filmnachweise", "Photo and film credits"), "credits")}</div>
 <nav aria-label="{t("Funktionen", "Features")}">{self.topics(FEATURES, False)}</nav>
 <nav aria-label="{t("Ratgeber", "Guides")}">{self.topics((*READING, "tests"), False)}</nav>
-<nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link("about")}{self.link(GITHUB + "/discussions", t("Fragen und Wünsche", "Questions and wishes"))}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
+<nav aria-label="Ordo">{self.link("news")}{self.link("proof") if self.show_proof else ""}{self.link("about")}{self.link("graph")}{self.link(GITHUB + "/discussions", t("Fragen und Wünsche", "Questions and wishes"))}{self.link(GITHUB, "GitHub")}{self.link("privacy")}{self.link("imprint")}{self.lang_link()}</nav>
 </div></footer>'''
 
     def download(self):
@@ -442,6 +442,8 @@ class Page:
             return home(self)
         if self.key == "about":
             return about.page(self)
+        if self.key == "graph":
+            return graph.page(self)
         if self.key in ("privacy", "imprint"):
             return '<article class="wrap prose legal">' + legal.content(self.lang, self.key) + '</article>'
         if self.key == "tests":

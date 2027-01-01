@@ -20,6 +20,7 @@ ROUTES = {
     "alternative": ("files-by-google-alternative.html", "en/files-by-google-alternative.html"),
     "tests": ("tests.html", "en/tests.html"),
     "about": ("ueber.html", "en/about.html"),
+    "graph": ("graph.html", "en/graph.html"),
     "news": ("neu.html", "en/whats-new.html"),
     "privacy": ("datenschutz.html", "privacy.html"),
     "imprint": ("impressum.html", "imprint.html"),
@@ -40,6 +41,7 @@ LABELS = {
     "imprint": ("Impressum", "Legal notice"),
     "tests": ("So prüfen wir Ordo", "How we test Ordo"),
     "about": ("Über mich", "About me"),
+    "graph": ("Ordo als Graph", "Ordo as a graph"),
     "news": ("Was ist neu?", "What’s new"),
     "proof": ("Ordo in Aktion", "Ordo in action"),
 }
@@ -81,6 +83,13 @@ SHORT = {
     "about": (
         ("Wer hinter Ordo steht – Belkis Aslani", ABOUT_INTRO[0], "Ich bin Belkis."),
         ("The person behind Ordo – Belkis Aslani", ABOUT_INTRO[1], "I’m Belkis.")),
+    "graph": (
+        ("Ordo als Graph – Der Quellcode als Karte",
+         "Alle verbundenen Dateien der App auf einen Blick. Jeden Tag geprüft, zum Suchen, Vergrößern und Antippen.",
+         LABELS["graph"][0]),
+        ("Ordo as a graph – A map of the source code",
+         "Every connected file in the app at a glance. Checked every day. Search, zoom in and tap a dot to explore.",
+         LABELS["graph"][1])),
     "tests": (
         ("So prüfen wir Ordo – Vom Fehler bis zu Google Play",
          "Jeder Punkt steht für einen Test. Sieh, was wir vor einem Update prüfen und welche Fehler auf den Handys und dem Tablet aufgefallen sind.",

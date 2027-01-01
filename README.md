@@ -328,6 +328,8 @@ Ordo started on 14 November 2026 as a fork of [Material Files](https://github.co
 
 ## For developers
 
+[See the source code as a graph](https://beko2210.github.io/ordo/en/graph.html), checked every day.
+
 Ordo is built on [Material Files](https://github.com/zhanghai/MaterialFiles). Start with the [architecture](docs/ARCHITECTURE.md), [contribution rules](AGENTS.md) and [generated roadmap](docs/ROADMAP.md). The roadmap describes future work separately from the features available here.
 
 Build with **JDK 21** and the **Android SDK**. The native libraries use the NDK and CMake versions declared in Gradle; llama.cpp is a Git submodule.

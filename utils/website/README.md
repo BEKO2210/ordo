@@ -65,6 +65,8 @@ Alle Pfade beziehen sich auf `https://beko2210.github.io/ordo/`. Die Suchphrasen
 | `en/tests.html` | How we test Ordo – From a bug fix to Google Play | How is Ordo tested? |
 | `ueber.html` | Wer hinter Ordo steht – Belkis Aslani | Wer macht Ordo? |
 | `en/about.html` | The person behind Ordo – Belkis Aslani | Who makes Ordo? |
+| `graph.html` | Ordo als Graph – Der Quellcode als Karte | Wie ist Ordo aufgebaut? |
+| `en/graph.html` | Ordo as a graph – A map of the source code | How is Ordo built? |
 | `neu.html` | Was ist neu in Ordo {Version}? | Ordo Neuerungen |
 | `en/whats-new.html` | What’s new in Ordo {version}? | Ordo release notes |
 | `datenschutz.html` | Datenschutzerklärung für Ordo auf Android | Ordo Datenschutzerklärung |
@@ -115,7 +117,18 @@ node --test --test-isolation=none utils/website/test_*.mjs
 
 [content.py](content.py) enthält Pfade, Beschriftungen und Alternativtexte. Bei Inhaltsänderungen ohne Versionswechsel `lastmod` in [published.json](published.json) auf das tatsächliche Änderungsdatum setzen. Die Funktionsübersicht in [llms.md](llms.md) bei Bedarf mitpflegen. [home.py](home.py), [areas.py](areas.py) und [guides.py](guides.py) verwenden Querverweise wie `[Wortlaut](gallery)`. [examples.py](examples.py) ordnet Abschnitten über Seitenschlüssel und Position eine Abbildung zu. Nach Umstellungen beide Sprachen kontrollieren.
 
-Der Generator schreibt HTML, Sitemap und Linkliste. Bei `--check` beendet er sich mit Fehlerstatus, sobald eine Ausgabe fehlt oder abweicht. [check.py](check.py) führt die 30 bestehenden Adressen unabhängig vom Generator. Die Tests prüfen unter anderem beide Versionsstände, die neun Einstiege, die Verweise zum Weiterlesen, die Klangkurven, die Befehlssätze und die Größen der KI-Modelle gegen den App-Code. Sie prüfen Bildmaße, verfügbare Ausgabebreiten und unvollständige Medienpaare.
+Der Generator schreibt HTML, Sitemap und Linkliste. Bei `--check` beendet er sich mit Fehlerstatus, sobald eine Ausgabe fehlt oder abweicht. [check.py](check.py) führt die 32 bestehenden Adressen unabhängig vom Generator. Die Tests prüfen unter anderem beide Versionsstände, die neun Einstiege, die Verweise zum Weiterlesen, die Klangkurven, die Befehlssätze und die Größen der KI-Modelle gegen den App-Code. Sie prüfen Bildmaße, verfügbare Ausgabebreiten und unvollständige Medienpaare.
+
+### Graph
+
+[graph.py](graph.py) erzeugt die Seite, die Bedienung steht in [graph.js](../../docs/graph/graph.js) und wird nur dort geladen. Die Daten liegen getrennt davon in [data.json](../../docs/graph/data.json). Der Workflow [graph.yml](../../.github/workflows/graph.yml) prüft sie jeden Tag und nach jeder Änderung am App-Code und schreibt sie neu, wenn sich Dateien oder Verbindungen geändert haben. Dafür liest Graphify den Code ohne KI und [build.py](../graph/build.py) behält nur Verbindungen, die der Quelltext bestätigt. Von Hand:
+
+```sh
+python3 -m venv /tmp/graphify && /tmp/graphify/bin/pip install --require-hashes -r utils/graph/requirements.txt
+mkdir -p /tmp/scan/app/src/main && cp -r app/src/main/java /tmp/scan/app/src/main/
+(cd /tmp/scan && /tmp/graphify/bin/graphify update .)
+/tmp/graphify/bin/python utils/graph/build.py /tmp/scan/graphify-out/graph.json
+```
 
 ### Bilder und Bedienung
 
@@ -183,7 +196,7 @@ python3 utils/website/motion.py --sizes
 python3 utils/website/interactions.py
 ```
 
-[layout.py](layout.py) prüft alle 30 veröffentlichten Seiten in 17 Fenstergrößen. Mit `--width 390 980 1440` lässt sich eine Auswahl wiederholen. Die Kontaktbögen, Messwerte und Aufnahmen in `.shots/` bleiben lokal. Für den Vorher-Vergleich braucht [motion.py](motion.py) die damaligen HTML-Dateien samt `en/`, `site.js` und `site.css` unter `.shots/before/`. Mit `--before` verwendet es diesen Stand. `--scenes portrait pass` prüft einen Durchlauf bei ruhender Seite und das Weiterwischen am Foto vorbei.
+[layout.py](layout.py) prüft alle 32 veröffentlichten Seiten in 17 Fenstergrößen. Mit `--width 390 980 1440` lässt sich eine Auswahl wiederholen. Die Kontaktbögen, Messwerte und Aufnahmen in `.shots/` bleiben lokal. Für den Vorher-Vergleich braucht [motion.py](motion.py) die damaligen HTML-Dateien samt `en/`, `site.js` und `site.css` unter `.shots/before/`. Mit `--before` verwendet es diesen Stand. `--scenes portrait pass` prüft einen Durchlauf bei ruhender Seite und das Weiterwischen am Foto vorbei.
 
 `layout.py --gallery --sheets` wiederholt nur die beiden Fotoseiten mit allen sechs Werkzeugen. `motion.py --sizes` prüft die längsten Bewegungen in allen 17 Größen bei einer simulierten Bildfolge von 60 Hz. [interactions.py](interactions.py) prüft Antippen, Halten, Loslassen und Tastatur in beiden Sprachen, auch mit reduzierter Bewegung und ohne JavaScript. Auf den Testseiten prüft es zusätzlich die Auswahl am Kreis und mit den Pfeiltasten.
 

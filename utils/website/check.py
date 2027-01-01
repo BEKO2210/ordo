@@ -35,6 +35,7 @@ PUBLISHED = (
     ("tresor.html", "en/vault.html"),
     ("tests.html", "en/tests.html"),
     ("ueber.html", "en/about.html"),
+    ("graph.html", "en/graph.html"),
 )
 
 

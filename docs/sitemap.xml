@@ -169,6 +169,20 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/about.html"/>
   </url>
   <url>
+    <loc>https://beko2210.github.io/ordo/graph.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/graph.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/graph.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/graph.html"/>
+  </url>
+  <url>
+    <loc>https://beko2210.github.io/ordo/en/graph.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/graph.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://beko2210.github.io/ordo/en/graph.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://beko2210.github.io/ordo/en/graph.html"/>
+  </url>
+  <url>
     <loc>https://beko2210.github.io/ordo/neu.html</loc>
     <lastmod>2027-01-01</lastmod>
     <xhtml:link rel="alternate" hreflang="de" href="https://beko2210.github.io/ordo/neu.html"/>

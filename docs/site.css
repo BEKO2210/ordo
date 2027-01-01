@@ -648,6 +648,28 @@ td { color: var(--text) }
 .about li a, .about li:last-child { padding-block: max(.4em, 24px - .75em) }
 .about li a { display: block; width: fit-content; min-height: 48px }
 .signoff { color: var(--ink); font-weight: 500; margin-top: 1.6em; text-wrap: balance }
+.code-graph { --g0: #2056dc; --g1: #bc460f; --g2: #017469; --g3: #aa3070; --g4: #6740d0; --g5: #8a6100; --g6: #2f7d1f; --g7: #c22f2f; --g8: #0a7396; --g9: #66748f; }
+@media (prefers-color-scheme: dark) { .code-graph { --g0: #8db4ff; --g1: #ffac74; --g2: #5be3c6; --g3: #ff91bf; --g4: #b7a3ff; --g5: #ffd342; --g6: #7ee081; --g7: #ff8585; --g8: #57c7f2; --g9: #8a97b3; } }
+.code-graph .lead { max-width: 62ch; margin-top: .8em }
+.graph-count { color: var(--quiet); margin-top: .6em; min-height: 1.6em }
+.graph-areas { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem }
+.code-graph button { font: inherit; color: var(--ink); background: var(--tint); border: 1px solid var(--rule); border-radius: 99px; min-height: 48px; padding: .3rem 1rem; cursor: pointer }
+.graph-areas button { display: flex; align-items: center; gap: .55rem }
+.graph-areas i { width: .85rem; height: .85rem; border-radius: 50%; background: var(--dot) }
+.code-graph button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
+.graph-search { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; margin-block: 1.2rem }
+.graph-search label { min-height: 48px; display: flex; align-items: center }
+.graph-search input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--quiet); border-radius: .7rem; min-height: 48px; padding: .3rem .9rem; width: min(100%, 24rem) }
+.graph-stage { position: relative; height: min(76svh, 50rem, 115vw); min-height: 20rem; border: 1px solid var(--rule); border-radius: 1rem; overflow: hidden; background: var(--tint) }
+.graph-stage canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer }
+.graph-stage.near canvas { touch-action: none; cursor: grab }
+.graph-zoom { position: absolute; right: .7rem; bottom: .7rem; display: flex; gap: .4rem }
+.graph-zoom button { background: var(--paper); min-width: 48px; padding-inline: .8rem }
+.graph-info { margin-top: 1.2rem; min-height: 5rem }
+.graph-info h2 { font-size: 1.35rem; overflow-wrap: anywhere }
+.graph-info ul { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: .8rem 0 0; max-height: 17rem; overflow-y: auto }
+.graph-info li button { overflow-wrap: anywhere; text-align: left }
+.graph-note { color: var(--quiet); margin-top: 1.5rem; max-width: 71ch }
 main:has(.about) + footer { border-top: 1px solid var(--rule) }
 @media (max-width: 959px), (max-aspect-ratio: 4/5) {
   .about { display: block; max-width: 34rem; padding-top: 1rem }
