@@ -806,6 +806,11 @@ class VideoLookTest {
             val cards = sheet.tree().filterIsInstance<com.google.android.material.card.MaterialCardView>().toList()
             // The empty test film has no sound track, so that sheet has no card.
             assertTrue(name, (cards.isNotEmpty() || name == "tracks") && cards.all { it.background is android.graphics.drawable.GradientDrawable })
+            // The player is dark on a light phone as well: a card in the phone's colours would be white under white words.
+            assertEquals(name, emptyList<String>(), cards.map { (it.background as android.graphics.drawable.GradientDrawable).color!!.defaultColor }
+                .filter { it != activity.videoRaised }.map { "%08X".format(it) })
+            assertEquals(name, emptyList<String>(), sheet.tree().filter { it.context.isDarkScreen != activity.isDarkScreen && it !== sheet }
+                .map { it.javaClass.simpleName }.distinct().toList())
             activity.supportFragmentManager.fragments.forEach { (it as? androidx.fragment.app.DialogFragment)?.dismissAllowingStateLoss() }
             dialog.dismiss()
             shadowOf(Looper.getMainLooper()).idle()

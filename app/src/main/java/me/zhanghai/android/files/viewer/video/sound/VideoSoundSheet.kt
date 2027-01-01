@@ -70,7 +70,9 @@ class VideoSoundSheet : BottomSheetDialogFragment(), HeadphonesHost {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog = BottomSheetDialog(requireContext(), theme)
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
-        _binding = VideoSoundSheetBinding.inflate(inflater, container, false)
+        // The window has the app's colours, which may be light; the player and its sheets are always dark.
+        val themed = if (Settings.isNewDesign) LayoutInflater.from(requireContext()) else inflater
+        _binding = VideoSoundSheetBinding.inflate(themed, container, false)
         return binding.root
     }
 
