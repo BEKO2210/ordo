@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2027-01-01**.
 
 ## Aktuelle Version
 
-[v1\.7\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.7.0) – Ordo 1\.7\.0 (2027-01-01)
+[v1\.8\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.8.0) – Ordo 1\.8\.0 (2027-01-01)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.8\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.8.0) (2027-01-01) – Ordo 1\.8\.0: \*\*On Google Play for everyone\.\*\*
 - [v1\.7\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.7.0) (2027-01-01) – Ordo 1\.7\.0: \*\*On Google Play for everyone\.\*\*
 - [v1\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.6.0) (2026-12-30) – Ordo 1\.6\.0: \*\*On Google Play for everyone since December 30, 2026\.\*\* This release also brings everything from 1\.5\.0 and 1\.5\.1\.
 - [v1\.4\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.4.0) (2026-12-29) – Ordo 1\.4\.0: Ordo 1\.4\.0:
@@ -288,9 +289,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.7\.0
+## Änderungen seit v1\.8\.0
 
-- [\#673 Ordo 1\.8\.0](https://github.com/BEKO2210/ordo/pull/673)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
