@@ -291,6 +291,7 @@ Issues:
 
 ## Änderungen seit v1\.8\.0
 
+- [\#686 Website: Ordo's code as a graph, redrawn every day](https://github.com/BEKO2210/ordo/pull/686)
 - [\#676 App icons: Inlay and Fold in all eight colours](https://github.com/BEKO2210/ordo/pull/676)
 - [\#680 Show Ordo Video's Sound sheet in the player's dark colours when Ordo is light](https://github.com/BEKO2210/ordo/pull/680)
 - [\#679 Remember the speaker's volume boost and let the volume swipe go beyond 100 %](https://github.com/BEKO2210/ordo/pull/679)
