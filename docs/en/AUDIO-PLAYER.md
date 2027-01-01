@@ -81,9 +81,12 @@ For quiet recordings, open **Sound** and tap **+ Louder**. Each tap changes gain
 At 200% Ordo doubles the amplitude before limiting. Tap **Set to 100%** to reset in one step.
 The buttons leave Android’s volume unchanged.
 
-The setting lasts for this track, including pauses and seeks. **Also for the next tracks** keeps it
+On the built-in speaker Ordo remembers the level for good, shared by Music and Video. There the volume swipe in
+a video also goes beyond 100%.
+
+On any other output the setting lasts for this track, including pauses and seeks. **Also for the next tracks** keeps it
 until the queue ends. Gain rises gradually again at the start of each track. Starting a new queue,
-changing outputs, casting or restarting resets it to 100%. Music and Video have separate levels.
+changing outputs, casting or restarting resets it to 100% there. Music and Video have separate levels there.
 Ordo asks once per headphone output after each app start. Turn your headphones down first.
 
 The controls require local PCM mixing. The sheet explains when passthrough, bit-perfect hi-res USB,

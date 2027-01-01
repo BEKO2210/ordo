@@ -55,6 +55,7 @@ internal class VideoGestures(private val slopPx: Float) {
         const val SEEK_FULL_WIDTH_MS = 150_000L
         // A sweep over 60 % of the height goes from 0 to 100 %.
         const val LEVEL_FULL_HEIGHT_FRACTION = 0.6f
+        private const val BOOST_THRESHOLD = 0.1f
 
         /** Where a horizontal swipe of [dxPx] lands, within the video; unknown length stays unbounded above. */
         fun seekTarget(startMs: Long, dxPx: Float, widthPx: Int, durationMs: Long): Long {
@@ -76,15 +77,19 @@ internal class VideoGestures(private val slopPx: Float) {
             return kotlin.math.round(levelAfter(start, dyPx, heightPx) * maxIndex).toInt().coerceIn(0, maxIndex)
         }
 
-        /** Android volume first, extra gain only beyond the top and only after a deliberate step in Sound. */
-        fun volume(start: Int, max: Int, boost: Int, dy: Float, height: Int): Pair<Int, Int> {
-            if (boost <= VolumeBoost.NORMAL || max <= 0 || height <= 0) {
+        /** Android volume first, extra gain only beyond the top and only where it [canBoost]. */
+        fun volume(
+            start: Int, max: Int, boost: Int, dy: Float, height: Int, canBoost: Boolean = boost > VolumeBoost.NORMAL
+        ): Pair<Int, Int> {
+            if (!canBoost || max <= 0 || height <= 0) {
                 return volumeIndex(start, max, dy, height) to VolumeBoost.NORMAL
             }
             val sweep = height * LEVEL_FULL_HEIGHT_FRACTION
             val pastTop = -dy / sweep - (max - start).toFloat() / max
             if (start < max && pastTop <= 0f) return volumeIndex(start, max, dy, height) to boost
-            val level = boost + pastTop * 100
+            // Entering the boost takes a bit more of a swipe, so that full volume stays easy to hit.
+            val pull = if (boost == VolumeBoost.NORMAL) (pastTop - BOOST_THRESHOLD).coerceAtLeast(minOf(pastTop, 0f)) else pastTop
+            val level = boost + pull * 100
             if (level < VolumeBoost.NORMAL) return volumeIndex(max, max, (100 - level) * sweep / 100, height) to 100
             val steps = (level / VolumeBoost.STEP).roundToInt()
             return max to (steps * VolumeBoost.STEP).coerceAtMost(VolumeBoost.MAX)

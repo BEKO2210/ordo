@@ -405,6 +405,10 @@ object Settings {
         get() = DESIGN.valueCompat == "golden"
 
     /** The number of a pair in ComboCatalogue that colours the new design, 0 for Ordo's own colours; see ColourWorld. */
+    /** Extra volume of the device's own speaker in percent, shared by music and video. */
+    val SPEAKER_BOOST: SettingLiveData<Int> =
+        IntegerSettingLiveData(R.string.pref_key_speaker_boost, R.integer.pref_default_value_speaker_boost)
+
     val COLOUR_WORLD: SettingLiveData<Int> =
         IntegerSettingLiveData(R.string.pref_key_colour_world, R.integer.pref_default_value_colour_world)
 

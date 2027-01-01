@@ -70,19 +70,30 @@ exercise() {
     check "$1 reaches 150 %" value_is 150
     check "$1 minus" tap_control boostMinus
     check "$1 reaches 140 %" value_is 140
-    check_or_abort "$1 can opt in for this queue" tap_control boostFollowing
-    check "$1 keeps the switch on" queue_checked
+    if reach boostFollowing; then
+        check_or_abort "$1 can opt in for this queue" tap_control boostFollowing
+        check "$1 keeps the switch on" queue_checked
+    else
+        # The device's own speaker keeps its level, also in the other player and after a restart (#630).
+        check_or_abort "the speaker's level is opened again in $2" open_sound "$2"
+        check "$2 starts with the speaker's 140 %" value_is 140
+    fi
     check_or_abort "$1 one tap to reset" tap_control boostReset
     check "$1 returns to 100 %" value_is 100
     check "$1 hides the queue switch" ui waitgone boostFollowing 2
     still_muted
 }
-check_or_abort "open silent music" open_silent quiet.wav audio.AudioPlayerActivity
-check_or_abort "open music sound sheet" ui tap actionSound
-sleep 1
-exercise Music
-check_or_abort "open silent video" open_silent quiet.mp4 video.VideoPlayerActivity
-video_menu "Klang|Sound"
-exercise Video
+open_sound() {
+    case "$1" in
+        Music) open_silent quiet.wav audio.AudioPlayerActivity && ui tap actionSound && sleep 1 ;;
+        Video) open_silent quiet.mp4 video.VideoPlayerActivity && video_menu "Klang|Sound" ;;
+    esac && reach boostPlus
+}
+# A level left over from someone's use of the app is put back to 100 % first.
+start() { check_or_abort "open the sound of $1" open_sound "$1"; ui has boostReset && tap_control boostReset; }
+start Music
+exercise Music Video
+start Video
+exercise Video Music
 back 1
 finish
