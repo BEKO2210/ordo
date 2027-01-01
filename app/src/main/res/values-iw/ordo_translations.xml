@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">צבע העמוד</string>
     <string name="pdf_tool_turn">דפדוף</string>
     <string name="launcher_icon_style_title">סגנון סמלים</string>
-    <string name="launcher_icon_style_summary">בסגנון Pulse כל אפליקציה מוצגת בצבע שנבחר עבורה. הסגנונות Inlay ו־Fold מוצגים בכחול.</string>
-    <string name="launcher_color_style_summary">הצבעים חלים על Pulse בלבד. הסגנונות Inlay ו־Fold נשארים כחולים.</string>
+    <string name="launcher_icon_style_summary">בסגנונות Pulse, ‏Inlay ו־Fold כל אפליקציה מוצגת בצבע שנבחר עבורה.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

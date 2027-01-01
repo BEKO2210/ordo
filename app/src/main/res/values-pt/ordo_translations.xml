@@ -596,8 +596,7 @@
     <string name="settings_section_launcher_icons_summary">Ícones próprios para apps integrados e cores dos ícones</string>
     <string name="launcher_icons_info">O Ordo nunca ativa um ícone sozinho.</string>
     <string name="launcher_icon_style_title">Estilo dos ícones</string>
-    <string name="launcher_icon_style_summary">Pulso usa a cor escolhida para cada app. Intársia e Dobra são azuis.</string>
-    <string name="launcher_color_style_summary">As cores aplicam-se ao Pulso; Intársia e Dobra permanecem azuis.</string>
+    <string name="launcher_icon_style_summary">Pulso, Intársia e Dobra usam a cor escolhida para cada app.</string>
     <string name="launcher_icon_style_pulse">Pulso</string>
     <string name="launcher_icon_style_inlay">Intársia</string>
     <string name="launcher_icon_style_fold">Dobra</string>

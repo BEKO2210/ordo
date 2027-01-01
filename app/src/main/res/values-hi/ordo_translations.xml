@@ -626,8 +626,7 @@
     <string name="settings_section_launcher_icons_summary">बिल्ट-इन ऐप्स के लिए अलग आइकन और आइकन के रंग</string>
     <string name="launcher_icons_info">सिर्फ़ आप आइकन चालू करते हैं</string>
     <string name="launcher_icon_style_title">आइकॉन शैली</string>
-    <string name="launcher_icon_style_summary">पल्स हर ऐप के लिए चुना रंग इस्तेमाल करता है। इनले और फोल्ड नीले हैं।</string>
-    <string name="launcher_color_style_summary">रंग पल्स पर लागू होते हैं; इनले और फोल्ड नीले ही रहते हैं।</string>
+    <string name="launcher_icon_style_summary">पल्स, इनले और फोल्ड हर ऐप के लिए चुना रंग इस्तेमाल करते हैं।</string>
     <string name="launcher_icon_style_pulse">पल्स</string>
     <string name="launcher_icon_style_inlay">इनले</string>
     <string name="launcher_icon_style_fold">फोल्ड</string>

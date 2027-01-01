@@ -96,8 +96,7 @@
     <string name="settings_section_launcher_icons_summary">Own icons for built-in apps, and icon colours</string>
     <string name="launcher_icons_info">Ordo never turns an icon on by itself.</string>
     <string name="launcher_icon_style_title">Icon style</string>
-    <string name="launcher_icon_style_summary">Pulse uses each app’s chosen colour. Inlay and Fold use blue.</string>
-    <string name="launcher_color_style_summary">Colours apply to Pulse; Inlay and Fold stay blue.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay and Fold use the colour you choose for each app.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

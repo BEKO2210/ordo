@@ -45,14 +45,11 @@ class BuiltInAppTest {
     fun theManifestDeclaresEveryColourAndStyleAliasAndOnlyOrdosBlueIsOn() {
         val aliases = manifest.children("activity-alias")
         assertEquals(
-            (prefixes.flatMap { prefix -> IconColor.entries.map { IconAliases.name(prefix, it) } } +
-                BuiltInApp.available.flatMap { app ->
-                    IconStyle.entries.drop(1).map {
-                        IconAliases.name(app.aliasPrefix!!, IconColor.BLUE, it)
-                    }
-                }).sorted(),
+            prefixes.flatMap { IconAliases.all(it) }.sorted(),
             aliases.map { it.attr("name") }.sorted()
         )
+        // Six icons in eight colours, and the five built-in apps in two more styles.
+        assertEquals(6 * 8 + 5 * 2 * 8, aliases.size)
         val activities = manifest.children("activity").map { it.attr("name") }.toSet()
         for (alias in aliases) {
             val name = alias.attr("name")
@@ -103,16 +100,34 @@ class BuiltInAppTest {
         for (app in BuiltInApp.available) {
             val prefix = app.aliasPrefix!!
             for (style in IconStyle.entries.drop(1)) {
-                val resource = aliases.getValue(IconAliases.name(prefix, IconColor.BLUE, style))
-                    .attr("icon").removePrefix("@mipmap/")
-                assertEquals(
-                    resource, R.mipmap::class.java.getField(resource).getInt(null),
-                    LauncherIcons.iconRes(prefix, IconColor.BLUE, style)
-                )
+                for (color in IconColor.entries) {
+                    val resource = aliases.getValue(IconAliases.name(prefix, color, style))
+                        .attr("icon").removePrefix("@mipmap/")
+                    assertEquals(
+                        resource, R.mipmap::class.java.getField(resource).getInt(null),
+                        LauncherIcons.iconRes(prefix, color, style)
+                    )
+                    val colorName = color.name.lowercase().takeIf { color != IconColor.BLUE }
+                    assertEquals(
+                        listOfNotNull("ic_launcher", app.name.lowercase(), style.name.lowercase(), colorName)
+                            .joinToString("_"),
+                        resource
+                    )
+                }
             }
         }
         assertEquals(null, LauncherIcons.iconRes("missing", IconColor.BLUE))
         assertEquals(null, LauncherIcons.iconRes(IconAliases.HOME, IconColor.BLUE, IconStyle.INLAY))
+    }
+
+    @Test
+    fun theStyleIconsFromBeforeTheColoursKeepTheirNames() {
+        // Renamed, an icon that is on the home screen would disappear with the update.
+        for (app in BuiltInApp.available) {
+            val prefix = app.aliasPrefix!!
+            assertEquals("${prefix}Inlay", IconAliases.name(prefix, IconColor.BLUE, IconStyle.INLAY))
+            assertEquals("${prefix}Fold", IconAliases.name(prefix, IconColor.BLUE, IconStyle.FOLD))
+        }
     }
 
     @Test
@@ -174,23 +189,25 @@ class BuiltInAppTest {
     fun choosingAStyleLeavesExactlyOneAliasOnAndNeverNone() {
         for (app in BuiltInApp.available) {
             val prefix = app.aliasPrefix!!
-            val aliases = IconColor.entries.map { IconAliases.name(prefix, it) } +
-                IconStyle.entries.drop(1).map { IconAliases.name(prefix, IconColor.BLUE, it) }
-            val starts = aliases.map { setOf(it) } + listOf(
+            val starts = IconAliases.all(prefix).map { setOf(it) } + listOf(
                 emptySet(),
                 setOf(IconAliases.name(prefix, IconColor.BLUE), IconAliases.name(prefix, IconColor.RED))
             )
             for (start in starts) {
-                for (style in IconStyle.entries) {
+                for ((style, color) in IconStyle.entries.flatMap { s -> IconColor.entries.map { s to it } }) {
                     val on = start.toMutableSet()
-                    val switches = IconAliases.switchesFor(prefix, IconColor.AMBER, style) { it in on }
+                    val switches = IconAliases.switchesFor(prefix, color, style) { it in on }
                     for ((alias, enable) in switches) {
                         if (enable) on += alias else on -= alias
                         assertTrue("$start -> $style: no entry after $alias", start.isEmpty() || on.isNotEmpty())
                     }
-                    assertEquals("$start -> $style", setOf(IconAliases.name(prefix, IconColor.AMBER, style)), on)
+                    assertEquals("$start -> $style $color", setOf(IconAliases.name(prefix, color, style)), on)
                     assertEquals(style, IconAliases.currentStyle(prefix) { it in on })
+                    assertEquals(color, IconAliases.current(prefix) { it in on })
                 }
+                val on = start.toMutableSet()
+                IconAliases.switchesOff(prefix) { it in on }.forEach { (alias, _) -> on -= alias }
+                assertEquals(emptySet<String>(), on)
             }
         }
     }

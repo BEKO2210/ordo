@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.preference.PreferenceViewHolder
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.IconAliases
 import me.zhanghai.android.files.launcher.IconColor
 import me.zhanghai.android.files.launcher.IconStyle
@@ -117,6 +118,18 @@ class IconColorPreferenceTest {
 
         targets[IconColor.RED.ordinal].performClick()
         assertEquals(2, requested.size)
+    }
+
+    @Test
+    fun noStyleSaysThatItsColoursDoNotCount() {
+        for (style in IconStyle.entries) {
+            val preference = IconColorPreference(controller.get(), BuiltInApp.MUSIC.aliasPrefix!!) { true }.apply {
+                title = "Ordo Music"
+                show(IconColor.VIOLET, iconOn = true, pending = false, style = style)
+            }
+            val root = bind(preference)
+            assertEquals(style.name, View.GONE, root.findViewById<TextView>(android.R.id.summary).visibility)
+        }
     }
 
     @Test

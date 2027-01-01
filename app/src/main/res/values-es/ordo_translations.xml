@@ -596,8 +596,7 @@
     <string name="settings_section_launcher_icons_summary">Iconos propios para las apps integradas y colores de iconos</string>
     <string name="launcher_icons_info">Ordo nunca activa un icono por sí solo.</string>
     <string name="launcher_icon_style_title">Estilo de icono</string>
-    <string name="launcher_icon_style_summary">Pulso usa el color elegido para cada app. Incrustación y Pliegue son azules.</string>
-    <string name="launcher_color_style_summary">Los colores se aplican a Pulso; Incrustación y Pliegue siguen en azul.</string>
+    <string name="launcher_icon_style_summary">Pulso, Incrustación y Pliegue usan el color elegido para cada app.</string>
     <string name="launcher_icon_style_pulse">Pulso</string>
     <string name="launcher_icon_style_inlay">Incrustación</string>
     <string name="launcher_icon_style_fold">Pliegue</string>

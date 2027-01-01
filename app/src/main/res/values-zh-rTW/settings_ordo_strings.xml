@@ -92,8 +92,7 @@
     <string name="settings_section_launcher_icons_summary">內建應用程式的獨立圖示和圖示顏色</string>
     <string name="launcher_icons_info">Ordo 絕不會自動啟用圖示。</string>
     <string name="launcher_icon_style_title">圖示樣式</string>
-    <string name="launcher_icon_style_summary">節拍使用各應用程式選定的顏色。鑲嵌和摺疊為藍色。</string>
-    <string name="launcher_color_style_summary">顏色適用於節拍；鑲嵌和摺疊維持藍色。</string>
+    <string name="launcher_icon_style_summary">節拍、鑲嵌和摺疊使用各應用程式選定的顏色。</string>
     <string name="launcher_icon_style_pulse">節拍</string>
     <string name="launcher_icon_style_inlay">鑲嵌</string>
     <string name="launcher_icon_style_fold">摺疊</string>

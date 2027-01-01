@@ -23,8 +23,8 @@ import me.zhanghai.android.files.app.defaultSharedPreferences
 import me.zhanghai.android.files.util.withDiskAccessAllowed
 
 /**
- * Ordo's built-in apps that can get their own launcher icon. Pulse reuses the existing colour aliases; Inlay and Fold
- * each have one blue alias. An app without [aliasPrefix] is announced in the settings but has no icon to switch on.
+ * Ordo's built-in apps that can get their own launcher icon. Every style has an alias for
+ * every colour. An app without [aliasPrefix] is announced in the settings but has no icon to switch on.
  * Nothing here is ever enabled by Ordo itself: only the user's switch does it.
  */
 enum class BuiltInApp(val aliasPrefix: String?, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
@@ -55,7 +55,7 @@ enum class BuiltInApp(val aliasPrefix: String?, @StringRes val labelRes: Int, @D
 }
 
 /**
- * The background colours an icon can have in Pulse, in the order of utils/launcher-icon-colors.py, which writes the
+ * The background colours an icon can have, in the order of utils/launcher-icon-colors.py, which writes the
  * icons and aliases. Blue is the original colour and default; its aliases are the hand-written `HomeAlias`,
  * `MusicAlias` and `VideoAlias`.
  */
@@ -83,21 +83,30 @@ object IconAliases {
 
     fun name(prefix: String, color: IconColor): String = prefix + color.aliasSuffix
 
+    /** `MusicInlay` and `MusicFold` are blue: their names are from before the styles had colours and stay as they are. */
     fun name(prefix: String, color: IconColor, style: IconStyle): String =
-        if (style == IconStyle.PULSE) name(prefix, color) else prefix + style.aliasSuffix
+        when {
+            style == IconStyle.PULSE -> name(prefix, color)
+            color == IconColor.BLUE -> prefix + style.aliasSuffix
+            else -> prefix + style.aliasSuffix + color.aliasSuffix
+        }
+
+    /** Ordo's own icon has only one drawing. */
+    private fun styles(prefix: String): List<IconStyle> =
+        if (prefix == HOME) listOf(IconStyle.PULSE) else IconStyle.entries
+
+    fun all(prefix: String): List<String> =
+        styles(prefix).flatMap { style -> IconColor.entries.map { name(prefix, it, style) } }
 
     /** Only Ordo's blue icon is enabled in the manifest. */
     fun enabledByDefault(alias: String): Boolean = alias == name(HOME, IconColor.BLUE)
 
     /** The colour whose alias is on, or null when none is (a built-in app switched off). */
     fun current(prefix: String, isEnabled: (String) -> Boolean): IconColor? =
-        IconColor.entries.firstOrNull { isEnabled(name(prefix, it)) }
+        IconColor.entries.firstOrNull { color -> styles(prefix).any { isEnabled(name(prefix, color, it)) } }
 
     fun currentStyle(prefix: String, isEnabled: (String) -> Boolean): IconStyle? =
-        when {
-            current(prefix, isEnabled) != null -> IconStyle.PULSE
-            else -> IconStyle.entries.drop(1).firstOrNull { isEnabled(name(prefix, IconColor.BLUE, it)) }
-        }
+        styles(prefix).firstOrNull { style -> IconColor.entries.any { isEnabled(name(prefix, it, style)) } }
 
     /**
      * The switches that leave exactly [color] on, in order: the new alias goes on before the others go off, so there
@@ -113,10 +122,7 @@ object IconAliases {
         isEnabled: (String) -> Boolean
     ): List<Pair<String, Boolean>> =
         (listOf(name(prefix, color, style) to true) +
-            (IconColor.entries.map { name(prefix, it) } +
-                IconStyle.entries.drop(1).map { name(prefix, IconColor.BLUE, it) })
-                .filter { it != name(prefix, color, style) }
-                .map { it to false })
+            all(prefix).filter { it != name(prefix, color, style) }.map { it to false })
             .filter { (alias, on) -> isEnabled(alias) != on }
 
     /** A saved colour differs from the one on the home screen (an icon switched off has none and is left alone). */
@@ -125,9 +131,7 @@ object IconAliases {
 
     /** Switching a built-in app off: every colour of it goes off. */
     fun switchesOff(prefix: String, isEnabled: (String) -> Boolean): List<Pair<String, Boolean>> =
-        (IconColor.entries.map { name(prefix, it) } +
-            IconStyle.entries.drop(1).map { name(prefix, IconColor.BLUE, it) })
-            .filter(isEnabled).map { it to false }
+        all(prefix).filter(isEnabled).map { it to false }
 }
 
 /** Reads and switches the launcher icons of Ordo and its built-in apps through the real component state. */
@@ -195,25 +199,77 @@ object LauncherIcons {
     @DrawableRes
     internal fun iconRes(prefix: String, color: IconColor, style: IconStyle = IconStyle.PULSE): Int? {
         if (style != IconStyle.PULSE) {
-            return when (style) {
+            // In the order of IconColor.
+            val icons = when (style) {
                 IconStyle.PULSE -> null
                 IconStyle.INLAY -> when (prefix) {
-                    "me.zhanghai.android.files.launcher.Music" -> R.mipmap.ic_launcher_music_inlay
-                    "me.zhanghai.android.files.launcher.Video" -> R.mipmap.ic_launcher_video_inlay
-                    "me.zhanghai.android.files.launcher.Images" -> R.mipmap.ic_launcher_images_inlay
-                    "me.zhanghai.android.files.launcher.Text" -> R.mipmap.ic_launcher_text_inlay
-                    "me.zhanghai.android.files.launcher.Pdf" -> R.mipmap.ic_launcher_pdf_inlay
+                    "me.zhanghai.android.files.launcher.Music" -> intArrayOf(
+                        R.mipmap.ic_launcher_music_inlay, R.mipmap.ic_launcher_music_inlay_teal,
+                        R.mipmap.ic_launcher_music_inlay_green, R.mipmap.ic_launcher_music_inlay_amber,
+                        R.mipmap.ic_launcher_music_inlay_red, R.mipmap.ic_launcher_music_inlay_pink,
+                        R.mipmap.ic_launcher_music_inlay_violet, R.mipmap.ic_launcher_music_inlay_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Video" -> intArrayOf(
+                        R.mipmap.ic_launcher_video_inlay, R.mipmap.ic_launcher_video_inlay_teal,
+                        R.mipmap.ic_launcher_video_inlay_green, R.mipmap.ic_launcher_video_inlay_amber,
+                        R.mipmap.ic_launcher_video_inlay_red, R.mipmap.ic_launcher_video_inlay_pink,
+                        R.mipmap.ic_launcher_video_inlay_violet, R.mipmap.ic_launcher_video_inlay_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Images" -> intArrayOf(
+                        R.mipmap.ic_launcher_images_inlay, R.mipmap.ic_launcher_images_inlay_teal,
+                        R.mipmap.ic_launcher_images_inlay_green, R.mipmap.ic_launcher_images_inlay_amber,
+                        R.mipmap.ic_launcher_images_inlay_red, R.mipmap.ic_launcher_images_inlay_pink,
+                        R.mipmap.ic_launcher_images_inlay_violet, R.mipmap.ic_launcher_images_inlay_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Text" -> intArrayOf(
+                        R.mipmap.ic_launcher_text_inlay, R.mipmap.ic_launcher_text_inlay_teal,
+                        R.mipmap.ic_launcher_text_inlay_green, R.mipmap.ic_launcher_text_inlay_amber,
+                        R.mipmap.ic_launcher_text_inlay_red, R.mipmap.ic_launcher_text_inlay_pink,
+                        R.mipmap.ic_launcher_text_inlay_violet, R.mipmap.ic_launcher_text_inlay_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Pdf" -> intArrayOf(
+                        R.mipmap.ic_launcher_pdf_inlay, R.mipmap.ic_launcher_pdf_inlay_teal,
+                        R.mipmap.ic_launcher_pdf_inlay_green, R.mipmap.ic_launcher_pdf_inlay_amber,
+                        R.mipmap.ic_launcher_pdf_inlay_red, R.mipmap.ic_launcher_pdf_inlay_pink,
+                        R.mipmap.ic_launcher_pdf_inlay_violet, R.mipmap.ic_launcher_pdf_inlay_graphite
+                    )
                     else -> null
                 }
                 IconStyle.FOLD -> when (prefix) {
-                    "me.zhanghai.android.files.launcher.Music" -> R.mipmap.ic_launcher_music_fold
-                    "me.zhanghai.android.files.launcher.Video" -> R.mipmap.ic_launcher_video_fold
-                    "me.zhanghai.android.files.launcher.Images" -> R.mipmap.ic_launcher_images_fold
-                    "me.zhanghai.android.files.launcher.Text" -> R.mipmap.ic_launcher_text_fold
-                    "me.zhanghai.android.files.launcher.Pdf" -> R.mipmap.ic_launcher_pdf_fold
+                    "me.zhanghai.android.files.launcher.Music" -> intArrayOf(
+                        R.mipmap.ic_launcher_music_fold, R.mipmap.ic_launcher_music_fold_teal,
+                        R.mipmap.ic_launcher_music_fold_green, R.mipmap.ic_launcher_music_fold_amber,
+                        R.mipmap.ic_launcher_music_fold_red, R.mipmap.ic_launcher_music_fold_pink,
+                        R.mipmap.ic_launcher_music_fold_violet, R.mipmap.ic_launcher_music_fold_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Video" -> intArrayOf(
+                        R.mipmap.ic_launcher_video_fold, R.mipmap.ic_launcher_video_fold_teal,
+                        R.mipmap.ic_launcher_video_fold_green, R.mipmap.ic_launcher_video_fold_amber,
+                        R.mipmap.ic_launcher_video_fold_red, R.mipmap.ic_launcher_video_fold_pink,
+                        R.mipmap.ic_launcher_video_fold_violet, R.mipmap.ic_launcher_video_fold_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Images" -> intArrayOf(
+                        R.mipmap.ic_launcher_images_fold, R.mipmap.ic_launcher_images_fold_teal,
+                        R.mipmap.ic_launcher_images_fold_green, R.mipmap.ic_launcher_images_fold_amber,
+                        R.mipmap.ic_launcher_images_fold_red, R.mipmap.ic_launcher_images_fold_pink,
+                        R.mipmap.ic_launcher_images_fold_violet, R.mipmap.ic_launcher_images_fold_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Text" -> intArrayOf(
+                        R.mipmap.ic_launcher_text_fold, R.mipmap.ic_launcher_text_fold_teal,
+                        R.mipmap.ic_launcher_text_fold_green, R.mipmap.ic_launcher_text_fold_amber,
+                        R.mipmap.ic_launcher_text_fold_red, R.mipmap.ic_launcher_text_fold_pink,
+                        R.mipmap.ic_launcher_text_fold_violet, R.mipmap.ic_launcher_text_fold_graphite
+                    )
+                    "me.zhanghai.android.files.launcher.Pdf" -> intArrayOf(
+                        R.mipmap.ic_launcher_pdf_fold, R.mipmap.ic_launcher_pdf_fold_teal,
+                        R.mipmap.ic_launcher_pdf_fold_green, R.mipmap.ic_launcher_pdf_fold_amber,
+                        R.mipmap.ic_launcher_pdf_fold_red, R.mipmap.ic_launcher_pdf_fold_pink,
+                        R.mipmap.ic_launcher_pdf_fold_violet, R.mipmap.ic_launcher_pdf_fold_graphite
+                    )
                     else -> null
                 }
             }
+            return icons?.get(color.ordinal)
         }
         return when (prefix) {
             IconAliases.HOME -> when (color) {
@@ -286,14 +342,14 @@ object LauncherIcons {
      */
     fun setColor(context: Context, prefix: String, color: IconColor): Boolean {
         defaultSharedPreferences.edit { putString(colorKey(prefix), color.name) }
-        if (style(context, prefix) != IconStyle.PULSE) return true
+        val style = style(context, prefix) ?: return true
         if (prefix == IconAliases.HOME) {
             // One UI (Galaxy Tab S9, measured 17.11.2026) closes Ordo's task when the alias that started it is
             // disabled, DONT_KILL_APP or not: Ordo's own icon changes only once Ordo is in the background.
             applyInBackground(context, prefix)
             return true
         }
-        return apply(context, IconAliases.switchesFor(prefix, color) { isAliasEnabled(context, it) })
+        return apply(context, IconAliases.switchesFor(prefix, color, style) { isAliasEnabled(context, it) })
     }
 
     /** Changes active built-in app aliases without restarting Ordo; the home-screen icon is not included. */

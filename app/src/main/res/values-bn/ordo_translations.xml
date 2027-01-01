@@ -626,8 +626,7 @@
     <string name="settings_section_launcher_icons_summary">বিল্ট-ইন অ্যাপের নিজস্ব আইকন এবং আইকনের রঙ</string>
     <string name="launcher_icons_info">শুধু আপনিই আইকন চালু করেন</string>
     <string name="launcher_icon_style_title">আইকনের ধরন</string>
-    <string name="launcher_icon_style_summary">পালস প্রতিটি অ্যাপের বেছে নেওয়া রং ব্যবহার করে। ইনলে ও ভাঁজ নীল।</string>
-    <string name="launcher_color_style_summary">রং পালসের ক্ষেত্রে প্রযোজ্য; ইনলে ও ভাঁজ নীলই থাকে।</string>
+    <string name="launcher_icon_style_summary">পালস, ইনলে ও ভাঁজ প্রতিটি অ্যাপের বেছে নেওয়া রং ব্যবহার করে।</string>
     <string name="launcher_icon_style_pulse">পালস</string>
     <string name="launcher_icon_style_inlay">ইনলে</string>
     <string name="launcher_icon_style_fold">ভাঁজ</string>

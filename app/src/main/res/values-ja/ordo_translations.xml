@@ -596,8 +596,7 @@
     <string name="settings_section_launcher_icons_summary">内蔵アプリの専用アイコンとアイコンの色</string>
     <string name="launcher_icons_info">アイコンは手動でのみ有効化</string>
     <string name="launcher_icon_style_title">アイコンのスタイル</string>
-    <string name="launcher_icon_style_summary">パルスは各アプリで選んだ色を使用します。インレイと折りたたみは青です。</string>
-    <string name="launcher_color_style_summary">色はパルスに適用されます。インレイと折りたたみは青のままです。</string>
+    <string name="launcher_icon_style_summary">パルス、インレイ、折りたたみは、各アプリで選んだ色を使用します。</string>
     <string name="launcher_icon_style_pulse">パルス</string>
     <string name="launcher_icon_style_inlay">インレイ</string>
     <string name="launcher_icon_style_fold">折りたたみ</string>

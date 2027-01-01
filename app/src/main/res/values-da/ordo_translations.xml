@@ -2237,8 +2237,7 @@
     <string name="pdf_tool_paper">Sidefarve</string>
     <string name="pdf_tool_turn">Sideskift</string>
     <string name="launcher_icon_style_title">Ikonstil</string>
-    <string name="launcher_icon_style_summary">Pulse bruger den valgte farve for hver app. Inlay og Fold er blå.</string>
-    <string name="launcher_color_style_summary">Farverne gælder for Pulse. Inlay og Fold forbliver blå.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay og Fold bruger den valgte farve for hver app.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>
