@@ -5,6 +5,11 @@
 
 package me.zhanghai.android.files.ui
 
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextUtils
+import android.widget.TextView
+
 /**
  * The owner's rule that a word never breaks in the middle ("Absp-ielen", "Zufäll-ig"). Debug builds check every
  * visible text on screen with it (e2e/no-midword-breaks.sh reads what they log).
@@ -36,18 +41,74 @@ object WordBreaks {
 
     /**
      * For a label of a few lines: once laid out, a text that still breaks inside a word (one long word without any
-     * place to wrap) becomes a single line shortened in the middle, so the word is cut by "…" and never wrapped.
+     * place to wrap) becomes a single line shortened [where], so the word is cut by "…" and never wrapped.
      */
-    fun keepWordsWhole(view: android.widget.TextView) {
+    fun keepWordsWhole(view: TextView, where: TextUtils.TruncateAt = TextUtils.TruncateAt.MIDDLE) {
         view.post {
             val layout = view.layout ?: return@post
             val ends = IntArray((layout.lineCount - 1).coerceAtLeast(0)) { layout.getLineEnd(it) }
             if (midWord(layout.text, ends).isNotEmpty()) {
                 view.maxLines = 1
-                view.ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+                view.ellipsize = where
             }
         }
     }
+
+    /**
+     * Shows a file name on up to two lines, shortened [where] the user chose. Android itself shortens more than one
+     * line only at the end, so the beginning and the middle are cut here, once the width is known.
+     */
+    fun showName(view: TextView, name: String, where: TextUtils.TruncateAt) {
+        // A marquee needs a single line.
+        val cut = if (where == TextUtils.TruncateAt.MARQUEE) TextUtils.TruncateAt.END else where
+        val full = breakableName(name)
+        view.maxLines = 2
+        view.ellipsize = TextUtils.TruncateAt.END
+        view.text = full
+        if (cut != TextUtils.TruncateAt.END) {
+            view.post {
+                val width = view.width - view.compoundPaddingLeft - view.compoundPaddingRight
+                // The row may show another file by now.
+                if (width <= 0 || view.text.toString() != full) return@post
+                val shortened = shortened(name, cut) { lines(view, it, width) } ?: return@post
+                view.text = shortened
+                // A screen reader gets the whole name; a folder already has its own description.
+                if (view.contentDescription == null) view.contentDescription = name
+            }
+        }
+        keepWordsWhole(view, cut)
+    }
+
+    /** The longest shortened [name] that fits two lines without breaking a word; null to leave it as it is. */
+    internal fun shortened(name: String, where: TextUtils.TruncateAt, lines: (String) -> Layout): String? {
+        fun midWord(layout: Layout) =
+            midWord(layout.text, IntArray(layout.lineCount - 1) { layout.getLineEnd(it) }).isNotEmpty()
+        val whole = lines(breakableName(name))
+        // One long word: keepWordsWhole makes it a single line.
+        if (whole.lineCount <= 2 || insideWord(whole.text, whole.getLineEnd(0))) return null
+        fun keep(count: Int): String {
+            var head = if (where == TextUtils.TruncateAt.MIDDLE) (count + 1) / 2 else 0
+            var tail = name.length - (count - head)
+            if (head > 0 && name[head - 1].isHighSurrogate()) --head
+            if (tail < name.length && name[tail].isLowSurrogate()) ++tail
+            return breakableName(name.substring(0, head).trimEnd()) + "…" + ZERO_WIDTH_SPACE +
+                breakableName(name.substring(tail).trimStart())
+        }
+        var low = 1
+        var high = name.length - 1
+        while (low < high) {
+            val middle = (low + high + 1) / 2
+            if (lines(keep(middle)).lineCount <= 2) low = middle else high = middle - 1
+        }
+        return (low downTo (low / 2).coerceAtLeast(1)).asSequence().map(::keep)
+            .firstOrNull { text -> lines(text).let { it.lineCount <= 2 && !midWord(it) } }
+    }
+
+    private fun lines(view: TextView, text: String, width: Int): Layout =
+        StaticLayout.Builder.obtain(text, 0, text.length, view.paint, width)
+            .setBreakStrategy(view.breakStrategy)
+            .setHyphenationFrequency(view.hyphenationFrequency)
+            .build()
 
     private fun isWordChar(char: Char): Boolean {
         if (!char.isLetterOrDigit()) return false
