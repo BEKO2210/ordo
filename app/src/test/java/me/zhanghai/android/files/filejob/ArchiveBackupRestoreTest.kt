@@ -77,7 +77,8 @@ import org.robolectric.shadows.ShadowToast
 )
 class ArchiveBackupRestoreTest : FileJobTestBase() {
 
-    @Test(timeout = 9000)
+    // 8 s on a GitHub runner, and more on a slow one.
+    @Test(timeout = 60_000)
     fun generatedBackupsRestoreTheWholeTree() {
         // The backup format records files and their ancestors. Empty folders have no entry.
         draws(12620, count = 16, generate = { List(128) { legalName() }.joinToString("\n").toByteArray() }) { input ->
