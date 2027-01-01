@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Nevezz át sok fájlt egyszerre, előnézettel és visszavonással.
-• Akár 200%-os hangerő zenénél és videónál.
-• Ments képet a szüneteltetett videóból.
-• Csak a kijelölt dalokat vagy videókat játszd le.
-• A zenék és videók átnevezéskor vagy áthelyezéskor is megőrzik helyüket és lejátszási listáikat.
-• Add az Ordo alkalmazásait a gyorseléréshez.
-• Javítva: megosztás az Ordo PDF és az Ordo Text kezdőképernyőjéről.
+Ordo 1.8.1
+• Mindhárom ikonstílus elérhető mind a nyolc színben.
+• Az Ordo megjegyzi a hangerősítést. Videónál húzza tovább az ujját 100% fölé.
+• Javítva: a rács a választott módon rövidíti a hosszú fájlneveket.
+• Javítva: a videó hangbeállításai világos módban is jól olvashatók.

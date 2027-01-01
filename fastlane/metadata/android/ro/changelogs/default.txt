@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Redenumește multe fișiere deodată, cu previzualizare și anulare.
-• Volum până la 200% la muzică și video.
-• Salvează o imagine dintr-un videoclip în pauză.
-• Redă doar melodiile sau videoclipurile alese.
-• Muzica și videoclipurile își păstrează poziția și playlisturile când le redenumești sau le muți.
-• Adaugă aplicațiile Ordo la acces rapid.
-• Remediat: partajarea din ecranul de pornire Ordo PDF și Ordo Text.
+Ordo 1.8.1
+• Toate cele trei stiluri de pictograme sunt acum în opt culori.
+• Ordo reține amplificarea volumului. La video, continuați să glisați pentru a depăși 100%.
+• Remediat: grila scurtează numele lungi așa cum ați ales.
+• Remediat: setările de sunet din video se citesc bine în modul luminos.

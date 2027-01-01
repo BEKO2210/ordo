@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Viele Dateien auf einmal umbenennen, mit Vorschau und Rückgängig.
-• Lautstärke bis 200 % bei Musik und Video.
-• Speichere ein Bild aus dem angehaltenen Video.
-• Spiele nur die ausgewählten Lieder oder Videos.
-• Musik und Videos behalten Stelle und Playlists, wenn du sie umbenennst oder verschiebst.
-• Lege die Ordo-Apps in den Schnellzugriff.
-• Behoben: Teilen auf den Startseiten von Ordo PDF und Ordo Text.
+Ordo 1.8.1
+• Alle drei Symbolstile gibt es jetzt in allen acht Farben.
+• Ordo merkt sich die Verstärkung. In Ordo Video wischst du einfach über 100 % hinaus.
+• Behoben: Das Raster kürzt lange Dateinamen so, wie du es gewählt hast.
+• Behoben: Das Klang-Blatt in Ordo Video ist im hellen Design gut lesbar.

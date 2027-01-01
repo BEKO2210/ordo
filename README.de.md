@@ -12,7 +12,7 @@
 
 <p align="center">
 <!-- AUTO:badges -->
-  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.8.0" src="https://img.shields.io/badge/Version-1.8.0-2563EB"></a>
+  <a href="https://github.com/BEKO2210/ordo/releases"><img alt="Version 1.8.1" src="https://img.shields.io/badge/Version-1.8.1-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="Lizenz: GPL-3.0-or-later" src="https://img.shields.io/badge/Lizenz-GPL--3.0--or--later-blue"></a>
   <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5.849 Tests" src="https://img.shields.io/badge/Tests-5.849-15803D"></a>
@@ -27,14 +27,11 @@
 <p align="center"><a href="https://beko2210.github.io/ordo/neu.html">Was ist neu</a> · <a href="#was-ordo-kann">Funktionen</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#ki-auf-dem-gerät">KI auf dem Gerät</a> · <a href="#installation">Installation</a> · <a href="#für-entwickler">Entwickler</a></p>
 
 <!-- AUTO:new -->
-> **Neu in 1.8.0**
-> - Viele Dateien auf einmal umbenennen, mit Vorschau und Rückgängig.
-> - Lautstärke bis 200 % bei Musik und Video.
-> - Speichere ein Bild aus dem angehaltenen Video.
-> - Spiele nur die ausgewählten Lieder oder Videos.
-> - Musik und Videos behalten Stelle und Playlists, wenn du sie umbenennst oder verschiebst.
-> - Lege die Ordo-Apps in den Schnellzugriff.
-> - Behoben: Teilen auf den Startseiten von Ordo PDF und Ordo Text.
+> **Neu in 1.8.1**
+> - Alle drei Symbolstile gibt es jetzt in allen acht Farben.
+> - Ordo merkt sich die Verstärkung. In Ordo Video wischst du einfach über 100 % hinaus.
+> - Behoben: Das Raster kürzt lange Dateinamen so, wie du es gewählt hast.
+> - Behoben: Das Klang-Blatt in Ordo Video ist im hellen Design gut lesbar.
 >
 > [Alle Versionen und was sich jeweils geändert hat](https://beko2210.github.io/ordo/neu.html)
 <!-- /AUTO:new -->
@@ -47,7 +44,7 @@
 <!-- /AUTO:screenshots -->
 
 <!-- AUTO:status -->
-Aktuelle Version 1.8.0 · Vorgabe für `versionCode` 76 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
+Aktuelle Version 1.8.1 · Vorgabe für `versionCode` 77 · [alle Releases](https://github.com/BEKO2210/ordo/releases) · ab Android 7.0 (minSdk 24, targetSdk 36 = Android 16) · [GPL-3.0-or-later](LICENSE)
 <!-- /AUTO:status -->
 
 <p align="center">

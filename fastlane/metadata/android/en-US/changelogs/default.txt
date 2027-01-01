@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Rename many files at once, with a preview and undo.
-• Volume up to 200% in music and video.
-• Save a picture from a paused video.
-• Play just the songs or videos you select.
-• Music and videos keep their place and playlists when you rename or move them.
-• Add Ordo’s apps to Quick access on the home screen.
-• Fixed: sharing from the home screens of Ordo PDF and Ordo Text.
+Ordo 1.8.1
+• All three icon styles now come in all eight colors.
+• Ordo remembers the volume boost. In Ordo Video, keep swiping to go past 100%.
+• Fixed: the grid shortens long file names the way you chose.
+• Fixed: the Sound sheet in Ordo Video is easy to read in light mode.

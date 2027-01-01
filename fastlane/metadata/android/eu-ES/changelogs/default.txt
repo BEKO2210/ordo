@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Berrizendatu fitxategi asko batera, aurrebistarekin eta desegiteko aukerarekin.
-• % 200erainoko bolumena musikan eta bideoan.
-• Gorde irudi bat pausatutako bideotik.
-• Erreproduzitu hautatutako abestiak edo bideoak soilik.
-• Musikak eta bideoek posizioa eta zerrendak gordetzen dituzte berrizendatu edo mugitzean.
-• Gehitu Ordoren aplikazioak sarbide bizkorrera.
-• Konponduta: Ordo PDF eta Ordo Text-en hasieratik partekatzea.
+Ordo 1.8.1
+• Hiru ikono-estiloak zortzi koloretan daude orain.
+• Ordok bolumenaren indartzea gogoratzen du. Bideoetan, jarraitu irristatzen % 100 gainditzeko.
+• Konponduta: saretak zuk aukeratu bezala laburtzen ditu fitxategi-izen luzeak.
+• Konponduta: bideoen soinu-ezarpenak ondo irakurtzen dira modu argian.

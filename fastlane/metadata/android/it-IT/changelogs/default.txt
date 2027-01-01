@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Rinomina molti file insieme, con anteprima e annullamento.
-• Volume fino al 200% per musica e video.
-• Salva un’immagine da un video in pausa.
-• Riproduci solo i brani o i video scelti.
-• Musica e video mantengono posizione e playlist quando li rinomini o li sposti.
-• Aggiungi le app di Ordo all’accesso rapido.
-• Corretto: la condivisione dalla schermata iniziale di Ordo PDF e Ordo Text.
+Ordo 1.8.1
+• Tutti e tre gli stili di icona sono ora disponibili in otto colori.
+• Ordo ricorda l’aumento del volume. Nei video continua a scorrere per superare il 100%.
+• Corretto: la griglia accorcia i nomi lunghi come hai scelto.
+• Corretto: le impostazioni audio dei video si leggono bene in modalità chiara.

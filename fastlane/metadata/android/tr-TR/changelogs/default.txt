@@ -1,8 +1,5 @@
-Ordo 1.8.0
-• Birçok dosyayı önizleme ve geri alma ile tek seferde yeniden adlandırın.
-• Müzik ve videoda %200’e kadar ses.
-• Duraklatılan videodan resim kaydedin.
-• Yalnızca seçtiğiniz şarkıları veya videoları çalın.
-• Müzik ve videolar, adları değişse veya taşınsa da konumlarını ve çalma listelerini korur.
-• Ordo uygulamalarını hızlı erişime ekleyin.
-• Düzeltildi: Ordo PDF ve Ordo Text ana ekranından paylaşma.
+Ordo 1.8.1
+• Üç simge stilinin tümü artık sekiz renkte sunuluyor.
+• Ordo ses yükseltmeyi hatırlar. Videoda %100’ü aşmak için kaydırmaya devam edin.
+• Düzeltildi: Izgara, uzun dosya adlarını seçtiğiniz şekilde kısaltır.
+• Düzeltildi: Videodaki ses ayarları açık modda rahat okunuyor.
