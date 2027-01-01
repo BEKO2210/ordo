@@ -120,7 +120,8 @@ internal class VolumeBoostCard(private val views: VolumeBoostCardBinding, video:
         boostMinus.isEnabled = state.percent > VolumeBoost.NORMAL
         boostPlus.isEnabled = state.percent < VolumeBoost.MAX && warning == null
         boostReset.isVisible = state.percent > VolumeBoost.NORMAL
-        boostQueue.isVisible = boostReset.isVisible
+        // The speaker keeps its level anyway.
+        boostQueue.isVisible = boostReset.isVisible && !boost.onSpeaker
         boostFollowing.isChecked = state.following
         boostPrompt.isVisible = warning != null
     }

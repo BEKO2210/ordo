@@ -81,10 +81,13 @@ Ab API 28 hängt `DynamicsProcessing` am von Media3 gemeldeten Audio-Session-ID.
 zehn Prozentpunkte. Bei 200 % verdoppelt Ordo die Amplitude vor der Begrenzung. **Auf 100 %** stellt
 den Ausgangswert mit einem Tipp wieder her. Die Lautstärke von Android bleibt dabei unverändert.
 
-Der Wert gilt für den laufenden Titel, auch nach einer Pause oder beim Spulen. **Auch für die nächsten Titel**
+Auf dem eingebauten Lautsprecher merkt sich Ordo den Wert dauerhaft, für Musik und Video gemeinsam. Im Video
+geht dort auch die Wischgeste für die Lautstärke über 100 % hinaus.
+
+An jedem anderen Ausgang gilt der Wert nur für den laufenden Titel, auch nach einer Pause oder beim Spulen. **Auch für die nächsten Titel**
 übernimmt ihn bis zum Ende dieser Warteschlange. Beim nächsten Titel setzt die Verstärkung wieder sanft ein.
-Eine neue Warteschlange, ein anderer Ausgang, Cast oder ein Neustart setzen den Wert auf 100 % zurück.
-Musik und Video haben getrennte Werte. Vor der ersten Anhebung fragt Ordo je Kopfhörerausgang einmal
+Eine neue Warteschlange, ein anderer Ausgang, Cast oder ein Neustart setzen den Wert dort auf 100 % zurück.
+Musik und Video haben dort getrennte Werte. Vor der ersten Anhebung fragt Ordo je Kopfhörerausgang einmal
 pro App-Start nach. Stell die Kopfhörer zuerst leiser.
 
 Die Tasten gibt es nur im lokalen PCM-Mix. Bei Passthrough, bitgenauer Hi-Res-USB-Ausgabe, Offload und Cast

@@ -13,7 +13,7 @@ import org.junit.Test
 
 class VideoGesturesTest {
     @Test
-    fun onlyDeliberatelyBoostedVideoCanSwipeAboveTheSystemMaximum() {
+    fun elsewhereOnlyDeliberatelyBoostedVideoCanSwipeAboveTheSystemMaximum() {
         fun swipe(start: Int, boost: Int, dy: Float) = VideoGestures.volume(start, 15, boost, dy, 1000)
         assertEquals(15 to 100, swipe(15, 100, -500f))
         assertEquals(15 to 150, swipe(15, 110, -240f))
@@ -25,6 +25,16 @@ class VideoGesturesTest {
         assertEquals(7 to 150, swipe(10, 150, 120f))
         assertEquals(15 to 150, swipe(10, 150, -200f))
         assertEquals(15 to 170, swipe(10, 150, -320f))
+    }
+
+    @Test
+    fun onTheSpeakerOneSwipeGoesBeyondFullVolumeAfterASmallThreshold() {
+        fun swipe(start: Int, dy: Float) = VideoGestures.volume(start, 15, 100, dy, 1000, canBoost = true)
+        assertEquals(12 to 100, swipe(10, -80f))
+        assertEquals(15 to 100, swipe(15, -60f))
+        assertEquals(15 to 120, swipe(15, -180f))
+        assertEquals(15 to 200, swipe(15, -900f))
+        assertEquals(12 to 100, swipe(15, 120f))
     }
 
     private fun gestures(x: Float = 200f, y: Float = 500f, allowed: Boolean = true) =

@@ -1234,7 +1234,9 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     val audio = audioManager ?: return
                     if (audio.isVolumeFixed) return
                     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                    val (index, percent) = VideoGestures.volume(startIndex, max, startBoost, dy, binding.root.height)
+                    val (index, percent) = VideoGestures.volume(
+                        startIndex, max, startBoost, dy, binding.root.height, videoSound?.boost?.canSwipe == true
+                    )
                     // Device check: setprop log.tag.OrdoVideoGesture DEBUG, logcat -s OrdoVideoGesture.
                     if (android.util.Log.isLoggable(GESTURE_TAG, android.util.Log.DEBUG)) {
                         android.util.Log.d(
@@ -1245,7 +1247,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     if (index != lastIndex) setVolume(audio, index)
                     val boost = videoSound?.boost
                     // Android may refuse a volume increase. Never compensate for a system limit with extra gain.
-                    if (boost != null && startBoost > VolumeBoost.NORMAL && boost.state.percent != percent &&
+                    if (boost != null && boost.canSwipe && boost.state.percent != percent &&
                         (percent < boost.state.percent || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == max)) {
                         boost.checkRoute?.invoke()
                         boost.swipe(percent)

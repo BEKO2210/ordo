@@ -125,4 +125,61 @@ class VolumeBoostTest {
         video.swipe(120)
         assertEquals(100, video.state.percent)
     }
+
+    private var stored = 100
+    private fun onSpeaker() = VolumeBoost(consent, ::stored).apply { path(Path.PCM); route(listOf(1), null, speaker = true) }
+
+    @Test fun theSpeakerKeepsItsLevelAcrossItemsSessionsAndPlayers() {
+        val video = onSpeaker()
+        video.step(1)
+        video.step(1)
+        assertEquals(120, stored)
+        video.nextItem()
+        assertEquals(120, video.state.percent)
+        video.reset()
+        assertEquals(120, video.state.percent)
+        assertEquals(120, onSpeaker().state.percent)
+        video.resetLevel()
+        assertEquals(100, onSpeaker().state.percent)
+    }
+
+    @Test fun aSwipeMayEnterTheBoostOnTheSpeaker() {
+        val video = onSpeaker()
+        assertTrue(video.canSwipe)
+        video.swipe(150)
+        assertEquals(150, video.state.percent)
+        assertEquals(150, stored)
+    }
+
+    @Test fun theSpeakersLevelNeverReachesHeadphones() {
+        stored = 200
+        val music = onSpeaker()
+        assertEquals(200, music.state.percent)
+        music.route(listOf(2), "A")
+        assertEquals(100, music.state.percent)
+        assertTrue(music.needsWarning)
+        assertFalse(music.canSwipe)
+        music.swipe(200)
+        assertEquals(100, music.state.percent)
+        music.confirm(music.state)
+        assertEquals(110, music.state.percent)
+        assertEquals(200, stored)
+        music.route(listOf(1), null, speaker = true)
+        assertEquals(200, music.state.percent)
+    }
+
+    @Test fun theSpeakersLevelStaysOutOfEveryOtherPathAndReturnsWithTheMixer() {
+        stored = 150
+        val music = onSpeaker()
+        for (path in Path.entries - Path.PCM) {
+            music.path(path)
+            assertEquals(100, music.state.percent)
+            music.path(Path.PCM)
+            assertEquals(150, music.state.percent)
+        }
+        music.cast(true)
+        assertEquals(100, music.state.percent)
+        music.cast(false)
+        assertEquals(150, music.state.percent)
+    }
 }
