@@ -15,7 +15,7 @@
   <a href="https://github.com/BEKO2210/ordo/releases"><img alt="release 1.8.0" src="https://img.shields.io/badge/release-1.8.0-2563EB"></a>
   <img alt="Android 7.0+" src="https://img.shields.io/badge/Android-7.0%2B-3DDC84">
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue"></a>
-  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,832 tests" src="https://img.shields.io/badge/tests-5,832-15803D"></a>
+  <a href="https://github.com/BEKO2210/ordo/actions"><img alt="5,837 tests" src="https://img.shields.io/badge/tests-5,837-15803D"></a>
 <!-- /AUTO:badges -->
   <img alt="No ads, no tracking" src="https://img.shields.io/badge/ads%20%26%20tracking-none-2563EB">
   <img alt="On-device AI" src="https://img.shields.io/badge/AI-on--device-0E7490">
@@ -61,7 +61,7 @@ A file manager must never lose a file. A large part of our tests checks exactly 
 
 | | |
 |---:|---|
-| **5,832** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
+| **5,837** | automated tests. [GitHub runs them](https://github.com/BEKO2210/ordo/actions) for every change to the app |
 | **118** | test scripts that use Ordo like a person does: tap, swipe, copy, cancel, rotate |
 | **3** | real devices in our own test round: Galaxy A15, Galaxy S21 and Galaxy Tab S9 |
 | **3** | kinds of real servers for network tests: SFTP, SMB and WebDAV |

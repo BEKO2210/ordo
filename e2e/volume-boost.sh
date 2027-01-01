@@ -48,7 +48,7 @@ queue_checked() {
 value_is() { return_to_control boostValue && ui texts | grep -Eq "^$1[[:space:] ]*%\\|boostValue\\|"; }
 tap_control() {
     case "$1" in
-        boostMinus|boostReset) return_to_control "$1" || return 1 ;;
+        boostMinus|boostReset) return_to_control "$1" || reach "$1" || return 1 ;;
         *) reach "$1" || return 1 ;;
     esac
     ui tap "$1" && sleep 0.4
@@ -83,10 +83,17 @@ exercise() {
     check "$1 hides the queue switch" ui waitgone boostFollowing 2
     still_muted
 }
+# The menu entry carries a level other than 100 %: "Sound (140 %)" or however the app words it.
+sound_entry() {
+    local text
+    ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
+    text=$(ui texts | cut -d'|' -f1 | grep -m1 -E '^(Klang|Sound)([^[:alpha:]]|$)'); back 1
+    echo "${text:-Klang|Sound}"
+}
 open_sound() {
     case "$1" in
         Music) open_silent quiet.wav audio.AudioPlayerActivity && ui tap actionSound && sleep 1 ;;
-        Video) open_silent quiet.mp4 video.VideoPlayerActivity && video_menu "Klang|Sound" ;;
+        Video) open_silent quiet.mp4 video.VideoPlayerActivity && video_menu "$(sound_entry)" ;;
     esac && reach boostPlus
 }
 # A level left over from someone's use of the app is put back to 100 % first.
