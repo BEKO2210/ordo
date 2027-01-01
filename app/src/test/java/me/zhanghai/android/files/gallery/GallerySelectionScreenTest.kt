@@ -151,7 +151,7 @@ open class GallerySelectionScreenTest {
     @Test
     fun aRotationKeepsTheSelection() {
         controller.recreate()
-        idleMainUntil { tile("alpha") != null }
+        idleMainUntil { listOf("alpha", "beta", "gamma").all { tile(it) != null } }
         assertEquals(selectedTitle(2), activity.title)
         assertFalse(activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home).isVisible)
         assertEquals(listOf(true, true, false), listOf("alpha", "beta", "gamma").map { tile(it)!!.isSelected })
