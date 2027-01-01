@@ -79,6 +79,8 @@ Ordo has 36 interface options including English, German, Bengali, French, Hindi,
 - How we test Ordo (en): https://beko2210.github.io/ordo/en/tests.html
 - Über mich (de): https://beko2210.github.io/ordo/ueber.html
 - About me (en): https://beko2210.github.io/ordo/en/about.html
+- Ordo als Graph (de): https://beko2210.github.io/ordo/graph.html
+- Ordo as a graph (en): https://beko2210.github.io/ordo/en/graph.html
 - Was ist neu? (de): https://beko2210.github.io/ordo/neu.html
 - What’s new (en): https://beko2210.github.io/ordo/en/whats-new.html
 - Datenschutz (de): https://beko2210.github.io/ordo/datenschutz.html

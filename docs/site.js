@@ -1313,3 +1313,8 @@ function initHeader(header) {
   place();
   draw();
 }
+
+if (typeof document !== 'undefined') {
+  const graph = document.querySelector('[data-graph]');
+  if (graph) import('./graph/graph.js').then(module => module.default(graph));
+}

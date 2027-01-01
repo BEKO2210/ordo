@@ -1,0 +1,78 @@
+# Redraws the code graph on the website (docs/graph/data.json) every day and after every change to the app's code.
+# Graphify reads the source files only: no AI, no key. The scan runs without write access; the second job only
+# receives the finished JSON file.
+name: Code graph
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/src/main/java/**', 'utils/graph/**', '.github/workflows/graph.yml']
+  # Builds the graph to check a change to the tool, never commits.
+  pull_request:
+    paths: ['utils/graph/**', '.github/workflows/graph.yml']
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: graph-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Graphify
+        run: |
+          python3 -m venv "$RUNNER_TEMP/graphify"
+          "$RUNNER_TEMP/graphify/bin/pip" install --quiet --require-hashes --only-binary :all: -r utils/graph/requirements.txt
+      - name: Test the builder
+        run: '"$RUNNER_TEMP/graphify/bin/python" -m unittest discover -s utils/graph'
+      - name: Scan the app's code and redraw the graph
+        run: |
+          mkdir -p "$RUNNER_TEMP/scan/app/src/main"
+          cp -r app/src/main/java "$RUNNER_TEMP/scan/app/src/main/"
+          (cd "$RUNNER_TEMP/scan" && "$RUNNER_TEMP/graphify/bin/graphify" update .)
+          "$RUNNER_TEMP/graphify/bin/python" utils/graph/build.py "$RUNNER_TEMP/scan/graphify-out/graph.json"
+      - name: Keep the result
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: graph
+          path: docs/graph/data.json
+          retention-days: 7
+
+  publish:
+    needs: scan
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Take over the new graph
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: graph
+          path: docs/graph
+      - name: Commit and push if it changed
+        run: |
+          python3 -m json.tool docs/graph/data.json > /dev/null
+          git diff --quiet -- docs/graph/data.json && { echo "Graph is current"; exit 0; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs/graph/data.json
+          git commit -m 'docs: redraw the code graph [skip ci]'
+          git pull --rebase --quiet origin main
+          git push

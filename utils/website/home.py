@@ -116,6 +116,7 @@ def home(p):
 <div><h2 id="open-source">{t("Der Code ist offen.", "Open source.")}</h2>
 <p>{t("Ordo baut auf Material Files von Hai Zhang auf. Unter der freien Lizenz GPL-3.0 oder neuer kannst du den Code lesen, ändern und weitergeben.", "Ordo builds on Material Files by Hai Zhang. The GPL licence, version 3 or later, lets you read, change and share the code.")}</p>
 {p.more(GITHUB, t("Quellcode auf GitHub", "Read the code on GitHub"))}
+{p.more("graph", t("Der Code als Graph", "See the code as a graph"))}
 {p.more("alternative")}</div>
 <div class="maker">
 <div><h2>{t("Ein Mensch, eine App.", "One person, one app.")}</h2>

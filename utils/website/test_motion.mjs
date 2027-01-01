@@ -277,7 +277,8 @@ test('the shared tempo table owns all CSS motion and the native page owns scroll
   assert.doesNotMatch(code.slice(code.indexOf('function initPortrait'),code.indexOf('function flyFiles')), /scroll/i);
   assert.doesNotMatch(css.slice(css.indexOf('/* Backlight'),css.indexOf('/* Read the size')), /sticky|--pin/);
   assert.doesNotMatch(css, /animation-timeline|scroll-snap-type/);
-  assert.doesNotMatch(code, /scrollIntoView|scrollTo\(|scrollBy\(|addEventListener\(['"](?:wheel|touchmove)/);
+  const graph = readFileSync(new URL('../../docs/graph/graph.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(code + graph, /scrollIntoView|scrollTo\(|scrollBy\(|addEventListener\(['"](?:wheel|touchmove)/);
   assert.equal(timing['--tempo-enter'], '850ms');
   assert.equal(timing['--tempo-touch'], '75ms');
 });
