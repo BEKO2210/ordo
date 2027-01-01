@@ -139,7 +139,10 @@ class FileListAdapter(
         get() = _nameEllipsize
         set(value) {
             _nameEllipsize = value
-            notifyItemRangeChanged(0, itemCount, PAYLOAD_STATE_CHANGED)
+            // The grid shortens its names itself and has to do it again.
+            notifyItemRangeChanged(0, itemCount,
+                if (::_viewType.isInitialized && viewType.isGrid) null
+                else PAYLOAD_STATE_CHANGED)
         }
 
     fun replaceSelectedFiles(files: FileItemSet) {
@@ -679,12 +682,9 @@ class FileListAdapter(
 
     private fun bindName(holder: ViewHolder, file: FileItem) {
         // The grid shows names on two lines; they wrap after a dot, dash, underscore or inner capital, never inside a
-        // word (a single long word becomes one line shortened in the middle).
+        // word (a single long word becomes one line).
         if (viewType.isGrid) {
-            holder.nameText.maxLines = 2
-            holder.nameText.ellipsize = android.text.TextUtils.TruncateAt.END
-            holder.nameText.text = WordBreaks.breakableName(file.name)
-            WordBreaks.keepWordsWhole(holder.nameText)
+            WordBreaks.showName(holder.nameText, file.name, nameEllipsize)
         } else {
             holder.nameText.text = file.name
         }
