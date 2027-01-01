@@ -649,7 +649,7 @@
     <string name="launcher_color_off_summary">आइकन चालू करते ही लागू होगा</string>
     <string name="launcher_color_pending_summary">Ordo से बाहर निकलते ही बदल जाएगा</string>
     <string name="launcher_color_changed_message">“%1$s” के आइकन का रंग अब %2$s है। आपकी होम स्क्रीन को थोड़ा समय लग सकता है, और कुछ पर आपको आइकन फिर से रखना पड़ सकता है।</string>
-    <string name="launcher_color_saved_message">सेव हो गया। पल्स चुनने पर “%1$s” के आइकन का रंग %2$s होगा।</string>
+    <string name="launcher_color_saved_message">सेव हो गया। “%1$s” चालू करने पर उसके आइकन का रंग %2$s होगा।</string>
     <string name="launcher_color_blue">नीला</string>
     <string name="launcher_color_teal">टील</string>
     <string name="launcher_color_green">हरा</string>

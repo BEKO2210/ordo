@@ -119,7 +119,7 @@
     <string name="launcher_color_off_summary">Gilt, sobald du das Symbol einschaltest</string>
     <string name="launcher_color_pending_summary">Wechselt, sobald du Ordo verlässt</string>
     <string name="launcher_color_changed_message">„%1$s“ hat jetzt die Icon-Farbe %2$s. Dein Startbildschirm braucht manchmal einen Moment, und auf manchen musst du das Symbol neu ablegen.</string>
-    <string name="launcher_color_saved_message">Gespeichert. „%1$s“ nutzt die Icon-Farbe %2$s mit Takt.</string>
+    <string name="launcher_color_saved_message">Gespeichert. „%1$s“ bekommt die Icon-Farbe %2$s, sobald du es einschaltest.</string>
     <string name="launcher_color_blue">Blau</string>
     <string name="launcher_color_teal">Türkis</string>
     <string name="launcher_color_green">Grün</string>

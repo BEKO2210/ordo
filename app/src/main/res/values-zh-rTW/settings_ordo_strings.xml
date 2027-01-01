@@ -115,7 +115,7 @@
     <string name="launcher_color_off_summary">開啟圖示後立即生效</string>
     <string name="launcher_color_pending_summary">離開 Ordo 後更改</string>
     <string name="launcher_color_changed_message">「%1$s」的圖示顏色現為%2$s。主螢幕可能需要片刻才會更新，部分主螢幕需要重新放置圖示。</string>
-    <string name="launcher_color_saved_message">已儲存。「%1$s」使用節拍樣式時會採用%2$s圖示顏色。</string>
+    <string name="launcher_color_saved_message">已儲存。開啟「%1$s」後，圖示顏色會是%2$s。</string>
     <string name="launcher_color_blue">藍色</string>
     <string name="launcher_color_teal">青色</string>
     <string name="launcher_color_green">綠色</string>

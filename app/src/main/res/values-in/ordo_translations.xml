@@ -619,7 +619,7 @@
     <string name="launcher_color_off_summary">Berlaku segera setelah Anda mengaktifkan ikon</string>
     <string name="launcher_color_pending_summary">Berubah segera setelah Anda keluar dari Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” sekarang menggunakan warna ikon %2$s. Layar beranda Anda mungkin perlu beberapa saat, dan pada beberapa perangkat Anda perlu menempatkan ikon lagi.</string>
-    <string name="launcher_color_saved_message">Disimpan. “%1$s” memakai warna ikon %2$s saat menggunakan gaya Pulse.</string>
+    <string name="launcher_color_saved_message">Disimpan. “%1$s” memakai warna ikon %2$s saat Anda mengaktifkannya.</string>
     <string name="launcher_color_blue">Biru</string>
     <string name="launcher_color_teal">Toska</string>
     <string name="launcher_color_green">Hijau</string>

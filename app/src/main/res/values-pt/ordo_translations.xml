@@ -619,7 +619,7 @@
     <string name="launcher_color_off_summary">Aplicada assim que você ativar o ícone</string>
     <string name="launcher_color_pending_summary">Muda assim que você sair do Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” agora está com o ícone na cor %2$s. A tela inicial pode levar um instante e, em alguns casos, você precisa adicionar o ícone novamente.</string>
-    <string name="launcher_color_saved_message">Salvo. “%1$s” usa a cor %2$s no estilo Pulso.</string>
+    <string name="launcher_color_saved_message">Salvo. “%1$s” terá o ícone na cor %2$s quando você ativar.</string>
     <string name="launcher_color_blue">Azul</string>
     <string name="launcher_color_teal">Turquesa</string>
     <string name="launcher_color_green">Verde</string>

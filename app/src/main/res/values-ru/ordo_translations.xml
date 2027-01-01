@@ -619,7 +619,7 @@
     <string name="launcher_color_off_summary">Применится, как только вы включите значок</string>
     <string name="launcher_color_pending_summary">Изменится, как только вы выйдете из Ordo</string>
     <string name="launcher_color_changed_message">Для «%1$s» установлен цвет значка «%2$s». Обновление главного экрана может занять немного времени, а иногда значок нужно добавить заново.</string>
-    <string name="launcher_color_saved_message">Сохранено. В стиле «Пульс» значок «%1$s» будет цвета «%2$s».</string>
+    <string name="launcher_color_saved_message">Сохранено. После включения значок «%1$s» будет цвета «%2$s».</string>
     <string name="launcher_color_blue">Синий</string>
     <string name="launcher_color_teal">Бирюзовый</string>
     <string name="launcher_color_green">Зелёный</string>

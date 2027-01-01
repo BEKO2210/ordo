@@ -619,7 +619,7 @@
     <string name="launcher_color_off_summary">S’applique dès que vous activez l’icône</string>
     <string name="launcher_color_pending_summary">Change dès que vous quittez Ordo</string>
     <string name="launcher_color_changed_message">« %1$s » utilise désormais la couleur d’icône %2$s. Votre écran d’accueil peut mettre un moment, et sur certains, vous devrez replacer l’icône.</string>
-    <string name="launcher_color_saved_message">Enregistré. « %1$s » utilise la couleur d’icône %2$s avec le style Pulse.</string>
+    <string name="launcher_color_saved_message">Enregistré. « %1$s » aura la couleur d’icône %2$s dès que vous l’activerez.</string>
     <string name="launcher_color_blue">Bleu</string>
     <string name="launcher_color_teal">Turquoise</string>
     <string name="launcher_color_green">Vert</string>

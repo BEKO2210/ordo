@@ -619,7 +619,7 @@
     <string name="launcher_color_off_summary">Se aplica en cuanto actives el icono</string>
     <string name="launcher_color_pending_summary">Cambia en cuanto salgas de Ordo</string>
     <string name="launcher_color_changed_message">“%1$s” ahora tiene el color de icono %2$s. Tu pantalla de inicio puede tardar un momento y, en algunas, tendrás que volver a colocar el icono.</string>
-    <string name="launcher_color_saved_message">Guardado. “%1$s” usará el color de icono %2$s con el estilo Pulso.</string>
+    <string name="launcher_color_saved_message">Guardado. “%1$s” tendrá el color de icono %2$s cuando lo actives.</string>
     <string name="launcher_color_blue">Azul</string>
     <string name="launcher_color_teal">Turquesa</string>
     <string name="launcher_color_green">Verde</string>
