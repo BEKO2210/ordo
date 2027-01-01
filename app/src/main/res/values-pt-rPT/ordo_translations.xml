@@ -2228,8 +2228,7 @@
     <string name="pdf_tool_paper">Cor da página</string>
     <string name="pdf_tool_turn">Mudança de página</string>
     <string name="launcher_icon_style_title">Estilo dos ícones</string>
-    <string name="launcher_icon_style_summary">O Pulse usa a cor escolhida para cada aplicação. O Inlay e o Fold usam azul.</string>
-    <string name="launcher_color_style_summary">As cores aplicam-se ao Pulse. O Inlay e o Fold continuam azuis.</string>
+    <string name="launcher_icon_style_summary">O Pulse, o Inlay e o Fold usam a cor escolhida para cada aplicação.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

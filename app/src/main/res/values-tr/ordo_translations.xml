@@ -2323,8 +2323,7 @@
     <string name="pdf_tool_paper">Sayfa rengi</string>
     <string name="pdf_tool_turn">Sayfa çevirme</string>
     <string name="launcher_icon_style_title">Simge stili</string>
-    <string name="launcher_icon_style_summary">Pulse, her uygulama için seçilen rengi kullanır. Inlay ve Fold mavidir.</string>
-    <string name="launcher_color_style_summary">Renkler Pulse için geçerlidir. Inlay ve Fold mavi kalır.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay ve Fold, her uygulama için seçilen rengi kullanır.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

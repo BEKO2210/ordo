@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">لون الصفحة</string>
     <string name="pdf_tool_turn">تقليب الصفحات</string>
     <string name="launcher_icon_style_title">نمط الأيقونات</string>
-    <string name="launcher_icon_style_summary">يستخدم Pulse اللون المختار لكل تطبيق. ويستخدم Inlay وFold اللون الأزرق.</string>
-    <string name="launcher_color_style_summary">تُطبّق الألوان على Pulse، ويبقى Inlay وFold باللون الأزرق.</string>
+    <string name="launcher_icon_style_summary">تستخدم أنماط Pulse وInlay وFold اللون المختار لكل تطبيق.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

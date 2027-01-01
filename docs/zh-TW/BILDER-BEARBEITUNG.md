@@ -35,7 +35,7 @@
 
 檢視器和編輯器裡的「複製設定」會把配方放進應用程式內部的剪貼簿。它在處理程序重新啟動之後仍然保留，而且不使用 Android 剪貼簿。「貼上設定」會把配方套用到檔案清單和圖庫中的一張圖片或一個選取範圍；在圖庫裡，長按會開始多重選取。裁剪和旋轉只在你要求時才套用，修復筆畫則從不套用；若是選取範圍，還可以另外匯出已編輯的副本。這時會出現和編輯器相同的匯出對話方塊。檔案工作會在通知中顯示進度和取消，逐張處理圖片，略過不支援的檔案，並按每一張圖片回報錯誤。
 
-「Ordo Images」作為獨立應用程式：設定 › 「內建應用程式」會為圖庫開啟主畫面圖示（`launcher.ImagesAlias` 和七個顏色別名，目標是 `gallery.ImagesLauncherActivity`，自有任務 `me.zhanghai.android.files.images`）。Pulse 是預設樣式；Inlay 和 Fold 是可選的藍色替代樣式。既有別名名稱維持不變，圖示不會自動啟用。
+「Ordo Images」作為獨立應用程式：設定 › 「內建應用程式」會為圖庫開啟主畫面圖示（`launcher.ImagesAlias` 和七個顏色別名，目標是 `gallery.ImagesLauncherActivity`，自有任務 `me.zhanghai.android.files.images`）。Pulse 是預設樣式；Inlay 和 Fold 是可選的替代樣式，同樣有八種顏色。既有別名名稱維持不變，圖示不會自動啟用。
 
 ## 配方與存放
 

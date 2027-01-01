@@ -2316,8 +2316,7 @@
     <string name="pdf_tool_paper">رنگ صفحه</string>
     <string name="pdf_tool_turn">ورق زدن</string>
     <string name="launcher_icon_style_title">سبک نماد</string>
-    <string name="launcher_icon_style_summary">در سبک Pulse، هر برنامه رنگ انتخابی خود را دارد. سبک‌های Inlay و Fold آبی هستند.</string>
-    <string name="launcher_color_style_summary">رنگ‌ها بر Pulse اعمال می‌شوند. Inlay و Fold آبی می‌مانند.</string>
+    <string name="launcher_icon_style_summary">در سبک‌های Pulse، Inlay و Fold، هر برنامه رنگ انتخابی خود را دارد.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

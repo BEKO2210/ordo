@@ -6,23 +6,28 @@
 package me.zhanghai.android.files.settings
 
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.preference.PreferenceViewHolder
 import com.google.android.material.card.MaterialCardView
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.design.dressTexts
 import me.zhanghai.android.files.launcher.BuiltInApp
 import me.zhanghai.android.files.launcher.IconStyle
 import me.zhanghai.android.files.testing.useRobolectricApplication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 class LauncherIconsPreferenceFragmentTest {
@@ -62,6 +67,7 @@ class LauncherIconsPreferenceFragmentTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real typefaces, for the bold name
     fun styleCardsShowFiveIconsAndChangeOnlyAfterAnAcceptedChoice() {
         val context = RuntimeEnvironment.getApplication()
         val themedContext = ContextThemeWrapper(context, R.style.Theme_MaterialFiles)
@@ -73,8 +79,9 @@ class LauncherIconsPreferenceFragmentTest {
         }
         val root = LayoutInflater.from(themedContext).inflate(
             R.layout.icon_style_preference, FrameLayout(themedContext), false
-        )
+        ) as ViewGroup
         preference.onBindViewHolder(PreferenceViewHolder.createInstanceForTests(root))
+        root.dressTexts() // as the settings page does when it shows the row
         val row = root.findViewById<LinearLayout>(R.id.icon_style_cards)
         val cards = (0 until row.childCount).map { row.getChildAt(it) as MaterialCardView }
 
@@ -83,6 +90,8 @@ class LauncherIconsPreferenceFragmentTest {
         for (card in cards) {
             val content = card.getChildAt(0) as LinearLayout
             assertEquals(BuiltInApp.available.size, (content.getChildAt(1) as LinearLayout).childCount)
+            assertNull("No check over the name and icons", card.checkedIcon)
+            assertEquals(card.isChecked, card.findViewById<TextView>(android.R.id.text1).typeface.isBold)
         }
 
         cards[0].performClick()

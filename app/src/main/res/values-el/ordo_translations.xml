@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Χρώμα σελίδας</string>
     <string name="pdf_tool_turn">Αλλαγή σελίδας</string>
     <string name="launcher_icon_style_title">Στιλ εικονιδίων</string>
-    <string name="launcher_icon_style_summary">Το Pulse χρησιμοποιεί το επιλεγμένο χρώμα κάθε εφαρμογής. Τα Inlay και Fold χρησιμοποιούν μπλε.</string>
-    <string name="launcher_color_style_summary">Τα χρώματα εφαρμόζονται στο Pulse. Τα Inlay και Fold παραμένουν μπλε.</string>
+    <string name="launcher_icon_style_summary">Τα Pulse, Inlay και Fold χρησιμοποιούν το επιλεγμένο χρώμα κάθε εφαρμογής.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

@@ -2485,8 +2485,7 @@
     <string name="pdf_tool_paper">Orriaren kolorea</string>
     <string name="pdf_tool_turn">Orriak pasatzea</string>
     <string name="launcher_icon_style_title">Ikonoen estiloa</string>
-    <string name="launcher_icon_style_summary">Pulse estiloak aplikazio bakoitzerako aukeratutako kolorea erabiltzen du. Inlay eta Fold estiloak urdinak dira.</string>
-    <string name="launcher_color_style_summary">Koloreak Pulse estiloari aplikatzen zaizkio. Inlay eta Fold estiloek urdin jarraitzen dute.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay eta Fold estiloek aplikazio bakoitzerako aukeratutako kolorea erabiltzen dute.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

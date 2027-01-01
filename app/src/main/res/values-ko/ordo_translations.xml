@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">페이지 색상</string>
     <string name="pdf_tool_turn">페이지 넘기기</string>
     <string name="launcher_icon_style_title">아이콘 스타일</string>
-    <string name="launcher_icon_style_summary">Pulse는 앱마다 지정된 색상을 사용합니다. Inlay와 Fold는 파란색을 사용합니다.</string>
-    <string name="launcher_color_style_summary">색상은 Pulse에 적용되며 Inlay와 Fold는 파란색을 유지합니다.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay, Fold는 앱마다 지정된 색상을 사용합니다.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

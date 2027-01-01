@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Paginakleur</string>
     <string name="pdf_tool_turn">Bladeren</string>
     <string name="launcher_icon_style_title">Pictogramstijl</string>
-    <string name="launcher_icon_style_summary">Pulse gebruikt de gekozen kleur van elke app. Inlay en Fold zijn blauw.</string>
-    <string name="launcher_color_style_summary">Kleuren gelden voor Pulse; Inlay en Fold blijven blauw.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay en Fold gebruiken de gekozen kleur van elke app.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>

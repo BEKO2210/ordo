@@ -596,8 +596,7 @@
     <string name="settings_section_launcher_icons_summary">Ikon tersendiri untuk aplikasi bawaan dan warna ikon</string>
     <string name="launcher_icons_info">Hanya Anda yang mengaktifkan ikon</string>
     <string name="launcher_icon_style_title">Gaya ikon</string>
-    <string name="launcher_icon_style_summary">Pulse memakai warna pilihan tiap aplikasi. Inlay dan Lipat berwarna biru.</string>
-    <string name="launcher_color_style_summary">Warna berlaku untuk Pulse; Inlay dan Lipat tetap biru.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay, dan Lipat memakai warna pilihan tiap aplikasi.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Lipat</string>

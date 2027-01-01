@@ -171,7 +171,6 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
         val iconOn = prefix == IconAliases.HOME || BuiltInApp.available.any {
             it.aliasPrefix == prefix && LauncherIcons.isEnabled(context, it)
         }
-        val appliedNow = iconOn && LauncherIcons.style(context, prefix) == IconStyle.PULSE
         if (!LauncherIcons.setColor(context, prefix, color)) {
             Snackbar.make(requireView(), R.string.launcher_icon_failed, Snackbar.LENGTH_LONG).show()
             return false
@@ -181,7 +180,7 @@ class LauncherIconsPreferenceFragment : SettingsPreferenceFragment() {
             Snackbar.make(
                 requireView(),
                 getString(
-                    if (appliedNow) R.string.launcher_color_changed_message else R.string.launcher_color_saved_message,
+                    if (iconOn) R.string.launcher_color_changed_message else R.string.launcher_color_saved_message,
                     label,
                     getString(color.labelRes)
                 ),

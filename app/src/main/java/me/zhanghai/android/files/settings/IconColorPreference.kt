@@ -184,7 +184,6 @@ class IconColorPreference(
     /** One calm line with a small icon: why the home screen does not change yet. */
     private fun showHint(view: TextView) {
         val text = when {
-            style != IconStyle.PULSE -> R.string.launcher_color_style_summary
             !iconOn -> R.string.launcher_color_off_summary
             pending -> R.string.launcher_color_pending_summary
             else -> null

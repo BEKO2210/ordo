@@ -105,7 +105,6 @@
     <dimen name="klang_tile_h">@dimen/phi_55</dimen>
     <dimen name="klang_tile_curve_w">@dimen/phi_34</dimen>
     <dimen name="klang_tile_curve_h">@dimen/phi_21</dimen>
-    <dimen name="klang_tile_check">@dimen/phi_13</dimen>
     <!-- The stage curve is as wide as the stage divided by φ, kept between these bounds; the first value is only the start before layout. -->
     <dimen name="klang_curve_height">200dp</dimen>
     <dimen name="klang_curve_min_height">160dp</dimen>

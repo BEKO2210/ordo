@@ -35,7 +35,7 @@ Unsaved recipes survive a process restart; large recipes are kept temporarily in
 
 “Copy settings” in the viewer and editor puts the recipe on an app-internal clipboard. It persists across a process restart and does not use the Android clipboard. “Paste settings” applies the recipe to one image or a selection in the file list and gallery; in the gallery, holding starts multiple selection. Crop and rotation are included only on request, and healing strokes never are; edited copies can additionally be exported for a selection. The same export dialog as in the editor appears for this. The file job shows progress and cancellation in a notification, processes images individually, skips unsupported files and reports errors per image.
 
-“Ordo Images” as a separate app: Settings › Built-in apps enables a Home screen icon for the gallery (`launcher.ImagesAlias` and seven colour aliases, target `gallery.ImagesLauncherActivity` with its own task `me.zhanghai.android.files.images`). Pulse is the default; Inlay and Fold are selectable blue alternatives. Existing alias names stay intact, and nothing is enabled automatically.
+“Ordo Images” as a separate app: Settings › Built-in apps enables a Home screen icon for the gallery (`launcher.ImagesAlias` and seven colour aliases, target `gallery.ImagesLauncherActivity` with its own task `me.zhanghai.android.files.images`). Pulse is the default; Inlay and Fold are selectable alternatives in the same eight colours. Existing alias names stay intact, and nothing is enabled automatically.
 
 ## Recipe and storage
 

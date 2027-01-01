@@ -2221,8 +2221,7 @@
     <string name="pdf_tool_paper">Síðulitur</string>
     <string name="pdf_tool_turn">Fletta síðum</string>
     <string name="launcher_icon_style_title">Táknastíll</string>
-    <string name="launcher_icon_style_summary">Pulse notar valinn lit hvers forrits. Inlay og Fold nota bláan lit.</string>
-    <string name="launcher_color_style_summary">Litirnir gilda fyrir Pulse. Inlay og Fold eru áfram blá.</string>
+    <string name="launcher_icon_style_summary">Pulse, Inlay og Fold nota valinn lit hvers forrits.</string>
     <string name="launcher_icon_style_pulse">Pulse</string>
     <string name="launcher_icon_style_inlay">Inlay</string>
     <string name="launcher_icon_style_fold">Fold</string>
