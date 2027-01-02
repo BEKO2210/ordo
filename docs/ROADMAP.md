@@ -4,7 +4,7 @@
 
 Ordos Versionsplan: **1.0.x** bringt Fehlerbehebungen und Härtung. Jede Minor-Version hat ein großes Thema: **1.1.0 Ordo Bilder**, **1.2.0 PDF**, … **2.0.0** bedeutet 100 % Abdeckung in allen unten aufgeführten Paketen; danach erscheint die visuelle Überarbeitung als Ordo 2.0. Das Ziel hinter allen Versionen steht in der [Vision](VISION.md).
 
-Stand der neuesten Quelldaten: **2027-01-01**.
+Stand der neuesten Quelldaten: **2027-01-02**.
 
 ## Aktuelle Version
 
@@ -291,6 +291,8 @@ Issues:
 
 ## Änderungen seit v1\.8\.0
 
+- [\#687 Volume boost: drop it at once when the output changes](https://github.com/BEKO2210/ordo/pull/687)
+- [\#688 Device tests: follow 1\.8\.1](https://github.com/BEKO2210/ordo/pull/688)
 - [\#686 Website: Ordo's code as a graph, redrawn every day](https://github.com/BEKO2210/ordo/pull/686)
 - [\#676 App icons: Inlay and Fold in all eight colours](https://github.com/BEKO2210/ordo/pull/676)
 - [\#680 Show Ordo Video's Sound sheet in the player's dark colours when Ordo is light](https://github.com/BEKO2210/ordo/pull/680)
