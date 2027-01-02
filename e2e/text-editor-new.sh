@@ -71,7 +71,11 @@ same() {
     "$ADB" -s "$SERIAL" exec-out cat "$DIR/$1" < /dev/null > "$tmp/got"
     python3 -c 'import sys
 b = open(sys.argv[1], "rb").read(); got = open(sys.argv[2], "rb").read()
-sys.exit(not eval(sys.argv[3]))' "$tmp/$1" "$tmp/got" "$2"
+ok = eval(sys.argv[3])
+if not ok:
+    i = next((i for i, (x, y) in enumerate(zip(b, got)) if x != y), min(len(b), len(got)))
+    print(f"INFO {len(b)} bytes before, {len(got)} now; first change at {i}: {b[i:i+30]!r} is {got[i:i+30]!r}")
+sys.exit(not ok)' "$tmp/$1" "$tmp/got" "$2"
 }
 
 # A15: tapping Kotlin in the file list used to open Android's chooser.

@@ -367,7 +367,8 @@ check_or_abort "the FLAC gets a new title in the editor" edit_title FlacTag "Ord
 check "the library shows the edited FLAC" listed "Ordoe2e Edited Flac"
 # The FLAC fixture lasts one second: a loop on the phone watches from before the tap, one look per second missed it.
 a shell "end=\$((\$(date +%s) + 20)); while [ \$(date +%s) -lt \$end ]; do
-    dumpsys media_session | grep -A25 'package=$PKG' | grep -q 'state=PLAYING' && { echo played; break; }; done" > "$tmp/flac" &
+    block=\$(dumpsys media_session | grep -A30 'package=$PKG')
+    case \"\$block\" in *state=PLAYING*'Ordoe2e Edited Flac'*) echo played; break ;; esac; done" > "$tmp/flac" &
 watch=$!
 check_or_abort "the edited FLAC opens the player" eval 'ui tap "Ordoe2e Edited Flac" title && wait_on viewer.audio.AudioPlayerActivity 8'
 wait $watch
