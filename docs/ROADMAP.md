@@ -292,7 +292,7 @@ Issues:
 
 ## Änderungen seit v1\.8\.1
 
-- Keine zusammengeführten Pull Requests.
+- [\#690 Website: Ordo 1\.8\.1 is on Google Play](https://github.com/BEKO2210/ordo/pull/690)
 
 ## Testabdeckung auf dem Weg zu 2.0
 
