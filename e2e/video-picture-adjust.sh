@@ -46,7 +46,7 @@ for row in "Kontrast|Contrast" "Sättigung|Saturation" "Farbtemperatur|Colour te
     "Zeilensprung entfernen|Remove interlacing" "Automatisch|Automatic"; do
     scroll_to "$row" 3; check "the sheet has $row" ui has "$row" # lower rows start below a landscape window
 done
-full="Dieses Video hat Vollbilder: Automatisch lässt es, wie es ist.|This video has full frames: automatic leaves it."
+full="Automatik lässt Vollbilder unverändert|This video has full frames: automatic leaves it."
 scroll_to "$full" 3; check "a 1080p progressive clip is not called interlaced" ui has "$full"
 back 1; sheet # opens again at the top, where the brightness steps are
 
@@ -76,7 +76,7 @@ back 1; back 2
 a logcat -c
 open_video 02-interlaced.mp4
 sheet
-inter="Dieses Video hat Zeilensprung: Automatisch entfernt ihn.|This video is interlaced: automatic removes it."
+inter="Automatik entfernt Zeilensprung|This video is interlaced: automatic removes it."
 scroll_to "$inter" 4; check "the interlaced clip is detected" ui has "$inter"
 check "and runs the pass" eval 'log | grep -E -- "-> (ENGAGE|APPLY)"'
 back 1

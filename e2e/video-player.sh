@@ -170,6 +170,9 @@ check "and offers no pill" eval '! ui has resumePill'
 back 2
 check "back returns to the library" on viewer.video.VideoLauncherActivity
 back 2
+open_folder 01-clip.mp4
+# "Next" follows the list, whose sort is the owner's: read it instead of expecting names in order (A15, by size, 01.01.2027).
+next=$(list_order | grep -xA1 01-clip.mp4 | sed -n 2p)
 open_video 01-clip.mp4; sleep 1
 media_key PAUSE 1
 ui tap resumePill >/dev/null 2>&1; sleep 1.5
@@ -183,7 +186,7 @@ check "the play key plays on" wait_playing
 check_or_abort "at the end the player stops with Watch again" ui wait endReplay 40 # the rest of the clip, then the end screen
 check_or_abort "and offers the next video" ui has endNext
 ui tap endNext >/dev/null; sleep 2; pause
-check_or_abort "Next video opens the next one of the folder" ui has 02-clip
+check_or_abort "Next video opens the next one of the folder (${next:-none})" eval '[ -n "$next" ] && ui has "${next%.*}"'
 
 # Swipes on the picture (plan P4 goals 2 and 1): one swipe from the left edge is the system's back, the first time;
 # a vertical swipe in the right half changes the media volume (restored afterwards).
