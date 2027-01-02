@@ -303,15 +303,16 @@ guard
 extract_into ordo-pw.zip out-pw
 check_or_abort "the password dialog comes up" wait_on fileaction.ArchivePasswordDialogActivity 20
 check "it asks for the ZIP" ui has "Passwort erforderlich|Password required"
-ui tap button1 >/dev/null
+# Enter instead of the button: a floating keyboard covers it.
+ui tap passwordEdit >/dev/null; a shell input keyevent KEYCODE_ENTER
 check "an empty password is refused and the dialog stays" eval 'ui see "Passwort darf nicht leer sein|Password cannot be empty" && ui has passwordEdit'
-ui tap passwordEdit >/dev/null; a shell input text "wrong-pw-ordo"; hide_ime
-ui tap button1 >/dev/null
+ui tap passwordEdit >/dev/null; a shell input text "wrong-pw-ordo"; a shell input keyevent KEYCODE_ENTER
+sleep 3 # the dialog that was just answered must be gone, or it is taken for the new one
 check "a wrong password asks again" eventually 20 eval 'on fileaction.ArchivePasswordDialogActivity && ui has passwordEdit'
 rotate_other
 check "rotating keeps the password dialog" eval 'on fileaction.ArchivePasswordDialogActivity && ui has passwordEdit'
 rotate_back
-ui tap button2 >/dev/null
+hide_ime; ui tap button2 >/dev/null
 check "Cancel ends the dialog" eventually 15 eval '! on fileaction.ArchivePasswordDialogActivity'
 sleep 2; close_job_error; guard
 check "no wrong file stands under a source's name" out_no_garbage "$SRC/out-pw"
@@ -319,9 +320,9 @@ check "the password ZIP is unchanged" eval '[ "$(dmd5 $SRC/ordo-pw.zip)" = "$(md
 
 extract_into ordo-pw.zip out-pw2
 check_or_abort "the password dialog comes up again" wait_on fileaction.ArchivePasswordDialogActivity 20
-ui tap passwordEdit >/dev/null; a shell input text "wrong-pw-ordo"; hide_ime; ui tap button1 >/dev/null
+ui tap passwordEdit >/dev/null; a shell input text "wrong-pw-ordo"; a shell input keyevent KEYCODE_ENTER; sleep 3
 check_or_abort "a wrong password asks again" eventually 20 eval 'on fileaction.ArchivePasswordDialogActivity && ui has passwordEdit'
-ui tap passwordEdit >/dev/null; clear_field; a shell input text "$PW"; hide_ime; ui tap button1 >/dev/null
+ui tap passwordEdit >/dev/null; clear_field; a shell input text "$PW"; a shell input keyevent KEYCODE_ENTER
 check "the right password extracts every file with its MD5" eventually 40 out_equal "$SRC/out-pw2"
 guard
 
