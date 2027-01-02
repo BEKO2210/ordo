@@ -164,6 +164,7 @@ if ui has pdfTools; then
     check "the reader offers all four tools" eval 'ui has pdfPageButton && ui has searchButton && ui has darkButton && ui has pdfMoreButton'
     ui tap pdfPageButton >/dev/null
     check_or_abort "Page opens the jump dialog" ui wait "Gehe zu Seite|Go to page" 4
+    ime_off # a floating keyboard covers Cancel
     ui tap "Abbrechen|Cancel" >/dev/null
     ui wait pdfTools 4 >/dev/null
 fi
@@ -365,6 +366,7 @@ ui tap "Schließen|Close|Nach oben|Navigate up|Zurück|Back" >/dev/null
 ui wait e2e-locked.pdf 5 >/dev/null
 ui tap e2e-locked.pdf >/dev/null
 check "opened anew it asks again: the password was not kept" ui wait "$ASKS" 8
+ime_off
 ui tap "Abbrechen|Cancel" >/dev/null
 check "Cancel closes it" wait_on filelist.FileListActivity 6
 ui wait e2e-broken.pdf 5 >/dev/null
