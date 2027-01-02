@@ -38,7 +38,13 @@ open_page() {
     ui wait "$HOME_ROW" 8 >/dev/null || return 1
     guard
 }
-row() { scroll_to "$1" 8 >/dev/null; }
+# The page is longer than a phone's screen: a row above the current place is looked for upwards too.
+row() {
+    local i
+    scroll_to "$1" 8 >/dev/null && return 0
+    for i in 1 2 3 4 5 6 7 8; do scroll_in down || return 1; ui has "$1" && return 0; done
+    return 1
+}
 open_choice() { row "$1" && ui tap "$1" >/dev/null && ui wait choice_root 6 >/dev/null; }
 selected_entry() {
     local entry

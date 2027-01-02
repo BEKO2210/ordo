@@ -94,6 +94,7 @@ GALLERY=launcher.${IMAGES##*launcher.}
 check_or_abort "Ordo Bilder opens its gallery" wait_on "$GALLERY" 8
 guard
 check "the timeline and albums tabs are there" eval 'ui wait "Zeitleiste|Timeline" 6 && ui has "Alben|Albums"'
+ui tap "Zeitleiste|Timeline" >/dev/null; sleep 1 # the gallery opens on the tab it was left on
 check_or_abort "the timeline lists the first picture" eventually 12 row_shown g1-alpha.jpg
 check "and the second" row_shown g2-beta.jpg
 check "and the third" row_shown g3-gamma.png
