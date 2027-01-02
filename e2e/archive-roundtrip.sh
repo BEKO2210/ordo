@@ -92,6 +92,10 @@ make_archive() {
 extract_into() {
     ui has autofill_save_no && ui tap autofill_save_no >/dev/null # a Samsung Pass prompt
     open_dir "$SRC" "$1" || return 1
+    # A long press on the system's gesture strip opens Google's search instead (A15, the list sorted by size): off it.
+    local _ h y; read -r _ h < <(screen_size)
+    y=$(ui bounds "$1" nameText | awk '{ print $4; exit }')
+    [ "${y:-0}" -gt $((h - h / 12)) ] && scroll_in up >/dev/null
     ui longtap "$1" >/dev/null; sleep 0.8
     ui tap selectionMoreButton >/dev/null; sleep 1.2
     more_entry "Extrahieren|Extract" >/dev/null
