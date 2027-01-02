@@ -599,6 +599,8 @@ tbody th { width: 24%; padding-left: 0 }
 td { color: var(--text) }
 .releases { max-width: 60rem; margin-block: var(--space) }
 .releases h2 { font-size: clamp(1.8rem, 3vw, 2.45rem) }
+.releases h2 + p { margin-top: 1rem }
+.releases .more { margin-bottom: clamp(2.5rem, 5vw, 4rem) }
 .tl { list-style: none; padding: 0; margin: 2.25rem 0 5rem }
 .tl > li { display: grid; grid-template-columns: 24% 72%; gap: 4%; padding: 2.3rem 0; border-top: 1px solid var(--rule); font-size: 1.075rem }
 .tl .num { color: var(--blue); font-size: 2rem; font-variant-numeric: tabular-nums }

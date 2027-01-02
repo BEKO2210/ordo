@@ -454,7 +454,10 @@ class Page:
             return f'''<section class="article-top news"><div class="wrap">
 <div><h1>{self.heading}</h1><p>{escape(self.desc)}</p>{self.more("media")}</div>
 <div class="sample"><div class="phone-window">{self.shot(SHOTS["news"], eager=True)}</div></div></div></section>
-<div class="wrap releases">{self.history}</div>'''
+<div class="wrap releases"><h2>{self.t("Ordo als APK", "Ordo as an APK")}</h2>
+<p>{self.t("Ohne Google Play bekommst du Ordo als APK bei GitHub. Die APK ist anders signiert als Ordo bei Google Play. Zum Wechseln musst du Ordo deshalb erst deinstallieren.", "Without Google Play, you can get Ordo as an APK from GitHub. The APK is signed differently from Ordo on Google Play, so you have to uninstall Ordo first if you switch.")}</p>
+<a class="more" href="{GITHUB}/releases/latest">{self.t("APK bei GitHub öffnen", "Open the APK on GitHub")}{icon("arrow")}</a>
+{self.history}</div>'''
         return self.article()
 
     def render(self):
