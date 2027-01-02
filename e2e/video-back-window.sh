@@ -139,7 +139,8 @@ if [ "$(a shell getprop ro.product.manufacturer | tr -d '\r' | tr '[:upper:]' '[
     # One UI: the window's menu has its close button at the top right (right of expand); a drag to the bottom
     # did not dismiss the window on the Galaxy Tab S9 Ultra.
     a shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 1.2
-    a shell input tap $((r - (r - l) * 46 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
+    dpi=$(a shell wm density | tail -1 | grep -o '[0-9]*$')
+    a shell input tap $((r - 28 * dpi / 160)) $((t + 24 * dpi / 160)); sleep 2 # 28 dp from the right edge, 24 dp from the top
     player_alive && a shell input swipe $(((l + r) / 2)) $(((t + b) / 2)) $(((l + r) / 2)) $((b + 2000)) 800
 else
     read -r W H < <(screen_size)
