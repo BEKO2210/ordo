@@ -101,7 +101,7 @@ scrolled_to() {
 # sheet opens again at its top to reach them.
 # A reopened sheet starts with Fine-tune collapsed again (fine_open remembers whether its band rows are shown).
 sound_at_top() { back 1; paused_ui tap actionSound >/dev/null; sleep 1.5; fine_open=0; }
-HOLD="Hold a handle for 150 ms, then drag.|Einen Griff 150 ms halten, dann ziehen.|Hold a point briefly, then drag|Punkt kurz halten, dann ziehen|Hold 150 ms, drag|150 ms halten, ziehen"
+HOLD="Hold a handle for 150 ms, then drag.|Einen Griff 150 ms halten, dann ziehen.|Hold a point briefly, then drag|Punkt kurz halten, dann ziehen|Hold 150 ms, drag|150 ms halten, ziehen|Hold, then drag|Halten und ziehen"
 # The new design starts with bass, voices and treble (toneCard); the curve lies under Fine-tune there.
 curve_hint() {
     local ok
