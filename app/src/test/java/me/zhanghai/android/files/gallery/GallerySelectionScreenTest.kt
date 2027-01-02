@@ -153,7 +153,11 @@ open class GallerySelectionScreenTest {
     @Test
     fun aRotationKeepsTheSelection() {
         controller.recreate()
-        idleMainUntil { tile("alpha") != null }
+        // The pictures and the toolbar's menu come back one after the other.
+        idleMainUntil {
+            tile("alpha") != null &&
+                activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home) != null
+        }
         assertEquals(selectedTitle(2), activity.title)
         assertFalse(activity.findViewById<Toolbar>(R.id.toolbar).menu.findItem(R.id.action_home).isVisible)
         assertEquals(listOf(true, true, false), listOf("alpha", "beta", "gamma").map { tile(it)!!.isSelected })
