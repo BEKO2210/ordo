@@ -118,7 +118,9 @@ if ! on $PLAYER && pinned; then
     # The second tap paused the video and closed the menu: open it again, then its top-right expand button.
     a shell input tap $x $y; sleep 1.2
     [ -n "${E2E_FAILDUMP:-}" ] && mkdir -p "$E2E_FAILDUMP" && a exec-out screencap -p > "$E2E_FAILDUMP/pip-menu.png"
-    a shell input tap $((r - (r - l) * 113 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
+    # 68 dp from the right edge, 24 dp from the top: a share of the width hit the close button on the A15.
+    dpi=$(a shell wm density | tail -1 | grep -o '[0-9]*$')
+    a shell input tap $((r - 68 * dpi / 160)) $((t + 24 * dpi / 160)); sleep 2
 fi
 check "expand: the full player is in front" wait_on $PLAYER 6
 after=$(pos)
