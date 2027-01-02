@@ -100,6 +100,10 @@ check "the English track plays" wait_playing
 menu "Tonspur|Audio track"
 # On a landscape phone the sync row lies below the two tracks: scrolled into sight first.
 scroll_to "Ton später|Sound later" 3 >/dev/null
+# A delay left over from an earlier run is cleared first.
+if ! part "^(Synchron|In sync)"; then
+    scroll_to "Zurücksetzen|Reset" 3 >/dev/null; ui tap "Zurücksetzen|Reset" >/dev/null; sleep 1
+fi
 ui tap "Ton später|Sound later" >/dev/null
 ui tap "Ton später|Sound later" >/dev/null
 check "two steps later say 100 ms" ui see "Ton 100 ms später|Sound 100 ms later"

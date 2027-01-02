@@ -137,7 +137,8 @@ check "and not the editor" on $EDITOR
 
 open_text crlf.txt
 menu "Gehe zu Zeile|Go to line"
-clear_field; type_text 2; ui tap button1 >/dev/null; sleep 1.5; guard
+# Confirmed with Enter: a floating keyboard covers the button of the dialog.
+clear_field; type_text 2; a shell input keyevent KEYCODE_ENTER; sleep 1.5; guard
 if [ -n "$KEYBOARD" ]; then
     on_screen() { ! ime_window_hidden; }
     check "after going to a line the keyboard is there to write on" on_screen
@@ -195,7 +196,7 @@ check "the tags are visible" text_has "<h1>big</h1>"
 
 open_text large.txt
 menu "Gehe zu Zeile|Go to line"
-clear_field; type_text 20000; ui tap button1 >/dev/null; sleep 2; guard
+clear_field; type_text 20000; a shell input keyevent KEYCODE_ENTER; sleep 2; guard
 type_text "$WORD"; sleep 1; save
 AFTER="b.replace(b'Zeile 19999 ', b'${WORD}Zeile 19999 ', 1)"
 check "a file of nearly 1 MB keeps every byte but the word" eventually 10 same large.txt "got == $AFTER"
