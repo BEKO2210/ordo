@@ -48,10 +48,11 @@ Knopf nicht.
 
 Unter **Mehr › Klang › Lauter als 100 %** stellst du die Verstärkung mit **− Leiser** und **+ Lauter**
 in Zehnerschritten zwischen 100 und 200 % ein. **Auf 100 %** setzt sie zurück.
-**Auch für die nächsten Videos** gilt nur für die aktuelle Warteschlange. Die Wahl ist unabhängig von
-Ordo Musik. Es gelten dieselben [Ausgänge und Kopfhörerhinweise](AUDIO-PLAYER.md#lauter-als-100-).
-Erst nach dem Anheben im Blatt kann ein Wisch rechts am oberen Ende der Android-Lautstärke die
-Verstärkung regeln. Bei 100 % endet diese Möglichkeit.
+**Auch für die nächsten Videos** gilt nur für die aktuelle Warteschlange.
+Am eingebauten Lautsprecher teilen sich Musik und Video den Wert. Dort kannst du direkt über 100 % wischen.
+An anderen [Ausgängen](AUDIO-PLAYER.md#lauter-als-100-) musst du die Verstärkung zuerst unter **Klang** anheben
+und bei Kopfhörern die Warnung bestätigen. Wischst du unter 100 % und ohne Absetzen zurück, erreichst du
+wieder den Startwert. Ein Wechsel des Ausgangs beendet die Geste. Auch Loslassen hebt die Stummschaltung dann nicht auf.
 
 - Oben Zurück, Dateiname, Streamen, Untertitel und ⋮. ⋮ öffnet das Blatt „Mehr“ (`VideoMoreSheet`): Klang-Karten wie im
   Musik-Player, gruppiert nach „Bild und Ton“ (Klang, Tonspur, Untertitel, Bild anpassen, Bildverbesserung mit Schalter,

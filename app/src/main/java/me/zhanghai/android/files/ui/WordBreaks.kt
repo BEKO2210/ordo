@@ -5,6 +5,7 @@
 
 package me.zhanghai.android.files.ui
 
+import android.icu.text.BreakIterator
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextUtils
@@ -86,16 +87,29 @@ object WordBreaks {
         val whole = lines(breakableName(name))
         // One long word: keepWordsWhole makes it a single line.
         if (whole.lineCount <= 2 || insideWord(whole.text, whole.getLineEnd(0))) return null
+        // Index graphemes once so every probe can look up both cuts directly.
+        val breaks = BreakIterator.getCharacterInstance().apply { setText(name) }
+        val offsets = IntArray(name.length + 1)
+        var size = 0
+        while (true) {
+            val end = breaks.next()
+            if (end == BreakIterator.DONE) break
+            // Older ICU versions split emoji at joiners and skin tone modifiers.
+            if (end < name.length && (name[end - 1] == '\u200D' || name[end] == '\u200D' ||
+                    name.codePointAt(end) in 0x1F3FB..0x1F3FF)) continue
+            offsets[++size] = end
+        }
+        if (size < 2) return null
         fun keep(count: Int): String {
             var head = if (where == TextUtils.TruncateAt.MIDDLE) (count + 1) / 2 else 0
-            var tail = name.length - (count - head)
-            if (head > 0 && name[head - 1].isHighSurrogate()) --head
-            if (tail < name.length && name[tail].isLowSurrogate()) ++tail
-            return breakableName(name.substring(0, head).trimEnd()) + "…" + ZERO_WIDTH_SPACE +
-                breakableName(name.substring(tail).trimStart())
+            var tail = size - (count - head)
+            while (head > 0 && name[offsets[head] - 1].isWhitespace()) --head
+            while (tail < size && name[offsets[tail]].isWhitespace()) ++tail
+            return breakableName(name.substring(0, offsets[head])) + "…" + ZERO_WIDTH_SPACE +
+                breakableName(name.substring(offsets[tail]))
         }
         var low = 1
-        var high = name.length - 1
+        var high = size - 1
         while (low < high) {
             val middle = (low + high + 1) / 2
             if (lines(keep(middle)).lineCount <= 2) low = middle else high = middle - 1

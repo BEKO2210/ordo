@@ -48,8 +48,23 @@ class HiResAudioSink(
     processors: Array<AudioProcessor>,
     private val output: HiResOutput
 ) : AudioSink {
+    private val boost = processors.filterIsInstance<TruePeakLimiter>().firstOrNull()?.boost
+    private val tracks = AudioTrackAudioOutputProvider.Builder(context).build()
     // Two, as 705.6 and 768 kHz have to be halved twice.
     private val mixing: AudioSink = DefaultAudioSink.Builder(context)
+        .setAudioOutputProvider(object : ForwardingAudioOutputProvider(tracks) {
+            override fun getAudioOutput(config: AudioOutputProvider.OutputConfig): AudioOutput {
+                val audio = tracks.getAudioOutput(config)
+                val route = boost?.onTrack ?: return audio
+                route(audio.audioTrack, true)
+                return object : ForwardingAudioOutput(audio) {
+                    override fun release() {
+                        route(audio.audioTrack, false)
+                        super.release()
+                    }
+                }
+            }
+        })
         .setAudioProcessors(arrayOf(HalveRateProcessor(), HalveRateProcessor(), *processors)).build()
     private val pure: AudioSink? = if (output.allowsBitPerfect && Build.VERSION.SDK_INT >= OutputPolicy.MIN_SDK) {
         DefaultAudioSink.Builder(context)
@@ -60,7 +75,6 @@ class HiResAudioSink(
     private val sinks = listOfNotNull(mixing, pure)
     private var current = mixing
     private var playing = false
-    private val boost = processors.filterIsInstance<TruePeakLimiter>().firstOrNull()?.boost
     private val downmix = processors.filterIsInstance<DownmixProcessor>().firstOrNull()
     private var offloadMode = AudioSink.OFFLOAD_MODE_DISABLED
     private var streamOffsetUs = C.TIME_UNSET
@@ -143,7 +157,9 @@ class HiResAudioSink(
     override fun getSkipSilenceEnabled(): Boolean = current.skipSilenceEnabled
     override fun getAudioAttributes(): AudioAttributes? = current.audioAttributes
     override fun getAudioTrackBufferSizeUs(): Long = current.audioTrackBufferSizeUs
-    override fun getAudioCapabilities(): AudioCapabilities? = current.audioCapabilities
+    // DefaultAudioSink only recognises an unwrapped AudioTrackAudioOutputProvider.
+    override fun getAudioCapabilities(): AudioCapabilities? =
+        if (current === mixing) tracks.audioCapabilities else current.audioCapabilities
     override fun flush() = current.flush()
 
     override fun setListener(listener: AudioSink.Listener) = sinks.forEach { it.setListener(listener) }

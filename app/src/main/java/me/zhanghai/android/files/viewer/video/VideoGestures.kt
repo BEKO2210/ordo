@@ -50,6 +50,21 @@ internal class VideoGestures(private val slopPx: Float) {
         mode = Mode.NONE
     }
 
+    class VolumeSwipe(val boost: VolumeBoost, val startIndex: Int) {
+        val start = boost.state
+        // Crossing 100 % does not end this swipe's permission to return to its starting level.
+        private val canBoost = boost.canSwipe
+
+        fun isCurrent(player: VolumeBoost?): Boolean {
+            if (player !== boost) return false
+            boost.checkRoute?.invoke()
+            return boost.state.stream == start.stream
+        }
+
+        fun levels(max: Int, dy: Float, height: Int) =
+            volume(startIndex, max, start.percent, dy, height, canBoost)
+    }
+
     companion object {
         // mpv-android's CONTROL_SEEK_MAX: a sweep over the whole width is 2:30.
         const val SEEK_FULL_WIDTH_MS = 150_000L

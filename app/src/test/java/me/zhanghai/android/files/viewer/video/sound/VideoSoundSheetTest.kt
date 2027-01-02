@@ -106,6 +106,7 @@ class VideoSoundSheetTest {
     @Test
     fun boostInTheSoundMenuFollowsTheLocalEngineAndDisappearsOnCast() {
         val item = activity.moreMenu.findItem(R.id.actionSound)
+        engine.boost.route(listOf(1), null)
         engine.boost.path(VolumeBoost.Path.PCM)
         idle()
         click(R.id.boostPlus)

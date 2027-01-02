@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
+import android.media.AudioDeviceInfo
 import android.media.AudioTrack
 import android.net.Uri
 import android.os.Looper
@@ -62,6 +63,7 @@ import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
+import org.robolectric.shadows.AudioDeviceInfoBuilder
 import org.robolectric.shadows.ShadowAudioTrack
 import org.robolectric.shadows.ShadowDialog
 
@@ -668,8 +670,13 @@ class AudioPlayerSessionTest {
         return activity to sheet.requireView()
     }
 
-    @Test
+    // Robolectric's AudioTrack only knows getRoutedDevice(), which the boost reads before API 36.
+    @Test @Config(sdk = [34])
     fun volumeBoostFollowsTheLocalPlayerAndOnlyOptedInTracks() {
+        // The boost needs a known output. HDMI neither asks like headphones nor remembers its level like the speaker.
+        ShadowAudioTrack.setRoutedDevice(
+            AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_HDMI).build()
+        )
         val (activity, sheet) = soundSheet()
         val player = activity.player()
         activity.addSongs("Morgen", "Mittag")
@@ -702,6 +709,7 @@ class AudioPlayerSessionTest {
         checkPercent(110)
         player.setMediaItem(AudioPlaybackService.mediaItem(song("Neu").toString(), "Neu.wav"))
         checkPercent(100)
+        ShadowAudioTrack.setRoutedDevice(null)
     }
 
     @Test

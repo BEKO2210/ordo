@@ -18,6 +18,7 @@ import androidx.media3.ui.PlayerView
 import java.time.Duration
 import java8.nio.file.Paths
 import me.zhanghai.android.files.R
+import me.zhanghai.android.files.player.VolumeBoost
 import me.zhanghai.android.files.settings.Settings
 import me.zhanghai.android.files.testing.busyWorkers
 import me.zhanghai.android.files.testing.useRobolectricApplication
@@ -135,6 +136,64 @@ class VideoPlayerGestureTest {
         gestures.update(VideoGestures.Mode.VOLUME, 0f, 0f)
         assertEquals(0, audio.getStreamVolume(AudioManager.STREAM_MUSIC))
         gestures.end(VideoGestures.Mode.VOLUME, 0f, 0f)
+    }
+
+    @Test
+    fun aVolumeSwipeCannotChangeOrUnmuteAnotherOutput() {
+        val audio = activity.getSystemService(AudioManager::class.java)
+        val stream = AudioManager.STREAM_MUSIC
+        val boost = activity.videoSound!!.boost
+        val mode = VideoGestures.Mode.VOLUME
+        boost.path(VolumeBoost.Path.PCM)
+        boost.checkRoute = null
+        boost.route(listOf(1), null)
+        boost.step(1)
+        audio.setStreamVolume(stream, 1, 0)
+        gestures.begin(mode)
+        boost.route(listOf(2), "second")
+        boost.confirm(boost.state)
+        gestures.update(mode, 0f, -4f * root().height)
+        assertEquals(1, audio.getStreamVolume(stream))
+        assertEquals(110, boost.state.percent)
+        shadowOf(audio).setIsStreamMute(stream, true)
+        gestures.end(mode, 0f, 0f)
+        assertTrue(audio.isStreamMute(stream))
+
+        shadowOf(audio).setIsStreamMute(stream, false)
+        gestures.begin(mode)
+        shadowOf(audio).setIsStreamMute(stream, true)
+        boost.checkRoute = { boost.route(listOf(3), "third") }
+        gestures.end(mode, 0f, 0f)
+        assertTrue(audio.isStreamMute(stream))
+    }
+
+    @Test
+    fun oneHeadphoneSwipeCanReturnToItsConfirmedLevelButCannotArmAnotherSwipe() {
+        val audio = activity.getSystemService(AudioManager::class.java)
+        val stream = AudioManager.STREAM_MUSIC
+        val max = audio.getStreamMaxVolume(stream)
+        audio.setStreamVolume(stream, max, 0)
+        val boost = activity.videoSound!!.boost
+        boost.path(VolumeBoost.Path.PCM)
+        boost.checkRoute = null
+        boost.route(listOf(1), "first")
+        val mode = VideoGestures.Mode.VOLUME
+        val down = root().height.toFloat()
+        swipe(mode, 0f, -down)
+        gestures.end(mode, 0f, -down)
+        assertTrue(boost.needsWarning)
+        assertEquals(100, boost.state.percent)
+        boost.confirm(boost.state)
+        swipe(mode, 0f, down)
+        assertTrue(audio.getStreamVolume(stream) < max)
+        assertEquals(100, boost.state.percent)
+        gestures.update(mode, 0f, 0f)
+        assertEquals(max, audio.getStreamVolume(stream))
+        assertEquals(110, boost.state.percent)
+        gestures.update(mode, 0f, down)
+        gestures.end(mode, 0f, down)
+        swipe(mode, 0f, -2 * down)
+        assertEquals(100, boost.state.percent)
     }
 
     @Test

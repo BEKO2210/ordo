@@ -9,7 +9,7 @@ import org.junit.Test
 
 class VolumeBoostTest {
     private val consent = mutableSetOf<String>()
-    private fun player() = VolumeBoost(consent).apply { path(Path.PCM) }
+    private fun player() = VolumeBoost(consent).apply { path(Path.PCM); route(listOf(1), null) }
 
     @Test fun stepsStopAtBothEndsAndResetAlsoForgetsTheQueueSwitch() {
         val music = player()
@@ -48,6 +48,10 @@ class VolumeBoostTest {
     @Test fun consentBelongsToOneOutputAndProcessAndStaleWarningsCannotRaiseTheLevel() {
         val music = player()
         val video = player()
+        music.route(listOf(1), "A")
+        assertTrue(music.needsWarning)
+        music.awaitRoute()
+        music.confirm(music.state)
         music.route(listOf(1), "A")
         assertTrue(music.needsWarning)
         music.step(1)

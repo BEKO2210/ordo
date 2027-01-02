@@ -151,6 +151,24 @@ class LauncherIconsTest {
     }
 
     @Test
+    fun theFirstStyleChangeKeepsTheOldColourUnlessBlueWasChosen() {
+        for (style in listOf(IconStyle.INLAY, IconStyle.FOLD)) {
+            assertTrue(LauncherIcons.setStyle(context, style))
+            assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.MUSIC, true))
+            assertTrue(LauncherIcons.setEnabled(context, BuiltInApp.VIDEO, true))
+            defaultSharedPreferences.edit {
+                putString("launcher_color_Music", IconColor.VIOLET.name)
+                putString("launcher_color_Video", IconColor.RED.name)
+            }
+            assertTrue(LauncherIcons.setColor(context, video, IconColor.BLUE))
+            assertTrue(LauncherIcons.setStyle(context, IconStyle.PULSE))
+            assertEquals(listOf("${music}Violet"), enabledAliases(music))
+            assertEquals(listOf("${video}Alias"), enabledAliases(video))
+            assertTrue(LauncherIcons.setColor(context, music, IconColor.BLUE))
+        }
+    }
+
+    @Test
     fun selectedAlternativeStyleIsUsedWhenAnAppIsEnabledLater() {
         assertTrue(LauncherIcons.setStyle(context, IconStyle.FOLD))
         assertEquals(emptyList<String>(), enabledAliases(music))
