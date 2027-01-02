@@ -61,7 +61,7 @@ for orient in portrait landscape; do
     check "⋮ lists the sound entry ($orient)" ui wait "Klang|Sound" 5
     shot "more-$orient"
     back 1
-    entry "Klang|Sound" "the sound sheet" "Nur für Videos – dein Musik-Klang bleibt, wie er ist|Only for videos – your music sound stays as it is" sound
+    entry "Klang|Sound" "the sound sheet" "Gilt nur für Videos|Only affects videos" sound
     entry "Tonspur|Audio track" "the audio track sheet" "Ton-Synchronisation|Audio sync" audio-track
     entry "Untertitel|Subtitles" "the subtitle sheet" "Aus|Off" subtitles
     entry "Bild anpassen|Adjust picture" "the picture sheet" "Helligkeit|Brightness" picture

@@ -108,6 +108,11 @@ indexed() {
     return 1
 }
 check "MediaStore indexed the four test songs" indexed
+edit_songs_indexed() {
+    [ "$(a shell content query --uri content://media/external/audio/media --projection title \
+        --where "\"_data LIKE '%/OrdoE2E-Edit/%' AND is_music=1\"" 2>/dev/null | grep -cE 'title=(Mp3Test|FlacTag)')" = 2 ]
+}
+check "MediaStore indexed the two songs to edit" eventually 20 edit_songs_indexed
 
 wake; grant; a logcat -b crash -c
 a shell am force-stop "$PKG"
@@ -360,8 +365,14 @@ back 2
 close_search
 check_or_abort "the FLAC gets a new title in the editor" edit_title FlacTag "Ordoe2e Edited Flac"
 check "the library shows the edited FLAC" listed "Ordoe2e Edited Flac"
+# The FLAC fixture lasts one second: a loop on the phone watches from before the tap, one look per second missed it.
+a shell "end=\$((\$(date +%s) + 20)); while [ \$(date +%s) -lt \$end ]; do
+    block=\$(dumpsys media_session | grep -A30 'package=$PKG')
+    case \"\$block\" in *state=PLAYING*'Ordoe2e Edited Flac'*) echo played; break ;; esac; done" > "$tmp/flac" &
+watch=$!
 check_or_abort "the edited FLAC opens the player" eval 'ui tap "Ordoe2e Edited Flac" title && wait_on viewer.audio.AudioPlayerActivity 8'
-check_or_abort "the edited FLAC plays" playing
+wait $watch
+check_or_abort "the edited FLAC plays" grep -q played "$tmp/flac"
 back 2
 close_search
 

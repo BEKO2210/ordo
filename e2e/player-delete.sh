@@ -43,7 +43,8 @@ list_front() { on filelist.FileListActivity; }
 # run_player KIND EXT: KIND is audio or video. Names are 01-a… for audio and 01-red… for video.
 delete_menu() {
     if [ "$1" = audio ]; then
-        ui tap "Weitere Optionen|More options" >/dev/null; sleep 1
+        ui tap library_more >/dev/null; sleep 1
+        scroll_to "Löschen|Delete" 4 >/dev/null
         ui tap "Löschen|Delete" >/dev/null
     else
         video_menu "Löschen|Delete"

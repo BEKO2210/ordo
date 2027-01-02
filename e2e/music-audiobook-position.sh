@@ -57,7 +57,7 @@ seek_three_quarters() {
     [ -n "${xb:-}" ] && { a shell input tap $xb $y; sleep 1.5; return; }
     local try x1="" bottom="" x2="" top=""
     for try in 1 2 3 4 5; do
-        top=$(ui bounds "artist|lyricsChip|queueChip" | awk '$4 > m { m = $4 } END { print m }')
+        top=$(ui bounds "artist|lyricsChip|queueChip" | awk -v e="$(ui bounds elapsed | awk 'NR == 1 { print $2 }')" '$4 <= e && $4 > m { m = $4 } END { print m }')
         read -r x1 bottom _ _ < <(ui bounds elapsed | head -1)
         read -r _ _ x2 _ < <(ui bounds remaining | head -1)
         [ -n "$top" ] && [ "${x1:-0}" -gt 0 ] 2>/dev/null && [ "${x2:-0}" -gt 0 ] && [ -n "$bottom" ] && break
@@ -77,6 +77,7 @@ check "the first start is at the beginning" between "$(pos)" -1 15000
 # read below happens paused. The bar seeks paused too.
 media_key PAUSE 2
 # The slider hides its own node from uiautomator: it lies between the artist line (or the pills under it) and the times.
+# The new design has the queue button below the times: only what ends above them counts.
 seek_three_quarters
 stored=$(pos)
 # Three quarters of 21 min is 945 s; the slider's inset leaves a few seconds either way.

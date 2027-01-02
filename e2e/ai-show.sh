@@ -126,7 +126,7 @@ for design in guarded small kr; do
     a shell am start -W -n "$PKG/$DEBUG" --es design "$design" >/dev/null
     ask "Verschiebe alle Fotos aus OrdoReisefotos nach Pictures" \
         '{"action":"move","source":"OrdoReisefotos","destination":"Pictures","kinds":["image"]}'
-    check "$design previews the top-level target" ui wait "(Aus|From) ordo-e2e-ai/OrdoReisefotos (nach|to) Pictures" 8
+    check "$design previews the top-level target" ui wait "Aus ordo-e2e-ai/OrdoReisefotos nach Pictures|From ordo-e2e-ai/OrdoReisefotos to Pictures" 8
     check "$design includes both pictures" on_screen "2 (Dateien|files) ·"
 done
 

@@ -78,7 +78,8 @@ for orient in portrait landscape; do
     a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.audio.MusicLauncherActivity" >/dev/null
     wait_on viewer.audio.MusicLauncherActivity 10 || guard
     folders_tab >/dev/null; sleep 2; shot 09-musik-ordner # deliberate: the screenshot waits for the end of the slide-in animation
-    check "Musik names the storage root ($orient)" ui has "Interner Speicher|Internal storage"
+    # Below the first rows on a landscape phone.
+    check "Musik names the storage root ($orient)" scroll_to "Interner Speicher|Internal storage" 12 title
 
     # Adjust picture: stepper bounds.
     # In landscape the fourth file of the list lies below the screen.

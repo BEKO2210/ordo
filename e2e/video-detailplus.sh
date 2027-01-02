@@ -57,7 +57,8 @@ a shell am start -W -n "$PKG/me.zhanghai.android.files.viewer.video.VideoLaunche
 video_library_settings >/dev/null
 scroll_to "Hochskalieren|Upscaling" >/dev/null
 # A short pull, so the summary under the title is on screen too (settings list, no gesture there).
-read -r W H < <(screen_size); a shell input swipe $((W / 2)) $((H * 6 / 10)) $((W / 2)) $((H * 4 / 10)) 400; sleep 1
+read -r W H < <(screen_size); ui summary "Hochskalieren|Upscaling" "Standard (Lanczos)" ||
+    { a shell input swipe $((W / 2)) $((H * 6 / 10)) $((W / 2)) $((H * 4 / 10)) 400; sleep 1; }
 check "the settings have Upscaling, set to Standard (Lanczos)" ui summary "Hochskalieren|Upscaling" "Standard (Lanczos)"
 back 1; back 1
 
@@ -75,7 +76,9 @@ screenshot "$out/signal-detailplus.png"
 for i in 1 2; do ui has "Signalweg|Signal path" && swipe_up; done # whole texts: the sheet's title
 ui tap "Messwerte|Measurements" >/dev/null; sleep 2
 check "unfolding starts measuring" seen "Misst\. Zum Beenden antippen\.|Measuring\. Tap to stop\." 5
-check "every pass is wrapped while measuring" eval 'log | grep "measuring true"'
+# A device too slow for it has switched the whole enhancement off: no pass is left to wrap or to time (A15, 01.01.2027).
+too_slow=0; seen "Gerät kam nicht hinterher|device couldn.t keep up" && too_slow=1 && echo "INFO the enhancement is off: device too slow"
+check "every pass is wrapped while measuring" eval '[ $too_slow = 1 ] || log | grep "measuring true"'
 # Landscape tablets (A8, W90) show the unfolded rows and the CSV button only below the fold; a dump lists only what shows.
 ui has "Als CSV teilen|Share as CSV" || swipe_up
 sleep 20 # deliberate: the measuring time; "kept for 20 s" below is about exactly this span
@@ -84,7 +87,7 @@ if seen "Detail plus: [0-9]"; then echo "INFO Detail plus kept for 20 s"; else e
 # Dropped frames switch the whole enhancement off, Lanczos with it, and the row says why (Tab S9, 21.11.2026: 55
 # dropped while the screen was read, 0.9 ms GPU per frame): then nothing is left to time.
 check "Lanczos is timed, or the enhancement says why it went off" \
-    seen "Lanczos: [0-9]|Gerät kam nicht hinterher|device couldn.t keep up"
+    eval '[ $too_slow = 1 ] || seen "Lanczos: [0-9]|Gerät kam nicht hinterher|device couldn.t keep up"'
 check "the Klang chain's buffers are measured" seen "Puffer in der letzten Sekunde|buffers in the last second"
 screenshot "$out/measurements.png"
 ui texts | grep -E " ms · |1,00|1\.00|Unterläufe|underruns" | sed 's/^/INFO /'
@@ -96,6 +99,7 @@ ui has "Messwerte|Measurements" || swipe_down
 ui tap "Messwerte|Measurements" >/dev/null; sleep 1.5
 check "folding stops measuring" seen "Aus\. Zum Messen antippen\.|Off\. Tap to start measuring\." 5
 back 1; back 2
+a shell am force-stop "$PKG" # a player still playing would go to a small window and cover the next file
 
 # 4. Automatic: an anime-looking name gets the cartoon network (or the film network or Lanczos where too slow).
 upscaling "Automatisch|Automatic"

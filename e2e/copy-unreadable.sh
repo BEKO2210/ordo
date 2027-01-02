@@ -34,8 +34,7 @@ list_to() {
 launch
 # Home → internal storage root, where Android and the test folder stand side by side.
 # The new design names the storage inside a longer line of its card ("of 113 GB · Internal storage").
-root="Interner Speicher|Internal storage"
-ui has storageOf && root=storageOf
+root="storageOf|Interner Speicher|Internal storage"
 if ! scroll_to "$root" 8 scrollView || ! ui tap "$root" >/dev/null || ! wait_on filelist.FileListActivity 6 || ! scroll_to Android; then
     fail "the internal storage root opens"; finish
 fi

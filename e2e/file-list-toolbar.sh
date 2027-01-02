@@ -51,7 +51,7 @@ open_bookmarks() {
 remove_bookmarks() {
     local i
     for i in 1 2 3; do
-        ui has "$NAME" nameText || return 0
+        scroll_to "$NAME" 12 >/dev/null || return 0
         ui tap "$NAME" nameText >/dev/null; sleep 1
         ui tap button3 >/dev/null; sleep 1
     done
@@ -139,7 +139,8 @@ else
     echo "SKIP drawer (persistent drawer layout: no menu button)"
 fi
 open_bookmarks
-check "the bookmark is in Settings > Bookmark folders" ui see "$NAME" nameText
+# A new bookmark is the last one: below the screen where there are many.
+check "the bookmark is in Settings > Bookmark folders" eval 'scroll_to "$NAME" 12 && ui see "$NAME" nameText'
 ui tap "$NAME" nameText >/dev/null; sleep 1
 check "its dialog shows the path" ui has pathText
 ui tap button3 >/dev/null; sleep 1

@@ -106,8 +106,10 @@ launch; open_apps_drawer; guard
 want=$(apk_bytes)
 check_or_abort "save APK starts from the row menu" tap_app_row && ui tap "$BACKUP" >/dev/null; guard
 check "the message offers to show the saved APK" eval 'E2E_SEE=30 ui see "APK gesichert|APK saved"'
-check "show opens its folder with the saved APK marked" eval '
-    ui tap "Anzeigen|Show" snackbar_action >/dev/null && wait_on filelist.FileListActivity 6 && ui see "1 ausgewählt|1 selected"'
+# The row blinks twice and is not selected (since 1.4.0): what can be read is that it is on screen.
+apk_row_shown() { ui texts | grep -F "($PKG).apk|nameText|" >/dev/null; }
+check "show opens its folder with the saved APK on screen" eval '
+    ui tap "Anzeigen|Show" snackbar_action >/dev/null && wait_on filelist.FileListActivity 6 && eventually 6 apk_row_shown'
 check "the backed-up APK appears on disk with the expected size" eventually 45 eval '
     f=$(a shell "ls -t \"'"$DOWN"'\"/*.apk 2>/dev/null | head -1" | tr -d "\r")
     [ -n "$f" ] && [ "$(a shell "wc -c < \"$f\"" | tr -d "\r ")" = "'"$want"'" ]'

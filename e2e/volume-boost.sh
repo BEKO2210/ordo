@@ -97,7 +97,12 @@ open_sound() {
     esac && reach boostPlus
 }
 # A level left over from someone's use of the app is put back to 100 % first.
-start() { check_or_abort "open the sound of $1" open_sound "$1"; ui has boostReset && tap_control boostReset; }
+start() {
+    check_or_abort "open the sound of $1" open_sound "$1"
+    # The reset button lies below the plus button and may be out of sight.
+    return_to_control boostValue
+    value_is 100 || check_or_abort "$1 is put back to 100 % first" tap_control boostReset
+}
 start Music
 exercise Music Video
 start Video

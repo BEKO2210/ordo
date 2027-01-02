@@ -49,6 +49,7 @@ session() {
     { grep -A25 "id\.video\.[-0-9a-f]* $PKG" <<<"$d" || grep -A25 "package=$PKG" <<<"$d"; } | grep -m1 'state=PlaybackState'
 }
 pos() { session | grep -oE '[{ ]position=[0-9]+' | head -1 | cut -d= -f2; }
+updated() { session | grep -oE 'updated=[0-9]+' | head -1 | cut -d= -f2; } # the device's clock at that position
 playing() { session | grep -q 'state=PLAYING'; }
 wait_playing() { local i; for i in $(seq 1 16); do playing && return 0; sleep 0.5; done; return 1; }
 not_playing() { ! playing; }
@@ -100,7 +101,7 @@ a shell input keyevent KEYCODE_BACK; sleep 3
 check "on: Back opens picture-in-picture (windowingMode=pinned)" wait_pinned
 check "on: the video keeps playing in the small window" wait_playing
 check "on: the screen below is the folder the user came from" folder_below
-before=$(pos)
+began=$(updated); before=$(pos)
 
 # 3. Expand: the player is back at the same place.
 pip_bounds() { a shell dumpsys activity activities | grep -A40 '\* Hist.*VideoPlayerActivity' |
@@ -117,15 +118,17 @@ a shell input tap $x $y; sleep 2
 if ! on $PLAYER && pinned; then
     # The second tap paused the video and closed the menu: open it again, then its top-right expand button.
     a shell input tap $x $y; sleep 1.2
-    [ -n "${E2E_FAILDUMP:-}" ] && a exec-out screencap -p > "$E2E_FAILDUMP/pip-menu.png"
-    a shell input tap $((r - (r - l) * 113 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
+    [ -n "${E2E_FAILDUMP:-}" ] && mkdir -p "$E2E_FAILDUMP" && a exec-out screencap -p > "$E2E_FAILDUMP/pip-menu.png"
+    # 68 dp from the right edge, 24 dp from the top: a share of the width hit the close button on the A15.
+    dpi=$(a shell wm density | tail -1 | grep -o '[0-9]*$')
+    a shell input tap $((r - 68 * dpi / 160)) $((t + 24 * dpi / 160)); sleep 2
 fi
 check "expand: the full player is in front" wait_on $PLAYER 6
-after=$(pos)
+after=$(pos); passed=$(($(updated) - ${began:-0})) # the video plays on meanwhile, never faster than the clock
 case "$before:$after" in
     *[!0-9:]*|:|*:|*:) fail "same position: both positions must be read as numbers (${before:-?} / ${after:-?})" ;;
-    *) check "expand: same position (${before} -> ${after} ms, never back at 0)" \
-        test "$after" -ge "$before" -a "$((after - before))" -lt 8000 ;;
+    *) check "expand: same position (${before} -> ${after} ms in ${passed} ms, never back at 0)" \
+        test "$after" -ge "$before" -a "$((after - before))" -le $((passed + 1000)) ;;
 esac
 
 # 4. Closing the window the way a user does: drag it to the bottom centre of the screen.
@@ -137,7 +140,8 @@ if [ "$(a shell getprop ro.product.manufacturer | tr -d '\r' | tr '[:upper:]' '[
     # One UI: the window's menu has its close button at the top right (right of expand); a drag to the bottom
     # did not dismiss the window on the Galaxy Tab S9 Ultra.
     a shell input tap $(((l + r) / 2)) $(((t + b) / 2)); sleep 1.2
-    a shell input tap $((r - (r - l) * 46 / 1000)) $((t + (b - t) * 70 / 1000)); sleep 2
+    dpi=$(a shell wm density | tail -1 | grep -o '[0-9]*$')
+    a shell input tap $((r - 28 * dpi / 160)) $((t + 24 * dpi / 160)); sleep 2 # 28 dp from the right edge, 24 dp from the top
     player_alive && a shell input swipe $(((l + r) / 2)) $(((t + b) / 2)) $(((l + r) / 2)) $((b + 2000)) 800
 else
     read -r W H < <(screen_size)
