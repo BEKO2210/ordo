@@ -48,9 +48,10 @@ such button.
 
 Open **More › Sound › Louder than 100%**. **− Quieter** and **+ Louder** change gain in ten-point
 steps from 100% to 200%. **Set to 100%** resets it. **Also for the next videos** lasts only for this queue.
-Video has its own level and shares Music’s [output restrictions and headphone prompt](AUDIO-PLAYER.md#louder-than-100).
-After raising the level in Sound, swipe on the right at maximum Android volume to adjust the extra gain.
-Returning to 100% disables this gesture extension.
+Music and Video share the level on the built-in speaker. There you can swipe straight past 100%.
+On other [outputs](AUDIO-PLAYER.md#louder-than-100), first raise the gain in **Sound** and confirm the prompt for headphones.
+If you swipe below 100%, you can return to the starting level without lifting your finger.
+Changing outputs ends the swipe. Lifting your finger then leaves a muted output muted.
 
 - Top: Back, file name, Play on a TV, Subtitles, and ⋮. ⋮ opens the More sheet (`VideoMoreSheet`): Sound-style cards like the
   music player, grouped under Picture and sound (Sound, Audio track, Subtitles, Adjust picture, Picture enhancement with switch,

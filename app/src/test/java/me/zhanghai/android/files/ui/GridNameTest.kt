@@ -3,6 +3,7 @@ package me.zhanghai.android.files.ui
 
 import android.app.Activity
 import android.os.Looper
+import android.text.StaticLayout
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -30,9 +31,10 @@ class GridNameTest {
         activity.setContentView(FrameLayout(activity).apply { addView(it, FrameLayout.LayoutParams(170, WRAP_CONTENT)) })
     }
 
+    // TruncateAt is not resolvable on the unit-test compile classpath, so pass it reflectively.
+    private val truncateAt = Class.forName("android.text.TextUtils\$TruncateAt")
+
     private fun show(name: String, where: String, view: TextView = view()): TextView {
-        // TruncateAt is not resolvable on the unit-test compile classpath, so pass it reflectively.
-        val truncateAt = Class.forName("android.text.TextUtils\$TruncateAt")
         shadowOf(Looper.getMainLooper()).idle()
         WordBreaks::class.java.getMethod("showName", TextView::class.java, String::class.java, truncateAt)
             .invoke(WordBreaks, view, name, truncateAt.getField(where).get(null))
@@ -43,6 +45,28 @@ class GridNameTest {
     private fun TextView.cut() = TextView::class.java.getMethod("getEllipsize").invoke(this).toString()
 
     private fun TextView.shown() = text.toString().replace("\u200B", "")
+
+    @Test
+    fun neitherCutSplitsAGraphemeWhenOnlyPartOfItWouldFit() {
+        val shorten = WordBreaks::class.java.methods.single {
+            it.name.startsWith("shortened") && it.parameterTypes.getOrNull(1) == truncateAt
+        }
+        val paint = TextView(activity).paint
+        for (cluster in listOf("👍🏽", "🇩🇪", "👨‍👩‍👧‍👦", "ب\u0650")) {
+            for (middle in listOf(false, true)) {
+                val name = "a$cluster xyz ${cluster}z"
+                val where = truncateAt.getField(if (middle) "MIDDLE" else "START").get(null)
+                val lines = { candidate: String ->
+                    val kept = candidate.replace("…\u200B", "")
+                    val limit = if (middle) 2 * cluster.length else cluster.length
+                    val text = if (kept.length <= limit) "a" else "a\nb\nc"
+                    StaticLayout.Builder.obtain(text, 0, text.length, paint, 1000).build()
+                }
+                val result = shorten.invoke(WordBreaks, name, where, lines)
+                assertEquals(name, if (middle) "a$cluster…\u200Bz" else "…\u200Bz", result)
+            }
+        }
+    }
 
     @Test
     fun middleKeepsTheBeginningAndTheExtension() {

@@ -49,6 +49,7 @@ class TruePeakLimiterTest {
         }
         val limiter = chain.truePeak.apply { this.armed = armed; this.gainDb = gainDb }
         limiter.boost.path(VolumeBoost.Path.PCM)
+        limiter.boost.route(listOf(1), null)
         repeat((boost - 100) / 10) { limiter.boost.step(1) }
         limiter.configure(format)
         limiter.flush()
@@ -144,6 +145,7 @@ class TruePeakLimiterTest {
         }
         assertTrue(block().all { it.toInt() == 4_000 })
         limiter.boost.path(VolumeBoost.Path.PCM)
+        limiter.boost.route(listOf(1), null)
         repeat(10) { limiter.boost.step(1) }
         val up = block()
         assertTrue(up[TruePeakLimiter.LATENCY].toInt() in 4_000..4_002)
@@ -154,6 +156,11 @@ class TruePeakLimiterTest {
         val next = block()
         assertTrue(next[TruePeakLimiter.LATENCY].toInt() in 4_000..4_002)
         assertEquals(8_000, next.last().toInt())
+        limiter.boost.awaitRoute()
+        val pending = block()
+        assertTrue((TruePeakLimiter.LATENCY until pending.size).all { pending[it].toInt() == 4_000 })
+        limiter.boost.route(listOf(1), null)
+        assertEquals(8_000, block().last().toInt())
         limiter.boost.resetLevel()
         assertEquals(4_000, block().last().toInt())
         assertTrue(block().all { it.toInt() == 4_000 })

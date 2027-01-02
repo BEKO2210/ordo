@@ -152,6 +152,7 @@ class VolumeBoostSheetTest {
         val boost = chain.truePeak.boost
         try {
             boost.path(VolumeBoost.Path.PCM)
+            boost.route(listOf(1), null)
             sink.setOutputStreamOffsetUs(0)
             boost.step(1)
             sink.setOutputStreamOffsetUs(0)

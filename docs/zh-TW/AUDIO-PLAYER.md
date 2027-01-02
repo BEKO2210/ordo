@@ -29,6 +29,7 @@ Ordo 從一般檔案清單用自己的播放器開啟音訊，只要 ExoPlayer �
 - **氣氛：** `PlayerAtmosphereView` 躺在每個播放器版面後面：封面縮到 128 px，每首歌在背景模糊一次（`CoverBlur`，三次 box blur，做法如 StackBlur，飽和度 ×1.35），上面是強調色與容器色組成的兩片流動色塊，再加上染色表面做成的罩層。罩層要多不透明（淺色從 42 % 起，深色從 40 % 起）由 `veilAlpha` 對每第三個像素計算（文字 ≥ 4.5:1，強調色 ≥ 3:1）。Android 13 起用帶緩慢液態扭曲的 AGSL shader，Android 12 另外加上 `RenderEffect` 模糊，更舊的則用預先做好、慢慢旋轉並漂移的點陣圖，全部在自己的 GPU 層。只有音樂在播、播放器看得到、動態設在「完整」，而且省電模式關閉時才動。它沒有自己的節拍：每秒跟時間顯示在同一張畫面裡前進一次（柔和背景上每步最多約 5 px），因此不額外多畫一張。構想來自 Metrolist（GPL-3.0，Compose），以 View 重做。
 - **迷你播放器：** `LinearProgressIndicator` 帶 MDC 1.14 的波浪（2 dp，波長 21 dp，沒有端點），播放時停在那裡，暫停時變平；卡片與波浪採用封面色，並做同一套 WCAG 檢查。流動的波浪在平板上吃掉一個核心的 9 %（MDC 每一張畫面都畫它）。
 - **沒有字在中間被切斷：** 所有主題都設 `hyphenationFrequency="none"` 與 `breakStrategy="simple"`。偵錯組建裡，`MidwordWatchProvider` 回報每一行在單字中間被截斷的可見文字（`WordBreaks`，Logcat `OrdoMidword`）；`e2e/no-midword-breaks.sh` 走過首頁、設定、四個音樂分頁、資料夾頁與專輯頁、播放器與聲音 Sheet，一有命中就失敗。找到並修好的：兩行高的「最近的檔案」方塊與網格裡的檔名會在單字中間斷開（「01-first-light.m|p3」），因為 Android 在沒有斷字時，連「-」後面也不換行；在 `.`、`-` 與 `_` 後面放一個看不見的空格（`WordBreaks.breakableName`）才給它換行點。`e2e/ui.py` 比對時會拿掉它。在 Galaxy A15（24.11.2026）上，「最近的檔案」裡的長名稱仍然在單字中間斷開；從那時起，這些方塊把名稱改成單行，結尾用「…」（TalkBack 仍唸完整名稱）。
+  在格狀檢視中從檔名開頭或中間省略文字時，`WordBreaks` 只在完整的字素之間插入刪節號。
 - **媒體庫分頁：** TabLayout 自己的波浪會填滿整個矩形分頁區（膠囊外面多一個方角框）。它已關閉；每個分頁有自己的波浪，遮罩剛好就是膠囊。
 - **電池：** Ordo 畫的每一張畫面，在 Galaxy Tab S9 Ultra 上大約是每張畫面、每秒一個核心的 0.6–0.7 %，幾乎全在 Android 的畫面送出（vsync 請求、緩衝區交換；simpleperf、gfxinfo framestats）。所以數的是畫面張數（`FrameGrid`）。清單裡「正在播放」的長條原本以每秒 60 張跑，而且在播放器底下還繼續；現在改成共同節拍上的 30，所在視窗不可見就停。
 
@@ -81,6 +82,11 @@ Ordo 從一般檔案清單用自己的播放器開啟音訊，只要 ExoPlayer �
 設為 200% 時，Ordo 在限幅前將振幅加倍。輕觸**設為 100%** 即可還原。這些按鈕不會改變 Android 系統音量。
 
 使用內建喇叭時，Ordo 會永久記住此設定，音樂和影片共用。播放影片時，音量滑動手勢也可超過 100%。
+調低增益時，若另一個播放器也在使用內建喇叭且增益較高，其增益也會降到這個值。
+
+收到 `AudioTrack` 的輸出切換通知後，Ordo 從下一個音訊區塊起立即取消原有增益。
+已處理並緩衝的音訊仍可能以原有增益播放。輸出裝置不明時，增益維持在 100%。
+跳轉或切換格式時，**聲音**面板仍會顯示你選擇的增益。新的 `AudioTrack` 使用相同的輸出裝置時，該增益會再次生效。
 
 使用其他輸出裝置時，預設只對目前的曲目生效，暫停和跳轉時保留。開啟**也套用至接下來的曲目**後，設定會保留到目前的佇列結束，
 每首曲目開始時都會逐漸提高音量。建立新佇列、更換輸出裝置、投放或重新啟動後會回到 100%。
@@ -182,6 +188,7 @@ Media3 並未涵蓋每一種容器／標籤變體；程式碼裡為此有明確�
 - **Play 政策：** 從來不會自動打開；只經由開關，而且同一個開關可以立刻還原。這遵循「Deceptive Behavior」：“We don't allow apps that make changes to the user's device settings or features outside of the app without the user's knowledge and consent”（包含圖示以及應用程式在主螢幕上的呈現），而且很容易還原（第 2.2.1 節）。
 - **圖示樣式：** Takt（英文 Pulse）是預設；三張圖片卡片各顯示音樂、影片、圖片、文字和 PDF 的五個圖示。Intarsien（Inlay）與 Faltwerk（Fold）可供選擇。Android 7 使用圖層清單，Android 13 以上提供主題圖示的單色層。Ordo 主圖示維持不變。
 - **圖形與別名：** Pulse 向量圖位於 `res/drawable/ic_launcher_*_pulse_*.xml`。所有既有別名名稱都保留。每種樣式的每個應用程式都有八種顏色的別名；藍色別名仍為 `MusicInlay` 和 `MusicFold`，其他例如 `MusicInlayTeal`。選定的顏色適用於三種樣式。切換樣式以 `DONT_KILL_APP` 切換已啟用的應用程式別名，不會結束 Ordo。
+  從 1.8.0 升級後首次切換樣式時，藍色的 Inlay 和 Fold 圖示也會還原先前儲存的顏色。
 - **顏色適用範圍：** 顏色選項套用於 Pulse、Inlay 和 Fold。
 - **圖示顏色：** 在設定 › 內建應用程式 ›「圖示顏色」裡，Ordo 自己以及每個有圖示的內建應用程式都有一行：啟動器拿到的那個圖示（alias 的 `ActivityInfo.loadIcon`，55 dp），下面是所選顏色的名稱加一個色點（不靠分辨顏色也能讀），以及八個圓形色塊（55 dp 高的輕觸區裡一個 40 dp 圓，有勾與環，TalkBack「圖示顏色 綠色，已選擇」），手機上每行四個、拉滿寬度，從 472 dp 起八個排成一行、固定間隔 15 dp。色塊與頁面對比低於 3:1 時（深色模式的石墨灰）得到一條 2 dp 的 `colorOutline` 邊。視窗從 610 dp 起，頁面是置中、最多 610 dp 的欄（`phi_content_max`），顏色列放在自己的卡片上（圓角 21 dp，間距 13 dp）；手機仍是一份單純的清單。最後一行之後，清單再留 34 dp，另外加上導覽列的內縮。顏色：藍色（預設，也就是原來的圖示）、青色、綠色、琥珀色、紅色、粉色、紫羅蘭、石墨灰；每一種與白色圖示至少有 4.5:1 的對比（腳本會檢查）。Android 不能在執行時把啟動器圖示重新上色，所以每種顏色有自己的 `activity-alias` 與調適圖示（前景與單色層共用，背景各自）。藍色是手寫的原件，另外七個由 `utils/launcher-icon-colors.py` 寫出（清單 `APPS`：每個新應用程式一行，再加上它在 `BuiltInApp` 的項目）。切換：先打開新的 alias，再關掉其他的，`DONT_KILL_APP`，所以絕不會沒有啟動器項目（`IconAliases.switchesFor`）。Ordo 自己的圖示要等 Ordo 在背景才換（`ProcessLifecycleOwner` 的 ON_STOP）；在那之前，它那一行的圖示下面寫著「離開 Ordo 後更改」，帶一個小時鐘圖示。若 Ordo 先前已結束，下次啟動會把儲存的顏色與目前開啟的 alias 對齊，並在下一次 ON_STOP 切換（`LauncherIcons.reconcile`、`IconAliases.needsReconcile`）。原因：One UI 在 Galaxy Tab S9 Ultra（Android 16，17.11.2026）上，一旦關掉 Ordo 用來啟動的那個 alias，就會連設定頁一起關掉 Ordo 的工作。音樂的顏色在圖示關閉時也會儲存，打開時使用。頁面在打開時從系統讀取顏色。
 - **Ordo 自己的圖示從這次變更起是一個 alias**（`launcher.HomeAlias`，資訊清單裡唯一開啟的那個），`HomeActivity` 本身不再有 `LAUNCHER`（只留電視用的 `LEANBACK_LAUNCHER`）。更新時的後果：有些啟動器會拿掉已經放在主螢幕上的 Ordo 圖示，因為它的元件不再出現在啟動器裡；在應用程式清單裡它立刻又在。每次換色也可能這樣，換完之後的訊息會說出來。釘選的捷徑（`ShortcutManagerCompat`，目標 `FileListActivity`）、通知（`Intent(…, HomeActivity)`）與 FileProvider 都不指名啟動器元件，因此不受影響。

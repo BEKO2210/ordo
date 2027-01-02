@@ -111,7 +111,7 @@ class TruePeakLimiter(private val armedBy: (() -> Boolean)? = null) : BaseAudioP
             stream = setting.stream
             boostGain = 1f
         }
-        boostTarget = setting.percent / 100f
+        boostTarget = setting.outputPercent / 100f
         // Keep checking the last boosted samples still in the look-ahead ring after a reset.
         if (boostGain != 1f || boostTarget != 1f) boostTail = LATENCY + frames
         armedNow = armed || armedBy?.invoke() == true || inputGainTarget != 1f || inputGain != 1f || boostTail > 0

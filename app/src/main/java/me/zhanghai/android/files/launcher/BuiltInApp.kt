@@ -356,8 +356,10 @@ object LauncherIcons {
     fun setStyle(context: Context, style: IconStyle): Boolean {
         val activeApps = BuiltInApp.available.mapNotNull { app ->
             val prefix = app.aliasPrefix ?: return@mapNotNull null
-            if (this.style(context, prefix) == null) return@mapNotNull null
-            prefix to chosenColor(context, prefix)
+            val current = this.style(context, prefix) ?: return@mapNotNull null
+            val color = chosenColor(context, prefix)
+            // In 1.8.0 Inlay and Fold only had blue aliases. An explicit blue choice also saves blue.
+            prefix to if (current != IconStyle.PULSE && color == IconColor.BLUE) storedColor(prefix) ?: color else color
         }
         val switches = activeApps.flatMap { (prefix, color) ->
             IconAliases.switchesFor(prefix, color, style) { isAliasEnabled(context, it) }

@@ -111,7 +111,6 @@ import me.zhanghai.android.files.player.AudioQueueRequests
 import me.zhanghai.android.files.viewer.audio.CastChooserSheet
 import me.zhanghai.android.files.viewer.audio.KlangSheet
 import me.zhanghai.android.files.viewer.audio.soundLabel
-import me.zhanghai.android.files.player.VolumeBoost
 import androidx.appcompat.widget.PopupMenu
 import me.zhanghai.android.files.viewer.video.cast.VideoCastSession
 import me.zhanghai.android.files.viewer.video.network.VideoNetworkPlayback
@@ -1183,8 +1182,7 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
      */
     private val gestureHandler = object : VideoControls.GestureHandler {
         private var startLevel = 0f
-        private var startBoost = VolumeBoost.NORMAL
-        private var startIndex = 0
+        private var volumeSwipe: VideoGestures.VolumeSwipe? = null
         private var lastIndex = 0
         private var lastLevel = -1f
         private var startPositionMs = 0L
@@ -1202,10 +1200,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                     ) / 255f)
                 VideoGestures.Mode.VOLUME -> {
                     val audio = audioManager ?: return
-                    startIndex = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-                    lastIndex = startIndex
-                    videoSound?.boost?.checkRoute?.invoke()
-                    startBoost = videoSound?.boost?.state?.percent ?: VolumeBoost.NORMAL
+                    val boost = videoSound?.boost ?: return
+                    boost.checkRoute?.invoke()
+                    lastIndex = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+                    volumeSwipe = VideoGestures.VolumeSwipe(boost, lastIndex)
                 }
                 VideoGestures.Mode.SEEK -> {
                     startPositionMs = player?.currentPosition ?: 0L
@@ -1233,26 +1231,24 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
                 VideoGestures.Mode.VOLUME -> {
                     val audio = audioManager ?: return
                     if (audio.isVolumeFixed) return
+                    val swipe = volumeSwipe?.takeIf { it.isCurrent(videoSound?.boost) } ?: return
+                    val boost = swipe.boost
                     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                    val (index, percent) = VideoGestures.volume(
-                        startIndex, max, startBoost, dy, binding.root.height, videoSound?.boost?.canSwipe == true
-                    )
+                    val (index, percent) = swipe.levels(max, dy, binding.root.height)
                     // Device check: setprop log.tag.OrdoVideoGesture DEBUG, logcat -s OrdoVideoGesture.
                     if (android.util.Log.isLoggable(GESTURE_TAG, android.util.Log.DEBUG)) {
                         android.util.Log.d(
                             GESTURE_TAG,
-                            "volume dy=$dy height=${binding.root.height} start=$startIndex index=$index/$max"
+                            "volume dy=$dy height=${binding.root.height} start=${swipe.startIndex} index=$index/$max"
                         )
                     }
                     if (index != lastIndex) setVolume(audio, index)
-                    val boost = videoSound?.boost
                     // Android may refuse a volume increase. Never compensate for a system limit with extra gain.
-                    if (boost != null && boost.canSwipe && boost.state.percent != percent &&
+                    if (boost.state.percent != percent &&
                         (percent < boost.state.percent || audio.getStreamVolume(AudioManager.STREAM_MUSIC) == max)) {
-                        boost.checkRoute?.invoke()
-                        boost.swipe(percent)
+                        boost.swipe(percent, swipe.start)
                     }
-                    val level = if (index == max && max > 0) (boost?.state?.percent ?: 100) / 100f
+                    val level = if (index == max && max > 0) boost.state.percent / 100f
                         else index.toFloat() / max.coerceAtLeast(1)
                     showLevel(level, R.string.video_player_volume_format, R.drawable.audio_volume_icon_24dp)
                 }
@@ -1275,8 +1271,10 @@ class VideoPlayerActivity : AppActivity(), AppAccentActivity, CastChooserSheet.H
         }
 
         override fun end(mode: VideoGestures.Mode, dx: Float, dy: Float) {
-            // The swipe never leaves the stream muted: whatever volume it ends on above 0 is heard.
-            if (mode == VideoGestures.Mode.VOLUME) audioManager?.let { if (lastIndex > 0) unmute(it) }
+            if (mode == VideoGestures.Mode.VOLUME) {
+                if (lastIndex > 0 && volumeSwipe?.isCurrent(videoSound?.boost) == true) audioManager?.let(::unmute)
+                volumeSwipe = null
+            }
             val slop = ViewConfiguration.get(this@VideoPlayerActivity).scaledTouchSlop.toFloat()
             val jumped = mode == VideoGestures.Mode.SEEK && !VideoGestures.isCancelled(dx, slop) &&
                 castSession?.isCasting != true

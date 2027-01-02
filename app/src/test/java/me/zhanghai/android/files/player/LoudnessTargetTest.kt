@@ -179,6 +179,7 @@ class LoudnessTargetTest {
             assertEquals(neutral, level(), 1.0)
             chain.truePeak.boost.apply {
                 path(VolumeBoost.Path.PCM)
+                route(listOf(1), null)
                 repeat(5) { step(1) }
                 follow(true)
                 nextItem()
