@@ -20,7 +20,7 @@ internal class VolumeBoostOutput(
     private val changed: (VolumeBoost) -> Unit
 ) : AudioRouting.OnRoutingChangedListener {
     @Volatile private var track: AudioTrack? = null
-    private var trackRouted = false
+    private var notified = false
     private val speakerLevel = Observer<Int> { boost.speakerLevelChanged(it) }
 
     // The first route may become readable without a callback, even after a pause.
@@ -51,15 +51,17 @@ internal class VolumeBoostOutput(
         if (boost.onTrack == null || (!attached && audio !== track)) return
         track?.removeOnRoutingChangedListener(this)
         track = audio.takeIf { attached }
-        trackRouted = false
+        notified = false
         boost.awaitRoute()
         if (attached) audio.addOnRoutingChangedListener(this, handler)
     }
 
     @Synchronized override fun onRoutingChanged(router: AudioRouting) {
         if (router !== track) return
-        // The first notification can be the new track's initial route. Later ones end the old gain immediately.
-        if (trackRouted) boost.invalidateRoute()
+        // The first notification can be the new track's initial route, even if a poll already read it: refresh()
+        // still ends the gain on another output. Later ones end it immediately.
+        if (notified) boost.invalidateRoute()
+        notified = true
         refresh()
     }
 
@@ -71,7 +73,6 @@ internal class VolumeBoostOutput(
             if (boost.hasRoute) boost.awaitRoute()
             return
         }
-        trackRouted = true
         val phones = devices.firstOrNull(HeadphoneOutput::isHeadphones)
         boost.route(
             devices.map { it.id }.sorted(), phones?.let(VideoDeviceDelay::key),
