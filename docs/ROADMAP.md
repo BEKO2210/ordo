@@ -8,7 +8,7 @@ Stand der neuesten Quelldaten: **2027-01-02**.
 
 ## Aktuelle Version
 
-[v1\.8\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.8.0) – Ordo 1\.8\.0 (2027-01-01)
+[v1\.8\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.8.1) – Ordo 1\.8\.1 (2027-01-02)
 
 ## Nächster Meilenstein: [1\.0\.9](https://github.com/BEKO2210/ordo/milestone/13)
 
@@ -204,6 +204,7 @@ Issues:
 
 ## Veröffentlichte Versionen
 
+- [v1\.8\.1](https://github.com/BEKO2210/ordo/releases/tag/v1.8.1) (2027-01-02) – Ordo 1\.8\.1: \*\*On Google Play for everyone\.\*\*
 - [v1\.8\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.8.0) (2027-01-01) – Ordo 1\.8\.0: \*\*On Google Play for everyone\.\*\*
 - [v1\.7\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.7.0) (2027-01-01) – Ordo 1\.7\.0: \*\*On Google Play for everyone\.\*\*
 - [v1\.6\.0](https://github.com/BEKO2210/ordo/releases/tag/v1.6.0) (2026-12-30) – Ordo 1\.6\.0: \*\*On Google Play for everyone since December 30, 2026\.\*\* This release also brings everything from 1\.5\.0 and 1\.5\.1\.
@@ -289,16 +290,9 @@ Issues:
 - [v0\.1\.0\-test2](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test2) (2026-11-14) – Ordo 0\.1\.0 test 2: Test build from \`02863112\`\. Not the Play Store version\.
 - [v0\.1\.0\-test1](https://github.com/BEKO2210/ordo/releases/tag/v0.1.0-test1) (2026-11-14) – Ordo 0\.1\.0 – test build 1: Test build from \`dba90a63\`\. Not the Play Store version\.
 
-## Änderungen seit v1\.8\.0
+## Änderungen seit v1\.8\.1
 
-- [\#687 Volume boost: drop it at once when the output changes](https://github.com/BEKO2210/ordo/pull/687)
-- [\#688 Device tests: follow 1\.8\.1](https://github.com/BEKO2210/ordo/pull/688)
-- [\#686 Website: Ordo's code as a graph, redrawn every day](https://github.com/BEKO2210/ordo/pull/686)
-- [\#676 App icons: Inlay and Fold in all eight colours](https://github.com/BEKO2210/ordo/pull/676)
-- [\#680 Show Ordo Video's Sound sheet in the player's dark colours when Ordo is light](https://github.com/BEKO2210/ordo/pull/680)
-- [\#679 Remember the speaker's volume boost and let the volume swipe go beyond 100 %](https://github.com/BEKO2210/ordo/pull/679)
-- [\#678 Shorten file names in the grid where the user chose](https://github.com/BEKO2210/ordo/pull/678)
-- [\#682 Ordo 1\.8\.1](https://github.com/BEKO2210/ordo/pull/682)
+- Keine zusammengeführten Pull Requests.
 
 ## Testabdeckung auf dem Weg zu 2.0
 
